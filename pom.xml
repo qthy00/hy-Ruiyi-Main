@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+
+
+    <!-- Maven 模型版本 -->
+    <modelVersion>4.0.0</modelVersion>
+    <!-- 项目的组织ID -->
+    <groupId>cn.iocoder.boot</groupId>
+    <!-- 项目的唯一标识符 -->
+    <artifactId>yudao</artifactId>
+    <!-- 项目的版本 -->
+    <version>${revision}</version>
+    <!-- 项目打包方式 -->
+    <packaging>pom</packaging>
+    <!-- 项目名称 -->
+    <name>${project.artifactId}</name>
+    <!-- 项目描述 -->
+    <description>芋道项目基础脚手架</description>
+    <!-- 项目的URL -->
+    <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
+
+
+    <!-- 模块列表 -->
+    <modules>
+        <!-- Maven 依赖版本管理 功能模块-->
+        <module>yudao-dependencies</module>
+        <!-- 示例项目 -->
+        <module>yudao-example</module>
+        <!-- 核心框架 功能模块-->
+        <module>yudao-framework</module>
+        <!-- 工作流程 功能模块-->
+        <module>yudao-module-bpm</module>
+        <!-- CMS 功能模块 -->
+        <module>yudao-module-cms</module>
+        <!-- CRM 功能模块 -->
+        <module>yudao-module-crm</module>
+        <!-- ERP 功能模块-->
+        <module>yudao-module-erp</module>
+        <!-- 基础设施 功能模块-->
+        <module>yudao-module-infra</module>
+        <!-- 商城 功能模块 -->
+        <module>yudao-module-mall</module>
+        <!-- 会员中心 功能模块-->
+        <module>yudao-module-member</module>
+        <!-- 微信公众号 功能模块 -->
+        <module>yudao-module-mp</module>
+        <!-- 支付 功能模块 -->
+        <module>yudao-module-pay</module>
+        <!-- 大屏报表 功能模块 -->
+        <module>yudao-module-report</module>
+        <!-- 各种 module 拓展 -->
+        <module>yudao-module-system</module>
+        <!-- Server 主项目 -->
+        <module>yudao-server</module>
+    </modules>
+
+
+
+    <properties>
+        <!-- 项目的版本号，用于标识项目的不同版本 -->
+        <revision>2.0.1-snapshot</revision>
+        <!-- Maven 相关 -->
+        <java.version>21</java.version>
+        <!--使用之前定义的JDK版本编译-->
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <!-- 用于执行单元测试 -->
+        <maven-surefire-plugin.version>3.2.2</maven-surefire-plugin.version>
+        <!-- 用于编译 Java 源代码 -->
+        <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
+        <!-- 用于将依赖的传递性关系转化为直接引用关系 -->
+        <flatten-maven-plugin.version>1.5.0</flatten-maven-plugin.version>
+        <!-- 看看咋放到 bom 里 -->
+        <lombok.version>1.18.30</lombok.version>
+        <!-- 定义了 Spring Boot 的版本号-用于构建基于 Spring 的应用程序 -->
+        <spring.boot.version>3.2.2</spring.boot.version>
+        <!-- 定义了 MapStruct 的版本号-用于生成 Java Bean 之间的映射代码 -->
+        <mapstruct.version>1.5.5.Final</mapstruct.version>
+        <!-- 定义了项目的源代码编码格式为 UTF-8 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+
+    <!-- 依赖管理 -->
+    <dependencyManagement>
+        <!-- 依赖声明 -->
+        <dependencies>
+            <dependency>
+                <!-- 依赖项的组织ID 即 Maven 仓库中该依赖的归属组织 -->
+                <groupId>cn.iocoder.boot</groupId>
+                <!-- 赖项的模块ID，即 Maven 仓库中该依赖的模块名称 -->
+                <artifactId>yudao-dependencies</artifactId>
+                <!-- 依赖项的版本号 -->
+                <version>${revision}</version>
+                <!-- 该依赖项是一个用于管理其他依赖版本的 POM 文件 -->
+                <type>pom</type>
+                <!-- 这个依赖项仅用于管理其他依赖的版本，而不直接引入实际的库或模块 -->
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+
+    <!-- 构建配置 -->
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- maven-surefire-plugin 插件，用于运行单元测试。 -->
+                <!-- 注意，需要使用 3.0.X+，因为要支持 Junit 5 版本 -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                </plugin>
+                <!-- maven-compiler-plugin 插件，解决 spring-boot-configuration-processor + Lombok + MapStruct 组合 -->
+                <!-- https://stackoverflow.com/questions/33483697/re-run-spring-boot-configuration-annotation-processor-to-update-generated-metada -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-configuration-processor</artifactId>
+                                <version>${spring.boot.version}</version>
+                            </path>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                            <path>
+                                <groupId>org.mapstruct</groupId>
+                                <artifactId>mapstruct-processor</artifactId>
+                                <version>${mapstruct.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                        <!-- 编译参数写在 arg 内，解决 Spring Boot 3.2 的 Parameter Name Discovery 问题 -->
+                        <debug>false</debug>
+                        <compilerArgs>
+                            <arg>-parameters</arg>
+                        </compilerArgs>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>flatten-maven-plugin</artifactId>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <!-- 统一 revision 版本 -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>${flatten-maven-plugin.version}</version>
+                <configuration>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                    <updatePomFile>true</updatePomFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                    </execution>
+                    <execution>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                        <id>flatten.clean</id>
+                        <phase>clean</phase>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!-- 使用 huawei / aliyun 的 Maven 源，提升下载速度 -->
+    <!-- 仓库配置 -->
+    <repositories>
+        <repository>
+            <id>huaweicloud</id>
+            <name>huawei</name>
+            <url>https://mirrors.huaweicloud.com/repository/maven/</url>
+        </repository>
+        <repository>
+            <id>aliyunmaven</id>
+            <name>aliyun</name>
+            <url>https://maven.aliyun.com/repository/public</url>
+        </repository>
+    </repositories>
+
+</project>
