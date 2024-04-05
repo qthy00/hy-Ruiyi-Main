@@ -2,24 +2,42 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <parent>
-        <groupId>cn.iocoder.boot</groupId>
-        <artifactId>yudao</artifactId>
-        <version>${revision}</version>
-    </parent>
+
+
+    <!-- 总服务集成 -->
+
+
+    <!-- Maven 模型版本 -->
     <modelVersion>4.0.0</modelVersion>
-
+    <!-- 项目的唯一标识符 -->
     <artifactId>yudao-server</artifactId>
+    <!-- 项目打包方式 -->
     <packaging>jar</packaging>
-
+    <!-- 项目名称 -->
     <name>${project.artifactId}</name>
+    <!-- 项目描述 -->
     <description>
         后端 Server 的主项目，通过引入需要 yudao-module-xxx 的依赖，
         从而实现提供 RESTful API 给 yudao-ui-admin、yudao-ui-user 等前端项目。
         本质上来说，它就是个空壳（容器）！
     </description>
+    <!-- 项目的URL -->
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
+
+
+    <!-- 用于指定当前项目的父项目信息 -->
+    <parent>
+        <!-- 指定父项目的组织ID -->
+        <groupId>cn.iocoder.boot</groupId>
+        <!-- 指定父项目的模块ID -->
+        <artifactId>yudao</artifactId>
+        <!-- 指定父项目的版本号 -->
+        <version>${revision}</version>
+    </parent>
+
+
+    <!-- 依赖管理 -->
     <dependencies>
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
@@ -31,6 +49,8 @@
             <artifactId>yudao-module-infra-biz</artifactId>
             <version>${revision}</version>
         </dependency>
+
+
 
         <!-- 会员中心。默认注释，保证编译速度 -->
         <dependency>
@@ -45,12 +65,14 @@
             <artifactId>yudao-module-report-biz</artifactId>
             <version>${revision}</version>
         </dependency>
+
         <!-- 工作流。默认注释，保证编译速度 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-module-bpm-biz</artifactId>
             <version>${revision}</version>
         </dependency>
+
         <!-- 支付服务。默认注释，保证编译速度 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
@@ -124,6 +146,9 @@
 
     </dependencies>
 
+
+
+    <!-- 构建配置 -->
     <build>
         <!-- 设置构建的 jar 包名 -->
         <finalName>${project.artifactId}</finalName>

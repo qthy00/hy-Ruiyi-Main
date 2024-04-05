@@ -1,9 +1,9 @@
 spring:
   application:
-    name: yudao-server
+    name: yudao-server # 设置应用程序的名称为 yudao-server，这个名称将在注册到服务发现中心时使用
 
   profiles:
-    active: local
+    active: local # 指定当前活动的配置文件，这里设置为 local，表示使用本地环境的配置
 
   main:
     allow-circular-references: true # 允许循环依赖，因为项目是三层架构，无法避免这个情况。
@@ -38,17 +38,17 @@ spring:
 
 springdoc:
   api-docs:
-    enabled: true
-    path: /v3/api-docs
+    enabled: true # 启用 Springdoc 自动生成 API 文档
+    path: /v3/api-docs # 配置生成的 API 文档路径
   swagger-ui:
-    enabled: true
-    path: /swagger-ui
-  default-flat-param-object: true # 参见 https://doc.xiaominfo.com/docs/faq/v4/knife4j-parameterobject-flat-param 文档
+    enabled: true # 启用 Swagger UI，用于可视化展示生成的 API 文档
+    path: /swagger-ui # 配置 Swagger UI 的访问路径
+  default-flat-param-object: true  # 开启默认扁平化参数对象，详情参见指定的文档链接 # 参见 https://doc.xiaominfo.com/docs/faq/v4/knife4j-parameterobject-flat-param 文档
 
 knife4j:
-  enable: true
+  enable: true # 启用 Knife4j 插件，用于增强 Swagger UI 的功能
   setting:
-    language: zh_cn
+    language: zh_cn # 配置 Knife4j 使用的语言为中文（简体）
 
 # 工作流 Flowable 配置
 flowable:
@@ -64,7 +64,7 @@ flowable:
 # MyBatis Plus 的配置项
 mybatis-plus:
   configuration:
-    map-underscore-to-camel-case: true # 虽然默认为 true ，但是还是显示去指定下。
+    map-underscore-to-camel-case: true # 虽然默认为 true ，但是还是显示去指定下。 # 配置下划线命名转换为驼峰命名规则，即数据库表字段使用下划线命名，Java 实体类使用驼峰命名规则
   global-config:
     db-config:
       id-type: NONE # “智能”模式，基于 IdTypeEnvironmentPostProcessor + 数据源的类型，自动适配成 AUTO、INPUT 模式。
@@ -96,6 +96,7 @@ spring:
 easy-trans:
   is-enable-global: true # 启用全局翻译（拦截所有 SpringMVC ResponseBody 进行自动翻译 )。如果对于性能要求很高可关闭此配置，或通过 @IgnoreTrans 忽略某个接口
   is-enable-cloud: false # 禁用 TransType.RPC 微服务模式
+
 
 --- #################### 验证码相关配置 ####################
 
@@ -265,7 +266,10 @@ yudao:
         key: pLXUGAwK5305
         customer: E77DF18BE109F454A5CD319E44BF5177
 
+
+# 调试模式配置
 debug: false
+
 
 # 积木报表配置
 jeecg:

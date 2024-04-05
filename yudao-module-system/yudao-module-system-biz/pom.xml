@@ -2,11 +2,9 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <parent>
-        <groupId>cn.iocoder.boot</groupId>
-        <artifactId>yudao-module-system</artifactId>
-        <version>${revision}</version>
-    </parent>
+
+
+
     <modelVersion>4.0.0</modelVersion>
     <artifactId>yudao-module-system-biz</artifactId>
     <packaging>jar</packaging>
@@ -16,6 +14,14 @@
         system 模块下，我们放通用业务，支撑上层的核心业务。
         例如说：用户、部门、权限、数据字典等等
     </description>
+
+
+    <parent>
+        <groupId>cn.iocoder.boot</groupId>
+        <artifactId>yudao-module-system</artifactId>
+        <version>${revision}</version>
+    </parent>
+
 
     <dependencies>
         <dependency>
