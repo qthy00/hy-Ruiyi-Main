@@ -169,8 +169,8 @@ yudao:
       topic: ${spring.application.name}-websocket # 消息发送的 Kafka Topic
       consumer-group: ${spring.application.name}-websocket-consumer # 消息发送的 Kafka Consumer Group
   swagger:
-    title: 芋道快速开发平台
-    description: 提供管理后台、用户 App 的所有功能
+    title: 青田好游科技有限公司
+    description: 管理后台、用户 App 的所有API接口管理
     version: ${yudao.info.version}
     url: ${yudao.web.admin-ui.url}
     email: xingyu4j@vip.qq.com
