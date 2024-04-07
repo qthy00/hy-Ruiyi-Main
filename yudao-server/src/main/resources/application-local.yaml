@@ -14,7 +14,7 @@ spring:
   datasource:
     druid: # Druid 【监控】相关的全局配置
       web-stat-filter:
-        enabled: true
+        enabled: true # 配置了启用 web 监控统计过滤器，并设置了启用状态为 true
       stat-view-servlet:
         enabled: true
         allow: # 设置白名单，不填则允许所有访问
@@ -22,14 +22,14 @@ spring:
         login-username: # 控制台管理用户名和密码
         login-password:
       filter:
-        stat:
+        stat: # 统计信息的过滤
           enabled: true
           log-slow-sql: true # 慢 SQL 记录
-          slow-sql-millis: 100
-          merge-sql: true
+          slow-sql-millis: 100 # 慢 SQL 的时间阈值
+          merge-sql: true # 启用了 SQL 合并
         wall:
           config:
-            multi-statement-allow: true
+            multi-statement-allow: true # 设置多语句允许的配置
     dynamic: # 多数据源配置
       druid: # Druid 【连接池】相关的全局配置
         initial-size: 1 # 初始连接数
@@ -40,13 +40,13 @@ spring:
         min-evictable-idle-time-millis: 300000 # 配置一个连接在池中最小生存的时间，单位：毫秒
         max-evictable-idle-time-millis: 900000 # 配置一个连接在池中最大生存的时间，单位：毫秒
         validation-query: SELECT 1 FROM DUAL # 配置检测连接是否有效
-        test-while-idle: true
-        test-on-borrow: false
-        test-on-return: false
-      primary: master
+        test-while-idle: true # 是否在空闲时检测连接的有效性 ，如果开启，Druid会定期检测空闲连接的有效性，如果连接无效则会进行重新连接
+        test-on-borrow: false # 在从连接池获取连接时是否检测连接的有效性
+        test-on-return: false # 在将连接归还给连接池时是否检测连接的有效性
+      primary: master # 默认的数据源
       datasource:
         master:
-          name: qthy_kolotest
+          name: qthy_main
           url: jdbc:mysql://60.190.126.126:3498/${spring.datasource.dynamic.datasource.master.name}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
           #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.master.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
           #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.master.name} # PostgreSQL 连接的示例
@@ -55,22 +55,13 @@ spring:
           #          url: jdbc:dm://10.211.55.4:5236?schema=RUOYI_VUE_PRO # DM 连接的示例
           username: qthysql
           password: SAz8cyu1Y6P4RXmd
-        #          username: sa
-        #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W
-        #          username: SYSDBA # DM 连接的示例
-        #          password: SYSDBA # DM 连接的示例
+
         slave: # 模拟从库，可根据自己需要修改
-          name: qthy_kolotest
+          name: qthy_main
           lazy: true # 开启懒加载，保证启动速度
           url: jdbc:mysql://60.190.126.126:3498/${spring.datasource.dynamic.datasource.slave.name}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
-          #          url: jdbc:mysql://127.0.0.1:3306/${spring.datasource.dynamic.datasource.slave.name}?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=CTT # MySQL Connector/J 5.X 连接的示例
-          #          url: jdbc:postgresql://127.0.0.1:5432/${spring.datasource.dynamic.datasource.slave.name} # PostgreSQL 连接的示例
-          #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Oracle 连接的示例
-          #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=${spring.datasource.dynamic.datasource.slave.name} # SQLServer 连接的示例
           username: qthysql
           password: SAz8cyu1Y6P4RXmd
-  #          username: sa
-  #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
@@ -200,12 +191,12 @@ debug: false
 # 芋道配置项，设置当前项目所有自定义的配置
 yudao:
   captcha:
-    enable: false # 本地环境，暂时关闭图片验证码，方便登录等接口的测试；
+    enable: false # 控制图片验证码是否启用，设置为 false 可以在本地环境中关闭验证码，方便测试。
   security:
-    mock-enable: true
+    mock-enable: true # 设置安全模块的模拟开关，用于在开发或测试环境中模拟一些安全相关的功能。
   xss:
-    enable: false
-    exclude-urls: # 如下两个 url，仅仅是为了演示，去掉配置也没关系
+    enable: false # 控制是否启用 XSS 防御，设置为 false 表示不启用
+    exclude-urls: # 定义了一组 URL，这些 URL 不会受到 XSS 防御的处理，仅仅是为了演示，去掉配置也没关系
       - ${spring.boot.admin.context-path}/** # 不处理 Spring Boot Admin 的请求
       - ${management.endpoints.web.base-path}/** # 不处理 Actuator 的请求
   pay:
@@ -215,8 +206,8 @@ yudao:
     enable: false
   error-code: # 错误码相关配置项
     enable: false
-  demo: false # 关闭演示模式
-  tencent-lbs-key: TVDBZ-TDILD-4ON4B-PFDZA-RNLKH-VVF6E # QQ 地图的密钥 https://lbs.qq.com/service/staticV2/staticGuide/staticDoc
+  demo: false # 设置是否关闭演示模式
+  tencent-lbs-key: TVDBZ-TDILD-4ON4B-PFDZA-RNLKH-VVF6E # 存储 QQ 地图的密钥，用于在项目中集成 QQ 地图服务 https://lbs.qq.com/service/staticV2/staticGuide/staticDoc
 
 
 --- #################### 微信公众号、小程序相关配置 #################### - 后续可弃用
