@@ -6,12 +6,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants.NOT_IMPLEMENTED;
 
+
 /**
- * 默认 Controller，解决部分 module 未开启时的 404 提示。
- * 例如说，/bpm/** 路径，工作流
+ * @author 好游-叶福东
+ * @date 2024年04月08日 2:58
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.默认 Controller，解决部分 module 未开启时的 404 提示。
+ *      2.如果入口pom功能未开启，则做对应提示
  */
+
 @RestController
 public class DefaultController {
 
