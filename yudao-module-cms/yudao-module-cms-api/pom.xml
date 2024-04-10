@@ -10,6 +10,12 @@
         <artifactId>yudao-module-cms</artifactId>
         <version>${revision}</version>
     </parent>
+    <dependencies>
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-common</artifactId>
+        </dependency>
+    </dependencies>
 
 
     <modelVersion>4.0.0</modelVersion>
