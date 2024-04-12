@@ -5,17 +5,21 @@
 
 
 
-
+    <!-- Maven 模型版本 -->
     <modelVersion>4.0.0</modelVersion>
+    <!-- 项目的唯一标识符 -->
     <artifactId>yudao-module-system-api</artifactId>
+    <!-- 项目打包方式 -->
     <packaging>jar</packaging>
-
+    <!-- 项目名称 -->
     <name>${project.artifactId}</name>
+    <!-- 项目描述 -->
     <description>
         system 模块 API，暴露给其它模块调用
     </description>
 
 
+    <!-- 用于指定当前项目的父项目信息 -->
     <parent>
         <groupId>cn.iocoder.boot</groupId>
         <artifactId>yudao-module-system</artifactId>
@@ -23,6 +27,7 @@
     </parent>
 
 
+    <!-- 外部依赖库 -->
     <dependencies>
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
@@ -36,5 +41,6 @@
             <optional>true</optional>
         </dependency>
     </dependencies>
+
 
 </project>

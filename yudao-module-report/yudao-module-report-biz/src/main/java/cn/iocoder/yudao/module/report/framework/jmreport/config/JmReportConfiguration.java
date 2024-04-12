@@ -9,10 +9,14 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 积木报表的配置类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:52
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.积木报表的配置类
+ *      2.
  */
+
 @Configuration(proxyBeanMethods = false)
 @ComponentScan(basePackages = "org.jeecg.modules.jmreport") // 扫描积木报表的包
 public class JmReportConfiguration {

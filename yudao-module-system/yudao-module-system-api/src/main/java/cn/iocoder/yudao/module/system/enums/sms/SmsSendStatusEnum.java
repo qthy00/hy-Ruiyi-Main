@@ -3,12 +3,16 @@ package cn.iocoder.yudao.module.system.enums.sms;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+
 /**
- * 短信的发送状态枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:28
  *
- * @author zzf
- * @date 2021/2/1 13:39
+ *  代码说明：
+ *      1.短信的发送状态枚举
+ *      2.
  */
+
 @Getter
 @AllArgsConstructor
 public enum SmsSendStatusEnum {

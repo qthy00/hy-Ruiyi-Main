@@ -11,10 +11,14 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * 取消绑定社交用户 Request DTO
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:40
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.取消绑定社交用户 Request DTO
+ *      2.
  */
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

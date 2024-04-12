@@ -7,10 +7,14 @@ import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
- * 站内信发送给 Admin 或者 Member 用户
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:46
  *
- * @author xrcoder
+ *  代码说明：
+ *      1.站内信发送给 Admin 或者 Member 用户
+ *      2.
  */
+
 @Data
 public class NotifySendSingleToUserReqDTO {
 

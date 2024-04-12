@@ -7,10 +7,14 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * OAuth2.0 访问令牌的信息 Response DTO
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:44
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.OAuth2.0 访问令牌的信息 Response DTO
+ *      2.
  */
+
 @Data
 @Accessors(chain = true)
 public class OAuth2AccessTokenRespDTO implements Serializable {

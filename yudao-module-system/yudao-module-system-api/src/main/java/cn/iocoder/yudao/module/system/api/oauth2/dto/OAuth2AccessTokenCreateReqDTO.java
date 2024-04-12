@@ -9,10 +9,14 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * OAuth2.0 访问令牌创建 Request DTO
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:44
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.OAuth2.0 访问令牌创建 Request DTO
+ *      2.
  */
+
 @Data
 public class OAuth2AccessTokenCreateReqDTO implements Serializable {
 

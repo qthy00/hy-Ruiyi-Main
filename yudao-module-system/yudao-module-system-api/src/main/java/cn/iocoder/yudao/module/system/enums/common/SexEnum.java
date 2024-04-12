@@ -3,11 +3,16 @@ package cn.iocoder.yudao.module.system.enums.common;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+
 /**
- * 性别的枚举值
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:37
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.性别的枚举值
+ *      2.
  */
+
 @Getter
 @AllArgsConstructor
 public enum SexEnum {

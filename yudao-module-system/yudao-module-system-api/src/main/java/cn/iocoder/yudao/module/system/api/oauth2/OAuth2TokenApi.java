@@ -7,10 +7,14 @@ import cn.iocoder.yudao.module.system.api.oauth2.dto.OAuth2AccessTokenRespDTO;
 import jakarta.validation.Valid;
 
 /**
- * OAuth2.0 Token API 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:44
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.OAuth2.0 Token API 接口
+ *      2.
  */
+
 public interface OAuth2TokenApi {
 
     /**

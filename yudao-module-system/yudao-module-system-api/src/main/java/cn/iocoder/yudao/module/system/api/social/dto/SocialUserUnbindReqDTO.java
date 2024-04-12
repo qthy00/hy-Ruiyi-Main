@@ -11,10 +11,14 @@ import jakarta.validation.constraints.NotNull;
 import lombok.NoArgsConstructor;
 
 /**
- * 社交绑定 Request DTO，使用 code 授权码
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:40
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.社交绑定 Request DTO，使用 code 授权码
+ *      2.
  */
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

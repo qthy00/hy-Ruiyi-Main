@@ -35,25 +35,25 @@
         <!-- 核心框架 功能模块-->
         <module>yudao-framework</module>
         <!-- 工作流程 功能模块-->
-        <module>yudao-module-bpm</module>
+<!--        <module>yudao-module-bpm</module>-->
         <!-- CMS 功能模块 -->
         <module>yudao-module-cms</module>
         <!-- CRM 功能模块 -->
-        <module>yudao-module-crm</module>
+<!--        <module>yudao-module-crm</module>-->
         <!-- ERP 功能模块-->
-        <module>yudao-module-erp</module>
+<!--        <module>yudao-module-erp</module>-->
         <!-- 基础设施 功能模块-->
         <module>yudao-module-infra</module>
         <!-- 商城 功能模块 -->
-        <module>yudao-module-mall</module>
+<!--        <module>yudao-module-mall</module>-->
         <!-- 会员中心 功能模块-->
         <module>yudao-module-member</module>
         <!-- 微信公众号 功能模块 -->
-        <module>yudao-module-mp</module>
+<!--        <module>yudao-module-mp</module>-->
         <!-- 支付 功能模块 -->
         <module>yudao-module-pay</module>
         <!-- 大屏报表 功能模块 -->
-        <module>yudao-module-report</module>
+<!--        <module>yudao-module-report</module>-->
         <!-- 各种 module 拓展 -->
         <module>yudao-module-system</module>
         <!-- Server 主项目 -->

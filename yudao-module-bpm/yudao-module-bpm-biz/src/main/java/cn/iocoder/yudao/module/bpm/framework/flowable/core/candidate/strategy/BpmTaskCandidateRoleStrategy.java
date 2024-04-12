@@ -12,10 +12,14 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 
 /**
- * 角色 {@link BpmTaskCandidateStrategy} 实现类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:43
  *
- * @author kyle
+ *  代码说明：
+ *      1.角色 {@link BpmTaskCandidateStrategy} 实现类
+ *      2.
  */
+
 @Component
 public class BpmTaskCandidateRoleStrategy implements BpmTaskCandidateStrategy {
 

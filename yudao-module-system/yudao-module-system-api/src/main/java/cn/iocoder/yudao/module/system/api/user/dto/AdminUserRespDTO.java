@@ -5,11 +5,16 @@ import lombok.Data;
 
 import java.util.Set;
 
+
 /**
- * Admin 用户 Response DTO
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:38
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.Admin 用户 Response DTO
+ *      2.
  */
+
 @Data
 public class AdminUserRespDTO {
 

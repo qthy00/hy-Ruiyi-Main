@@ -5,13 +5,16 @@ import org.flowable.engine.delegate.DelegateExecution;
 
 import java.util.Set;
 
+
 /**
- * BPM 任务的候选人的策略接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:43
  *
- * 例如说：分配审批人
- *
- * @author 芋道源码
+ *  代码说明：
+ *      1.BPM 任务的候选人的策略接口
+ *      2.例如说：分配审批人
  */
+
 public interface BpmTaskCandidateStrategy {
 
     /**

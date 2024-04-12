@@ -8,10 +8,14 @@ import cn.iocoder.yudao.module.system.api.social.dto.SocialUserUnbindReqDTO;
 import jakarta.validation.Valid;
 
 /**
- * 社交用户的 API 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:39
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.社交用户的 API 接口
+ *      2.
  */
+
 public interface SocialUserApi {
 
     /**

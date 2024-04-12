@@ -7,11 +7,16 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
+
 /**
- * 用户短信验证码发送场景的枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:29
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.用户短信验证码发送场景的枚举
+ *      2.
  */
+
 @Getter
 @AllArgsConstructor
 public enum SmsSceneEnum implements IntArrayValuable {

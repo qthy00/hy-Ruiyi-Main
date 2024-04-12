@@ -9,8 +9,14 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 
 /**
- * Report 模块的 Security 配置
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:51
+ *
+ *  代码说明：
+ *      1.Report 模块的 Security 配置
+ *      2.
  */
+
 @Configuration("reportSecurityConfiguration")
 public class SecurityConfiguration {
 

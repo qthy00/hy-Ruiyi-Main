@@ -8,10 +8,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 错误码 Api 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:47
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.错误码 Api 接口
+ *      2.
  */
+
 public interface ErrorCodeApi {
 
     /**

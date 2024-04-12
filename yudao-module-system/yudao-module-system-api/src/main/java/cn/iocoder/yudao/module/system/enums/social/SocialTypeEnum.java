@@ -7,11 +7,16 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
+
 /**
- * 社交平台的类型枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:27
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.社交平台的类型枚举
+ *      2.
  */
+
 @Getter
 @AllArgsConstructor
 public enum SocialTypeEnum implements IntArrayValuable {

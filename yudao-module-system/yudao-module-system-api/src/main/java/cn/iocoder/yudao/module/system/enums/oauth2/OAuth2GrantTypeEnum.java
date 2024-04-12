@@ -4,11 +4,17 @@ import cn.hutool.core.util.ArrayUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+
 /**
- * OAuth2 授权类型（模式）的枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:34
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.OAuth2 授权类型（模式）的枚举
+ *      2.
  */
+
+
 @AllArgsConstructor
 @Getter
 public enum OAuth2GrantTypeEnum {

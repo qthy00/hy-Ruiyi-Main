@@ -3,10 +3,14 @@ package cn.iocoder.yudao.module.system.api.sensitiveword;
 import java.util.List;
 
 /**
- * 敏感词 API 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:41
  *
- * @author 永不言败
+ *  代码说明：
+ *      1.敏感词 API 接口
+ *      2.
  */
+
 public interface SensitiveWordApi {
 
     /**

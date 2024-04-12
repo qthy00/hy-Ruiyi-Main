@@ -8,10 +8,14 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 字典数据 API 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:47
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.字典数据 API 接口
+ *      2.
  */
+
 public interface DictDataApi {
 
     /**
