@@ -21,7 +21,7 @@
     </description>
 
 
-
+    <!-- 用于指定当前项目的父项目信息 -->
     <parent>
         <groupId>cn.iocoder.boot</groupId>
         <artifactId>yudao</artifactId>
@@ -29,7 +29,7 @@
     </parent>
 
 
-
+    <!-- 模块列表 -->
     <modules>
         <module>yudao-module-report-api</module>
         <module>yudao-module-report-biz</module>

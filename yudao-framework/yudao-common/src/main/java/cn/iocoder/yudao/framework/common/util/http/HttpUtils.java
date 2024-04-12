@@ -15,10 +15,14 @@ import java.nio.charset.Charset;
 import java.util.Map;
 
 /**
- * HTTP 工具类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:54
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.HTTP 工具类
+ *      2.
  */
+
 public class HttpUtils {
 
     @SuppressWarnings("unchecked")

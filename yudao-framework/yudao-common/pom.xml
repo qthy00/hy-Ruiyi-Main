@@ -2,19 +2,31 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+
+    <!-- Maven 模型版本 -->
+    <modelVersion>4.0.0</modelVersion>
+    <!-- 项目的组织ID -->
+    <artifactId>yudao-common</artifactId>
+    <!-- 项目打包方式 -->
+    <packaging>jar</packaging>
+    <!-- 项目名称 -->
+    <name>${project.artifactId}</name>
+    <!-- 项目描述 -->
+    <description>定义基础 pojo 类、枚举、工具类等等</description>
+    <!-- 项目的URL -->
+    <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
+
+
+    <!-- 用于指定当前项目的父项目信息 -->
     <parent>
         <groupId>cn.iocoder.boot</groupId>
         <artifactId>yudao-framework</artifactId>
         <version>${revision}</version>
     </parent>
-    <modelVersion>4.0.0</modelVersion>
-    <artifactId>yudao-common</artifactId>
-    <packaging>jar</packaging>
 
-    <name>${project.artifactId}</name>
-    <description>定义基础 pojo 类、枚举、工具类等等</description>
-    <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
+    <!-- 外部依赖库 -->
     <dependencies>
         <!-- Spring 核心 -->
         <dependency>

@@ -4,9 +4,17 @@ import cn.iocoder.yudao.framework.common.exception.enums.ServiceErrorCodeRange;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+
 /**
- * 业务逻辑异常 Exception
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:46
+ *
+ *  代码说明：
+ *      1.业务逻辑异常 Exception
+ *      2.
  */
+
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 public final class ServiceException extends RuntimeException {

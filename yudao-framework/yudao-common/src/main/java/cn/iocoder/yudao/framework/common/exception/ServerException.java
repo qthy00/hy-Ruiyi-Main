@@ -4,9 +4,17 @@ import cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstant
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+
 /**
- * 服务器异常 Exception
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:45
+ *
+ *  代码说明：
+ *      1.服务器异常 Exception
+ *      2.
  */
+
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 public final class ServerException extends RuntimeException {
