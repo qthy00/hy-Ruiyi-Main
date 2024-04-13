@@ -1,10 +1,15 @@
 package cn.iocoder.yudao.framework.common.core;
 
+
 /**
- * 可生成 Int 数组的接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:35
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.可生成 Int 数组的接口
+ *      2.
  */
+
 public interface IntArrayValuable {
 
     /**

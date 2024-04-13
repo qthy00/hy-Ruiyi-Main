@@ -4,18 +4,20 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 
-
+    <!-- Maven 模型版本 -->
     <modelVersion>4.0.0</modelVersion>
+    <!-- 项目的唯一标识符 -->
     <artifactId>yudao-module-cms</artifactId>
+    <!-- 项目打包方式 -->
     <packaging>pom</packaging>
-
+    <!-- 项目名称 -->
     <name>${project.artifactId}</name>
+    <!-- 项目描述 -->
     <description>
-        crm 包下，客户关系管理（Customer Relationship Management）。
-        例如说：客户、联系人、商机、合同、回款等等
+        cms内容管理
     </description>
 
-
+    <!-- 用于指定当前项目的父项目信息 -->
     <parent>
         <groupId>cn.iocoder.boot</groupId>
         <artifactId>yudao</artifactId>

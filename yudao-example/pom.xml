@@ -3,21 +3,31 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
-
     <!-- 由于方便大家拷贝，使用不使用 yudao 作为 Maven parent -->
 
+    <!-- 测试模块 -->
 
+
+    <!-- Maven 模型版本 -->
     <modelVersion>4.0.0</modelVersion>
+    <!-- 项目的组织ID -->
     <groupId>cn.iocoder.boot</groupId>
+    <!-- 项目的唯一标识符 -->
     <artifactId>yudao-example</artifactId>
+    <!-- 项目的版本 -->
     <version>1.0.0-snapshot</version>
+    <!-- 项目打包方式 -->
     <packaging>pom</packaging>
+    <!-- 项目名称 -->
     <name>${project.artifactId}</name>
+    <!-- 项目描述 -->
     <description>提供各种示例，例如说：SSO 单点登录</description>
+    <!-- 项目的URL -->
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
 
 
+    <!-- 模块列表 -->
     <modules>
         <module>yudao-sso-demo-by-code</module>
         <module>yudao-sso-demo-by-password</module>

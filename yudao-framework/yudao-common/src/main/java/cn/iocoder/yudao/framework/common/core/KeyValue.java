@@ -6,11 +6,17 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
+
 /**
- * Key Value 的键值对
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:36
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.Key Value 的键值对
+ *      2.
  */
+
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

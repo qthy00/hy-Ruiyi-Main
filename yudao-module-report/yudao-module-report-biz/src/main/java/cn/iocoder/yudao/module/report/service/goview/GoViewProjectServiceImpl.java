@@ -17,10 +17,14 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.GO_VIEW_PROJECT_NOT_EXISTS;
 
 /**
- * GoView 项目 Service 实现类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:50
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.GoView 项目 Service 实现类
+ *      2.
  */
+
 @Service
 @Validated
 public class GoViewProjectServiceImpl implements GoViewProjectService {

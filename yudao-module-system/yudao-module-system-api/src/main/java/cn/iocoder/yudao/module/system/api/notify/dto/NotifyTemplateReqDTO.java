@@ -7,6 +7,15 @@ import lombok.Data;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
+/**
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:48
+ * 
+ *  代码说明：
+ *      1.
+ *      2.
+ */
+
 @Data
 public class NotifyTemplateReqDTO {
 

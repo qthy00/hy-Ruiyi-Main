@@ -6,11 +6,17 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 
+
 /**
- * 终端的枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:41
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.终端的枚举
+ *      2.
  */
+
+
 @RequiredArgsConstructor
 @Getter
 public enum TerminalEnum implements IntArrayValuable {

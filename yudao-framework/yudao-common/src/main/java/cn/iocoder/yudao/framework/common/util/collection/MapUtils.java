@@ -12,11 +12,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+
 /**
- * Map 工具类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:47
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.Map 工具类
+ *      2.
  */
+
+
 public class MapUtils {
 
     /**

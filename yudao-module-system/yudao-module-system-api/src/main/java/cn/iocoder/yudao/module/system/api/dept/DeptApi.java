@@ -8,10 +8,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 部门 API 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:48
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.部门 API 接口
+ *      2.
  */
+
 public interface DeptApi {
 
     /**

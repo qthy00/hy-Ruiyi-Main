@@ -7,10 +7,14 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * 错误码自动生成 DTO
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:47
  *
- * @author dylan
+ *  代码说明：
+ *      1.错误码自动生成 DTO
+ *      2.
  */
+
 @Data
 @Accessors(chain = true)
 public class ErrorCodeAutoGenerateReqDTO {

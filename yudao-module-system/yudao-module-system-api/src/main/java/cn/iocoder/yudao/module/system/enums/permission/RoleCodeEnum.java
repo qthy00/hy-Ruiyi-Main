@@ -4,9 +4,16 @@ import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+
 /**
- * 角色标识枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:31
+ *
+ *  代码说明：
+ *      1.角色标识枚举
+ *      2.
  */
+
 @Getter
 @AllArgsConstructor
 public enum RoleCodeEnum {

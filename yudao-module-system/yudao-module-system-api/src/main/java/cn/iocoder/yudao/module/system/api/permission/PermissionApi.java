@@ -6,10 +6,14 @@ import java.util.Collection;
 import java.util.Set;
 
 /**
- * 权限 API 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:44
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.权限 API 接口
+ *      2.
  */
+
 public interface PermissionApi {
 
     /**

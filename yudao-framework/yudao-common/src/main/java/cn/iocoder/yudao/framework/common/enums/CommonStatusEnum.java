@@ -7,11 +7,17 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
+
 /**
- * 通用状态枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:36
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.通用状态枚举
+ *      2.
  */
+
+
 @Getter
 @AllArgsConstructor
 public enum CommonStatusEnum implements IntArrayValuable {

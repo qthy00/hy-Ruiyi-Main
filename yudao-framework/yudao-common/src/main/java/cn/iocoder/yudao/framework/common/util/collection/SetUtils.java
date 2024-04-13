@@ -4,11 +4,17 @@ import cn.hutool.core.collection.CollUtil;
 
 import java.util.Set;
 
+
 /**
- * Set 工具类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:48
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.Set 工具类
+ *      2.
  */
+
+
 public class SetUtils {
 
     @SafeVarargs

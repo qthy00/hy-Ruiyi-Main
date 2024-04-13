@@ -3,10 +3,14 @@ package cn.iocoder.yudao.module.report.service.goview;
 import cn.iocoder.yudao.module.report.controller.admin.goview.vo.data.GoViewDataRespVO;
 
 /**
- * GoView 数据 Service 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:51
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.GoView 数据 Service 接口
+ *      2.
  */
+
 public interface GoViewDataService {
 
     /**

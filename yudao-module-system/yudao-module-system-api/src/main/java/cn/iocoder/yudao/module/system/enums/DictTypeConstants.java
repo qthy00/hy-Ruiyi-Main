@@ -1,10 +1,18 @@
 package cn.iocoder.yudao.module.system.enums;
 
+
+
+
 /**
- * System 字典类型的枚举类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:27
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.System 字典类型的枚举类
+ *      2.
  */
+
+
 public interface DictTypeConstants {
 
     String USER_TYPE = "user_type"; // 用户类型

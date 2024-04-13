@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.framework.common.exception.enums;
 
+
 /**
  * 业务异常的错误码区间，解决：解决各模块错误码定义，避免重复，在此只声明不做实际使用
  *
@@ -25,8 +26,11 @@ package cn.iocoder.yudao.framework.common.exception.enums;
  *       不限制规则。
  *       一般建议，每个模块自增。
  *
- * @author 芋道源码
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:44
  */
+
+
 public class ServiceErrorCodeRange {
 
     // 模块 infra 错误码区间 [1-001-000-000 ~ 1-002-000-000)

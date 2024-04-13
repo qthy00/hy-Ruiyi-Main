@@ -9,11 +9,17 @@ import java.time.Duration;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
+
 /**
- * Cache 工具类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:47
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.Cache 工具类
+ *      2.
  */
+
+
 public class CacheUtils {
 
     public static <K, V> LoadingCache<K, V> buildAsyncReloadingCache(Duration duration, CacheLoader<K, V> loader) {

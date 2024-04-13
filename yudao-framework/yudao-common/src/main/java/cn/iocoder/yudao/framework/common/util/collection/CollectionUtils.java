@@ -12,11 +12,17 @@ import java.util.stream.Stream;
 
 import static java.util.Arrays.asList;
 
+
 /**
- * Collection 工具类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:47
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.Collection 工具类
+ *      2.
  */
+
+
 public class CollectionUtils {
 
     public static boolean containsAny(Object source, Object... targets) {

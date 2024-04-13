@@ -1,11 +1,15 @@
 package cn.iocoder.yudao.module.system.enums;
 
+
 /**
- * System 操作日志枚举
- * 目的：统一管理，也减少 Service 里各种“复杂”字符串
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:26
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.System 操作日志枚举
+ *      2.目的：统一管理，也减少 Service 里各种“复杂”字符串
  */
+
 public interface LogRecordConstants {
 
     // ======================= SYSTEM_USER 用户 =======================

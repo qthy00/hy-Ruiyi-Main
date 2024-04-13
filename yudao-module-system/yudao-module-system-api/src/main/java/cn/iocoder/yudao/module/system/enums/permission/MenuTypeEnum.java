@@ -3,11 +3,16 @@ package cn.iocoder.yudao.module.system.enums.permission;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+
 /**
- * 菜单类型枚举类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:33
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.菜单类型枚举类
+ *      2.
  */
+
 @Getter
 @AllArgsConstructor
 public enum MenuTypeEnum {

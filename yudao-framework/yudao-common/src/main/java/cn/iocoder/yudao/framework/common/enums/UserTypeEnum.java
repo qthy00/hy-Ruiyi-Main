@@ -7,9 +7,17 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
+
 /**
- * 全局用户类型枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 7:41
+ *
+ *  代码说明：
+ *      1.全局用户类型枚举
+ *      2.
  */
+
+
 @AllArgsConstructor
 @Getter
 public enum UserTypeEnum implements IntArrayValuable {

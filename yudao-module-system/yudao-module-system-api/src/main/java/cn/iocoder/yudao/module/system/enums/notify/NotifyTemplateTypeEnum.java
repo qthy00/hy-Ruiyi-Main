@@ -3,11 +3,18 @@ package cn.iocoder.yudao.module.system.enums.notify;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+
+
 /**
- * 通知模板类型枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:35
  *
- * @author HUIHUI
+ *  代码说明：
+ *      1.通知模板类型枚举
+ *      2.
  */
+
+
 @Getter
 @AllArgsConstructor
 public enum NotifyTemplateTypeEnum {

@@ -6,11 +6,16 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
+
 /**
- * 错误码的类型枚举
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:36
  *
- * @author dylan
+ *  代码说明：
+ *      1.错误码的类型枚举
+ *      2.
  */
+
 @AllArgsConstructor
 @Getter
 public enum ErrorCodeTypeEnum implements IntArrayValuable {

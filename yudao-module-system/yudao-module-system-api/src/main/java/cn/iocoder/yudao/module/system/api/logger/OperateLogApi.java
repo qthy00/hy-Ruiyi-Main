@@ -7,10 +7,14 @@ import cn.iocoder.yudao.module.system.api.logger.dto.OperateLogRespDTO;
 import jakarta.validation.Valid;
 
 /**
- * 操作日志 API 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:46
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.操作日志 API 接口
+ *      2.
  */
+
 public interface OperateLogApi {
 
     /**

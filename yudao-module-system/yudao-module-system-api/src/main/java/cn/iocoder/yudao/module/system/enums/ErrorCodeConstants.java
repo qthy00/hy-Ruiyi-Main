@@ -2,11 +2,17 @@ package cn.iocoder.yudao.module.system.enums;
 
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 
+
 /**
- * System 错误码枚举类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:26
  *
- * system 系统，使用 1-002-000-000 段
+ *  代码说明：
+ *      1.System 错误码枚举类
+ *      2.system 系统，使用 1-002-000-000 段
  */
+
+
 public interface ErrorCodeConstants {
 
     // ========== AUTH 模块 1-002-000-000 ==========

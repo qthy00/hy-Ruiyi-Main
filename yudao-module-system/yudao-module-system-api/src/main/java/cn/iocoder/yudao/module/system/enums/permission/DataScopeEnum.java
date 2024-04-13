@@ -6,13 +6,16 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
+
 /**
- * 数据范围枚举类
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:33
  *
- * 用于实现数据级别的权限
- *
- * @author 芋道源码
+ *  代码说明：
+ *      1.数据范围枚举类
+ *      2.用于实现数据级别的权限
  */
+
 @Getter
 @AllArgsConstructor
 public enum DataScopeEnum implements IntArrayValuable {

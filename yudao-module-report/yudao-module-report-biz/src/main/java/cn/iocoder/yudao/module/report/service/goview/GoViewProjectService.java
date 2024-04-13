@@ -9,10 +9,14 @@ import cn.iocoder.yudao.module.report.dal.dataobject.goview.GoViewProjectDO;
 import jakarta.validation.Valid;
 
 /**
- * GoView 项目 Service 接口
+ * @author 好游-叶福东
+ * @date 2024年04月12日 13:51
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.GoView 项目 Service 接口
+ *      2.
  */
+
 public interface GoViewProjectService {
 
     /**
