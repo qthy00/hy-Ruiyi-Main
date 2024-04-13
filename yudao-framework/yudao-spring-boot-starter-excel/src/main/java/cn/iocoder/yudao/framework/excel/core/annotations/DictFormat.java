@@ -6,6 +6,7 @@ import java.lang.annotation.*;
  * 字典格式化
  *
  * 实现将字典数据的值，格式化成字典数据的标签
+ * @author qthy-Lilia
  */
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)

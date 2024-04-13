@@ -334,6 +334,12 @@ public class GlobalExceptionHandler {
                     "[支付模块 - 表结构未导入]");
 //                    "[支付模块 qthy-module-pay - 表结构未导入]");
         }
+        // 8. CMS 系统
+        if (message.contains("cms_")) {
+            log.error("[CMS 系统 - 表结构未导入]");
+            return CommonResult.error(NOT_IMPLEMENTED.getCode(),
+                    "[CMS 系统 - 表结构未导入]");
+        }
         return null;
     }
 
