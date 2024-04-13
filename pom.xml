@@ -34,6 +34,8 @@
         <module>yudao-example</module>
         <!-- 核心框架 功能模块-->
         <module>yudao-framework</module>
+        <!-- BBS 功能模块 -->
+        <module>yudao-module-bbs</module>
         <!-- 工作流程 功能模块-->
 <!--        <module>yudao-module-bpm</module>-->
         <!-- CMS 功能模块 -->
@@ -45,7 +47,7 @@
         <!-- 基础设施 功能模块-->
         <module>yudao-module-infra</module>
         <!-- 商城 功能模块 -->
-<!--        <module>yudao-module-mall</module>-->
+        <module>yudao-module-mall</module>
         <!-- 会员中心 功能模块-->
         <module>yudao-module-member</module>
         <!-- 微信公众号 功能模块 -->
