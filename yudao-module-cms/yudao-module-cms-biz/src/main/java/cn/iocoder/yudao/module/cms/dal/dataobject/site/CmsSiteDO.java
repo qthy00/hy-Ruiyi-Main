@@ -15,8 +15,8 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *
  * @author 叶福东
  */
-@TableName("cms_site")
-@KeySequence("cms_site_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName("cms_settings_website")
+@KeySequence("cms_settings_website_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -28,7 +28,8 @@ public class CmsSiteDO extends BaseDO {
     /**
      * 站点ID
      */
-    @TableId(type = IdType.ASSIGN_ID)
+//    @TableId(type = IdType.ASSIGN_ID)
+    @TableId
     private Long id;
     /**
      * 父站点ID
@@ -69,7 +70,7 @@ public class CmsSiteDO extends BaseDO {
     /**
      * 状态
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 枚举 {@link TODO common_status 对应的类}
      */
     private Integer status;
     /**

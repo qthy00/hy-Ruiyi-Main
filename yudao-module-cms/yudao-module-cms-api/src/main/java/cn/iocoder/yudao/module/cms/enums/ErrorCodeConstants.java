@@ -15,4 +15,7 @@ public interface ErrorCodeConstants {
     ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(1105, "用户评论不存在");
 
     ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(1106, "用户反馈不存在");
+
+    // ========== 网站管理 - 站群 TODO 补充编号 ==========
+    ErrorCode SETTINGS_WEBSITE_NOT_EXISTS = new ErrorCode(9001, "网站管理 - 站群不存在");
 }

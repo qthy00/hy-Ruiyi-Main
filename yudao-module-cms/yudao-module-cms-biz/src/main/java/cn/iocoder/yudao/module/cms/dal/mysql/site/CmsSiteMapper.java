@@ -20,8 +20,8 @@ public interface CmsSiteMapper extends BaseMapperX<CmsSiteDO> {
     default PageResult<CmsSiteDO> selectPage(CmsSitePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsSiteDO>()
                 .likeIfPresent(CmsSiteDO::getName, reqVO.getName())
-                .eqIfPresent(CmsSiteDO::getStatus, reqVO.getStatus())
-                .betweenIfPresent(CmsSiteDO::getCreateTime, reqVO.getCreateTime())
+//                .eqIfPresent(CmsSiteDO::getStatus, reqVO.getStatus())
+//                .betweenIfPresent(CmsSiteDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(CmsSiteDO::getId));
     }
 
