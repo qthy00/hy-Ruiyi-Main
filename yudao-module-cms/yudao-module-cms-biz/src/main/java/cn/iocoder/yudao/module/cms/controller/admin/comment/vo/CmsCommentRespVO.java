@@ -29,12 +29,12 @@ public class CmsCommentRespVO {
 
     @Schema(description = "是否匿名", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty(value = "是否匿名", converter = DictConvert.class)
-    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("BOOLEAN_STRING") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
     private Boolean anonymous;
 
     @Schema(description = "是否可见，true:显示false:隐藏")
     @ExcelProperty(value = "是否可见，true:显示false:隐藏", converter = DictConvert.class)
-    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("BOOLEAN_STRING") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
     private Boolean visible;
 
     @Schema(description = "关联信息id", requiredMode = Schema.RequiredMode.REQUIRED, example = "8860")

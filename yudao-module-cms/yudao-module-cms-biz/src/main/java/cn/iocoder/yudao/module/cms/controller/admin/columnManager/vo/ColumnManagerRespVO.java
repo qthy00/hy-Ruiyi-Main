@@ -1,0 +1,95 @@
+package cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.*;
+import java.util.*;
+import java.util.*;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDateTime;
+import com.alibaba.excel.annotation.*;
+import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
+import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024/4/15 16:45
+ **/
+
+@Schema(description = "管理后台 - 栏目管理 Response VO")
+@Data
+@ExcelIgnoreUnannotated
+public class ColumnManagerRespVO {
+
+    @Schema(description = "栏目id", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("栏目id")
+    private Long id;
+
+    @Schema(description = "父栏目id", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("父栏目id")
+    private Long parentId;
+
+    @Schema(description = "站点ID", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("站点ID")
+    private Long siteId;
+
+    @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("栏目名称")
+    private String className;
+
+    @Schema(description = "父栏目id合集【逗号分割】")
+    @ExcelProperty("父栏目id合集【逗号分割】")
+    private String parentList;
+
+    @Schema(description = "子栏目id合集【逗号分割】")
+    @ExcelProperty("子栏目id合集【逗号分割】")
+    private String sonList;
+
+    @Schema(description = "栏目缩略图")
+    @ExcelProperty("栏目缩略图")
+    private String classImage;
+
+    @Schema(description = "栏目简介")
+    @ExcelProperty("栏目简介")
+    private String introduction;
+
+    @Schema(description = "栏目点击数", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("栏目点击数")
+    private Long onclick;
+
+    @Schema(description = "栏目绑定域名")
+    @ExcelProperty("栏目绑定域名")
+    private String classUrl;
+
+    @Schema(description = "显示总记录数", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("显示总记录数")
+    private Integer maxNum;
+
+    @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("排序")
+    private Integer myOrder;
+
+    @Schema(description = "是否需要审核", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty(value = "是否需要审核", converter = DictConvert.class)
+    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    private Boolean isChecked;
+
+    @Schema(description = "是否开启评论", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty(value = "是否开启评论", converter = DictConvert.class)
+    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    private Boolean isOpenComment;
+
+    @Schema(description = "是否开放投稿", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty(value = "是否开放投稿", converter = DictConvert.class)
+    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    private Boolean isOpenContribute;
+
+    @Schema(description = "状态")
+    @ExcelProperty(value = "状态", converter = DictConvert.class)
+    @DictFormat("common_status") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    private Integer status;
+
+    @Schema(description = "创建时间")
+    @ExcelProperty("创建时间")
+    private LocalDateTime createTime;
+
+}

@@ -42,14 +42,10 @@ public class CmsCommentDO extends BaseDO {
     private String userAvatar;
     /**
      * 是否匿名
-     *
-     * 枚举 {@link TODO infra_boolean_string 对应的类}
      */
     private Boolean anonymous;
     /**
      * 是否可见，true:显示false:隐藏
-     *
-     * 枚举 {@link TODO infra_boolean_string 对应的类}
      */
     private Boolean visible;
     /**

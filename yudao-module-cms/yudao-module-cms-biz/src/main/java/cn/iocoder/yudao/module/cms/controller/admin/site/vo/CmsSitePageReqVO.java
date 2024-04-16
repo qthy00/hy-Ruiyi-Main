@@ -10,8 +10,11 @@ import java.time.LocalDateTime;
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
 /**
- * @author qthy-Lilia
- */
+ * @author Lilia
+ * @Description
+ * @date 2024/4/15 12:13
+ **/
+
 @Schema(description = "管理后台 - 网站管理分页 Request VO")
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -27,11 +30,11 @@ public class CmsSitePageReqVO extends PageParam {
     @Schema(description = "icp信息")
     private String icp;
 
-//    @Schema(description = "状态", example = "0")
-//    private Integer status;
-//
-//    @Schema(description = "创建时间")
-//    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-//    private LocalDateTime[] createTime;
+    @Schema(description = "状态", example = "0")
+    private Integer status;
+
+    @Schema(description = "创建时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] createTime;
 
 }

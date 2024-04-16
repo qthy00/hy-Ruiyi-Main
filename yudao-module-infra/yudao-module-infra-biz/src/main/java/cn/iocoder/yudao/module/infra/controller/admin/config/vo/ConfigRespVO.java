@@ -10,6 +10,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * @author qthy-Lilia
+ */
 @Schema(description = "管理后台 - 参数配置信息 Response VO")
 @Data
 @ExcelIgnoreUnannotated

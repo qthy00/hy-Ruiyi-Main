@@ -2,11 +2,20 @@ package cn.iocoder.yudao.module.cms.enums;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 
 /**
- * @author qthy-Lilia
- */
+ * @author Lilia
+ * @Description
+ * @date 2024/4/15 11:38
+ **/
 public interface ErrorCodeConstants {
     ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(1101, "记录不存在");
-    ErrorCode COLUMN_SETUP_NOT_EXISTS = new ErrorCode(1102, "栏目设置不存在");
+
+    //栏目设置相关
+    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1102, "栏目管理不存在");
+    ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(11021, "栏目存在子栏目管理，无法删除");
+    ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(11022,"父级栏目不存在");
+    ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(11023, "不能设置自己为父栏目管理");
+    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(11024, "已经存在该栏目名称的栏目");
+    ErrorCode COLUMN_MANAGER_PARENT_IS_CHILD = new ErrorCode(11025, "不能设置自己的子栏目为父级");
 
     ErrorCode SITE_NOT_EXISTS = new ErrorCode(1103, "网站管理不存在");
 
@@ -16,6 +25,4 @@ public interface ErrorCodeConstants {
 
     ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(1106, "用户反馈不存在");
 
-    // ========== 网站管理 - 站群 TODO 补充编号 ==========
-    ErrorCode SETTINGS_WEBSITE_NOT_EXISTS = new ErrorCode(9001, "网站管理 - 站群不存在");
 }

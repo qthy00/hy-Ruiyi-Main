@@ -1,0 +1,55 @@
+package cn.iocoder.yudao.module.cms.service.columnManager;
+
+import java.util.*;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.ColumnManagerDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+
+/**
+ * 栏目管理 Service 接口
+ *
+ * @author Lilia
+ */
+public interface ColumnManagerService {
+
+    /**
+     * 创建栏目管理
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createColumnManager(@Valid ColumnManagerSaveReqVO createReqVO);
+
+    /**
+     * 更新栏目管理
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateColumnManager(@Valid ColumnManagerSaveReqVO updateReqVO);
+
+    /**
+     * 删除栏目管理
+     *
+     * @param id 编号
+     */
+    void deleteColumnManager(Long id);
+
+    /**
+     * 获得栏目管理
+     *
+     * @param id 编号
+     * @return 栏目管理
+     */
+    ColumnManagerDO getColumnManager(Long id);
+
+    /**
+     * 获得栏目管理列表
+     *
+     * @param listReqVO 查询条件
+     * @return 栏目管理列表
+     */
+    List<ColumnManagerDO> getColumnManagerList(ColumnManagerListReqVO listReqVO);
+
+}
