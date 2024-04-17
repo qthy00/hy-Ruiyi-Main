@@ -10,10 +10,17 @@ import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.*;
 
 /**
- * 栏目管理 Mapper
+ * @author 好游-叶福东
+ * @date 2024年04月16日 16:33
  *
- * @author Lilia
+ *  代码说明：
+ *      1.操作对应数据表的方法
+ *      2.
  */
+
+
+
+
 @Mapper
 public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
 

@@ -9,10 +9,15 @@ import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
 /**
- * 栏目管理 DO
+ * @author 好游-叶福东
+ * @date 2024年04月16日 16:28
  *
- * @author Lilia
+ *  代码说明：
+ *      1.数据表实体类
+ *      2.
  */
+
+
 @TableName("cms_column_setup")
 @KeySequence("cms_column_setup_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
@@ -57,7 +62,7 @@ public class ColumnManagerDO extends BaseDO {
     /**
      * 栏目缩略图
      */
-    private String classImage;
+//    private String classImage;
     /**
      * 栏目简介
      */

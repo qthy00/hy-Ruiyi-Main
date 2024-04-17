@@ -4,11 +4,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
 import jakarta.validation.constraints.*;
+
+
 /**
- * @author Lilia
- * @Description
- * @date 2024/4/15 12:10
- **/
+ * @author 好游-叶福东
+ * @date 2024年04月16日 16:24
+ *
+ *  代码说明：
+ *      1.用户操作的 新增/修改 数据返回
+ *      2.
+ */
+
 
 @Schema(description = "管理后台 - 栏目管理新增/修改 Request VO")
 @Data
@@ -30,8 +36,8 @@ public class ColumnManagerSaveReqVO {
     @NotEmpty(message = "栏目别名不能为空")
     private String classAliasName;
 
-    @Schema(description = "栏目缩略图")
-    private String classImage;
+//    @Schema(description = "栏目缩略图")
+//    private String classImage;
 
     @Schema(description = "栏目简介")
     private String introduction;

@@ -2,10 +2,16 @@ package cn.iocoder.yudao.module.cms.enums;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 
 /**
- * @author Lilia
- * @Description
- * @date 2024/4/15 11:38
- **/
+ * @author 好游-叶福东
+ * @date 2024年04月16日 16:18
+ *
+ *  代码说明：
+ *      1.异常处理，异常情况的合集
+ *      2.
+ */
+
+
+
 public interface ErrorCodeConstants {
     ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(1101, "记录不存在");
 

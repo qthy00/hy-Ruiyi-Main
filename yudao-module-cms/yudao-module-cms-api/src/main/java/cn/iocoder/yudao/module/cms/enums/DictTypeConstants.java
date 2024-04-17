@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.enums;
 
 /**
  * @author Lilia
- * @Description Infra 字典类型的枚举类
+ * @Description Infra 字典类型的枚举类 常量
  * @date 2024/4/14 21:50
  **/
 public interface DictTypeConstants {

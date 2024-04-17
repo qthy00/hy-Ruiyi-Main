@@ -28,11 +28,17 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.ColumnManagerDO;
 import cn.iocoder.yudao.module.cms.service.columnManager.ColumnManagerService;
+
 /**
- * @author Lilia
- * @Description
- * @date 2024/4/15 15:25
- **/
+ * @author 好游-叶福东
+ * @date 2024年04月16日 16:27
+ *
+ *  代码说明：
+ *      1.控制层
+ *      2.
+ */
+
+
 @Tag(name = "管理后台 - 栏目管理")
 @RestController
 @RequestMapping("/cms/column-manager")

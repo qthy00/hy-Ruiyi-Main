@@ -10,10 +10,14 @@ import org.springframework.format.annotation.DateTimeFormat;
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
 /**
- * @author Lilia
- * @Description
- * @date 2024/4/15 16:19
- **/
+ * @author 好游-叶福东
+ * @date 2024年04月16日 16:23
+ *
+ *  代码说明：
+ *      1.展示列表的视图数据
+ *      2.
+ */
+
 
 @Schema(description = "管理后台 - 栏目管理列表 Request VO")
 @Data

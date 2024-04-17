@@ -9,11 +9,16 @@ import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
 import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
 import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
+
 /**
- * @author Lilia
- * @Description
- * @date 2024/4/15 16:45
- **/
+ * @author 好游-叶福东
+ * @date 2024年04月16日 16:23
+ * 
+ *  代码说明：
+ *      1.响应数据返回
+ *      2.
+ */
+
 
 @Schema(description = "管理后台 - 栏目管理 Response VO")
 @Data
@@ -44,9 +49,9 @@ public class ColumnManagerRespVO {
     @ExcelProperty("子栏目id合集【逗号分割】")
     private String sonList;
 
-    @Schema(description = "栏目缩略图")
-    @ExcelProperty("栏目缩略图")
-    private String classImage;
+//    @Schema(description = "栏目缩略图")
+//    @ExcelProperty("栏目缩略图")
+//    private String classImage;
 
     @Schema(description = "栏目简介")
     @ExcelProperty("栏目简介")
