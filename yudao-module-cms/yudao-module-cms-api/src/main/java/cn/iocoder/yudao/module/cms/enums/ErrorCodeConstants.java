@@ -33,4 +33,9 @@ public interface ErrorCodeConstants {
 
     ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1107, "网站基础设置不存在");
 
+    // ========== 软件类资讯表 - 正常信息 TODO 补充编号 ==========
+    ErrorCode INFO_NEWS_SOFT_PUBLISH_NOT_EXISTS = new ErrorCode(1201, "软件类资讯表 - 正常信息不存在");
+
+
+
 }

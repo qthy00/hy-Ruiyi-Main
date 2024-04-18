@@ -1,0 +1,88 @@
+package cn.iocoder.yudao.module.cms.controller.admin.infonewssoftpublish.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.*;
+
+import java.util.*;
+
+import jakarta.validation.constraints.*;
+
+import java.math.BigDecimal;
+
+@Schema(description = "管理后台 - 软件类资讯表 - 正常信息新增/修改 Request VO")
+@Data
+public class InfoNewsSoftPublishSaveReqVO {
+
+    @Schema(description = "索引id")
+    private Long id;
+
+    @Schema(description = "栏目id")
+    private Long classId;
+
+    @Schema(description = "站点id")
+    private Long siteId;
+
+    @Schema(description = "是否原创-cms_info_original字典", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "是否原创-cms_info_original字典不能为空")
+    private Integer infoOriginal;
+
+    @Schema(description = "标题", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotEmpty(message = "标题不能为空")
+    private String title;
+
+    @Schema(description = "副标题")
+    private String titleSub;
+
+    @Schema(description = "精简一句话")
+    private String titleEssence;
+
+    @Schema(description = "关键字")
+    private String keyword;
+
+    @Schema(description = "标题图片")
+    private String titleImage;
+
+    @Schema(description = "宣传展示图")
+    private String promoImage;
+
+    @Schema(description = "内容简介")
+    private String contentIntro;
+
+    @Schema(description = "内容正文")
+    private String contentText;
+
+    @Schema(description = "关联id", example = "8323")
+    private String linkId;
+
+    @Schema(description = "信息来源")
+    private String infoSource;
+
+    @Schema(description = "是否外链", example = "https://www.qthy.cc")
+    private String chainUrl;
+
+    @Schema(description = "是否推荐")
+    private Boolean paid;
+
+    @Schema(description = "是否有评论(非默认值则读取评论相关表)")
+    private Boolean comment;
+
+    @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "状态不能为空")
+    private Boolean status;
+
+    @Schema(description = "点击次数")
+    private Long countClick;
+
+    @Schema(description = "赞次数")
+    private Long countLike;
+
+    @Schema(description = "踩次数")
+    private Long countDisliking;
+
+    @Schema(description = "收藏次数")
+    private Long countCollection;
+
+    @Schema(description = "评分")
+    private BigDecimal countScore;
+
+}
