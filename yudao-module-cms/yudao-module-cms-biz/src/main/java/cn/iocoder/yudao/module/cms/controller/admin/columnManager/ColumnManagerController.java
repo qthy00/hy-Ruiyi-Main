@@ -17,6 +17,7 @@ import jakarta.validation.*;
 import jakarta.servlet.http.*;
 import java.util.*;
 import java.io.IOException;
+import java.util.stream.Collectors;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -69,6 +70,22 @@ public class ColumnManagerController {
         return success(true);
     }
 
+    @PutMapping("/update-status")
+    @Operation(summary = "修改栏目状态")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
+    public CommonResult<Boolean> updateColumnStatus(@Valid @RequestBody CmsColumnUpdateStatusReqVO reqVO) {
+        columnManagerService.updateColumnStatus(reqVO.getId(), reqVO.getStatus());
+        ColumnManagerDO columnManager = columnManagerService.getColumnManager(reqVO.getId());
+        String sonList = columnManager.getSonList();
+        if(sonList != null){
+            List<Long> sonIdList = columnManagerService.extractIdsFromString(sonList);
+            for (Long sonId : sonIdList) {
+                columnManagerService.updateColumnStatus(sonId, reqVO.getStatus());
+            }
+        }
+        return success(true);
+    }
+
     @DeleteMapping("/delete")
     @Operation(summary = "删除栏目管理")
     @Parameter(name = "id", description = "编号", required = true)
@@ -97,15 +114,15 @@ public class ColumnManagerController {
 
     @GetMapping(value = "/simple-list")
     @Operation(summary = "获取栏目精简信息列表", description = "只包含精简信息，主要用于前端的下拉选项")
-    public CommonResult<List<ColumnManagerRespVO>> getCustomerSimpleList() {
+    public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(Long siteId) {
         ColumnManagerListReqVO reqVO = new ColumnManagerListReqVO();
+        reqVO.setSiteId(siteId);
+        reqVO.setIsLast(false);
+        reqVO.setStatus(0);
         List<ColumnManagerDO> list = columnManagerService.getColumnManagerList(reqVO);
         // 只返回 id、name 精简字段
-        return success(convertList(list, column ->
-                new ColumnManagerRespVO()
-                        .setId(column.getId())
-                        .setParentId(column.getParentId())
-                        .setName(column.getName())));
+        return success(BeanUtils.toBean(list, CmsColumnSimpleRespVO.class));
+
     }
 
     @GetMapping("/export-excel")
@@ -138,9 +155,8 @@ public class ColumnManagerController {
 
     private List<KeyValue<ExcelColumn, List<String>>> builderSelectMap() {
         List<KeyValue<ExcelColumn, List<String>>> selectMap = new ArrayList<>();
-        // 获取栏目下拉数据
-        //Column column = AreaUtils.getArea(Area.ID_CHINA);
-        //selectMap.add(new KeyValue<>(ExcelColumn.G, AreaUtils.getAreaNodePathList(area.getChildren())));
+        // TODO 获取栏目下拉数据
+
         // 获取是否为终极栏目
         List<String> columnLast = dictDataApi.getDictDataLabelList(BOOLEAN_STRING);
         selectMap.add(new KeyValue<>(ExcelColumn.H, columnLast));
