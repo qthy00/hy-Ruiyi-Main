@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.columnManager;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -34,7 +35,7 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
                 .eqIfPresent(ColumnManagerDO::getIsOpenContribute, reqVO.getIsOpenContribute())
                 .eqIfPresent(ColumnManagerDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(ColumnManagerDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(ColumnManagerDO::getId));
+                .orderByAsc(ColumnManagerDO::getId));
     }
 
 	default ColumnManagerDO selectByParentIdAndClassName(Long parentId, String className) {
@@ -45,4 +46,10 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
         return selectCount(ColumnManagerDO::getParentId, parentId);
     }
 
+    default Collection<Long> selectSonList(Long parentId){
+        return selectList(ColumnManagerDO::getParentId, parentId)
+                .stream()
+                .map(ColumnManagerDO::getId)
+                .collect(Collectors.toList());
+    }
 }

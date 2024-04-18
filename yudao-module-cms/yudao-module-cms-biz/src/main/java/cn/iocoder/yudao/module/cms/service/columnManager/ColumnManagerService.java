@@ -52,4 +52,13 @@ public interface ColumnManagerService {
      */
     List<ColumnManagerDO> getColumnManagerList(ColumnManagerListReqVO listReqVO);
 
+    /**
+     * 修改状态
+     *
+     * @param id     栏目编号
+     * @param status 状态
+     */
+    void updateColumnStatus(Long id, Integer status);
+
+    List<Long> extractIdsFromString(String input);
 }
