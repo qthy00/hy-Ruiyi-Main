@@ -24,14 +24,11 @@ public class ColumnManagerSaveReqVO {
 
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "栏目名称不能为空")
-    private String className;
+    private String name;
 
     @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "栏目别名不能为空")
-    private String classAliasName;
-
-    @Schema(description = "栏目缩略图")
-    private String classImage;
+    private String aliasName;
 
     @Schema(description = "栏目简介")
     private String introduction;
@@ -39,15 +36,15 @@ public class ColumnManagerSaveReqVO {
     @Schema(description = "栏目页关键字")
     private String classPageKey;
 
-    @Schema(description = "所属系统模型ID", requiredMode = Schema.RequiredMode.REQUIRED)
-    private Integer modelId;
-
     @Schema(description = "栏目绑定域名")
     private String classUrl;
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "排序不能为空")
     private Integer myOrder;
+
+    @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "是否为终极栏目不能为空")
+    private Boolean isLast;
 
     @Schema(description = "是否需要审核", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "是否需要审核不能为空")
@@ -60,8 +57,5 @@ public class ColumnManagerSaveReqVO {
     @Schema(description = "是否开放投稿", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "是否开放投稿不能为空")
     private Boolean isOpenContribute;
-
-    @Schema(description = "状态")
-    private Integer status;
 
 }

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo;
 
+import cn.iocoder.yudao.module.cms.enums.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
@@ -34,7 +35,7 @@ public class ColumnManagerRespVO {
 
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目名称")
-    private String className;
+    private String name;
 
     @Schema(description = "父栏目id合集【逗号分割】")
     @ExcelProperty("父栏目id合集【逗号分割】")
@@ -43,10 +44,6 @@ public class ColumnManagerRespVO {
     @Schema(description = "子栏目id合集【逗号分割】")
     @ExcelProperty("子栏目id合集【逗号分割】")
     private String sonList;
-
-    @Schema(description = "栏目缩略图")
-    @ExcelProperty("栏目缩略图")
-    private String classImage;
 
     @Schema(description = "栏目简介")
     @ExcelProperty("栏目简介")
@@ -68,19 +65,25 @@ public class ColumnManagerRespVO {
     @ExcelProperty("排序")
     private Integer myOrder;
 
+
+    @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty(value = "是否为终极栏目", converter = DictConvert.class)
+    @DictFormat(DictTypeConstants.BOOLEAN_STRING)
+    private Boolean isLast;
+
     @Schema(description = "是否需要审核", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty(value = "是否需要审核", converter = DictConvert.class)
-    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean isChecked;
 
     @Schema(description = "是否开启评论", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty(value = "是否开启评论", converter = DictConvert.class)
-    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean isOpenComment;
 
     @Schema(description = "是否开放投稿", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty(value = "是否开放投稿", converter = DictConvert.class)
-    @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean isOpenContribute;
 
     @Schema(description = "状态")

@@ -20,7 +20,8 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
     default List<ColumnManagerDO> selectList(ColumnManagerListReqVO reqVO) {
         return selectList(new LambdaQueryWrapperX<ColumnManagerDO>()
                 .eqIfPresent(ColumnManagerDO::getSiteId, reqVO.getSiteId())
-                .likeIfPresent(ColumnManagerDO::getClassName, reqVO.getClassName())
+                .likeIfPresent(ColumnManagerDO::getName, reqVO.getName())
+                .eqIfPresent(ColumnManagerDO::getIsLast, reqVO.getIsLast())
                 .eqIfPresent(ColumnManagerDO::getIsChecked, reqVO.getIsChecked())
                 .eqIfPresent(ColumnManagerDO::getIsOpenComment, reqVO.getIsOpenComment())
                 .eqIfPresent(ColumnManagerDO::getIsOpenContribute, reqVO.getIsOpenContribute())
@@ -30,7 +31,7 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
     }
 
 	default ColumnManagerDO selectByParentIdAndClassName(Long parentId, String className) {
-	    return selectOne(ColumnManagerDO::getParentId, parentId, ColumnManagerDO::getClassName, className);
+	    return selectOne(ColumnManagerDO::getParentId, parentId, ColumnManagerDO::getName, className);
 	}
 
     default Long selectCountByParentId(Long parentId) {

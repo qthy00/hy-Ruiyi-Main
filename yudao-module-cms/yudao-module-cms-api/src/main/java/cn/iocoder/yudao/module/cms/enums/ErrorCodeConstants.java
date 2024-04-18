@@ -25,4 +25,6 @@ public interface ErrorCodeConstants {
 
     ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(1106, "用户反馈不存在");
 
+    ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1107, "网站基础设置不存在");
+
 }
