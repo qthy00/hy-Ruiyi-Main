@@ -36,7 +36,7 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
         // 校验父栏目id的有效性
         validateParentColumnManager(null, createReqVO.getParentId());
         // 校验栏目名称的唯一性
-        validateColumnManagerClassNameUnique(null, createReqVO.getParentId(), createReqVO.getClassName());
+        validateColumnManagerClassNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
         ColumnManagerDO columnManager = BeanUtils.toBean(createReqVO, ColumnManagerDO.class);
         if (ColumnManagerDO.PARENT_ID_ROOT.equals(createReqVO.getParentId())) {
             columnManager.setParentList(null);
@@ -79,7 +79,7 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
         // 校验父栏目id的有效性
         validateParentColumnManager(updateReqVO.getId(), updateReqVO.getParentId());
         // 校验栏目名称的唯一性
-        validateColumnManagerClassNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getClassName());
+        validateColumnManagerClassNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
 
         // 更新
         ColumnManagerDO updateObj = BeanUtils.toBean(updateReqVO, ColumnManagerDO.class);

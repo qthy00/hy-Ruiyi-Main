@@ -26,7 +26,10 @@ public class ColumnManagerListReqVO {
     private Long siteId;
 
     @Schema(description = "栏目名称")
-    private String className;
+    private String name;
+
+    @Schema(description = "是否为终极栏目")
+    private Boolean isLast;
 
     @Schema(description = "是否需要审核")
     private Boolean isChecked;

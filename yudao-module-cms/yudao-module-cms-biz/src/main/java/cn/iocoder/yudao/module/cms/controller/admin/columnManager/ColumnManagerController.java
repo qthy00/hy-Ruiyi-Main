@@ -1,5 +1,10 @@
 package cn.iocoder.yudao.module.cms.controller.admin.columnManager;
 
+import cn.iocoder.yudao.framework.common.core.KeyValue;
+import cn.iocoder.yudao.framework.excel.core.enums.ExcelColumn;
+import cn.iocoder.yudao.framework.ip.core.Area;
+import cn.iocoder.yudao.framework.ip.core.utils.AreaUtils;
+import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -8,22 +13,20 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
 import java.util.*;
 import java.io.IOException;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
+import static cn.iocoder.yudao.module.cms.enums.DictTypeConstants.*;
 
 import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.ColumnManagerDO;
@@ -47,6 +50,9 @@ public class ColumnManagerController {
 
     @Resource
     private ColumnManagerService columnManagerService;
+
+    @Resource
+    private DictDataApi dictDataApi;
 
     @PostMapping("/create")
     @Operation(summary = "创建栏目管理")
@@ -82,11 +88,24 @@ public class ColumnManagerController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得栏目管理列表")
+    @Operation(summary = "获得栏目列表")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
     public CommonResult<List<ColumnManagerRespVO>> getColumnManagerList(@Valid ColumnManagerListReqVO listReqVO) {
         List<ColumnManagerDO> list = columnManagerService.getColumnManagerList(listReqVO);
         return success(BeanUtils.toBean(list, ColumnManagerRespVO.class));
+    }
+
+    @GetMapping(value = "/simple-list")
+    @Operation(summary = "获取栏目精简信息列表", description = "只包含精简信息，主要用于前端的下拉选项")
+    public CommonResult<List<ColumnManagerRespVO>> getCustomerSimpleList() {
+        ColumnManagerListReqVO reqVO = new ColumnManagerListReqVO();
+        List<ColumnManagerDO> list = columnManagerService.getColumnManagerList(reqVO);
+        // 只返回 id、name 精简字段
+        return success(convertList(list, column ->
+                new ColumnManagerRespVO()
+                        .setId(column.getId())
+                        .setParentId(column.getParentId())
+                        .setName(column.getName())));
     }
 
     @GetMapping("/export-excel")
@@ -100,5 +119,43 @@ public class ColumnManagerController {
         ExcelUtils.write(response, "栏目管理.xls", "数据", ColumnManagerRespVO.class,
                         BeanUtils.toBean(list, ColumnManagerRespVO.class));
     }
+
+    @GetMapping("/get-import-template")
+    @Operation(summary = "获得导入栏目模板")
+    public void importTemplate(HttpServletResponse response) throws IOException {
+        // 手动创建导出 demo
+        List<CmsColumnImportExcelVO> list = Arrays.asList(
+                CmsColumnImportExcelVO.builder().name("资讯").parentName("好游科技").aliasName("资讯").classPageKey("最新资讯")
+                        .introduction("你想要的最新资讯都在这里").classUrl("news").myOrder(1).isLast(false).isChecked(false)
+                        .isOpenComment(true).isOpenContribute(true).build(),
+                CmsColumnImportExcelVO.builder().name("产品列表").parentName("好游科技").aliasName("产品").classPageKey("产品展示")
+                        .introduction("XXXXXXXXXXXXX").classUrl("product").myOrder(2).isLast(false).isChecked(false)
+                        .isOpenComment(true).isOpenContribute(true).build()
+        );
+        // 输出
+        ExcelUtils.write(response, "栏目导入模板.xls", "栏目列表", CmsColumnImportExcelVO.class, list, builderSelectMap());
+    }
+
+    private List<KeyValue<ExcelColumn, List<String>>> builderSelectMap() {
+        List<KeyValue<ExcelColumn, List<String>>> selectMap = new ArrayList<>();
+        // 获取栏目下拉数据
+        //Column column = AreaUtils.getArea(Area.ID_CHINA);
+        //selectMap.add(new KeyValue<>(ExcelColumn.G, AreaUtils.getAreaNodePathList(area.getChildren())));
+        // 获取是否为终极栏目
+        List<String> columnLast = dictDataApi.getDictDataLabelList(BOOLEAN_STRING);
+        selectMap.add(new KeyValue<>(ExcelColumn.H, columnLast));
+        // 获取是否需要审核
+        List<String> columnChecked = dictDataApi.getDictDataLabelList(BOOLEAN_STRING);
+        selectMap.add(new KeyValue<>(ExcelColumn.I, columnChecked));
+        // 获取是否开启评论
+        List<String> columnOpenComment = dictDataApi.getDictDataLabelList(BOOLEAN_STRING);
+        selectMap.add(new KeyValue<>(ExcelColumn.J, columnOpenComment));
+        // 是否是否开放投稿
+        List<String> columnOpenContribute = dictDataApi.getDictDataLabelList(BOOLEAN_STRING);
+        selectMap.add(new KeyValue<>(ExcelColumn.K, columnOpenContribute));
+        return selectMap;
+    }
+
+
 
 }

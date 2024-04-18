@@ -11,10 +11,11 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
 import static cn.iocoder.yudao.module.crm.enums.DictTypeConstants.*;
-
 /**
- * 客户 Excel 导入 VO
- */
+ * @author Lilia
+ * @Description 客户 Excel 导入 VO
+ * @date 2024/4/18 7:12
+ **/
 @Data
 @Builder
 @AllArgsConstructor
