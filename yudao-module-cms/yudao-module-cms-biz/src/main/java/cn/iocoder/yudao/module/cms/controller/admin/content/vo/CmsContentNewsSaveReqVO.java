@@ -1,9 +1,7 @@
-package cn.iocoder.yudao.module.cms.controller.admin.infonewssoftpublish.vo;
+package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-
-import java.util.*;
 
 import jakarta.validation.constraints.*;
 
@@ -11,7 +9,7 @@ import java.math.BigDecimal;
 
 @Schema(description = "管理后台 - 软件类资讯表 - 正常信息新增/修改 Request VO")
 @Data
-public class InfoNewsSoftPublishSaveReqVO {
+public class CmsContentNewsSaveReqVO {
 
     @Schema(description = "索引id")
     private Long id;

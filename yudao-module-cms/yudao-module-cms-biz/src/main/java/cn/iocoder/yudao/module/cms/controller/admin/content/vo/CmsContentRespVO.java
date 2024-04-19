@@ -1,9 +1,8 @@
-package cn.iocoder.yudao.module.cms.controller.admin.infonewssoftpublish.vo;
+package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-import java.util.*;
-import java.util.*;
+
 import java.math.BigDecimal;
 import com.alibaba.excel.annotation.*;
 import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
@@ -12,7 +11,7 @@ import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
 @Schema(description = "管理后台 - 软件类资讯表 - 正常信息 Response VO")
 @Data
 @ExcelIgnoreUnannotated
-public class InfoNewsSoftPublishRespVO {
+public class CmsContentRespVO {
 
     @Schema(description = "索引id", requiredMode = Schema.RequiredMode.REQUIRED, example = "3605")
     @ExcelProperty("索引id")

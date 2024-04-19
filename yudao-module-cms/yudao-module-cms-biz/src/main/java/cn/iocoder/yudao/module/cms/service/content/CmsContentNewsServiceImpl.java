@@ -1,16 +1,16 @@
-package cn.iocoder.yudao.module.cms.service.infonewssoftpublish;
+package cn.iocoder.yudao.module.cms.service.content;
 
-import cn.iocoder.yudao.module.cms.controller.admin.infonewssoftpublish.vo.InfoNewsSoftPublishPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.infonewssoftpublish.vo.InfoNewsSoftPublishSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.infonewssoftpublish.InfoNewsSoftPublishDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentNewsDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
-import cn.iocoder.yudao.module.cms.dal.mysql.infonewssoftpublish.InfoNewsSoftPublishMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentNewsMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -22,26 +22,26 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
-public class InfoNewsSoftPublishServiceImpl implements InfoNewsSoftPublishService {
+public class CmsContentNewsServiceImpl implements CmsContentNewsService {
 
     @Resource
-    private InfoNewsSoftPublishMapper infoNewsSoftPublishMapper;
+    private CmsContentNewsMapper infoNewsSoftPublishMapper;
 
     @Override
-    public Long createInfoNewsSoftPublish(InfoNewsSoftPublishSaveReqVO createReqVO) {
+    public Long createInfoNewsSoftPublish(CmsContentNewsSaveReqVO createReqVO) {
         // 插入
-        InfoNewsSoftPublishDO infoNewsSoftPublish = BeanUtils.toBean(createReqVO, InfoNewsSoftPublishDO.class);
+        CmsContentNewsDO infoNewsSoftPublish = BeanUtils.toBean(createReqVO, CmsContentNewsDO.class);
         infoNewsSoftPublishMapper.insert(infoNewsSoftPublish);
         // 返回
         return infoNewsSoftPublish.getId();
     }
 
     @Override
-    public void updateInfoNewsSoftPublish(InfoNewsSoftPublishSaveReqVO updateReqVO) {
+    public void updateInfoNewsSoftPublish(CmsContentNewsSaveReqVO updateReqVO) {
         // 校验存在
         validateInfoNewsSoftPublishExists(updateReqVO.getId());
         // 更新
-        InfoNewsSoftPublishDO updateObj = BeanUtils.toBean(updateReqVO, InfoNewsSoftPublishDO.class);
+        CmsContentNewsDO updateObj = BeanUtils.toBean(updateReqVO, CmsContentNewsDO.class);
         infoNewsSoftPublishMapper.updateById(updateObj);
     }
 
@@ -60,12 +60,12 @@ public class InfoNewsSoftPublishServiceImpl implements InfoNewsSoftPublishServic
     }
 
     @Override
-    public InfoNewsSoftPublishDO getInfoNewsSoftPublish(Long id) {
+    public CmsContentNewsDO getInfoNewsSoftPublish(Long id) {
         return infoNewsSoftPublishMapper.selectById(id);
     }
 
     @Override
-    public PageResult<InfoNewsSoftPublishDO> getInfoNewsSoftPublishPage(InfoNewsSoftPublishPageReqVO pageReqVO) {
+    public PageResult<CmsContentNewsDO> getInfoNewsSoftPublishPage(CmsContentPageReqVO pageReqVO) {
         return infoNewsSoftPublishMapper.selectPage(pageReqVO);
     }
 

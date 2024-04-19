@@ -33,10 +33,10 @@ public interface ErrorCodeConstants {
 
     ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1107, "网站基础设置不存在");
 
-    // ========== 专区管理 TODO 补充编号 ==========
-    ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(1200, "专区管理不存在");
+    ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(1108, "专区管理不存在");
 
-    // ========== 软件类资讯表 - 正常信息 TODO 补充编号 ==========
-    ErrorCode INFO_NEWS_SOFT_PUBLISH_NOT_EXISTS = new ErrorCode(1201, "软件类资讯表 - 正常信息不存在");
+    ErrorCode INFO_NEWS_SOFT_PUBLISH_NOT_EXISTS = new ErrorCode(1109, "软件类资讯表 - 正常信息不存在");
+
+    ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(1110, "数据表管理不存在");
 
 }

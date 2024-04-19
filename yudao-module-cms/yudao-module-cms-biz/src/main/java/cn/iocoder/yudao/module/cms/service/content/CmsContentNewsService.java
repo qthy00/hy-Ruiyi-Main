@@ -1,9 +1,9 @@
-package cn.iocoder.yudao.module.cms.service.infonewssoftpublish;
+package cn.iocoder.yudao.module.cms.service.content;
 
-import cn.iocoder.yudao.module.cms.controller.admin.infonewssoftpublish.vo.InfoNewsSoftPublishPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.infonewssoftpublish.vo.InfoNewsSoftPublishSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
 import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.infonewssoftpublish.InfoNewsSoftPublishDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentNewsDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
 /**
@@ -11,7 +11,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
  *
  * @author 叶福东
  */
-public interface InfoNewsSoftPublishService {
+public interface CmsContentNewsService {
 
     /**
      * 创建软件类资讯表 - 正常信息
@@ -19,14 +19,14 @@ public interface InfoNewsSoftPublishService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createInfoNewsSoftPublish(@Valid InfoNewsSoftPublishSaveReqVO createReqVO);
+    Long createInfoNewsSoftPublish(@Valid CmsContentNewsSaveReqVO createReqVO);
 
     /**
      * 更新软件类资讯表 - 正常信息
      *
      * @param updateReqVO 更新信息
      */
-    void updateInfoNewsSoftPublish(@Valid InfoNewsSoftPublishSaveReqVO updateReqVO);
+    void updateInfoNewsSoftPublish(@Valid CmsContentNewsSaveReqVO updateReqVO);
 
     /**
      * 删除软件类资讯表 - 正常信息
@@ -41,7 +41,7 @@ public interface InfoNewsSoftPublishService {
      * @param id 编号
      * @return 软件类资讯表 - 正常信息
      */
-    InfoNewsSoftPublishDO getInfoNewsSoftPublish(Long id);
+    CmsContentNewsDO getInfoNewsSoftPublish(Long id);
 
     /**
      * 获得软件类资讯表 - 正常信息分页
@@ -49,6 +49,6 @@ public interface InfoNewsSoftPublishService {
      * @param pageReqVO 分页查询
      * @return 软件类资讯表 - 正常信息分页
      */
-    PageResult<InfoNewsSoftPublishDO> getInfoNewsSoftPublishPage(InfoNewsSoftPublishPageReqVO pageReqVO);
+    PageResult<CmsContentNewsDO> getInfoNewsSoftPublishPage(CmsContentPageReqVO pageReqVO);
 
 }

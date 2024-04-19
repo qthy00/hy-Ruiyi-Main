@@ -114,13 +114,15 @@ public class ColumnManagerController {
 
     @GetMapping(value = "/simple-list")
     @Operation(summary = "获取栏目精简信息列表", description = "只包含精简信息，主要用于前端的下拉选项")
-    public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(Long siteId) {
+    public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(Long siteId, String type) {
         ColumnManagerListReqVO reqVO = new ColumnManagerListReqVO();
         reqVO.setSiteId(siteId);
-        reqVO.setIsLast(false);
+        if("used".equals(type)){
+            reqVO.setIsLast(false);
+        }
         reqVO.setStatus(0);
         List<ColumnManagerDO> list = columnManagerService.getColumnManagerList(reqVO);
-        // 只返回 id、name 精简字段
+        // 只返回 id、name 等精简字段
         return success(BeanUtils.toBean(list, CmsColumnSimpleRespVO.class));
 
     }

@@ -1,9 +1,7 @@
-package cn.iocoder.yudao.module.cms.dal.dataobject.infonewssoftpublish;
+package cn.iocoder.yudao.module.cms.dal.dataobject.content;
 
 import lombok.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
+
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
 import com.baomidou.mybatisplus.annotation.*;
@@ -22,7 +20,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class InfoNewsSoftPublishDO extends BaseDO {
+public class CmsContentNewsDO extends BaseDO {
 
     /**
      * 索引id

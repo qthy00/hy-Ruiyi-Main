@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo;
 
+import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
+import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
+import cn.iocoder.yudao.module.cms.enums.DictTypeConstants;
 import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -27,4 +30,8 @@ public class CmsColumnSimpleRespVO {
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目名称")
     private String name;
+
+    @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
+    @DictFormat(DictTypeConstants.BOOLEAN_STRING)
+    private Boolean isLast;
 }
