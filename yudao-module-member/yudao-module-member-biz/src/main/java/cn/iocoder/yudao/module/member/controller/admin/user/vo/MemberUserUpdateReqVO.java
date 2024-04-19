@@ -7,6 +7,10 @@ import lombok.ToString;
 
 import jakarta.validation.constraints.NotNull;
 
+
+
+
+
 @Schema(description = "管理后台 - 会员用户更新 Request VO")
 @Data
 @EqualsAndHashCode(callSuper = true)

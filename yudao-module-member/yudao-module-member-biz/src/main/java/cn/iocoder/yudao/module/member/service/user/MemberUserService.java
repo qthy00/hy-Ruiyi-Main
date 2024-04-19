@@ -12,11 +12,18 @@ import jakarta.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 
+
 /**
- * 会员用户 Service 接口
+ * @author 好游-叶福东
+ * @date 2024年04月19日 17:15
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.会员用户 Service 接口
+ *      2.
  */
+
+
+
 public interface MemberUserService {
 
     /**

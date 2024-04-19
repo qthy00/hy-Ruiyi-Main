@@ -6,11 +6,17 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
+
 /**
- * 会员配置 DO
+ * @author 好游-叶福东
+ * @date 2024年04月19日 17:11
  *
- * @author QingX
+ *  代码说明：
+ *      1.会员配置 DO
+ *      2.
  */
+
+
 @TableName(value = "member_config", autoResultMap = true)
 @KeySequence("member_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data

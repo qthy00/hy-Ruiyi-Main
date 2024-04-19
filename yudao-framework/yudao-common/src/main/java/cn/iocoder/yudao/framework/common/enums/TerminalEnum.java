@@ -34,6 +34,7 @@ public enum TerminalEnum implements IntArrayValuable {
      * 终端
      */
     private final Integer terminal;
+
     /**
      * 终端名
      */

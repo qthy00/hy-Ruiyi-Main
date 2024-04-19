@@ -39,11 +39,19 @@ import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCli
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
+
+
 /**
- * 会员的认证 Service 接口
+ * @author 好游-叶福东
+ * @date 2024年04月19日 17:05
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.会员的认证 Service 接口
+ *      2.
  */
+
+
+
 @Service
 @Slf4j
 public class MemberAuthServiceImpl implements MemberAuthService {

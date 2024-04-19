@@ -39,11 +39,17 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
+
 /**
- * 会员 User Service 实现类
+ * @author 好游-叶福东
+ * @date 2024年04月19日 17:16
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.会员 User Service 实现类
+ *      2.
  */
+
+
 @Service
 @Valid
 @Slf4j

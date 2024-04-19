@@ -14,11 +14,17 @@ import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
+
 /**
- * 用户收件地址 Convert
+ * @author 好游-叶福东
+ * @date 2024年04月19日 17:18
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.用户收件地址 Convert
+ *      2.
  */
+
+
 @Mapper
 public interface AddressConvert {
 

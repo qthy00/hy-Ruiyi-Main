@@ -5,11 +5,17 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
+
 /**
- * 用户收件地址 DO
+ * @author 好游-叶福东
+ * @date 2024年04月19日 17:09
  *
- * @author 芋道源码
+ *  代码说明：
+ *      1.用户收件地址 DO
+ *      2.
  */
+
+
 @TableName("member_address")
 @Data
 @EqualsAndHashCode(callSuper = true)

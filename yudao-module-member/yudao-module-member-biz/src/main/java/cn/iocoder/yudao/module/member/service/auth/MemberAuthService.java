@@ -4,6 +4,7 @@ import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 
 import jakarta.validation.Valid;
 
+
 /**
  * 会员的认证 Service 接口
  *
@@ -11,6 +12,8 @@ import jakarta.validation.Valid;
  *
  * @author 芋道源码
  */
+
+
 public interface MemberAuthService {
 
     /**

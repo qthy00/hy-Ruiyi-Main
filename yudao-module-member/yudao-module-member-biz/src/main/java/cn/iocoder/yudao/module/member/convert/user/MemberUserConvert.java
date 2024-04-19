@@ -20,6 +20,9 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
+
+
+
 @Mapper(uses = {AddressConvert.class})
 public interface MemberUserConvert {
 

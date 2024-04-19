@@ -5,19 +5,29 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+
+/**
+ * @author 好游-叶福东
+ * @date 2024年04月19日 17:22
+ * 
+ *  代码说明：
+ *      1.
+ *      2.
+ */
+
 @Schema(description = "用户 APP - 用户个人信息 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class AppMemberUserInfoRespVO {
 
-    @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
+    @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "好游")
     private String nickname;
 
-    @Schema(description = "用户头像", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn/xxx.png")
+    @Schema(description = "用户头像", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.qthy.cc/xxx.png")
     private String avatar;
 
-    @Schema(description = "用户手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "15601691300")
+    @Schema(description = "用户手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "18806888608")
     private String mobile;
 
     @Schema(description = "用户性别", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
@@ -42,13 +52,13 @@ public class AppMemberUserInfoRespVO {
         @Schema(description = "等级编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
         private Long id;
 
-        @Schema(description = "等级名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
+        @Schema(description = "等级名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "好游")
         private String name;
 
         @Schema(description = "等级", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
         private Integer level;
 
-        @Schema(description = "等级图标", example = "https://www.iocoder.cn/yudao.jpg")
+        @Schema(description = "等级图标", example = "https://www.qthy.cc/xxx.jpg")
         private String icon;
 
     }

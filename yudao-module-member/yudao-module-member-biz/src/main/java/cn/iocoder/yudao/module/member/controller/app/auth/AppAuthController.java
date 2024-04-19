@@ -26,6 +26,17 @@ import jakarta.validation.Valid;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
+
+/**
+ * @author 好游-叶福东
+ * @date 2024年04月19日 17:12
+ *
+ *  代码说明：
+ *      1.登录
+ *      2.
+ */
+
+
 @Tag(name = "用户 APP - 认证")
 @RestController
 @RequestMapping("/member/auth")
