@@ -23,4 +23,7 @@ public interface CmsDataTableMapper extends BaseMapperX<CmsDataTableDO> {
                 .orderByDesc(CmsDataTableDO::getId));
     }
 
+    default CmsDataTableDO selectByTableNameAndDataSourceConfigId(String tableName, Long dataSourceConfigId) {
+        return selectOne(CmsDataTableDO::getTableName, tableName, CmsDataTableDO::getDataSourceConfigId, dataSourceConfigId);
+    }
 }

@@ -13,30 +13,32 @@ import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 
 
 public interface ErrorCodeConstants {
-    ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(1101, "记录不存在");
 
-    //栏目设置相关
-    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1102, "栏目管理不存在");
-    ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(11021, "栏目存在子栏目管理，无法删除");
-    ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(11022,"父级栏目不存在");
-    ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(11023, "不能设置自己为父栏目管理");
-    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(11024, "已经存在该栏目名称的栏目");
-    ErrorCode COLUMN_MANAGER_PARENT_IS_CHILD = new ErrorCode(11025, "不能设置自己的子栏目为父级");
+    // ========== 系统配置 3_001_001 ==========
+    ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(3_001_001, "记录不存在");
+    ErrorCode SITE_NOT_EXISTS = new ErrorCode(3_001_002, "网站管理不存在");
+    ErrorCode FRIEND_LINK_NOT_EXISTS = new ErrorCode(3_001_003, "网站友链配置不存在");
+    ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(3_001_004, "网站基础设置不存在");
+    ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(3_001_005, "数据表管理不存在");
+    ErrorCode DATA_TABLE_IMPORT_NULL = new ErrorCode(3_001_006, "导入的表不存在");
+    ErrorCode DATA_TABLE_IMPORT_COLUMNS_NULL = new ErrorCode(3_001_007, "导入的字段不存在");
+    ErrorCode DATA_TABLE_INFO_COMMENT_IS_NULL = new ErrorCode(3_001_008, "数据表的表注释未填写");
+    ErrorCode DATA_TABLE_INFO_COLUMN_COMMENT_IS_NULL = new ErrorCode(3_001_009, "数据表中的字段({})注释未填写");
+    ErrorCode DATA_TABLE_EXISTS = new ErrorCode(3_001_010, "表定义已经存在");
 
-    ErrorCode SITE_NOT_EXISTS = new ErrorCode(1103, "网站管理不存在");
+    //========== 栏目配置 3_002_000 ==========
+    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(3_002_001, "栏目管理不存在");
+    ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(3_002_002, "栏目存在子栏目管理，无法删除");
+    ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(3_002_003,"父级栏目不存在");
+    ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(3_002_004, "不能设置自己为父栏目管理");
+    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(3_002_005, "已经存在该栏目名称的栏目");
+    ErrorCode COLUMN_MANAGER_PARENT_IS_CHILD = new ErrorCode(3_002_006, "不能设置自己的子栏目为父级");
 
-    ErrorCode FRIEND_LINK_NOT_EXISTS = new ErrorCode(1104, "网站友链配置不存在");
+    //========== 信息管理 3_003_000 ==========
+    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(3_003_001, "用户评论不存在");
+    ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(3_003_002, "用户反馈不存在");
+    ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(3_003_003, "专区管理不存在");
+    ErrorCode INFO_NEWS_SOFT_PUBLISH_NOT_EXISTS = new ErrorCode(3_003_004, "软件类资讯表 - 正常信息不存在");
 
-    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(1105, "用户评论不存在");
-
-    ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(1106, "用户反馈不存在");
-
-    ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1107, "网站基础设置不存在");
-
-    ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(1108, "专区管理不存在");
-
-    ErrorCode INFO_NEWS_SOFT_PUBLISH_NOT_EXISTS = new ErrorCode(1109, "软件类资讯表 - 正常信息不存在");
-
-    ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(1110, "数据表管理不存在");
 
 }

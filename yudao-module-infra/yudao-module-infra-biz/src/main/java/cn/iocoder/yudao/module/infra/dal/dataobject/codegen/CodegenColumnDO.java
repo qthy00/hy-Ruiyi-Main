@@ -45,8 +45,8 @@ public class CodegenColumnDO extends BaseDO {
     private String columnName;
     /**
      * 数据库字段类型
+     *关联 {@link TableField.MetaInfo#getJdbcType()}
      *
-     * 关联 {@link TableField.MetaInfo#getJdbcType()}
      */
     private String dataType;
     /**

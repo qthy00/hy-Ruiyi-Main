@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.config;
 
+import cn.iocoder.yudao.module.infra.dal.dataobject.db.DataSourceConfigDO;
+import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
@@ -27,6 +29,12 @@ public class CmsDataTableDO extends BaseDO {
      */
     @TableId
     private Long id;
+
+    /**
+     * 数据源编号
+     * 关联 {@link DataSourceConfigDO#getId()}
+     */
+    private Long dataSourceConfigId;
     /**
      * 模型id
      */
@@ -37,6 +45,7 @@ public class CmsDataTableDO extends BaseDO {
     private Long siteId;
     /**
      * 数据表名
+     * 关联 {@link TableInfo#getName()}
      */
     private String tableName;
     /**
@@ -51,6 +60,7 @@ public class CmsDataTableDO extends BaseDO {
     private Boolean isDefault;
     /**
      * 描述
+     * 关联 {@link TableInfo#getComment()}
      */
     private String description;
 

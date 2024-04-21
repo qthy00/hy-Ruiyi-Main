@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.config;
 
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.*;
+import cn.iocoder.yudao.module.cms.convert.db.DBConvert;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataColumnDO;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
@@ -25,6 +26,7 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataTableDO;
 import cn.iocoder.yudao.module.cms.service.config.CmsDataTableService;
@@ -50,7 +52,7 @@ public class CmsDataTableController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新数据表管理")
+    @Operation(summary = "更新数据表")
     @PreAuthorize("@ss.hasPermission('cms:data-table:update')")
     public CommonResult<Boolean> updateDataTable(@Valid @RequestBody CmsDataUpdateReqVO updateReqVO) {
         dataTableService.updateDataTable(updateReqVO);
@@ -58,7 +60,7 @@ public class CmsDataTableController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除数据表管理")
+    @Operation(summary = "删除数据表信息")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:data-table:delete')")
     public CommonResult<Boolean> deleteDataTable(@RequestParam("id") Long id) {
@@ -74,10 +76,14 @@ public class CmsDataTableController {
         CmsDataTableDO table = dataTableService.getDataTable(id);
         List<CmsDataColumnDO> columns = dataTableService.getCodegenColumnListByTableId(id);
         // 拼装返回
-        CmsDataDetailRespVO respVO = new CmsDataDetailRespVO();
-        respVO.setTable(BeanUtils.toBean(table, CmsDataTableRespVO.class));
-        respVO.setColumns(BeanUtils.toBean(columns, CmsDataColumnRespVO.class));
-        return success(respVO);
+        return success(DBConvert.INSTANCE.convert(table, columns));
+    }
+
+    @Operation(summary = "基于数据库的表结构，导入表和字段定义")
+    @PostMapping("/create-list")
+    @PreAuthorize("@ss.hasPermission('cms:data-table:create')")
+    public CommonResult<List<Long>> createDataTableList(@Valid @RequestBody CmsDataCreateListReqVO reqVO) {
+        return success(dataTableService.createDataTableList(reqVO));
     }
 
     @GetMapping("/page")

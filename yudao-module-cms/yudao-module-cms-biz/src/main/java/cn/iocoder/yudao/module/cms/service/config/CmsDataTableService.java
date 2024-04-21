@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.config;
 
+import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataCreateListReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataTablePageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataTableSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataUpdateReqVO;
@@ -62,4 +63,12 @@ public interface CmsDataTableService {
      * @return 字段定义数组
      */
     List<CmsDataColumnDO> getCodegenColumnListByTableId(Long id);
+
+    /**
+     * 基于数据库的表结构，导入数据表和字段
+     *
+     * @param reqVO 表信息
+     * @return 导入的表定义的编号数组
+     */
+    List<Long> createDataTableList(CmsDataCreateListReqVO reqVO);
 }

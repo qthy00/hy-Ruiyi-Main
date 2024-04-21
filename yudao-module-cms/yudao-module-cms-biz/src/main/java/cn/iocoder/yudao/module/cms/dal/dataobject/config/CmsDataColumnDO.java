@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.config;
 
+import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenTableDO;
+import com.baomidou.mybatisplus.generator.config.po.TableField;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
@@ -24,44 +26,59 @@ public class CmsDataColumnDO extends BaseDO {
 
     /**
      * 编号
+     *
      */
     @TableId
     private Long id;
     /**
      * 表编号
+     * 关联 {@link CmsDataTableDO#getId()}
      */
     private Long tableId;
     /**
      * 字段名
+     * 关联 {@link TableField#getName()}
      */
     private String columnName;
     /**
      * 字段类型
+     * 关联 {@link TableField.MetaInfo#getJdbcType()}
      */
     private String dataType;
     /**
      * 字段描述
+     * 关联 {@link TableField#getComment()}
      */
     private String columnComment;
     /**
      * 是否允许为空
+     * 关联 {@link TableField.MetaInfo#isNullable()}
      */
     private Boolean nullable;
     /**
      * 是否主键
+     * 关联 {@link TableField#isKeyFlag()}
      */
     private Boolean primaryKey;
     /**
      * 是否自增
+     * 关联 {@link TableField#isKeyIdentityFlag()}
      */
     private Boolean autoIncrement;
     /**
      * 长度
+     * {@link TableField.MetaInfo#getLength()}
      */
-    private Long length;
+    private Integer length;
     /**
-     * 小数点
+     * 精度
+     * {@link TableField.MetaInfo#getScale()}
      */
-    private String precise;
+    private Integer scale;
+    /**
+     * 默认值
+     * {@link TableField.MetaInfo#getDefaultValue()}
+     */
+    private String defaultValue;
 
 }
