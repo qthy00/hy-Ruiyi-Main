@@ -71,4 +71,12 @@ public interface CmsDataTableService {
      * @return 导入的表定义的编号数组
      */
     List<Long> createDataTableList(CmsDataCreateListReqVO reqVO);
+
+    /**
+     * 获得数据表列表
+     *
+     * @param pageReqVO 分页查询
+     * @return 数据表列表
+     */
+    List<CmsDataTableDO> getDataTableList(CmsDataTablePageReqVO pageReqVO);
 }

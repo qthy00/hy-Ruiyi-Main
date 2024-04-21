@@ -106,10 +106,30 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
         // 校验父栏目id的有效性
         validateParentColumnManager(updateReqVO.getId(), updateReqVO.getParentId());
         // 校验栏目名称的唯一性
-        validateColumnManagerClassNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
+        //validateColumnManagerClassNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
         // 更新
         ColumnManagerDO updateObj = BeanUtils.toBean(updateReqVO, ColumnManagerDO.class);
         columnManagerMapper.updateById(updateObj);
+        // 设置父级ID合集
+        if (ColumnManagerDO.PARENT_ID_ROOT.equals(updateReqVO.getParentId())) {
+            updateObj.setParentList(null);
+            updateObj.setSonList(null);
+            columnManagerMapper.updateById(updateObj);
+        } else {
+            List<Long> parentList = new ArrayList<>();
+            parentList.add(updateReqVO.getParentId());
+            // 递归获取父级栏目ID合集
+            recursiveGetParentList(updateReqVO.getParentId(), parentList);
+            updateObj.setParentList(parentList.toString());
+            columnManagerMapper.updateById(updateObj);
+            // 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
+            updateColumnManagerSonList(parentList);
+        }
+
+
+
+
+
     }
 
     @Override

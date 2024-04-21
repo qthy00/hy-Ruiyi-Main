@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.config;
 
+import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.*;
 import cn.iocoder.yudao.module.cms.convert.db.DBConvert;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataColumnDO;
@@ -77,6 +78,17 @@ public class CmsDataTableController {
         List<CmsDataColumnDO> columns = dataTableService.getCodegenColumnListByTableId(id);
         // 拼装返回
         return success(DBConvert.INSTANCE.convert(table, columns));
+    }
+
+    @GetMapping("/simple-list")
+    @Operation(summary = "获得数据表精简信息列表")
+    @Parameter(name = "siteId", description = "站点ID", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:data-table:query')")
+    public CommonResult<List<CmsDataTableSimpleRespVO>> getDataTableSimpleList(@RequestParam("siteId") Long siteId) {
+        CmsDataTablePageReqVO reqVO = new CmsDataTablePageReqVO();
+        reqVO.setSiteId(siteId);
+        List<CmsDataTableDO> list = dataTableService.getDataTableList(reqVO);
+        return success(BeanUtils.toBean(list, CmsDataTableSimpleRespVO.class));
     }
 
     @Operation(summary = "基于数据库的表结构，导入表和字段定义")

@@ -41,6 +41,10 @@ public class ColumnManagerRespVO {
     @ExcelProperty("栏目名称")
     private String name;
 
+    @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("所属数据表")
+    private String tableName;
+
     @Schema(description = "父栏目id合集【逗号分割】")
     @ExcelProperty("父栏目id合集【逗号分割】")
     private String parentList;

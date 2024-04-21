@@ -42,6 +42,10 @@ public class ColumnManagerDO extends BaseDO {
      */
     private Long siteId;
     /**
+     * 信息归属的数据表
+     */
+    private String tableName;
+    /**
      * 栏目名称
      */
     private String name;

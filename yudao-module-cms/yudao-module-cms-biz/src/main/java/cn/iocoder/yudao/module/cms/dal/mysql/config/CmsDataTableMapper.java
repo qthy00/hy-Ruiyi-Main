@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataTablePageRe
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataTableDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * 数据表管理 Mapper
  *
@@ -20,10 +22,18 @@ public interface CmsDataTableMapper extends BaseMapperX<CmsDataTableDO> {
                 .eqIfPresent(CmsDataTableDO::getSiteId, reqVO.getSiteId())
                 .likeIfPresent(CmsDataTableDO::getTableName, reqVO.getTableName())
                 .likeIfPresent(CmsDataTableDO::getName, reqVO.getName())
-                .orderByDesc(CmsDataTableDO::getId));
+                .orderByAsc(CmsDataTableDO::getId));
     }
 
     default CmsDataTableDO selectByTableNameAndDataSourceConfigId(String tableName, Long dataSourceConfigId) {
         return selectOne(CmsDataTableDO::getTableName, tableName, CmsDataTableDO::getDataSourceConfigId, dataSourceConfigId);
     }
+
+    default List<CmsDataTableDO> selectList(CmsDataTablePageReqVO pageReqVO){
+        return selectList(new LambdaQueryWrapperX<CmsDataTableDO>()
+                .eqIfPresent(CmsDataTableDO::getSiteId, pageReqVO.getSiteId())
+                .likeIfPresent(CmsDataTableDO::getTableName, pageReqVO.getTableName())
+                .likeIfPresent(CmsDataTableDO::getName, pageReqVO.getName())
+                .orderByAsc(CmsDataTableDO::getId));
+    };
 }

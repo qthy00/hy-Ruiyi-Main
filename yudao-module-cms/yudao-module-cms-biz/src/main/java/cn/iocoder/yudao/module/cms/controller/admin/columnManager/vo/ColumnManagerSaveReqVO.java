@@ -26,6 +26,10 @@ public class ColumnManagerSaveReqVO {
     @Schema(description = "所属站点ID")
     private Long siteId;
 
+    @Schema(description = "绑定数据表", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotEmpty(message = "所属数据表不能为空")
+    private String tableName;
+
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "栏目名称不能为空")
     private String name;
