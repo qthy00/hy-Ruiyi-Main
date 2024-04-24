@@ -20,7 +20,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsContentNewsDO extends BaseDO {
+public class CmsContentDO extends BaseDO {
 
     /**
      * 索引id

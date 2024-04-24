@@ -21,8 +21,9 @@ public class CmsContentPageReqVO extends PageParam {
     @Schema(description = "栏目id")
     private Long classId;
 
-    @Schema(description = "是否原创-cms_info_original字典")
-    private Integer infoOriginal;
+    @Schema(description = "所属数据表")
+    private String tableName;
+
 
     @Schema(description = "标题")
     private String title;
@@ -33,8 +34,9 @@ public class CmsContentPageReqVO extends PageParam {
     @Schema(description = "关键字")
     private String keyword;
 
-    @Schema(description = "信息来源")
-    private String infoSource;
+
+    @Schema(description = "是否原创-cms_info_original字典")
+    private Integer infoOriginal;
 
     @Schema(description = "是否推荐(可以用户自行购买推荐)，读取时如果非默认值则为推荐信息，从推荐表中获取推荐级别")
     private Boolean paid;
@@ -45,19 +47,5 @@ public class CmsContentPageReqVO extends PageParam {
     @Schema(description = "状态", example = "1")
     private Boolean status;
 
-    @Schema(description = "点击次数")
-    private Long countClick;
-
-    @Schema(description = "赞次数")
-    private Long countLike;
-
-    @Schema(description = "踩次数")
-    private Long countDisliking;
-
-    @Schema(description = "收藏次数")
-    private Long countCollection;
-
-    @Schema(description = "评分")
-    private BigDecimal countScore;
 
 }

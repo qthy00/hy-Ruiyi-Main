@@ -2,16 +2,19 @@ package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentNewsDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+
+import java.util.List;
 
 /**
  * 软件类资讯表 - 正常信息 Service 接口
  *
  * @author 叶福东
  */
-public interface CmsContentNewsService {
+public interface CmsContentService {
 
     /**
      * 创建软件类资讯表 - 正常信息
@@ -41,7 +44,7 @@ public interface CmsContentNewsService {
      * @param id 编号
      * @return 软件类资讯表 - 正常信息
      */
-    CmsContentNewsDO getInfoNewsSoftPublish(Long id);
+    CmsContentDO getInfoNewsSoftPublish(Long id);
 
     /**
      * 获得软件类资讯表 - 正常信息分页
@@ -49,6 +52,5 @@ public interface CmsContentNewsService {
      * @param pageReqVO 分页查询
      * @return 软件类资讯表 - 正常信息分页
      */
-    PageResult<CmsContentNewsDO> getInfoNewsSoftPublishPage(CmsContentPageReqVO pageReqVO);
-
+    PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO);
 }

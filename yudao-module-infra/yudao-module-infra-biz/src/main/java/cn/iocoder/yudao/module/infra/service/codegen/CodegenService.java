@@ -98,4 +98,5 @@ public interface CodegenService {
      */
     List<DatabaseTableRespVO> getDatabaseTableList(Long dataSourceConfigId, String name, String comment);
 
+    List<DatabaseTableRespVO> getDatabaseTableList2(Long dataSourceConfigId, String name, String comment);
 }

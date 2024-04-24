@@ -285,4 +285,10 @@ public class CodegenServiceImpl implements CodegenService {
         return BeanUtils.toBean(tables, DatabaseTableRespVO.class);
     }
 
+    @Override
+    public List<DatabaseTableRespVO> getDatabaseTableList2(Long dataSourceConfigId, String name, String comment) {
+        List<TableInfo> tables = databaseTableService.getTableList(dataSourceConfigId, name, comment);
+        return BeanUtils.toBean(tables, DatabaseTableRespVO.class);
+    }
+
 }

@@ -31,6 +31,10 @@ public class CmsColumnSimpleRespVO {
     @ExcelProperty("栏目名称")
     private String name;
 
+    @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("所属数据表")
+    private String tableName;
+
     @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
     @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean isLast;
