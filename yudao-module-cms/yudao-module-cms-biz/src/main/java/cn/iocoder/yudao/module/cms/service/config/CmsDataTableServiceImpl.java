@@ -117,6 +117,11 @@ public class CmsDataTableServiceImpl implements CmsDataTableService {
         return dataTableMapper.selectList(pageReqVO);
     }
 
+    @Override
+    public List<CmsDataTableDO> getTableList() {
+        return dataTableMapper.selectList2();
+    }
+
     private Long importDataTable(Long dataSourceConfigId, String tableName, Long siteId) {
         // 从数据库中，获得数据库表结构
         TableInfo tableInfo = databaseTableService.getTable(dataSourceConfigId, tableName);

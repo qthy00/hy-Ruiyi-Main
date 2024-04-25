@@ -79,4 +79,5 @@ public interface CmsDataTableService {
      * @return 数据表列表
      */
     List<CmsDataTableDO> getDataTableList(CmsDataTablePageReqVO pageReqVO);
+    List<CmsDataTableDO> getTableList();
 }

@@ -1,12 +1,16 @@
 package cn.iocoder.yudao.module.cms.service.columnManager;
 
-import cn.hutool.log.Log;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hssf.record.PageBreakRecord;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -14,14 +18,15 @@ import java.util.regex.Pattern;
 
 import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.ColumnManagerDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.columnManager.ColumnManagerMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
+import static com.baomidou.mybatisplus.core.toolkit.IdWorker.getId;
 
 /**
  * 栏目管理 Service 实现类
@@ -40,8 +45,10 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
     public Long createColumnManager(ColumnManagerSaveReqVO createReqVO) {
         // 校验父栏目id的有效性
         validateParentColumnManager(null, createReqVO.getParentId());
-        // 校验栏目名称的唯一性
-        //validateColumnManagerClassNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
+        // 校验栏目名称和路径的唯一性
+        validateColumnNamePathUnique(null, createReqVO.getParentId(), createReqVO.getName(), createReqVO.getClassUrl());
+        // 校验父栏目是否为终极栏目
+        validateParentIsFinal(createReqVO.getParentId());
         ColumnManagerDO columnManager = BeanUtils.toBean(createReqVO, ColumnManagerDO.class);
         // 设置父级ID合集
         if (ColumnManagerDO.PARENT_ID_ROOT.equals(createReqVO.getParentId())) {
@@ -63,7 +70,6 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
         // 返回
         return columnManager.getId();
     }
-
     /*递归获取父级栏目ID合集*/
     private void recursiveGetParentList(Long parentId, List<Long> parentList) {
         // 获取当前父级ID对应的栏目DO
@@ -105,15 +111,15 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
         validateColumnManagerExists(updateReqVO.getId());
         // 校验父栏目id的有效性
         validateParentColumnManager(updateReqVO.getId(), updateReqVO.getParentId());
-        // 校验栏目名称的唯一性
-        //validateColumnManagerClassNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
+        // 校验栏目名称和栏目路径的唯一性
+        validateColumnNamePathUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName(), updateReqVO.getClassUrl());
+        // 校验父栏目是否为终极栏目
+        validateParentIsFinal(updateReqVO.getParentId());
         // 更新
         ColumnManagerDO updateObj = BeanUtils.toBean(updateReqVO, ColumnManagerDO.class);
-        columnManagerMapper.updateById(updateObj);
         // 设置父级ID合集
         if (ColumnManagerDO.PARENT_ID_ROOT.equals(updateReqVO.getParentId())) {
             updateObj.setParentList(null);
-            updateObj.setSonList(null);
             columnManagerMapper.updateById(updateObj);
         } else {
             List<Long> parentList = new ArrayList<>();
@@ -125,9 +131,6 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
             // 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
             updateColumnManagerSonList(parentList);
         }
-
-
-
 
 
     }
@@ -146,6 +149,233 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
         // 更新父级栏目的子栏目ID合集
         String parentList = deleteObj.getParentList();
         updateColumnManagerSonList(extractIdsFromString(parentList));
+    }
+
+    @Override
+    public ColumnManagerDO getColumnManager(Long id) {
+        return columnManagerMapper.selectById(id);
+    }
+
+    @Override
+    public List<ColumnManagerDO> getColumnManagerList(ColumnManagerListReqVO listReqVO) {
+        return columnManagerMapper.selectList(listReqVO);
+    }
+
+    @Override
+    public void updateColumnStatus(Long id, Integer status) {
+        // 校验存在
+        validateColumnManagerExists(id);
+        // 更新
+        ColumnManagerDO updateObj = new ColumnManagerDO();
+        updateObj.setId(id);
+        updateObj.setStatus(status);
+        columnManagerMapper.updateById(updateObj);
+    }
+
+    @Override
+    public List<Long> extractIdsFromString(String input) {
+        List<Long> idList = new ArrayList<>();
+        Pattern pattern = Pattern.compile("\\d+");
+        Matcher matcher = pattern.matcher(input);
+        while (matcher.find()) {
+            String match = matcher.group();
+            Long id = Long.parseLong(match);
+            idList.add(id);
+        }
+        return idList;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public CmsColumnImportRespVO importColumnList(List<CmsColumnImportExcelVO> importColumns,
+                                                  CmsColumnImportReqVO importReqVO) {
+        // 校验非空
+        importColumns = filterList(importColumns, item -> Objects.nonNull(item.getName()));
+        if (CollUtil.isEmpty(importColumns)) {
+            throw exception(COLUMN_IMPORT_LIST_IS_EMPTY);
+        }
+        // 逐条处理并将结果添加到响应对象中
+        CmsColumnImportRespVO respVO = CmsColumnImportRespVO.builder()
+                .createColumnNames(new ArrayList<>())
+                .updateColumnNames(new ArrayList<>())
+                .failureColumnNames(new LinkedHashMap<>())
+                .build();
+
+        for (CmsColumnImportExcelVO item : importColumns) {
+            // 校验，判断是否有不符合的原因
+            try {
+                validateColumnForCreate(item);
+            } catch (ServiceException ex) {
+                respVO.getFailureColumnNames().put(item.getName(), ex.getMessage());
+                continue;
+            }
+
+            Long parentId = ColumnManagerDO.PARENT_ID_ROOT;
+            String lastParentName = "";
+            List<Long> parentList = new ArrayList<>();
+            if (!StrUtil.isEmpty(item.getParentName())) {
+                String[] parentNameList = item.getParentName().split("#");
+                lastParentName = parentNameList[parentNameList.length - 1];
+                ColumnManagerDO col = columnManagerMapper.selectOne(ColumnManagerDO::getName, lastParentName);
+                if(col != null){
+                    parentId = col.getId();
+                    parentList.add(parentId);
+                    recursiveGetParentList(parentId, parentList);
+                }
+            }
+            try {
+                // 校验父栏目是否为终极栏目
+                validateParentIsFinal(parentId);
+                // 判断是否已存在
+                ColumnManagerDO existColumn = validateColumnNameExist(item.getName(), lastParentName);
+                // 情况一：判断如果不存在，再进行插入
+                if (existColumn == null) {
+                    // 检验栏目路径是否唯一
+                    validateColumnPathExist(null, parentId, item.getClassUrl());
+                    // 1.1 插入数据
+                    ColumnManagerDO column = initColumn(item, importReqVO.getSiteId(), parentId, parentList.toString());
+                    columnManagerMapper.insert(column);
+                    respVO.getCreateColumnNames().add(item.getName());
+
+                    if ( !StrUtil.isEmpty(item.getParentName()) ) {
+                        // 1.2 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
+                        updateColumnManagerSonList(parentList);
+                    }
+                    // 1.3 记录操作日志
+                    getSelf().importColumnLog(column, false);
+                } else {
+                    // 情况二：如果存在，判断是否允许更新
+                    if (!importReqVO.getUpdateSupport()) {
+                        respVO.getFailureColumnNames().put(item.getName(),
+                                StrUtil.format(COLUMN_NAME_EXISTS.getMsg(), item.getName()));
+                        continue;
+                    }
+                    // 检验栏目路径是否唯一
+                    validateColumnPathExist(existColumn.getId(), parentId, item.getClassUrl());
+                    // 2.1 更新栏目信息
+                    ColumnManagerDO updateColumn = BeanUtils.toBean(item, ColumnManagerDO.class)
+                            .setId(existColumn.getId())
+                            .setParentId(parentId);
+                    // 2.2 设置父级ID合集
+                    if (!ColumnManagerDO.PARENT_ID_ROOT.equals(parentId)) {
+                        updateColumn.setParentList(parentList.toString());
+                    }
+                    columnManagerMapper.updateById(updateColumn);
+                    // 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
+                    updateColumnManagerSonList(parentList);
+                    respVO.getUpdateColumnNames().add(item.getName());
+                }
+            } catch (ServiceException ex) {
+                respVO.getFailureColumnNames().put(item.getName(), ex.getMessage());
+            }
+        }
+        return respVO;
+    }
+
+
+    /**
+     * 初始化客户的通用字段
+     *
+     * @param column 栏目信息
+     * @param siteId 所属站点编号
+     * @return 栏目信息 DO
+     */
+    private static ColumnManagerDO initColumn(Object column, Long siteId, Long parentId, String parentList) {
+        return BeanUtils.toBean(column, ColumnManagerDO.class)
+                .setSiteId(siteId)
+                .setParentId(parentId)
+                .setParentList(parentList);
+    }
+
+    /**
+     * 记录导入客户时的操作日志
+     *
+     * @param column   栏目信息
+     * @param isUpdate 是否更新；true - 更新，false - 新增
+     */
+    @LogRecord(type = CMS_COLUMN_TYPE, subType = CMS_COLUMN_IMPORT_SUB_TYPE, bizNo = "{{#column.id}}",
+            success = CMS_COLUMN_IMPORT_SUCCESS)
+    public void importColumnLog(ColumnManagerDO column, boolean isUpdate) {
+        LogRecordContext.putVariable("column", column);
+        LogRecordContext.putVariable("isUpdate", isUpdate);
+    }
+
+
+    // ======================= 校验相关 =======================
+
+    private void validateParentIsFinal (Long parentId){
+        ColumnManagerDO parent = columnManagerMapper.selectById(parentId);
+        if(!parentId.equals(ColumnManagerDO.PARENT_ID_ROOT) && parent.getIsLast()){
+            throw exception(COLUMN_MANAGER_PARENT_IS_FINAL);
+        }
+    }
+
+    private ColumnManagerDO validateColumnNameExist(String className, String parentName) {
+        //如果parentName为空，则查询是否存在重复的顶级栏目
+        if (StrUtil.isEmpty(parentName)) {
+            return columnManagerMapper.selectByColumnName(className, ColumnManagerDO.PARENT_ID_ROOT);
+        } else {
+            //如果parentName不为空，则查询所有的同名父栏目列表
+            List<ColumnManagerDO> parent = columnManagerMapper.selectList(ColumnManagerDO::getName, parentName);
+            if (!CollUtil.isEmpty(parent)) {
+                // 遍历父栏目集合，处理每个父栏目
+                for (ColumnManagerDO item : parent) {
+                    // 查询父栏目对应的子栏目，可能存在多个子栏目，这里只取第一个子栏目
+                    ColumnManagerDO child = columnManagerMapper.selectByColumnName(className, item.getId());
+                    // 如果子栏目存在，则返回子栏目；否则，继续查询下一个父栏目
+                    if (child != null) {
+                        return child;
+                    }
+                }
+                // 所有父栏目对应的子栏目都不存在，则返回 null
+                return null;
+            }
+            // 父栏目未包含指定的子栏目名称或父栏目不存在，则抛出异常
+            throw exception(COLUMN_MANAGER_PARENT_NOT_EXITS);
+        }
+    }
+
+    private void validateColumnPathExist(Long id, Long parentId, String path){
+        List<ColumnManagerDO> columns = columnManagerMapper.selectList(ColumnManagerDO::getParentId, parentId);
+        if(!CollUtil.isEmpty(columns)){
+            // 判断是否存在重复的栏目路径
+            boolean pathExists = columns.stream()
+                    .anyMatch(column -> column.getClassUrl().equals(path) && (id == null || !column.getId().equals(id)));
+            if (pathExists) {
+                throw exception(COLUMN_MANAGER_CLASS_PATH_DUPLICATE);
+            }
+        }
+    }
+
+    private void validateColumnForCreate(CmsColumnImportExcelVO item) {
+        // 校验栏目名称不能为空
+        if (StrUtil.isEmptyIfStr(item.getName())) {
+            throw exception(COLUMN_CREATE_NAME_NOT_NULL);
+        }
+        // 栏目路径不能为空
+        if (StrUtil.isEmptyIfStr(item.getClassUrl())) {
+            throw exception(COLUMN_CREATE_PATH_NOT_NULL);
+        }
+        // 栏目所属模型不能为空
+        if (StrUtil.isEmptyIfStr(item.getTableName())) {
+            throw exception(COLUMN_CREATE_TABLE_NAME_NOT_NULL);
+        }
+    }
+
+    private void validateColumnNamePathUnique(Long id, Long parentId, String name, String path) {
+        // 获取同级栏目列表
+        List<ColumnManagerDO> columns = columnManagerMapper.selectList(ColumnManagerDO::getParentId, parentId);
+        if(!CollUtil.isEmpty(columns)){
+            // 使用 Java 8 Stream API 进行判断
+            boolean nameExists = columns.stream().anyMatch(column -> column.getName().equals(name) && (id == null || !column.getId().equals(id)));
+            boolean pathExists = columns.stream().anyMatch(column -> column.getClassUrl().equals(path) && (id == null || !column.getId().equals(id)));
+            if (nameExists) {
+                throw exception(COLUMN_MANAGER_CLASS_NAME_DUPLICATE);
+            }
+            if (pathExists) {
+                throw exception(COLUMN_MANAGER_CLASS_PATH_DUPLICATE);
+            }
+        }
     }
 
     private void validateColumnManagerExists(Long id) {
@@ -189,53 +419,13 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
         }
     }
 
-    private void validateColumnManagerClassNameUnique(Long id, Long parentId, String className) {
-        ColumnManagerDO columnManager = columnManagerMapper.selectByParentIdAndClassName(parentId, className);
-        if (columnManager == null) {
-            return;
-        }
-        // 如果 id 为空，说明不用比较是否为相同 id 的栏目管理
-        if (id == null) {
-            throw exception(COLUMN_MANAGER_CLASS_NAME_DUPLICATE);
-        }
-        if (!Objects.equals(columnManager.getId(), id)) {
-            throw exception(COLUMN_MANAGER_CLASS_NAME_DUPLICATE);
-        }
+    /**
+     * 获得自身的代理对象，解决 AOP 生效问题
+     *
+     * @return 自己
+     */
+    private ColumnManagerServiceImpl getSelf() {
+        return SpringUtil.getBean(getClass());
     }
-
-    @Override
-    public ColumnManagerDO getColumnManager(Long id) {
-        return columnManagerMapper.selectById(id);
-    }
-
-    @Override
-    public List<ColumnManagerDO> getColumnManagerList(ColumnManagerListReqVO listReqVO) {
-        return columnManagerMapper.selectList(listReqVO);
-    }
-
-    @Override
-    public void updateColumnStatus(Long id, Integer status) {
-        // 校验存在
-        validateColumnManagerExists(id);
-        // 更新
-        ColumnManagerDO updateObj = new ColumnManagerDO();
-        updateObj.setId(id);
-        updateObj.setStatus(status);
-        columnManagerMapper.updateById(updateObj);
-    }
-
-    @Override
-    public List<Long> extractIdsFromString(String input) {
-        List<Long> idList = new ArrayList<>();
-        Pattern pattern = Pattern.compile("\\d+");
-        Matcher matcher = pattern.matcher(input);
-        while (matcher.find()) {
-            String match = matcher.group();
-            Long id = Long.parseLong(match);
-            idList.add(id);
-        }
-        return idList;
-    }
-
 
 }

@@ -38,10 +38,6 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
                 .orderByAsc(ColumnManagerDO::getId));
     }
 
-	default ColumnManagerDO selectByParentIdAndClassName(Long parentId, String className) {
-	    return selectOne(ColumnManagerDO::getParentId, parentId, ColumnManagerDO::getName, className);
-	}
-
     default Long selectCountByParentId(Long parentId) {
         return selectCount(ColumnManagerDO::getParentId, parentId);
     }
@@ -51,5 +47,9 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
                 .stream()
                 .map(ColumnManagerDO::getId)
                 .collect(Collectors.toList());
+    }
+
+    default ColumnManagerDO selectByColumnName(String name, Long parentId){
+        return selectOne(ColumnManagerDO::getName, name, ColumnManagerDO::getParentId, parentId);
     }
 }

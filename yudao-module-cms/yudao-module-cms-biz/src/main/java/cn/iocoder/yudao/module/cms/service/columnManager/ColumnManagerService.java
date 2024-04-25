@@ -61,4 +61,13 @@ public interface ColumnManagerService {
     void updateColumnStatus(Long id, Integer status);
 
     List<Long> extractIdsFromString(String input);
+
+    /**
+     * 批量导入栏目
+     *
+     * @param importColumns 导入栏目列表
+     * @param importReqVO     请求
+     * @return 导入结果
+     */
+    CmsColumnImportRespVO importColumnList(List<CmsColumnImportExcelVO> importColumns, CmsColumnImportReqVO importReqVO);
 }

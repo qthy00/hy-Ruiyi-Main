@@ -36,4 +36,8 @@ public interface CmsDataTableMapper extends BaseMapperX<CmsDataTableDO> {
                 .likeIfPresent(CmsDataTableDO::getName, pageReqVO.getName())
                 .orderByAsc(CmsDataTableDO::getId));
     };
+
+    default List<CmsDataTableDO> selectList2(){
+        return selectList();
+    };
 }

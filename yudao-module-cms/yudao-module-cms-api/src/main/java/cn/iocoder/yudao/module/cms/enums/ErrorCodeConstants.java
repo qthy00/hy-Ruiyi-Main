@@ -31,8 +31,20 @@ public interface ErrorCodeConstants {
     ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(3_002_002, "栏目存在子栏目管理，无法删除");
     ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(3_002_003,"父级栏目不存在");
     ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(3_002_004, "不能设置自己为父栏目管理");
-    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(3_002_005, "已经存在该栏目名称的栏目");
+    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(3_002_005, "同级目录目下已经存在该栏目名称的栏目");
     ErrorCode COLUMN_MANAGER_PARENT_IS_CHILD = new ErrorCode(3_002_006, "不能设置自己的子栏目为父级");
+    ErrorCode COLUMN_IMPORT_LIST_IS_EMPTY = new ErrorCode(3_002_007, "导入栏目数据不能为空！");
+    ErrorCode COLUMN_CREATE_NAME_NOT_NULL = new ErrorCode(3_002_008, "栏目名称不能为空！");
+    ErrorCode COLUMN_CREATE_PATH_NOT_NULL = new ErrorCode(3_002_009, "栏目路径不能为空！");
+    ErrorCode COLUMN_CREATE_TABLE_NAME_NOT_NULL = new ErrorCode(3_002_010, "栏目所属模型不能为空！");
+    ErrorCode COLUMN_NAME_EXISTS = new ErrorCode(3_002_011, "已存在名为【{}】的栏目！");
+    ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(3_002_012, "同级目录目下已经存在该栏目路径的栏目！");
+    ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(3_002_013, "不能在终极栏目下添加子栏目！");
+
+
+
+
+
 
     //========== 信息管理 3_003_000 ==========
     ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(3_003_001, "用户评论不存在");
