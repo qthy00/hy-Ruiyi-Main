@@ -42,9 +42,10 @@ public interface CmsContentService {
      * 获得软件类资讯表 - 正常信息
      *
      * @param id 编号
+     * @param tableName 所属数据表名
      * @return 软件类资讯表 - 正常信息
      */
-    CmsContentDO getInfoNewsSoftPublish(Long id);
+    CmsContentDO getContentDetail(Long id, String tableName);
 
     /**
      * 获得软件类资讯表 - 正常信息分页

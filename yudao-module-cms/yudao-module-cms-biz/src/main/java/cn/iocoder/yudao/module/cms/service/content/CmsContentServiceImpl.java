@@ -61,8 +61,8 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     @Override
-    public CmsContentDO getInfoNewsSoftPublish(Long id) {
-        return cmsContentMapper.selectById(id);
+    public CmsContentDO getContentDetail(Long id, String tableName) {
+        return cmsContentMapper.getContentDetail(id, tableName);
     }
 
     @Override

@@ -51,4 +51,14 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     @Select("SELECT * FROM ${tableName} ${ew.customSqlSegment}")
     Page<CmsContentDO> selectPage(@Param("page") IPage<CmsContentDO> page, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsContentDO> queryWrapper, @Param("tableName") String tableName);
 
+    default CmsContentDO getContentDetail(Long id, String tableName){
+        String tName = "cms_info_" + tableName;
+        LambdaQueryWrapperX<CmsContentDO> queryWrapper = new LambdaQueryWrapperX<>();
+        queryWrapper.eq(CmsContentDO::getId, id);
+        return selectById(tName, queryWrapper);
+    }
+
+
+    @Select("SELECT * FROM ${tableName} ${ew.customSqlSegment}")
+    CmsContentDO selectById(@Param("tableName") String tableName, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsContentDO> queryWrapper);
 }

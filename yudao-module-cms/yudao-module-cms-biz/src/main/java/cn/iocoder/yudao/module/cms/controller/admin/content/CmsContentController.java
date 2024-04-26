@@ -72,8 +72,8 @@ public class CmsContentController {
     @Operation(summary = "获得软件类资讯表 - 正常信息")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<CmsContentRespVO> getInfoNewsSoftPublish(@RequestParam("id") Long id) {
-        CmsContentDO infoNewsSoftPublish = cmsContentService.getInfoNewsSoftPublish(id);
+    public CommonResult<CmsContentRespVO> getInfoNewsSoftPublish(@RequestParam("id") Long id, @RequestParam("tableName") String tableName) {
+        CmsContentDO infoNewsSoftPublish = cmsContentService.getContentDetail(id, tableName);
         return success(BeanUtils.toBean(infoNewsSoftPublish, CmsContentRespVO.class));
     }
 
