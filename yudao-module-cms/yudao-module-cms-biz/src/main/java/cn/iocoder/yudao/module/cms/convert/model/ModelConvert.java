@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.convert.model;
 
 import cn.hutool.core.convert.Convert;
-import cn.iocoder.yudao.module.cms.controller.admin.config.ModelUtils;
+import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import com.alibaba.excel.converters.Converter;
 import com.alibaba.excel.enums.CellDataTypeEnum;
 import com.alibaba.excel.metadata.GlobalConfiguration;

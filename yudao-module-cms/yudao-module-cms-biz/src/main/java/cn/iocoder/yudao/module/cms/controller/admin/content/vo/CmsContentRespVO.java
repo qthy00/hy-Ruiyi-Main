@@ -81,7 +81,7 @@ public class CmsContentRespVO {
     @Schema(description = "是否推荐(可以用户自行购买推荐)，读取时如果非默认值则为推荐信息，从推荐表中获取推荐级别", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty(value = "是否推荐(可以用户自行购买推荐)，读取时如果非默认值则为推荐信息，从推荐表中获取推荐级别", converter = DictConvert.class)
     @DictFormat("infra_boolean_string") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
-    private Boolean paid;
+    private Boolean recommend;
 
     @Schema(description = "是否有评论(非默认值则读取评论相关表)", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty(value = "是否有评论(非默认值则读取评论相关表)", converter = DictConvert.class)

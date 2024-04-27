@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.columnManager;
 
 import cn.iocoder.yudao.framework.common.core.KeyValue;
 import cn.iocoder.yudao.framework.excel.core.enums.ExcelColumn;
-import cn.iocoder.yudao.module.cms.controller.admin.config.ModelUtils;
+import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
@@ -142,16 +142,16 @@ public class ColumnManagerController {
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<CmsColumnImportExcelVO> list = Arrays.asList(
-                CmsColumnImportExcelVO.builder().name("资讯").parentName("").aliasName("资讯").classPageKey("最新资讯")
+                CmsColumnImportExcelVO.builder().index(1).name("资讯").parentName("").aliasName("资讯").classPageKey("最新资讯")
                         .introduction("你想要的最新资讯都在这里").classUrl("/news").myOrder(0).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().name("游戏列表").parentName("").aliasName("游戏").classPageKey("游戏列表")
+                CmsColumnImportExcelVO.builder().index(2).name("游戏列表").parentName("").aliasName("游戏").classPageKey("游戏列表")
                         .introduction("XXXXXXXXXXXXX").classUrl("/games").myOrder(0).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().name("手游").parentName("游戏列表").aliasName("手游").classPageKey("手机游戏")
+                CmsColumnImportExcelVO.builder().index(3).name("手游").parentName("游戏列表").aliasName("手游").classPageKey("手机游戏")
                         .introduction("XXXXXXXXXXXXX").classUrl("/phone-game").myOrder(0).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().name("安卓").parentName("游戏列表#手游").aliasName("安卓").classPageKey("安卓游戏")
+                CmsColumnImportExcelVO.builder().index(4).name("安卓").parentName("游戏列表#手游").aliasName("安卓").classPageKey("安卓游戏")
                         .introduction("XXXXXXXXXXXXX").classUrl("/android").myOrder(0).isLast(true).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build()
         );
@@ -166,21 +166,18 @@ public class ColumnManagerController {
         //获取数据表信息
         List<String> modelNames = ModelUtils.getInstance().getModelNames();
         // 添加到 selectMap 中
-        selectMap.add(new KeyValue<>(ExcelColumn.E, modelNames));
-        selectMap.add(new KeyValue<>(ExcelColumn.I, booleanStrings )); // 是否为终极栏目
-        selectMap.add(new KeyValue<>(ExcelColumn.J, booleanStrings )); // 是否需要审核
-        selectMap.add(new KeyValue<>(ExcelColumn.K, booleanStrings )); // 是否开启评论
-        selectMap.add(new KeyValue<>(ExcelColumn.L, booleanStrings )); // 是否开放投稿
-
-
+        selectMap.add(new KeyValue<>(ExcelColumn.F, modelNames));
+        selectMap.add(new KeyValue<>(ExcelColumn.J, booleanStrings )); // 是否为终极栏目
+        selectMap.add(new KeyValue<>(ExcelColumn.K, booleanStrings )); // 是否需要审核
+        selectMap.add(new KeyValue<>(ExcelColumn.L, booleanStrings )); // 是否开启评论
+        selectMap.add(new KeyValue<>(ExcelColumn.M, booleanStrings )); // 是否开放投稿
         return selectMap;
     }
 
     @PostMapping("/import")
     @Operation(summary = "导入栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:import')")
-    public CommonResult<CmsColumnImportRespVO> importExcel(@Valid CmsColumnImportReqVO importReqVO)
-            throws Exception {
+    public CommonResult<CmsColumnImportRespVO> importExcel(@Valid CmsColumnImportReqVO importReqVO) throws Exception {
         List<CmsColumnImportExcelVO> list = ExcelUtils.read(importReqVO.getFile(), CmsColumnImportExcelVO.class);
         return success(columnManagerService.importColumnList(list, importReqVO));
     }

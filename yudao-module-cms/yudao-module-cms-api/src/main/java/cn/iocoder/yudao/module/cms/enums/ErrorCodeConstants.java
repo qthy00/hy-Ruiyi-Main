@@ -50,7 +50,7 @@ public interface ErrorCodeConstants {
     ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(3_003_001, "用户评论不存在");
     ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(3_003_002, "用户反馈不存在");
     ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(3_003_003, "专区管理不存在");
-    ErrorCode INFO_NEWS_SOFT_PUBLISH_NOT_EXISTS = new ErrorCode(3_003_004, "软件类资讯表 - 正常信息不存在");
+    ErrorCode CONTENT_NOT_EXISTS = new ErrorCode(3_003_004, "所操作的信息不存在");
 
 
 }

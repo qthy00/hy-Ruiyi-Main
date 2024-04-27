@@ -1,24 +1,18 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.content;
 
-import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.util.MyBatisUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
-import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.esotericsoftware.minlog.Log;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
+import com.google.common.base.CaseFormat;
+import org.apache.ibatis.annotations.*;
 
-import java.util.List;
+import java.lang.reflect.Field;
 
 /**
  * 软件类资讯表 - 正常信息 Mapper
@@ -34,11 +28,12 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
         LambdaQueryWrapperX<CmsContentDO> queryWrapper = new LambdaQueryWrapperX<>();
         queryWrapper.eq(CmsContentDO::getClassId, columnId)
+                .eq(CmsContentDO::getDeleted, 0)
                 .eqIfPresent(CmsContentDO::getInfoOriginal, reqVO.getInfoOriginal())
                 .likeIfPresent(CmsContentDO::getTitle, reqVO.getTitle())
                 .likeIfPresent(CmsContentDO::getTitleSub, reqVO.getTitleSub())
                 .likeIfPresent(CmsContentDO::getKeyword, reqVO.getKeyword())
-                .eqIfPresent(CmsContentDO::getPaid, reqVO.getPaid())
+                .eqIfPresent(CmsContentDO::getRecommend, reqVO.getRecommend())
                 .eqIfPresent(CmsContentDO::getComment, reqVO.getComment())
                 .eqIfPresent(CmsContentDO::getStatus, reqVO.getStatus())
                 .orderByDesc(CmsContentDO::getId);
@@ -61,4 +56,127 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
     @Select("SELECT * FROM ${tableName} ${ew.customSqlSegment}")
     CmsContentDO selectById(@Param("tableName") String tableName, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsContentDO> queryWrapper);
+
+    default void insertContent(CmsContentDO content, String tableName) throws IllegalAccessException {
+        String tName = "cms_info_" + tableName;
+        String insertColumnsAndValues = buildInsertColumnsAndValues(content);
+        String insertSql = "INSERT INTO " + tName + insertColumnsAndValues;
+        insert(insertSql);
+
+    }
+
+    @Insert("${insertSql}")
+    void insert(@Param("insertSql") String insertSql);
+
+    default void updateContent(CmsContentDO content, String tableName) throws IllegalAccessException {
+        String tName = "cms_info_" + tableName;
+        String updateColumnsAndValues = buildUpdateColumnsAndValues(content);
+        String updateSql = "UPDATE " + tName + " SET " + updateColumnsAndValues + " WHERE id = " + content.getId();
+        update(updateSql);
+    }
+
+    @Update("${updateSql}")
+    void update(@Param("updateSql") String updateSql);
+
+    default void deleteContent(Long id, String tableName){
+        String tName = "cms_info_" + tableName;
+        logicDelete(tName, id);
+    }
+    @Update("UPDATE ${tableName} SET deleted = 1, deleted_time = CURRENT_TIMESTAMP WHERE id =  #{id}")
+    void logicDelete(@Param("tableName") String tableName, @Param("id") Long id);
+
+
+    default void deleteRecycleContent(Long id, String tableName){
+        String tName = "cms_info_" + tableName;
+        delete(tName, id);
+    };
+
+    @Delete("DELETE FROM ${tableName} WHERE id = #{id}")
+    void delete(@Param("tableName") String tableName, @Param("id") Long id);
+
+    // 动态生成insert列名部分
+    default String buildInsertColumns(CmsContentDO content){
+        Class<? extends CmsContentDO> contentClass = content.getClass();
+        Field[] fields = contentClass.getDeclaredFields();
+        StringBuilder columnsBuilder = new StringBuilder();
+        for (Field field : fields) {
+            // 获取字段名
+            String fieldName = field.getName();
+            // 将驼峰命名转换为下划线命名
+            String columnName = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, fieldName);
+            columnsBuilder.append(columnName).append(", ");
+        }
+        // 去除最后一个逗号和空格
+        if (!columnsBuilder.isEmpty()) {
+            columnsBuilder.delete(columnsBuilder.length() - 2, columnsBuilder.length());
+        }
+        return columnsBuilder.toString();
+    }
+    // 动态生成insert值部分
+    default String buildInsertColumnsAndValues(CmsContentDO content) throws IllegalAccessException{
+        Class<? extends CmsContentDO> contentClass = content.getClass();
+        Field[] fields = contentClass.getDeclaredFields();
+        StringBuilder columnsBuilder = new StringBuilder();
+        StringBuilder valuesBuilder = new StringBuilder();
+        for (Field field : fields) {
+            // 获取字段值
+            field.setAccessible(true);
+            Object value = field.get(content);
+            if(value == null) {
+                continue;
+            }
+            // 获取字段名
+            String fieldName = field.getName();
+            // 将驼峰命名转换为下划线命名
+            String columnName = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, fieldName);
+            columnsBuilder.append(columnName).append(", ");
+            // 处理值为字符串的情况，需要加上单引号
+            if (value instanceof String) {
+                valuesBuilder.append("'").append(value).append("'");
+            } else {
+                valuesBuilder.append(value);
+            }
+            valuesBuilder.append(", ");
+        }
+        // 去除最后一个逗号和空格
+        if (!columnsBuilder.isEmpty() && !valuesBuilder.isEmpty()) {
+            columnsBuilder.delete(columnsBuilder.length() - 2, columnsBuilder.length());
+            valuesBuilder.delete(valuesBuilder.length() - 2, valuesBuilder.length());
+        }
+        return "(" + columnsBuilder + ") VALUES (" + valuesBuilder + ")";
+    }
+    // 动态生成SET字段和值部分
+    default String buildUpdateColumnsAndValues(CmsContentDO content) throws IllegalAccessException {
+        Class<? extends CmsContentDO> contentClass = content.getClass();
+        Field[] fields = contentClass.getDeclaredFields();
+        StringBuilder columnsAndValuesBuilder = new StringBuilder();
+        for (Field field : fields) {
+            field.setAccessible(true);
+            Object value = field.get(content);
+            if(value == null) {
+                continue;
+            }
+            // 排除主键 id
+            if (!"id".equals(field.getName())) {
+                // 获取字段名
+                String fieldName = field.getName();
+                // 将驼峰命名转换为下划线命名
+                String columnName = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, fieldName);
+                // 处理值为字符串的情况，需要加上单引号
+                if (value instanceof String) {
+                    columnsAndValuesBuilder.append(columnName).append(" = '").append(value).append("', ");
+                } else {
+                    columnsAndValuesBuilder.append(columnName).append(" = ").append(value).append(", ");
+                }
+            }
+        }
+        // 去除最后一个逗号和空格
+        if (!columnsAndValuesBuilder.isEmpty()) {
+            columnsAndValuesBuilder.delete(columnsAndValuesBuilder.length() - 2, columnsAndValuesBuilder.length());
+        }
+        return columnsAndValuesBuilder.toString();
+    }
+
+
+
 }

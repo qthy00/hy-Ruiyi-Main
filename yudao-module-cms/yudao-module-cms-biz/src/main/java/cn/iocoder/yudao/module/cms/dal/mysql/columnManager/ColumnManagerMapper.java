@@ -50,6 +50,9 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
     }
 
     default ColumnManagerDO selectByColumnName(String name, Long parentId){
-        return selectOne(ColumnManagerDO::getName, name, ColumnManagerDO::getParentId, parentId);
+        List<ColumnManagerDO> selectList = selectList(new LambdaQueryWrapperX<ColumnManagerDO>()
+                .eq(ColumnManagerDO::getName, name)
+                .eq(ColumnManagerDO::getParentId, parentId));
+        return !selectList.isEmpty() ? selectList.getFirst() : null;
     }
 }

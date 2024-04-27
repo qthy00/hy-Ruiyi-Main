@@ -1,10 +1,10 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -14,22 +14,16 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
 import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
-import java.io.IOException;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
-
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+
+import java.lang.reflect.Array;
+
 /**
  * @author Lilia
  * @Description
@@ -47,24 +41,31 @@ public class CmsContentController {
     @PostMapping("/create")
     @Operation(summary = "创建软件类资讯表 - 正常信息")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
-    public CommonResult<Long> createInfoNewsSoftPublish(@Valid @RequestBody CmsContentNewsSaveReqVO createReqVO) {
-        return success(cmsContentService.createInfoNewsSoftPublish(createReqVO));
+    public CommonResult<Long> createContent(@Valid @RequestBody CmsContentNewsSaveReqVO createReqVO) throws IllegalAccessException {
+        return success(cmsContentService.createContent(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新软件类资讯表 - 正常信息")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
-    public CommonResult<Boolean> updateInfoNewsSoftPublish(@Valid @RequestBody CmsContentNewsSaveReqVO updateReqVO) {
-        cmsContentService.updateInfoNewsSoftPublish(updateReqVO);
+    public CommonResult<Boolean> updateContent(@Valid @RequestBody CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException {
+        cmsContentService.updateContent(updateReqVO);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除软件类资讯表 - 正常信息")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "删除信息")
     @PreAuthorize("@ss.hasPermission('cms:content:delete')")
-    public CommonResult<Boolean> deleteInfoNewsSoftPublish(@RequestParam("id") Long id) {
-        cmsContentService.deleteInfoNewsSoftPublish(id);
+    public CommonResult<Boolean> deleteContent(@RequestBody CmsContentDeleteReqVO deleteReqVO) {
+        cmsContentService.deleteContent(deleteReqVO);
+        return success(true);
+    }
+
+    @DeleteMapping("/recycle-delete")
+    @Operation(summary = "删除回收站内信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:delete')")
+    public CommonResult<Boolean> deleteRecycleContent(@RequestBody CmsContentDeleteReqVO deleteReqVO) {
+        cmsContentService.deleteRecycleContent(deleteReqVO);
         return success(true);
     }
 

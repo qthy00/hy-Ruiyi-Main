@@ -6,10 +6,17 @@ import lombok.*;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024/4/26 14:00
+ **/
 @Schema(description = "管理后台 - 软件类资讯表 - 正常信息新增/修改 Request VO")
 @Data
 public class CmsContentNewsSaveReqVO {
+
+    @Schema(description = "所属表名")
+    private String tableName;
 
     @Schema(description = "索引id")
     private Long id;
@@ -59,7 +66,7 @@ public class CmsContentNewsSaveReqVO {
     private String chainUrl;
 
     @Schema(description = "是否推荐")
-    private Boolean paid;
+    private Boolean recommend;
 
     @Schema(description = "是否有评论(非默认值则读取评论相关表)")
     private Boolean comment;

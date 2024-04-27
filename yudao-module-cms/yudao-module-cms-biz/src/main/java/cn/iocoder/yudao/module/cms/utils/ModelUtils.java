@@ -1,13 +1,9 @@
-package cn.iocoder.yudao.module.cms.controller.admin.config;
+package cn.iocoder.yudao.module.cms.utils;
 
 import cn.hutool.extra.spring.SpringUtil;
-import cn.iocoder.yudao.framework.quartz.core.handler.JobHandler;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataTableDO;
 import cn.iocoder.yudao.module.cms.service.config.CmsDataTableService;
-import com.fhs.common.spring.SpringContextUtil;
-import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;

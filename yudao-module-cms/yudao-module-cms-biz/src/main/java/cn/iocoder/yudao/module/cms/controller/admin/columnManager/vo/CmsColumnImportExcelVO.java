@@ -23,6 +23,9 @@ import lombok.experimental.Accessors;
 @Accessors(chain = false)
 public class CmsColumnImportExcelVO {
 
+    @ExcelProperty("索引编号")
+    private Integer index;
+
     @ExcelProperty("父级栏目名称")
     private String parentName;
 

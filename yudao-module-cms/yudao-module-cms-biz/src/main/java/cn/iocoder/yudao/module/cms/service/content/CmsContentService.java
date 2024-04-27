@@ -1,13 +1,14 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.validation.*;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import org.checkerframework.checker.units.qual.A;
 
-import java.util.List;
+import java.lang.reflect.Array;
 
 /**
  * 软件类资讯表 - 正常信息 Service 接口
@@ -22,21 +23,28 @@ public interface CmsContentService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createInfoNewsSoftPublish(@Valid CmsContentNewsSaveReqVO createReqVO);
+    Long createContent(@Valid CmsContentNewsSaveReqVO createReqVO) throws IllegalAccessException;
 
     /**
      * 更新软件类资讯表 - 正常信息
      *
      * @param updateReqVO 更新信息
      */
-    void updateInfoNewsSoftPublish(@Valid CmsContentNewsSaveReqVO updateReqVO);
+    void updateContent(@Valid CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException;
 
     /**
-     * 删除软件类资讯表 - 正常信息
+     * 删除信息
      *
-     * @param id 编号
+     * @param deleteReqVO 删除信息的ids和tableName
      */
-    void deleteInfoNewsSoftPublish(Long id);
+    void deleteContent(CmsContentDeleteReqVO deleteReqVO);
+
+    /**
+     * 删除回收站内的信息
+     *
+     * @param deleteReqVO 删除信息的ids和tableName
+     */
+    void deleteRecycleContent(CmsContentDeleteReqVO deleteReqVO);
 
     /**
      * 获得软件类资讯表 - 正常信息
@@ -54,4 +62,6 @@ public interface CmsContentService {
      * @return 软件类资讯表 - 正常信息分页
      */
     PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO);
+
+
 }

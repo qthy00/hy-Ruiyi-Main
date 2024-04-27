@@ -119,4 +119,9 @@ public class ColumnManagerDO extends BaseDO {
      */
     private Integer status;
 
+    /**
+     * 栏目层级
+     */
+    private Integer level;
+
 }

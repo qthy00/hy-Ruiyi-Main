@@ -12,8 +12,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *
  * @author 叶福东
  */
-@TableName("cms_info_news_soft_publish")
-@KeySequence("cms_info_news_soft_publish_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -98,7 +97,7 @@ public class CmsContentDO extends BaseDO {
      *
      * 枚举 {@link TODO infra_boolean_string 对应的类}
      */
-    private Boolean paid;
+    private Boolean recommend;
     /**
      * 是否有评论(非默认值则读取评论相关表)
      *
@@ -110,7 +109,7 @@ public class CmsContentDO extends BaseDO {
      *
      * 枚举 {@link TODO common_status 对应的类}
      */
-    private Boolean status;
+    private Integer status;
     /**
      * 删除时间
      */
@@ -135,5 +134,8 @@ public class CmsContentDO extends BaseDO {
      * 评分
      */
     private BigDecimal countScore;
+
+    private String creator;
+    private String updater;
 
 }
