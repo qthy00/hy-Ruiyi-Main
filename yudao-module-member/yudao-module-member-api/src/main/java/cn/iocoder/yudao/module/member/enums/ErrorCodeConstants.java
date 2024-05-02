@@ -56,5 +56,6 @@ public interface ErrorCodeConstants {
     ErrorCode GROUP_HAS_USER = new ErrorCode(1_004_012_001, "用户分组下存在用户，无法删除");
 
 
-
+    // ========== 指定会员行为，获取奖励配置表 TODO 补充编号 ==========
+    ErrorCode EXP_CONFIG_NOT_EXISTS = new ErrorCode(1_004_022_000, "指定行为，获取奖励配置表不存在");
 }
