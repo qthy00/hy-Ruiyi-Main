@@ -39,19 +39,28 @@ public class CmsContentController {
     private CmsContentService cmsContentService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建软件类资讯表 - 正常信息")
+    @Operation(summary = "创建信息")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
     public CommonResult<Long> createContent(@Valid @RequestBody CmsContentNewsSaveReqVO createReqVO) throws IllegalAccessException {
         return success(cmsContentService.createContent(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新软件类资讯表 - 正常信息")
+    @Operation(summary = "更新信息")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
     public CommonResult<Boolean> updateContent(@Valid @RequestBody CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException {
         cmsContentService.updateContent(updateReqVO);
         return success(true);
     }
+
+    @PutMapping("/restore")
+    @Operation(summary = "还原回收站信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> restoreContent(@Valid @RequestBody CmsContentDeleteReqVO updateReqVO) throws IllegalAccessException {
+        cmsContentService.restoreContent(updateReqVO);
+        return success(true);
+    }
+
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除信息")
@@ -79,11 +88,20 @@ public class CmsContentController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得软件类资讯表 - 正常信息分页")
+    @Operation(summary = "获得信息列表")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
     public CommonResult<PageResult<CmsContentRespVO>> getContentPage(@Valid CmsContentPageReqVO pageReqVO) {
 
         PageResult<CmsContentDO> pageResult = cmsContentService.getContentPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, CmsContentRespVO.class));
+    }
+
+    @GetMapping("/recycle")
+    @Operation(summary = "获得回收站信息列表")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
+    public CommonResult<PageResult<CmsContentRespVO>> getRecycleContent(@Valid CmsContentPageReqVO pageReqVO) {
+
+        PageResult<CmsContentDO> pageResult = cmsContentService.getRecycleContent(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsContentRespVO.class));
     }
 

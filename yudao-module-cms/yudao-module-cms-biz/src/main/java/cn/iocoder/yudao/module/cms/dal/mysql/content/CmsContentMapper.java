@@ -43,8 +43,26 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
         return new PageResult<>(page.getRecords(), page.getTotal());
     }
 
+    default PageResult<CmsContentDO> selectRecycleContent(CmsContentPageReqVO reqVO){
+        String tableName = "cms_info_"+reqVO.getTableName();
+        Long columnId = reqVO.getClassId();
+
+        LambdaQueryWrapperX<CmsContentDO> queryWrapper = new LambdaQueryWrapperX<>();
+        queryWrapper.eq(CmsContentDO::getClassId, columnId)
+                .eq(CmsContentDO::getDeleted, 1)
+                .likeIfPresent(CmsContentDO::getTitle, reqVO.getTitle())
+                .eqIfPresent(CmsContentDO::getInfoOriginal, reqVO.getInfoOriginal())
+                .orderByDesc(CmsContentDO::getId);
+
+        IPage<CmsContentDO> page = MyBatisUtils.buildPage(reqVO);
+        selectPage(page, queryWrapper, tableName);
+        return new PageResult<>(page.getRecords(), page.getTotal());
+    }
+
     @Select("SELECT * FROM ${tableName} ${ew.customSqlSegment}")
     Page<CmsContentDO> selectPage(@Param("page") IPage<CmsContentDO> page, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsContentDO> queryWrapper, @Param("tableName") String tableName);
+
+
 
     default CmsContentDO getContentDetail(Long id, String tableName){
         String tName = "cms_info_" + tableName;
@@ -78,12 +96,12 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     @Update("${updateSql}")
     void update(@Param("updateSql") String updateSql);
 
-    default void deleteContent(Long id, String tableName){
+    default void deleteContent(Long id, String tableName, Long updater){
         String tName = "cms_info_" + tableName;
-        logicDelete(tName, id);
+        logicDelete(tName, id, updater);
     }
-    @Update("UPDATE ${tableName} SET deleted = 1, deleted_time = CURRENT_TIMESTAMP WHERE id =  #{id}")
-    void logicDelete(@Param("tableName") String tableName, @Param("id") Long id);
+    @Update("UPDATE ${tableName} SET deleted = 1, deleted_time = CURRENT_TIMESTAMP, updater =#{updater} WHERE id =  #{id}")
+    void logicDelete(@Param("tableName") String tableName, @Param("id") Long id, @Param("updater") Long updater);
 
 
     default void deleteRecycleContent(Long id, String tableName){
@@ -94,24 +112,14 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     @Delete("DELETE FROM ${tableName} WHERE id = #{id}")
     void delete(@Param("tableName") String tableName, @Param("id") Long id);
 
-    // 动态生成insert列名部分
-    default String buildInsertColumns(CmsContentDO content){
-        Class<? extends CmsContentDO> contentClass = content.getClass();
-        Field[] fields = contentClass.getDeclaredFields();
-        StringBuilder columnsBuilder = new StringBuilder();
-        for (Field field : fields) {
-            // 获取字段名
-            String fieldName = field.getName();
-            // 将驼峰命名转换为下划线命名
-            String columnName = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, fieldName);
-            columnsBuilder.append(columnName).append(", ");
-        }
-        // 去除最后一个逗号和空格
-        if (!columnsBuilder.isEmpty()) {
-            columnsBuilder.delete(columnsBuilder.length() - 2, columnsBuilder.length());
-        }
-        return columnsBuilder.toString();
-    }
+
+    default void restoreContent(Long id, String tableName, Long updater){
+        String tName = "cms_info_" + tableName;
+        restore(tName, id, updater);
+    };
+    @Update("UPDATE ${tableName} SET deleted = 0, updater =#{updater}  WHERE id =  #{id}")
+    void restore(@Param("tableName") String tableName, @Param("id") Long id, @Param("updater") Long updater);
+
     // 动态生成insert值部分
     default String buildInsertColumnsAndValues(CmsContentDO content) throws IllegalAccessException{
         Class<? extends CmsContentDO> contentClass = content.getClass();

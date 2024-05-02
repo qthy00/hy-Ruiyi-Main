@@ -59,7 +59,8 @@ public class CmsContentServiceImpl implements CmsContentService {
             // 校验存在
             validateInfoNewsSoftPublishExists(id, deleteReqVO.getTableName());
             // 删除
-            cmsContentMapper.deleteContent(id, deleteReqVO.getTableName());
+            Long userId = WebFrameworkUtils.getLoginUserId();
+            cmsContentMapper.deleteContent(id, deleteReqVO.getTableName(), userId);
         }
     }
 
@@ -88,6 +89,22 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
         return cmsContentMapper.selectByColumnId(pageReqVO);
+    }
+
+    @Override
+    public PageResult<CmsContentDO> getRecycleContent(CmsContentPageReqVO pageReqVO) {
+        return cmsContentMapper.selectRecycleContent(pageReqVO);
+    }
+
+    @Override
+    public void restoreContent(CmsContentDeleteReqVO updateReqVO) {
+        for (Long id : updateReqVO.getIds()){
+            // 校验存在
+            validateInfoNewsSoftPublishExists(id, updateReqVO.getTableName());
+            // 还原
+            Long userId = WebFrameworkUtils.getLoginUserId();
+            cmsContentMapper.restoreContent(id, updateReqVO.getTableName(), userId);
+        }
     }
 
 }

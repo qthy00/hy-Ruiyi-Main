@@ -56,12 +56,25 @@ public interface CmsContentService {
     CmsContentDO getContentDetail(Long id, String tableName);
 
     /**
-     * 获得软件类资讯表 - 正常信息分页
+     * 获得信息列表
      *
      * @param pageReqVO 分页查询
-     * @return 软件类资讯表 - 正常信息分页
+     * @return 获得信息列表
      */
     PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO);
 
+    /**
+     * 获得回收站信息列表
+     *
+     * @param pageReqVO 分页查询
+     * @return 获得回收站信息列表
+     */
+    PageResult<CmsContentDO> getRecycleContent(CmsContentPageReqVO pageReqVO);
 
+    /**
+     * 还原回收站信息
+     *
+     * @param updateReqVO 更新信息
+     */
+    void restoreContent(CmsContentDeleteReqVO updateReqVO);
 }
