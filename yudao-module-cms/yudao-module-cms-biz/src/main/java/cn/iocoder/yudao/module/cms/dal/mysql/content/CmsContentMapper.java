@@ -100,7 +100,7 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
         String tName = "cms_info_" + tableName;
         logicDelete(tName, id, updater);
     }
-    @Update("UPDATE ${tableName} SET deleted = 1, deleted_time = CURRENT_TIMESTAMP, updater =#{updater} WHERE id =  #{id}")
+    @Update("UPDATE ${tableName} SET deleted = 1, updater =#{updater} WHERE id =  #{id}")
     void logicDelete(@Param("tableName") String tableName, @Param("id") Long id, @Param("updater") Long updater);
 
 
