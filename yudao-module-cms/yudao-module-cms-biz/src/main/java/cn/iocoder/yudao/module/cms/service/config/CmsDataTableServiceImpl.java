@@ -145,9 +145,9 @@ public class CmsDataTableServiceImpl implements CmsDataTableService {
         // 构建 CmsDataColumnDO 数组，插入到 DB 中
         List<CmsDataColumnDO> columns = CmsDataBuilder.buildColumns(table.getId(), tableInfo.getFields());
         // 如果没有主键，则使用第一个字段作为主键
-        if (!tableInfo.isHavePrimaryKey()) {
-            columns.getFirst().setPrimaryKey(true);
-        }
+//        if (!tableInfo.isHavePrimaryKey()) {
+//            columns.getFirst().setPrimaryKey(true);
+//        }
         dataColumnMapper.insertBatch(columns);
         return table.getId();
     }

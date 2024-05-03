@@ -237,9 +237,9 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
                         if(colList.isEmpty()) {
                             throw exception(COLUMN_MANAGER_PARENT_NOT_EXITS);
                         }else if( colList.size() == 1){
-                            parentId = colList.getFirst().getId();
-                            parentList.addFirst(parentId);
-                            Boolean isLast = colList.getFirst().getIsLast();
+                            parentId = colList.get(0).getId();
+                            parentList.add(0,parentId);
+                            Boolean isLast = colList.get(0).getIsLast();
                             if(isLast != null && isLast) {
                                 //如果父级栏目是终极栏目，则直接抛出异常,终极栏目下不可再添加栏目
                                 throw exception(COLUMN_MANAGER_PARENT_IS_FINAL);
@@ -276,10 +276,10 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
                         continue;
                     }
                     // 检验栏目路径是否唯一
-                    validateColumnPathExist(existColumn.getFirst().getId(), item.getClassUrl());
+                    validateColumnPathExist(existColumn.get(0).getId(), item.getClassUrl());
                     // 2.1 更新栏目信息
                     ColumnManagerDO updateColumn = BeanUtils.toBean(item, ColumnManagerDO.class)
-                            .setId(existColumn.getFirst().getId())
+                            .setId(existColumn.get(0).getId())
                             .setParentId(parentId);
                     // 2.2 设置父级ID合集
                     updateColumn.setParentList(parentList.toString());

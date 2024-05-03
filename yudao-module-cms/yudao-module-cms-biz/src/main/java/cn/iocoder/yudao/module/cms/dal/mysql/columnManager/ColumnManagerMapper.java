@@ -53,6 +53,6 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
         List<ColumnManagerDO> selectList = selectList(new LambdaQueryWrapperX<ColumnManagerDO>()
                 .eq(ColumnManagerDO::getName, name)
                 .eq(ColumnManagerDO::getParentId, parentId));
-        return !selectList.isEmpty() ? selectList.getFirst() : null;
+        return !selectList.isEmpty() ? selectList.get(0) : null;
     }
 }
