@@ -20,6 +20,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CmsContentDO extends BaseDO {
+    // ========== 通用字段 ==========
 
     /**
      * 索引id
@@ -35,9 +36,8 @@ public class CmsContentDO extends BaseDO {
      */
     private Long classId;
     /**
-     * 是否原创-cms_info_original字典
+     * 是否原创
      *
-     * 枚举 {@link TODO cms_info_original 对应的类}
      */
     private Integer infoOriginal;
     /**
@@ -81,10 +81,6 @@ public class CmsContentDO extends BaseDO {
      */
     private String infoSource;
     /**
-     * 发布者id
-     */
-    private Long userId;
-    /**
      * 发布者ip
      */
     private String userIp;
@@ -94,26 +90,17 @@ public class CmsContentDO extends BaseDO {
     private String chainUrl;
     /**
      * 是否推荐(可以用户自行购买推荐)，读取时如果非默认值则为推荐信息，从推荐表中获取推荐级别
-     *
-     * 枚举 {@link TODO infra_boolean_string 对应的类}
      */
     private Boolean recommend;
     /**
      * 是否有评论(非默认值则读取评论相关表)
-     *
-     * 枚举 {@link TODO infra_boolean_string 对应的类}
      */
     private Boolean comment;
     /**
      * 状态
-     *
-     * 枚举 {@link TODO common_status 对应的类}
      */
     private Integer status;
-    /**
-     * 删除时间
-     */
-    private LocalDateTime deletedTime;
+
     /**
      * 点击次数
      */
@@ -137,5 +124,74 @@ public class CmsContentDO extends BaseDO {
 
     private String creator;
     private String updater;
+
+    // ========== 题库专属字段 ==========
+    /**
+     * 类型[0单项,1多选,2判断,4填空,5案例]
+     */
+    private Integer pattern;
+    /**
+     * 题目类型[0采集题,1历年真题,2AI出题,3用户上传]
+     */
+    private Integer questionType;
+    /**
+     * 试题难度[1-10星]
+     */
+    private Integer difficulty;
+    /**
+     * 题面内容
+     */
+    private String content;
+    /**
+     * 题目选项
+     */
+    private String optionBox;
+    /**
+     * 答案
+     */
+    private String answer;
+
+    /**
+     * 解析
+     */
+    private String analysis;
+
+    /**
+     * 考点
+     */
+    private String point;
+
+    /**
+     * 关联章节
+     */
+    private String chapter;
+
+    /**
+     * 题目出处
+     */
+    private String origin;
+
+    /**
+     * 答题次数
+     */
+    private Long num;
+
+    /**
+     * 答题次数
+     */
+    private Long correctNum;
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }

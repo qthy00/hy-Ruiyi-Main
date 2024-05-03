@@ -1,11 +1,15 @@
 package cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked;
 
+import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.examQuestionUnchecked.CmsExamQuestionUncheckedDO;
@@ -14,10 +18,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.content.examQuestionUnchecked.CmsExamQuestionUncheckedMapper;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -34,6 +35,9 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
     @Resource
     private CmsExamQuestionUncheckedMapper examQuestionUncheckedMapper;
 
+    @Resource
+    private CmsContentMapper cmsContentMapper;
+
     @Override
     public Long createExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO createReqVO) {
         // 插入
@@ -44,12 +48,53 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
     }
 
     @Override
-    public void updateExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO updateReqVO) {
+    @Transactional(rollbackFor = Exception.class)
+    public void updateExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO updateReqVO) throws IllegalAccessException {
         // 校验存在
         validateExamQuestionUncheckedExists(updateReqVO.getId());
         // 更新
         CmsExamQuestionUncheckedDO updateObj = BeanUtils.toBean(updateReqVO, CmsExamQuestionUncheckedDO.class);
         examQuestionUncheckedMapper.updateById(updateObj);
+        // 相应栏目下创建数据
+        CmsExamQuestionUncheckedDO obj = examQuestionUncheckedMapper.selectById(updateReqVO.getId());
+        CmsContentDO content = BeanUtils.toBean(obj, CmsContentDO.class);
+        Long userId = WebFrameworkUtils.getLoginUserId();
+        if (userId != null) {
+            content.setCreator(userId.toString());
+        }
+        content.setId(null);
+        content.setClassId(updateReqVO.getClassId());
+        content.setSiteId(updateReqVO.getSiteId());
+        content.setAnalysis(updateReqVO.getAnalysis());
+        content.setPoint(updateReqVO.getPoint());
+        content.setChapter(updateReqVO.getChapter());
+        content.setOrigin(updateReqVO.getOrigin());
+        content.setKeyword(null);
+        List<String> singleChoiceTypes = Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题");
+        List<String> multipleChoiceTypes = List.of("多项选择题");
+        List<String> sinMulChoiceTypes = List.of("不定项选择题");
+        List<String> shortAnswerTypes = Arrays.asList("简答题", "案例题");
+        List<String> yesOrNoTypes = List.of("判断题");
+        List<String> gapFillingTypes = List.of("填空题");
+        //[0单项,1多选,2判断,4填空,5案例]
+        if(singleChoiceTypes.contains(obj.getType())){
+            content.setPattern(0);
+        }else if(multipleChoiceTypes.contains(obj.getType())){
+            content.setPattern(1);
+        }else if(sinMulChoiceTypes.contains(obj.getType())){
+            content.setPattern(2);
+        }else if(yesOrNoTypes.contains(obj.getType())){
+            content.setPattern(3);
+        }else if(gapFillingTypes.contains(obj.getType())){
+            content.setPattern(4);
+        }else if(shortAnswerTypes.contains(obj.getType())){
+            content.setPattern(5);
+        }
+        cmsContentMapper.insertContent(content, updateReqVO.getTableName());
+        // 归档
+        examQuestionUncheckedMapper.archive(updateReqVO.getId(), updateReqVO.getTableName());
+        //删除原记录
+        examQuestionUncheckedMapper.deleteCompletelyById(updateReqVO.getId());
     }
 
     @Override

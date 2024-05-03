@@ -28,11 +28,9 @@ public class CmsContentNewsSaveReqVO {
     private Long siteId;
 
     @Schema(description = "是否原创-cms_info_original字典", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "是否原创-cms_info_original字典不能为空")
     private Integer infoOriginal;
 
     @Schema(description = "标题", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "标题不能为空")
     private String title;
 
     @Schema(description = "副标题")
@@ -72,7 +70,6 @@ public class CmsContentNewsSaveReqVO {
     private Boolean comment;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
     private Boolean status;
 
     @Schema(description = "点击次数")
@@ -89,5 +86,36 @@ public class CmsContentNewsSaveReqVO {
 
     @Schema(description = "评分")
     private BigDecimal countScore;
+
+    // ========== 题库专属字段 ==========
+    @Schema(description = "类型[0单项,1多选,2判断,4填空,5案例]")
+    private Integer pattern;
+
+    @Schema(description = "题目类型[0采集题,1历年真题,2AI出题,3用户上传]")
+    private Integer questionType;
+
+    @Schema(description = "题面内容")
+    private String content;
+
+    @Schema(description = "题目选项")
+    private String optionBox;
+
+    @Schema(description = "答案")
+    private String answer;
+
+    @Schema(description = "解析")
+    private String analysis;
+
+    @Schema(description = "考点")
+    private String point;
+
+    @Schema(description = "关联章节")
+    private String chapter;
+
+    @Schema(description = "题目出处")
+    private String origin;
+
+
+
 
 }

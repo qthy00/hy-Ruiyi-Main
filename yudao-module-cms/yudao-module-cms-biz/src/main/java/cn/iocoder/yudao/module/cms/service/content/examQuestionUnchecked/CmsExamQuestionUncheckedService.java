@@ -27,7 +27,7 @@ public interface CmsExamQuestionUncheckedService {
      *
      * @param updateReqVO 更新信息
      */
-    void updateExamQuestionUnchecked(@Valid CmsExamQuestionUncheckedSaveReqVO updateReqVO);
+    void updateExamQuestionUnchecked(@Valid CmsExamQuestionUncheckedSaveReqVO updateReqVO) throws IllegalAccessException;
 
     /**
      * 删除试题-待确认答案表（采集数据）

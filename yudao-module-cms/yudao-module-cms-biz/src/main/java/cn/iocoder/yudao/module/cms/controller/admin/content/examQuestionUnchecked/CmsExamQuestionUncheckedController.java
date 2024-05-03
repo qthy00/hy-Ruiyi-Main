@@ -31,24 +31,10 @@ public class CmsExamQuestionUncheckedController {
     @Resource
     private CmsExamQuestionUncheckedService examQuestionUncheckedService;
 
-    @PostMapping("/create")
-    @Operation(summary = "创建试题-待确认答案表（采集数据）")
-    public CommonResult<Long> createExamQuestionUnchecked(@Valid @RequestBody CmsExamQuestionUncheckedSaveReqVO createReqVO) {
-        return success(examQuestionUncheckedService.createExamQuestionUnchecked(createReqVO));
-    }
-
     @PutMapping("/update")
     @Operation(summary = "更新试题-待确认答案表（采集数据）")
-    public CommonResult<Boolean> updateExamQuestionUnchecked(@Valid @RequestBody CmsExamQuestionUncheckedSaveReqVO updateReqVO) {
+    public CommonResult<Boolean> updateExamQuestionUnchecked(@Valid @RequestBody CmsExamQuestionUncheckedSaveReqVO updateReqVO) throws IllegalAccessException {
         examQuestionUncheckedService.updateExamQuestionUnchecked(updateReqVO);
-        return success(true);
-    }
-
-    @DeleteMapping("/delete")
-    @Operation(summary = "删除试题-待确认答案表（采集数据）")
-    @Parameter(name = "id", description = "编号", required = true)
-    public CommonResult<Boolean> deleteExamQuestionUnchecked(@RequestParam("id") Long id) {
-        examQuestionUncheckedService.deleteExamQuestionUnchecked(id);
         return success(true);
     }
 

@@ -44,10 +44,6 @@ public class CmsExamQuestionUncheckedRespVO {
     @ExcelProperty("原数据发布时间")
     private LocalDateTime pubTime;
 
-    @Schema(description = "数据采集时间")
-    @ExcelProperty("数据采集时间")
-    private LocalDateTime acqTime;
-
     @Schema(description = "采集来源")
     @ExcelProperty("采集来源")
     private String source;

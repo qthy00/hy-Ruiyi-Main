@@ -1,10 +1,8 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -82,9 +80,15 @@ public class CmsContentController {
     @Operation(summary = "获得软件类资讯表 - 正常信息")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<CmsContentRespVO> getInfoNewsSoftPublish(@RequestParam("id") Long id, @RequestParam("tableName") String tableName) {
-        CmsContentDO infoNewsSoftPublish = cmsContentService.getContentDetail(id, tableName);
-        return success(BeanUtils.toBean(infoNewsSoftPublish, CmsContentRespVO.class));
+    public CommonResult<Object> getInfoNewsSoftPublish(@RequestParam("id") Long id, @RequestParam("tableName") String tableName) {
+        CmsContentDO contentDO = cmsContentService.getContentDetail(id, tableName);
+        Object result = null;
+        if ("exam".equals(tableName)) {
+            result = BeanUtils.toBean(contentDO, CmsExamContentRespVO.class);
+        }else{
+            result = BeanUtils.toBean(contentDO, CmsContentRespVO.class);
+        }
+        return success(result);
     }
 
     @GetMapping("/page")
