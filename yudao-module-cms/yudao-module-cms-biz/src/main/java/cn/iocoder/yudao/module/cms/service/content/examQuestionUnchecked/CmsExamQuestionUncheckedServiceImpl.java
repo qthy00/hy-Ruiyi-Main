@@ -18,7 +18,10 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.content.examQuestionUnchecked.CmsExamQuestionUncheckedMapper;
 
+import java.lang.reflect.Array;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -122,9 +125,13 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
             List<String[]> list = new ArrayList<>();
             for (String s : options) {
                 if (!"".equals(s)) {
-                    String[] option = s.split("\\.");
-                    if (option.length == 2) {
-                        list.add(option);
+                    Pattern pattern = Pattern.compile("([A-Z])([,.、:：。])(.*)");
+                    Matcher matcher = pattern.matcher(s);
+                    if (matcher.matches()) {
+                        String[] array = new String[2];
+                        array[0] = matcher.group(1);
+                        array[1] = matcher.group(3);
+                        list.add(array);
                     }
                 }
             }

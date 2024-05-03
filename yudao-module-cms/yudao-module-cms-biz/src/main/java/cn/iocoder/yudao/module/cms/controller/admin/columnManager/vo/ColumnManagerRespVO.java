@@ -41,6 +41,10 @@ public class ColumnManagerRespVO {
     @ExcelProperty("栏目名称")
     private String name;
 
+    @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("栏目别名")
+    private String aliasName;
+
     @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("所属数据表")
     private String tableName;
@@ -56,6 +60,10 @@ public class ColumnManagerRespVO {
     @Schema(description = "栏目简介")
     @ExcelProperty("栏目简介")
     private String introduction;
+
+    @Schema(description = "栏目页关键字")
+    @ExcelProperty("栏目页关键字")
+    private String classPageKey;
 
     @Schema(description = "栏目点击数", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目点击数")

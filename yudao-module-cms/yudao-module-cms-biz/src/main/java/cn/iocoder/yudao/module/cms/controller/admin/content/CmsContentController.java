@@ -94,19 +94,29 @@ public class CmsContentController {
     @GetMapping("/page")
     @Operation(summary = "获得信息列表")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<PageResult<CmsContentRespVO>> getContentPage(@Valid CmsContentPageReqVO pageReqVO) {
-
+    public CommonResult<PageResult<?>> getContentPage(@Valid CmsContentPageReqVO pageReqVO) {
         PageResult<CmsContentDO> pageResult = cmsContentService.getContentPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CmsContentRespVO.class));
+        PageResult<?> result = null;
+        if ("exam".equals(pageReqVO.getTableName())) {
+            result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
+        }else{
+            result = BeanUtils.toBean(pageResult, CmsContentRespVO.class);
+        }
+        return success(result);
     }
 
     @GetMapping("/recycle")
     @Operation(summary = "获得回收站信息列表")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<PageResult<CmsContentRespVO>> getRecycleContent(@Valid CmsContentPageReqVO pageReqVO) {
-
+    public CommonResult<PageResult<?>> getRecycleContent(@Valid CmsContentPageReqVO pageReqVO) {
         PageResult<CmsContentDO> pageResult = cmsContentService.getRecycleContent(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CmsContentRespVO.class));
+        PageResult<?> result = null;
+        if ("exam".equals(pageReqVO.getTableName())) {
+            result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
+        }else{
+            result = BeanUtils.toBean(pageResult, CmsContentRespVO.class);
+        }
+        return success(result);
     }
 
     //@GetMapping("/export-excel")
