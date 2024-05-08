@@ -64,6 +64,15 @@ public class CmsExamQuestionUncheckedDO extends BaseDO {
      */
     private String answerAcq;
     /**
+     * 采集时答案解析
+     */
+    private String answerAnaly;
+    /**
+     * 采集时题目考点
+     */
+    private String answerPoint;
+
+    /**
      * 参考答案图示
      */
     private String answerPic;

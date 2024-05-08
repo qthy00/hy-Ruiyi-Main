@@ -32,6 +32,8 @@ public interface CmsExamQuestionUncheckedMapper extends BaseMapperX<CmsExamQuest
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getContent, reqVO.getContent())
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getOptionBox, reqVO.getOptionBox())
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getAnswerAcq, reqVO.getAnswerAcq())
+                .eqIfPresent(CmsExamQuestionUncheckedDO::getAnswerAnaly, reqVO.getAnswerAnaly())
+                .eqIfPresent(CmsExamQuestionUncheckedDO::getAnswerPoint, reqVO.getAnswerPoint())
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getAnswerPic, reqVO.getAnswerPic())
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getKeyword, reqVO.getKeyword())
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getAcqAddress, reqVO.getAcqAddress())

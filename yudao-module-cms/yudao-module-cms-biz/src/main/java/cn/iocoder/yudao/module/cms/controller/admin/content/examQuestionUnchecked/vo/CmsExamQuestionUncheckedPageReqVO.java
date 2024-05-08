@@ -39,6 +39,12 @@ public class CmsExamQuestionUncheckedPageReqVO extends PageParam {
     @Schema(description = "采集时的答案")
     private String answerAcq;
 
+    @Schema(description = "采集时答案解析")
+    private String answerAnaly;
+
+    @Schema(description = "采集时题目考点")
+    private String answerPoint;
+
     @Schema(description = "参考答案图示")
     private String answerPic;
 

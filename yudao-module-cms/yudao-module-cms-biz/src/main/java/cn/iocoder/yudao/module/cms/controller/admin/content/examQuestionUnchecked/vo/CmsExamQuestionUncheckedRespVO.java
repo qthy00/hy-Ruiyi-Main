@@ -60,6 +60,14 @@ public class CmsExamQuestionUncheckedRespVO {
     @ExcelProperty("采集时的答案")
     private String answerAcq;
 
+    @Schema(description = "采集时的答案")
+    @ExcelProperty("采集时的答案")
+    private String answerAnaly;
+
+    @Schema(description = "采集时的答案")
+    @ExcelProperty("采集时的答案")
+    private String answerPoint;
+
     @Schema(description = "参考答案图示")
     @ExcelProperty("参考答案图示")
     private String answerPic;
