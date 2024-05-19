@@ -25,6 +25,8 @@ public interface ErrorCodeConstants {
     ErrorCode DATA_TABLE_INFO_COMMENT_IS_NULL = new ErrorCode(3_001_008, "数据表的表注释未填写");
     ErrorCode DATA_TABLE_INFO_COLUMN_COMMENT_IS_NULL = new ErrorCode(3_001_009, "数据表中的字段({})注释未填写");
     ErrorCode DATA_TABLE_EXISTS = new ErrorCode(3_001_010, "表定义已经存在");
+    ErrorCode SETTINGS_GROUP_NOT_EXISTS = new ErrorCode(3_001_011, "组合数据不存在");
+    ErrorCode SETTINGS_GROUP_DATA_NOT_EXISTS = new ErrorCode(3_001_012, "组合数据详情不存在");
 
     //========== 栏目配置 3_002_000 ==========
     ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(3_002_001, "栏目管理不存在");

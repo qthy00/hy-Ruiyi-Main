@@ -4,14 +4,10 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataCreateListReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataTablePageReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataTableSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataUpdateReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataColumnDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.config.CmsDataColumnMapper;
-import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenColumnDO;
-import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenTableDO;
-import cn.iocoder.yudao.module.infra.enums.codegen.CodegenSceneEnum;
-import cn.iocoder.yudao.module.infra.enums.codegen.CodegenTemplateTypeEnum;
+import cn.iocoder.yudao.module.cms.utils.CmsDataBuilder;
 import cn.iocoder.yudao.module.infra.service.db.DatabaseTableService;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import com.google.common.annotations.VisibleForTesting;
@@ -28,11 +24,9 @@ import cn.iocoder.yudao.module.cms.dal.mysql.config.CmsDataTableMapper;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
-import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
  * 数据表管理 Service 实现类

@@ -1,0 +1,38 @@
+package cn.iocoder.yudao.module.cms.controller.admin.config.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-05-19 4:42
+ **/
+@Schema(description = "管理后台 - 组合数据新增/修改 Request VO")
+@Data
+public class CmsSettingsGroupSaveReqVO {
+
+    @Schema(description = "组合数据ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "23946")
+    private Long id;
+
+    @Schema(description = "分类id", requiredMode = Schema.RequiredMode.REQUIRED, example = "26412")
+    @NotNull(message = "分类id不能为空")
+    private Long cateId;
+
+    @Schema(description = "数据组名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "赵六")
+    @NotEmpty(message = "数据组名称不能为空")
+    private String name;
+
+    @Schema(description = "数据提示", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotEmpty(message = "数据提示不能为空")
+    private String info;
+
+    @Schema(description = "数据字段", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
+    @NotEmpty(message = "数据字段不能为空")
+    private String configName;
+
+    @Schema(description = "数据组字段以及类型（json数据）")
+    private String fields;
+
+}

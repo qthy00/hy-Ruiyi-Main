@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.service.config;
+package cn.iocoder.yudao.module.cms.utils;
 
 import cn.iocoder.yudao.module.cms.convert.db.DBConvert;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataColumnDO;

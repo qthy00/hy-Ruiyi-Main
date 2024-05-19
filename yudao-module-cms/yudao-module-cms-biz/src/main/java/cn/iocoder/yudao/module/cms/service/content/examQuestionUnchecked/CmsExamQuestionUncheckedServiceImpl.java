@@ -73,10 +73,10 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         content.setChapter(updateReqVO.getChapter());
         content.setOrigin(updateReqVO.getOrigin());
         content.setKeyword(null);
-        List<String> singleChoiceTypes = Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题");
+        List<String> singleChoiceTypes = Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题", "单选题");
         List<String> multipleChoiceTypes = List.of("多项选择题");
         List<String> sinMulChoiceTypes = List.of("不定项选择题");
-        List<String> shortAnswerTypes = Arrays.asList("简答题", "案例题");
+        List<String> shortAnswerTypes = Arrays.asList("简答题", "案例题", "问答题","论述题","计算题");
         List<String> yesOrNoTypes = List.of("判断题");
         List<String> gapFillingTypes = List.of("填空题");
         //[0单项,1多选,2判断,4填空,5案例]
