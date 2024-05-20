@@ -22,70 +22,128 @@
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
 
-
+    <!-- 统一管理项目依赖的版本号，确保整个项目中使用的依赖版本一致，方便管理和升级。 -->
     <properties>
+        <!-- 项目的版本号 -->
         <revision>2.0.1-snapshot</revision>
+        <!-- 用于处理和简化 Maven 项目的 POM 文件 -->
         <flatten-maven-plugin.version>1.5.0</flatten-maven-plugin.version>
-        <!-- 统一依赖管理 -->
+        <!-- Spring Boot 的版本号 -->
         <spring.boot.version>3.2.2</spring.boot.version>
+
         <!-- Web 相关 -->
+        <!-- Springdoc OpenAPI 的版本，用于生成 API 文档 -->
         <springdoc.version>2.2.0</springdoc.version>
+        <!-- Knife4j 的版本，一个增强的 API 文档工具，基于 Springdoc OpenAPI。 -->
         <knife4j.version>4.3.0</knife4j.version>
-        <!-- DB 相关 -->
+
+        <!-- 数据库 相关 -->
+        <!-- 阿里巴巴 Druid 数据库连接池的版本。 -->
         <druid.version>1.2.21</druid.version>
+        <!-- MyBatis-Plus 的版本，一个 MyBatis 的增强工具。 -->
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
+        <!-- MyBatis-Plus 代码生成器的版本。 -->
         <mybatis-plus-generator.version>3.5.5</mybatis-plus-generator.version>
+        <!--动态数据源的版本，用于多数据源管理。 -->
         <dynamic-datasource.version>4.3.0</dynamic-datasource.version>
+        <!-- MyBatis-Plus Join 插件的版本，支持复杂查询 -->
         <mybatis-plus-join.version>1.4.10</mybatis-plus-join.version>
+        <!-- EasyTrans 的版本，分布式事务解决方案 -->
         <easy-trans.version>2.2.11</easy-trans.version>
+        <!-- Redisson 的版本，用于 Redis 的客户端 -->
         <redisson.version>3.26.0</redisson.version>
+        <!-- 达梦数据库 JDBC 驱动的版本 -->
         <dm8.jdbc.version>8.1.3.62</dm8.jdbc.version>
-        <!-- 消息队列 -->
+
+        <!-- 用于集成 RocketMQ 消息队列 -->
         <rocketmq-spring.version>2.2.3</rocketmq-spring.version>
+
         <!-- 服务保障相关 -->
+        <!-- Lock4j 的版本，用于分布式锁管理 -->
         <lock4j.version>2.2.7</lock4j.version>
+        <!-- Resilience4j 的版本，用于实现容错和限流等功能 -->
         <resilience4j.version>2.1.0</resilience4j.version>
+
         <!-- 监控相关 -->
+        <!-- Apache SkyWalking 的版本，用于应用性能监控和分布式追踪 -->
         <skywalking.version>9.0.0</skywalking.version>
+        <!-- Spring Boot Admin 的版本，用于管理和监控 Spring Boot 应用 -->
         <spring-boot-admin.version>3.2.1</spring-boot-admin.version>
+        <!-- OpenTracing 的版本，标准化的分布式追踪 API -->
         <opentracing.version>0.33.0</opentracing.version>
+
         <!-- Test 测试相关 -->
+        <!-- Podam 的版本，用于自动生成测试数据 -->
         <podam.version>8.0.1.RELEASE</podam.version>
+        <!-- Jedis Mock 的版本，用于模拟 Redis 操作 -->
         <jedis-mock.version>1.0.13</jedis-mock.version>
+        <!-- Mockito Inline 的版本，用于测试框架 -->
         <mockito-inline.version>5.2.0</mockito-inline.version>
-        <!-- Bpm 工作流相关 -->
+
+        <!-- Bpm Flowable 工作流引擎的版本 -->
         <flowable.version>7.0.1</flowable.version>
+
         <!-- 工具类相关 -->
+        <!-- Captcha Plus 的版本，用于生成验证码 -->
         <captcha-plus.version>2.0.3</captcha-plus.version>
+        <!-- Jsoup 的版本，用于解析和处理 HTML -->
         <jsoup.version>1.17.2</jsoup.version>
+        <!-- Lombok 的版本，用于简化 Java 代码中的常见操作 -->
         <lombok.version>1.18.30</lombok.version>
+        <!-- MapStruct 的版本，用于对象映射 -->
         <mapstruct.version>1.5.5.Final</mapstruct.version>
+        <!-- Hutool 的版本，Java 工具类库 -->
         <hutool-5.version>5.8.25</hutool-5.version>
         <hutool-6.version>6.0.0-M10</hutool-6.version>
+        <!-- EasyExcel 的版本，用于处理 Excel 文件 -->
         <easyexcel.verion>3.3.3</easyexcel.verion>
+        <!-- Velocity 模板引擎的版本 -->
         <velocity.version>2.3</velocity.version>
+        <!-- Screw 的版本，用于生成数据库文档 -->
         <screw.version>1.0.5</screw.version>
+        <!-- FastJSON 的版本，用于 JSON 解析 -->
         <fastjson.version>1.2.83</fastjson.version>
+        <!-- Guava 的版本，Google 的核心 Java 库 -->
         <guava.version>33.0.0-jre</guava.version>
+        <!-- Guice 的版本，Google 的依赖注入框架 -->
         <guice.version>5.1.0</guice.version>
+        <!-- 用于跨线程传递上下文信息 -->
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
+        <!-- Apache Commons Net 的版本，用于网络相关操作 -->
         <commons-net.version>3.10.0</commons-net.version>
+        <!-- JSch 的版本，用于 SSH 操作 -->
         <jsch.version>0.1.55</jsch.version>
+        <!-- Apache Tika 的版本，用于内容检测和提取 -->
         <tika-core.version>2.9.1</tika-core.version>
+        <!-- IP2Region 的版本，用于 IP 地址到地理位置的映射 -->
         <ip2region.version>2.7.0</ip2region.version>
+        <!-- Bizlog SDK 的版本，用于日志记录 -->
         <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
+
         <!-- 三方云服务相关 -->
+        <!-- Okio 的版本，用于高效的 I/O 操作 -->
         <okio.version>3.5.0</okio.version>
+        <!-- OkHttp 的版本，用于 HTTP 客户端 -->
         <okhttp3.version>4.11.0</okhttp3.version>
+        <!-- Apache Commons IO 的版本，用于 I/O 操作 -->
         <commons-io.version>2.15.1</commons-io.version>
+        <!-- MinIO 客户端的版本，用于与 MinIO 对象存储服务交互 -->
         <minio.version>8.5.7</minio.version>
+        <!-- 阿里云 SDK 的版本，用于与阿里云服务交互 -->
         <aliyun-java-sdk-core.version>4.6.4</aliyun-java-sdk-core.version>
         <aliyun-java-sdk-dysmsapi.version>2.2.1</aliyun-java-sdk-dysmsapi.version>
+        <!-- 腾讯云 SDK 的版本，用于与腾讯云服务交互 -->
         <tencentcloud-sdk-java.version>3.1.880</tencentcloud-sdk-java.version>
+        <!-- JustAuth 的版本，用于第三方登录 -->
         <justauth.version>2.0.5</justauth.version>
+        <!-- JimuReport 的版本，用于报表生成（积木报表版本） -->
         <jimureport.version>1.6.6-beta2</jimureport.version>
+        <!-- Xerces 的版本，用于 XML 解析 -->
         <xercesImpl.version>2.12.2</xercesImpl.version>
+        <!-- 微信 Java SDK 的版本，用于与微信 API 交互 -->
         <weixin-java.version>4.6.0</weixin-java.version>
+
+
     </properties>
 
     <dependencyManagement>
