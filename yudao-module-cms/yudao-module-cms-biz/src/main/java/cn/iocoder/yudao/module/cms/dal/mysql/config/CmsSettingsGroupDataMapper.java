@@ -20,11 +20,7 @@ public interface CmsSettingsGroupDataMapper extends BaseMapperX<CmsSettingsGroup
     default PageResult<CmsSettingsGroupDataDO> selectPage(CmsSettingsGroupDataPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsSettingsGroupDataDO>()
                 .eqIfPresent(CmsSettingsGroupDataDO::getGid, reqVO.getGid())
-                .eqIfPresent(CmsSettingsGroupDataDO::getValue, reqVO.getValue())
-                .betweenIfPresent(CmsSettingsGroupDataDO::getAddTime, reqVO.getAddTime())
-                .eqIfPresent(CmsSettingsGroupDataDO::getSort, reqVO.getSort())
                 .eqIfPresent(CmsSettingsGroupDataDO::getStatus, reqVO.getStatus())
-                .betweenIfPresent(CmsSettingsGroupDataDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(CmsSettingsGroupDataDO::getId));
     }
 

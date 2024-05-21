@@ -50,6 +50,6 @@ public interface CmsSettingsGroupDataService {
      * @param pageReqVO 分页查询
      * @return 组合数据详情分页
      */
-    PageResult<CmsSettingsGroupDataDO> getSettingsGroupDataPage(CmsSettingsGroupDataPageReqVO pageReqVO);
+    PageResult<Map<String, Object>> getSettingsGroupDataPage(CmsSettingsGroupDataPageReqVO pageReqVO);
 
 }

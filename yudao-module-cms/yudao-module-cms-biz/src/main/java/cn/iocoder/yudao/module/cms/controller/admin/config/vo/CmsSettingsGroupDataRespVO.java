@@ -3,8 +3,6 @@ package cn.iocoder.yudao.module.cms.controller.admin.config.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
-import java.util.*;
-import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
 /**
@@ -25,13 +23,9 @@ public class CmsSettingsGroupDataRespVO {
     @ExcelProperty("对应的数据组id")
     private Long gid;
 
-    @Schema(description = "数据组对应的数据值（json数据）")
-    @ExcelProperty("数据组对应的数据值（json数据）")
-    private String value;
-
-    @Schema(description = "添加数据时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("添加数据时间")
-    private Integer addTime;
+    @Schema(description = "数据组对应的数据值")
+    @ExcelProperty("数据组对应的数据值")
+    private Map<String, Object> value;
 
     @Schema(description = "数据排序", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("数据排序")
@@ -44,5 +38,15 @@ public class CmsSettingsGroupDataRespVO {
     @Schema(description = "创建时间")
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
+
+
+    public CmsSettingsGroupDataRespVO(Long id, Long gid, Integer sort, LocalDateTime createTime, Boolean status, Map<String, Object> value) {
+        this.id = id;
+        this.gid = gid;
+        this.sort = sort;
+        this.createTime = createTime;
+        this.status = status;
+        this.value = value;
+    }
 
 }

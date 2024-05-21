@@ -2,10 +2,13 @@ package cn.iocoder.yudao.module.cms.controller.admin.config.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -36,12 +39,24 @@ public class CmsSettingsGroupRespVO {
     @ExcelProperty("数据字段")
     private String configName;
 
-    @Schema(description = "数据组字段以及类型（json数据）")
-    @ExcelProperty("数据组字段以及类型（json数据）")
-    private String fields;
+    @Schema(description = "数据组字段以及类型")
+    @ExcelProperty("数据组字段以及类型")
+    private List<TypeListItem> typeList;
 
     @Schema(description = "创建时间")
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
+
+    @Data
+    public static class TypeListItem {
+        @JsonProperty("name")
+        private String name;
+        @JsonProperty("title")
+        private String title;
+        @JsonProperty("type")
+        private String type;
+        @JsonProperty("param")
+        private String param;
+    }
 
 }

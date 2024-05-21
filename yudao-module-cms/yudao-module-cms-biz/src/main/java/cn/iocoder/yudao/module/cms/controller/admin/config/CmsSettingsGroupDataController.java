@@ -78,22 +78,22 @@ public class CmsSettingsGroupDataController {
     @GetMapping("/page")
     @Operation(summary = "获得组合数据详情分页")
     @PreAuthorize("@ss.hasPermission('cms:settings-group-data:query')")
-    public CommonResult<PageResult<CmsSettingsGroupDataRespVO>> getSettingsGroupDataPage(@Valid CmsSettingsGroupDataPageReqVO pageReqVO) {
-        PageResult<CmsSettingsGroupDataDO> pageResult = settingsGroupDataService.getSettingsGroupDataPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CmsSettingsGroupDataRespVO.class));
+    public CommonResult<PageResult<Map<String, Object>>> getSettingsGroupDataPage(@Valid CmsSettingsGroupDataPageReqVO pageReqVO) {
+        PageResult<Map<String, Object>> pageResult = settingsGroupDataService.getSettingsGroupDataPage(pageReqVO);
+        return success(pageResult);
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出组合数据详情 Excel")
-    @PreAuthorize("@ss.hasPermission('cms:settings-group-data:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportSettingsGroupDataExcel(@Valid CmsSettingsGroupDataPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CmsSettingsGroupDataDO> list = settingsGroupDataService.getSettingsGroupDataPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "组合数据详情.xls", "数据", CmsSettingsGroupDataRespVO.class,
-                        BeanUtils.toBean(list, CmsSettingsGroupDataRespVO.class));
-    }
+    //@GetMapping("/export-excel")
+    //@Operation(summary = "导出组合数据详情 Excel")
+    //@PreAuthorize("@ss.hasPermission('cms:settings-group-data:export')")
+    //@ApiAccessLog(operateType = EXPORT)
+    //public void exportSettingsGroupDataExcel(@Valid CmsSettingsGroupDataPageReqVO pageReqVO,
+    //          HttpServletResponse response) throws IOException {
+    //    pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+    //    List<CmsSettingsGroupDataDO> list = settingsGroupDataService.getSettingsGroupDataPage(pageReqVO).getList();
+    //    // 导出 Excel
+    //    ExcelUtils.write(response, "组合数据详情.xls", "数据", CmsSettingsGroupDataRespVO.class,
+    //                    BeanUtils.toBean(list, CmsSettingsGroupDataRespVO.class));
+    //}
 
 }

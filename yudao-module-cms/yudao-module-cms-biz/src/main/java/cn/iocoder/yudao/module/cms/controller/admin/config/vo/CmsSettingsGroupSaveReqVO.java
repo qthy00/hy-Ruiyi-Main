@@ -1,9 +1,13 @@
 package cn.iocoder.yudao.module.cms.controller.admin.config.vo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -32,7 +36,18 @@ public class CmsSettingsGroupSaveReqVO {
     @NotEmpty(message = "数据字段不能为空")
     private String configName;
 
-    @Schema(description = "数据组字段以及类型（json数据）")
-    private String fields;
+    private List<TypeListItem> typeList;
+
+    @Data
+    public static class TypeListItem {
+        @JsonProperty("name")
+        private String name;
+        @JsonProperty("title")
+        private String title;
+        @JsonProperty("type")
+        private String type;
+        @JsonProperty("param")
+        private String param;
+    }
 
 }

@@ -34,7 +34,7 @@ public interface CmsExamQuestionUncheckedService {
      *
      * @param id 编号
      */
-    void deleteExamQuestionUnchecked(Long id);
+    void deleteContent(Long id);
 
     /**
      * 获得试题-待确认答案表（采集数据）

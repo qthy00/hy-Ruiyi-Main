@@ -5,6 +5,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsSettingsGroupDO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.*;
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 /**
  * 组合数据 Service 接口
  *
@@ -40,7 +42,7 @@ public interface CmsSettingsGroupService {
      * @param id 编号
      * @return 组合数据
      */
-    CmsSettingsGroupDO getSettingsGroup(Long id);
+    CmsSettingsGroupRespVO getSettingsGroup(Long id);
 
     /**
      * 获得组合数据分页
@@ -50,4 +52,5 @@ public interface CmsSettingsGroupService {
      */
     PageResult<CmsSettingsGroupDO> getSettingsGroupPage(CmsSettingsGroupPageReqVO pageReqVO);
 
+    List<CmsSettingsGroupHeaderVO> getSettingsGroupHeader(Long id);
 }

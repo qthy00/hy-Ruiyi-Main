@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,6 +51,15 @@ public class CmsExamQuestionUncheckedController {
     public CommonResult<PageResult<CmsExamQuestionUncheckedRespVO>> getExamQuestionUncheckedPage(@Valid CmsExamQuestionUncheckedPageReqVO pageReqVO) {
         PageResult<CmsExamQuestionUncheckedDO> pageResult = examQuestionUncheckedService.getExamQuestionUncheckedPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsExamQuestionUncheckedRespVO.class));
+    }
+
+
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除网站友链配置")
+    @Parameter(name = "id", description = "编号", required = true)
+    public CommonResult<Boolean> deleteContent(@RequestParam("id") Long id) {
+        examQuestionUncheckedService.deleteContent(id);
+        return success(true);
     }
 
 }

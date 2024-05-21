@@ -36,10 +36,6 @@ public class CmsSettingsGroupDataDO extends BaseDO {
      */
     private String value;
     /**
-     * 添加数据时间
-     */
-    private Integer addTime;
-    /**
      * 数据排序
      */
     private Integer sort;

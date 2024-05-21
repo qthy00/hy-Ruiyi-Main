@@ -56,7 +56,6 @@ public class CmsSettingsGroupController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除组合数据")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('cms:settings-group:delete')")
     public CommonResult<Boolean> deleteSettingsGroup(@RequestParam("id") Long id) {
         settingsGroupService.deleteSettingsGroup(id);
         return success(true);
@@ -65,15 +64,13 @@ public class CmsSettingsGroupController {
     @GetMapping("/get")
     @Operation(summary = "获得组合数据")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('cms:settings-group:query')")
     public CommonResult<CmsSettingsGroupRespVO> getSettingsGroup(@RequestParam("id") Long id) {
-        CmsSettingsGroupDO settingsGroup = settingsGroupService.getSettingsGroup(id);
-        return success(BeanUtils.toBean(settingsGroup, CmsSettingsGroupRespVO.class));
+        CmsSettingsGroupRespVO settingsGroup = settingsGroupService.getSettingsGroup(id);
+        return success(settingsGroup);
     }
 
     @GetMapping("/page")
     @Operation(summary = "获得组合数据分页")
-    @PreAuthorize("@ss.hasPermission('cms:settings-group:query')")
     public CommonResult<PageResult<CmsSettingsGroupRespVO>> getSettingsGroupPage(@Valid CmsSettingsGroupPageReqVO pageReqVO) {
         PageResult<CmsSettingsGroupDO> pageResult = settingsGroupService.getSettingsGroupPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsSettingsGroupRespVO.class));
@@ -90,6 +87,14 @@ public class CmsSettingsGroupController {
         // 导出 Excel
         ExcelUtils.write(response, "组合数据.xls", "数据", CmsSettingsGroupRespVO.class,
                         BeanUtils.toBean(list, CmsSettingsGroupRespVO.class));
+    }
+
+    @GetMapping("/header")
+    @Operation(summary = "获得组合数据的表格头部信息")
+    @Parameter(name = "id", description = "编号", required = true)
+    public CommonResult<List<CmsSettingsGroupHeaderVO>> getSettingsGroupListHeader(@RequestParam("id") Long id) {
+        List<CmsSettingsGroupHeaderVO> headerVOS = settingsGroupService.getSettingsGroupHeader(id);
+        return success(headerVOS);
     }
 
 }
