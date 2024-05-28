@@ -99,7 +99,7 @@ public class CmsSettingsGroupServiceImpl implements CmsSettingsGroupService {
                 headerVOS.add(headerVO);
             }
             //在 headerVOS 列表的开头添加一个固定的项。
-            headerVOS.addFirst(new CmsSettingsGroupHeaderVO() {{
+            headerVOS.add(0,new CmsSettingsGroupHeaderVO() {{
                 setKey("id");
                 setTitle("编号");
                 setMinWidth(60);
