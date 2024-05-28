@@ -44,14 +44,12 @@ public class CmsSettingsGroupDataController {
 
     @PostMapping("/create")
     @Operation(summary = "创建组合数据详情")
-    @PreAuthorize("@ss.hasPermission('cms:settings-group-data:create')")
     public CommonResult<Long> createSettingsGroupData(@Valid @RequestBody CmsSettingsGroupDataSaveReqVO createReqVO) {
         return success(settingsGroupDataService.createSettingsGroupData(createReqVO));
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新组合数据详情")
-    @PreAuthorize("@ss.hasPermission('cms:settings-group-data:update')")
     public CommonResult<Boolean> updateSettingsGroupData(@Valid @RequestBody CmsSettingsGroupDataSaveReqVO updateReqVO) {
         settingsGroupDataService.updateSettingsGroupData(updateReqVO);
         return success(true);
@@ -69,7 +67,6 @@ public class CmsSettingsGroupDataController {
     @GetMapping("/get")
     @Operation(summary = "获得组合数据详情")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('cms:settings-group-data:query')")
     public CommonResult<CmsSettingsGroupDataRespVO> getSettingsGroupData(@RequestParam("id") Long id) {
         CmsSettingsGroupDataDO settingsGroupData = settingsGroupDataService.getSettingsGroupData(id);
         return success(BeanUtils.toBean(settingsGroupData, CmsSettingsGroupDataRespVO.class));
@@ -77,7 +74,6 @@ public class CmsSettingsGroupDataController {
 
     @GetMapping("/page")
     @Operation(summary = "获得组合数据详情分页")
-    @PreAuthorize("@ss.hasPermission('cms:settings-group-data:query')")
     public CommonResult<PageResult<Map<String, Object>>> getSettingsGroupDataPage(@Valid CmsSettingsGroupDataPageReqVO pageReqVO) {
         PageResult<Map<String, Object>> pageResult = settingsGroupDataService.getSettingsGroupDataPage(pageReqVO);
         return success(pageResult);

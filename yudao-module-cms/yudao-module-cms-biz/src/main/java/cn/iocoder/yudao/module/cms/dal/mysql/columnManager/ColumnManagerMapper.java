@@ -36,7 +36,9 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
                 .eqIfPresent(ColumnManagerDO::getIsOpenContribute, reqVO.getIsOpenContribute())
                 .eqIfPresent(ColumnManagerDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(ColumnManagerDO::getCreateTime, reqVO.getCreateTime())
-                .orderByAsc(ColumnManagerDO::getId));
+                .orderByAsc(ColumnManagerDO::getParentId)
+                .orderByAsc(ColumnManagerDO::getMyOrder));
+
     }
 
     default Long selectCountByParentId(Long parentId) {

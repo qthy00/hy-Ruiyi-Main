@@ -42,6 +42,6 @@ public class CmsSettingsGroupDataDO extends BaseDO {
     /**
      * 状态（1：开启；2：关闭；）
      */
-    private Boolean status;
+    private Integer status;
 
 }

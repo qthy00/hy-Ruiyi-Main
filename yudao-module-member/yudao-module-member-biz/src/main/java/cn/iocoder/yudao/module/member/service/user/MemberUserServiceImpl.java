@@ -206,12 +206,15 @@ public class MemberUserServiceImpl implements MemberUserService {
         MemberUserDO user = validateUserExists(reqVO.getMobile());
 
         // 使用验证码
-        smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_RESET_PASSWORD,
-                getClientIP()));
+        //smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_RESET_PASSWORD,
+        //        getClientIP()));
 
-        // 更新密码
+        // 更新密码+密码加密
+        //memberUserMapper.updateById(MemberUserDO.builder().id(user.getId())
+        //        .password(passwordEncoder.encode(reqVO.getPassword())).build());
+        // 更新密码+密码不加密
         memberUserMapper.updateById(MemberUserDO.builder().id(user.getId())
-                .password(passwordEncoder.encode(reqVO.getPassword())).build());
+                .password(reqVO.getPassword()).build());
     }
 
     private MemberUserDO validateUserExists(String mobile) {
@@ -224,7 +227,9 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Override
     public boolean isPasswordMatch(String rawPassword, String encodedPassword) {
-        return passwordEncoder.matches(rawPassword, encodedPassword);
+        //取消加密验证
+        //return passwordEncoder.matches(rawPassword, encodedPassword);
+        return encodedPassword.equals(rawPassword);
     }
 
     /**
