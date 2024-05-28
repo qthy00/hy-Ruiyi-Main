@@ -66,7 +66,10 @@ public interface CmsExamQuestionUncheckedMapper extends BaseMapperX<CmsExamQuest
             String fieldName = field.getName();
             // 将驼峰命名转换为下划线命名
             String columnName = CaseFormat.LOWER_CAMEL.to(CaseFormat.LOWER_UNDERSCORE, fieldName);
-            columnsBuilder.append(columnName).append(", ");
+            // 过滤掉 id 列
+            if (!"id".equals(columnName)) {
+                columnsBuilder.append(columnName).append(", ");
+            }
         }
         // 去除最后一个逗号和空格
         if (!columnsBuilder.isEmpty()) {

@@ -23,16 +23,10 @@ public class CmsSettingsGroupDataSaveReqVO {
     @Schema(description = "数据组对应的数据值（json数据）")
     private String value;
 
-    @Schema(description = "添加数据时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "添加数据时间不能为空")
-    private Integer addTime;
-
     @Schema(description = "数据排序", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "数据排序不能为空")
     private Integer sort;
 
-    @Schema(description = "状态（1：开启；2：关闭；）", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotNull(message = "状态（1：开启；2：关闭；）不能为空")
-    private Boolean status;
+    @Schema(description = "状态（1：开启；2：关闭；）", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Integer status;
 
 }

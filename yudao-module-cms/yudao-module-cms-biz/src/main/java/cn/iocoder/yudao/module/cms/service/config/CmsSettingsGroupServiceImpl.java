@@ -106,13 +106,16 @@ public class CmsSettingsGroupServiceImpl implements CmsSettingsGroupService {
             }});
             //在 headerVOS 列表的末尾添加多个固定的项。
             headerVOS.add(new CmsSettingsGroupHeaderVO() {{
+                setKey("status");
                 setSlot("status");
                 setTitle("是否可用");
+                setType("switch");
                 setMinWidth(80);
             }});
             headerVOS.add(new CmsSettingsGroupHeaderVO() {{
                 setKey("sort");
                 setTitle("排序");
+                setType("inputNumber");
                 setMinWidth(80);
             }});
             headerVOS.add(new CmsSettingsGroupHeaderVO() {{
