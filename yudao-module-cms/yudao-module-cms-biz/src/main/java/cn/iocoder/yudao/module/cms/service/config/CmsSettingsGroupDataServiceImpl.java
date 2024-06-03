@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.config;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -35,11 +37,18 @@ public class CmsSettingsGroupDataServiceImpl implements CmsSettingsGroupDataServ
 
     @Override
     public Long createSettingsGroupData(CmsSettingsGroupDataSaveReqVO createReqVO) {
-        // 插入
         CmsSettingsGroupDataDO settingsGroupData = BeanUtils.toBean(createReqVO, CmsSettingsGroupDataDO.class);
-        settingsGroupDataMapper.insert(settingsGroupData);
+        CmsSettingsGroupDataDO existItem = isExist(createReqVO.getGid(), createReqVO.getValue());
+        Long id = 0L;
+        if(existItem == null){
+            settingsGroupDataMapper.insert(settingsGroupData);
+            id = settingsGroupData.getId();
+        }else if (existItem.getDeleted())  {
+            settingsGroupDataMapper.recoverDeleted(existItem.getId());
+            id = existItem.getId();
+        }
         // 返回
-        return settingsGroupData.getId();
+        return id;
     }
 
     @Override
@@ -63,6 +72,10 @@ public class CmsSettingsGroupDataServiceImpl implements CmsSettingsGroupDataServ
         if (settingsGroupDataMapper.selectById(id) == null) {
             throw exception(SETTINGS_GROUP_DATA_NOT_EXISTS);
         }
+    }
+
+    private CmsSettingsGroupDataDO isExist(Long gid, String value) {
+        return settingsGroupDataMapper.isExist(gid, value);
     }
 
     @Override

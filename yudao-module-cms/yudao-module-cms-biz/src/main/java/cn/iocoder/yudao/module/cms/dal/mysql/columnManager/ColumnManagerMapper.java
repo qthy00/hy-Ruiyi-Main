@@ -6,7 +6,9 @@ import java.util.stream.Collectors;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsTagDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.ColumnManagerDO;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.*;
 import org.apache.ibatis.annotations.Select;
@@ -58,4 +60,5 @@ public interface ColumnManagerMapper extends BaseMapperX<ColumnManagerDO> {
                 .eq(ColumnManagerDO::getParentId, parentId));
         return !selectList.isEmpty() ? selectList.get(0) : null;
     }
+
 }

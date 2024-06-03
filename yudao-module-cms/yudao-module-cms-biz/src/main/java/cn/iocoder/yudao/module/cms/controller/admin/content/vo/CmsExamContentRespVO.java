@@ -30,6 +30,10 @@ public class CmsExamContentRespVO {
     @ExcelProperty("归属站点id")
     private Long siteId;
 
+    @Schema(description = "归属标签id")
+    @ExcelProperty("归属标签id")
+    private Long tagId;
+
     @Schema(description = "类型")
     @ExcelProperty("类型")
     private Integer pattern;

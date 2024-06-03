@@ -21,7 +21,8 @@ public class CmsSettingsGroupPageReqVO extends PageParam {
 
     @Schema(description = "分类id", example = "26412")
     private Long cateId;
-
+    @Schema(description = "所属站点id", example = "26412")
+    private Long siteId;
     @Schema(description = "数据组名称", example = "赵六")
     private String name;
 

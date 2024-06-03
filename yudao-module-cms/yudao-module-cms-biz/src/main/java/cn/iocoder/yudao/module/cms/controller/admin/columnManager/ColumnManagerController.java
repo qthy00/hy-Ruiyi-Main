@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.cms.controller.admin.columnManager;
 
 import cn.iocoder.yudao.framework.common.core.KeyValue;
 import cn.iocoder.yudao.framework.excel.core.enums.ExcelColumn;
+import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsTagDO;
+import cn.iocoder.yudao.module.cms.service.columnManager.CmsTagService;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import org.springframework.web.bind.annotation.*;
@@ -73,7 +75,7 @@ public class ColumnManagerController {
     @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
     public CommonResult<Boolean> updateColumnStatus(@Valid @RequestBody CmsColumnUpdateStatusReqVO reqVO) {
         columnManagerService.updateColumnStatus(reqVO.getId(), reqVO.getStatus());
-        ColumnManagerDO columnManager = columnManagerService.getColumnManager(reqVO.getId());
+        ColumnManagerRespVO columnManager = columnManagerService.getColumnManager(reqVO.getId());
         String sonList = columnManager.getSonList();
         if(sonList != null){
             List<Long> sonIdList = columnManagerService.extractIdsFromString(sonList);
@@ -98,9 +100,19 @@ public class ColumnManagerController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
     public CommonResult<ColumnManagerRespVO> getColumnManager(@RequestParam("id") Long id) {
-        ColumnManagerDO columnManager = columnManagerService.getColumnManager(id);
-        return success(BeanUtils.toBean(columnManager, ColumnManagerRespVO.class));
+        ColumnManagerRespVO respVO = columnManagerService.getColumnManager(id);
+        return success(respVO);
     }
+
+    @GetMapping("/getTags")
+    @Operation(summary = "获得栏目管理")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
+    public CommonResult<List<CmsTagRespVO>> getTags(@RequestParam("id") Long id) {
+        List<CmsTagDO> respVO = columnManagerService.getTags(id);
+        return success(BeanUtils.toBean(respVO, CmsTagRespVO.class));
+    }
+
 
     @GetMapping("/list")
     @Operation(summary = "获得栏目列表")

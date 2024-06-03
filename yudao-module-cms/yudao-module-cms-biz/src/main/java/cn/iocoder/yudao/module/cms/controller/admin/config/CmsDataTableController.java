@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.controller.admin.config;
 
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.*;
 import cn.iocoder.yudao.module.cms.convert.db.DBConvert;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataColumnDO;
@@ -27,7 +26,6 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
-import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataTableDO;
 import cn.iocoder.yudao.module.cms.service.config.CmsDataTableService;

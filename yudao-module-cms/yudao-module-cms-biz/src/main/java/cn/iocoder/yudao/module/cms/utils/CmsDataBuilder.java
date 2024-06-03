@@ -3,8 +3,6 @@ package cn.iocoder.yudao.module.cms.utils;
 import cn.iocoder.yudao.module.cms.convert.db.DBConvert;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataTableDO;
-import cn.iocoder.yudao.module.infra.convert.codegen.CodegenConvert;
-import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenColumnDO;
 import com.baomidou.mybatisplus.generator.config.po.TableField;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import org.springframework.stereotype.Component;

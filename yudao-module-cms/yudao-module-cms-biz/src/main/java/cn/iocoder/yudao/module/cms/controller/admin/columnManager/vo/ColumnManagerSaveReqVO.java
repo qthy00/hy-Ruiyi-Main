@@ -66,4 +66,6 @@ public class ColumnManagerSaveReqVO {
     @NotNull(message = "是否开放投稿不能为空")
     private Boolean isOpenContribute;
 
+    private List<String> tags;
+
 }
