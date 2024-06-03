@@ -25,6 +25,9 @@ public class CmsExamQuestionUncheckedSaveReqVO {
     @Schema(description = "所属栏目id", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long classId;
 
+    @Schema(description = "所属标签id", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Long tagId;
+
     @Schema(description = "所属站点id", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long siteId;
 

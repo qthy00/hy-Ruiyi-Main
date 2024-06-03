@@ -35,6 +35,11 @@ public class CmsContentDO extends BaseDO {
      * 归属栏目id
      */
     private Long classId;
+
+    /**
+     * 归属标签id
+     */
+    private Long tagId;
     /**
      * 是否原创
      *

@@ -87,6 +87,9 @@ public class CmsContentNewsSaveReqVO {
     @Schema(description = "评分")
     private BigDecimal countScore;
 
+    @Schema(description = "标签ID")
+    private BigDecimal tagId;
+
     // ========== 题库专属字段 ==========
     @Schema(description = "类型[0单项,1多选,2判断,4填空,5案例]")
     private Integer pattern;

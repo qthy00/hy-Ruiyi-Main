@@ -20,6 +20,7 @@ public interface CmsSettingsGroupMapper extends BaseMapperX<CmsSettingsGroupDO> 
     default PageResult<CmsSettingsGroupDO> selectPage(CmsSettingsGroupPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsSettingsGroupDO>()
                 .eqIfPresent(CmsSettingsGroupDO::getCateId, reqVO.getCateId())
+                .eqIfPresent(CmsSettingsGroupDO::getSiteId, reqVO.getSiteId())
                 .likeIfPresent(CmsSettingsGroupDO::getName, reqVO.getName())
                 .eqIfPresent(CmsSettingsGroupDO::getInfo, reqVO.getInfo())
                 .likeIfPresent(CmsSettingsGroupDO::getConfigName, reqVO.getConfigName())

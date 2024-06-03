@@ -6,11 +6,6 @@ import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataDetailRespV
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.CmsDataTableRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataTableDO;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenDetailRespVO;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.column.CodegenColumnRespVO;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTableRespVO;
-import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenColumnDO;
-import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenTableDO;
 import com.baomidou.mybatisplus.generator.config.po.TableField;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import org.apache.ibatis.type.JdbcType;

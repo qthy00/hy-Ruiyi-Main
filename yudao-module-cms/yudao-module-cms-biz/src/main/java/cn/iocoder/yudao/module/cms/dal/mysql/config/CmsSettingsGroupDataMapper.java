@@ -1,7 +1,5 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.config;
 
-import java.util.*;
-
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
@@ -24,4 +22,7 @@ public interface CmsSettingsGroupDataMapper extends BaseMapperX<CmsSettingsGroup
                 .orderByDesc(CmsSettingsGroupDataDO::getId));
     }
 
+    CmsSettingsGroupDataDO isExist(Long gid, String value);
+
+    void recoverDeleted(Long id);
 }

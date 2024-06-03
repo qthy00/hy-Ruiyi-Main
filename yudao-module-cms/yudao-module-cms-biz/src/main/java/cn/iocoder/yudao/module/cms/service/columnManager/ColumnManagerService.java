@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.columnManager;
 
 import java.util.*;
+
+import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsTagDO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.ColumnManagerDO;
@@ -42,7 +44,7 @@ public interface ColumnManagerService {
      * @param id 编号
      * @return 栏目管理
      */
-    ColumnManagerDO getColumnManager(Long id);
+    ColumnManagerRespVO getColumnManager(Long id);
 
     /**
      * 获得栏目管理列表
@@ -70,4 +72,6 @@ public interface ColumnManagerService {
      * @return 导入结果
      */
     CmsColumnImportRespVO importColumnList(List<CmsColumnImportExcelVO> importColumns, CmsColumnImportReqVO importReqVO);
+
+    List<CmsTagDO> getTags(Long id);
 }

@@ -72,6 +72,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         content.setPoint(updateReqVO.getPoint());
         content.setChapter(updateReqVO.getChapter());
         content.setOrigin(updateReqVO.getOrigin());
+        content.setTagId(updateReqVO.getTagId());
         content.setKeyword(null);
         List<String> singleChoiceTypes = Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题", "单选题");
         List<String> multipleChoiceTypes = Arrays.asList("多项选择题", "多选题");

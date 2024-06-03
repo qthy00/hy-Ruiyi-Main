@@ -57,6 +57,10 @@ public class ColumnManagerRespVO {
     @ExcelProperty("子栏目id合集【逗号分割】")
     private String sonList;
 
+    @Schema(description = "标签")
+    @ExcelProperty("标签")
+    private List<String> tags;
+
     @Schema(description = "栏目简介")
     @ExcelProperty("栏目简介")
     private String introduction;

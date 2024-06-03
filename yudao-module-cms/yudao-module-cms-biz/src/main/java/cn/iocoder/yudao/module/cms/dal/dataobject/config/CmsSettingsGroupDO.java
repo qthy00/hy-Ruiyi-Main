@@ -32,6 +32,10 @@ public class CmsSettingsGroupDO extends BaseDO {
      */
     private Long cateId;
     /**
+     * 所属站点id
+     */
+    private Long siteId;
+    /**
      * 数据组名称
      */
     private String name;

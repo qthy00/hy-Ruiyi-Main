@@ -42,6 +42,8 @@ public interface ErrorCodeConstants {
     ErrorCode COLUMN_NAME_EXISTS = new ErrorCode(3_002_011, "已存在名为【{}】的栏目！");
     ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(3_002_012, "同级目录目下已经存在该栏目路径的栏目！");
     ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(3_002_013, "不能在终极栏目下添加子栏目！");
+    ErrorCode INFO_EXAM_SUBJECT_NOT_EXISTS = new ErrorCode(3_002_014, "科目管理不存在！");
+    ErrorCode COLUMN_DATA_UPDATE_ERROR = new ErrorCode(3_002_014, "栏目信息更新失败！");
 
 
 

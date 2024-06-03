@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.columnManager.CmsTagMapper">
+
+
+<select id="getTagsById" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsTagDO">
+    SELECT t1.* FROM `cms_tag` t1
+    INNER JOIN `cms_column_tag` t2 ON t1.`id` = t2.`tag_id`
+    WHERE t2.`column_id` = #{columnId}
+</select>
+</mapper>

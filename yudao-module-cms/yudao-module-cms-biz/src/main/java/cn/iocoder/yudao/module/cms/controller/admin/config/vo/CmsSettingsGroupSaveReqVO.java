@@ -24,6 +24,9 @@ public class CmsSettingsGroupSaveReqVO {
     @NotNull(message = "分类id不能为空")
     private Long cateId;
 
+    @Schema(description = "所属站点id", requiredMode = Schema.RequiredMode.REQUIRED, example = "26412")
+    private Long siteId;
+
     @Schema(description = "数据组名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "赵六")
     @NotEmpty(message = "数据组名称不能为空")
     private String name;
