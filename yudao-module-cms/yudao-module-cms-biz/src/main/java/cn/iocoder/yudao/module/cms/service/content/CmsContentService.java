@@ -77,4 +77,11 @@ public interface CmsContentService {
      * @param updateReqVO 更新信息
      */
     void restoreContent(CmsContentDeleteReqVO updateReqVO);
+
+
+    /**
+     * 新增信息
+     *
+     */
+    Long insertContent(CmsContentDO content, String tableName) throws IllegalAccessException;
 }

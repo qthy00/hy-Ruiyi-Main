@@ -32,4 +32,9 @@ public class CmsColumnTagDO {
      */
     private Long columnId;
 
+    /**
+     * 所属站点
+     */
+    private Long siteId;
+
 }
