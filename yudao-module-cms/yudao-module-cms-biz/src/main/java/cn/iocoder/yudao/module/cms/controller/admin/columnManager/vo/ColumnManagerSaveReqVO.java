@@ -68,4 +68,7 @@ public class ColumnManagerSaveReqVO {
 
     private List<String> tags;
 
+    @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Integer status;
+
 }

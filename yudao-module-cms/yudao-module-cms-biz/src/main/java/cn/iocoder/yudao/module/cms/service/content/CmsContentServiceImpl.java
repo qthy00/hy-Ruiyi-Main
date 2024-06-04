@@ -9,6 +9,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReq
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -27,6 +29,9 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Resource
     private CmsContentMapper cmsContentMapper;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Override
     public Long createContent(CmsContentNewsSaveReqVO createReqVO) throws IllegalAccessException {
         // 插入
@@ -35,9 +40,8 @@ public class CmsContentServiceImpl implements CmsContentService {
         if (userId != null) {
             content.setCreator(userId.toString());
         }
-        cmsContentMapper.insertContent(content, createReqVO.getTableName());
         // 返回
-        return content.getId();
+        return insertContent(content, createReqVO.getTableName());
     }
 
     @Override
@@ -105,6 +109,11 @@ public class CmsContentServiceImpl implements CmsContentService {
             Long userId = WebFrameworkUtils.getLoginUserId();
             cmsContentMapper.restoreContent(id, updateReqVO.getTableName(), userId);
         }
+    }
+
+    @Override
+    public Long insertContent(CmsContentDO content, String tableName) throws IllegalAccessException {
+        return cmsContentMapper.insertContent(content, tableName, jdbcTemplate);
     }
 
 }

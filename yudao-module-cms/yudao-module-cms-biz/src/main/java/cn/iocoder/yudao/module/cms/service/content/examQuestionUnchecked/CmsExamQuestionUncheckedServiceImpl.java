@@ -1,12 +1,18 @@
 package cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked;
 
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsColumnTagSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsColumnInfoTagDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.columnManager.CmsColumnInfoTagMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,7 +45,13 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
     private CmsExamQuestionUncheckedMapper examQuestionUncheckedMapper;
 
     @Resource
-    private CmsContentMapper cmsContentMapper;
+    private CmsContentMapper contentMapper;
+
+    @Resource
+    private CmsColumnInfoTagMapper cmsColumnInfoTagMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Override
     public Long createExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO createReqVO) {
@@ -66,13 +78,11 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
             content.setCreator(userId.toString());
         }
         content.setId(null);
-        content.setClassId(updateReqVO.getClassId());
         content.setSiteId(updateReqVO.getSiteId());
         content.setAnalysis(updateReqVO.getAnalysis());
         content.setPoint(updateReqVO.getPoint());
         content.setChapter(updateReqVO.getChapter());
         content.setOrigin(updateReqVO.getOrigin());
-        content.setTagId(updateReqVO.getTagId());
         content.setKeyword(null);
         List<String> singleChoiceTypes = Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题", "单选题");
         List<String> multipleChoiceTypes = Arrays.asList("多项选择题", "多选题");
@@ -94,7 +104,18 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         }else if(shortAnswerTypes.contains(obj.getType())){
             content.setPattern(5);
         }
-        cmsContentMapper.insertContent(content, updateReqVO.getTableName());
+        Long id = contentMapper.insertContent(content, updateReqVO.getTableName(), jdbcTemplate);
+        // 关联栏目和标签
+        List<CmsColumnTagSaveReqVO> tags = updateReqVO.getTags();
+        for (CmsColumnTagSaveReqVO tag : tags){
+            CmsColumnInfoTagDO columnInfoTagDO = new CmsColumnInfoTagDO();
+            columnInfoTagDO.setTagId(tag.getTagId());
+            columnInfoTagDO.setColumnId(tag.getColumnId());
+            columnInfoTagDO.setTableName(updateReqVO.getTableName());
+            columnInfoTagDO.setSiteId(updateReqVO.getSiteId());
+            columnInfoTagDO.setInfoId(id);
+            cmsColumnInfoTagMapper.insert(columnInfoTagDO);
+        }
         // 归档
         examQuestionUncheckedMapper.archive(updateReqVO.getId(), updateReqVO.getTableName());
         //删除原记录

@@ -4,6 +4,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+
 /**
  * @author Lilia
  * @Description
@@ -22,12 +25,6 @@ public class CmsExamQuestionUncheckedSaveReqVO {
     @Schema(description = "最终答案[只填写选项即可],简答题例外")
     private String answer;
 
-    @Schema(description = "所属栏目id", requiredMode = Schema.RequiredMode.REQUIRED)
-    private Long classId;
-
-    @Schema(description = "所属标签id", requiredMode = Schema.RequiredMode.REQUIRED)
-    private Long tagId;
-
     @Schema(description = "所属站点id", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long siteId;
 
@@ -43,5 +40,7 @@ public class CmsExamQuestionUncheckedSaveReqVO {
     @Schema(description = "解析")
     private String analysis;
 
+    @Schema(description = "关联标签和栏目")
+    private List<CmsColumnTagSaveReqVO> tags;
 
 }

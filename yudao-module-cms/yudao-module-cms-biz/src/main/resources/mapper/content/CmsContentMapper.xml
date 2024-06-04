@@ -4,4 +4,33 @@
 <!--    <select id="selectByColumnId" parameterType="java.lang.Long" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">-->
 <!--        SELECT * FROM ${tableName} WHERE column_id = #{columnId}-->
 <!--    </select>-->
+
+    <select id="selectByColumnId" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
+        SELECT i.*
+        FROM  "cms_info_"${reqVO.tableName} i
+        JOIN cms_column_info_tag ict ON i.id = ict.info_id
+        WHERE ict.column_id = #{reqVO.classId}
+        <if test="reqVO.infoOriginal != null">
+            AND i.info_original = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.title != null">
+            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        <if test="reqVO.titleSub != null">
+            AND i.title_sub LIKE CONCAT('%', #{reqVO.titleSub}, '%')
+        </if>
+        <if test="reqVO.keyword != null">
+            AND i.keyword LIKE CONCAT('%', #{reqVO.keyword}, '%')
+        </if>
+        <if test="reqVO.recommend != null">
+            AND i.recommend = #{reqVO.recommend}
+        </if>
+        <if test="reqVO.comment != null">
+            AND i.comment = #{reqVO.comment}
+        </if>
+        <if test="reqVO.status != null">
+            AND i.status = #{reqVO.status}
+        </if>
+        ORDER BY i.id DESC
+    </select>
 </mapper>
