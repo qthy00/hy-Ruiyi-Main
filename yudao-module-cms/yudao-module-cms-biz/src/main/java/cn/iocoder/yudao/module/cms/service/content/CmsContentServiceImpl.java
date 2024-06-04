@@ -14,6 +14,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.List;
+
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_EXISTS;
 
@@ -92,12 +94,20 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Override
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
-        return cmsContentMapper.selectByColumnId(pageReqVO);
+        String tableName = "cms_info_" + pageReqVO.getTableName();
+        List<CmsContentDO> records = cmsContentMapper.selectByColumnId(pageReqVO, tableName);
+        long total = records.size();
+        return new PageResult<>(records, total);
+        //return cmsContentMapper.selectByColumnId(pageReqVO);
     }
 
     @Override
     public PageResult<CmsContentDO> getRecycleContent(CmsContentPageReqVO pageReqVO) {
-        return cmsContentMapper.selectRecycleContent(pageReqVO);
+        String tableName = "cms_info_" + pageReqVO.getTableName();
+        List<CmsContentDO> records = cmsContentMapper.selectRecycleContent(pageReqVO, tableName);
+        long total = records.size();
+        return new PageResult<>(records, total);
+        //return cmsContentMapper.selectRecycleContent(pageReqVO);
     }
 
     @Override

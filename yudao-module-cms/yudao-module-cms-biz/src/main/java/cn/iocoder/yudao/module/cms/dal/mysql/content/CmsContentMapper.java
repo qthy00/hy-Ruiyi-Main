@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.mysql.content;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.util.MyBatisUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsColumnInfoTagDO;
@@ -12,6 +13,7 @@ import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.base.CaseFormat;
 import org.apache.ibatis.annotations.*;
+import org.slf4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -30,14 +32,15 @@ import java.util.Objects;
 @Mapper
 public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
+    List<CmsContentDO> selectByColumnId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
+    List<CmsContentDO> selectRecycleContent(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
 
-    List<CmsContentDO> selectByColumnId(@Param("reqVO") CmsContentPageReqVO reqVO );
     //default PageResult<CmsContentDO> selectByColumnId(CmsContentPageReqVO reqVO) {
     //    String tableName = "cms_info_" + reqVO.getTableName();
     //    Long columnId = reqVO.getClassId();
     //
-    //    LambdaQueryWrapperX<CmsContentDO> queryWrapper = new LambdaQueryWrapperX<>();
-    //    queryWrapper.eq(CmsContentDO::getDeleted, 0)
+    //    MPJLambdaWrapperX<CmsContentDO> query = new MPJLambdaWrapperX<CmsContentDO>()
+    //            .eq(CmsContentDO::getDeleted, 0)
     //            .eqIfPresent(CmsContentDO::getInfoOriginal, reqVO.getInfoOriginal())
     //            .likeIfPresent(CmsContentDO::getTitle, reqVO.getTitle())
     //            .likeIfPresent(CmsContentDO::getTitleSub, reqVO.getTitleSub())
@@ -46,40 +49,39 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     //            .eqIfPresent(CmsContentDO::getComment, reqVO.getComment())
     //            .eqIfPresent(CmsContentDO::getStatus, reqVO.getStatus())
     //            .orderByDesc(CmsContentDO::getId);
-    //
+    //    query.leftJoin(CmsColumnInfoTagDO.class, CmsColumnInfoTagDO::getInfoId, CmsContentDO::getId)
+    //            .eq(CmsColumnInfoTagDO::getColumnId, columnId)
+    //            .groupBy(CmsContentDO::getId);
     //    IPage<CmsContentDO> page = MyBatisUtils.buildPage(reqVO);
-    //    selectPage(page, queryWrapper, tableName,columnId);
+    //    selectPage(page, query, tableName);
     //    return new PageResult<>(page.getRecords(), page.getTotal());
     //}
 
-    default PageResult<CmsContentDO> selectRecycleContent(CmsContentPageReqVO reqVO) {
-        String tableName = "cms_info_" + reqVO.getTableName();
-        Long columnId = reqVO.getClassId();
+    //default PageResult<CmsContentDO> selectRecycleContent(CmsContentPageReqVO reqVO) {
+    //    String tableName = "cms_info_" + reqVO.getTableName();
+    //    Long columnId = reqVO.getClassId();
+    //
+    //    MPJLambdaWrapperX<CmsContentDO> queryWrapper = new MPJLambdaWrapperX<CmsContentDO>()
+    //            .eq(CmsContentDO::getDeleted, 1)
+    //            .likeIfPresent(CmsContentDO::getTitle, reqVO.getTitle())
+    //            .eqIfPresent(CmsContentDO::getInfoOriginal, reqVO.getInfoOriginal())
+    //            .orderByDesc(CmsContentDO::getId);
+    //    queryWrapper.leftJoin(CmsColumnInfoTagDO.class, CmsColumnInfoTagDO::getInfoId, CmsContentDO::getId)
+    //            .eq(CmsColumnInfoTagDO::getColumnId, columnId)
+    //            .groupBy(CmsContentDO::getId);
+    //
+    //    IPage<CmsContentDO> page = MyBatisUtils.buildPage(reqVO);
+    //    selectPage(page, queryWrapper, tableName);
+    //    return new PageResult<>(page.getRecords(), page.getTotal());
+    //}
 
-        LambdaQueryWrapperX<CmsContentDO> queryWrapper = new LambdaQueryWrapperX<>();
-        queryWrapper.eq(CmsContentDO::getDeleted, 1)
-                .likeIfPresent(CmsContentDO::getTitle, reqVO.getTitle())
-                .eqIfPresent(CmsContentDO::getInfoOriginal, reqVO.getInfoOriginal())
-                .orderByDesc(CmsContentDO::getId);
-
-        IPage<CmsContentDO> page = MyBatisUtils.buildPage(reqVO);
-        selectPage(page, queryWrapper, tableName, columnId);
-        return new PageResult<>(page.getRecords(), page.getTotal());
-    }
-
-    @Select({
-            "<script>",
-            "SELECT * FROM ${tableName} i ",
-            "JOIN `cms_column_info_tag` ict ON i.id = ict.info_id ",
-            "WHERE ict.column_id = #{columnId} ",
-            "<if test='ew != null'>${ew.customSqlSegment}</if>",
-            "</script>"
-    })
+    @Select("SELECT * FROM ${tableName} t " +
+            "LEFT JOIN cms_column_info_tag t1 ON t.id = t1.info_id " +
+            "${ew.customSqlSegment}")
     Page<CmsContentDO> selectPage(
             @Param("page") IPage<CmsContentDO> page,
-            @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsContentDO> queryWrapper,
-            @Param("tableName") String tableName,
-            @Param("columnId") Long columnId);
+            @Param(Constants.WRAPPER) MPJLambdaWrapperX<CmsContentDO> queryWrapper,
+            @Param("tableName") String tableName);
 
 
     default CmsContentDO getContentDetail(Long id, String tableName) {
