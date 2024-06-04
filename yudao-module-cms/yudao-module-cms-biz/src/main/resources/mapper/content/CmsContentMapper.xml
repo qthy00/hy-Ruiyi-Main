@@ -7,9 +7,10 @@
 
     <select id="selectByColumnId" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
         SELECT i.*
-        FROM  "cms_info_"${reqVO.tableName} i
+        FROM  ${tableName} i
         JOIN cms_column_info_tag ict ON i.id = ict.info_id
         WHERE ict.column_id = #{reqVO.classId}
+        AND i.deleted = 0
         <if test="reqVO.infoOriginal != null">
             AND i.info_original = #{reqVO.infoOriginal}
         </if>
@@ -33,4 +34,21 @@
         </if>
         ORDER BY i.id DESC
     </select>
+
+    <select id="selectRecycleContent" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
+        SELECT i.*
+        FROM  ${tableName} i
+        JOIN cms_column_info_tag ict ON i.id = ict.info_id
+        WHERE ict.column_id = #{reqVO.classId}
+        AND i.deleted = 1
+        <if test="reqVO.infoOriginal != null">
+            AND i.info_original = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.title != null">
+            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        ORDER BY i.id DESC
+    </select>
+
+
 </mapper>
