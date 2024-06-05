@@ -80,7 +80,7 @@ public class CmsContentServiceImpl implements CmsContentService {
         }
         cmsContentMapper.updateContent(updateObj, updateReqVO.getTableName());
         //清空原有标签
-        cmsColumnInfoTagMapper.deleteByInfoId(updateReqVO.getId(),updateReqVO.getSiteId(), updateReqVO.getTableName());
+        cmsColumnInfoTagMapper.deleteByInfoId(updateReqVO.getId(), updateReqVO.getSiteId(), updateReqVO.getTableName());
         //更新标签
         insertTag(updateReqVO.getTags(), updateReqVO.getId(), updateReqVO.getSiteId(), updateReqVO.getTableName());
     }
@@ -171,6 +171,7 @@ public class CmsContentServiceImpl implements CmsContentService {
     public void insertTag(List<CmsColumnTagSaveReqVO> tags, Long id, Long siteId, String tableName) {
 
         for (CmsColumnTagSaveReqVO tag : tags) {
+
             CmsColumnInfoTagDO columnInfoTagDO = new CmsColumnInfoTagDO();
             columnInfoTagDO.setTagId(tag.getTagId());
             columnInfoTagDO.setColumnId(tag.getColumnId());
@@ -178,7 +179,16 @@ public class CmsContentServiceImpl implements CmsContentService {
             columnInfoTagDO.setSiteId(siteId);
             columnInfoTagDO.setInfoId(id);
             cmsColumnInfoTagMapper.insert(columnInfoTagDO);
+
         }
+    }
+
+    @Override
+    public PageResult<CmsContentDO> getNoTagsPage(CmsContentPageReqVO pageReqVO) {
+        String tableName = "cms_info_" + pageReqVO.getTableName();
+        List<CmsContentDO> records = cmsContentMapper.selectByColumnIdWithoutTags(pageReqVO, tableName);
+        long total = records.size();
+        return new PageResult<>(records, total);
     }
 
 }
