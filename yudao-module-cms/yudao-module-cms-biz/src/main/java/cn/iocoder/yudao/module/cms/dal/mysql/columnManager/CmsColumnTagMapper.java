@@ -23,7 +23,7 @@ import java.util.List;
 @Mapper
 public interface CmsColumnTagMapper extends BaseMapperX<CmsColumnTagDO> {
 
-    void createColumnTag(Long tagId, Long columnId, Long siteId, Long tenantId);
+    void createColumnTag(Long tagId, Long columnId, Long siteId);
 
 
     @Select("SELECT * FROM `cms_column_tag` WHERE `tag_id` = ${tagId}")

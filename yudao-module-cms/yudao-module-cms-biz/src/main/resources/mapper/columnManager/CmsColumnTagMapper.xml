@@ -3,8 +3,8 @@
 <mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.columnManager.CmsColumnTagMapper">
 
     <insert id="createColumnTag" parameterType="cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsColumnTagDO">
-        INSERT INTO `cms_column_tag` (`tag_id`, `column_id`, `site_id`, `tenant_id`)
-        VALUES (#{tagId}, #{columnId}, #{siteId}, #{tenantId});
+        INSERT INTO `cms_column_tag` (`tag_id`, `column_id`, `site_id`)
+        VALUES (#{tagId}, #{columnId}, #{siteId});
     </insert>
 
 
