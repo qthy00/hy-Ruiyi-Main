@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo;
+package cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

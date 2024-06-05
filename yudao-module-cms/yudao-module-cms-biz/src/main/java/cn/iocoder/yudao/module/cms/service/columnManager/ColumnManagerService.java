@@ -44,7 +44,7 @@ public interface ColumnManagerService {
      * @param id 编号
      * @return 栏目管理
      */
-    ColumnManagerRespVO getColumnManager(Long id);
+    ColumnManagerRespVO getColumnManager(Long id, Long siteId);
 
     /**
      * 获得栏目管理列表
@@ -73,5 +73,7 @@ public interface ColumnManagerService {
      */
     CmsColumnImportRespVO importColumnList(List<CmsColumnImportExcelVO> importColumns, CmsColumnImportReqVO importReqVO);
 
-    List<CmsTagDO> getTags(Long id);
+    List<CmsTagRespVO> getTags(Long id, Long siteId);
+
+    CmsColumnTagRespVO getColumnTagList(Long id, Long siteId);
 }

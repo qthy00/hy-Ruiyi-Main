@@ -2,12 +2,15 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
 import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
+import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -22,17 +25,9 @@ public class CmsExamContentRespVO {
     @ExcelProperty("索引id")
     private Long id;
 
-    @Schema(description = "归属栏目id")
-    @ExcelProperty("归属栏目id")
-    private Long classId;
-
     @Schema(description = "归属站点id")
     @ExcelProperty("归属站点id")
     private Long siteId;
-
-    @Schema(description = "归属标签id")
-    @ExcelProperty("归属标签id")
-    private Long tagId;
 
     @Schema(description = "类型")
     @ExcelProperty("类型")
@@ -81,5 +76,9 @@ public class CmsExamContentRespVO {
     @Schema(description = "答题正确次数")
     @ExcelProperty("答题正确次数")
     private Long correctNum;
+
+    @Schema(description = "栏目标签")
+    @ExcelProperty("栏目标签")
+    private List<CmsColumnInfoTagRespVO> tags;
 
 }

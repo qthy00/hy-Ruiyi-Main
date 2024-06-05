@@ -77,7 +77,7 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
             updateColumnManagerSonList(parentList);
         }
         Long id = columnManager.getId();
-        if(createReqVO.getTags() != null){
+        if (createReqVO.getTags() != null) {
             //添加标签
             List<String> tags = createReqVO.getTags();
             createOrUpdateTags(tags, id, createReqVO.getSiteId());
@@ -190,13 +190,13 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
     }
 
     @Override
-    public ColumnManagerRespVO getColumnManager(Long id) {
+    public ColumnManagerRespVO getColumnManager(Long id, Long siteId) {
         ColumnManagerDO column = columnManagerMapper.selectById(id);
         ColumnManagerRespVO respVO = BeanUtils.toBean(column, ColumnManagerRespVO.class);
         if (column.getIsLast()) {
             // 批量查询标签并提取标签名
-            List<String> tagList = cmsTagService.getTagsById(id).stream()
-                    .map(CmsTagDO::getName)
+            List<String> tagList = cmsTagService.getTagsById(id, siteId).stream()
+                    .map(CmsTagRespVO::getName)
                     .collect(Collectors.toList());
             respVO.setTags(tagList);
         }
@@ -342,10 +342,19 @@ public class ColumnManagerServiceImpl implements ColumnManagerService {
     }
 
     @Override
-    public List<CmsTagDO> getTags(Long id) {
-        return cmsTagService.getTagsById(id);
+    public List<CmsTagRespVO> getTags(Long id, Long siteId) {
+        return cmsTagService.getTagsById(id, siteId);
     }
 
+
+    @Override
+    public CmsColumnTagRespVO getColumnTagList(Long id, Long siteId) {
+        ColumnManagerDO column = columnManagerMapper.selectOne(ColumnManagerDO::getId, id, ColumnManagerDO::getSiteId, siteId);
+        CmsColumnTagRespVO respVO = BeanUtils.toBean(column, CmsColumnTagRespVO.class);
+        List<CmsTagRespVO> tagList = cmsTagService.getTagsById(id, siteId);
+        respVO.setTagList(tagList);
+        return respVO;
+    }
 
     private Long getParentIdByName(String parentName) {
         //如果parentName为空，则为顶级栏目

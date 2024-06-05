@@ -18,6 +18,10 @@ public class CmsColumnUpdateStatusReqVO {
     @NotNull(message = "栏目编号不能为空")
     private Long id;
 
+    @Schema(description = "站点编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotNull(message = "站点编号不能为空")
+    private Long siteId;
+
     @Schema(description = "状态，见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @NotNull(message = "状态不能为空")
     @InEnum(value = CommonStatusEnum.class, message = "修改状态必须是 {value}")

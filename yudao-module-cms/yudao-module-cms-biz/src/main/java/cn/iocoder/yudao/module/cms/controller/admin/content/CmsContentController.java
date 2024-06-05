@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
+import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import org.apache.poi.ss.formula.functions.T;
@@ -21,6 +22,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 
 import java.lang.reflect.Array;
+import java.util.List;
 
 /**
  * @author Lilia
@@ -80,11 +82,18 @@ public class CmsContentController {
     @Operation(summary = "获得软件类资讯表 - 正常信息")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<Object> getInfoNewsSoftPublish(@RequestParam("id") Long id, @RequestParam("tableName") String tableName) {
+    public CommonResult<Object> getInfoNewsSoftPublish(@RequestParam("id") Long id,
+                                                       @RequestParam("tableName") String tableName,
+                                                       @RequestParam("siteId") Long siteId) {
+        //获取基本信息
         CmsContentDO contentDO = cmsContentService.getContentDetail(id, tableName);
-        Object result = null;
+        //获取标签栏目关联信息
+        List<CmsColumnInfoTagRespVO> tagRespVO = cmsContentService.getColumnInfoTag(id, tableName, siteId);
+        Object result;
         if ("exam".equals(tableName)) {
-            result = BeanUtils.toBean(contentDO, CmsExamContentRespVO.class);
+            CmsExamContentRespVO respVO = BeanUtils.toBean(contentDO, CmsExamContentRespVO.class);
+            respVO.setTags(tagRespVO);
+            result = respVO;
         }else{
             result = BeanUtils.toBean(contentDO, CmsContentRespVO.class);
         }

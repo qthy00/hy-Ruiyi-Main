@@ -18,4 +18,6 @@ public class CmsContentDeleteReqVO {
 
     @Schema(description = "删除id集")
     private List<Long> ids;
+
+    private Long siteId;
 }

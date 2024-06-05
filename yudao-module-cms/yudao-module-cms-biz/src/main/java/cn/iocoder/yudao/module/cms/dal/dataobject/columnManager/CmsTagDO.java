@@ -26,7 +26,7 @@ public class CmsTagDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 科目名
+     * 标签名
      */
     private String name;
 

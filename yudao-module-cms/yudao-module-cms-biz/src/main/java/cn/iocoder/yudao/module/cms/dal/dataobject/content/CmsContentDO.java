@@ -31,15 +31,7 @@ public class CmsContentDO extends BaseDO {
      * 站点id
      */
     private Long siteId;
-    /**
-     * 归属栏目id
-     */
-    private Long classId;
 
-    /**
-     * 归属标签id
-     */
-    private Long tagId;
     /**
      * 是否原创
      *
@@ -186,8 +178,10 @@ public class CmsContentDO extends BaseDO {
      */
     private Long correctNum;
 
-
-
+    /**
+     * 租户Id
+     */
+    private Long tenantId;
 
 
 

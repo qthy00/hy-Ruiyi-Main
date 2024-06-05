@@ -75,7 +75,7 @@ public class ColumnManagerController {
     @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
     public CommonResult<Boolean> updateColumnStatus(@Valid @RequestBody CmsColumnUpdateStatusReqVO reqVO) {
         columnManagerService.updateColumnStatus(reqVO.getId(), reqVO.getStatus());
-        ColumnManagerRespVO columnManager = columnManagerService.getColumnManager(reqVO.getId());
+        ColumnManagerRespVO columnManager = columnManagerService.getColumnManager(reqVO.getId(), reqVO.getSiteId());
         String sonList = columnManager.getSonList();
         if(sonList != null){
             List<Long> sonIdList = columnManagerService.extractIdsFromString(sonList);
@@ -99,19 +99,30 @@ public class ColumnManagerController {
     @Operation(summary = "获得栏目管理")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
-    public CommonResult<ColumnManagerRespVO> getColumnManager(@RequestParam("id") Long id) {
-        ColumnManagerRespVO respVO = columnManagerService.getColumnManager(id);
+    public CommonResult<ColumnManagerRespVO> getColumnManager(@RequestParam("id") Long id, @RequestParam("siteId") Long siteId) {
+        ColumnManagerRespVO respVO = columnManagerService.getColumnManager(id, siteId);
         return success(respVO);
     }
 
-    @GetMapping("/getTags")
-    @Operation(summary = "获得栏目管理")
+    //@GetMapping("/getTags")
+    //@Operation(summary = "获得栏目管理")
+    //@Parameter(name = "id", description = "编号", required = true, example = "1024")
+    //@PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
+    //public CommonResult<List<CmsTagRespVO>> getTags(@RequestParam("id") Long id) {
+    //    List<CmsTagDO> respVO = columnManagerService.getTags(id);
+    //    return success(BeanUtils.toBean(respVO, CmsTagRespVO.class));
+    //}
+
+    @GetMapping("/getTagList")
+    @Operation(summary = "获得栏目信息及标签列表")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "siteId", description = "所属站点ID", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
-    public CommonResult<List<CmsTagRespVO>> getTags(@RequestParam("id") Long id) {
-        List<CmsTagDO> respVO = columnManagerService.getTags(id);
-        return success(BeanUtils.toBean(respVO, CmsTagRespVO.class));
+    public CommonResult<CmsColumnTagRespVO> getColumnTagList(@RequestParam("id") Long id, @RequestParam("siteId") Long siteId) {
+        CmsColumnTagRespVO respVO = columnManagerService.getColumnTagList(id, siteId);
+        return success(respVO);
     }
+
 
 
     @GetMapping("/list")

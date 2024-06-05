@@ -30,6 +30,6 @@ public interface CmsTagMapper extends BaseMapperX<CmsTagDO> {
     }
 
 
-    List<CmsTagDO> getTagsById(@Param("columnId") Long columnId);
+    List<CmsTagRespVO> getTagsById(@Param("columnId") Long columnId, @Param("siteId") Long siteId);
 
 }
