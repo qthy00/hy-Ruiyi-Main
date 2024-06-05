@@ -1,11 +1,10 @@
 package cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked;
 
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsColumnTagSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnTagSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsColumnInfoTagDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.columnManager.CmsColumnInfoTagMapper;
@@ -24,7 +23,6 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.content.examQuestionUnchecked.CmsExamQuestionUncheckedMapper;
 
-import java.lang.reflect.Array;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -45,13 +43,10 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
     private CmsExamQuestionUncheckedMapper examQuestionUncheckedMapper;
 
     @Resource
-    private CmsContentMapper contentMapper;
+    private CmsContentService cmsContentService;
 
     @Resource
     private CmsColumnInfoTagMapper cmsColumnInfoTagMapper;
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     @Override
     public Long createExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO createReqVO) {
@@ -87,35 +82,27 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         List<String> singleChoiceTypes = Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题", "单选题");
         List<String> multipleChoiceTypes = Arrays.asList("多项选择题", "多选题");
         List<String> sinMulChoiceTypes = List.of("不定项选择题");
-        List<String> shortAnswerTypes = Arrays.asList("简答题", "案例题", "问答题","论述题","计算题");
+        List<String> shortAnswerTypes = Arrays.asList("简答题", "案例题", "问答题", "论述题", "计算题");
         List<String> yesOrNoTypes = List.of("判断题");
         List<String> gapFillingTypes = List.of("填空题");
         //[0单项,1多选,2判断,4填空,5案例]
-        if(singleChoiceTypes.contains(obj.getType())){
+        if (singleChoiceTypes.contains(obj.getType())) {
             content.setPattern(0);
-        }else if(multipleChoiceTypes.contains(obj.getType())){
+        } else if (multipleChoiceTypes.contains(obj.getType())) {
             content.setPattern(1);
-        }else if(sinMulChoiceTypes.contains(obj.getType())){
+        } else if (sinMulChoiceTypes.contains(obj.getType())) {
             content.setPattern(2);
-        }else if(yesOrNoTypes.contains(obj.getType())){
+        } else if (yesOrNoTypes.contains(obj.getType())) {
             content.setPattern(3);
-        }else if(gapFillingTypes.contains(obj.getType())){
+        } else if (gapFillingTypes.contains(obj.getType())) {
             content.setPattern(4);
-        }else if(shortAnswerTypes.contains(obj.getType())){
+        } else if (shortAnswerTypes.contains(obj.getType())) {
             content.setPattern(5);
         }
-        Long id = contentMapper.insertContent(content, updateReqVO.getTableName(), jdbcTemplate);
+        Long id = cmsContentService.insertContent(content, updateReqVO.getTableName());
         // 关联栏目和标签
         List<CmsColumnTagSaveReqVO> tags = updateReqVO.getTags();
-        for (CmsColumnTagSaveReqVO tag : tags){
-            CmsColumnInfoTagDO columnInfoTagDO = new CmsColumnInfoTagDO();
-            columnInfoTagDO.setTagId(tag.getTagId());
-            columnInfoTagDO.setColumnId(tag.getColumnId());
-            columnInfoTagDO.setTableName(updateReqVO.getTableName());
-            columnInfoTagDO.setSiteId(updateReqVO.getSiteId());
-            columnInfoTagDO.setInfoId(id);
-            cmsColumnInfoTagMapper.insert(columnInfoTagDO);
-        }
+        cmsContentService.insertTag(tags, id, updateReqVO.getSiteId(), updateReqVO.getTableName());
         // 归档
         examQuestionUncheckedMapper.archive(updateReqVO.getId(), updateReqVO.getTableName());
         //删除原记录

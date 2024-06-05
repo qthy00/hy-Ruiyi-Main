@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
+import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnTagSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
@@ -9,6 +11,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import org.checkerframework.checker.units.qual.A;
 
 import java.lang.reflect.Array;
+import java.util.List;
 
 /**
  * 软件类资讯表 - 正常信息 Service 接口
@@ -84,4 +87,8 @@ public interface CmsContentService {
      *
      */
     Long insertContent(CmsContentDO content, String tableName) throws IllegalAccessException;
+
+    List<CmsColumnInfoTagRespVO> getColumnInfoTag(Long id, String tableName, Long siteId);
+
+    void insertTag(List<CmsColumnTagSaveReqVO> tags, Long id, Long siteId, String tableName);
 }

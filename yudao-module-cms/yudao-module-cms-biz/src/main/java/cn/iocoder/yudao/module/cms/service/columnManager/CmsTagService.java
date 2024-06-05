@@ -52,6 +52,6 @@ public interface CmsTagService {
      */
     PageResult<CmsTagDO> getTagsPage(CmsTagPageReqVO pageReqVO);
     // 批量获取标签
-    List<CmsTagDO> getTagsById(Long columnId);
+    List<CmsTagRespVO> getTagsById(Long columnId, Long siteId);
 
 }

@@ -50,5 +50,26 @@
         ORDER BY i.id DESC
     </select>
 
+    <select id="getContentDetail" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
+        SELECT i.*, ict.column_id, ict.tag_id
+        FROM  ${tableName} i
+        JOIN cms_column_info_tag ict ON i.id = ict.info_id
+        WHERE ict.column_id = #{reqVO.classId}
+        AND i.id = #{reqVO.id}
+        limit 1
+    </select>
+
+
+    <select id="getColumnInfoTag" resultType="cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO">
+        SELECT c.name as column_name, c.id as column_id, t.name as tagName, t.id as tag_id
+        FROM ${tableName} i
+        JOIN cms_column_info_tag ict ON i.id = ict.info_id
+        JOIN cms_column_setup c ON ict.column_id = c.id
+        JOIN cms_tag t ON ict.tag_id = t.id
+        WHERE i.id = #{id}
+        AND i.site_id = #{siteId}
+    </select>
+
+
 
 </mapper>

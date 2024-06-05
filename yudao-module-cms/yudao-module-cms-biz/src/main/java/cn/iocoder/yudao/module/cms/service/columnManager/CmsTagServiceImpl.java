@@ -2,12 +2,10 @@ package cn.iocoder.yudao.module.cms.service.columnManager;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsColumnTagDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.columnManager.CmsColumnTagMapper;
-import cn.iocoder.yudao.module.cms.utils.StringFunc;
+import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.*;
@@ -17,10 +15,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.columnManager.CmsTagMapper;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -51,7 +46,8 @@ public class CmsTagServiceImpl implements CmsTagService {
             CmsColumnTagDO columnTags = cmsColumnTagMapper.selectOne(createReqVO.getColumnId(),existingTag.getId());
             if(columnTags == null){
                 //添加标签与栏目的关联
-                cmsColumnTagMapper.createColumnTag(existingTag.getId(), createReqVO.getColumnId());
+                Long tenantId = CmsCommonUtils.getTenantId();
+                cmsColumnTagMapper.createColumnTag(existingTag.getId(), createReqVO.getColumnId(), createReqVO.getSiteId(), tenantId);
             }
             return existingTag.getId();
         } else {
@@ -59,7 +55,8 @@ public class CmsTagServiceImpl implements CmsTagService {
             CmsTagDO createObj = BeanUtils.toBean(createReqVO, CmsTagDO.class);
             cmsTagMapper.insert(createObj);
             //添加标签与栏目的关联
-            cmsColumnTagMapper.createColumnTag(createObj.getId(), createReqVO.getColumnId());
+            Long tenantId = CmsCommonUtils.getTenantId();
+            cmsColumnTagMapper.createColumnTag(createObj.getId(), createReqVO.getColumnId(), createReqVO.getSiteId(), tenantId);
             return createObj.getId();
         }
     }
@@ -100,8 +97,8 @@ public class CmsTagServiceImpl implements CmsTagService {
 
 
     @Override
-    public List<CmsTagDO> getTagsById(Long columnId) {
-        return cmsTagMapper.getTagsById(columnId);
+    public List<CmsTagRespVO> getTagsById(Long columnId, Long siteId) {
+        return cmsTagMapper.getTagsById(columnId, siteId);
     }
 
 }
