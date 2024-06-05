@@ -91,4 +91,6 @@ public interface CmsContentService {
     List<CmsColumnInfoTagRespVO> getColumnInfoTag(Long id, String tableName, Long siteId);
 
     void insertTag(List<CmsColumnTagSaveReqVO> tags, Long id, Long siteId, String tableName);
+
+    PageResult<CmsContentDO> getNoTagsPage(CmsContentPageReqVO pageReqVO);
 }

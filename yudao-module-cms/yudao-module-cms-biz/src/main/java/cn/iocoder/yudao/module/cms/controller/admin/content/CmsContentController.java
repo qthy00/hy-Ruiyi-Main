@@ -114,6 +114,21 @@ public class CmsContentController {
         return success(result);
     }
 
+    @GetMapping("/noTagsPage")
+    @Operation(summary = "获得信息列表")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
+    public CommonResult<PageResult<?>> getNoTagsPage(@Valid CmsContentPageReqVO pageReqVO) {
+        PageResult<CmsContentDO> pageResult = cmsContentService.getNoTagsPage(pageReqVO);
+        PageResult<?> result = null;
+        if ("exam".equals(pageReqVO.getTableName())) {
+            result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
+        }else{
+            result = BeanUtils.toBean(pageResult, CmsContentRespVO.class);
+        }
+        return success(result);
+    }
+
+
     @GetMapping("/recycle")
     @Operation(summary = "获得回收站信息列表")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")

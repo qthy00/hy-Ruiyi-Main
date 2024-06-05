@@ -34,6 +34,7 @@ import java.util.Objects;
 public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
     List<CmsContentDO> selectByColumnId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
+    List<CmsContentDO> selectByColumnIdWithoutTags(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
     List<CmsContentDO> selectRecycleContent(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
 
     List<CmsColumnInfoTagRespVO> getColumnInfoTag(@Param("id") Long id, @Param("tableName") String tableName, @Param("siteId") Long siteId);
