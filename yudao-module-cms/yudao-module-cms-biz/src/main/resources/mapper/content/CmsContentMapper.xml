@@ -4,7 +4,7 @@
 <!--    <select id="selectByColumnId" parameterType="java.lang.Long" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">-->
 <!--        SELECT * FROM ${tableName} WHERE column_id = #{columnId}-->
 <!--    </select>-->
-
+    <!-- 分页查询 -->
     <select id="selectByColumnId" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
         SELECT i.*
         FROM  ${tableName} i
@@ -34,8 +34,40 @@
             AND i.status = #{reqVO.status}
         </if>
         ORDER BY i.id DESC
+        LIMIT #{offset}, #{reqVO.pageSize};
     </select>
-
+    <!-- 查询总记录数 -->
+    <select id="selectTotalCountByColumnId" resultType="long">
+        SELECT COUNT(*)
+        FROM ${tableName} i
+        JOIN cms_column_info_tag ict ON i.id = ict.info_id
+        WHERE ict.column_id = #{reqVO.classId}
+        AND i.deleted = 0
+        AND ict.tag_id IS NOT NULL
+        <if test="reqVO.infoOriginal != null">
+            AND i.info_original = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.title != null">
+            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        <if test="reqVO.titleSub != null">
+            AND i.title_sub LIKE CONCAT('%', #{reqVO.titleSub}, '%')
+        </if>
+        <if test="reqVO.keyword != null">
+            AND i.keyword LIKE CONCAT('%', #{reqVO.keyword}, '%')
+        </if>
+        <if test="reqVO.recommend != null">
+            AND i.recommend = #{reqVO.recommend}
+        </if>
+        <if test="reqVO.comment != null">
+            AND i.comment = #{reqVO.comment}
+        </if>
+        <if test="reqVO.status != null">
+            AND i.status = #{reqVO.status}
+        </if>
+        ORDER BY i.id DESC
+    </select>
+    <!-- 分页查询 -->
     <select id="selectByColumnIdWithoutTags" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
         SELECT i.*
         FROM  ${tableName} i
@@ -65,11 +97,59 @@
             AND i.status = #{reqVO.status}
         </if>
         ORDER BY i.id DESC
+        LIMIT #{offset}, #{reqVO.pageSize};
     </select>
-
+    <!-- 查询总记录数 -->
+    <select id="selectTotalCountByColumnIdWithoutTags" resultType="long">
+        SELECT COUNT(*)
+        FROM ${tableName} i
+        JOIN cms_column_info_tag ict ON i.id = ict.info_id
+        WHERE ict.column_id = #{reqVO.classId}
+        AND i.deleted = 0
+        AND ict.tag_id IS NULL
+        <if test="reqVO.infoOriginal != null">
+            AND i.info_original = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.title != null">
+            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        <if test="reqVO.titleSub != null">
+            AND i.title_sub LIKE CONCAT('%', #{reqVO.titleSub}, '%')
+        </if>
+        <if test="reqVO.keyword != null">
+            AND i.keyword LIKE CONCAT('%', #{reqVO.keyword}, '%')
+        </if>
+        <if test="reqVO.recommend != null">
+            AND i.recommend = #{reqVO.recommend}
+        </if>
+        <if test="reqVO.comment != null">
+            AND i.comment = #{reqVO.comment}
+        </if>
+        <if test="reqVO.status != null">
+            AND i.status = #{reqVO.status}
+        </if>
+        ORDER BY i.id DESC
+    </select>
+    <!-- 分页查询 -->
     <select id="selectRecycleContent" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
         SELECT i.*
         FROM  ${tableName} i
+        JOIN cms_column_info_tag ict ON i.id = ict.info_id
+        WHERE ict.column_id = #{reqVO.classId}
+        AND i.deleted = 1
+        <if test="reqVO.infoOriginal != null">
+            AND i.info_original = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.title != null">
+            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        ORDER BY i.id DESC
+        LIMIT #{offset}, #{reqVO.pageSize};
+    </select>
+    <!-- 查询总记录数 -->
+    <select id="selectTotalCountRecycle" resultType="long">
+        SELECT COUNT(*)
+        FROM ${tableName} i
         JOIN cms_column_info_tag ict ON i.id = ict.info_id
         WHERE ict.column_id = #{reqVO.classId}
         AND i.deleted = 1
@@ -97,7 +177,7 @@
         FROM ${tableName} i
         JOIN cms_column_info_tag ict ON i.id = ict.info_id
         JOIN cms_column_setup c ON ict.column_id = c.id
-        JOIN cms_tag t ON ict.tag_id = t.id
+        LEFT JOIN cms_tag t ON ict.tag_id = t.id
         WHERE i.id = #{id}
         AND i.site_id = #{siteId}
     </select>

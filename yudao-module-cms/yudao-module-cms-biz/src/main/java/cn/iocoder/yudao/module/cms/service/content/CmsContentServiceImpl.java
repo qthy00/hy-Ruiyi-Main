@@ -125,17 +125,28 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
         String tableName = "cms_info_" + pageReqVO.getTableName();
-        List<CmsContentDO> records = cmsContentMapper.selectByColumnId(pageReqVO, tableName);
-        long total = records.size();
+        Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
+        List<CmsContentDO> records = cmsContentMapper.selectByColumnId(pageReqVO, tableName, offset);
+        long total = cmsContentMapper.selectTotalCountByColumnId(pageReqVO, tableName);
         return new PageResult<>(records, total);
         //return cmsContentMapper.selectByColumnId(pageReqVO);
     }
 
     @Override
+    public PageResult<CmsContentDO> getNoTagsPage(CmsContentPageReqVO pageReqVO) {
+        String tableName = "cms_info_" + pageReqVO.getTableName();
+        Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
+        List<CmsContentDO> records = cmsContentMapper.selectByColumnIdWithoutTags(pageReqVO, tableName, offset);
+        long total = cmsContentMapper.selectTotalCountByColumnIdWithoutTags(pageReqVO, tableName);
+        return new PageResult<>(records, total);
+    }
+
+    @Override
     public PageResult<CmsContentDO> getRecycleContent(CmsContentPageReqVO pageReqVO) {
         String tableName = "cms_info_" + pageReqVO.getTableName();
-        List<CmsContentDO> records = cmsContentMapper.selectRecycleContent(pageReqVO, tableName);
-        long total = records.size();
+        Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
+        List<CmsContentDO> records = cmsContentMapper.selectRecycleContent(pageReqVO, tableName, offset);
+        long total = cmsContentMapper.selectTotalCountRecycle(pageReqVO, tableName);
         return new PageResult<>(records, total);
         //return cmsContentMapper.selectRecycleContent(pageReqVO);
     }
@@ -183,12 +194,6 @@ public class CmsContentServiceImpl implements CmsContentService {
         }
     }
 
-    @Override
-    public PageResult<CmsContentDO> getNoTagsPage(CmsContentPageReqVO pageReqVO) {
-        String tableName = "cms_info_" + pageReqVO.getTableName();
-        List<CmsContentDO> records = cmsContentMapper.selectByColumnIdWithoutTags(pageReqVO, tableName);
-        long total = records.size();
-        return new PageResult<>(records, total);
-    }
+
 
 }

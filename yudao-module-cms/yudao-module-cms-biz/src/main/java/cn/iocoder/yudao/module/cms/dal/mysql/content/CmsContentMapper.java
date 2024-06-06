@@ -33,9 +33,12 @@ import java.util.Objects;
 @Mapper
 public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
-    List<CmsContentDO> selectByColumnId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
-    List<CmsContentDO> selectByColumnIdWithoutTags(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
-    List<CmsContentDO> selectRecycleContent(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
+    List<CmsContentDO> selectByColumnId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName, @Param("offset") Integer offset);
+    long selectTotalCountByColumnId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
+    List<CmsContentDO> selectByColumnIdWithoutTags(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName, @Param("offset") Integer offset);
+    long selectTotalCountByColumnIdWithoutTags(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
+    List<CmsContentDO> selectRecycleContent(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName, @Param("offset") Integer offset);
+    long selectTotalCountRecycle(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
 
     List<CmsColumnInfoTagRespVO> getColumnInfoTag(@Param("id") Long id, @Param("tableName") String tableName, @Param("siteId") Long siteId);
 
