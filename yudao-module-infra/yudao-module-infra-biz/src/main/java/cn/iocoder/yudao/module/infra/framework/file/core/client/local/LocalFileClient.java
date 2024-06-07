@@ -27,6 +27,7 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
     @Override
     public String upload(byte[] content, String path, String type) {
         // 执行写入
+        System.out.println("Current working directory: " + System.getProperty("user.dir"));
         String filePath = getFilePath(path);
         FileUtil.writeBytes(content, filePath);
         // 拼接返回路径
