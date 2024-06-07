@@ -24,17 +24,16 @@ public class CmsContentPageReqVO extends PageParam {
     @Schema(description = "所属数据表")
     private String tableName;
 
-
     @Schema(description = "标题")
     private String title;
-
-    @Schema(description = "副标题")
-    private String titleSub;
-
-    @Schema(description = "关键字")
-    private String keyword;
-
-
+    @Schema(description = "所属章节")
+    private String chapter;
+    @Schema(description = "题目出处")
+    private String origin;
+    @Schema(description = "题目类型")
+    private String pattern;
+    @Schema(description = "标签id")
+    private String tagId;
     @Schema(description = "是否原创-cms_info_original字典")
     private Integer infoOriginal;
 

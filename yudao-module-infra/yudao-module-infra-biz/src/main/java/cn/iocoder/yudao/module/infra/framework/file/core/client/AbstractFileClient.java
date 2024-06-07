@@ -64,6 +64,7 @@ public abstract class AbstractFileClient<Config extends FileClientConfig> implem
      */
     protected String formatFileUrl(String domain, String path) {
         return StrUtil.format("{}/admin-api/infra/file/{}/get/{}", domain, getId(), path);
+
     }
 
 }

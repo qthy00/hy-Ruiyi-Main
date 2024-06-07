@@ -13,19 +13,22 @@
         AND i.deleted = 0
         AND ict.tag_id IS NOT NULL
         <if test="reqVO.infoOriginal != null">
-            AND i.info_original = #{reqVO.infoOriginal}
+            AND i.question_type = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.pattern != null">
+            AND i.pattern = #{reqVO.pattern}
         </if>
         <if test="reqVO.title != null">
-            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+            AND i.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
-        <if test="reqVO.titleSub != null">
-            AND i.title_sub LIKE CONCAT('%', #{reqVO.titleSub}, '%')
+        <if test="reqVO.chapter != null">
+            AND i.chapter LIKE CONCAT('%', #{reqVO.chapter}, '%')
         </if>
-        <if test="reqVO.keyword != null">
-            AND i.keyword LIKE CONCAT('%', #{reqVO.keyword}, '%')
+        <if test="reqVO.origin != null">
+            AND i.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
         </if>
-        <if test="reqVO.recommend != null">
-            AND i.recommend = #{reqVO.recommend}
+        <if test="reqVO.tagId != null">
+            AND ict.tag_id = #{reqVO.tagId}
         </if>
         <if test="reqVO.comment != null">
             AND i.comment = #{reqVO.comment}
@@ -45,19 +48,22 @@
         AND i.deleted = 0
         AND ict.tag_id IS NOT NULL
         <if test="reqVO.infoOriginal != null">
-            AND i.info_original = #{reqVO.infoOriginal}
+            AND i.question_type = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.pattern != null">
+            AND i.pattern = #{reqVO.pattern}
         </if>
         <if test="reqVO.title != null">
-            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+            AND i.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
-        <if test="reqVO.titleSub != null">
-            AND i.title_sub LIKE CONCAT('%', #{reqVO.titleSub}, '%')
+        <if test="reqVO.chapter != null">
+            AND i.chapter LIKE CONCAT('%', #{reqVO.chapter}, '%')
         </if>
-        <if test="reqVO.keyword != null">
-            AND i.keyword LIKE CONCAT('%', #{reqVO.keyword}, '%')
+        <if test="reqVO.origin != null">
+            AND i.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
         </if>
-        <if test="reqVO.recommend != null">
-            AND i.recommend = #{reqVO.recommend}
+        <if test="reqVO.tagId != null">
+            AND ict.tag_id = #{reqVO.tagId}
         </if>
         <if test="reqVO.comment != null">
             AND i.comment = #{reqVO.comment}
@@ -76,19 +82,22 @@
         AND i.deleted = 0
         AND ict.tag_id IS NULL
         <if test="reqVO.infoOriginal != null">
-            AND i.info_original = #{reqVO.infoOriginal}
+            AND i.question_type = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.pattern != null">
+            AND i.pattern = #{reqVO.pattern}
         </if>
         <if test="reqVO.title != null">
-            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+            AND i.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
-        <if test="reqVO.titleSub != null">
-            AND i.title_sub LIKE CONCAT('%', #{reqVO.titleSub}, '%')
+        <if test="reqVO.chapter != null">
+            AND i.chapter LIKE CONCAT('%', #{reqVO.chapter}, '%')
         </if>
-        <if test="reqVO.keyword != null">
-            AND i.keyword LIKE CONCAT('%', #{reqVO.keyword}, '%')
+        <if test="reqVO.origin != null">
+            AND i.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
         </if>
-        <if test="reqVO.recommend != null">
-            AND i.recommend = #{reqVO.recommend}
+        <if test="reqVO.tagId != null">
+            AND ict.tag_id = #{reqVO.tagId}
         </if>
         <if test="reqVO.comment != null">
             AND i.comment = #{reqVO.comment}
@@ -108,19 +117,22 @@
         AND i.deleted = 0
         AND ict.tag_id IS NULL
         <if test="reqVO.infoOriginal != null">
-            AND i.info_original = #{reqVO.infoOriginal}
+            AND i.question_type = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.pattern != null">
+            AND i.pattern = #{reqVO.pattern}
         </if>
         <if test="reqVO.title != null">
-            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+            AND i.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
-        <if test="reqVO.titleSub != null">
-            AND i.title_sub LIKE CONCAT('%', #{reqVO.titleSub}, '%')
+        <if test="reqVO.chapter != null">
+            AND i.chapter LIKE CONCAT('%', #{reqVO.chapter}, '%')
         </if>
-        <if test="reqVO.keyword != null">
-            AND i.keyword LIKE CONCAT('%', #{reqVO.keyword}, '%')
+        <if test="reqVO.origin != null">
+            AND i.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
         </if>
-        <if test="reqVO.recommend != null">
-            AND i.recommend = #{reqVO.recommend}
+        <if test="reqVO.tagId != null">
+            AND ict.tag_id = #{reqVO.tagId}
         </if>
         <if test="reqVO.comment != null">
             AND i.comment = #{reqVO.comment}
@@ -138,10 +150,10 @@
         WHERE ict.column_id = #{reqVO.classId}
         AND i.deleted = 1
         <if test="reqVO.infoOriginal != null">
-            AND i.info_original = #{reqVO.infoOriginal}
+            AND i.question_type = #{reqVO.infoOriginal}
         </if>
         <if test="reqVO.title != null">
-            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+            AND i.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
         ORDER BY i.id DESC
         LIMIT #{offset}, #{reqVO.pageSize};
@@ -154,10 +166,10 @@
         WHERE ict.column_id = #{reqVO.classId}
         AND i.deleted = 1
         <if test="reqVO.infoOriginal != null">
-            AND i.info_original = #{reqVO.infoOriginal}
+            AND i.question_type = #{reqVO.infoOriginal}
         </if>
         <if test="reqVO.title != null">
-            AND i.title LIKE CONCAT('%', #{reqVO.title}, '%')
+            AND i.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
         ORDER BY i.id DESC
     </select>
