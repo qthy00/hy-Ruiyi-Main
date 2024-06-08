@@ -21,10 +21,11 @@ public interface FileClient {
      *
      * @param content 文件流
      * @param path    相对路径
+     * @param category    文件类目
      * @return 完整路径，即 HTTP 访问地址
      * @throws Exception 上传文件时，抛出 Exception 异常
      */
-    String upload(byte[] content, String path, String type) throws Exception;
+    String upload(byte[] content, String path, String type, String category) throws Exception;
 
     /**
      * 删除文件
@@ -32,7 +33,7 @@ public interface FileClient {
      * @param path 相对路径
      * @throws Exception 删除文件时，抛出 Exception 异常
      */
-    void delete(String path) throws Exception;
+    void delete(String path, String type, String category) throws Exception;
 
     /**
      * 获得文件的内容

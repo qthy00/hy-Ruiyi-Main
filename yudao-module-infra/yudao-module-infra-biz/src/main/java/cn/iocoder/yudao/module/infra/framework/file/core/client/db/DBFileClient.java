@@ -28,7 +28,7 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
     }
 
     @Override
-    public String upload(byte[] content, String path, String type) {
+    public String upload(byte[] content, String path, String type, String category) {
         FileContentDO contentDO = new FileContentDO().setConfigId(getId())
                 .setPath(path).setContent(content);
         fileContentMapper.insert(contentDO);
@@ -37,7 +37,7 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
     }
 
     @Override
-    public void delete(String path) {
+    public void delete(String path, String type, String category) {
         fileContentMapper.deleteByConfigIdAndPath(getId(), path);
     }
 
