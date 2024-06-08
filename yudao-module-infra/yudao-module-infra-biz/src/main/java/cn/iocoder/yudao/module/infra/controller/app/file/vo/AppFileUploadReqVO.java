@@ -17,4 +17,7 @@ public class AppFileUploadReqVO {
     @Schema(description = "文件附件", example = "yudaoyuanma.png")
     private String path;
 
+    @Schema(description = "文件类目", example = "news")
+    private String category;
+
 }

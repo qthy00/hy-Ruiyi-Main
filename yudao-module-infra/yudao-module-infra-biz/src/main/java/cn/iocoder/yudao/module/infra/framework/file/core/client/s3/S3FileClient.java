@@ -87,7 +87,7 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     }
 
     @Override
-    public String upload(byte[] content, String path, String type) throws Exception {
+    public String upload(byte[] content, String path, String type,String category) throws Exception {
         // 执行上传
         client.putObject(PutObjectArgs.builder()
                 .bucket(config.getBucket()) // bucket 必须传递
@@ -100,7 +100,7 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     }
 
     @Override
-    public void delete(String path) throws Exception {
+    public void delete(String path, String type, String category) throws Exception {
         client.removeObject(RemoveObjectArgs.builder()
                 .bucket(config.getBucket()) // bucket 必须传递
                 .object(path) // 相对路径作为 key

@@ -16,7 +16,11 @@ import org.springframework.web.multipart.MultipartFile;
 import jakarta.annotation.Resource;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-06-07 23:44
+ **/
 @Tag(name = "用户 App - 文件存储")
 @RestController
 @RequestMapping("/infra/file")
@@ -32,7 +36,7 @@ public class AppFileController {
     public CommonResult<String> uploadFile(AppFileUploadReqVO uploadReqVO) throws Exception {
         MultipartFile file = uploadReqVO.getFile();
         String path = uploadReqVO.getPath();
-        return success(fileService.createFile(file.getOriginalFilename(), path, IoUtil.readBytes(file.getInputStream())));
+        return success(fileService.createFile(file.getOriginalFilename(), path, IoUtil.readBytes(file.getInputStream()), uploadReqVO.getCategory()));
     }
 
 }

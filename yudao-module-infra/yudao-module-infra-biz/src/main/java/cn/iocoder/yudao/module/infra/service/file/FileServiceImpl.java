@@ -41,7 +41,7 @@ public class FileServiceImpl implements FileService {
 
     @Override
     @SneakyThrows
-    public String createFile(String name, String path, byte[] content) {
+    public String createFile(String name, String path, byte[] content, String category) {
         // 计算默认的 path 名
         String type = FileTypeUtils.getMineType(content, name);
         if (StrUtil.isEmpty(path)) {
@@ -55,16 +55,17 @@ public class FileServiceImpl implements FileService {
         // 上传到文件存储器
         FileClient client = fileConfigService.getMasterFileClient();
         Assert.notNull(client, "客户端(master) 不能为空");
-        String url = client.upload(content, path, type);
+        String url = client.upload(content, path, type, category);
 
         // 保存到数据库
-        FileDO file = new FileDO();
-        file.setConfigId(client.getId());
-        file.setName(name);
-        file.setPath(path);
-        file.setUrl(url);
-        file.setType(type);
-        file.setSize(content.length);
+        FileDO file = new FileDO()
+                .setConfigId(client.getId())
+                .setName(name)
+                .setPath(path)
+                .setUrl(url)
+                .setType(type)
+                .setSize(content.length)
+                .setCategory(category);
         fileMapper.insert(file);
         return url;
     }
@@ -84,7 +85,8 @@ public class FileServiceImpl implements FileService {
         // 从文件存储器中删除
         FileClient client = fileConfigService.getFileClient(file.getConfigId());
         Assert.notNull(client, "客户端({}) 不能为空", file.getConfigId());
-        client.delete(file.getPath());
+        // 删除文件
+        client.delete(file.getPath(), file.getType(), file.getCategory());
 
         // 删除记录
         fileMapper.deleteById(id);

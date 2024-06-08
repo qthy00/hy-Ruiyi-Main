@@ -38,7 +38,7 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
     }
 
     @Override
-    public String upload(byte[] content, String path, String type) {
+    public String upload(byte[] content, String path, String type,String category) {
         // 执行写入
         String filePath = getFilePath(path);
         String fileName = FileUtil.getName(filePath);
@@ -53,7 +53,7 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
     }
 
     @Override
-    public void delete(String path) {
+    public void delete(String path, String type, String category) {
         String filePath = getFilePath(path);
         ftp.reconnectIfTimeout();
         ftp.delFile(filePath);
