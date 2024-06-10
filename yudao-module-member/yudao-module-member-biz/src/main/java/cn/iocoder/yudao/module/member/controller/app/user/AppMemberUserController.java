@@ -19,7 +19,11 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-06-09 23:52
+ **/
 @Tag(name = "用户 APP - 用户个人中心")
 @RestController
 @RequestMapping("/member/user")

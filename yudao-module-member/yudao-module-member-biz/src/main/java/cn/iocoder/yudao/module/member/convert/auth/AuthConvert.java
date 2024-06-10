@@ -14,7 +14,11 @@ import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-06-10 1:33
+ **/
 
 
 @Mapper

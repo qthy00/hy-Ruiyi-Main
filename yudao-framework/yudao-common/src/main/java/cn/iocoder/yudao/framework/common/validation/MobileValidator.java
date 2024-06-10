@@ -5,7 +5,11 @@ import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-06-10 3:08
+ **/
 public class MobileValidator implements ConstraintValidator<Mobile, String> {
 
     @Override

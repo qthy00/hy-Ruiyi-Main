@@ -55,7 +55,7 @@ public class SmsCodeServiceImplTest extends BaseDbUnitTest {
     }
 
     @Test
-    public void sendSmsCode_success() {
+    public void sendSmsCode_success() throws Throwable {
         // 准备参数
         SmsCodeSendReqDTO reqDTO = randomPojo(SmsCodeSendReqDTO.class, o -> {
             o.setMobile("15601691300");

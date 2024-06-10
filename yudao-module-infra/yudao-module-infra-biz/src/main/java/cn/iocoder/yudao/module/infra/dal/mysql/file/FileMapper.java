@@ -23,4 +23,8 @@ public interface FileMapper extends BaseMapperX<FileDO> {
                 .orderByDesc(FileDO::getId));
     }
 
+    default FileDO selectByPath(String path){
+        return selectOne(new LambdaQueryWrapperX<FileDO>()
+                .eq(FileDO::getPath, path));
+    };
 }

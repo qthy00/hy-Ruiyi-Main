@@ -79,7 +79,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         FileClient client = mock(FileClient.class);
         when(fileConfigService.getMasterFileClient()).thenReturn(client);
         String url = randomString();
-        when(client.upload(same(content), same(path), eq("image/jpeg"))).thenReturn(url);
+        when(client.upload(same(content), same(path), eq("image/jpeg"),null)).thenReturn(url);
         when(client.getId()).thenReturn(10L);
         String name = "单测文件名";
         // 调用
@@ -111,7 +111,7 @@ public class FileServiceImplTest extends BaseDbUnitTest {
         // 校验数据不存在了
         assertNull(fileMapper.selectById(id));
         // 校验调用
-        verify(client).delete(eq("tudou.jpg"));
+        verify(client).delete(eq("tudou.jpg"),null,null);
     }
 
     @Test
