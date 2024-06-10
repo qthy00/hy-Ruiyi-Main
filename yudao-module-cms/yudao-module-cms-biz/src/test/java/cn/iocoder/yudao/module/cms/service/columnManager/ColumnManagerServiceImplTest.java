@@ -116,7 +116,7 @@ public class ColumnManagerServiceImplTest extends BaseDbUnitTest {
     public void testGetColumnManagerList() {
        // mock 数据
        ColumnManagerDO dbColumnManager = randomPojo(ColumnManagerDO.class, o -> { // 等会查询到
-           o.setClassName(null);
+           o.setName(null);
            o.setIsChecked(null);
            o.setIsOpenComment(null);
            o.setIsOpenContribute(null);
@@ -125,7 +125,7 @@ public class ColumnManagerServiceImplTest extends BaseDbUnitTest {
        });
        columnManagerMapper.insert(dbColumnManager);
        // 测试 className 不匹配
-       columnManagerMapper.insert(cloneIgnoreId(dbColumnManager, o -> o.setClassName(null)));
+       columnManagerMapper.insert(cloneIgnoreId(dbColumnManager, o -> o.setName(null)));
        // 测试 isChecked 不匹配
        columnManagerMapper.insert(cloneIgnoreId(dbColumnManager, o -> o.setIsChecked(null)));
        // 测试 isOpenComment 不匹配
@@ -138,7 +138,7 @@ public class ColumnManagerServiceImplTest extends BaseDbUnitTest {
        columnManagerMapper.insert(cloneIgnoreId(dbColumnManager, o -> o.setCreateTime(null)));
        // 准备参数
        ColumnManagerListReqVO reqVO = new ColumnManagerListReqVO();
-       reqVO.setClassName(null);
+       reqVO.setName(null);
        reqVO.setIsChecked(null);
        reqVO.setIsOpenComment(null);
        reqVO.setIsOpenContribute(null);

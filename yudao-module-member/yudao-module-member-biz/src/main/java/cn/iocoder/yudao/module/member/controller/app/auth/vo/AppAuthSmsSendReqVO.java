@@ -8,7 +8,11 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 
 import jakarta.validation.constraints.NotNull;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-06-10 0:07
+ **/
 @Schema(description = "用户 APP - 发送手机验证码 Request VO")
 @Data
 @Accessors(chain = true)

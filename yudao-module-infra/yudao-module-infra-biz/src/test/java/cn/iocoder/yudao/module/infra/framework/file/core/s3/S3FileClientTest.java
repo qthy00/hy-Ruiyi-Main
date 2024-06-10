@@ -102,7 +102,7 @@ public class S3FileClientTest {
         // 上传文件
         String path = IdUtil.fastSimpleUUID() + ".jpg";
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
-        String fullPath = client.upload(content, path, "image/jpeg");
+        String fullPath = client.upload(content, path, "image/jpeg", null);
         System.out.println("访问地址：" + fullPath);
         // 读取文件
         if (true) {
@@ -111,7 +111,7 @@ public class S3FileClientTest {
         }
         // 删除文件
         if (false) {
-            client.delete(path);
+            client.delete(path,null, null);
         }
     }
 

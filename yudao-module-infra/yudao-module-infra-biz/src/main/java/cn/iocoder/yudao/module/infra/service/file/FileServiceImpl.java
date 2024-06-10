@@ -16,6 +16,7 @@ import cn.iocoder.yudao.module.infra.dal.mysql.file.FileMapper;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.FILE_NOT_EXISTS;
@@ -41,22 +42,26 @@ public class FileServiceImpl implements FileService {
 
     @Override
     @SneakyThrows
+    @Transactional(rollbackFor = Exception.class)
     public String createFile(String name, String path, byte[] content, String category) {
         // 计算默认的 path 名
         String type = FileTypeUtils.getMineType(content, name);
         if (StrUtil.isEmpty(path)) {
             path = FileUtils.generatePath(content, name);
         }
+        // 校验 path 不存在
+        String url = validatePathExists(path);
+        if(StrUtil.isNotEmpty(url)){
+            return url;
+        }
         // 如果 name 为空，则使用 path 填充
         if (StrUtil.isEmpty(name)) {
             name = path;
         }
-
         // 上传到文件存储器
         FileClient client = fileConfigService.getMasterFileClient();
         Assert.notNull(client, "客户端(master) 不能为空");
-        String url = client.upload(content, path, type, category);
-
+        url = client.upload(content, path, type, category);
         // 保存到数据库
         FileDO file = new FileDO()
                 .setConfigId(client.getId())
@@ -98,6 +103,14 @@ public class FileServiceImpl implements FileService {
             throw exception(FILE_NOT_EXISTS);
         }
         return fileDO;
+    }
+
+    private String validatePathExists(String path){
+        FileDO fileDO = fileMapper.selectByPath(path);
+        if (fileDO != null) {
+            return fileDO.getUrl();
+        }
+        return null;
     }
 
     @Override

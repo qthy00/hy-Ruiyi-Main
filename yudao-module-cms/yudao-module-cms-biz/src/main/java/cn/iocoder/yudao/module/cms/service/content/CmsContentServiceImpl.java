@@ -69,7 +69,7 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateContent(CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException {
+    public void  updateContent(CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException {
         // 校验存在
         validateInfoNewsSoftPublishExists(updateReqVO.getId(), updateReqVO.getTableName());
         // 更新
@@ -78,7 +78,7 @@ public class CmsContentServiceImpl implements CmsContentService {
         if (userId != null) {
             updateObj.setUpdater(userId.toString());
         }
-        cmsContentMapper.updateContent(updateObj, updateReqVO.getTableName());
+        cmsContentMapper.updateContent(updateObj, updateReqVO.getTableName(), jdbcTemplate);
         //清空原有标签
         cmsColumnInfoTagMapper.deleteByInfoId(updateReqVO.getId(), updateReqVO.getSiteId(), updateReqVO.getTableName());
         //更新标签

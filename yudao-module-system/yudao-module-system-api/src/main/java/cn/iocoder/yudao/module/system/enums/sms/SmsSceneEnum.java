@@ -48,6 +48,7 @@ public enum SmsSceneEnum implements IntArrayValuable {
         return ARRAYS;
     }
 
+    //values()是一个枚举类的静态方法，返回枚举常量的数组。
     public static SmsSceneEnum getCodeByScene(Integer scene) {
         return ArrayUtil.firstMatch(sceneEnum -> sceneEnum.getScene().equals(scene),
                 values());

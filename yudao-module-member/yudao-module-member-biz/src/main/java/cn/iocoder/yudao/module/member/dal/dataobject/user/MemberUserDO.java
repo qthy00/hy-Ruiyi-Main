@@ -87,7 +87,13 @@ public class MemberUserDO extends TenantBaseDO {
     /**
      * 用户昵称
      */
+    private String uid;
+
+    /**
+     * 用户昵称
+     */
     private String nickname;
+
     /**
      * 用户头像
      */
