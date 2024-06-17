@@ -39,6 +39,9 @@ public class CmsExamQuestionUncheckedSaveReqVO {
     @Schema(description = "解析")
     private String analysis;
 
+    @Schema(description = "解析")
+    private Integer questionType;
+
     @Schema(description = "关联标签和栏目")
     private List<CmsColumnTagSaveReqVO> tags;
 

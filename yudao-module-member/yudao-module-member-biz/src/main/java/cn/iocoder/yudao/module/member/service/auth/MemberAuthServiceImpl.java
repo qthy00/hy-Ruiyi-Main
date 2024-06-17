@@ -50,8 +50,6 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
  *      2.
  */
 
-
-
 @Service
 @Slf4j
 public class MemberAuthServiceImpl implements MemberAuthService {
