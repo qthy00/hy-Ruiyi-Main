@@ -10,7 +10,9 @@ import lombok.SneakyThrows;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.security.NoSuchAlgorithmException;
 
 
 /**
@@ -65,6 +67,8 @@ public class FileUtils {
         return file;
     }
 
+
+
     /**
      * 生成文件路径
      *
@@ -81,6 +85,10 @@ public class FileUtils {
         //}
         //// 情况二：基于 content 计算
         //return sha256Hex + '.' + FileTypeUtil.getType(new ByteArrayInputStream(content));
+
+
+
+
 
         if (content == null || content.length == 0) {
             throw new IllegalArgumentException("文件不能为空");

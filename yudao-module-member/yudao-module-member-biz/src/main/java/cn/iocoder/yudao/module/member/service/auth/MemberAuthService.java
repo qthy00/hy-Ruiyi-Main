@@ -10,7 +10,7 @@ import jakarta.validation.Valid;
  *
  * 提供用户的账号密码登录、token 的校验等认证相关的功能
  *
- * @author 芋道源码
+ * @author 叶福东
  */
 
 
@@ -18,7 +18,6 @@ public interface MemberAuthService {
 
     /**
      * 手机 + 密码登录
-     *
      * @param reqVO 登录信息
      * @return 登录结果
      */
@@ -26,14 +25,12 @@ public interface MemberAuthService {
 
     /**
      * 基于 token 退出登录
-     *
      * @param token token
      */
     void logout(String token);
 
     /**
      * 手机 + 验证码登陆
-     *
      * @param reqVO    登陆信息
      * @return 登录结果
      */
@@ -41,7 +38,6 @@ public interface MemberAuthService {
 
     /**
      * 社交登录，使用 code 授权码
-     *
      * @param reqVO 登录信息
      * @return 登录结果
      */
@@ -49,7 +45,6 @@ public interface MemberAuthService {
 
     /**
      * 微信小程序的一键登录
-     *
      * @param reqVO 登录信息
      * @return 登录结果
      */
@@ -57,7 +52,6 @@ public interface MemberAuthService {
 
     /**
      * 获得社交认证 URL
-     *
      * @param type 社交平台类型
      * @param redirectUri 跳转地址
      * @return 认证 URL
@@ -66,7 +60,6 @@ public interface MemberAuthService {
 
     /**
      * 给用户发送短信验证码
-     *
      * @param userId 用户编号
      * @param reqVO 发送信息
      */
@@ -74,7 +67,6 @@ public interface MemberAuthService {
 
     /**
      * 校验短信验证码是否正确
-     *
      * @param userId 用户编号
      * @param reqVO 校验信息
      */
@@ -82,7 +74,6 @@ public interface MemberAuthService {
 
     /**
      * 刷新访问令牌
-     *
      * @param refreshToken 刷新令牌
      * @return 登录结果
      */
