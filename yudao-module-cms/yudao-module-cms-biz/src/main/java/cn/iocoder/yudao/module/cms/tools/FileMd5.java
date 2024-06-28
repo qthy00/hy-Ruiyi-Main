@@ -165,6 +165,7 @@ public class FileMd5 {
 //        return hexString.toString();
 //    }
 
+
     // 缓存的十六进制字符表
     private static final char[] HEX_ARRAY = "0123456789abcdef".toCharArray();
 
