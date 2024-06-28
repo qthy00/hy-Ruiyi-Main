@@ -21,20 +21,8 @@ public class CmsExamContentPageReqVO extends PageParam {
     @Schema(description = "索引id")
     private Long id;
 
-    @Schema(description = "归属栏目id")
-    private Long classId;
-
-    @Schema(description = "归属站点id")
-    private Long siteId;
-
     @Schema(description = "类型")
     private Integer pattern;
-
-    @Schema(description = "题目类型")
-    private Integer questionType;
-
-    @Schema(description = "试题难度")
-    private Integer difficulty;
 
     @Schema(description = "题面内容")
     private String content;

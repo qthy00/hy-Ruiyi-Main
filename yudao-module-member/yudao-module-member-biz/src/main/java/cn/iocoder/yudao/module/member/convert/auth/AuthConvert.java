@@ -33,7 +33,7 @@ public interface AuthConvert {
     SmsCodeUseReqDTO convert(AppMemberUserResetPasswordReqVO reqVO, SmsSceneEnum scene, String usedIp);
     SmsCodeUseReqDTO convert(AppAuthSmsLoginReqVO reqVO, Integer scene, String usedIp);
 
-    AppAuthLoginRespVO convert(OAuth2AccessTokenRespDTO bean, String openid);
+    AppAuthLoginRespVO convert(OAuth2AccessTokenRespDTO bean, String openid, Boolean isNewUser);
 
     SmsCodeValidateReqDTO convert(AppAuthSmsValidateReqVO bean);
 

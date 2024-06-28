@@ -1,14 +1,10 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
-import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
-import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -77,8 +73,8 @@ public class CmsExamContentRespVO {
     @ExcelProperty("答题正确次数")
     private Long correctNum;
 
-    @Schema(description = "栏目标签")
-    @ExcelProperty("栏目标签")
-    private List<CmsColumnInfoTagRespVO> tags;
+    @Schema(description = "栏目科目信息")
+    @ExcelProperty("栏目科目信息")
+    private List<CmsClassificationsRespVO> classifications;
 
 }

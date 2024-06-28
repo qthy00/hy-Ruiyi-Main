@@ -1,9 +1,8 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -21,7 +20,6 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 
-import java.lang.reflect.Array;
 import java.util.List;
 
 /**
@@ -88,11 +86,11 @@ public class CmsContentController {
         //获取基本信息
         CmsContentDO contentDO = cmsContentService.getContentDetail(id, tableName);
         //获取标签栏目关联信息
-        List<CmsColumnInfoTagRespVO> tagRespVO = cmsContentService.getColumnInfoTag(id, tableName, siteId);
+        List<CmsClassificationsRespVO> classifications = cmsContentService.getClassifications(id, tableName, siteId);
         Object result;
         if ("exam".equals(tableName)) {
             CmsExamContentRespVO respVO = BeanUtils.toBean(contentDO, CmsExamContentRespVO.class);
-            respVO.setTags(tagRespVO);
+            respVO.setClassifications(classifications);
             result = respVO;
         }else{
             result = BeanUtils.toBean(contentDO, CmsContentRespVO.class);
@@ -113,21 +111,6 @@ public class CmsContentController {
         }
         return success(result);
     }
-
-    @GetMapping("/noTagsPage")
-    @Operation(summary = "获得信息列表")
-    @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<PageResult<?>> getNoTagsPage(@Valid CmsContentPageReqVO pageReqVO) {
-        PageResult<CmsContentDO> pageResult = cmsContentService.getNoTagsPage(pageReqVO);
-        PageResult<?> result = null;
-        if ("exam".equals(pageReqVO.getTableName())) {
-            result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
-        }else{
-            result = BeanUtils.toBean(pageResult, CmsContentRespVO.class);
-        }
-        return success(result);
-    }
-
 
     @GetMapping("/recycle")
     @Operation(summary = "获得回收站信息列表")

@@ -58,4 +58,7 @@ public interface ErrorCodeConstants {
 
     // ========== 指定会员行为，获取奖励配置表 TODO 补充编号 ==========
     ErrorCode EXP_CONFIG_NOT_EXISTS = new ErrorCode(1_004_022_000, "指定行为，获取奖励配置表不存在");
+
+    // ========== 用户搜索记录表 TODO 补充编号 ==========
+    ErrorCode SEARCH_HISTORY_NOT_EXISTS = new ErrorCode(1_004_023_000, "用户搜索记录表不存在");
 }

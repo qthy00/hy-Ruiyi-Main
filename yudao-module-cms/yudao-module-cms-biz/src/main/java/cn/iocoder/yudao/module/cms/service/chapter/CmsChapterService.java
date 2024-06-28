@@ -1,0 +1,54 @@
+package cn.iocoder.yudao.module.cms.service.chapter;
+
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+
+import java.util.List;
+
+/**
+ * 章节 Service 接口
+ *
+ * @author Lilia
+ */
+public interface CmsChapterService {
+
+    /**
+     * 创建章节
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createChapter(@Valid CmsChapterSaveReqVO createReqVO);
+
+    /**
+     * 更新章节
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateChapter(@Valid CmsChapterSaveReqVO updateReqVO);
+
+    /**
+     * 删除章节
+     *
+     * @param id 编号
+     */
+    void deleteColumnChapter(Long id);
+
+    /**
+     * 获得章节
+     *
+     * @param id 编号
+     * @return 章节
+     */
+    CmsChapterDO getColumnChapter(Long id);
+
+    /**
+     * 获得章节列表（无参）
+     *
+     * @return 章节列表
+     */
+    List<CmsChapterDO> getChapterList();
+
+}

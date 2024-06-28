@@ -1,0 +1,37 @@
+package cn.iocoder.yudao.module.cms.dal.mysql.chapter;
+
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnListReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import org.apache.ibatis.annotations.Mapper;
+import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
+
+import java.util.List;
+
+/**
+ * 章节 Mapper
+ *
+ * @author Lilia
+ */
+@Mapper
+public interface CmsChapterMapper extends BaseMapperX<CmsChapterDO> {
+
+    default PageResult<CmsChapterDO> selectPage(CmsChapterPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<CmsChapterDO>()
+                .likeIfPresent(CmsChapterDO::getName, reqVO.getName())
+                .eqIfPresent(CmsChapterDO::getSubjectId, reqVO.getSubjectId())
+                .eqIfPresent(CmsChapterDO::getSiteId, reqVO.getSiteId())
+                .betweenIfPresent(CmsChapterDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(CmsChapterDO::getId));
+    }
+
+
+    //default List<CmsChapterDO> selectListForTree() {
+    //    return selectList(new LambdaQueryWrapperX<CmsChapterDO>()
+    //            .orderByDesc(CmsChapterDO::getId));
+    //
+    //}
+}

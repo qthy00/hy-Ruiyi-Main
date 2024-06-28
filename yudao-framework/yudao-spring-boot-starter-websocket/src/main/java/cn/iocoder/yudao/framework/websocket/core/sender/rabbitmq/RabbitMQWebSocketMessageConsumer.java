@@ -10,7 +10,7 @@ import org.springframework.amqp.rabbit.annotation.*;
  * @author 芋道源码
  */
 @RabbitListener(
-        bindings = @QueueBinding(
+        bindings = @ QueueBinding(
                 value = @Queue(
                         // 在 Queue 的名字上，使用 UUID 生成其后缀。这样，启动的 Consumer 的 Queue 不同，以达到广播消费的目的
                         name = "${yudao.websocket.sender-rabbitmq.queue}" + "-" + "#{T(java.util.UUID).randomUUID()}",

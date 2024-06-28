@@ -1,20 +1,17 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.content;
 
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
-import cn.iocoder.yudao.framework.mybatis.core.util.MyBatisUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsColumnInfoTagDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.base.CaseFormat;
 import org.apache.ibatis.annotations.*;
-import org.slf4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -23,7 +20,6 @@ import java.lang.reflect.Field;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 import java.util.Objects;
 
@@ -36,19 +32,15 @@ import java.util.Objects;
 @Mapper
 public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
-    List<CmsContentDO> selectByColumnId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName, @Param("offset") Integer offset);
+    List<CmsContentDO> selectByCateId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName, @Param("offset") Integer offset);
 
-    long selectTotalCountByColumnId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
-
-    List<CmsContentDO> selectByColumnIdWithoutTags(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName, @Param("offset") Integer offset);
-
-    long selectTotalCountByColumnIdWithoutTags(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
+    long selectTotalCountByCateId(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
 
     List<CmsContentDO> selectRecycleContent(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName, @Param("offset") Integer offset);
 
     long selectTotalCountRecycle(@Param("reqVO") CmsContentPageReqVO reqVO, @Param("tableName") String tableName);
 
-    List<CmsColumnInfoTagRespVO> getColumnInfoTag(@Param("id") Long id, @Param("tableName") String tableName, @Param("siteId") Long siteId);
+    List<CmsClassificationsReqVO> getClassifications(@Param("id") Long id, @Param("tableName") String tableName);
 
     //default PageResult<CmsContentDO> selectByColumnId(CmsContentPageReqVO reqVO) {
     //    String tableName = "cms_info_" + reqVO.getTableName();

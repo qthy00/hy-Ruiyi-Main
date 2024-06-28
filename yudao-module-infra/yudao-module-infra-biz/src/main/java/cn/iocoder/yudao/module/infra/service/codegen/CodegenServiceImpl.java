@@ -144,7 +144,7 @@ public class CodegenServiceImpl implements CodegenService {
         // 更新 table 表定义
         CodegenTableDO updateTableObj = BeanUtils.toBean(updateReqVO.getTable(), CodegenTableDO.class);
         codegenTableMapper.updateById(updateTableObj);
-        // 更新 column 字段定义
+        // 更新 category 字段定义
         List<CodegenColumnDO> updateColumnObjs = BeanUtils.toBean(updateReqVO.getColumns(), CodegenColumnDO.class);
         updateColumnObjs.forEach(updateColumnObj -> codegenColumnMapper.updateById(updateColumnObj));
     }
@@ -214,7 +214,7 @@ public class CodegenServiceImpl implements CodegenService {
 
         // 删除 table 表定义
         codegenTableMapper.deleteById(tableId);
-        // 删除 column 字段定义
+        // 删除 category 字段定义
         codegenColumnMapper.deleteListByTableId(tableId);
     }
 

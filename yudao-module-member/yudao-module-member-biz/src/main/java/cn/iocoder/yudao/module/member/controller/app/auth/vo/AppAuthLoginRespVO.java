@@ -7,7 +7,11 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-06-10 12:55
+ **/
 @Schema(description = "用户 APP - 登录 Response VO")
 @Data
 @NoArgsConstructor
@@ -26,6 +30,8 @@ public class AppAuthLoginRespVO {
 
     @Schema(description = "过期时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime expiresTime;
+
+    private Boolean isNewUser;
 
     /**
      * 仅社交登录、社交绑定时会返回

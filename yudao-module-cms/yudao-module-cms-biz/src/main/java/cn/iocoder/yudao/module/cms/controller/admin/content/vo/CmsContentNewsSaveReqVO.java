@@ -1,12 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnTagSaveReqVO;
-import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-
-import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -124,6 +119,6 @@ public class CmsContentNewsSaveReqVO {
     private String origin;
 
     @Schema(description = "关联标签和栏目")
-    private List<CmsColumnTagSaveReqVO> tags;
+    private List<CmsClassificationsReqVO> classifications;
 
 }

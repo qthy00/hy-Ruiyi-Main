@@ -28,9 +28,14 @@ public class CmsContentDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 站点id
+     * 所属站点id
      */
     private Long siteId;
+    /**
+     * 所属栏目id
+     */
+    private Long categoryId;
+
 
     /**
      * 是否原创
@@ -124,6 +129,19 @@ public class CmsContentDO extends BaseDO {
 
     // ========== 题库专属字段 ==========
     /**
+     * 所属科目id
+     */
+    private Long subjectId;
+    /**
+     * 所属章节id
+     */
+    private Long chapterId;
+
+    /**
+     * 所属小节id
+     */
+    private Long sectionId;
+    /**
      * 类型[0单项,1多选,2判断,4填空,5案例]
      */
     private Integer pattern;
@@ -177,6 +195,11 @@ public class CmsContentDO extends BaseDO {
      * 答题次数
      */
     private Long correctNum;
+
+    /**
+     * 是否关联科目
+     */
+    private Integer subjected;
 
     /**
      * 租户Id

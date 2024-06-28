@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo;
 
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnTagSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
@@ -43,6 +43,6 @@ public class CmsExamQuestionUncheckedSaveReqVO {
     private Integer questionType;
 
     @Schema(description = "关联标签和栏目")
-    private List<CmsColumnTagSaveReqVO> tags;
+    private List<CmsClassificationsReqVO> tags;
 
 }

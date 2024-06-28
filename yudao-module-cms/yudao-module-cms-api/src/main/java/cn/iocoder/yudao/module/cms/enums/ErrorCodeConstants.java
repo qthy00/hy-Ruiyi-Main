@@ -45,8 +45,11 @@ public interface ErrorCodeConstants {
     ErrorCode INFO_EXAM_SUBJECT_NOT_EXISTS = new ErrorCode(3_002_014, "科目管理不存在！");
     ErrorCode COLUMN_DATA_UPDATE_ERROR = new ErrorCode(3_002_014, "栏目信息更新失败！");
 
+    // ========== 章节 编号 ==========
+    ErrorCode CMS_CHAPTER_NOT_EXISTS = new ErrorCode(3_003_001, "章节不存在");
 
-
+    // ========== 章节下的小节 编号 ==========
+    ErrorCode CMS_SECTION_NOT_EXISTS = new ErrorCode(3_004_001, "章节下的小节不存在");
 
 
 

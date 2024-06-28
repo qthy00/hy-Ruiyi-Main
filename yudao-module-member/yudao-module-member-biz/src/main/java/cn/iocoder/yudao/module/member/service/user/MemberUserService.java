@@ -11,6 +11,7 @@ import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import jakarta.validation.Valid;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -51,7 +52,7 @@ public interface MemberUserService {
      * @param terminal   终端 {@link TerminalEnum}
      * @return 用户对象
      */
-    MemberUserDO createUserIfAbsent(@Mobile String mobile, String registerIp, Integer terminal);
+    Map<String, Object> createUserIfAbsent(@Mobile String mobile, String registerIp, Integer terminal);
 
     /**
      * 创建用户

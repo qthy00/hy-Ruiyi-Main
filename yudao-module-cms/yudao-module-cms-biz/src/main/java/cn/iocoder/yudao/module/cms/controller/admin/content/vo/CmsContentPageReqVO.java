@@ -18,22 +18,30 @@ public class CmsContentPageReqVO extends PageParam {
     @Schema(description = "索引id")
     private Long id;
 
-    @Schema(description = "栏目id")
-    private Long classId;
-
     @Schema(description = "所属数据表")
     private String tableName;
 
-    @Schema(description = "标题")
-    private String title;
+    @Schema(description = "栏目id")
+    private Long categoryId;
+
+    @Schema(description = "科目id")
+    private Long subjectId;
     @Schema(description = "所属章节")
-    private String chapter;
+    private Long chapterId;
+    @Schema(description = "所属小节")
+    private Long sectionId;
+    @Schema(description = "是否已分配科目")
+    private Integer subjected;
+    @Schema(description = "题目类型")
+    private Integer pattern;
     @Schema(description = "题目出处")
     private String origin;
-    @Schema(description = "题目类型")
-    private String pattern;
-    @Schema(description = "标签id")
-    private String tagId;
+    @Schema(description = "是否有科目")
+    private String isExistSubject;
+
+    @Schema(description = "标题")
+    private String title;
+
     @Schema(description = "是否原创-cms_info_original字典")
     private Integer infoOriginal;
 

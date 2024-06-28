@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 public class CmsWebConfiguration {
 
     /**
-     * crm 模块的 API 分组
+     * cms 模块的 API 分组
      */
     @Bean
     public GroupedOpenApi cmsGroupedOpenApi() {

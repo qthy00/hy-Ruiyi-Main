@@ -1,17 +1,12 @@
 package cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked;
 
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnTagSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsColumnInfoTagDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.columnManager.CmsColumnInfoTagMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +24,7 @@ import java.util.regex.Pattern;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 
 /**
  * 试题-待确认答案表（采集数据） Service 实现类
@@ -44,9 +40,6 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
 
     @Resource
     private CmsContentService cmsContentService;
-
-    @Resource
-    private CmsColumnInfoTagMapper cmsColumnInfoTagMapper;
 
     @Override
     public Long createExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO createReqVO) {
@@ -85,7 +78,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         List<String> shortAnswerTypes = Arrays.asList("简答题", "案例题", "问答题", "论述题", "计算题");
         List<String> yesOrNoTypes = List.of("判断题");
         List<String> gapFillingTypes = List.of("填空题");
-        //[0单项,1多选,2判断,4填空,5案例]
+        //[0 单项,1多选,2判断,4填空,5 案例]
         if (singleChoiceTypes.contains(obj.getType())) {
             content.setPattern(0);
         } else if (multipleChoiceTypes.contains(obj.getType())) {
@@ -101,8 +94,8 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         }
         Long id = cmsContentService.insertContent(content, updateReqVO.getTableName());
         // 关联栏目和标签
-        List<CmsColumnTagSaveReqVO> tags = updateReqVO.getTags();
-        cmsContentService.insertTag(tags, id, updateReqVO.getSiteId(), updateReqVO.getTableName());
+        List<CmsClassificationsReqVO> tags = updateReqVO.getTags();
+        cmsContentService.insertClassifications(tags, id, getTenantId());
         // 归档
         examQuestionUncheckedMapper.archive(updateReqVO.getId(), updateReqVO.getTableName());
         //删除原记录

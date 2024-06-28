@@ -3,19 +3,20 @@ package cn.iocoder.yudao.module.cms.service.content;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnInfoTagRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsColumnTagSaveReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.columnManager.vo.CmsTagRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsColumnInfoTagDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.columnManager.CmsTagDO;
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.columnManager.CmsColumnInfoTagMapper;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnInfoTagMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
-import cn.iocoder.yudao.module.cms.service.columnManager.CmsTagService;
-import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -23,10 +24,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_EXISTS;
+import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
+import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getUserId;
 
 /**
  * 软件类资讯表 - 正常信息 Service 实现类
@@ -44,10 +49,13 @@ public class CmsContentServiceImpl implements CmsContentService {
     private JdbcTemplate jdbcTemplate;
 
     @Resource
-    private CmsTagService cmsTagService;
+    private CmsSubjectService cmsSubjectService;
 
     @Resource
     private CmsColumnInfoTagMapper cmsColumnInfoTagMapper;
+
+    @Resource
+    private CmsQuestionAssignMapper cmsQuestionAssignMapper;
 
 
     @Override
@@ -55,17 +63,18 @@ public class CmsContentServiceImpl implements CmsContentService {
     public Long createContent(CmsContentNewsSaveReqVO createReqVO) throws IllegalAccessException {
         // 插入
         CmsContentDO content = BeanUtils.toBean(createReqVO, CmsContentDO.class);
-        Long userId = WebFrameworkUtils.getLoginUserId();
-        if (userId != null) {
-            content.setCreator(userId.toString());
-        }
-        content.setTenantId(CmsCommonUtils.getTenantId());
+        content.setSubjected(hasSubject(createReqVO.getClassifications()) ? 1 : 0);
+        content.setCreator(getUserId());
+        content.setTenantId(getTenantId());
+
         Long id = insertContent(content, createReqVO.getTableName());
-        // 关联栏目和标签
-        insertTag(createReqVO.getTags(), id, createReqVO.getSiteId(), createReqVO.getTableName());
+        // 关联栏目和章节信息
+        insertClassifications(createReqVO.getClassifications(), id, getTenantId());
         // 返回
         return id;
     }
+
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -74,15 +83,13 @@ public class CmsContentServiceImpl implements CmsContentService {
         validateInfoNewsSoftPublishExists(updateReqVO.getId(), updateReqVO.getTableName());
         // 更新
         CmsContentDO updateObj = BeanUtils.toBean(updateReqVO, CmsContentDO.class);
-        Long userId = WebFrameworkUtils.getLoginUserId();
-        if (userId != null) {
-            updateObj.setUpdater(userId.toString());
-        }
+        updateObj.setUpdater(getUserId());
+
         cmsContentMapper.updateContent(updateObj, updateReqVO.getTableName(), jdbcTemplate);
         //清空原有标签
-        cmsColumnInfoTagMapper.deleteByInfoId(updateReqVO.getId(), updateReqVO.getSiteId(), updateReqVO.getTableName());
+        cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, updateReqVO.getId());
         //更新标签
-        insertTag(updateReqVO.getTags(), updateReqVO.getId(), updateReqVO.getSiteId(), updateReqVO.getTableName());
+        insertClassifications(updateReqVO.getClassifications(), updateReqVO.getId(), getTenantId());
     }
 
     @Override
@@ -126,20 +133,11 @@ public class CmsContentServiceImpl implements CmsContentService {
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
         String tableName = "cms_info_" + pageReqVO.getTableName();
         Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
-        List<CmsContentDO> records = cmsContentMapper.selectByColumnId(pageReqVO, tableName, offset);
-        long total = cmsContentMapper.selectTotalCountByColumnId(pageReqVO, tableName);
+        List<CmsContentDO> records = cmsContentMapper.selectByCateId(pageReqVO, tableName, offset);
+        long total = cmsContentMapper.selectTotalCountByCateId(pageReqVO, tableName);
         return new PageResult<>(records, total);
-        //return cmsContentMapper.selectByColumnId(pageReqVO);
     }
 
-    @Override
-    public PageResult<CmsContentDO> getNoTagsPage(CmsContentPageReqVO pageReqVO) {
-        String tableName = "cms_info_" + pageReqVO.getTableName();
-        Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
-        List<CmsContentDO> records = cmsContentMapper.selectByColumnIdWithoutTags(pageReqVO, tableName, offset);
-        long total = cmsContentMapper.selectTotalCountByColumnIdWithoutTags(pageReqVO, tableName);
-        return new PageResult<>(records, total);
-    }
 
     @Override
     public PageResult<CmsContentDO> getRecycleContent(CmsContentPageReqVO pageReqVO) {
@@ -168,32 +166,54 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     @Override
-    public List<CmsColumnInfoTagRespVO> getColumnInfoTag(Long id, String tName, Long siteId) {
+    public List<CmsClassificationsRespVO> getClassifications(Long id, String tName, Long siteId) {
         String tableName = "cms_info_" + tName;
-        List<CmsColumnInfoTagRespVO> respVO = cmsContentMapper.getColumnInfoTag(id, tableName, siteId);
-        for (CmsColumnInfoTagRespVO c : respVO) {
-            List<CmsTagRespVO> tagList = cmsTagService.getTagsById(c.getColumnId(), siteId);
-            c.setTagList(tagList);
-        }
-        return respVO;
+        List<CmsClassificationsReqVO> classificationsVO = cmsContentMapper.getClassifications(id, tableName);
+
+        return classificationsVO.stream().map(c -> {
+            List<String> value = new ArrayList<>();
+
+            addValueIfPositive(c.getSubjectId(), "subject", c.getSubjectName(), value);
+            addValueIfPositive(c.getChapterId(), "chapter", c.getChapterName(), value);
+            addValueIfPositive(c.getSectionId(), "section", c.getSectionName(), value);
+
+            List<CmsSubjectTreeVO> tree = cmsSubjectService.getSubjectTree(c.getCategoryId());
+
+            return new CmsClassificationsRespVO()
+                    .setValue(value)
+                    .setCategoryId(c.getCategoryId())
+                    .setCategoryName(c.getCategoryName())
+                    .setSubjectTree(tree);
+        }).collect(Collectors.toList());
     }
 
     @Override
-    public void insertTag(List<CmsColumnTagSaveReqVO> tags, Long id, Long siteId, String tableName) {
-
-        for (CmsColumnTagSaveReqVO tag : tags) {
-
-            CmsColumnInfoTagDO columnInfoTagDO = new CmsColumnInfoTagDO();
-            columnInfoTagDO.setTagId(tag.getTagId());
-            columnInfoTagDO.setColumnId(tag.getColumnId());
-            columnInfoTagDO.setTableName(tableName);
-            columnInfoTagDO.setSiteId(siteId);
-            columnInfoTagDO.setInfoId(id);
-            cmsColumnInfoTagMapper.insert(columnInfoTagDO);
-
+    public void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId) {
+        //空列表检查
+        if (classifications == null || classifications.isEmpty()) {
+            return;
         }
+        //使用 stream 和 map 方法将 classifications 转换为 CmsQuestionAssignDO 对象的列表。
+        List<CmsQuestionAssignDO> assignList = classifications.stream()
+                .map(vo -> {
+                    CmsQuestionAssignDO assignDO = BeanUtils.toBean(vo, CmsQuestionAssignDO.class);
+                    assignDO.setInfoId(id);
+                    assignDO.setTenantId(tenantId);
+                    return assignDO;
+                })
+                .toList();
+        //批量插入
+        cmsQuestionAssignMapper.insertBatch(assignList);
     }
 
+    private boolean hasSubject(List<CmsClassificationsReqVO> classifications) {
+        return classifications.stream().anyMatch(vo -> vo.getSubjectId() > 0);
+    }
 
+    private void addValueIfPositive(Long id, String prefix, String name, List<String> value) {
+        if (id > 0) {
+            value.add(prefix + ":" + id + ":" + name);
+        }
+    }
 
 }

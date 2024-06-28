@@ -10,6 +10,6 @@ public interface LogRecordConstants {
     // ======================= 栏目 管理 =======================
     String CMS_COLUMN_TYPE = "CMS 栏目";
     String CMS_COLUMN_IMPORT_SUB_TYPE = "{{#isUpdate ? '导入并更新栏目' : '导入栏目'}}";
-    String CMS_COLUMN_IMPORT_SUCCESS = "{{#isUpdate ? '导入并更新了栏目【'+ #column.name +'】' : '导入了栏目【'+ #column.name +'】'}}";
+    String CMS_COLUMN_IMPORT_SUCCESS = "{{#isUpdate ? '导入并更新了栏目【'+ #category.name +'】' : '导入了栏目【'+ #category.name +'】'}}";
 
 }

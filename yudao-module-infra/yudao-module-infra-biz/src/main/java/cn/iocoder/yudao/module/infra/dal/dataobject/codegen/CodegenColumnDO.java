@@ -12,7 +12,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 /**
- * 代码生成 column 字段定义
+ * 代码生成 category 字段定义
  *
  * @author 芋道源码
  */

@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.member.service.user;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.*;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
@@ -34,6 +35,7 @@ import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
@@ -82,14 +84,16 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public MemberUserDO createUserIfAbsent(String mobile, String registerIp, Integer terminal) {
+    public Map<String, Object> createUserIfAbsent(String mobile, String registerIp, Integer terminal) {
         // 用户已经存在
         MemberUserDO user = memberUserMapper.selectByMobile(mobile);
-        if (user != null) {
-            return user;
+        Boolean isNewUser = user == null;
+        if (user == null) {
+            user = createUser(mobile, null, null, registerIp, terminal);
         }
+
         // 用户不存在，则进行创建
-        return createUser(mobile, null, null, registerIp, terminal);
+        return Map.of("isNewUser", isNewUser, "user", user);
     }
 
     @Override
@@ -101,21 +105,24 @@ public class MemberUserServiceImpl implements MemberUserService {
     private MemberUserDO createUser(String mobile, String nickname, String avtar,
                                     String registerIp, Integer terminal) {
         // 生成密码
-        String password = IdUtil.fastSimpleUUID();
+        //String password = IdUtil.fastSimpleUUID();
         // 插入用户
         MemberUserDO user = new MemberUserDO();
         user.setMobile(mobile);
-        user.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 默认开启
+        user.setUid(generateUID());
+        // 默认开启
+        user.setStatus(CommonStatusEnum.ENABLE.getStatus());
         //user.setPassword(encodePassword(password)); // 加密密码
-        user.setPassword(password); // 显式密码
+        // 显式密码
+        user.setPassword("");
         user.setRegisterIp(registerIp).setRegisterTerminal(terminal);
-        user.setNickname(nickname).setAvatar(avtar); // 基础信息
+        // 基础信息
+        user.setNickname(nickname).setAvatar(avtar);
         if (StrUtil.isEmpty(nickname)) {
             // 昵称为空时，随机一个名字，避免一些依赖 nickname 的逻辑报错，或者有点丑。例如说，短信发送有昵称时~
             user.setNickname("用户" + RandomUtil.randomNumbers(6));
         }
         memberUserMapper.insert(user);
-
         // 发送 MQ 消息：用户创建
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 
@@ -324,6 +331,19 @@ public class MemberUserServiceImpl implements MemberUserService {
             return memberUserMapper.updatePointDecr(id, point) > 0;
         }
         return true;
+    }
+    private static final String PREFIX = "hyid_";
+    private static String generateUID(){
+        // 获取当前时间戳（毫秒级）并转换为十六进制
+        String timestampHex = Long.toHexString(System.currentTimeMillis());
+        // 生成UUID，并去除连字符
+        String uuid = IdUtil.fastSimpleUUID();
+        // 取前16位中的前几位作为补充
+        String shortUuid = uuid.substring(0, 16 - timestampHex.length());
+        // 组合时间戳和UUID部分字符，并加上前缀
+        String uniqueId = timestampHex + shortUuid;
+        // 最终结果加上前缀并返回
+        return PREFIX + uniqueId;
     }
 
 }

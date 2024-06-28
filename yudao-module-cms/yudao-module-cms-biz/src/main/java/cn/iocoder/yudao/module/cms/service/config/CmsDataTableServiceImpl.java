@@ -63,9 +63,9 @@ public class CmsDataTableServiceImpl implements CmsDataTableService {
         // 更新 table 表定义
         CmsDataTableDO updateObj = BeanUtils.toBean(updateReqVO.getTable(), CmsDataTableDO.class);
         dataTableMapper.updateById(updateObj);
-        // 更新 column 字段定义
+        // 更新 category 字段定义
         //List<CmsDataColumnDO> columns = BeanUtils.toBean(updateReqVO.getColumns(), CmsDataColumnDO.class);
-        //columns.forEach(column -> dataColumnMapper.updateById(column));
+        //columns.forEach(category -> dataColumnMapper.updateById(category));
     }
 
     @Override

@@ -501,7 +501,7 @@ public class DataPermissionDatabaseInterceptor extends JsqlParserSupport impleme
                 continue;
             }
             // 如果有匹配的规则，说明可重写。
-            // 为什么不是有 allExpression 非空才重写呢？在生成 column = value 过滤条件时，会因为 value 不存在，导致未重写。
+            // 为什么不是有 allExpression 非空才重写呢？在生成 category = value 过滤条件时，会因为 value 不存在，导致未重写。
             // 这样导致第一次无 value，被标记成无需重写；但是第二次有 value，此时会需要重写。
             ContextHolder.setRewrite(true);
 
