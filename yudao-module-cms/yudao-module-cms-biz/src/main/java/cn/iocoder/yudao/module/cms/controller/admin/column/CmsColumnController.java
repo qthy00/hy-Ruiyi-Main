@@ -24,9 +24,8 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.module.cms.enums.DictTypeConstants.*;
-import static cn.iocoder.yudao.module.cms.utils.TestUtils.SumAandB;
+
 
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -65,7 +64,7 @@ public class CmsColumnController {
         return success(true);
     }
 
-    @PutMapping("/update-status")
+    @PostMapping("/update-status")
     @Operation(summary = "修改栏目状态")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
     public CommonResult<Boolean> updateColumnStatus(@Valid @RequestBody CmsColumnUpdateStatusReqVO reqVO) {

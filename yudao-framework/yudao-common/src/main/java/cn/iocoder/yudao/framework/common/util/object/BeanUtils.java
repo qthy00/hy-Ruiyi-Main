@@ -5,7 +5,9 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Bean 工具类
@@ -57,6 +59,28 @@ public class BeanUtils {
             list.forEach(peek);
         }
         return new PageResult<>(list, source.getTotal());
+    }
+
+    public static <K, S, T> Map<K, List<T>> toBean(Map<K, List<S>> source, Class<T> targetType) {
+        if (source == null) {
+            return null;
+        }
+        return source.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> toBean(entry.getValue(), targetType)
+                ));
+    }
+
+    public static <K, S, T> Map<K, List<T>> toBean(Map<K, List<S>> source, Class<T> targetType, Consumer<T> peek) {
+        if (source == null) {
+            return null;
+        }
+        return source.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> toBean(entry.getValue(), targetType, peek)
+                ));
     }
 
 }

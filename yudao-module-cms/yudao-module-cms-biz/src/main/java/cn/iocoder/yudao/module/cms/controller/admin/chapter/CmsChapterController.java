@@ -30,7 +30,7 @@ import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
 
 @Tag(name = "管理后台 - 章节")
 @RestController
-@RequestMapping("/cms/column-chapter")
+@RequestMapping("/cms/chapter")
 @Validated
 public class CmsChapterController {
 
@@ -56,8 +56,8 @@ public class CmsChapterController {
     @Operation(summary = "删除章节")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:column-chapter:delete')")
-    public CommonResult<Boolean> deleteColumnChapter(@RequestParam("id") Long id) {
-        cmsChapterService.deleteColumnChapter(id);
+    public CommonResult<Boolean> deleteChapter(@RequestParam("id") Long id) {
+        cmsChapterService.deleteChapter(id);
         return success(true);
     }
 

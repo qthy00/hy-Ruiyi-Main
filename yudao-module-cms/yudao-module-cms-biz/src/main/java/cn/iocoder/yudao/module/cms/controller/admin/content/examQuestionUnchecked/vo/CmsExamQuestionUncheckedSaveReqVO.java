@@ -30,10 +30,10 @@ public class CmsExamQuestionUncheckedSaveReqVO {
     @Schema(description = "所属表名")
     private String tableName;
 
-    @Schema(description = "题目试卷出处")
-    private String origin;
-    @Schema(description = "章节")
-    private String chapter;
+    //@Schema(description = "题目试卷出处")
+    //private String origin;
+    //@Schema(description = "章节")
+    //private String chapter;
     @Schema(description = "知识点")
     private String point;
     @Schema(description = "解析")
@@ -42,7 +42,9 @@ public class CmsExamQuestionUncheckedSaveReqVO {
     @Schema(description = "解析")
     private Integer questionType;
 
+    private Integer subjected;
+
     @Schema(description = "关联标签和栏目")
-    private List<CmsClassificationsReqVO> tags;
+    private List<CmsClassificationsReqVO> classifications;
 
 }

@@ -71,7 +71,7 @@ public interface CmsColumnService {
      */
     CmsColumnImportRespVO importColumnList(List<CmsColumnImportExcelVO> importColumns, CmsColumnImportReqVO importReqVO);
 
-    List<CmsSubjectRespVO> getTags(Long id, Long siteId);
+    List<CmsSubjectRespVO> getSubjects(Long id, Long siteId);
 
     CmsColumnTagRespVO getColumnTagList(Long id, Long siteId);
     /**

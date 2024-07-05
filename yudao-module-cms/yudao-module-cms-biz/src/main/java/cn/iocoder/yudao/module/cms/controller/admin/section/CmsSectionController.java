@@ -34,7 +34,7 @@ import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
  **/
 @Tag(name = "管理后台 - 章节下的小节")
 @RestController
-@RequestMapping("/cms/column-section")
+@RequestMapping("/cms/section")
 @Validated
 public class CmsSectionController {
 

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
@@ -35,7 +36,6 @@ public class CmsColumnSaveReqVO {
     private String name;
 
     @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "栏目别名不能为空")
     private String aliasName;
 
     @Schema(description = "栏目简介")
@@ -66,9 +66,10 @@ public class CmsColumnSaveReqVO {
     @NotNull(message = "是否开放投稿不能为空")
     private Boolean isOpenContribute;
 
-    private List<String> tags;
+    private List<CmsSubjectSimpleRespVO> subjects;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer status;
 
+    private Boolean isSubjectsUpdated;
 }

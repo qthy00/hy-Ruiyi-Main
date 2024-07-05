@@ -9,6 +9,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
@@ -35,7 +36,6 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
-import static com.baomidou.mybatisplus.core.toolkit.IdWorker.getId;
 
 /**
  * 栏目管理 Service 实现类
@@ -80,10 +80,10 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             updateColumnManagerSonList(parentList);
         }
         Long id = columnManager.getId();
-        if (createReqVO.getTags() != null) {
+        if (createReqVO.getSubjects() != null) {
             //添加标签
-            List<String> tags = createReqVO.getTags();
-            createOrUpdateTags(tags, id, createReqVO.getSiteId());
+            List<CmsSubjectSimpleRespVO> subjects = createReqVO.getSubjects();
+            associatedCateSubject(subjects, id);
         }
         // 返回
         return id;
@@ -151,24 +151,19 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             // 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
             updateColumnManagerSonList(parentList);
         }
-        if (updateReqVO.getTags() != null) {
-            //清空原有标签
-            cmsColumnSubjectMapper.deleteByColumnId(updateObj.getId());
-            //更新标签
-            List<String> tags = updateReqVO.getTags();
-            createOrUpdateTags(tags, updateObj.getId(), updateReqVO.getSiteId());
+        if (updateReqVO.getIsSubjectsUpdated() && updateReqVO.getSubjects() != null) {
+            //清空原有科目
+            cmsSubjectService.deleteAssociationByCateId(updateObj.getId());
+            //更新科目
+            List<CmsSubjectSimpleRespVO> subjects = updateReqVO.getSubjects();
+            associatedCateSubject(subjects, updateObj.getId());
         }
     }
 
-    private void createOrUpdateTags(List<String> tags, Long columnId, Long siteId) {
-
-        if (tags != null && !tags.isEmpty()) {
-            for (String tag : tags) {
-                CmsSubjectSaveReqVO cmsTag = new CmsSubjectSaveReqVO();
-                cmsTag.setName(tag);
-                cmsTag.setSiteId(siteId);
-                cmsTag.setCategoryId(columnId);
-                cmsSubjectService.createSubjects(cmsTag);
+    private void associatedCateSubject(List<CmsSubjectSimpleRespVO> subjects, Long columnId) {
+        if (subjects != null && !subjects.isEmpty()) {
+            for (CmsSubjectSimpleRespVO subject : subjects) {
+                cmsSubjectService.createColumnSubjectAss(subject.getId(), columnId);
             }
         }
     }
@@ -184,7 +179,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         }
         CmsColumnDO deleteObj = cmsColumnMapper.selectById(id);
         // 删除相关标签
-        cmsColumnSubjectMapper.deleteByColumnId(id);
+        cmsSubjectService.deleteAssociationByCateId(id);
         // 删除
         cmsColumnMapper.deleteById(id);
         // 更新父级栏目的子栏目ID合集
@@ -198,10 +193,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         CmsColumnRespVO respVO = BeanUtils.toBean(column, CmsColumnRespVO.class);
         if (column.getIsLast()) {
             // 批量查询标签并提取标签名
-            List<String> tagList = cmsSubjectService.getSubjectsByCateId(id).stream()
-                    .map(CmsSubjectRespVO::getName)
-                    .collect(Collectors.toList());
-            respVO.setTags(tagList);
+            List<CmsSubjectSimpleRespVO> subjectList = cmsSubjectService.getSubjectsByCateId(id).stream()
+                    .map(subject-> new CmsSubjectSimpleRespVO()
+                            .setId(subject.getId())
+                            .setName(subject.getName())).collect(Collectors.toList());
+            respVO.setSubjects(subjectList);
         }
         return respVO;
     }
@@ -345,7 +341,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
     @Override
-    public List<CmsSubjectRespVO> getTags(Long id, Long siteId) {
+    public List<CmsSubjectRespVO> getSubjects(Long id, Long siteId) {
         return cmsSubjectService.getSubjectsByCateId(id);
     }
 
@@ -508,8 +504,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         List<CmsColumnDO> columns = cmsColumnMapper.selectList(CmsColumnDO::getParentId, parentId);
         if (!CollUtil.isEmpty(columns)) {
             // 使用 Java 8 Stream API 进行判断
-            boolean nameExists = columns.stream().anyMatch(column -> column.getName().equals(name) && (id == null || !column.getId().equals(id)));
-            boolean pathExists = columns.stream().anyMatch(column -> column.getClassUrl().equals(path) && (id == null || !column.getId().equals(id)));
+            boolean nameExists = columns.stream().anyMatch(column -> column.getName().equals(name) && (!column.getId().equals(id)));
+            boolean pathExists = columns.stream().anyMatch(column -> column.getClassUrl().equals(path) && (!column.getId().equals(id)));
             if (nameExists) {
                 throw exception(COLUMN_MANAGER_CLASS_NAME_DUPLICATE);
             }

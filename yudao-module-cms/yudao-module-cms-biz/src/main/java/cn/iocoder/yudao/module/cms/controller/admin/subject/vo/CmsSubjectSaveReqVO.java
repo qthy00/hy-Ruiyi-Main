@@ -13,14 +13,15 @@ import jakarta.validation.constraints.*;
 @Data
 public class CmsSubjectSaveReqVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "19160")
+    @Schema(description = "编号")
     private Long id;
 
-    @Schema(description = "科目名", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
-    @NotEmpty(message = "科目名不能为空")
+    @Schema(description = "科目名")
     private String name;
+    @Schema(description = "科目简称")
+    private String aliasName;
 
-    @Schema(description = "所属栏目ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "29518")
+    @Schema(description = "所属栏目ID")
     private Long categoryId;
 
     private Long siteId;

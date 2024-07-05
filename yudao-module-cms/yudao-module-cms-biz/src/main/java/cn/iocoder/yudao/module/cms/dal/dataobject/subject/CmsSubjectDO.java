@@ -27,6 +27,10 @@ public class CmsSubjectDO extends BaseDO {
      * 科目名
      */
     private String name;
+    /*
+      科目简称
+     */
+    private String aliasName;
 
     private Long siteId;
 

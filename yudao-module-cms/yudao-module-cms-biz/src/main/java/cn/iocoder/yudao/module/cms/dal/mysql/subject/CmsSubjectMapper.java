@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.mysql.subject;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import org.apache.ibatis.annotations.Mapper;
@@ -23,10 +23,11 @@ import java.util.List;
 @Mapper
 public interface CmsSubjectMapper extends BaseMapperX<CmsSubjectDO> {
 
-    default PageResult<CmsSubjectDO> selectPage(CmsSubjectPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<CmsSubjectDO>()
+    default List<CmsSubjectDO> selectList(CmsSubjectReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<CmsSubjectDO>()
                 .likeIfPresent(CmsSubjectDO::getName, reqVO.getName())
-                .betweenIfPresent(CmsSubjectDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(CmsSubjectDO::getIsDefault, reqVO.getIsDefault())
+                .eqIfPresent(CmsSubjectDO::getSiteId, reqVO.getSiteId())
                 .orderByDesc(CmsSubjectDO::getId));
     }
 

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.enums.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
@@ -55,9 +56,9 @@ public class CmsColumnRespVO {
     @ExcelProperty("子栏目id合集【逗号分割】")
     private String sonList;
 
-    @Schema(description = "标签")
-    @ExcelProperty("标签")
-    private List<String> tags;
+    @Schema(description = "科目")
+    @ExcelProperty("科目")
+    private List<CmsSubjectSimpleRespVO> subjects;
 
     @Schema(description = "栏目简介")
     @ExcelProperty("栏目简介")

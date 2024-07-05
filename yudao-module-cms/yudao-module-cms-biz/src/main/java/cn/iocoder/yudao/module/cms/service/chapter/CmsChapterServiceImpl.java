@@ -1,7 +1,10 @@
 package cn.iocoder.yudao.module.cms.service.chapter;
 
+import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
@@ -29,6 +32,9 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     @Resource
     private CmsChapterMapper cmsChapterMapper;
 
+    @Resource
+    private CmsSectionMapper cmsSectionMapper;
+
     @Override
     public Long createChapter(CmsChapterSaveReqVO createReqVO) {
         // 检查是否存在同名内容
@@ -49,21 +55,28 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     @Override
     public void updateChapter(CmsChapterSaveReqVO updateReqVO) {
         // 校验存在
-        validateColumnChapterExists(updateReqVO.getId());
+        validateCmsChapterExists(updateReqVO.getId());
         // 更新
         CmsChapterDO updateObj = BeanUtils.toBean(updateReqVO, CmsChapterDO.class);
         cmsChapterMapper.updateById(updateObj);
     }
 
     @Override
-    public void deleteColumnChapter(Long id) {
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteChapter(Long id) {
         // 校验存在
-        validateColumnChapterExists(id);
-        // 删除
-        cmsChapterMapper.deleteById(id);
+        validateCmsChapterExists(id);
+        // 校验是否有小节
+        Optional<CmsSectionDO> sectionDO = Optional.ofNullable(cmsSectionMapper.selectOne(CmsSectionDO::getChapterId, id));
+        if(sectionDO.isEmpty()){
+            // 删除
+            cmsChapterMapper.deleteById(id);
+        }else{
+            throw exception(CMS_CHAPTER_HAS_SECTION);
+        }
     }
 
-    private void validateColumnChapterExists(Long id) {
+    private void validateCmsChapterExists(Long id) {
         if (cmsChapterMapper.selectById(id) == null) {
             throw exception(CMS_CHAPTER_NOT_EXISTS);
         }
@@ -77,5 +90,10 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     @Override
     public List<CmsChapterDO> getChapterList() {
         return cmsChapterMapper.selectList();
+    }
+
+    @Override
+    public CmsChapterDO getChapterBySubjectId(Long id) {
+        return cmsChapterMapper.selectOne(CmsChapterDO::getSubjectId, id);
     }
 }

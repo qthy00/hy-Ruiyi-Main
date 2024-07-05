@@ -8,4 +8,14 @@
     </insert>
 
 
+
+<!--    <delete id="deleteAssociationBySubjectId" parameterType="java.lang.Long">-->
+<!--        DELETE FROM `cms_column_cate_subject`-->
+<!--        WHERE `subject_id` = #{subjectId}-->
+<!--    </delete>-->
+
+<!--    <delete id="deleteAssociationByCateId" parameterType="java.lang.Long">-->
+<!--        DELETE FROM `cms_column_cate_subject`-->
+<!--        WHERE `category_id` = #{categoryId}-->
+<!--    </delete>-->
 </mapper>

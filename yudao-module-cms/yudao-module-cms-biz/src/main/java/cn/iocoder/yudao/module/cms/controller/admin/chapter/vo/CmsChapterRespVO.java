@@ -5,7 +5,11 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-06-29 15:50
+ **/
 @Schema(description = "管理后台 - 章节 Response VO")
 @Data
 @ExcelIgnoreUnannotated
@@ -27,7 +31,7 @@ public class CmsChapterRespVO {
     @ExcelProperty("所属站点ID")
     private Long siteId;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "创建时间")
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 

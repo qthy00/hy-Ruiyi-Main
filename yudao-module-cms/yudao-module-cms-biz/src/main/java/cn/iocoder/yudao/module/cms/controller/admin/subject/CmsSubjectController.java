@@ -70,8 +70,16 @@ public class CmsSubjectController {
     @PutMapping("/update")
     @Operation(summary = "更新科目")
     @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:update')")
-    public CommonResult<Boolean> updateTags(@Valid @RequestBody CmsSubjectSaveReqVO updateReqVO) {
-        cmsSubjectService.updateTags(updateReqVO);
+    public CommonResult<Boolean> updateSubjects(@Valid @RequestBody CmsSubjectSaveReqVO updateReqVO) {
+        cmsSubjectService.updateSubjects(updateReqVO);
+        return success(true);
+    }
+
+    @PutMapping("/update-status")
+    @Operation(summary = "更新科目")
+    @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:update')")
+    public CommonResult<Boolean> updateStatus(@Valid @RequestBody CmsSubjectSaveReqVO updateReqVO) {
+        cmsSubjectService.updateStatus(updateReqVO.getId(), updateReqVO.getIsDefault());
         return success(true);
     }
 
@@ -79,8 +87,8 @@ public class CmsSubjectController {
     @Operation(summary = "删除科目")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:delete')")
-    public CommonResult<Boolean> deleteTags(@RequestParam("id") Long id) {
-        cmsSubjectService.deleteTags(id);
+    public CommonResult<Boolean> deleteSubjects(@RequestParam("id") Long id) {
+        cmsSubjectService.deleteSubjects(id);
         return success(true);
     }
 
@@ -96,22 +104,20 @@ public class CmsSubjectController {
     @GetMapping("/page")
     @Operation(summary = "获得科目分页")
     @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:query')")
-    public CommonResult<PageResult<CmsSubjectRespVO>> getTagsPage(@Valid CmsSubjectPageReqVO pageReqVO) {
-        PageResult<CmsSubjectDO> pageResult = cmsSubjectService.getTagsPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CmsSubjectRespVO.class));
+    public CommonResult<List<CmsSubjectRespVO>> getSubjectListByCateId(@Valid CmsSubjectReqVO reqVO) {
+        List<CmsSubjectRespVO> respVO = cmsSubjectService.getSubjectListByCateId(reqVO);
+        return success(respVO);
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出科目 Excel")
-    @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportTagsExcel(@Valid CmsSubjectPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CmsSubjectDO> list = cmsSubjectService.getTagsPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "科目.xls", "数据", CmsSubjectRespVO.class,
-                        BeanUtils.toBean(list, CmsSubjectRespVO.class));
+    @GetMapping("/list")
+    @Operation(summary = "获得所有科目列表")
+    @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:query')")
+    @Parameter(name = "siteId", description = "所属站点")
+    public CommonResult<List<CmsSubjectSimpleRespVO>> getSubjectsList(@RequestParam("siteId") Long siteId) {
+        List<CmsSubjectSimpleRespVO> respVO = cmsSubjectService.getSubjectsList(siteId);
+        return success(respVO);
     }
+
+
 
 }

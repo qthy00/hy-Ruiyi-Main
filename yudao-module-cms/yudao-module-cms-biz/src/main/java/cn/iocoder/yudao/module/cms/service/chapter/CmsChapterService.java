@@ -34,7 +34,7 @@ public interface CmsChapterService {
      *
      * @param id 编号
      */
-    void deleteColumnChapter(Long id);
+    void deleteChapter(Long id);
 
     /**
      * 获得章节
@@ -51,4 +51,6 @@ public interface CmsChapterService {
      */
     List<CmsChapterDO> getChapterList();
 
+
+    CmsChapterDO getChapterBySubjectId(Long id);
 }

@@ -69,9 +69,11 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         content.setSiteId(updateReqVO.getSiteId());
         content.setAnalysis(updateReqVO.getAnalysis());
         content.setPoint(updateReqVO.getPoint());
-        content.setChapter(updateReqVO.getChapter());
-        content.setOrigin(updateReqVO.getOrigin());
+        //content.setChapter(updateReqVO.getChapter());
+        //content.setOrigin(updateReqVO.getOrigin());
         content.setKeyword(null);
+        content.setSubjected(updateReqVO.getSubjected());
+
         List<String> singleChoiceTypes = Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题", "单选题");
         List<String> multipleChoiceTypes = Arrays.asList("多项选择题", "多选题");
         List<String> sinMulChoiceTypes = List.of("不定项选择题");
@@ -94,8 +96,8 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         }
         Long id = cmsContentService.insertContent(content, updateReqVO.getTableName());
         // 关联栏目和标签
-        List<CmsClassificationsReqVO> tags = updateReqVO.getTags();
-        cmsContentService.insertClassifications(tags, id, getTenantId());
+        List<CmsClassificationsReqVO> classifications = updateReqVO.getClassifications();
+        cmsContentService.insertClassifications(classifications, id, getTenantId());
         // 归档
         examQuestionUncheckedMapper.archive(updateReqVO.getId(), updateReqVO.getTableName());
         //删除原记录
