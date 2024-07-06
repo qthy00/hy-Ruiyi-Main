@@ -31,6 +31,9 @@ public class CmsSectionRespVO {
     @ExcelProperty("章节名")
     private String chapterName;
 
+    @Schema(description = "排序")
+    private Integer myOrder;
+
     @Schema(description = "所属站点ID", example = "32315")
     @ExcelProperty("所属站点ID")
     private Long siteId;

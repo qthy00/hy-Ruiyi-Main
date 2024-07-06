@@ -1,12 +1,9 @@
 package cn.iocoder.yudao.module.cms.controller.admin.subject.vo;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterNodeVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-
 import com.alibaba.excel.annotation.*;
-
 import java.util.List;
 
 /**
@@ -33,6 +30,10 @@ public class CmsSubjectRespVO {
     @Schema(description = "是否默认")
     private Integer isDefault;
 
+    @Schema(description = "排序")
+    private Integer myOrder;
+
     @Schema(description = "章节列表")
     private List<CmsChapterNodeVO> chapterList;
+
 }

@@ -20,12 +20,6 @@ import java.util.List;
 public interface CmsColumnSubjectMapper extends BaseMapperX<CmsColumnSubjectDO> {
 
     void createColumnSubjectAssociation(Long subjectId, Long categoryId);
-    //void deleteAssociationBySubjectId(Long subjectId);
-
-    //void deleteAssociationByCateId(Long categoryId);
-
-    @Select("SELECT * FROM `cms_column_cate_subject` WHERE `subject_id` = ${tagId}")
-    List<CmsColumnSubjectDO> selectByTagId(@Param("tagId") Long tagId);
 
     @Select("SELECT * FROM `cms_column_cate_subject` WHERE `category_id` = ${columnId} AND `subject_id` = ${tagId} LIMIT 1")
     CmsColumnSubjectDO selectOne (@Param("columnId") Long columnId, @Param("tagId") Long tagId);
@@ -34,5 +28,5 @@ public interface CmsColumnSubjectMapper extends BaseMapperX<CmsColumnSubjectDO> 
     void deleteAssociationByCateId(@Param("columnId") Long columnId);
 
     @Delete("DELETE FROM `cms_column_cate_subject` WHERE `subject_id` = ${subjectId}")
-    void deleteAssociationBySubjectId(@Param("columnId") Long subjectId);
+    void deleteAssociationBySubjectId(@Param("subjectId") Long subjectId);
 }

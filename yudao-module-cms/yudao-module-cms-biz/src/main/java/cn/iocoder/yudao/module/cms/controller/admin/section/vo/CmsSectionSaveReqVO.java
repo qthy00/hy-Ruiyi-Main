@@ -25,4 +25,6 @@ public class CmsSectionSaveReqVO {
     @Schema(description = "所属站点ID", example = "32315")
     private Long siteId;
 
+    private Integer myOrder;
+
 }

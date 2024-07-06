@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.*;
 
+import java.util.List;
+
 /**
  * 章节下的小节 Mapper
  *
@@ -24,8 +26,8 @@ public interface CmsSectionMapper extends BaseMapperX<CmsSectionDO> {
                 .orderByDesc(CmsSectionDO::getId));
     }
 
-    //default List<CmsSectionDO> selectList() {
-    //    return selectList(new LambdaQueryWrapperX<CmsSectionDO>()
-    //            .orderByDesc(CmsSectionDO::getId));
-    //};
+    default List<CmsSectionDO> selectListForTree() {
+        return selectList(new LambdaQueryWrapperX<CmsSectionDO>()
+                .orderByDesc(CmsSectionDO::getMyOrder));
+    };
 }

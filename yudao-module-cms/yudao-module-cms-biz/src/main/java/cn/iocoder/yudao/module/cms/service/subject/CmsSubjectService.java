@@ -93,7 +93,7 @@ public interface CmsSubjectService {
      */
     void deleteAssociationBySubjectId(Long subjectId);
 
-    void deleteAssociationByCateId(Long subjectId);
+    void deleteAssociationByCateId(Long categoryId);
     /**
      * 更新科目的展示状态
      *

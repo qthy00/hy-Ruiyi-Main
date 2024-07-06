@@ -31,6 +31,9 @@ public class CmsChapterNodeVO {
     @Schema(description = "科目名")
     private String subjectName;
 
+    @Schema(description = "排序")
+    private Integer myOrder;
+
     @Schema(description = "小节列表")
     private List<CmsSectionRespVO> sectionList;
 

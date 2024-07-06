@@ -89,7 +89,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
 
     @Override
     public List<CmsChapterDO> getChapterList() {
-        return cmsChapterMapper.selectList();
+        return cmsChapterMapper.selectListForTree();
     }
 
     @Override

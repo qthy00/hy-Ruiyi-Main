@@ -36,4 +36,6 @@ public class CmsSectionDO extends BaseDO {
      */
     private Long siteId;
 
+    private Integer myOrder;
+
 }

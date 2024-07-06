@@ -167,7 +167,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     }
 
     @Override
-    public List<CmsSubjectTreeVO> getSubjectTree(Long categoryId) {
+    public List<CmsSubjectTreeVO>getSubjectTree(Long categoryId) {
         // 获取科目信息
         List<CmsSubjectRespVO> subjects = self.getSubjectsByCateId(categoryId);
         // 获取所有章节和小节信息，减少数据库查询次数

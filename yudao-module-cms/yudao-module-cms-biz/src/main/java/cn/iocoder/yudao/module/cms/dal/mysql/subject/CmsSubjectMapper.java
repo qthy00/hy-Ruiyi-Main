@@ -28,7 +28,7 @@ public interface CmsSubjectMapper extends BaseMapperX<CmsSubjectDO> {
                 .likeIfPresent(CmsSubjectDO::getName, reqVO.getName())
                 .eqIfPresent(CmsSubjectDO::getIsDefault, reqVO.getIsDefault())
                 .eqIfPresent(CmsSubjectDO::getSiteId, reqVO.getSiteId())
-                .orderByDesc(CmsSubjectDO::getId));
+                .orderByDesc(CmsSubjectDO::getMyOrder));
     }
 
 

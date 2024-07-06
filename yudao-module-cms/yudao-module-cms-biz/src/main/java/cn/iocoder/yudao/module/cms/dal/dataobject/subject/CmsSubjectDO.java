@@ -36,4 +36,6 @@ public class CmsSubjectDO extends BaseDO {
 
     private Integer isDefault;
 
+    private Integer myOrder;
+
 }

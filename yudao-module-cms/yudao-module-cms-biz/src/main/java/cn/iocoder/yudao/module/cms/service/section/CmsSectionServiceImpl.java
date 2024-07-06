@@ -76,7 +76,7 @@ public class CmsSectionServiceImpl implements CmsSectionService {
 
     @Override
     public List<CmsSectionDO> getSectionList() {
-        return cmsSectionMapper.selectList();
+        return cmsSectionMapper.selectListForTree();
     }
 
 
