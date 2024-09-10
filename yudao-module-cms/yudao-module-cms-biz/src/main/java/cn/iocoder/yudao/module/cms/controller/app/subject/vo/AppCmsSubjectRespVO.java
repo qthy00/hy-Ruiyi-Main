@@ -1,8 +1,7 @@
-package cn.iocoder.yudao.module.cms.controller.app.tag.vo;
+package cn.iocoder.yudao.module.cms.controller.app.subject.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
@@ -12,7 +11,7 @@ import lombok.Data;
  **/
 @Data
 @Schema(description = "用户 APP - CMS标签 Response VO")
-public class AppCmsTagRespVO {
+public class AppCmsSubjectRespVO {
     @Schema(description = "分类编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
     private Long id;
 

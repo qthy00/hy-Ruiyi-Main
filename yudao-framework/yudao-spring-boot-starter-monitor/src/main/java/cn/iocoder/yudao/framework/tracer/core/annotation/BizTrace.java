@@ -16,11 +16,11 @@ import java.lang.annotation.*;
 public @interface BizTrace {
 
     /**
-     * 业务编号 tag 名
+     * 业务编号 subject 名
      */
     String ID_TAG = "biz.id";
     /**
-     * 业务类型 tag 名
+     * 业务类型 subject 名
      */
     String TYPE_TAG = "biz.type";
 

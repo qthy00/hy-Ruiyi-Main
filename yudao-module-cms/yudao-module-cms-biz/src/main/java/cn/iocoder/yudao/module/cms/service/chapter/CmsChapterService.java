@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.chapter;
 
+import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
@@ -53,4 +54,6 @@ public interface CmsChapterService {
 
 
     CmsChapterDO getChapterBySubjectId(Long id);
+
+    List<AppCmsChapterRespVO> getChapterListBySubjectId(Long subjectId);
 }

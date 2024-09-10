@@ -43,8 +43,8 @@ public class SensitiveWordDO extends BaseDO {
      * 标签数组
      *
      * 用于实现不同的业务场景下，需要使用不同标签的敏感词。
-     * 例如说，tag 有短信、论坛两种，敏感词 "推广" 在短信下是敏感词，在论坛下不是敏感词。
-     * 此时，我们会存储一条敏感词记录，它的 name 为"推广"，tag 为短信。
+     * 例如说，subject 有短信、论坛两种，敏感词 "推广" 在短信下是敏感词，在论坛下不是敏感词。
+     * 此时，我们会存储一条敏感词记录，它的 name 为"推广"，subject 为短信。
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> tags;

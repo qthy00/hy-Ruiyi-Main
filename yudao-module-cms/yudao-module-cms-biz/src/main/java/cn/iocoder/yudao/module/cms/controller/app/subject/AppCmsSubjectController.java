@@ -1,9 +1,9 @@
-package cn.iocoder.yudao.module.cms.controller.app.tag;
+package cn.iocoder.yudao.module.cms.controller.app.subject;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
-import cn.iocoder.yudao.module.cms.controller.app.tag.vo.AppCmsTagRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.subject.vo.AppCmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,17 +26,17 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "用户 APP - Cms标签")
 @RestController
-@RequestMapping("/cms/tag")
+@RequestMapping("/cms/subject")
 @Validated
-public class AppCmsTagController {
+public class AppCmsSubjectController {
 
     @Resource
     private CmsSubjectService cmsSubjectService;
 
     @GetMapping("/list")
     @Operation(summary = "获得指定栏目下的Cms标签列表")
-    public CommonResult<List<AppCmsTagRespVO>> getCmsTagListByColumnId(@RequestParam("id")Long id, @RequestParam("siteId")Long siteId) {
+    public CommonResult<List<AppCmsSubjectRespVO>> getCmsTagListByColumnId(@RequestParam("id")Long id, @RequestParam("siteId")Long siteId) {
         List<CmsSubjectRespVO> list = cmsSubjectService.getSubjectsByCateId(id);
-        return success(BeanUtils.toBean(list, AppCmsTagRespVO.class));
+        return success(BeanUtils.toBean(list, AppCmsSubjectRespVO.class));
     }
 }

@@ -126,16 +126,6 @@
         ORDER BY q.id DESC
     </select>
 
-<!--    <select id="getContentDetail" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">-->
-<!--        SELECT i.*, ict.category_id, ict.subject_id-->
-<!--        FROM  ${tableName} i-->
-<!--        JOIN cms_column_info_tag ict ON i.id = ict.info_id-->
-<!--        WHERE ict.category_id = #{reqVO.classId}-->
-<!--        AND i.id = #{reqVO.id}-->
-<!--        limit 1-->
-<!--    </select>-->
-
-
     <select id="getClassifications" resultType="cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO">
         SELECT qa.category_id, qa.category_name, qa.subject_id, qa.subject_name, qa.chapter_id, qa.chapter_name, qa.section_id, qa.section_name
         FROM ${tableName} i
@@ -144,5 +134,40 @@
     </select>
 
 
+    <!-- 查询指定章节的信息记录数 -->
+    <select id="selectTotalCountByChapterId" resultType="int">
+        SELECT COUNT(*)
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.chapter_id = #{chapterId}
+        AND q.deleted = 0
+        ORDER BY q.id DESC
+    </select>
+
+    <!-- 查询多个章节的信息记录数 -->
+    <select id="selectTotalCountByChapterIds" resultType="map">
+        SELECT iea.chapter_id AS chapterId, COUNT(*) AS total
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.chapter_id IN
+        <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+            #{chapterId}
+        </foreach>
+        AND q.deleted = 0
+        GROUP BY iea.chapter_id
+    </select>
+
+    <!-- 查询多个小节的信息记录数 -->
+    <select id="selectTotalCountBySectionIds" resultType="map">
+        SELECT iea.section_id AS sectionId, COUNT(*) AS total
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.section_id IN
+        <foreach collection="sectionIds" item="sectionId" open="(" separator="," close=")">
+            #{sectionId}
+        </foreach>
+        AND q.deleted = 0
+        GROUP BY iea.section_id
+    </select>
 
 </mapper>
