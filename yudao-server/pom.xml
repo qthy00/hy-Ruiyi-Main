@@ -116,6 +116,13 @@
             <version>${revision}</version>
         </dependency>
 
+        <!-- CMS 统计相关模块。默认注释，保证编译速度 -->
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-module-statistic-biz</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
         <!-- CRM 相关模块。默认注释，保证编译速度 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>

@@ -29,9 +29,14 @@ import cn.iocoder.yudao.module.statistic.controller.admin.record.vo.*;
 import cn.iocoder.yudao.module.statistic.dal.dataobject.record.CmsAnswerRecordsDO;
 import cn.iocoder.yudao.module.statistic.service.record.CmsAnswerRecordsService;
 
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-09-13 22:32
+ **/
 @Tag(name = "管理后台 - 用户答题记录")
 @RestController
-@RequestMapping("/statistic/cms-answer-records")
+@RequestMapping("/statistic/answer-records")
 @Validated
 public class CmsAnswerRecordsController {
 

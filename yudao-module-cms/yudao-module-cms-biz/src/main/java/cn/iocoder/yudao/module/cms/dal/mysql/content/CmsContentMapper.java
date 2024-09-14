@@ -5,7 +5,8 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
+import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
@@ -50,6 +51,11 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
     @MapKey("sectionId")
     Map<Long, Object> selectTotalCountBySectionIds(@Param("sectionIds") List<Long> sectionIds);
+
+    List<AppCmsQuestionRespVO> selectQuestions(@Param("reqVO")AppCmsQuestionReqVO reqVO);
+    List<AppCmsQuestionRespVO> selectAnsweredQuestions(@Param("reqVO")AppCmsQuestionReqVO reqVO);
+    List<AppCmsQuestionRespVO> selectUnansweredQuestions(@Param("reqVO")AppCmsQuestionReqVO reqVO);
+    List<AppCmsQuestionRespVO> selectWrongAnsweredQuestions(@Param("reqVO")AppCmsQuestionReqVO reqVO);
 
 
     @Select("SELECT * FROM ${tableName} t " +
@@ -125,9 +131,7 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     default void deleteRecycleContent(Long id, String tableName) {
         String tName = "cms_info_" + tableName;
         delete(tName, id);
-    }
-
-    ;
+    };
 
     @Delete("DELETE FROM ${tableName} WHERE id = #{id}")
     void delete(@Param("tableName") String tableName, @Param("id") Long id);
@@ -136,9 +140,7 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     default void restoreContent(Long id, String tableName, Long updater) {
         String tName = "cms_info_" + tableName;
         restore(tName, id, updater);
-    }
-
-    ;
+    };
 
     @Update("UPDATE ${tableName} SET deleted = 0, updater =#{updater}  WHERE id =  #{id}")
     void restore(@Param("tableName") String tableName, @Param("id") Long id, @Param("updater") Long updater);

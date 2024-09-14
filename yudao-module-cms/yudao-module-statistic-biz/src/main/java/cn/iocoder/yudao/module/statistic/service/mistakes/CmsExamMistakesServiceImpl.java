@@ -3,13 +3,11 @@ package cn.iocoder.yudao.module.statistic.service.mistakes;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo.*;
 import cn.iocoder.yudao.module.statistic.dal.dataobject.mistakes.CmsExamMistakesDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.statistic.dal.mysql.mistakes.CmsExamMistakesMapper;
@@ -69,6 +67,21 @@ public class CmsExamMistakesServiceImpl implements CmsExamMistakesService {
     @Override
     public PageResult<CmsExamMistakesDO> getCmsExamMistakesPage(CmsExamMistakesPageReqVO pageReqVO) {
         return cmsExamMistakesMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public CmsExamMistakesDO selectByUidAndQuestionId(String uid, Long questionId) {
+        return cmsExamMistakesMapper.selectByUidAndQuestionId(uid, questionId);
+    }
+
+    @Override
+    public Boolean insertBatch(List<CmsExamMistakesDO> mistakesToUpdate) {
+        return cmsExamMistakesMapper.insertBatch(mistakesToUpdate);
+    }
+
+    @Override
+    public Boolean updateBatch(List<CmsExamMistakesDO> mistakesToUpdate) {
+        return cmsExamMistakesMapper.updateBatch(mistakesToUpdate);
     }
 
 }

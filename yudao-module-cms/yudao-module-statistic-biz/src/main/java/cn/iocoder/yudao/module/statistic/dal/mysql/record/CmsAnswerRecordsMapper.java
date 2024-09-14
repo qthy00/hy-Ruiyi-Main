@@ -28,4 +28,8 @@ public interface CmsAnswerRecordsMapper extends BaseMapperX<CmsAnswerRecordsDO> 
                 .orderByDesc(CmsAnswerRecordsDO::getId));
     }
 
+    default List<CmsAnswerRecordsDO> selectByUid(String uid){
+        return selectList(new LambdaQueryWrapperX<CmsAnswerRecordsDO>()
+                .eq(CmsAnswerRecordsDO::getUid, uid));
+    }
 }

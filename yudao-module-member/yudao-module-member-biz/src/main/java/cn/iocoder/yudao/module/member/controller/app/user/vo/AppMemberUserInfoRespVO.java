@@ -21,6 +21,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AppMemberUserInfoRespVO {
 
+    @Schema(description = "用户唯一编号", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String uid;
+
     @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "好游")
     private String nickname;
 

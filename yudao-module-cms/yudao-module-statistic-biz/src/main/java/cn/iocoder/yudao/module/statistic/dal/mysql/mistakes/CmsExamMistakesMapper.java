@@ -26,4 +26,9 @@ public interface CmsExamMistakesMapper extends BaseMapperX<CmsExamMistakesDO> {
                 .orderByDesc(CmsExamMistakesDO::getId));
     }
 
+    default CmsExamMistakesDO selectByUidAndQuestionId(String uid, Long questionId){
+        return selectOne(new LambdaQueryWrapperX<CmsExamMistakesDO>()
+                        .eq(CmsExamMistakesDO::getUid, uid)
+                        .eq(CmsExamMistakesDO::getQuestionId, questionId));
+    }
 }

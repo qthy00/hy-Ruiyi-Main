@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.statistic.service.record;
 
 import java.util.*;
+
+import cn.iocoder.yudao.module.statistic.controller.app.record.vo.AppAnswerRecordsSaveReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.statistic.controller.admin.record.vo.*;
 import cn.iocoder.yudao.module.statistic.dal.dataobject.record.CmsAnswerRecordsDO;
@@ -52,4 +54,9 @@ public interface CmsAnswerRecordsService {
      */
     PageResult<CmsAnswerRecordsDO> getCmsAnswerRecordsPage(CmsAnswerRecordsPageReqVO pageReqVO);
 
+    /**
+     * 创建用户答题记录
+     * @param createReqVO 创建信息
+     */
+    Boolean createExerciseRecords(AppAnswerRecordsSaveReqVO createReqVO);
 }

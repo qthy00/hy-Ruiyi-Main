@@ -170,4 +170,62 @@
         GROUP BY iea.section_id
     </select>
 
+
+    <sql id="baseSelectFieldsHeader">
+        SELECT q.id, q.pattern, q.content, q.option_box, q.answer, q.analysis, q.point
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+    </sql>
+
+    <sql id="baseSelectFieldsOptions">
+        WHERE iea.chapter_id = #{reqVO.chapterId}
+        <if test="reqVO.sectionId != 0">
+            AND iea.section_id = #{reqVO.sectionId}
+        </if>
+        <if test="reqVO.pattern != -1">
+            AND q.pattern = #{reqVO.pattern}
+        </if>
+        AND q.deleted = 0
+    </sql>
+
+    <sql id="baseSelectFieldsFooter">
+        GROUP BY q.id
+        ORDER BY RAND()
+        <if test="reqVO.amount > 0 ">
+            LIMIT #{reqVO.amount}
+        </if>
+    </sql>
+
+
+    <select id="selectQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        <include refid="baseSelectFieldsOptions"/>
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
+
+
+    <select id="selectAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        JOIN member_exam_records m ON q.id = m.question_id AND m.uid = #{reqVO.uid}
+        <include refid="baseSelectFieldsOptions"/>
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
+
+    <select id="selectUnansweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        LEFT JOIN member_exam_records m ON q.id = m.question_id AND m.uid = #{reqVO.uid}
+        <include refid="baseSelectFieldsOptions"/>
+        AND m.question_id IS NULL
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
+
+
+    <select id="selectWrongAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        JOIN member_exam_records m ON q.id = m.question_id AND m.uid = #{reqVO.uid}
+        <include refid="baseSelectFieldsFooter"/>
+        AND m.correct = 0
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
+
 </mapper>

@@ -9,6 +9,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteR
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnInfoTagMapper;
@@ -30,6 +32,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_EXISTS;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getUserId;
+import static net.sf.jsqlparser.parser.feature.Feature.offset;
 
 /**
  * 软件类资讯表 - 正常信息 Service 实现类
@@ -202,6 +205,17 @@ public class CmsContentServiceImpl implements CmsContentService {
                 .toList();
         //批量插入
         cmsQuestionAssignMapper.insertBatch(assignList);
+    }
+
+    @Override
+    public List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO) {
+        List<AppCmsQuestionRespVO> records = switch (reqVO.getStatus()) {
+            case 11 -> cmsContentMapper.selectAnsweredQuestions(reqVO);
+            case 12 -> cmsContentMapper.selectUnansweredQuestions(reqVO);
+            case 13 -> cmsContentMapper.selectWrongAnsweredQuestions(reqVO);
+            default -> cmsContentMapper.selectQuestions(reqVO);
+        };
+        return records;
     }
 
     private boolean hasSubject(List<CmsClassificationsReqVO> classifications) {

@@ -12,7 +12,10 @@ import lombok.ToString;
 @Schema(description = "APP - 考点练习 Request VO")
 @Data
 @ToString(callSuper = true)
-public class CmsQuestionReqVO {
+public class AppCmsQuestionReqVO {
+
+    @Schema(description = "用户唯一ID", example = "29518")
+    private String uid;
 
     @Schema(description = "所属栏目ID", example = "29518")
     private Long categoryId;

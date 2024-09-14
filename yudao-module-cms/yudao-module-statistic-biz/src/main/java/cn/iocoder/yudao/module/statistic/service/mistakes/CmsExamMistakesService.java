@@ -5,7 +5,6 @@ import jakarta.validation.*;
 import cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo.*;
 import cn.iocoder.yudao.module.statistic.dal.dataobject.mistakes.CmsExamMistakesDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * 用户错题记录 Service 接口
@@ -52,4 +51,15 @@ public interface CmsExamMistakesService {
      */
     PageResult<CmsExamMistakesDO> getCmsExamMistakesPage(CmsExamMistakesPageReqVO pageReqVO);
 
+    /**
+     * 根据uid和问题ID获得错题
+     *
+     * @param uid 用户唯一编号
+     * @param questionId 问题编号
+     * @return 用户错题记录
+     */
+    CmsExamMistakesDO selectByUidAndQuestionId(String uid, Long questionId);
+
+    Boolean insertBatch(List<CmsExamMistakesDO> mistakesToUpdate);
+    Boolean updateBatch(List<CmsExamMistakesDO> mistakesToUpdate);
 }
