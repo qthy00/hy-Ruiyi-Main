@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.chapter;
 
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
@@ -56,4 +57,10 @@ public interface CmsChapterService {
     CmsChapterDO getChapterBySubjectId(Long id);
 
     List<AppCmsChapterRespVO> getChapterListBySubjectId(Long subjectId);
+    /**
+     * 获得错题集相关的章节列表
+     * @param reqVO 请求参数（uid， subjectId， categoryId）
+     * @return 章节列表
+     */
+    List<AppCmsChapterRespVO> getMistakesChapterList(AppMistakeChapterReqVO reqVO);
 }

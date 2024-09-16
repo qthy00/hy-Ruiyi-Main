@@ -222,9 +222,9 @@
 
     <select id="selectWrongAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
         <include refid="baseSelectFieldsHeader"/>
-        JOIN member_exam_records m ON q.id = m.question_id AND m.uid = #{reqVO.uid}
-        <include refid="baseSelectFieldsFooter"/>
-        AND m.correct = 0
+        JOIN member_exam_mistakes m ON q.id = m.question_id AND m.uid = #{reqVO.uid}
+        <include refid="baseSelectFieldsOptions"/>
+        AND m.deleted = 0
         <include refid="baseSelectFieldsFooter"/>
     </select>
 

@@ -62,4 +62,7 @@ public interface CmsExamMistakesService {
 
     Boolean insertBatch(List<CmsExamMistakesDO> mistakesToUpdate);
     Boolean updateBatch(List<CmsExamMistakesDO> mistakesToUpdate);
+
+    void batchDeleteByIds(List<Long> ids);
+
 }

@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.section;
 
+import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -77,6 +79,11 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     @Override
     public List<CmsSectionDO> getSectionList() {
         return cmsSectionMapper.selectListForTree();
+    }
+
+    @Override
+    public List<AppCmsSectionRespVO> getMistakesSectionList(AppMistakeChapterReqVO reqVO) {
+        return cmsSectionMapper.getMistakesSectionList(reqVO);
     }
 
 

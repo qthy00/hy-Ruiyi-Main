@@ -11,14 +11,18 @@ import lombok.Data;
 @Data
 @Schema(description = "用户 APP - CMS小节 Response VO")
 public class AppCmsSectionRespVO {
-    @Schema(description = "分类编号")
+    @Schema(description = "小节编号")
     private Long id;
 
-    @Schema(description = "分类名称")
+    @Schema(description = "小节名称")
     private String name;
 
+    @Schema(description = "章节编号")
     private Long chapterId;
 
-    @Schema(description = "总计")
+    @Schema(description = "章节名称")
+    private String chapterName;
+
+    @Schema(description = "该小节下的题目总量")
     private Long total;
 }

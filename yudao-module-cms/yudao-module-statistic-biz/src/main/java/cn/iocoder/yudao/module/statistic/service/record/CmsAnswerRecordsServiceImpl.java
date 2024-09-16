@@ -76,6 +76,9 @@ public class CmsAnswerRecordsServiceImpl implements CmsAnswerRecordsService {
         }
     }
 
+
+
+
     @Override
     public CmsAnswerRecordsDO getCmsAnswerRecords(Long id) {
         return cmsAnswerRecordsMapper.selectById(id);
@@ -89,63 +92,90 @@ public class CmsAnswerRecordsServiceImpl implements CmsAnswerRecordsService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean createExerciseRecords(AppAnswerRecordsSaveReqVO createReqVO) {
-        if (createReqVO.getQuestions().isEmpty()) {
+        return handleExerciseRecords(createReqVO, true);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean updateExerciseRecords(AppAnswerRecordsSaveReqVO updateReqVO) {
+        return handleExerciseRecords(updateReqVO, false);
+    }
+
+    private Boolean handleExerciseRecords(AppAnswerRecordsSaveReqVO reqVO, boolean isCreate) {
+        if (reqVO.getQuestions().isEmpty()) {
             return false;
         }
+
         // 设置 UID
-        createReqVO.getQuestions().forEach(question -> question.setUid(createReqVO.getUid()));
+        reqVO.getQuestions().forEach(question -> question.setUid(reqVO.getUid()));
 
         // 1. 获取用户答题记录并构建映射表
         Map<Long, CmsAnswerRecordsDO> recordMap = cmsAnswerRecordsMapper
-                .selectByUid(createReqVO.getUid())
+                .selectByUid(reqVO.getUid())
                 .stream()
                 .collect(Collectors.toMap(CmsAnswerRecordsDO::getQuestionId, Function.identity()));
 
         // 2. 初始化插入和更新列表
-        List<CmsAnswerRecordsDO> insertList = new ArrayList<>();
+        List<CmsAnswerRecordsDO> insertList = isCreate ? new ArrayList<>() : null;
         List<CmsAnswerRecordsDO> updateList = new ArrayList<>();
         List<CmsExamMistakesDO> mistakesToUpdate = new ArrayList<>();
-        List<CmsExamMistakesDO> mistakesToInsert = new ArrayList<>();
+        List<CmsExamMistakesDO> mistakesToInsert = isCreate ? new ArrayList<>() : null;
+        List<Long> mistakesToDelete = isCreate ? null : new ArrayList<>();
 
-        for (CmsAnswerRecordsDO question : createReqVO.getQuestions()) {
-            processAnswerRecord(createReqVO.getUid(), question, recordMap, insertList, updateList);
-            //判断是否回答正确，若错误则新增或更新错题集记录
-            if (!question.getCorrect()) {
-                processMistakeRecord(createReqVO.getUid(), question.getQuestionId(), mistakesToUpdate, mistakesToInsert);
-            }
+        // 3. 处理答题记录与错题记录
+        for (CmsAnswerRecordsDO question : reqVO.getQuestions()) {
+            processAnswerRecord(question, recordMap, insertList, updateList);
+            processMistakeRecord(question, mistakesToUpdate, mistakesToInsert, mistakesToDelete);
         }
-
-        // 3. 批量插入新记录
+        // 4. 批量插入和更新答题记录
         batchInsertOrUpdate(insertList, updateList);
-
-        // 4. 批量新增错题集记录
+        // 5. 批量插入和更新错题记录
         batchInsertOrUpdateMistakes(mistakesToInsert, mistakesToUpdate);
+        // 6. 如果是更新操作，批量删除错题集记录
+        if (!isCreate && !mistakesToDelete.isEmpty()) {
+            cmsExamMistakesService.batchDeleteByIds(mistakesToDelete);
+        }
         return true;
     }
 
-
-    private void processAnswerRecord(String uid, CmsAnswerRecordsDO question,
+    private void processAnswerRecord(CmsAnswerRecordsDO question,
                                      Map<Long, CmsAnswerRecordsDO> recordMap, List<CmsAnswerRecordsDO> insertList, List<CmsAnswerRecordsDO> updateList) {
         CmsAnswerRecordsDO record = recordMap.get(question.getQuestionId());
-
+        // 如果记录不存在，则直接加入插入列表
         if (record == null) {
             insertList.add(question);
-        } else {
+            return;
+        }
+        // 如果记录存在且正确性发生变化，则更新记录
+        if (!Objects.equals(record.getCorrect(), question.getCorrect())) {
             record.setCorrect(question.getCorrect());
             record.setUserAnswer(question.getUserAnswer());
             updateList.add(record);
         }
     }
 
-    private void processMistakeRecord(String uid, Long questionId, List<CmsExamMistakesDO> mistakesToUpdate, List<CmsExamMistakesDO> mistakesToInsert) {
-        CmsExamMistakesDO mistake = cmsExamMistakesService.selectByUidAndQuestionId(uid, questionId);
-
+    private void processMistakeRecord(CmsAnswerRecordsDO question,
+                                      List<CmsExamMistakesDO> mistakesToUpdate,
+                                      List<CmsExamMistakesDO> mistakesToInsert,
+                                      List<Long> mistakesToDelete) {
+        // 查询是否已有错题记录
+        CmsExamMistakesDO mistake = cmsExamMistakesService.selectByUidAndQuestionId(question.getUid(), question.getQuestionId());
+        // 如果记录不存在且回答错误则新增错题记录
         if (mistake == null) {
-            CmsExamMistakesDO newMistake = new CmsExamMistakesDO();
-            newMistake.setUid(uid).setQuestionId(questionId).setMistakeCount(1);
-            mistakesToInsert.add(newMistake);
-
-        } else {
+            if (!question.getCorrect()) {
+                CmsExamMistakesDO newMistake = new CmsExamMistakesDO()
+                        .setUid(question.getUid())
+                        .setQuestionId(question.getQuestionId())
+                        .setMistakeCount(1);
+                mistakesToInsert.add(newMistake);
+            }
+            return;
+        }
+        // 如果答对了问题，删除错题记录
+        if(question.getCorrect()){
+            mistakesToDelete.add(mistake.getId());
+        }else{
+            // 如果答错了，更新错题记录
             mistake.setMistakeCount(mistake.getMistakeCount() + 1);
             mistakesToUpdate.add(mistake);
         }

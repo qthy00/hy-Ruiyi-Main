@@ -59,4 +59,9 @@ public interface CmsAnswerRecordsService {
      * @param createReqVO 创建信息
      */
     Boolean createExerciseRecords(AppAnswerRecordsSaveReqVO createReqVO);
+    /**
+     * 更新用户答题记录
+     * @param updateReqVO 创建信息
+     */
+    Boolean updateExerciseRecords(AppAnswerRecordsSaveReqVO updateReqVO);
 }

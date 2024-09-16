@@ -93,4 +93,12 @@ public interface CmsContentService {
     void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId);
 
     List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO);
+
+    /**
+     * 获取错题集下的练习题目
+     *
+     * @param reqVO 更新信息
+     * @return 获取错题集下的练习题目
+     */
+    List<AppCmsQuestionRespVO> getWrongQuestionList(AppCmsQuestionReqVO reqVO);
 }

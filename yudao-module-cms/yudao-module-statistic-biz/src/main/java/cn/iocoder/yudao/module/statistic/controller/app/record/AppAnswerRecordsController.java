@@ -35,16 +35,15 @@ public class AppAnswerRecordsController {
 
     @PostMapping("/create-records")
     @Operation(summary = "创建做题记录")
+    @PreAuthenticated
     public CommonResult<Boolean> createRecords(@RequestBody AppAnswerRecordsSaveReqVO createReqVO) {
         return success(cmsAnswerRecordsService.createExerciseRecords(createReqVO));
     }
 
-    @GetMapping("/get")
-    @Operation(summary = "获取做题记录")
+    @PutMapping("/update-records")
+    @Operation(summary = "更新做题记录")
     @PreAuthenticated
-    public CommonResult<Integer> getRecords() {
-        // TODO
-        log.info("获取做题记录");
-        return success(3);
+    public CommonResult<Boolean> updateRecords(@RequestBody AppAnswerRecordsSaveReqVO updateReqVO) {
+        return success(cmsAnswerRecordsService.updateExerciseRecords(updateReqVO));
     }
 }

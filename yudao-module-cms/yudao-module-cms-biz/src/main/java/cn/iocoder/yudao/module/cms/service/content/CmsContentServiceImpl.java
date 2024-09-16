@@ -209,13 +209,17 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Override
     public List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO) {
-        List<AppCmsQuestionRespVO> records = switch (reqVO.getStatus()) {
+        return switch (reqVO.getStatus()) {
             case 11 -> cmsContentMapper.selectAnsweredQuestions(reqVO);
             case 12 -> cmsContentMapper.selectUnansweredQuestions(reqVO);
             case 13 -> cmsContentMapper.selectWrongAnsweredQuestions(reqVO);
             default -> cmsContentMapper.selectQuestions(reqVO);
         };
-        return records;
+    }
+
+    @Override
+    public List<AppCmsQuestionRespVO> getWrongQuestionList(AppCmsQuestionReqVO reqVO) {
+        return cmsContentMapper.selectWrongAnsweredQuestions(reqVO);
     }
 
     private boolean hasSubject(List<CmsClassificationsReqVO> classifications) {

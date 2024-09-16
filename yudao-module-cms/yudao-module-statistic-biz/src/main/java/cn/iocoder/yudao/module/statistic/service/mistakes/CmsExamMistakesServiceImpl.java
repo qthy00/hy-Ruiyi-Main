@@ -84,4 +84,12 @@ public class CmsExamMistakesServiceImpl implements CmsExamMistakesService {
         return cmsExamMistakesMapper.updateBatch(mistakesToUpdate);
     }
 
+    @Override
+    public void batchDeleteByIds(List<Long> ids) {
+        for (Long id : ids) {
+            validateCmsExamMistakesExists(id);
+        }
+        cmsExamMistakesMapper.deleteBatchIds(ids);
+    }
+
 }
