@@ -149,11 +149,13 @@
         SELECT iea.chapter_id AS chapterId, COUNT(*) AS total
         FROM cms_info_exam q
         JOIN cms_info_exam_assign iea ON q.id = iea.info_id
-        WHERE iea.chapter_id IN
-        <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
-            #{chapterId}
-        </foreach>
-        AND q.deleted = 0
+        WHERE q.deleted = 0
+        <if test="chapterIds != null and chapterIds.size() > 0">
+            AND iea.chapter_id IN
+            <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+                #{chapterId}
+            </foreach>
+        </if>
         GROUP BY iea.chapter_id
     </select>
 
@@ -178,7 +180,12 @@
     </sql>
 
     <sql id="baseSelectFieldsOptions">
-        WHERE iea.chapter_id = #{reqVO.chapterId}
+        <if test="reqVO.subjectId != 0">
+            WHERE iea.subject_id = #{reqVO.subjectId}
+        </if>
+        <if test="reqVO.chapterId != 0">
+            WHERE iea.chapter_id = #{reqVO.chapterId}
+        </if>
         <if test="reqVO.sectionId != 0">
             AND iea.section_id = #{reqVO.sectionId}
         </if>
@@ -228,4 +235,9 @@
         <include refid="baseSelectFieldsFooter"/>
     </select>
 
+    <select id="getDayQuestionList" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        <include refid="baseSelectFieldsOptions"/>
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
 </mapper>

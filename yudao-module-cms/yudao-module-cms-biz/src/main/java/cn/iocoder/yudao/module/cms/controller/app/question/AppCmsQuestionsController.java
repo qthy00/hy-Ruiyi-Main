@@ -50,4 +50,13 @@ public class AppCmsQuestionsController {
         List<AppCmsQuestionRespVO> list = cmsContentService.getWrongQuestionList(reqVO);
         return success(list);
     }
+
+    @GetMapping("/day-list")
+    @Operation(summary = "根据科目ID每日一练的题目列表")
+    @PreAuthenticated
+    public CommonResult<List<AppCmsQuestionRespVO>> getDayQuestionList(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
+        log.info("getChapterList reqVO:{}",reqVO);
+        List<AppCmsQuestionRespVO> list = cmsContentService.getDayQuestionList(reqVO);
+        return success(list);
+    }
 }

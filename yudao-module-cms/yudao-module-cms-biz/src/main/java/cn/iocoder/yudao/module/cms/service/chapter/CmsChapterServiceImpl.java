@@ -9,8 +9,10 @@ import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
+import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -115,6 +117,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     }
 
     @Override
+    @Cacheable(cacheNames = RedisKeyConstants.EXERCISE_CATEGORY, key = "#subjectId", unless = "#result == null")
     public List<AppCmsChapterRespVO> getChapterListBySubjectId(Long subjectId) {
         List<CmsChapterDO> chapterList = cmsChapterMapper.selectListBySubjectId(subjectId);
         List<CmsSectionDO> allSections = cmsSectionService.getSectionList();

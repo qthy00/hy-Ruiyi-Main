@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
@@ -16,16 +17,25 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnInfoTagMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
+import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
+import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -46,7 +56,7 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Resource
     private CmsContentMapper cmsContentMapper;
 
-    @Autowired
+    @Resource
     private JdbcTemplate jdbcTemplate;
 
     @Resource
@@ -57,6 +67,9 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Resource
     private CmsQuestionAssignMapper cmsQuestionAssignMapper;
+
+    @Resource
+    private CmsCacheService cmsCacheService;
 
 
     @Override
@@ -76,10 +89,9 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
 
-
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void  updateContent(CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException {
+    public void updateContent(CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException {
         // 校验存在
         validateInfoNewsSoftPublishExists(updateReqVO.getId(), updateReqVO.getTableName());
         // 更新
@@ -222,6 +234,31 @@ public class CmsContentServiceImpl implements CmsContentService {
         return cmsContentMapper.selectWrongAnsweredQuestions(reqVO);
     }
 
+    @Override
+    public List<AppCmsQuestionRespVO> getDayQuestionList(AppCmsQuestionReqVO reqVO) {
+        String key = RedisKeyConstants.EXERCISE_DAY + reqVO.getSubjectId().toString();
+        // 尝试从缓存中获取数据
+        List<String> cachedList = cmsCacheService.getList(key);
+        // 如果缓存为空，从数据库中获取数据
+        if (CollectionUtils.isEmpty(cachedList)) {
+            List<AppCmsQuestionRespVO> respVO = cmsContentMapper.getDayQuestionList(reqVO);
+            List<Object> objectList = respVO.stream()
+                    .map(vo -> (Object) vo)
+                    .collect(Collectors.toList());
+            long expireTime = calculateExpireTimeAt4AM();
+            cmsCacheService.setList(key, objectList, expireTime);
+            // 直接返回从数据库获取的结果
+            return respVO;
+        }
+        // 如果缓存不为空，将缓存数据反序列化并返回
+        List<AppCmsQuestionRespVO> respVO = new ArrayList<>();
+        cachedList.forEach(s -> {
+            AppCmsQuestionRespVO vo = JSON.parseObject(s, AppCmsQuestionRespVO.class);
+            respVO.add(vo);
+        });
+        return respVO;
+    }
+
     private boolean hasSubject(List<CmsClassificationsReqVO> classifications) {
         return classifications.stream().anyMatch(vo -> vo.getSubjectId() > 0);
     }
@@ -230,6 +267,13 @@ public class CmsContentServiceImpl implements CmsContentService {
         if (id > 0) {
             value.add(prefix + ":" + id + ":" + name);
         }
+    }
+
+    private long calculateExpireTimeAt4AM() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime next4AM = now.plusDays(1).withHour(4).withMinute(0).withSecond(0).withNano(0);
+
+        return Duration.between(now, next4AM).getSeconds();
     }
 
 }

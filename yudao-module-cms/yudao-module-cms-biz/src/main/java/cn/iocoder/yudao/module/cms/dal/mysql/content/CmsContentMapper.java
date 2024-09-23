@@ -52,10 +52,12 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     @MapKey("sectionId")
     Map<Long, Object> selectTotalCountBySectionIds(@Param("sectionIds") List<Long> sectionIds);
 
-    List<AppCmsQuestionRespVO> selectQuestions(@Param("reqVO")AppCmsQuestionReqVO reqVO);
-    List<AppCmsQuestionRespVO> selectAnsweredQuestions(@Param("reqVO")AppCmsQuestionReqVO reqVO);
-    List<AppCmsQuestionRespVO> selectUnansweredQuestions(@Param("reqVO")AppCmsQuestionReqVO reqVO);
-    List<AppCmsQuestionRespVO> selectWrongAnsweredQuestions(@Param("reqVO")AppCmsQuestionReqVO reqVO);
+    List<AppCmsQuestionRespVO> selectQuestions(@Param("reqVO") AppCmsQuestionReqVO reqVO);
+    List<AppCmsQuestionRespVO> selectAnsweredQuestions(@Param("reqVO") AppCmsQuestionReqVO reqVO);
+    List<AppCmsQuestionRespVO> selectUnansweredQuestions(@Param("reqVO") AppCmsQuestionReqVO reqVO);
+    List<AppCmsQuestionRespVO> selectWrongAnsweredQuestions(@Param("reqVO") AppCmsQuestionReqVO reqVO);
+
+    List<AppCmsQuestionRespVO> getDayQuestionList(@Param("reqVO") AppCmsQuestionReqVO reqVO);
 
 
     @Select("SELECT * FROM ${tableName} t " +
@@ -242,4 +244,6 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
             ps.setObject(parameterIndex, value);
         }
     }
+
+
 }

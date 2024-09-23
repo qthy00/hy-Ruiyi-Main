@@ -101,4 +101,6 @@ public interface CmsContentService {
      * @return 获取错题集下的练习题目
      */
     List<AppCmsQuestionRespVO> getWrongQuestionList(AppCmsQuestionReqVO reqVO);
+
+    List<AppCmsQuestionRespVO> getDayQuestionList(AppCmsQuestionReqVO reqVO);
 }
