@@ -78,6 +78,7 @@ public class YudaoWebAutoConfiguration implements WebMvcConfigurer {
 
     /**
      * 创建 CorsFilter Bean，解决跨域问题
+     * 单体项目需要处理，微服务由网关统一处理，不要多重处理，否则会报错
      */
     @Bean
     public FilterRegistrationBean<CorsFilter> corsFilterBean() {

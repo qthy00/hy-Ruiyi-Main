@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.service.chapter;
 
-import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
@@ -20,13 +19,11 @@ import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;

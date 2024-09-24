@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
@@ -22,8 +21,6 @@ import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,16 +30,13 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_EXISTS;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getUserId;
-import static net.sf.jsqlparser.parser.feature.Feature.offset;
 
 /**
  * 软件类资讯表 - 正常信息 Service 实现类

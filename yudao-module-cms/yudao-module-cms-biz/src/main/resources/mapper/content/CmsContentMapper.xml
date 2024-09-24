@@ -180,18 +180,20 @@
     </sql>
 
     <sql id="baseSelectFieldsOptions">
-        <if test="reqVO.subjectId != 0">
-            WHERE iea.subject_id = #{reqVO.subjectId}
-        </if>
-        <if test="reqVO.chapterId != 0">
-            WHERE iea.chapter_id = #{reqVO.chapterId}
-        </if>
-        <if test="reqVO.sectionId != 0">
-            AND iea.section_id = #{reqVO.sectionId}
-        </if>
-        <if test="reqVO.pattern != -1">
-            AND q.pattern = #{reqVO.pattern}
-        </if>
+        <where>
+            <if test="reqVO.subjectId != 0">
+                AND iea.subject_id = #{reqVO.subjectId}
+            </if>
+            <if test="reqVO.chapterId != 0">
+                AND iea.chapter_id = #{reqVO.chapterId}
+            </if>
+            <if test="reqVO.sectionId != 0">
+                AND iea.section_id = #{reqVO.sectionId}
+            </if>
+            <if test="reqVO.pattern != -1">
+                AND q.pattern = #{reqVO.pattern}
+            </if>
+        </where>
         AND q.deleted = 0
     </sql>
 

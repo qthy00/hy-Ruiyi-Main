@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.app.question.vo;
 
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
+import cn.iocoder.yudao.module.cms.enums.CmsQuestionPatternEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -22,7 +23,7 @@ public class AppCmsQuestionRespVO {
     private String content;
 
     @Schema(description = "题目类型")
-    private Long pattern;
+    private Integer pattern;
 
     @Schema(description = "选项")
     private String optionBox;

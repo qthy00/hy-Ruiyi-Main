@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecke
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.enums.CmsQuestionPatternEnum;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -41,6 +42,21 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
     @Resource
     private CmsContentService cmsContentService;
 
+
+
+    // 静态映射表：题目类型和对应的题型枚举
+    private static final Map<List<String>, CmsQuestionPatternEnum> QUESTION_PATTERN_MAP = new HashMap<>();
+
+    static {
+        QUESTION_PATTERN_MAP.put(Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题", "单选题"), CmsQuestionPatternEnum.SINGLE_SELECT);
+        QUESTION_PATTERN_MAP.put(Arrays.asList("多项选择题", "多选题"), CmsQuestionPatternEnum.MULTI_SELECT);
+        QUESTION_PATTERN_MAP.put(List.of("不定项选择题"), CmsQuestionPatternEnum.SINGLE_MULTI_SELECT);
+        QUESTION_PATTERN_MAP.put(List.of("判断题"), CmsQuestionPatternEnum.JUDGE);
+        QUESTION_PATTERN_MAP.put(List.of("填空题"), CmsQuestionPatternEnum.FILL_BLANK);
+        QUESTION_PATTERN_MAP.put(Arrays.asList("简答题", "案例题", "问答题", "论述题", "计算题"), CmsQuestionPatternEnum.SHORT_ANSWER);
+    }
+
+
     @Override
     public Long createExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO createReqVO) {
         // 插入
@@ -74,25 +90,12 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         content.setKeyword(null);
         content.setSubjected(updateReqVO.getSubjected());
 
-        List<String> singleChoiceTypes = Arrays.asList("最佳选择题", "共用题干单选题", "共用备选答案单选题", "单选题");
-        List<String> multipleChoiceTypes = Arrays.asList("多项选择题", "多选题");
-        List<String> sinMulChoiceTypes = List.of("不定项选择题");
-        List<String> shortAnswerTypes = Arrays.asList("简答题", "案例题", "问答题", "论述题", "计算题");
-        List<String> yesOrNoTypes = List.of("判断题");
-        List<String> gapFillingTypes = List.of("填空题");
-        //[0 单项,1多选,2判断,4填空,5 案例]
-        if (singleChoiceTypes.contains(obj.getType())) {
-            content.setPattern(0);
-        } else if (multipleChoiceTypes.contains(obj.getType())) {
-            content.setPattern(1);
-        } else if (sinMulChoiceTypes.contains(obj.getType())) {
-            content.setPattern(2);
-        } else if (yesOrNoTypes.contains(obj.getType())) {
-            content.setPattern(3);
-        } else if (gapFillingTypes.contains(obj.getType())) {
-            content.setPattern(4);
-        } else if (shortAnswerTypes.contains(obj.getType())) {
-            content.setPattern(5);
+        // 遍历映射表，找到匹配的题型并设置 题目类型
+        for (Map.Entry<List<String>, CmsQuestionPatternEnum> entry : QUESTION_PATTERN_MAP.entrySet()) {
+            if (entry.getKey().contains(obj.getType())) {
+                content.setPattern(entry.getValue().getCode());
+                break;
+            }
         }
         Long id = cmsContentService.insertContent(content, updateReqVO.getTableName());
         // 关联栏目和标签
