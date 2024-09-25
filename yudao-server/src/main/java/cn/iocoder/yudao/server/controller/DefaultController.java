@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.server.controller;
 
 // 这是一个自定义的类，用于包装API的响应结果。
-
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 // 这两个注解用于定义Spring MVC的控制器和请求映射。
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,13 +11,13 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
 /**
  * @author 好游-叶福东
  * @date 2024年04月08日 2:58
- * <p>
- * 代码说明：
- * 1. 默认 Controller，解决部分 module 未开启时的 404 提示。
- * 2. 如果入口pom功能未开启，则做对应提示
- * 3. @RestController标记的类会被 Spring 扫描和注册为一个 Spring Bean，作为处理 HTTP 请求的控制器。
- * 4. @RestController 是 Spring Framework 中的一个注解，用于创建 RESTful Web 服务。
- * 5. @RestController 是 复合注解，相当于同时使用了 @Controller 和 @ResponseBody。
+ *
+ *  代码说明：
+ *      1. 默认 Controller，解决部分 module 未开启时的 404 提示。
+ *      2. 如果入口pom功能未开启，则做对应提示
+ *      3. @RestController标记的类会被 Spring 扫描和注册为一个 Spring Bean，作为处理 HTTP 请求的控制器。
+ *      4. @RestController 是 Spring Framework 中的一个注解，用于创建 RESTful Web 服务。
+ *      5. @RestController 是 复合注解，相当于同时使用了 @Controller 和 @ResponseBody。
  */
 
 @RestController

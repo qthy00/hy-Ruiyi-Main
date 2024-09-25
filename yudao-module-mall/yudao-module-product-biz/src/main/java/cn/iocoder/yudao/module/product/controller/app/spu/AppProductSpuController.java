@@ -64,7 +64,6 @@ public class AppProductSpuController {
         if (CollUtil.isEmpty(list)) {
             return success(Collections.emptyList());
         }
-
         // 拼接返回
         list.forEach(spu -> spu.setSalesCount(spu.getSalesCount() + spu.getVirtualSalesCount()));
         List<AppProductSpuRespVO> voList = BeanUtils.toBean(list, AppProductSpuRespVO.class);
@@ -81,7 +80,6 @@ public class AppProductSpuController {
         if (CollUtil.isEmpty(pageResult.getList())) {
             return success(PageResult.empty(pageResult.getTotal()));
         }
-
         // 拼接返回
         pageResult.getList().forEach(spu -> spu.setSalesCount(spu.getSalesCount() + spu.getVirtualSalesCount()));
         PageResult<AppProductSpuRespVO> voPageResult = BeanUtils.toBean(pageResult, AppProductSpuRespVO.class);
@@ -105,12 +103,10 @@ public class AppProductSpuController {
         }
         // 获得商品 SKU
         List<ProductSkuDO> skus = productSkuService.getSkuListBySpuId(spu.getId());
-
         // 增加浏览量
         productSpuService.updateBrowseCount(id, 1);
         // 保存浏览记录
         productBrowseHistoryService.createBrowseHistory(getLoginUserId(), id);
-
         // 拼接返回
         spu.setBrowseCount(spu.getBrowseCount() + spu.getVirtualSalesCount());
         AppProductSpuDetailRespVO spuVO = BeanUtils.toBean(spu, AppProductSpuDetailRespVO.class)

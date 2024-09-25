@@ -1,0 +1,17 @@
+package cn.iocoder.yudao.module.statistic.enums;
+import cn.iocoder.yudao.framework.common.exception.ErrorCode;
+
+/**
+ * @author Lilia
+ * @Description 异常码枚举类
+ * @date 2024-09-10 9:54
+ **/
+public interface ErrorCodeConstants {
+
+    // ========== 题库错题本相关 6_001_001 ==========
+    ErrorCode CMS_EXAM_MISTAKES_NOT_EXISTS = new ErrorCode(6_001_001, "用户错题记录不存在");
+
+    ErrorCode CMS_ANSWER_RECORDS_NOT_EXISTS = new ErrorCode(6_001_002, "用户答题记录不存在");
+
+    ErrorCode CMS_EXAM_STATISTIC_NOT_EXISTS = new ErrorCode(6_001_003, "用户答题统计不存在");
+}

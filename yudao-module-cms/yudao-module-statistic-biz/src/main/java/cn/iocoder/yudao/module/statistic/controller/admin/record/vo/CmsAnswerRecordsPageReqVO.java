@@ -1,0 +1,37 @@
+package cn.iocoder.yudao.module.statistic.controller.admin.record.vo;
+
+import lombok.*;
+import java.util.*;
+import io.swagger.v3.oas.annotations.media.Schema;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import org.springframework.format.annotation.DateTimeFormat;
+import java.time.LocalDateTime;
+
+import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
+
+@Schema(description = "管理后台 - 用户答题记录分页 Request VO")
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+public class CmsAnswerRecordsPageReqVO extends PageParam {
+
+    @Schema(description = "用户唯一id", example = "21169")
+    private String uid;
+
+    @Schema(description = "所属题目ID", example = "9195")
+    private Long questionId;
+
+    @Schema(description = "用户的答案")
+    private String userAnswer;
+
+    @Schema(description = "是否正确")
+    private Boolean correct;
+
+    @Schema(description = "得分")
+    private Double score;
+
+    @Schema(description = "创建时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] createTime;
+
+}

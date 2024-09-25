@@ -4,6 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
 import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuPageReqVO;
 import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuPageReqVO;
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
@@ -12,7 +13,6 @@ import cn.iocoder.yudao.module.product.enums.spu.ProductSpuStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
-import java.util.Objects;
 import java.util.Set;
 
 @Mapper
@@ -29,11 +29,27 @@ public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
         LambdaQueryWrapperX<ProductSpuDO> queryWrapper = new LambdaQueryWrapperX<ProductSpuDO>()
                 .likeIfPresent(ProductSpuDO::getName, reqVO.getName())
                 .eqIfPresent(ProductSpuDO::getCategoryId, reqVO.getCategoryId())
+                .eqIfPresent(ProductSpuDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(ProductSpuDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(ProductSpuDO::getSort);
         appendTabQuery(tabType, queryWrapper);
         return selectPage(reqVO, queryWrapper);
     }
+
+    /**
+     * 根据商品id获取商品 SPU 分页列表数据
+     *
+     * @param reqVO 分页请求参数
+     * @return 商品 SPU 分页列表数据
+     */
+    default PageResult<ProductSpuDO> selectPageByIds(ProductSpuPageByIdsReqVO reqVO) {
+        LambdaQueryWrapperX<ProductSpuDO> queryWrapper = new LambdaQueryWrapperX<ProductSpuDO>()
+                .inIfPresent(ProductSpuDO::getId, reqVO.getSpuIds())
+                .orderByDesc(ProductSpuDO::getSort);
+        return selectPage(reqVO, queryWrapper);
+    }
+
+
 
     /**
      * 查询触发警戒库存的 SPU 数量
@@ -62,17 +78,17 @@ public interface ProductSpuMapper extends BaseMapperX<ProductSpuDO> {
         query.eq(ProductSpuDO::getStatus, ProductSpuStatusEnum.ENABLE.getStatus());
 
         // 排序逻辑
-        if (Objects.equals(pageReqVO.getSortField(), AppProductSpuPageReqVO.SORT_FIELD_SALES_COUNT)) {
-            query.last(String.format(" ORDER BY (sales_count + virtual_sales_count) %s, sort DESC, id DESC",
-                    pageReqVO.getSortAsc() ? "ASC" : "DESC"));
-        } else if (Objects.equals(pageReqVO.getSortField(), AppProductSpuPageReqVO.SORT_FIELD_PRICE)) {
-            query.orderBy(true, pageReqVO.getSortAsc(), ProductSpuDO::getPrice)
-                    .orderByDesc(ProductSpuDO::getSort).orderByDesc(ProductSpuDO::getId);
-        } else if (Objects.equals(pageReqVO.getSortField(), AppProductSpuPageReqVO.SORT_FIELD_CREATE_TIME)) {
-            query.orderBy(true, pageReqVO.getSortAsc(), ProductSpuDO::getCreateTime)
-                    .orderByDesc(ProductSpuDO::getSort).orderByDesc(ProductSpuDO::getId);
-        } else {
-            query.orderByDesc(ProductSpuDO::getSort).orderByDesc(ProductSpuDO::getId);
+        switch (pageReqVO.getSortField()) {
+            case AppProductSpuPageReqVO.SORT_FIELD_SALES_COUNT ->
+                    query.last(String.format(" ORDER BY (sales_count + virtual_sales_count) %s, sort DESC, id DESC",
+                            pageReqVO.getSortAsc() ? "ASC" : "DESC"));
+            case AppProductSpuPageReqVO.SORT_FIELD_PRICE ->
+                    query.orderBy(true, pageReqVO.getSortAsc(), ProductSpuDO::getPrice)
+                            .orderByDesc(ProductSpuDO::getSort).orderByDesc(ProductSpuDO::getId);
+            case AppProductSpuPageReqVO.SORT_FIELD_CREATE_TIME ->
+                    query.orderBy(true, pageReqVO.getSortAsc(), ProductSpuDO::getCreateTime)
+                            .orderByDesc(ProductSpuDO::getSort).orderByDesc(ProductSpuDO::getId);
+            case null, default -> query.orderByDesc(ProductSpuDO::getSort).orderByDesc(ProductSpuDO::getId);
         }
         return selectPage(pageReqVO, query);
     }

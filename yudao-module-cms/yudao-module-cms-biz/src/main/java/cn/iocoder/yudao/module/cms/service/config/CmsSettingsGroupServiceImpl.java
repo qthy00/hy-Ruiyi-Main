@@ -1,7 +1,5 @@
 package cn.iocoder.yudao.module.cms.service.config;
 
-import cn.hutool.log.Log;
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -9,17 +7,13 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsSettingsGroupDO;
 import cn.iocoder.yudao.module.cms.controller.admin.config.vo.*;
 import cn.iocoder.yudao.module.cms.dal.mysql.config.CmsSettingsGroupMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.Resource;
-import org.apache.velocity.runtime.directive.Foreach;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.SETTINGS_GROUP_NOT_EXISTS;

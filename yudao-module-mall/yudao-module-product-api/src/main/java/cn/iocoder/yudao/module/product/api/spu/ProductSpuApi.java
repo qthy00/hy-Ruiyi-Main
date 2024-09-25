@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.module.product.api.spu;
 
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
 
 import java.util.Collection;
@@ -20,6 +23,8 @@ public interface ProductSpuApi {
      * @return SPU 数组
      */
     List<ProductSpuRespDTO> getSpuList(Collection<Long> ids);
+
+    PageResult<ProductSpuPageRespVO> getSpuPage(ProductSpuPageByIdsReqVO reqVO);
 
     /**
      * 批量查询 SPU 数组，并且校验是否 SPU 是否有效。

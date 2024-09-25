@@ -8,15 +8,20 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializer;
-
 /**
- * Redis 配置类
- */
+ * @author Lilia
+ * @Description Redis 配置类
+ * @date 2024-09-18 3:21
+ **/
+
 @AutoConfiguration
 public class YudaoRedisAutoConfiguration {
 
     /**
      * 创建 RedisTemplate Bean，使用 JSON 序列化方式
+     * redis 序列化的工具配置类
+     * @param factory Redis 工厂
+     * @return RedisTemplate Bean
      */
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {

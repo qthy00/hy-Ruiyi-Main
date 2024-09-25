@@ -120,5 +120,10 @@ public class CmsColumnDO extends BaseDO {
      */
     private Integer level;
 
+    /**
+     * 该栏目下的商品ID合集
+     */
+    private String spuIds;
+
 
 }

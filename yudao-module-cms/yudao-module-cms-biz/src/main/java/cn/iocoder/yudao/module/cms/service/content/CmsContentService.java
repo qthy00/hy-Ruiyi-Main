@@ -5,6 +5,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassification
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -89,4 +91,16 @@ public interface CmsContentService {
     List<CmsClassificationsRespVO> getClassifications(Long id, String tableName, Long siteId);
 
     void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId);
+
+    List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO);
+
+    /**
+     * 获取错题集下的练习题目
+     *
+     * @param reqVO 更新信息
+     * @return 获取错题集下的练习题目
+     */
+    List<AppCmsQuestionRespVO> getWrongQuestionList(AppCmsQuestionReqVO reqVO);
+
+    List<AppCmsQuestionRespVO> getDayQuestionList(AppCmsQuestionReqVO reqVO);
 }

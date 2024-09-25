@@ -26,11 +26,10 @@
 
 
     <modules>
-        <!-- Maven 依赖版本管理 功能模块-->
-
         <module>yudao-module-cms-api</module>
         <module>yudao-module-cms-biz</module>
-
+        <module>yudao-module-statistic-api</module>
+        <module>yudao-module-statistic-biz</module>
     </modules>
 
 

@@ -1,0 +1,12 @@
+@startuml
+
+autonumber
+Client -> Server: GET /app-api/product/spu/cms-list
+Server -> Server: 获取所有spu
+Server -> Server: 获取所有spu的规格
+
+newpage
+autonumber
+Client -> Server: 请求向栏目下添加商品 POST /admin-api/category/add-spu
+
+@enduml

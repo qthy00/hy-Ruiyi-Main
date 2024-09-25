@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.content;
 
+import cn.iocoder.yudao.module.cms.enums.CmsQuestionPatternEnum;
 import lombok.*;
 
 import java.time.LocalDateTime;

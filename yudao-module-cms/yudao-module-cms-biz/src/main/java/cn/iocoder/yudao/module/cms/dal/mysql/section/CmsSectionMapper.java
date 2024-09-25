@@ -3,9 +3,12 @@ package cn.iocoder.yudao.module.cms.dal.mysql.section;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.*;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -30,4 +33,7 @@ public interface CmsSectionMapper extends BaseMapperX<CmsSectionDO> {
         return selectList(new LambdaQueryWrapperX<CmsSectionDO>()
                 .orderByDesc(CmsSectionDO::getMyOrder));
     };
+
+    List<AppCmsSectionRespVO> getMistakesSectionList(@Param("reqVO") AppMistakeChapterReqVO reqVO);
+
 }

@@ -5,14 +5,16 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
-import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
+import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +54,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     @Resource
     private CmsSubjectService cmsSubjectService;
     @Resource
-    private CmsColumnSubjectMapper cmsColumnSubjectMapper;
+    private ProductSpuApi productSpuApi;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -368,6 +370,74 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         List<CmsSubjectTreeVO> tree = cmsSubjectService.getSubjectTree(id);
         respVO.setSubjectTree(tree);
         return respVO;
+    }
+
+    @Override
+    public boolean addGoods(CmsCateAddGoodsReqVO reqVO) {
+        // 将 spuIds 转换为逗号分隔的字符串
+        String spuIdsStr = StrUtil.join(",", reqVO.getSpuIds());
+        // 创建更新对象
+        CmsColumnDO update = new CmsColumnDO()
+                .setSpuIds(spuIdsStr)
+                .setId(reqVO.getId());
+        // 更新数据库，并检查返回结果
+        int rowsAffected = cmsColumnMapper.updateById(update);
+        return rowsAffected > 0;
+    }
+
+    @Override
+    public PageResult<ProductSpuPageRespVO> getSpuPage(CmsCateSpuReqVO reqVO) {
+        CmsColumnDO cmsColumnDO = cmsColumnMapper.selectById(reqVO.getCategoryId());
+        String ids = cmsColumnDO.getSpuIds();
+        Set<Long> spuIds = Arrays.stream(ids.split(","))
+                .map(String::trim)            // 去除可能的空白字符
+                .filter(s -> !s.isEmpty())    // 过滤空字符串，避免异常
+                .map(Long::parseLong)         // 将字符串转换为 Long
+                .collect(Collectors.toSet()); // 收集成 Set
+
+        ProductSpuPageByIdsReqVO spuReq = new ProductSpuPageByIdsReqVO().setSpuIds(spuIds);
+        spuReq.setPageNo(reqVO.getPageNo());
+        spuReq.setPageSize(reqVO.getPageSize());
+
+        return productSpuApi.getSpuPage(spuReq);
+    }
+
+    @Override
+    public boolean removeGoods(CmsCateAddGoodsReqVO reqVO) {
+        // 如果传入的 spuIds 为空，则不需要进行操作
+        if (reqVO.getSpuIds() == null || reqVO.getSpuIds().isEmpty()) {
+            return false;
+        }
+
+        CmsColumnDO cmsColumnDO = cmsColumnMapper.selectById(reqVO.getId());
+        if (cmsColumnDO == null) {
+            return false;
+        }
+        // 获取现有的 spuIds 字符串
+        String ids = cmsColumnDO.getSpuIds();
+        if (ids == null || ids.isEmpty()) {
+            return false;
+        }
+        // 将现有的 spuIds 转换为 Set<Long>
+        Set<Long> existIds = Arrays.stream(ids.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .map(Long::parseLong)
+                .collect(Collectors.toSet());
+
+        for (Integer spuId : reqVO.getSpuIds()) {
+            existIds.remove(spuId.longValue());
+        }
+
+        String spuIdsStr = StrUtil.join(",", existIds);
+        // 创建更新对象
+        CmsColumnDO update = new CmsColumnDO()
+                .setSpuIds(spuIdsStr)
+                .setId(reqVO.getId());
+
+        // 更新数据库，并检查返回结果
+        int rowsAffected = cmsColumnMapper.updateById(update);
+        return rowsAffected > 0;
     }
 
     private Long getParentIdByName(String parentName) {

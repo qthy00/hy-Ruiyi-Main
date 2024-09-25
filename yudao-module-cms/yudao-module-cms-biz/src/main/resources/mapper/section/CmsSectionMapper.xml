@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper">
+
+    <select id="getMistakesSectionList" resultType="cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO">
+        SELECT a.section_id AS id, a.section_name AS name, a.chapter_id, a.chapter_name,
+               COUNT(m.question_id) AS total
+        FROM member_exam_mistakes m
+        JOIN cms_info_exam_assign a
+        ON m.question_id = a.info_id
+        WHERE m.uid = #{reqVO.uid}
+        <if test="reqVO.categoryId != 0">
+            AND a.category_id = #{reqVO.categoryId}
+        </if>
+        AND a.subject_id = #{reqVO.subjectId}
+        AND m.deleted = 0
+        GROUP BY a.section_id
+        ORDER BY a.section_id
+    </select>
+</mapper>

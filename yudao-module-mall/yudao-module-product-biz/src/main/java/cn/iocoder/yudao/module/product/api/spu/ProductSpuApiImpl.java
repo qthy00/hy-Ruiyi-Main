@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.product.api.spu;
 
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuRespDTO;
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
 import cn.iocoder.yudao.module.product.service.spu.ProductSpuService;
@@ -28,6 +31,12 @@ public class ProductSpuApiImpl implements ProductSpuApi {
     public List<ProductSpuRespDTO> getSpuList(Collection<Long> ids) {
         List<ProductSpuDO> spus = spuService.getSpuList(ids);
         return BeanUtils.toBean(spus, ProductSpuRespDTO.class);
+    }
+
+    @Override
+    public PageResult<ProductSpuPageRespVO> getSpuPage(ProductSpuPageByIdsReqVO reqVO) {
+        PageResult<ProductSpuDO> spus = spuService.getSpuPageByIds(reqVO);
+        return BeanUtils.toBean(spus, ProductSpuPageRespVO.class);
     }
 
     @Override

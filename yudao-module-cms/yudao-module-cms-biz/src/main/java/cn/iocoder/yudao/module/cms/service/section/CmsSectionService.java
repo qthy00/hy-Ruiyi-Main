@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.section;
 
+import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
@@ -51,4 +53,10 @@ public interface CmsSectionService {
      */
     List<CmsSectionDO> getSectionList();
 
+    /**
+     * 获得错题集相关的小节列表和题目数量
+     * @param reqVO 请求参数（uid， subjectId， categoryId）
+     * @return 小节列表
+     */
+    List<AppCmsSectionRespVO> getMistakesSectionList(AppMistakeChapterReqVO reqVO);
 }

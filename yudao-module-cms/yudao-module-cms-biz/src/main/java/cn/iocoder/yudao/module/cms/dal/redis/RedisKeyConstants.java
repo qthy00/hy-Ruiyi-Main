@@ -1,0 +1,24 @@
+package cn.iocoder.yudao.module.cms.dal.redis;
+
+/**
+ * @author Lilia
+ * @Description 题库中使用的 Redis Key 枚举类
+ * @date 2024-09-17 5:41
+ **/
+public interface RedisKeyConstants {
+    /**
+     * 每日一练的缓存
+     * KEY 格式：exercise_day:{date(YY-MM-DD):subjectId}
+     * VALUE 数据格式 String, 题目合集
+     */
+    String EXERCISE_DAY = "exercise_day:";
+
+    /**
+     * 分类列表的缓存
+     * KEY 格式：exercise_category: + subjectId
+     * VALUE 数据格式 String, 列表
+     */
+    String EXERCISE_CATEGORY = "exercise_category";
+
+
+}

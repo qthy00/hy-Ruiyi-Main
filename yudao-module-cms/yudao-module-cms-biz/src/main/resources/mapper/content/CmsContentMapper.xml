@@ -126,16 +126,6 @@
         ORDER BY q.id DESC
     </select>
 
-<!--    <select id="getContentDetail" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">-->
-<!--        SELECT i.*, ict.category_id, ict.subject_id-->
-<!--        FROM  ${tableName} i-->
-<!--        JOIN cms_column_info_tag ict ON i.id = ict.info_id-->
-<!--        WHERE ict.category_id = #{reqVO.classId}-->
-<!--        AND i.id = #{reqVO.id}-->
-<!--        limit 1-->
-<!--    </select>-->
-
-
     <select id="getClassifications" resultType="cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO">
         SELECT qa.category_id, qa.category_name, qa.subject_id, qa.subject_name, qa.chapter_id, qa.chapter_name, qa.section_id, qa.section_name
         FROM ${tableName} i
@@ -144,5 +134,112 @@
     </select>
 
 
+    <!-- 查询指定章节的信息记录数 -->
+    <select id="selectTotalCountByChapterId" resultType="int">
+        SELECT COUNT(*)
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.chapter_id = #{chapterId}
+        AND q.deleted = 0
+        ORDER BY q.id DESC
+    </select>
 
+    <!-- 查询多个章节的信息记录数 -->
+    <select id="selectTotalCountByChapterIds" resultType="map">
+        SELECT iea.chapter_id AS chapterId, COUNT(*) AS total
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE q.deleted = 0
+        <if test="chapterIds != null and chapterIds.size() > 0">
+            AND iea.chapter_id IN
+            <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+                #{chapterId}
+            </foreach>
+        </if>
+        GROUP BY iea.chapter_id
+    </select>
+
+    <!-- 查询多个小节的信息记录数 -->
+    <select id="selectTotalCountBySectionIds" resultType="map">
+        SELECT iea.section_id AS sectionId, COUNT(*) AS total
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.section_id IN
+        <foreach collection="sectionIds" item="sectionId" open="(" separator="," close=")">
+            #{sectionId}
+        </foreach>
+        AND q.deleted = 0
+        GROUP BY iea.section_id
+    </select>
+
+
+    <sql id="baseSelectFieldsHeader">
+        SELECT q.id, q.pattern, q.content, q.option_box, q.answer, q.analysis, q.point
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+    </sql>
+
+    <sql id="baseSelectFieldsOptions">
+        <where>
+            <if test="reqVO.subjectId != 0">
+                AND iea.subject_id = #{reqVO.subjectId}
+            </if>
+            <if test="reqVO.chapterId != 0">
+                AND iea.chapter_id = #{reqVO.chapterId}
+            </if>
+            <if test="reqVO.sectionId != 0">
+                AND iea.section_id = #{reqVO.sectionId}
+            </if>
+            <if test="reqVO.pattern != -1">
+                AND q.pattern = #{reqVO.pattern}
+            </if>
+        </where>
+        AND q.deleted = 0
+    </sql>
+
+    <sql id="baseSelectFieldsFooter">
+        GROUP BY q.id
+        ORDER BY RAND()
+        <if test="reqVO.amount > 0 ">
+            LIMIT #{reqVO.amount}
+        </if>
+    </sql>
+
+
+    <select id="selectQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        <include refid="baseSelectFieldsOptions"/>
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
+
+
+    <select id="selectAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        JOIN member_exam_records m ON q.id = m.question_id AND m.uid = #{reqVO.uid}
+        <include refid="baseSelectFieldsOptions"/>
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
+
+    <select id="selectUnansweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        LEFT JOIN member_exam_records m ON q.id = m.question_id AND m.uid = #{reqVO.uid}
+        <include refid="baseSelectFieldsOptions"/>
+        AND m.question_id IS NULL
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
+
+
+    <select id="selectWrongAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        JOIN member_exam_mistakes m ON q.id = m.question_id AND m.uid = #{reqVO.uid}
+        <include refid="baseSelectFieldsOptions"/>
+        AND m.deleted = 0
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
+
+    <select id="getDayQuestionList" resultType="cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO">
+        <include refid="baseSelectFieldsHeader"/>
+        <include refid="baseSelectFieldsOptions"/>
+        <include refid="baseSelectFieldsFooter"/>
+    </select>
 </mapper>
