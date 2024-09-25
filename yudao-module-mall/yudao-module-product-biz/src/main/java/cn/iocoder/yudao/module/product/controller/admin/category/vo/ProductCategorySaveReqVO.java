@@ -34,4 +34,7 @@ public class ProductCategorySaveReqVO {
     @Schema(description = "分类描述", example = "描述")
     private String description;
 
+    @Schema(description = "关联CMS分类的编号集", example = "1,2,3")
+    private Long cmsIds;
+
 }

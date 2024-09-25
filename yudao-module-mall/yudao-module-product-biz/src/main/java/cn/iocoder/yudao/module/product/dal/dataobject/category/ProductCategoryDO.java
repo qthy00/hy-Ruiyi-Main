@@ -58,5 +58,9 @@ public class ProductCategoryDO extends BaseDO {
      * 枚举 {@link CommonStatusEnum}
      */
     private Integer status;
+    /**
+     * 关联的cms分类编号
+     */
+    private Long cmsIds;
 
 }
