@@ -6,11 +6,9 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
 import cn.iocoder.yudao.module.product.controller.admin.category.vo.ProductCategoryListReqVO;
-import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSkuSaveReqVO;
-import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuPageReqVO;
-import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuSaveReqVO;
-import cn.iocoder.yudao.module.product.controller.admin.spu.vo.ProductSpuUpdateStatusReqVO;
+import cn.iocoder.yudao.module.product.controller.admin.spu.vo.*;
 import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuPageReqVO;
 import cn.iocoder.yudao.module.product.dal.dataobject.category.ProductCategoryDO;
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
@@ -155,6 +153,15 @@ public class ProductSpuServiceImpl implements ProductSpuService {
     @Override
     public void updateBrowseCount(Long id, int incrCount) {
         productSpuMapper.updateBrowseCount(id, incrCount);
+    }
+
+    @Override
+    public PageResult<ProductSpuDO> getSpuPageByIds(ProductSpuPageByIdsReqVO reqVO) {
+        if (CollUtil.isEmpty(reqVO.getSpuIds())) {
+            return null;
+        }
+
+        return productSpuMapper.selectPageByIds(reqVO);
     }
 
     @Override

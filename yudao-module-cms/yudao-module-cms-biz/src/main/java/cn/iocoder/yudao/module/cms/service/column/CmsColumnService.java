@@ -2,7 +2,9 @@ package cn.iocoder.yudao.module.cms.service.column;
 
 import java.util.*;
 
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -82,4 +84,19 @@ public interface CmsColumnService {
     List<CmsColumnDO> getEnableCategoryList();
 
     CmsColumnSubjectTreeVO getSubjectInfo(Long id);
+
+    /**
+     * 向指定栏目下添加所属的商品ID
+     * @param reqVO  包含ids
+     * @return 是否成功
+     */
+    boolean addGoods(CmsCateAddGoodsReqVO reqVO);
+    /**
+     * 向指定栏目下所属的商品列表
+     * @param pageReqVO  分页请求
+     * @return 是否成功
+     */
+    PageResult<ProductSpuPageRespVO> getSpuPage(CmsCateSpuReqVO pageReqVO);
+
+    boolean removeGoods(CmsCateAddGoodsReqVO reqVO);
 }

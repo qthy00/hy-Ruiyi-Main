@@ -1,8 +1,11 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column;
 
 import cn.iocoder.yudao.framework.common.core.KeyValue;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.excel.core.enums.ExcelColumn;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
@@ -48,6 +51,25 @@ public class CmsColumnController {
 
     @Resource
     private DictDataApi dictDataApi;
+
+    @GetMapping("/spu-page")
+    @Operation(summary = "获得栏目信息及标签列表")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
+    public CommonResult<PageResult<ProductSpuPageRespVO>> getSpuPage(@Valid CmsCateSpuReqVO pageReqVO) {
+        return success(cmsColumnService.getSpuPage(pageReqVO));
+    }
+
+    @PutMapping("/add-spu")
+    @Operation(summary = "向栏目下添加商品")
+    public CommonResult<Boolean> addGoods(@Valid @RequestBody CmsCateAddGoodsReqVO ReqVO) {
+        return success(cmsColumnService.addGoods(ReqVO));
+    }
+
+    @PutMapping("/remove-spu")
+    @Operation(summary = "移除栏目下商品")
+    public CommonResult<Boolean> removeGoods(@Valid @RequestBody CmsCateAddGoodsReqVO ReqVO) {
+        return success(cmsColumnService.removeGoods(ReqVO));
+    }
 
     @PostMapping("/create")
     @Operation(summary = "创建栏目管理")
@@ -116,8 +138,6 @@ public class CmsColumnController {
         CmsColumnTagRespVO respVO = cmsColumnService.getColumnTagList(id, siteId);
         return success(respVO);
     }
-
-
 
     @GetMapping("/list")
     @Operation(summary = "获得栏目列表")
