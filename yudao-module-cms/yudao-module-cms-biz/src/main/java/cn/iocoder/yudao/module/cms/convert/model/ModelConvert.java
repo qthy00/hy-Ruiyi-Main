@@ -1,0 +1,45 @@
+package cn.iocoder.yudao.module.cms.convert.model;
+
+import cn.hutool.core.convert.Convert;
+import cn.iocoder.yudao.module.cms.utils.ModelUtils;
+import com.alibaba.excel.converters.Converter;
+import com.alibaba.excel.enums.CellDataTypeEnum;
+import com.alibaba.excel.metadata.GlobalConfiguration;
+import com.alibaba.excel.metadata.data.ReadCellData;
+import com.alibaba.excel.metadata.property.ExcelContentProperty;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024/4/25 18:27
+ **/
+@Slf4j
+public class ModelConvert implements Converter<Object> {
+    @Override
+    public Class<?> supportJavaTypeKey() {
+        throw new UnsupportedOperationException("暂不支持，也不需要");
+    }
+
+    @Override
+    public CellDataTypeEnum supportExcelTypeKey() {
+        throw new UnsupportedOperationException("暂不支持，也不需要");
+    }
+
+    /*
+    * 将Excel文件中的数据转换成对应的Java数据
+    * */
+    @Override
+    public Object convertToJavaData(ReadCellData readCellData, ExcelContentProperty contentProperty,
+                                    GlobalConfiguration globalConfiguration) {
+        String label = readCellData.getStringValue();
+        String tableName = ModelUtils.getInstance().getModelTableName(label);
+        if (tableName == null) {
+            log.error("[convertToJavaData][label({}) 解析不掉]", label);
+            return null;
+        }
+        // 将 value 转换成对应的属性
+        Class<?> fieldClazz = contentProperty.getField().getType();
+        return Convert.convert(fieldClazz, tableName);
+    }
+}

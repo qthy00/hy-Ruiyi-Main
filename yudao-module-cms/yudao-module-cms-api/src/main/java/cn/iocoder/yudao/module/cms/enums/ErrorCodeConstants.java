@@ -1,0 +1,69 @@
+package cn.iocoder.yudao.module.cms.enums;
+import cn.iocoder.yudao.framework.common.exception.ErrorCode;
+
+/**
+ * @author 好游-叶福东
+ * @date 2024年04月16日 16:18
+ *
+ *  代码说明：
+ *      1.异常处理，异常情况的合集
+ *      2.
+ */
+
+
+
+public interface ErrorCodeConstants {
+
+    // ========== 系统配置 3_001_001 ==========
+    ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(3_001_001, "记录不存在");
+    ErrorCode SITE_NOT_EXISTS = new ErrorCode(3_001_002, "网站管理不存在");
+    ErrorCode FRIEND_LINK_NOT_EXISTS = new ErrorCode(3_001_003, "网站友链配置不存在");
+    ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(3_001_004, "网站基础设置不存在");
+    ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(3_001_005, "数据表管理不存在");
+    ErrorCode DATA_TABLE_IMPORT_NULL = new ErrorCode(3_001_006, "导入的表不存在");
+    ErrorCode DATA_TABLE_IMPORT_COLUMNS_NULL = new ErrorCode(3_001_007, "导入的字段不存在");
+    ErrorCode DATA_TABLE_INFO_COMMENT_IS_NULL = new ErrorCode(3_001_008, "数据表的表注释未填写");
+    ErrorCode DATA_TABLE_INFO_COLUMN_COMMENT_IS_NULL = new ErrorCode(3_001_009, "数据表中的字段({})注释未填写");
+    ErrorCode DATA_TABLE_EXISTS = new ErrorCode(3_001_010, "表定义已经存在");
+    ErrorCode SETTINGS_GROUP_NOT_EXISTS = new ErrorCode(3_001_011, "组合数据不存在");
+    ErrorCode SETTINGS_GROUP_DATA_NOT_EXISTS = new ErrorCode(3_001_012, "组合数据详情不存在");
+
+    //========== 栏目配置 3_002_000 ==========
+    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(3_002_001, "栏目管理不存在");
+    ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(3_002_002, "栏目存在子栏目管理，无法删除");
+    ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(3_002_003,"父级栏目不存在");
+    ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(3_002_004, "不能设置自己为父栏目管理");
+    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(3_002_005, "同级目录目下已经存在该栏目名称的栏目");
+    ErrorCode COLUMN_MANAGER_PARENT_IS_CHILD = new ErrorCode(3_002_006, "不能设置自己的子栏目为父级");
+    ErrorCode COLUMN_IMPORT_LIST_IS_EMPTY = new ErrorCode(3_002_007, "导入栏目数据不能为空！");
+    ErrorCode COLUMN_CREATE_NAME_NOT_NULL = new ErrorCode(3_002_008, "栏目名称不能为空！");
+    ErrorCode COLUMN_CREATE_PATH_NOT_NULL = new ErrorCode(3_002_009, "栏目路径不能为空！");
+    ErrorCode COLUMN_CREATE_TABLE_NAME_NOT_NULL = new ErrorCode(3_002_010, "栏目所属模型不能为空！");
+    ErrorCode COLUMN_NAME_EXISTS = new ErrorCode(3_002_011, "已存在名为【{}】的栏目！");
+    ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(3_002_012, "同级目录目下已经存在该栏目路径的栏目！");
+    ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(3_002_013, "不能在终极栏目下添加子栏目！");
+    ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(3_002_014, "科目不存在！");
+    ErrorCode CMS_SUBJECT_HAS_CHAPTER = new ErrorCode(3_002_015, "科目下还有章节，无法直接删除！");
+
+
+    ErrorCode COLUMN_DATA_UPDATE_ERROR = new ErrorCode(3_002_014, "栏目信息更新失败！");
+
+    // ========== 章节 编号 ==========
+    ErrorCode CMS_CHAPTER_NOT_EXISTS = new ErrorCode(3_003_001, "章节不存在");
+    ErrorCode CMS_CHAPTER_HAS_SECTION = new ErrorCode(3_003_002, "章节下还有小节，无法直接删除！");
+
+    // ========== 章节下的小节 编号 ==========
+    ErrorCode CMS_SECTION_NOT_EXISTS = new ErrorCode(3_004_001, "章节下的小节不存在");
+
+
+
+    //========== 信息管理 3_003_000 ==========
+    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(3_003_001, "用户评论不存在");
+    ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(3_003_002, "用户反馈不存在");
+    ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(3_003_003, "专区管理不存在");
+    ErrorCode CONTENT_NOT_EXISTS = new ErrorCode(3_003_004, "所操作的信息不存在");
+
+    ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(3_003_005, "试题-待确认答案表（采集数据）不存在");
+
+
+}

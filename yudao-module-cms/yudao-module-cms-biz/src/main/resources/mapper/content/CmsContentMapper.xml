@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper">
+    <!-- 分页查询 -->
+    <select id="selectByCateId" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
+        SELECT q.id, q.pattern, q.content, q.num, q.correct_num
+        FROM  ${tableName} q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.category_id = #{reqVO.categoryId}
+        AND q.subjected = #{reqVO.subjected}
+        <if test="reqVO.subjectId != null">
+            AND iea.subject_id = #{reqVO.subjectId}
+        </if>
+        <if test="reqVO.chapterId != null">
+            AND iea.chapter_id = #{reqVO.chapterId}
+        </if>
+        <if test="reqVO.sectionId != null">
+            AND iea.section_id = #{reqVO.sectionId}
+        </if>
+        <if test="reqVO.infoOriginal != null">
+            AND q.question_type = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.pattern != null">
+            AND q.pattern = #{reqVO.pattern}
+        </if>
+        <if test="reqVO.origin != null">
+            AND q.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
+        </if>
+        <if test="reqVO.title != null">
+            AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        AND q.deleted = 0
+        ORDER BY q.id DESC
+        LIMIT #{offset}, #{reqVO.pageSize};
+    </select>
+    <!-- 查询总记录数 -->
+    <select id="selectTotalCountByCateId" resultType="long">
+        SELECT COUNT(*)
+        FROM  ${tableName} q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.category_id = #{reqVO.categoryId}
+        AND q.subjected = #{reqVO.subjected}
+        <if test="reqVO.subjectId != null">
+            AND iea.subject_id = #{reqVO.subjectId}
+        </if>
+        <if test="reqVO.chapterId != null">
+            AND iea.chapter_id = #{reqVO.chapterId}
+        </if>
+        <if test="reqVO.sectionId != null">
+            AND iea.section_id = #{reqVO.sectionId}
+        </if>
+        <if test="reqVO.infoOriginal != null">
+            AND q.question_type = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.pattern != null">
+            AND q.pattern = #{reqVO.pattern}
+        </if>
+        <if test="reqVO.origin != null">
+            AND q.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
+        </if>
+        <if test="reqVO.title != null">
+            AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        AND q.deleted = 0
+        ORDER BY q.id DESC
+    </select>
+    <!-- 分页查询回收站列表 -->
+    <select id="selectRecycleContent" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
+        SELECT q.id, q.pattern, q.content, q.num, q.correct_num
+        FROM  ${tableName} q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.category_id = #{reqVO.categoryId}
+        <if test="reqVO.subjectId != null">
+            AND iea.subject_id = #{reqVO.subjectId}
+        </if>
+        <if test="reqVO.chapterId != null">
+            AND iea.chapter_id = #{reqVO.chapterId}
+        </if>
+        <if test="reqVO.sectionId != null">
+            AND iea.section_id = #{reqVO.sectionId}
+        </if>
+        <if test="reqVO.infoOriginal != null">
+            AND q.question_type = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.pattern != null">
+            AND q.pattern = #{reqVO.pattern}
+        </if>
+        <if test="reqVO.origin != null">
+            AND q.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
+        </if>
+        <if test="reqVO.title != null">
+            AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        AND q.deleted = 1
+        ORDER BY q.id DESC
+        LIMIT #{offset}, #{reqVO.pageSize};
+    </select>
+    <!-- 查询总记录数 -->
+    <select id="selectTotalCountRecycle" resultType="long">
+        SELECT COUNT(*)
+        FROM  ${tableName} q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        WHERE iea.category_id = #{reqVO.categoryId}
+        <if test="reqVO.subjectId != null">
+            AND iea.subject_id = #{reqVO.subjectId}
+        </if>
+        <if test="reqVO.chapterId != null">
+            AND iea.chapter_id = #{reqVO.chapterId}
+        </if>
+        <if test="reqVO.sectionId != null">
+            AND iea.section_id = #{reqVO.sectionId}
+        </if>
+        <if test="reqVO.infoOriginal != null">
+            AND q.question_type = #{reqVO.infoOriginal}
+        </if>
+        <if test="reqVO.pattern != null">
+            AND q.pattern = #{reqVO.pattern}
+        </if>
+        <if test="reqVO.origin != null">
+            AND q.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
+        </if>
+        <if test="reqVO.title != null">
+            AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
+        </if>
+        AND q.deleted = 1
+        ORDER BY q.id DESC
+    </select>
+
+<!--    <select id="getContentDetail" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">-->
+<!--        SELECT i.*, ict.category_id, ict.subject_id-->
+<!--        FROM  ${tableName} i-->
+<!--        JOIN cms_column_info_tag ict ON i.id = ict.info_id-->
+<!--        WHERE ict.category_id = #{reqVO.classId}-->
+<!--        AND i.id = #{reqVO.id}-->
+<!--        limit 1-->
+<!--    </select>-->
+
+
+    <select id="getClassifications" resultType="cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO">
+        SELECT qa.category_id, qa.category_name, qa.subject_id, qa.subject_name, qa.chapter_id, qa.chapter_name, qa.section_id, qa.section_name
+        FROM ${tableName} i
+        JOIN cms_info_exam_assign qa ON i.id = qa.info_id
+        WHERE i.id = #{id}
+    </select>
+
+
+
+</mapper>

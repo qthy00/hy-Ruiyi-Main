@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+
+    <!-- Maven 模型版本 -->
+    <modelVersion>4.0.0</modelVersion>
+    <!-- 项目的唯一标识符 -->
+    <artifactId>yudao-module-cms</artifactId>
+    <!-- 项目打包方式 -->
+    <packaging>pom</packaging>
+    <!-- 项目名称 -->
+    <name>${project.artifactId}</name>
+    <!-- 项目描述 -->
+    <description>
+        cms内容管理
+    </description>
+
+    <!-- 用于指定当前项目的父项目信息 -->
+    <parent>
+        <groupId>cn.iocoder.boot</groupId>
+        <artifactId>yudao</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+
+    <modules>
+        <!-- Maven 依赖版本管理 功能模块-->
+
+        <module>yudao-module-cms-api</module>
+        <module>yudao-module-cms-biz</module>
+
+    </modules>
+
+
+
+
+</project>

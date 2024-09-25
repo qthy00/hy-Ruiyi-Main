@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+
+    <!-- Maven 模型版本 -->
+    <modelVersion>4.0.0</modelVersion>
+    <!-- 项目打包方式 -->
+    <packaging>pom</packaging>
+    <!-- 项目名称 -->
+    <artifactId>yudao-framework</artifactId>
+    <!-- 项目描述 -->
+    <description>
+        该包是技术组件，每个子包，代表一个组件。每个组件包括两部分：
+        1. core 包：是该组件的核心封装
+        2. config 包：是该组件基于 Spring 的配置
+        技术组件，也分成两类：
+        1. 框架组件：和我们熟悉的 MyBatis、Redis 等等的拓展
+        2. 业务组件：和业务相关的组件的封装，例如说数据字典、操作日志等等。
+        如果是业务组件，Maven 名字会包含 biz
+    </description>
+    <!-- 项目的URL -->
+    <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
+
+
+    <!-- 用于指定当前项目的父项目信息 -->
+    <parent>
+        <artifactId>yudao</artifactId>
+        <groupId>cn.iocoder.boot</groupId>
+        <version>${revision}</version>
+    </parent>
+
+
+    <!-- 模块列表 -->
+    <modules>
+        <!-- 定义基础 pojo 类、枚举、工具类等 -->
+        <module>yudao-common</module>
+        <!-- 数据权限 -->
+        <module>yudao-spring-boot-starter-biz-data-permission</module>
+        <!-- 地区 & IP 库 -->
+        <module>yudao-spring-boot-starter-biz-ip</module>
+        <!-- SaaS 多租户 -->
+        <module>yudao-spring-boot-starter-biz-tenant</module>
+        <!-- Excel 导入导出，基于 EasyExcel 实现 -->
+        <module>yudao-spring-boot-starter-excel</module>
+        <!-- 定时任务，基于 Quartz 实现，支持集群模式-->
+        <module>yudao-spring-boot-starter-job</module>
+        <!-- 服务监控，提供链路追踪、日志服务、指标收集等功能 -->
+        <module>yudao-spring-boot-starter-monitor</module>
+        <!-- 消息队列，基于 Redis 实现，支持集群消费和广播消费-->
+        <module>yudao-spring-boot-starter-mq</module>
+        <!-- 数据库操作，基于 MyBatis Plus 实现-->
+        <module>yudao-spring-boot-starter-mybatis</module>
+        <!-- 服务保障，提供幂等、分布式锁、限流、熔断等功能-->
+        <module>yudao-spring-boot-starter-protection</module>
+        <!-- 缓存操作，基于 Spring Data Redis + Redisson 实现-->
+        <module>yudao-spring-boot-starter-redis</module>
+        <!-- 认证授权，基于 Spring Security 实现 -->
+        <module>yudao-spring-boot-starter-security</module>
+        <!-- 单元测试，基于 Junit + Mockito 实现 -->
+        <module>yudao-spring-boot-starter-test</module>
+        <!-- Web 封装，提供全局异常、访问日志等 -->
+        <module>yudao-spring-boot-starter-web</module>
+        <!-- WebSocket 封装，提供 Token 认证、WebSocket 集群广播、Message 监听 -->
+        <module>yudao-spring-boot-starter-websocket</module>
+    </modules>
+
+</project>
