@@ -106,6 +106,13 @@ public class TaskListController {
         return success(taskListService.getTaskUrlListByTaskId(taskId));
     }
 
+    @PostMapping("/task-url/create")
+    @Operation(summary = "创建任务列表")
+    @PreAuthorize("@ss.hasPermission('spider:task-list:create')")
+    public CommonResult<Integer> createTaskUrlRule(@Valid @RequestBody TaskUrlRuleSaveReqVO createReqVO) {
+        return success(taskListService.createTaskUrlRule(createReqVO));
+    }
+
     // ==================== 子表（任务规则） ====================
 
     @GetMapping("/task-rule/list-by-task-id")

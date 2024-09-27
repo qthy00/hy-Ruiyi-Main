@@ -96,4 +96,5 @@ public interface TaskListService {
      */
     List<TaskOtherDO> getTaskOtherListByTaskId(Integer taskId);
 
+    Integer createTaskUrlRule(TaskUrlRuleSaveReqVO createReqVO);
 }

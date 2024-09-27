@@ -205,30 +205,30 @@ public class HyExtractContent_ {
          System.out.println("考虑 HTML 标签插入结果: \n" + result2);
          */
 
-        /** 批量处理url地址，返回集合
-        String urlTemplate = "https://www.qq.com/data/180-[param].html";
-        // 数字变化
-//        List<String> numericUrls = generateUrls(urlTemplate, "110000-1000000");
-//        System.out.println("数字变化的 URLs:");
-//        numericUrls.forEach(System.out::println);
-        // 字母变化
-//        List<String> letterUrls = generateUrls(urlTemplate, "F-Z");
-//        System.out.println("字母变化的 URLs:");
-//        letterUrls.forEach(System.out::println);
-        // 日期变化
-//        List<String> dateUrls = generateUrls(urlTemplate, "ddyyyyMM", -10, 0);
-//        System.out.println("日期变化的 URLs（10天前到今天）:");
-//        dateUrls.forEach(System.out::println);
-//
-//        List<String> dateUrlsFuture = generateUrls(urlTemplate, "yyyyddMM", 0, 10);
-//        System.out.println("日期变化的 URLs（今天到10天后）:");
-//        dateUrlsFuture.forEach(System.out::println);
-         */
-
-        long js = System.nanoTime();
-
-        long executionTime = js - qs;
-        System.out.println("执行代码耗时：" + executionTime + " 纳秒");
+        /** 批量处理url地址，返回集合*/
+        //String urlTemplate = "https://www.qq.com/data/180-[param].html";
+        //// 数字变化
+        //List<String> numericUrls = generateUrls(urlTemplate, "110000-1000000");
+        //System.out.println("数字变化的 URLs:");
+        //numericUrls.forEach(System.out::println);
+        //// 字母变化
+        //List<String> letterUrls = generateUrls(urlTemplate, "F-Z");
+        //System.out.println("字母变化的 URLs:");
+        //letterUrls.forEach(System.out::println);
+        //// 日期变化
+        //List<String> dateUrls = generateUrls(urlTemplate, "ddyyyyMM", -10, 0);
+        //System.out.println("日期变化的 URLs（10天前到今天）:");
+        //dateUrls.forEach(System.out::println);
+        //
+        //List<String> dateUrlsFuture = generateUrls(urlTemplate, "yyyyddMM", 0, 10);
+        //System.out.println("日期变化的 URLs（今天到10天后）:");
+        //dateUrlsFuture.forEach(System.out::println);
+        //
+        //
+        //long js = System.nanoTime();
+        //
+        //long executionTime = js - qs;
+        //System.out.println("执行代码耗时：" + executionTime + " 纳秒");
 
     }
 

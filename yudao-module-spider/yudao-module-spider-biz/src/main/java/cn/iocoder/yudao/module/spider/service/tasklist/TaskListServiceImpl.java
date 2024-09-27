@@ -181,6 +181,12 @@ public class TaskListServiceImpl implements TaskListService {
         return taskOtherMapper.selectListByTaskId(taskId);
     }
 
+    @Override
+    public Integer createTaskUrlRule(TaskUrlRuleSaveReqVO createReqVO) {
+
+        return null;
+    }
+
     private void createTaskOtherList(Integer taskId, List<TaskOtherDO> list) {
         list.forEach(o -> o.setTaskId(taskId));
         taskOtherMapper.insertBatch(list);
