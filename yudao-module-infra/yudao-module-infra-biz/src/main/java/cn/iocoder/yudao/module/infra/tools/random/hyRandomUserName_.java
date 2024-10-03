@@ -1,9 +1,14 @@
-package cn.iocoder.yudao.module.system.tools.random;
+package cn.iocoder.yudao.module.infra.tools.random;
 
 import java.util.Random;
 
-
-public class userName_ {
+/**
+ * @author hy-yfd
+ * @date 2024/9/27 23:47
+ * 代码说明：
+ *  1。随机取中文名
+ */
+public class hyRandomUserName_ {
 
 
     // 示例调用

@@ -1,6 +1,4 @@
-package cn.iocoder.yudao.module.system.tools.web;
-
-import org.springframework.stereotype.Component;
+package cn.iocoder.yudao.module.infra.tools.web;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -12,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
 
-
 /**
  * @author hy-yfd
  * @date 2024/9/21 9:57
@@ -21,17 +18,16 @@ import java.util.Locale;
  * 2。传递网页url参数
  */
 
-@Component
-public class HyGetCode_ {
+
+public class hyGetCode_ {
 
     // 调用示例代码
     public static void main(String[] args) throws NoSuchAlgorithmException {
         //String url = "https://www.xueciyuan.com"; // 你的URL
         //String url = "https://detail.tmall.com/item.htm?id=534580179217"; // 天猫
         //String url = "https://item.jd.com/12507045.html"; // 京东
-        //String url = "http://product.dangdang.com/29666741.html"; // 当当网
-        String url = "https://api.32r.com/down/136866"; // 会重定向的下载url
-
+        String url = "http://product.dangdang.com/29666741.html"; // 当当网
+        //String url = "https://api.32r.com/down/136866"; // 会重定向的下载url
 
         try {
             String pageSource = getWebRequest(url);
@@ -138,6 +134,7 @@ public class HyGetCode_ {
         // 如果没有找到编码信息，返回 null
         return null;
     }
+
 
 
 }

@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.system.tools.random;
+package cn.iocoder.yudao.module.infra.tools.random;
 
 
 import java.io.Serializable;

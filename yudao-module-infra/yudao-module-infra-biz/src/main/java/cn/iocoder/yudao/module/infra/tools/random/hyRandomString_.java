@@ -1,18 +1,25 @@
-package cn.iocoder.yudao.module.system.tools.random;
+package cn.iocoder.yudao.module.infra.tools.random;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 
-public class userStr_ {
+
+/**
+ * @author hy-yfd
+ * @date 2024/9/27 23:48
+ * 代码说明：
+ *  1。随机生成字符串
+ */
+public class hyRandomString_ {
 
 
     public static void main(String[] args) {
         int length = 15;
         String charPool = "㛑返回隔热管二个等等等副热带多少度安抚阿达杂费安全法人";
 
-        String randomString = RandomString(length);
-        //String randomString = RandomString(length,charPool);
+        //String randomString = RandomString(length);
+        String randomString = RandomString(length,charPool);
         System.out.println("生成的随机字符串：" + randomString);
     }
 

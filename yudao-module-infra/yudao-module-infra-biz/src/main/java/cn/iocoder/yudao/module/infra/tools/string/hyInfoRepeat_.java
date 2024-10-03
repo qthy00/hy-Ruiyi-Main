@@ -1,5 +1,4 @@
-package cn.iocoder.yudao.module.system.tools.string;
-
+package cn.iocoder.yudao.module.infra.tools.string;
 
 import java.util.*;
 
@@ -15,8 +14,7 @@ import java.util.*;
  */
 
 
-public class infoRepeat_ {
-
+public class hyInfoRepeat_ {
 
     public static void main(String[] args) {
         // 示例数据
@@ -37,7 +35,7 @@ public class infoRepeat_ {
 
 
         // 设置阈值和正则表达式（只保留中文和英文字母）
-        int threshold = 80;
+        int threshold = 50;
         //String regex = "[^a-zA-Z\u4e00-\u9fa5]";      // 只保留汉字和字母
         String regex = "[^\\u4e00-\\u9fa5a-zA-Z0-9]";   // 保留汉字和字母、数字
 
@@ -162,6 +160,7 @@ public class infoRepeat_ {
         // 返回LCS的最终长度
         return dp[m][n];
     }
+
 
 
 }

@@ -1,16 +1,12 @@
-package cn.iocoder.yudao.module.system.tools.string;
+package cn.iocoder.yudao.module.infra.tools.string;
 
 import java.util.*;
 
-
-import java.util.Random;
-
-
 /**
  * @author hy-yfd
- * @date 2024年09月24日 5:02
+ * @date 2024年09月28日 18:22
  */
-public class synonym_ {
+public class hySynonym {
 
 
     public static void main(String[] args) {
@@ -53,6 +49,5 @@ public class synonym_ {
 
         return text;
     }
-
 
 }

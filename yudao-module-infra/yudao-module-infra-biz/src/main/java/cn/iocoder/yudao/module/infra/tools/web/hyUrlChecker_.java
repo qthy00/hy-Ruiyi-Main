@@ -1,13 +1,8 @@
-package cn.iocoder.yudao.module.system.tools.web;
-
-import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+package cn.iocoder.yudao.module.infra.tools.web;
 
 import java.io.IOException;
-import java.net.*;
-
 import java.net.HttpURLConnection;
 import java.net.URL;
-
 
 /**
  * @author hy-yfd
@@ -17,7 +12,9 @@ import java.net.URL;
  * 2。getRealDownloadURL方法：探测文件真实下载地址。（ CV 大法失败，后续再完善！）
  * 3。
  */
-public class HyUrlChecker_ {
+
+
+public class hyUrlChecker_ {
 
     public static void main(String[] args) throws IOException {
         /** 检查url返回值 - 示例调用
@@ -29,7 +26,6 @@ public class HyUrlChecker_ {
          */
 
     }
-
 
 
     /**
@@ -61,5 +57,6 @@ public class HyUrlChecker_ {
             return false;
         }
     }
+
 
 }

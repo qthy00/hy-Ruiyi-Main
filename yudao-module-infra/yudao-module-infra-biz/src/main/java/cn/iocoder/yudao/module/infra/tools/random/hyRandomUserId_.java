@@ -1,17 +1,24 @@
-package cn.iocoder.yudao.module.system.tools.random;
+package cn.iocoder.yudao.module.infra.tools.random;
 
 import java.util.Random;
 
-public class userId_ {
+/**
+ * @author hy-yfd
+ * @date 2024/9/27 23:46
+ * 代码说明：
+ *  1。随机获取用户id
+ */
+
+public class hyRandomUserId_ {
 
 
     public static void main(String[] args) {
-        int minLength = 5;
-        int maxLength = 81;
+        int minLength = 8;
+        int maxLength = 8;
         int quality = 9;       // 1-9  1完全随机，9则90%大概率连续数字
         int[] idArray = {1, 2, 3, 5, 6, 7, 8, 9, 0};
 
-        String userId = GetUserId(minLength, maxLength, quality, idArray);
+        String userId = GetUserId(minLength, maxLength, quality);
         System.out.println("生成的随机用户ID：" + userId);
     }
 

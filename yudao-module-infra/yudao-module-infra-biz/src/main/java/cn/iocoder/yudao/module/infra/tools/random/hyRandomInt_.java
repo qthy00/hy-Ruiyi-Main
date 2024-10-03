@@ -1,8 +1,15 @@
-package cn.iocoder.yudao.module.system.tools.random;
+package cn.iocoder.yudao.module.infra.tools.random;
 
 import java.util.*;
 
-public class int_ {
+/**
+ * @author hy-yfd
+ * @date 2024/9/27 23:41
+ * 代码说明：
+ *  1。用于获取随机数
+ */
+
+public class hyRandomInt_ {
 
 
     public static void main(String[] args) {
