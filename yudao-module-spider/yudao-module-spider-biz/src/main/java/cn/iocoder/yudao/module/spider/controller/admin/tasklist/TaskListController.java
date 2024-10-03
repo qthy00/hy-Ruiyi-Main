@@ -27,12 +27,17 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskurl.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskrule.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskrelease.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskother.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskReleaseDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
 import cn.iocoder.yudao.module.spider.service.tasklist.TaskListService;
 
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-10-03 15:42
+ **/
 @Tag(name = "管理后台 - 任务列表")
 @RestController
 @RequestMapping("/spider/task-list")
@@ -71,8 +76,7 @@ public class TaskListController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('spider:task-list:query')")
     public CommonResult<TaskListRespVO> getTaskList(@RequestParam("id") Integer id) {
-        TaskListDO taskList = taskListService.getTaskList(id);
-        return success(BeanUtils.toBean(taskList, TaskListRespVO.class));
+        return success(taskListService.getTaskList(id));
     }
 
     @GetMapping("/page")
@@ -104,13 +108,6 @@ public class TaskListController {
     @PreAuthorize("@ss.hasPermission('spider:task-list:query')")
     public CommonResult<List<TaskUrlDO>> getTaskUrlListByTaskId(@RequestParam("taskId") Integer taskId) {
         return success(taskListService.getTaskUrlListByTaskId(taskId));
-    }
-
-    @PostMapping("/task-url/create")
-    @Operation(summary = "创建任务列表")
-    @PreAuthorize("@ss.hasPermission('spider:task-list:create')")
-    public CommonResult<Integer> createTaskUrlRule(@Valid @RequestBody TaskUrlRuleSaveReqVO createReqVO) {
-        return success(taskListService.createTaskUrlRule(createReqVO));
     }
 
     // ==================== 子表（任务规则） ====================

@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.spider.dal.dataobject.taskrule;
+package cn.iocoder.yudao.module.spider.dal.dataobject.tasklist;
 
 import lombok.*;
 import java.util.*;
@@ -20,7 +20,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class TaskRuleDO extends BaseDO {
+public class TaskRuleDO extends BaseDO implements Identifiable{
 
     /**
      * 索引id
@@ -49,5 +49,11 @@ public class TaskRuleDO extends BaseDO {
      * 枚举 {@link TODO infra_boolean_string 对应的类}
      */
     private Integer status;
+
+
+    @Override
+    public Integer getId() {
+        return this.id;
+    }
 
 }

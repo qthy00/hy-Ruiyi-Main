@@ -4,11 +4,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
 import jakarta.validation.constraints.*;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskurl.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskrule.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskrelease.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskother.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskReleaseDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
 
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-09-30 11:08
+ **/
 @Schema(description = "管理后台 - 任务列表新增/修改 Request VO")
 @Data
 public class TaskListSaveReqVO {

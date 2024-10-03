@@ -3,12 +3,19 @@ package cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
-import java.util.*;
-import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
 import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
 import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskReleaseDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-10-03 16:24
+ **/
 
 @Schema(description = "管理后台 - 任务列表 Response VO")
 @Data
@@ -43,5 +50,21 @@ public class TaskListRespVO {
     @Schema(description = "任务说明")
     @ExcelProperty("任务说明")
     private String taskText;
+
+    @Schema(description = "链接规则列表")
+    @ExcelProperty("链接规则列表")
+    private List<TaskUrlDO> taskUrls;
+
+    @Schema(description = "任务规则列表")
+    @ExcelProperty("任务规则列表")
+    private List<TaskRuleDO> taskRules;
+
+    @Schema(description = "发布规则列表")
+    @ExcelProperty("发布规则列表")
+    private List<TaskReleaseDO> taskReleases;
+
+    @Schema(description = "其他设置列表")
+    @ExcelProperty("其他设置列表")
+    private List<TaskOtherDO> taskOthers;
 
 }

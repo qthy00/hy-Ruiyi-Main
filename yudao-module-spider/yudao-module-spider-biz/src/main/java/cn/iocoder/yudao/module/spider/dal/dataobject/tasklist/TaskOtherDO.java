@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.spider.dal.dataobject.taskother;
+package cn.iocoder.yudao.module.spider.dal.dataobject.tasklist;
 
 import lombok.*;
 import java.util.*;
@@ -20,7 +20,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class TaskOtherDO extends BaseDO {
+public class TaskOtherDO extends BaseDO implements Identifiable{
 
     /**
      * 索引id
@@ -45,5 +45,10 @@ public class TaskOtherDO extends BaseDO {
      * 显示说明
      */
     private String name;
+
+    @Override
+    public Integer getId() {
+        return this.id;
+    }
 
 }

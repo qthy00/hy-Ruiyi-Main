@@ -4,10 +4,10 @@ import java.util.*;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskurl.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskrule.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskrelease.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.taskother.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskReleaseDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
@@ -46,7 +46,7 @@ public interface TaskListService {
      * @param id 编号
      * @return 任务列表
      */
-    TaskListDO getTaskList(Integer id);
+    TaskListRespVO getTaskList(Integer id);
 
     /**
      * 获得任务列表分页
@@ -96,5 +96,4 @@ public interface TaskListService {
      */
     List<TaskOtherDO> getTaskOtherListByTaskId(Integer taskId);
 
-    Integer createTaskUrlRule(TaskUrlRuleSaveReqVO createReqVO);
 }
