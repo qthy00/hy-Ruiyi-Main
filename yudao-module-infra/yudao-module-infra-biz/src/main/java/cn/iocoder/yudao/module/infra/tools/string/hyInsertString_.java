@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
  */
 public class hyInsertString_ {
     public static void main(String[] args) {
+
         /** 随机位置插入内容，默认无参则完全随机插入，第三个参数true则避免插入到HTML标签内以防止混乱
          String htmlSource = "<html><body><p class=\"5555\">Hello World</p><div id=\"777777\">Some content</div></body></html>";
          String contentToInsert = " [INSERTED] ";

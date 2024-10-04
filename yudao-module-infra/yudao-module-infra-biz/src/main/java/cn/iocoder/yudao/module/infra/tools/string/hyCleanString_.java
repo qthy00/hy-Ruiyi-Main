@@ -11,7 +11,7 @@ package cn.iocoder.yudao.module.infra.tools.string;
 public class hyCleanString_ {
 
     public static void main(String[] args) {
-        /** 截取指定字符串 - 调用示例*/
+        /** 截取指定字符串 - 调用示例
          //String source = "This is a sample string for truncation.";
          String source = "请我额人太有哦怕啊是的分个好几块了这些才吧你吗";
          // 从头部截取
@@ -23,7 +23,7 @@ public class hyCleanString_ {
          // 默认从头截取
          System.out.println("使用默认方法从头截取20个字符:");
          System.out.println(truncateString(source, 20));
-
+         */
     }
 
 

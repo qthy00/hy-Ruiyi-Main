@@ -52,14 +52,15 @@ public class hyRegexString_ {
          String originalText = "Hello world! This is a test. Please replace test and hello.";
          // 创建一个 Map，存储需要替换的键值对
          Map<String, String> replacements = new HashMap<>();
-         replacements.put("Hello", "Hi");
-         replacements.put("test", "experiment");
-         replacements.put("hello", "greeting");
+         replacements.put("Hello", "<<666>>");
+         replacements.put("test", "<<666>>");
+         replacements.put("hello", "<<666>>");
+//         replacements.put("Hello", "<<666>>");
          String updatedText = replaceText(originalText, replacements);
          System.out.println("处理后的字符串: " + updatedText);
          */
 
-        /** 循环提取关键内容 图片集
+        /** 循环提取关键内容 图片集*/
          // 示例文本
          String originalText = "QQQQQQ\n<li><img src=\"https://111SSS /></li>\n<li><img src=\"https://222SSS /></li>\n<li><img src=\"https://333SSS /></li>\nEEEEEE";
 
@@ -68,7 +69,7 @@ public class hyRegexString_ {
          String endPattern = "/>(*)</li>";
          List<String> extractedContents = extractContentPro(originalText, startPattern, endPattern);
          System.out.println("提取的内容: " + extractedContents);
-         */
+
 
         /** 提取关键内容 - 调用示例代码
          String webSource = "aabbTTTTTlccXXeedddddhhhh iiiippppccc aabbccXXeedddddhhhh iiiippppccc aabbccXXeedddddhhhh iiiippppccc aabbccXXeedddddhhhh iiiippppccc aabbccXXeedddddhhhh iiiipAAAAApppccc";
@@ -78,7 +79,7 @@ public class hyRegexString_ {
 
          String extractedWithMarkers = extractContent(webSource, start1, end);
          // 调用方法提取内容，传入 true 保留标志
-         //        String extractedWithMarkers = extractContentS(webSource, start, end);
+//                 String extractedWithMarkers = extractContentS(webSource, start, end);
          // 调用方法提取内容，传入 false 不保留标志
          //        String extractedWithoutMarkers = extractContentE(webSource, start, end);
 
@@ -108,6 +109,7 @@ public class hyRegexString_ {
          */
 
     }
+
 
     public static String extractContent(String source, String startPattern, String endPattern) {
         // 直接查找起始标志和结束标志的位置
