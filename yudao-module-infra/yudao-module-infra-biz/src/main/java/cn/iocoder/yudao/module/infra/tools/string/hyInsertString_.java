@@ -15,30 +15,9 @@ import java.util.regex.Pattern;
 public class hyInsertString_ {
     public static void main(String[] args) {
 
-        /** 随机位置插入内容，默认无参则完全随机插入，第三个参数true则避免插入到HTML标签内以防止混乱
-         String htmlSource = "<html><body><p class=\"5555\">Hello World</p><div id=\"777777\">Some content</div></body></html>";
-         String contentToInsert = " [INSERTED] ";
-         int insertCount = 5;
-         // 情况1：不考虑 HTML 标签位置
-         String result1 = insertContentRandomly(htmlSource, contentToInsert, insertCount);
-         System.out.println("不考虑 HTML 标签插入结果: \n" + result1);
-         // 情况2：考虑 HTML 标签，避免插入到标签中间
-         String result2 = insertContentRandomly(htmlSource, contentToInsert, insertCount, true);
-         System.out.println("考虑 HTML 标签插入结果: \n" + result2);
-         */
 
-        /** 给内容增加前缀和后缀*/
-        String source = "Original Content";
-        // 添加前后内容
-        String prefix = "<<<";
-        String suffix = ">>>";
-        String result = addContent(source, prefix, suffix);
-        // 输出处理后的结果
-        System.out.println("添加前后内容后的字符串:");
-        System.out.println(result);
-        // 示例：没有前缀和后缀
-        System.out.println("没有前缀和后缀:");
-        System.out.println(addContent(source, null, null));
+
+
 
 
     }

@@ -20,7 +20,7 @@ public class hyRegexString_ {
 
 
     public static void main(String[] args) {
-        /** 对应采集规则中，获取字段功能
+        /** 对应采集规则中，获取字段功能 */
          String input = "<meta name=\"keywords\" content=\"学次元,学次元网,探索学海,踏上学次元\"/>" +
          "<meta name=\"description\" content=\"与学习为伴，与智慧同行。《学次元》汇聚资源，引领你不断前行。\"/>"+
          "<link rel=\"canonical\" href=\"https://www.xueciyuan.com/\">";
@@ -32,7 +32,7 @@ public class hyRegexString_ {
          String result = spiderExtractAndFormat(input, matchPattern, resultFormat);
          // 输出结果
          System.out.println(result);
-         */
+
 
         /** 通过正则表达式 只保留字符串
          String input = "Hello, 你好! 123 @#$%^&*()";
@@ -60,7 +60,7 @@ public class hyRegexString_ {
          System.out.println("处理后的字符串: " + updatedText);
          */
 
-        /** 循环提取关键内容 图片集*/
+        /** 循环提取关键内容 图片集
          // 示例文本
          String originalText = "QQQQQQ\n<li><img src=\"https://111SSS /></li>\n<li><img src=\"https://222SSS /></li>\n<li><img src=\"https://333SSS /></li>\nEEEEEE";
 
@@ -69,7 +69,7 @@ public class hyRegexString_ {
          String endPattern = "/>(*)</li>";
          List<String> extractedContents = extractContentPro(originalText, startPattern, endPattern);
          System.out.println("提取的内容: " + extractedContents);
-
+         */
 
         /** 提取关键内容 - 调用示例代码
          String webSource = "aabbTTTTTlccXXeedddddhhhh iiiippppccc aabbccXXeedddddhhhh iiiippppccc aabbccXXeedddddhhhh iiiippppccc aabbccXXeedddddhhhh iiiippppccc aabbccXXeedddddhhhh iiiipAAAAApppccc";

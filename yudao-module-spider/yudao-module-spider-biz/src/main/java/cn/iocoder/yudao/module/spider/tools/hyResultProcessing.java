@@ -19,6 +19,9 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import java.util.*;
+import java.util.stream.Collectors;
+
 /**
  * @author hy-yfd
  * @date 2024/10/4 17:00
@@ -30,6 +33,21 @@ import java.util.regex.Pattern;
 public class hyResultProcessing {
 
     public static void main(String[] args) {
+
+        /** 对应采集规则中，获取字段功能
+         String input = "<meta name=\"keywords\" content=\"学次元,学次元网,探索学海,踏上学次元\"/>" +
+         "<meta name=\"description\" content=\"与学习为伴，与智慧同行。《学次元》汇聚资源，引领你不断前行。\"/>"+
+         "<link rel=\"canonical\" href=\"https://www.xueciyuan.com/\">";
+         // 匹配条件，将 (*) 替换为实际的正则表达式通配符 .*?
+         String matchPattern = "keywords(*)=\"[参数]\"(*)description(*)=\"[参数]\"(*)canonical(*)=\"[参数]\"";
+         // 组合格式
+         String resultFormat = "关键字：[参数1]###描述：[参数2]###额外内容：[参数3]";
+         // 调用方法提取内容并格式化输出
+         String result = spiderExtractAndFormat(input, matchPattern, resultFormat);
+         // 输出结果
+         System.out.println(result);
+         */
+
 
         /** 清除html标签内的样式和属性 - 调用示例
          String htmlSource2 = "<p title=\"666\" class=\"fw_dy\">111</p>" +
@@ -128,7 +146,136 @@ public class hyResultProcessing {
          System.out.println(pinyin4);  // 输出: Nǐ Hǎo
          */
 
+        /** 测试字符串，包含 HTML 和普通图片链接
+         String htmlSource = "<html><body><img src='https://example.com/image1.jpg'/>"
+         + "<p>Some text here</p><img src=\"https://example.com/image2.png\"/></body></html>";
 
+         String normalSource = "Check this out: https://example.com/some-image.png and also https://example.com/photo.jpg";
+
+         // 调用 extractFirstImageUrl 方法，提取图片地址
+         String firstImageUrlFromHtml = extractFirstImageUrl(htmlSource);
+         System.out.println("从 HTML 中提取的图片地址: " + firstImageUrlFromHtml);
+
+         String firstImageUrlFromText = extractFirstImageUrl(normalSource);
+         System.out.println("从普通文本中提取的图片地址: " + firstImageUrlFromText);
+         */
+
+        /** 测试字符串，包含 HTML 和普通图片链接
+         String htmlSource = "<html><body><img src='https://example.com/image1.jpg'/>"
+         + "<p>Some text here</p><img src=\"https://example.com/image2.png\"/></body></html>";
+         String normalSource = "Check this out: https://example.com/some-image.png and also https://example.com/photo.jpg";
+         // 调用 extractImageUrls 方法，提取所有图片地址
+         List<String> allImageUrlsFromHtml = extractImageUrls(htmlSource, true);
+         System.out.println("从 HTML 中提取的所有图片地址: " + allImageUrlsFromHtml);
+         // 调用 extractImageUrls 方法，提取第一张图片地址
+         List<String> firstImageUrlFromText = extractImageUrls(normalSource, false);
+         System.out.println("从普通文本中提取的第一张图片地址: " + firstImageUrlFromText);
+         */
+
+        /** 给内容增加前缀和后缀
+         String source = "Original Content";
+         // 添加前后内容
+         String prefix = "<<<";
+         String suffix = ">>>";
+         String result = addContent(source, prefix, suffix);
+         // 输出处理后的结果
+         System.out.println("添加前后内容后的字符串:");
+         System.out.println(result);
+         // 示例：没有前缀和后缀
+         System.out.println("没有前缀和后缀:");
+         System.out.println(addContent(source, null, null));
+         */
+
+        /** 随机位置插入内容，默认无参则完全随机插入，第三个参数true则避免插入到HTML标签内以防止混乱
+         String htmlSource = "<html><body><p class=\"5555\">Hello World</p><div id=\"777777\">Some content</div></body></html>";
+         String contentToInsert = " [INSERTED] ";
+         int insertCount = 5;
+         // 情况1：不考虑 HTML 标签位置
+         String result1 = insertContentRandomly(htmlSource, contentToInsert, insertCount);
+         System.out.println("不考虑 HTML 标签插入结果: \n" + result1);
+         // 情况2：考虑 HTML 标签，避免插入到标签中间
+         String result2 = insertContentRandomly(htmlSource, contentToInsert, insertCount, true);
+         System.out.println("考虑 HTML 标签插入结果: \n" + result2);
+         */
+
+        /** 计算字符串长度 - 调用实例
+         String source = "Hello 你好 World 世界";
+         // 计算长度，英文字母占 1，汉字占 2
+         int lengthDefault = calculateStringLength(source);
+         System.out.println("默认计算方式长度: " + lengthDefault); // 输出: 21
+         // 计算长度，将所有字符都占 1 个数量
+         int lengthAllOne = calculateStringLength(source, true);
+         System.out.println("所有字符占 1 长度: " + lengthAllOne); // 输出: 17
+         */
+
+        /** 文章摘要生成
+         String article = "今天是一个好日子。天气非常晴朗！很多人出来游玩。大家心情都很好。"
+         + "天气预报说未来几天都会是晴天。我们计划去爬山。希望可以看到美丽的风景。";
+         // 生成文章摘要
+         String summary = summarizeArticle(article, 3, 44); // 限制3个句子，总长度不超过50字符
+         System.out.println("摘要内容: " + summary);
+         */
+
+
+    }
+
+
+    /***************************************** 正则提取HTML源码 *****************************************/
+    /**
+     * 提取字符串中的关键内容并按指定格式返回
+     *
+     * @param input        被处理的原始字符串
+     * @param matchPattern 匹配内容条件（正则表达式）
+     * @param resultFormat 组合结果的格式
+     * @return 处理后的字符串结果
+     */
+    public static String spiderExtractAndFormat(String input, String matchPattern, String resultFormat) {
+        // 用于匹配的正则表达式，将 [参数] 替换为捕获组，并将 (*) 替换为合法的 .*?
+        String regex = matchPattern
+                .replace("[参数]", "([^\"]+)")  // 替换 [参数] 为捕获组
+                .replace("(*)", ".*?");         // 将通配符替换为 .*?
+
+        // 编译正则表达式
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(input);
+
+        // 存储提取到的参数值
+        String[] extractedParams = new String[10]; // 假设最多能提取10个参数
+        int index = 0;
+
+        // 遍历匹配的内容，提取参数值
+        if (matcher.find()) {
+            for (int i = 1; i <= matcher.groupCount(); i++) {
+                extractedParams[index] = matcher.group(i);  // 捕获组的内容
+                index++;
+            }
+        }
+
+        // 提取格式中的参数占位符个数
+        int placeholderCount = countPlaceholders(resultFormat);
+
+        // 遍历替换参数，如果参数不足，填充 "无" 占位符
+        for (int i = 1; i <= placeholderCount; i++) {
+            String replacement = (i <= index) ? extractedParams[i - 1] : "无";  // 若参数不足，用 "无" 填充
+            resultFormat = resultFormat.replace("[参数" + i + "]", replacement);
+        }
+
+        return resultFormat;
+    }
+
+    /**
+     * 统计结果格式中参数占位符的个数
+     *
+     * @param resultFormat 组合结果的格式
+     * @return 占位符的数量
+     */
+    private static int countPlaceholders(String resultFormat) {
+        Matcher matcher = Pattern.compile("\\[参数\\d+\\]").matcher(resultFormat);
+        int count = 0;
+        while (matcher.find()) {
+            count++;
+        }
+        return count;
     }
 
 
@@ -439,7 +586,333 @@ public class hyResultProcessing {
         return convertToPinyin(chineseText, caseType, separator, false); // 默认无音调
     }
 
-    /***************************************** 提取图片 *****************************************/
+    /***************************************** 提取第一张图片 *****************************************/
+    /**
+     * 从输入的字符串中提取第一张图片的 URL
+     *
+     * @param source 输入的字符串（可能是 HTML 源码或普通文本）
+     * @return 提取到的图片 URL，如果没有找到则返回空字符串
+     */
+    public static String extractFirstImageUrl(String source) {
+        // 优先尝试从 <img> 标签中提取图片地址
+        String imgTagRegex = "<img\\s+[^>]*src=['\"]([^'\"]+)['\"][^>]*>";
+        Pattern imgTagPattern = Pattern.compile(imgTagRegex, Pattern.CASE_INSENSITIVE);
+        Matcher imgTagMatcher = imgTagPattern.matcher(source);
+
+        if (imgTagMatcher.find()) {
+            // 如果找到了 <img> 标签的 src 属性，返回第一个图片地址
+            return imgTagMatcher.group(1);
+        }
+
+        // 如果没有找到 <img> 标签中的图片，则尝试匹配常见的图片 URL
+        String urlRegex = "(https?:\\/\\/.+?\\.(?:png|jpg|jpeg|gif|bmp|webp))";
+        Pattern urlPattern = Pattern.compile(urlRegex, Pattern.CASE_INSENSITIVE);
+        Matcher urlMatcher = urlPattern.matcher(source);
+
+        if (urlMatcher.find()) {
+            // 返回找到的第一个图片 URL
+            return urlMatcher.group(1);
+        }
+
+        // 如果没有找到任何图片 URL，返回空字符串
+        return "";
+    }
+
+    /***************************************** 提取图片到集合 *****************************************/
+    /**
+     * 从输入的字符串中提取图片 URL
+     *
+     * @param source     输入的字符串（可能是 HTML 源码或普通文本）
+     * @param extractAll 是否提取所有图片地址，true 表示提取全部，false 表示仅提取第一个
+     * @return 提取到的图片 URL 列表，如果没有找到则返回空的列表
+     */
+    public static List<String> extractImageUrls(String source, boolean extractAll) {
+        List<String> imageUrls = new ArrayList<>();
+        // 优先尝试从 <img> 标签中提取图片地址
+        String imgTagRegex = "<img\\s+[^>]*src=['\"]([^'\"]+)['\"][^>]*>";
+        Pattern imgTagPattern = Pattern.compile(imgTagRegex, Pattern.CASE_INSENSITIVE);
+        Matcher imgTagMatcher = imgTagPattern.matcher(source);
+        // 提取 <img> 标签中的图片地址
+        while (imgTagMatcher.find()) {
+            imageUrls.add(imgTagMatcher.group(1));
+            // 如果不提取所有图片地址，找到第一个就返回
+            if (!extractAll) {
+                return imageUrls;
+            }
+        }
+        // 如果没有找到 <img> 标签中的图片，则尝试匹配常见的图片 URL
+        if (imageUrls.isEmpty()) {
+            String urlRegex = "(https?:\\/\\/.+?\\.(?:png|jpg|jpeg|gif|bmp|webp))";
+            Pattern urlPattern = Pattern.compile(urlRegex, Pattern.CASE_INSENSITIVE);
+            Matcher urlMatcher = urlPattern.matcher(source);
+
+            // 提取图片 URL
+            while (urlMatcher.find()) {
+                imageUrls.add(urlMatcher.group(1));
+                // 如果不提取所有图片地址，找到第一个就返回
+                if (!extractAll) {
+                    return imageUrls;
+                }
+            }
+        }
+        // 返回找到的所有图片地址，或空列表
+        return imageUrls;
+    }
+
+    /***************************************** 字符串加前后缀 *****************************************/
+    /**
+     * 给字符串的前后添加内容
+     *
+     * @param source 原始字符串
+     * @param prefix 起始添加的内容
+     * @param suffix 结尾添加的内容
+     * @return 添加前后内容后的字符串
+     */
+    public static String addContent(String source, String prefix, String suffix) {
+        if (source == null) {
+            source = ""; // 如果源字符串为null，则将其视为空字符串
+        }
+        if (prefix == null) {
+            prefix = ""; // 如果起始添加内容为null，设置为空字符串
+        }
+        if (suffix == null) {
+            suffix = ""; // 如果结尾添加内容为null，设置为空字符串
+        }
+        return prefix + source + suffix;
+    }
+
+
+    /***************************************** 随机位置插入文本 *****************************************/
+    /**
+     * 随机在 HTML 源码中插入指定内容
+     *
+     * @param htmlSource      原始 HTML 源码
+     * @param contentToInsert 需要插入的内容
+     * @param insertCount     插入次数
+     * @param avoidTags       是否避免插入到 HTML 标签中，默认为 false
+     * @return 处理后的字符串
+     */
+    public static String insertContentRandomly(String htmlSource, String contentToInsert, int insertCount, boolean... avoidTags) {
+        boolean avoidTagsMode = (avoidTags.length > 0) ? avoidTags[0] : false;
+        StringBuilder result = new StringBuilder(htmlSource);
+        Random random = new Random();
+
+        if (!avoidTagsMode) {
+            // 简单模式：不考虑标签，随意插入
+            for (int i = 0; i < insertCount; i++) {
+                int randomPosition = random.nextInt(result.length());
+                result.insert(randomPosition, contentToInsert);
+            }
+        } else {
+            // 考虑标签模式：不会插入到标签内部
+            List<Integer> validPositions = getValidInsertionPositions(htmlSource);
+
+            for (int i = 0; i < insertCount && !validPositions.isEmpty(); i++) {
+                int randomIndex = random.nextInt(validPositions.size());
+                int insertPosition = validPositions.get(randomIndex);
+                result.insert(insertPosition, contentToInsert);
+
+                // 每次插入后，更新合法插入位置
+                validPositions = updateValidPositionsAfterInsert(validPositions, insertPosition, contentToInsert.length());
+            }
+        }
+
+        return result.toString();
+    }
+
+    /**
+     * 获取所有合法插入的索引位置，确保不在 HTML 标签中
+     *
+     * @param htmlSource 原始 HTML 源码
+     * @return 合法插入位置的列表
+     */
+    private static List<Integer> getValidInsertionPositions(String htmlSource) {
+        List<Integer> positions = new ArrayList<>();
+        Pattern tagPattern = Pattern.compile("<[^>]+>"); // 匹配 HTML 标签的正则表达式
+        Matcher matcher = tagPattern.matcher(htmlSource);
+
+        int lastEnd = 0;
+        while (matcher.find()) {
+            // 标签外部的部分可以插入内容
+            for (int i = lastEnd; i < matcher.start(); i++) {
+                positions.add(i);
+            }
+            lastEnd = matcher.end();
+        }
+
+        // 最后可能还有剩余的合法位置在最后一个标签之后
+        for (int i = lastEnd; i < htmlSource.length(); i++) {
+            positions.add(i);
+        }
+
+        return positions;
+    }
+
+    /**
+     * 更新插入内容后，调整合法位置索引
+     *
+     * @param positions      当前合法插入位置的列表
+     * @param insertPosition 插入的索引位置
+     * @param insertLength   插入内容的长度
+     * @return 更新后的合法插入位置列表
+     */
+    private static List<Integer> updateValidPositionsAfterInsert(List<Integer> positions, int insertPosition, int insertLength) {
+        List<Integer> updatedPositions = new ArrayList<>();
+
+        for (int pos : positions) {
+            if (pos < insertPosition) {
+                updatedPositions.add(pos);
+            } else {
+                updatedPositions.add(pos + insertLength); // 插入后的索引位置需要调整
+            }
+        }
+
+        return updatedPositions;
+    }
+
+
+    /***************************************** 计算文本长度 *****************************************/
+    /**
+     * 计算字符串长度
+     *
+     * @param source        原始字符串
+     * @param treatAllAsOne 可选参数，默认为 false。如果为 true，则所有字符（包括汉字）都占 1 个数量。
+     * @return 字符串的长度
+     */
+    public static int calculateStringLength(String source, boolean... treatAllAsOne) {
+        boolean treatAsOne = (treatAllAsOne.length > 0) ? treatAllAsOne[0] : false;
+        if (source == null || source.isEmpty()) {
+            return 0;
+        }
+        int length = 0;
+        for (int i = 0; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (treatAsOne) {
+                // 如果 treatAllAsOne 为 true，每个字符都计算为 1
+                length += 1;
+            } else {
+                // 汉字（范围为 0x4E00 到 0x9FFF）占 2 个字符，否则占 1 个字符
+                if (isChineseCharacter(c)) {
+                    length += 2;
+                } else {
+                    length += 1;
+                }
+            }
+        }
+        return length;
+    }
+
+    /**
+     * 判断是否为中文汉字字符
+     *
+     * @param c 字符
+     * @return 如果是汉字返回 true，否则返回 false
+     */
+    private static boolean isChineseCharacter(char c) {
+        return c >= 0x4E00 && c <= 0x9FFF;
+    }
+
+
+    /***************************************** 文章内容摘要 *****************************************/
+    /**
+     * 摘要函数，生成给定文章的摘要，限制句子数量和摘要总长度
+     *
+     * @param article      需要摘要的文章内容
+     * @param numSentences 需要返回的句子数量
+     * @param maxLength    生成摘要的最大字符数
+     * @return 文章的摘要内容，受句子数量和最大字符数的限制
+     */
+    public static String summarizeArticle(String article, int numSentences, int maxLength) {
+        // 将文章分割成句子
+        String[] sentences = article.split("(?<=。|！|？)");
+
+        // 计算每个句子的得分（基于简单词频）
+        Map<String, Double> sentenceScores = scoreSentences(sentences);
+
+        // 根据得分对句子进行排序，选择最重要的句子
+        List<String> topSentences = sentenceScores.entrySet().stream()
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
+                .limit(numSentences)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+
+        // 根据 maxLength 参数限制生成的摘要
+        StringBuilder summary = new StringBuilder();
+        for (String sentence : topSentences) {
+            // 如果添加当前句子后，摘要的总长度超过了限制，则停止
+            if (summary.length() + sentence.length() > maxLength) {
+                break;
+            }
+            // 添加句子到摘要，并在句子之间添加空格
+            if (summary.length() > 0) {
+                summary.append(" ");
+            }
+            summary.append(sentence);
+        }
+
+        // 返回生成的摘要，如果内容长度超过限制，会返回被限制的摘要
+        return summary.toString();
+    }
+
+    /**
+     * 给每个句子评分，基于词频的简单方法
+     *
+     * @param sentences 需要评分的句子数组
+     * @return 句子及其对应得分的映射
+     */
+    public static Map<String, Double> scoreSentences(String[] sentences) {
+        Map<String, Double> sentenceScores = new HashMap<>();
+        Map<String, Integer> wordFrequencies = getWordFrequencies(sentences);
+
+        // 计算每个句子的得分
+        for (String sentence : sentences) {
+            double score = 0.0;
+            // 分割句子为单词，注意可能的标点符号
+            String[] words = sentence.replaceAll("[^\\w]", " ").split("\\s+");
+            for (String word : words) {
+                // 忽略空字符串和常见词
+                if (!word.isEmpty() && !isCommonWord(word)) {
+                    score += wordFrequencies.getOrDefault(word, 0);
+                }
+            }
+            sentenceScores.put(sentence, score);
+        }
+
+        return sentenceScores;
+    }
+
+    /**
+     * 计算词频，返回每个词的出现次数
+     *
+     * @param sentences 需要计算词频的句子数组
+     * @return 词及其出现次数的映射
+     */
+    public static Map<String, Integer> getWordFrequencies(String[] sentences) {
+        Map<String, Integer> wordFrequencies = new HashMap<>();
+        for (String sentence : sentences) {
+            // 分割句子为单词，注意可能的标点符号
+            String[] words = sentence.replaceAll("[^\\w]", " ").split("\\s+");
+            for (String word : words) {
+                if (!word.isEmpty() && !isCommonWord(word)) {
+                    wordFrequencies.put(word, wordFrequencies.getOrDefault(word, 0) + 1);
+                }
+            }
+        }
+        return wordFrequencies;
+    }
+
+    /**
+     * 判断一个词是否为常见词
+     *
+     * @param word 需要判断的词
+     * @return true 如果是常见词，false 否则
+     */
+    private static boolean isCommonWord(String word) {
+        // 定义常见词的集合
+        Set<String> commonWords = new HashSet<>(Arrays.asList("的", "是", "在", "和", "有", "了", "这", "个", "我", "他", "她", "它"));
+        return commonWords.contains(word);
+    }
+
 
     /**
      * 提取指定内容（循环提取图片集）
@@ -486,4 +959,6 @@ public class hyResultProcessing {
         // 将 (*) 替换为匹配任意字符的正则表达式 .*
         return pattern.replace("(*)", ".*?");
     }
+
+
 }
