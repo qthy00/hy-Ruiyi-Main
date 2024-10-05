@@ -216,6 +216,28 @@ public class hyResultProcessing {
          System.out.println("摘要内容: " + summary);
          */
 
+        /** 示例调用代码 - 使用list集合返回循环匹配结果
+         String input = "商品名称: \"iPhone\", 价格: \"6999\", 库存: \"500\"。商品名称: \"MacBook\", 价格: \"12999\", 库存: \"200\"。";
+         String matchPattern = "商品名称: \"[参数]\", 价格: \"[参数]\", 库存: \"[参数]\"";
+         String resultFormat = "商品: [参数1]，价格: [参数2]，库存: [参数3]";
+         List<String> formattedResults = spiderExtractAndFormatPro(input, matchPattern, resultFormat);
+         // 输出结果
+         for (String result : formattedResults) {
+         System.out.println(result);
+         }
+         */
+
+        /** 示例调用代码 - 循环匹配多个结果，拼接字符串返回。
+        String input = "商品名称: \"iPhone\", 价格: \"6999\", 库存: \"500\"。商品名称: \"MacBook\", 价格: \"12999\", 库存: \"200\"。";
+        String matchPattern = "商品名称: \"[参数]\", 价格: \"[参数]\", 库存: \"[参数]\"";
+        String resultFormat = "商品: [参数1]，价格: [参数2]，库存: [参数3]";
+        String delimiter = "###";  // 指定拼接结果的分隔符
+
+        String formattedResult = spiderExtractAndFormat(input, matchPattern, resultFormat, delimiter);
+
+        // 输出结果
+        System.out.println(formattedResult);
+         */
 
     }
 
@@ -263,15 +285,111 @@ public class hyResultProcessing {
         return resultFormat;
     }
 
+
+    /**
+     * 从输入字符串中提取匹配的内容并按指定格式进行格式化后返回拼接结果
+     *
+     * @param input        输入的原始字符串，包含需要匹配和提取的内容
+     * @param matchPattern 用于匹配的模式字符串，使用 [参数] 表示捕获组，使用 (*) 作为通配符
+     * @param resultFormat 格式化结果的模板，使用 [参数1]、[参数2] 等作为占位符
+     * @param delimiter    多个结果拼接时的分隔符
+     * @return 返回按指定格式格式化并用分隔符拼接的结果字符串
+     */
+    public static String spiderExtractAndFormat(String input, String matchPattern, String resultFormat, String delimiter) {
+        // 将 [参数] 替换为捕获组 ([^\"]+)，将 (*) 替换为合法的 .*? (非贪婪匹配任意字符)
+        String regex = matchPattern
+                .replace("[参数]", "([^\"]+)")  // 替换 [参数] 为捕获组，捕获非双引号的任何内容
+                .replace("(*)", ".*?");         // 将通配符 (*) 替换为非贪婪匹配 .*?
+
+        // 编译正则表达式
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(input);
+
+        // 用于存储所有格式化后的结果
+        List<String> results = new ArrayList<>();
+
+        // 循环匹配输入字符串中的所有符合条件的内容
+        while (matcher.find()) {
+            // 用于存储当前匹配到的各个参数值
+            List<String> extractedParams = new ArrayList<>();
+            for (int i = 1; i <= matcher.groupCount(); i++) {
+                // 添加捕获组的内容到参数列表中
+                extractedParams.add(matcher.group(i));
+            }
+
+            // 统计格式模板中参数占位符的个数
+            int placeholderCount = countPlaceholders(resultFormat);
+
+            // 复制原始的格式化模板
+            String formattedResult = resultFormat;
+
+            // 按照占位符顺序替换参数，若参数不足，则用 "无" 填充
+            for (int i = 1; i <= placeholderCount; i++) {
+                // 获取第 i 个参数，若参数不足则填充 "无"
+                String replacement = (i <= extractedParams.size()) ? extractedParams.get(i - 1) : "无";
+                // 替换格式中的 [参数i] 占位符
+                formattedResult = formattedResult.replace("[参数" + i + "]", replacement);
+            }
+
+            // 将格式化后的结果添加到结果集合中
+            results.add(formattedResult);
+        }
+
+        // 使用指定的分隔符拼接所有格式化后的结果
+        return String.join(delimiter, results);
+    }
+
+
+    public static List<String> spiderExtractAndFormatPro(String input, String matchPattern, String resultFormat) {
+        // 用于匹配的正则表达式，将 [参数] 替换为捕获组，并将 (*) 替换为合法的 .*?
+        String regex = matchPattern
+                .replace("[参数]", "([^\"]+)")  // 替换 [参数] 为捕获组
+                .replace("(*)", ".*?");         // 将通配符替换为 .*?
+
+        // 编译正则表达式
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(input);
+
+        List<String> results = new ArrayList<>();
+
+        // 持续匹配输入中的所有符合条件的部分
+        while (matcher.find()) {
+            // 存储当前匹配的参数值
+            List<String> extractedParams = new ArrayList<>();
+            for (int i = 1; i <= matcher.groupCount(); i++) {
+                extractedParams.add(matcher.group(i));  // 捕获组的内容
+            }
+
+            // 提取格式中的参数占位符个数
+            int placeholderCount = countPlaceholders(resultFormat);
+
+            // 复制原始的 resultFormat
+            String formattedResult = resultFormat;
+
+            // 遍历替换参数，如果参数不足，填充 "无" 占位符
+            for (int i = 1; i <= placeholderCount; i++) {
+                String replacement = (i <= extractedParams.size()) ? extractedParams.get(i - 1) : "无";  // 若参数不足，用 "无" 填充
+                formattedResult = formattedResult.replace("[参数" + i + "]", replacement);
+            }
+
+            // 将格式化后的结果添加到结果集合中
+            results.add(formattedResult);
+        }
+
+        return results;
+    }
+
     /**
      * 统计结果格式中参数占位符的个数
      *
-     * @param resultFormat 组合结果的格式
-     * @return 占位符的数量
+     * @param resultFormat 结果格式的模板，可能包含 [参数1]、[参数2] 等占位符
+     * @return 返回占位符的数量
      */
     private static int countPlaceholders(String resultFormat) {
+        // 使用正则表达式匹配 [参数数字] 形式的占位符
         Matcher matcher = Pattern.compile("\\[参数\\d+\\]").matcher(resultFormat);
         int count = 0;
+        // 统计找到的占位符数量
         while (matcher.find()) {
             count++;
         }
