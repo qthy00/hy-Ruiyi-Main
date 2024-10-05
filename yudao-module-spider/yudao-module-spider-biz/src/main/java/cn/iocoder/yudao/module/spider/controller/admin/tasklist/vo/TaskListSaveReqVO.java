@@ -4,10 +4,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
 import jakarta.validation.constraints.*;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskReleaseDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskOtherDO;
 
 /**
  * @author Lilia

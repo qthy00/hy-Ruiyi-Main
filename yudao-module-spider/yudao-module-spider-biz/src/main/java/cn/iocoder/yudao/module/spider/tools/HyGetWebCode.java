@@ -17,7 +17,7 @@ import java.util.Locale;
  *  1。
  */
 
-public class hyGetWebCode {
+public class HyGetWebCode {
 
 
     public static void main(String[] args) throws IOException {

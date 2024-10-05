@@ -8,7 +8,11 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-10-04 14:38
+ **/
 @Schema(description = "管理后台 - 任务列表分页 Request VO")
 @Data
 @EqualsAndHashCode(callSuper = true)

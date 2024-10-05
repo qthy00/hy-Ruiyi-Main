@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.spider.tools;
 
+import cn.iocoder.yudao.module.spider.controller.admin.task.vo.RulePropertiesVO;
 import com.github.houbb.opencc4j.util.ZhConverterUtil;
 import net.sourceforge.pinyin4j.PinyinHelper;
 import net.sourceforge.pinyin4j.format.HanyuPinyinCaseType;
@@ -19,7 +20,6 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
  */
 
 
-public class hyResultProcessing {
+public class HyResultProcessing {
 
     public static void main(String[] args) {
 

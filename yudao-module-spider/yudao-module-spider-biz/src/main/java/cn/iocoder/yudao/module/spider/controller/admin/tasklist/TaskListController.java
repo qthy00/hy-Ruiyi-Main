@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
 import java.util.*;
@@ -26,11 +25,11 @@ import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskListDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskReleaseDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskOtherDO;
 import cn.iocoder.yudao.module.spider.service.tasklist.TaskListService;
 
 /**

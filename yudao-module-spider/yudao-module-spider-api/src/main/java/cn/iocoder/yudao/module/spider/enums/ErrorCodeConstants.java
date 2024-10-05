@@ -1,12 +1,18 @@
 package cn.iocoder.yudao.module.spider.enums;
 import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-10-04 15:28
+ **/
 public interface ErrorCodeConstants {
 
 
-    // ========== 任务列表 TODO 补充编号 ==========
-    ErrorCode TASK_LIST_NOT_EXISTS = new ErrorCode(404, "任务列表不存在");
+    // ========== 任务列表  4_001_001 ==========
+    ErrorCode TASK_LIST_NOT_EXISTS = new ErrorCode(4_001_001, "任务列表不存在");
 
-
+    // ========== 任务测试  4_002_001==========
+    ErrorCode TEST_URL_NOT_EXISTS = new ErrorCode(4_002_001, "测试地址不能为空");
+    ErrorCode TEST_URL_ACCESS_DENIED = new ErrorCode(4_002_002, "测试地址无法正常访问");
 }

@@ -3,13 +3,12 @@ package cn.iocoder.yudao.module.spider.service.tasklist;
 import java.util.*;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskListDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskReleaseDO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskOtherDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * 任务列表 Service 接口

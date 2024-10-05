@@ -12,5 +12,5 @@ import java.security.NoSuchAlgorithmException;
  */
 
 public interface HyGetCodeApi {
-    String GetCode(String Url) throws Exception;
+    String getCode(String url) throws Exception;
 }
