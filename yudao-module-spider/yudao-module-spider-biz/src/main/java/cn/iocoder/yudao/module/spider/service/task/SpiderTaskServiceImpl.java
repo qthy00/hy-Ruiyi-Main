@@ -136,8 +136,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         // 根据过滤选项执行不同的处理操作
         return switch (handleHtmlTag.getFilterOption()) {
             case 1 -> HyResultProcessing.removeTags(data,tags);
-            // TODO 过滤标签样式
-            case 2 -> HyResultProcessing.cleanHtml(data,tags, null);
+            case 2 -> HyResultProcessing.cleanHtml(data, tags, null);
             case 3 -> HyResultProcessing.removeTagsButKeepContent(data,tags);
             default -> data;
         };
@@ -159,6 +158,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         // 大小写转换
         data = HyResultProcessing.convertToPinyin(data, transferData.getUpOrLower(), transferData.getSeparator(), transferData.getUseTune());
         // TODO 拼音结果取最大长度
+
         return data;
     }
 
@@ -174,8 +174,9 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     }
 
     private static String prefixOrSuffix(String data, RulePropertiesVO.PrefixOrSuffix prefixOrSuffix) {
-        // TODO 内容为空则不添加
-
+        if(prefixOrSuffix.getNoPrefixOrSuffix()){
+            return data;
+        }
         return HyResultProcessing.addContent(data, prefixOrSuffix.getPrefix(), prefixOrSuffix.getSuffix());
     }
 
@@ -186,7 +187,6 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     }
 
     private static int charLength(String data, Boolean charLength) {
-        // TODO 方法疑惑
         return HyResultProcessing.calculateStringLength(data, !charLength);
     }
 
@@ -195,8 +195,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     }
 
     private static String summaryLength(String data, Integer summaryLength) {
-        //TODO 摘要需要返回的句子数量
-        HyResultProcessing.summarizeArticle(data, 10, summaryLength);
+        HyResultProcessing.summarizeArticle(data, 3, summaryLength);
         return data;
     }
 

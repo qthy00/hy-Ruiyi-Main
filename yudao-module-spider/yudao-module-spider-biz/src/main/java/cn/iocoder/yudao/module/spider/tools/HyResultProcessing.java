@@ -49,7 +49,7 @@ public class HyResultProcessing {
          */
 
 
-        /** 清除html标签内的样式和属性 - 调用示例
+        /** 清除html标签内的样式和属性 - 调用示例*/
          String htmlSource2 = "<p title=\"666\" class=\"fw_dy\">111</p>" +
          "<p class=\"art-img\" style=\"djj\">222</p>" +
          "<p class=\"art-img\" id=\"dyy\">333</p>" +
@@ -59,7 +59,8 @@ public class HyResultProcessing {
          Set<String> tagsToClean2 = new HashSet<>(Arrays.asList("p", "a", "h1", "img"));
          // 要删除的属性
          //        Set<String> attributesToRemove = new HashSet<>(Arrays.asList("class", "style", "id", "title", "alt"));
-         Set<String> attributesToRemove2 = new HashSet<>(Arrays.asList("class", "style", "id", "alt"));
+         //Set<String> attributesToRemove2 = new HashSet<>(Arrays.asList("class", "style", "id", "alt"));
+         Set<String> attributesToRemove2 = new HashSet<>();
          // 执行清理
          String cleanedHtml2 = cleanHtml(htmlSource2, tagsToClean2, attributesToRemove2);
          cleanedHtml2 = formatHtml(cleanedHtml2);    // 格式化HTML代码
@@ -79,7 +80,7 @@ public class HyResultProcessing {
          String cleanedHtml1 = removeTagsButKeepContent(htmlSource1, tagsToRemove1);
          cleanedHtml1 = formatHtml(cleanedHtml1);    // 格式化HTML代码
          System.out.println("保留标签里处理后的 HTML 源码:\n" + cleanedHtml1);
-         */
+
 
         /** 批量替换内容 - 集合参数调用实例代码
          // 原始字符串
@@ -462,6 +463,13 @@ public class HyResultProcessing {
         // 如果没有指定标签，则处理所有标签
         if (tags == null || tags.isEmpty()) {
             tags = new HashSet<>(List.of("a", "tr", "td", "p", "div", "span", "b", "strong", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "dd", "dt", "img"));
+        }
+
+        if(attributes == null || attributes.isEmpty()) {
+            attributes = new HashSet<>(List.of(
+                    "style", "class", "id", "width", "height", "alt",
+                    "title", "align", "valign", "border", "cellpadding", "cellspacing",
+                    "bgcolor", "background", "color", "face", "size"));
         }
         // 处理指定标签
         for (String tag : tags) {
