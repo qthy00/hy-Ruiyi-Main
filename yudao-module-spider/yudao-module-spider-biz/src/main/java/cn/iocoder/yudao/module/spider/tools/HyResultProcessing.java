@@ -49,7 +49,7 @@ public class HyResultProcessing {
          */
 
 
-        /** 清除html标签内的样式和属性 - 调用示例*/
+        /** 清除html标签内的样式和属性 - 调用示例
          String htmlSource2 = "<p title=\"666\" class=\"fw_dy\">111</p>" +
          "<p class=\"art-img\" style=\"djj\">222</p>" +
          "<p class=\"art-img\" id=\"dyy\">333</p>" +
@@ -80,7 +80,7 @@ public class HyResultProcessing {
          String cleanedHtml1 = removeTagsButKeepContent(htmlSource1, tagsToRemove1);
          cleanedHtml1 = formatHtml(cleanedHtml1);    // 格式化HTML代码
          System.out.println("保留标签里处理后的 HTML 源码:\n" + cleanedHtml1);
-
+         */
 
         /** 批量替换内容 - 集合参数调用实例代码
          // 原始字符串
@@ -240,6 +240,37 @@ public class HyResultProcessing {
         System.out.println(formattedResult);
          */
 
+        /** 示例输入字符串，包含 img 标签和图片链接*/
+        String source = "<html><body><img src=\"https://example.com/image1.jpg\" />"
+                + "<img src=\"https://example.com/image2.png\" />"
+                + "<a href=\"https://example.com/image3.jpg\">Image 3</a>"
+                + "https://example.com/image4.webp</body></html>";
+
+        /** 是否提取所有图片地址
+        boolean extractAll = true;
+        // 结果拼接的分隔符
+        String delimiter = " | ";
+        // 调用方法，提取并拼接图片 URL
+        String result = extractImageUrls(source, extractAll, delimiter);
+        // 输出结果
+        System.out.println(result);
+         */
+
+        /** 示例中文文本
+        String chineseText = "中华人民共和国";
+        // 大小写类型：0=全小写，1=全大写，2=首字母大写
+        int caseType = 0;
+        // 拼音之间的分隔符
+        String separator = "-";
+        // 是否带音调
+        boolean withTone = false;
+        // 拼音最大长度限制
+        int maxLength = 10;
+        // 调用方法进行转换
+        String pinyinResult = convertToPinyin(chineseText, caseType, separator, withTone, maxLength);
+        // 输出结果
+        System.out.println(pinyinResult);
+         */
     }
 
 
@@ -697,6 +728,91 @@ public class HyResultProcessing {
         return pinyinBuilder.toString();
     }
 
+    /***************************************** 文本 转 拼音带限制长度 *****************************************/
+    /**
+     * 将汉字转换为拼音
+     *
+     * @param chineseText 需要转换的中文文本
+     * @param caseType    大小写类型（0：全小写，1：全大写，2：首字母大写）
+     * @param separator   拼音之间的间隔符
+     * @param withTone    是否输出带音调的拼音
+     * @param maxLength   拼音的最大长度限制
+     * @return 转换后的拼音（如果长度超过 maxLength，则进行截取）
+     */
+    public static String convertToPinyin(String chineseText, int caseType, String separator, boolean withTone, int maxLength) {
+        if (chineseText == null || chineseText.isEmpty()) {
+            return "";
+        }
+
+        HanyuPinyinOutputFormat format = new HanyuPinyinOutputFormat();
+
+        // 设置大小写类型
+        switch (caseType) {
+            case 1:
+                format.setCaseType(HanyuPinyinCaseType.UPPERCASE); // 全大写
+                break;
+            case 2:
+                format.setCaseType(HanyuPinyinCaseType.LOWERCASE); // 首字母大写后手动处理
+                break;
+            default:
+                format.setCaseType(HanyuPinyinCaseType.LOWERCASE); // 默认全小写
+        }
+
+        // 设置是否带音调
+        format.setToneType(withTone ? HanyuPinyinToneType.WITH_TONE_MARK : HanyuPinyinToneType.WITHOUT_TONE);
+
+        // 设置 ü 的显示
+        format.setVCharType(HanyuPinyinVCharType.WITH_U_UNICODE);
+
+        StringBuilder pinyinBuilder = new StringBuilder();
+
+        for (char c : chineseText.toCharArray()) {
+            // 如果是中文字符，进行拼音转换
+            try {
+                if (Character.toString(c).matches("[\\u4E00-\\u9FA5]")) {
+                    String[] pinyinArray = PinyinHelper.toHanyuPinyinStringArray(c, format);
+                    if (pinyinArray != null) {
+                        String pinyin = pinyinArray[0];
+
+                        // 首字母大写处理
+                        if (caseType == 2) {
+                            pinyin = pinyin.substring(0, 1).toUpperCase() + pinyin.substring(1);
+                        }
+
+                        // 拼音拼接
+                        pinyinBuilder.append(pinyin).append(separator);
+
+                        // 判断是否已达到最大长度限制
+                        if (pinyinBuilder.length() >= maxLength) {
+                            break;
+                        }
+                    }
+                } else {
+                    pinyinBuilder.append(c); // 非汉字字符原样保留
+
+                    // 判断是否已达到最大长度限制
+                    if (pinyinBuilder.length() >= maxLength) {
+                        break;
+                    }
+                }
+            } catch (BadHanyuPinyinOutputFormatCombination e) {
+                e.printStackTrace();
+            }
+        }
+
+        // 移除最后一个多余的分隔符
+        if (pinyinBuilder.length() > 0 && !separator.isEmpty()) {
+            pinyinBuilder.setLength(pinyinBuilder.length() - separator.length());
+        }
+
+        // 如果拼音长度超过最大长度限制，则进行截取
+        if (pinyinBuilder.length() > maxLength) {
+            return pinyinBuilder.substring(0, maxLength);
+        }
+
+        return pinyinBuilder.toString();
+    }
+
     // 重载方法1：只传递文本，默认首字母大写、无音调、无分隔符
     public static String convertToPinyin(String chineseText) {
         return convertToPinyin(chineseText, 2, "", false); // 默认首字母大写，无音调，无分隔符
@@ -742,6 +858,52 @@ public class HyResultProcessing {
 
         // 如果没有找到任何图片 URL，返回空字符串
         return "";
+    }
+
+    /***************************************** 提取全部图片并拼接 *****************************************/
+    /**
+     * 从输入的字符串中提取图片 URL，并将结果使用指定的分隔符拼接为一个字符串
+     *
+     * @param source     输入的字符串（可能是 HTML 源码或普通文本）
+     * @param extractAll 是否提取所有图片地址，true 表示提取全部，false 表示仅提取第一个
+     * @param delimiter  拼接多个结果的分隔符
+     * @return 提取到的图片 URL 字符串，多个图片地址使用指定分隔符拼接，如果没有找到则返回空字符串
+     */
+    public static String extractImageUrls(String source, boolean extractAll, String delimiter) {
+        List<String> imageUrls = new ArrayList<>();
+
+        // 优先尝试从 <img> 标签中提取图片地址
+        String imgTagRegex = "<img\\s+[^>]*src=['\"]([^'\"]+)['\"][^>]*>";
+        Pattern imgTagPattern = Pattern.compile(imgTagRegex, Pattern.CASE_INSENSITIVE);
+        Matcher imgTagMatcher = imgTagPattern.matcher(source);
+
+        // 提取 <img> 标签中的图片地址
+        while (imgTagMatcher.find()) {
+            imageUrls.add(imgTagMatcher.group(1));
+            // 如果不提取所有图片地址，找到第一个就返回
+            if (!extractAll) {
+                return String.join(delimiter, imageUrls);
+            }
+        }
+
+        // 如果没有找到 <img> 标签中的图片，则尝试匹配常见的图片 URL
+        if (imageUrls.isEmpty()) {
+            String urlRegex = "(https?:\\/\\/.+?\\.(?:png|jpg|jpeg|gif|bmp|webp))";
+            Pattern urlPattern = Pattern.compile(urlRegex, Pattern.CASE_INSENSITIVE);
+            Matcher urlMatcher = urlPattern.matcher(source);
+
+            // 提取图片 URL
+            while (urlMatcher.find()) {
+                imageUrls.add(urlMatcher.group(1));
+                // 如果不提取所有图片地址，找到第一个就返回
+                if (!extractAll) {
+                    return String.join(delimiter, imageUrls);
+                }
+            }
+        }
+
+        // 如果找到多个结果，则用分隔符拼接
+        return String.join(delimiter, imageUrls);
     }
 
     /***************************************** 提取图片到集合 *****************************************/
