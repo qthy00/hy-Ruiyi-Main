@@ -34,113 +34,40 @@ public class HyResultProcessing {
 
     public static void main(String[] args) {
 
-        /** 对应采集规则中，获取字段功能*/
+        /** 对应采集规则中，获取字段功能
          String input = "<div class=\"fr w300\">\n" +
-                 "<div class=\"score_box\" id=\"softinfo\" sid=\"83888\">\n" +
-                 "<div class=\"score_num\">\n" +
-                 "<span>9.1</span>\n" +
-                 "</div>\n" +
-                 "<div class=\"score_star\"><span class=\"app_starBox\"><span class=\"star\"><span id=\"starlevel\" class=\"star5\"></span></span></span></div>\n" +
-                 "</div>\n" +
-                 "<div class=\"mood\">\n" +
-                 "<div id=\"dingandcai\">\n" +
-                 "<a href=\"javascript:;\" id=\"showding\"><span class=\"dcico\"></span><span class=\"bfk\"><span id=\"ding_1\" style=\"width:0%;\"><em id=\"ding_2\">0%</em></span></span></a>\n" +
-                 "<a href=\"javascript:;\" id=\"showcai\"><span class=\"dcico\"></span><span class=\"bfk\"><span id=\"cai_1\" style=\"width:0%;\"><em id=\"cai_2\">0%</em></span></span></a>\n" +
-                 "</div>\n" +
-                 "</div>\n" +
-                 "</div>\n" +
-                 "</div>\n" +
-                 "</div>\n" +
-                 "<div class=\"comm_itembox\" id=\"xqjs\">\n" +
-                 "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
-                 "<div class=\"des\">\n" +
-                 "<strong>小米云服务mac版官方版</strong>是一款专门提供给苹果电脑用户的云文件同步助手工具。该软件能够帮助用户把自己小米手机存在云盘的内容批量下载到本地，或者是批量将电脑中的文件传输到小米云端去，然后也可以在手机上看到由你在mac端上传的文件。而且该工具的体积十分小巧，界面更是传承自小米的简约风格，功能使用，大家直接下载安装登录就可以开始使用，可以轻松管理用户在手机端备份传值小米云盘的所有文件。不管大家的文件、压缩包、图片、短信、手机号码，还是便签等各种数据都可以通过它来进行管理。而且这个小米云服务最大的有点就是十分安全，拥有多种加密技术，可以很好的保护用户的资料安全，下载上传完全不在话下，多端自由同步，更是可以在您的mac电脑上定位自己的小米设备，是不是非常棒的样子呢。如果大家在小米云服务助手mac版更改了同步设置，其他手机、平板设备一样会同步该功能，有需要的用户不要错过哦，赶紧来下载体验吧。<br />\n" +
-                 "<img src=\"//img.32r.com/uppic/220429/2022042915502947.jpg\" alt=\"\" /> \n" +
-                 "<h3>\n" +
-                 "\t小米云服务是什么\n" +
-                 "</h3>\n" +
-                 "小米云服务是小米集团推出的个人数据存储服务。您的照片、视频、通讯录、短信、便签等重要个人数据将被安全地存储至云端，并保持实时更新，可随时随地实现多设备共享。小米云服务内置在小米品牌手机、平板、电视、IoT等设备中，同时提供Windows及Mac的电脑端版本和网页版，方便跨设备使用。云服务首次开启时，每人将享受 5GB 的免费云空间，后续可按需升级。\n" +
-                 "<h3>\n" +
-                 "\t小米云服务mac版官方版特色\n" +
-                 "</h3>\n" +
-                 "1、全面的个人数据云存储<br />\n" +
-                 "为您同步备份联系人、通话记录、短信、便签、照片、WiFi、应用等各种数据，再也不用担心数据丢失<br />\n" +
-                 "2、轻松迁移数据至新手机<br />\n" +
-                 "手机数据迁移变得前所未有的简单，只需登录您的账户，顷刻间，短信、联系人、通话记录、便签等个人数据即自动出现在新手机上<br />\n" +
-                 "3、随时随地管理，强大又简单<br />\n" +
-                 "在任何电脑上登录 i.mi.com ，您都可以随时管理自己的个人数据，数据只要一个地方修改，所有设备自动同步。您甚至可以脱离手机，在网页上发送短信、编写便签，或者定位手机位置。一切是如此自然，而又如此非凡。<br />\n" +
-                 "4、将美景轻松分享给朋友<br />\n" +
-                 "不论是去旅游还是搞聚会，如何相互分享大家拍摄的照片？<br />\n" +
-                 "创建一个云相册共享给大家，每个人都可以把自己的照片放到相册中，交换美景从未如此简单！\n" +
-                 "<h3>\n" +
-                 "\t软件功能\n" +
-                 "</h3>\n" +
-                 "1、云输入<br />\n" +
-                 "电脑运行了小米云服务助手之后，任何地方复制的文字都会自动发动到手机剪贴板。<br />\n" +
-                 "2、云盘<br />\n" +
-                 "除了手机上的数据之外，还能上传各种类型的文件到云盘，电脑与手机均可随时下载使用。<br />\n" +
-                 "3、个人数据随时管理<br />\n" +
-                 "电脑运行了小米云服务助手后，可随时查看或修改手机云服务的个人数据，包括相册、便签、短信、通讯录，数据只要一个地方修改，所有设备自动同步。<br />\n" +
-                 "4、远程控制<br />\n" +
-                 "电脑运行了小米云服务助手后，可以在客户端中进行发短信、编写便签、定位手机登操作。\n" +
-                 "<h3>\n" +
-                 "\t小米云服务mac版官方版使用教程\n" +
-                 "</h3>\n" +
-                 "1、用户安装之后，直接通过小米账号登录软件，登录之后可以开启本地云盘保存文件位置；<br />\n" +
-                 "<img src=\"//img.32r.com/uppic/220429/202204291603107979.jpg\" alt=\"\" /><br />\n" +
-                 "2、设置完成之后我们就可以看到我们此前小米手机上的照片和其他一些文件了；<br />\n" +
-                 "<img src=\"//img.32r.com/uppic/220429/202204291603145474.jpg\" alt=\"\" /><br />\n" +
-                 "3、点击左下角的设置就可以设置文件的保存位置和备份需求了。<br />\n" +
-                 "<img src=\"//img.32r.com/uppic/220429/202204291603164554.jpg\" alt=\"\" /> \n" +
-                 "<h3>\n" +
-                 "\t常见问题\n" +
-                 "</h3>\n" +
-                 "<strong>登录时遇到问题怎么办？</strong><br />\n" +
-                 "如果在登录小米云服务时遇到问题，请尝试以下操作：<br />\n" +
-                 "1、键入密码时，请确保未启用 Caps Lock 键（密码区分大小写）。<br />\n" +
-                 "2、确保已经注册小米帐号，若未注册请先注册小米帐号。<br />\n" +
-                 "3、如果您忘记了密码，可以通过手机短信登录，或通过点击忘记密码重置密码。<br />\n" +
-                 "<strong>帐号被终止服务怎么办？</strong><br />\n" +
-                 "只有以下情况，小米云服务帐号服务才会被终止：<br />\n" +
-                 "1、帐号不活跃达一年及以上情况<br />\n" +
-                 "根据小米云服务用户协议，不活跃达一年的云服务帐号，将面临被终止服务风险。不活跃帐号达一年：即用户在连续的一年里都未使用过小米云服务。<br />\n" +
-                 "2、用户主动选择放弃使用云服务<br />\n" +
-                 "若您的帐号不活跃将近一年，我们会向您的设备、绑定的帐号邮箱发送帐号冻结通知。若您在有效日期内激活帐号，您的帐号依然可以正常使用云服务功能。同时您也可以选择不再使用云服务，关闭服务前您务必保存好云端的存储数据，数据一旦清除皆不可恢复。</div>\n" +
-                 "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
-                 "</div>\n" +
-                 "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
-                 "<div class=\"syDeReTitle\">\n" +
-                 "<h2><em><b></b><big>下</big></em>载地址</h2>\n" +
-                 "<ul class=\"fr tab_toplist tab_head1\">\n" +
-                 "<li class=\"cur\"><span><i></i>Mac版</span></li>\n" +
-                 "<li>/<span><i></i>电脑版</span></li>\n" +
-                 "<li>/<span><i></i>安卓版</span></li>\n" +
-                 "</ul>\n" +
-                 "</div>\n" +
-                 "<div class=\"con_boxinfo\" style=\"position: relative; min-height: 380px;\">\n" +
-                 "<div class=\"down_kinList tab_body1\">\n" +
-                 "<div class=\"fl dw_addressList deta_cont_item\">\n" +
-                 "<div class=\"dw_name\"><span>小米云服务mac版 v2.6.2官方版</span></div>\n" +
-                 "<div class=\"w300 gsxzdz\">\n" +
-                 "<dl class=\"pt_dwload\">\n" +
-                 "<dt>本地下载通道：</dt>\n" +
-                 "<dd><a href=\"https://api.32r.com/down/83888/1\" target=\"_blank\" rel=\"nofollow\"><i></i>浙江电信下载</a></dd>\n" +
-                 "<dd><a href=\"https://api.32r.com/down/83888/2\" target=\"_blank\" rel=\"nofollow\"><i></i>北京联通下载</a></dd>\n" +
-                 "<dd><a href=\"https://api.32r.com/down/83888/10\" target=\"_blank\" rel=\"nofollow\"><i></i>江苏电信下载</a></dd>\n" +
-                 "<dd><a href=\"https://api.32r.com/down/83888/4\" target=\"_blank\" rel=\"nofollow\"><i></i>广东电信下载</a></dd>\n" +
-                 "</dl>\n" +
-                 "</div>\n" +
-                 "</div>\n" +
-                 "<div class=\"fl dw_addressList deta_cont_item\" style=\"display: none\">\n" +
-                 "<div class=\"dw_name\"><a href=\"https://www.32r.com/soft/11891.html\">小米云服务PC客户端 v2.6.2官方版</a></div>\n" +
-                 "<div class=\"w300\">\n" +
-                 "<dl class=\"pt_dwload\">\n" +
-                 "<dt>本地下载通道：</dt>\n" +
-                 "<dd><a href=\"https://api.32r.com/down/11891/1\" target=\"_blank\" rel=\"nofollow\"><i></i>浙江电信下载</a></dd>\n" +
-                 "<dd><a href=\"https://api.32r.com/down/11891/2\" target=\"_blank\" rel=\"nofollow\"><i></i>北京联通下载</a></dd>\n" +
-                 "<dd><a href=\"https://api.32r.com/down/11891/10\" target=\"_blank\" rel=\"nofollow\"><i></i>江苏电信下载</a></dd>\n" +
-                 "<dd><a href=\"https://api.32r.com/down/11891/4\" target=\"_blank\" rel=\"nofollow\"><i></i>广东电信下载</a></dd>\n" +
-                 "</dl>";
+         "<div class=\"score_box\" id=\"softinfo\" sid=\"83888\">\n" +
+         "<div class=\"score_num\">\n" +
+         "<span>9.1</span>\n" +
+         "</div>\n" +
+         "<div class=\"score_star\"><span class=\"app_starBox\"><span class=\"star\"><span id=\"starlevel\" class=\"star5\"></span></span></span></div>\n" +
+         "</div>\n" +
+         "<div class=\"mood\">\n" +
+         "<div id=\"dingandcai\">\n" +
+         "<a href=\"javascript:;\" id=\"showding\"><span class=\"dcico\"></span><span class=\"bfk\"><span id=\"ding_1\" style=\"width:0%;\"><em id=\"ding_2\">0%</em></span></span></a>\n" +
+         "<a href=\"javascript:;\" id=\"showcai\"><span class=\"dcico\"></span><span class=\"bfk\"><span id=\"cai_1\" style=\"width:0%;\"><em id=\"cai_2\">0%</em></span></span></a>\n" +
+         "</div>\n" +
+         "</div>\n" +
+         "</div>\n" +
+         "</div>\n" +
+         "</div>\n" +
+         "<div class=\"comm_itembox\" id=\"xqjs\">\n" +
+         "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
+         "<div class=\"des\">\n" +
+         "<strong>小米云服务mac版官方版</strong>\n" +
+         "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
+         "</div>\n" +
+         "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
+         "<div class=\"syDeReTitle\">\n" +
+         "<h2><em><b></b><big>下</big></em>载地址</h2>\n" +
+         "<ul class=\"fr tab_toplist tab_head1\">\n" +
+         "<li class=\"cur\"><span><i></i>Mac版</span></li>\n" +
+         "<li>/<span><i></i>电脑版</span></li>\n" +
+         "<li>/<span><i></i>安卓版</span></li>\n" +
+         "</ul>\n" +
+         "</div>\n" +
+         "<div class=\"con_boxinfo\" style=\"position: relative; min-height: 380px;\">\n" +
+         "<div class=\"down_kinList tab_body1\">";
          // 匹配条件，将 (*) 替换为实际的正则表达式通配符 .*?
          String matchPattern = "<div class=\"des\">[参数]<div class=\"loadMore\">";
          // 组合格式
@@ -149,7 +76,36 @@ public class HyResultProcessing {
          String result = spiderExtractAndFormat(input, matchPattern, resultFormat);
          // 输出结果
          System.out.println(result);
+         */
 
+
+        /** 循环匹配结果，拼接结果返回
+        String input = "<div class=\"comm_itembox\" id=\"xqjs\">\n" +
+                "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
+                "<div class=\"des\">\n" +
+                "<strong>小米云服务mac版官方版111</strong>\n" +
+                "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
+                "</div>\n" +
+                "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
+                "<div class=\"syDeReTitle\">"+"<div class=\"comm_itembox\" id=\"xqjs\">\n" +
+                "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
+                "<div class=\"des\">\n" +
+                "<strong>小米云服务mac版官方版222</strong>\n" +
+                "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
+                "</div>\n" +
+                "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
+                "<div class=\"syDeReTitle\">";
+        // 匹配模式：要从输入中提取的部分
+        String matchPattern = "<div class=\"des\">[参数]<div class=\"loadMore\">";
+        // 结果格式：输出时的格式
+        String resultFormat = "[参数1]";
+        // 指定分隔符：多个结果之间的分隔符
+        String delimiter = "###";
+        // 调用方法，获取结果
+        String result = spiderExtractAndFormat(input, matchPattern, resultFormat, delimiter);
+        // 输出提取结果
+        System.out.println(result);  // 输出为：<strong>小米云服务mac版官方版</strong>
+         */
 
 
         /** 清除html标签内的样式和属性 - 调用示例
@@ -236,18 +192,18 @@ public class HyResultProcessing {
          */
 
         /** 文本转拼音 示例代码
-         // 无参数调用，默认首字母大写，无音调，无分隔符。
-         String pinyin1 = convertToPinyin("你好");
-         System.out.println(pinyin1);  // 输出: NiHao
-         // 参数2为 大小写类型，（0：全小写，1：全大写，2：首字母大写）
-         String pinyin2 = convertToPinyin("你好", 1);
-         System.out.println(pinyin2);  // 输出: NIHAO
-         // 参数3为 拼音之间的间隔符
-         String pinyin3 = convertToPinyin("你好", 0, ",");
-         System.out.println(pinyin3);  // 输出: ni,hao
-         // 参数4为 是否输出带音调的拼音（false默认不带，true则带音调，特别注意带音调字符码必须是utf8或者其他支持的字符码）
-         String pinyin4 = convertToPinyin("你好", 2, " ", true);
-         System.out.println(pinyin4);  // 输出: Nǐ Hǎo
+        // 无参数调用，默认首字母大写，无音调，无分隔符。
+        String pinyin1 = convertToPinyin("中国欢迎你");
+        System.out.println(pinyin1);  // 输出: NiHao
+        // 参数2为 大小写类型，（0：全小写，1：全大写，2：首字母大写）
+        String pinyin2 = convertToPinyin("中国欢迎你", 1);
+        System.out.println(pinyin2);  // 输出: NIHAO
+        // 参数3为 拼音之间的间隔符
+        String pinyin3 = convertToPinyin("中国欢迎你", 0, ",");
+        System.out.println(pinyin3);  // 输出: ni,hao
+        // 参数4为 是否输出带音调的拼音（false默认不带，true则带音调，特别注意带音调字符码必须是utf8或者其他支持的字符码）
+        String pinyin4 = convertToPinyin("中国欢迎你", 2, " ", true,-1);
+        System.out.println(pinyin4);  // 输出: Nǐ Hǎo
          */
 
         /** 测试字符串，包含 HTML 和普通图片链接
@@ -332,47 +288,57 @@ public class HyResultProcessing {
          */
 
         /** 示例调用代码 - 循环匹配多个结果，拼接字符串返回。
-        String input = "商品名称: \"iPhone\", 价格: \"6999\", 库存: \"500\"。商品名称: \"MacBook\", 价格: \"12999\", 库存: \"200\"。";
-        String matchPattern = "商品名称: \"[参数]\", 价格: \"[参数]\", 库存: \"[参数]\"";
-        String resultFormat = "商品: [参数1]，价格: [参数2]，库存: [参数3]";
-        String delimiter = "###";  // 指定拼接结果的分隔符
+         String input = "商品名称: \"iPhone\", 价格: \"6999\", 库存: \"500\"。商品名称: \"MacBook\", 价格: \"12999\", 库存: \"200\"。";
+         String matchPattern = "商品名称: \"[参数]\", 价格: \"[参数]\", 库存: \"[参数]\"";
+         String resultFormat = "商品: [参数1]，价格: [参数2]，库存: [参数3]";
+         String delimiter = "###";  // 指定拼接结果的分隔符
 
-        String formattedResult = spiderExtractAndFormat(input, matchPattern, resultFormat, delimiter);
+         String formattedResult = spiderExtractAndFormat(input, matchPattern, resultFormat, delimiter);
 
-        // 输出结果
-        System.out.println(formattedResult);
+         // 输出结果
+         System.out.println(formattedResult);
          */
 
-        /** 示例输入字符串，包含 img 标签和图片链接*/
-        String source = "<html><body><img src=\"https://example.com/image1.jpg\" />"
-                + "<img src=\"https://example.com/image2.png\" />"
-                + "<a href=\"https://example.com/image3.jpg\">Image 3</a>"
-                + "https://example.com/image4.webp</body></html>";
-
         /** 是否提取所有图片地址
-        boolean extractAll = true;
-        // 结果拼接的分隔符
-        String delimiter = " | ";
-        // 调用方法，提取并拼接图片 URL
-        String result = extractImageUrls(source, extractAll, delimiter);
-        // 输出结果
-        System.out.println(result);
+         boolean extractAll = true;
+         // 结果拼接的分隔符
+         String delimiter = " | ";
+         // 调用方法，提取并拼接图片 URL
+         String result = extractImageUrls(source, extractAll, delimiter);
+         // 输出结果
+         System.out.println(result);
          */
 
         /** 示例中文文本
-        String chineseText = "中华人民共和国";
-        // 大小写类型：0=全小写，1=全大写，2=首字母大写
-        int caseType = 0;
-        // 拼音之间的分隔符
-        String separator = "-";
-        // 是否带音调
-        boolean withTone = false;
-        // 拼音最大长度限制
-        int maxLength = 10;
-        // 调用方法进行转换
-        String pinyinResult = convertToPinyin(chineseText, caseType, separator, withTone, maxLength);
-        // 输出结果
-        System.out.println(pinyinResult);
+         String chineseText = "中华人民共和国";
+         // 大小写类型：0=全小写，1=全大写，2=首字母大写
+         int caseType = 0;
+         // 拼音之间的分隔符
+         String separator = "-";
+         // 是否带音调
+         boolean withTone = false;
+         // 拼音最大长度限制
+         int maxLength = 10;
+         // 调用方法进行转换
+         String pinyinResult = convertToPinyin(chineseText, caseType, separator, withTone, maxLength);
+         // 输出结果
+         System.out.println(pinyinResult);
+         */
+
+        /** 批量替换 改版 - 增加通配符(*)
+        String source = "Hello, welcome to China! Today is a sunny day in Beijing. Hello everyone!";
+        // 创建 Map 集合，定义替换规则，key 包含通配符 (*)
+        Map<String, String> replacements = new HashMap<>();
+        replacements.put("Hello", "<<<666>>>");     // 通配符在末尾，替换 Hello 到末尾的所有内容
+//        replacements.put("(*)China", "the world");    // 通配符在开头，替换到 China 的内容
+//        replacements.put("sunny", "rainy");
+//        replacements.put("Beijing", "Shanghai");
+
+        // 调用 replaceText 方法
+        String result = replaceText(source, replacements);
+
+        // 输出替换后的字符串
+        System.out.println(result);
          */
     }
 
@@ -433,88 +399,44 @@ public class HyResultProcessing {
 
 
     /**
-     * 从输入字符串中提取匹配的内容并按指定格式进行格式化后返回拼接结果
+     * 从输入字符串中根据匹配模式提取参数，并根据结果格式进行格式化
      *
-     * @param input        输入的原始字符串，包含需要匹配和提取的内容
-     * @param matchPattern 用于匹配的模式字符串，使用 [参数] 表示捕获组，使用 (*) 作为通配符
-     * @param resultFormat 格式化结果的模板，使用 [参数1]、[参数2] 等作为占位符
-     * @param delimiter    多个结果拼接时的分隔符
-     * @return 返回按指定格式格式化并用分隔符拼接的结果字符串
+     * @param input       输入字符串
+     * @param matchPattern 匹配模式（可以使用 [参数] 占位符，(*) 用于匹配任意字符）
+     * @param resultFormat 结果格式（使用 [参数1], [参数2] 等占位符）
+     * @param delimiter    用于拼接多个结果的分隔符
+     * @return 格式化后的字符串，多个结果用指定分隔符拼接
      */
     public static String spiderExtractAndFormat(String input, String matchPattern, String resultFormat, String delimiter) {
-        // 将 [参数] 替换为捕获组 ([^\"]+)，将 (*) 替换为合法的 .*? (非贪婪匹配任意字符)
+        // 构建正则表达式：将 [参数] 替换为捕获组，并将 (*) 替换为 .*? 通配符
         String regex = matchPattern
-                .replace("[参数]", "([^\"]+)")  // 替换 [参数] 为捕获组，捕获非双引号的任何内容
-                .replace("(*)", ".*?");         // 将通配符 (*) 替换为非贪婪匹配 .*?
+                .replace("[参数]", "(.*?)")  // 捕获组 (.*?) 非贪婪匹配任意字符，包括换行符
+                .replace("(*)", ".*?");     // 将 (*) 替换为 .*? 以匹配任意字符
 
-        // 编译正则表达式
-        Pattern pattern = Pattern.compile(regex);
+        // 编译正则表达式，DOTALL 使 '.' 可以匹配换行符
+        Pattern pattern = Pattern.compile(regex, Pattern.DOTALL);
         Matcher matcher = pattern.matcher(input);
 
-        // 用于存储所有格式化后的结果
+        // 存储所有匹配结果
         List<String> results = new ArrayList<>();
 
-        // 循环匹配输入字符串中的所有符合条件的内容
+        // 循环匹配输入中的所有符合条件的部分
         while (matcher.find()) {
-            // 用于存储当前匹配到的各个参数值
+            // 存储当前匹配的参数
             List<String> extractedParams = new ArrayList<>();
             for (int i = 1; i <= matcher.groupCount(); i++) {
-                // 添加捕获组的内容到参数列表中
-                extractedParams.add(matcher.group(i));
-            }
-
-            // 统计格式模板中参数占位符的个数
-            int placeholderCount = countPlaceholders(resultFormat);
-
-            // 复制原始的格式化模板
-            String formattedResult = resultFormat;
-
-            // 按照占位符顺序替换参数，若参数不足，则用 "无" 填充
-            for (int i = 1; i <= placeholderCount; i++) {
-                // 获取第 i 个参数，若参数不足则填充 "无"
-                String replacement = (i <= extractedParams.size()) ? extractedParams.get(i - 1) : "无";
-                // 替换格式中的 [参数i] 占位符
-                formattedResult = formattedResult.replace("[参数" + i + "]", replacement);
-            }
-
-            // 将格式化后的结果添加到结果集合中
-            results.add(formattedResult);
-        }
-
-        // 使用指定的分隔符拼接所有格式化后的结果
-        return String.join(delimiter, results);
-    }
-
-
-    public static List<String> spiderExtractAndFormatPro(String input, String matchPattern, String resultFormat) {
-        // 用于匹配的正则表达式，将 [参数] 替换为捕获组，并将 (*) 替换为合法的 .*?
-        String regex = matchPattern
-                .replace("[参数]", "([^\"]+)")  // 替换 [参数] 为捕获组
-                .replace("(*)", ".*?");         // 将通配符替换为 .*?
-
-        // 编译正则表达式
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(input);
-
-        List<String> results = new ArrayList<>();
-
-        // 持续匹配输入中的所有符合条件的部分
-        while (matcher.find()) {
-            // 存储当前匹配的参数值
-            List<String> extractedParams = new ArrayList<>();
-            for (int i = 1; i <= matcher.groupCount(); i++) {
-                extractedParams.add(matcher.group(i));  // 捕获组的内容
+                extractedParams.add(matcher.group(i).trim());  // 去掉前后空格
             }
 
             // 提取格式中的参数占位符个数
             int placeholderCount = countPlaceholders(resultFormat);
 
-            // 复制原始的 resultFormat
+            // 复制原始的结果格式模板
             String formattedResult = resultFormat;
 
-            // 遍历替换参数，如果参数不足，填充 "无" 占位符
+            // 替换占位符 [参数1], [参数2], ... ，不足的参数用 "无" 填充
             for (int i = 1; i <= placeholderCount; i++) {
-                String replacement = (i <= extractedParams.size()) ? extractedParams.get(i - 1) : "无";  // 若参数不足，用 "无" 填充
+                String replacement = (i <= extractedParams.size()) ? extractedParams.get(i - 1) : "无";
                 formattedResult = formattedResult.replace("[参数" + i + "]", replacement);
             }
 
@@ -522,6 +444,62 @@ public class HyResultProcessing {
             results.add(formattedResult);
         }
 
+        // 如果没有匹配到结果，返回 "无"
+        if (results.isEmpty()) {
+            return "无";
+        }
+
+        // 使用指定的分隔符拼接所有结果并返回
+        return String.join(delimiter, results);
+    }
+
+    /**
+     * 从输入字符串中提取匹配内容，并根据给定格式进行格式化
+     *
+     * @param input        输入字符串
+     * @param matchPattern 匹配模式（[参数] 表示待提取的部分，(*) 用于匹配任意字符）
+     * @param resultFormat 结果格式模板，使用 [参数1], [参数2] 作为占位符
+     * @return 格式化后的结果列表
+     */
+    public static List<String> spiderExtractAndFormatPro(String input, String matchPattern, String resultFormat) {
+        // 将 [参数] 替换为捕获组 (.*?)，将 (*) 替换为非贪婪匹配 .*?
+        String regex = matchPattern
+                .replace("[参数]", "(.*?)")  // 捕获任意字符，不贪婪匹配
+                .replace("(*)", ".*?");      // 替换 (*) 为 .*?（匹配任意字符，非贪婪）
+
+        // 编译正则表达式
+        Pattern pattern = Pattern.compile(regex, Pattern.DOTALL);
+        Matcher matcher = pattern.matcher(input);
+
+        // 用于存储所有匹配结果
+        List<String> results = new ArrayList<>();
+
+        // 持续匹配输入字符串中的所有符合条件的部分
+        while (matcher.find()) {
+            // 存储当前匹配的参数值
+            List<String> extractedParams = new ArrayList<>();
+            for (int i = 1; i <= matcher.groupCount(); i++) {
+                extractedParams.add(matcher.group(i).trim());  // 提取捕获的内容并去除多余空格
+            }
+
+            // 统计格式模板中的参数占位符数量
+            int placeholderCount = countPlaceholders(resultFormat);
+
+            // 复制格式化模板
+            String formattedResult = resultFormat;
+
+            // 替换模板中的占位符 [参数1], [参数2]...，如果参数不足则用 "无" 填充
+            for (int i = 1; i <= placeholderCount; i++) {
+                // 获取对应的参数，若参数不足，则用 "无" 填充
+                String replacement = (i <= extractedParams.size()) ? extractedParams.get(i - 1) : "无";
+                formattedResult = formattedResult.replace("[参数" + i + "]", replacement);
+            }
+
+            // 将格式化后的结果添加到结果列表
+            results.add(formattedResult);
+        }
+
+        // 返回所有匹配结果，若没有匹配则返回空列表
         return results;
     }
 
@@ -610,7 +588,7 @@ public class HyResultProcessing {
             tags = new HashSet<>(List.of("a", "tr", "td", "p", "div", "span", "b", "strong", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ul", "dd", "dt", "img"));
         }
 
-        if(attributes == null || attributes.isEmpty()) {
+        if (attributes == null || attributes.isEmpty()) {
             attributes = new HashSet<>(List.of(
                     "style", "class", "id", "width", "height", "alt",
                     "title", "align", "valign", "border", "cellpadding", "cellspacing",
@@ -699,14 +677,38 @@ public class HyResultProcessing {
      * @return 处理后的字符串
      */
     public static String replaceText(String source, Map<String, String> replacements) {
-        // 遍历 Map 集合中的每一对 key-value 进行替换
+
+
+// 遍历 Map 集合中的每一对 key-value 进行替换
         for (Map.Entry<String, String> entry : replacements.entrySet()) {
             String key = entry.getKey();       // 查找的内容
             String value = entry.getValue();   // 替换成的内容
-            // 使用 replaceAll，支持全局替换
-            source = source.replaceAll(key, value);
+
+            // 将通配符 (*) 替换为合法的正则表达式 .*?
+            String regexKey = key.replace("(*)", ".*?");
+
+            // 使用 replaceAll，支持正则表达式的全局替换
+            source = source.replaceAll(regexKey, value);
         }
         return source;  // 返回处理后的字符串
+
+
+//        // 遍历 Map 集合中的每一对 key-value 进行替换
+//        for (Map.Entry<String, String> entry : replacements.entrySet()) {
+//            String key = entry.getKey();       // 查找的内容
+//            String value = entry.getValue();   // 替换成的内容
+//
+//            // 将通配符 (*) 转换为合法的正则表达式
+//            // 如果 (*) 在前面，表示匹配开头到此处的内容；如果在末尾，表示匹配此处到末尾的内容
+//            String regexKey = key
+//                    .replace("(*)", ".*?")     // 将 (*) 替换为 .*? 非贪婪匹配
+//                    .replaceAll("^\\(\\\\.\\*\\?\\)", ".*?")   // 处理 (*) 开头的情况，匹配从头开始
+//                    .replaceAll("\\(\\*\\?\\)$", ".*?");       // 处理 (*) 结尾的情况，匹配到结尾
+//
+//            // 使用 replaceAll，支持正则表达式的全局替换
+//            source = source.replaceAll(regexKey, value);
+//        }
+//        return source;  // 返回处理后的字符串
     }
 
     /***************************************** 简繁体转换功能 *****************************************/
@@ -850,7 +852,7 @@ public class HyResultProcessing {
      * @param caseType    大小写类型（0：全小写，1：全大写，2：首字母大写）
      * @param separator   拼音之间的间隔符
      * @param withTone    是否输出带音调的拼音
-     * @param maxLength   拼音的最大长度限制
+     * @param maxLength   拼音的最大长度限制，如果值小于等于0 则不限制长度
      * @return 转换后的拼音（如果长度超过 maxLength，则进行截取）
      */
     public static String convertToPinyin(String chineseText, int caseType, String separator, boolean withTone, int maxLength) {
@@ -858,6 +860,7 @@ public class HyResultProcessing {
             return "";
         }
 
+        // 设置拼音格式化输出的参数
         HanyuPinyinOutputFormat format = new HanyuPinyinOutputFormat();
 
         // 设置大小写类型
@@ -880,9 +883,10 @@ public class HyResultProcessing {
 
         StringBuilder pinyinBuilder = new StringBuilder();
 
+        // 遍历输入的每个字符
         for (char c : chineseText.toCharArray()) {
-            // 如果是中文字符，进行拼音转换
             try {
+                // 如果是中文字符，进行拼音转换
                 if (Character.toString(c).matches("[\\u4E00-\\u9FA5]")) {
                     String[] pinyinArray = PinyinHelper.toHanyuPinyinStringArray(c, format);
                     if (pinyinArray != null) {
@@ -893,19 +897,20 @@ public class HyResultProcessing {
                             pinyin = pinyin.substring(0, 1).toUpperCase() + pinyin.substring(1);
                         }
 
-                        // 拼音拼接
+                        // 拼接拼音
                         pinyinBuilder.append(pinyin).append(separator);
 
-                        // 判断是否已达到最大长度限制
-                        if (pinyinBuilder.length() >= maxLength) {
+                        // 如果 maxLength 大于 0 且已达到长度限制，则停止拼接
+                        if (maxLength > 0 && pinyinBuilder.length() >= maxLength) {
                             break;
                         }
                     }
                 } else {
-                    pinyinBuilder.append(c); // 非汉字字符原样保留
+                    // 非汉字字符原样保留
+                    pinyinBuilder.append(c);
 
-                    // 判断是否已达到最大长度限制
-                    if (pinyinBuilder.length() >= maxLength) {
+                    // 如果 maxLength 大于 0 且已达到长度限制，则停止拼接
+                    if (maxLength > 0 && pinyinBuilder.length() >= maxLength) {
                         break;
                     }
                 }
@@ -919,13 +924,14 @@ public class HyResultProcessing {
             pinyinBuilder.setLength(pinyinBuilder.length() - separator.length());
         }
 
-        // 如果拼音长度超过最大长度限制，则进行截取
-        if (pinyinBuilder.length() > maxLength) {
+        // 如果 maxLength 大于 0，且拼音长度超过最大长度限制，则进行截取
+        if (maxLength > 0 && pinyinBuilder.length() > maxLength) {
             return pinyinBuilder.substring(0, maxLength);
         }
 
         return pinyinBuilder.toString();
     }
+
 
     // 重载方法1：只传递文本，默认首字母大写、无音调、无分隔符
     public static String convertToPinyin(String chineseText) {
