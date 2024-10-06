@@ -343,6 +343,35 @@ public class HyResultProcessing {
     }
 
 
+
+    /***************************************** HTML源码区域设置 *****************************************/
+    /**
+     * 从网页源码中截取从起始标志到结束标志的内容（无通配符时），效率较高
+     *
+     * @param source         网页源码
+     * @param startPattern   起始标志
+     * @param endPattern     结束标志
+     * @param includeMarkers 是否保留起始和结束标志
+     * @return 匹配到的内容，如果没有找到则返回 null
+     */
+    public static String extractContent(String source, String startPattern, String endPattern, boolean includeMarkers) {
+        // 直接查找起始标志和结束标志的位置
+        int startIndex = source.indexOf(startPattern);
+        if (startIndex != -1) {
+            int endIndex = source.indexOf(endPattern, startIndex + startPattern.length());
+            if (endIndex != -1) {
+                if (includeMarkers) {
+                    // 保留标志，返回完整匹配
+                    return source.substring(startIndex, endIndex + endPattern.length());
+                } else {
+                    // 不保留标志，返回中间部分
+                    return source.substring(startIndex + startPattern.length(), endIndex);
+                }
+            }
+        }
+        return null; // 如果没有匹配到，返回 null
+    }
+
     /***************************************** 正则提取HTML源码 *****************************************/
     /**
      * 提取字符串中的关键内容并按指定格式返回
