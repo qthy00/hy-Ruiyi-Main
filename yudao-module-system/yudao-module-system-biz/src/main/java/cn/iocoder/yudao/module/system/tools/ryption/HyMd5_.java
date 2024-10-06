@@ -40,7 +40,7 @@ public class HyMd5_ {
             System.out.println("内容 MD5: " + md5Hash2);
 
 
-            String contentString = "112";
+            String contentString = "yqrycz8ye";
             String md5StringHash = getMd5(contentString);
             System.out.println("文本 MD5:  " + md5StringHash);
 
@@ -196,10 +196,9 @@ public class HyMd5_ {
             messageDigest.update(startBytes);
             messageDigest.update(middleBytes);
             messageDigest.update(endBytes);
+            // 添加内容长度到MD5哈希中
+            messageDigest.update(Long.toString(contentLength).getBytes());
         }
-
-        // 添加内容长度到MD5哈希中
-        messageDigest.update(Long.toString(contentLength).getBytes());
 
         // 计算MD5哈希值
         byte[] digest = messageDigest.digest();

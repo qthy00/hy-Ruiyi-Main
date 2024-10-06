@@ -34,19 +34,122 @@ public class HyResultProcessing {
 
     public static void main(String[] args) {
 
-        /** 对应采集规则中，获取字段功能
-         String input = "<meta name=\"keywords\" content=\"学次元,学次元网,探索学海,踏上学次元\"/>" +
-         "<meta name=\"description\" content=\"与学习为伴，与智慧同行。《学次元》汇聚资源，引领你不断前行。\"/>"+
-         "<link rel=\"canonical\" href=\"https://www.xueciyuan.com/\">";
+        /** 对应采集规则中，获取字段功能*/
+         String input = "<div class=\"fr w300\">\n" +
+                 "<div class=\"score_box\" id=\"softinfo\" sid=\"83888\">\n" +
+                 "<div class=\"score_num\">\n" +
+                 "<span>9.1</span>\n" +
+                 "</div>\n" +
+                 "<div class=\"score_star\"><span class=\"app_starBox\"><span class=\"star\"><span id=\"starlevel\" class=\"star5\"></span></span></span></div>\n" +
+                 "</div>\n" +
+                 "<div class=\"mood\">\n" +
+                 "<div id=\"dingandcai\">\n" +
+                 "<a href=\"javascript:;\" id=\"showding\"><span class=\"dcico\"></span><span class=\"bfk\"><span id=\"ding_1\" style=\"width:0%;\"><em id=\"ding_2\">0%</em></span></span></a>\n" +
+                 "<a href=\"javascript:;\" id=\"showcai\"><span class=\"dcico\"></span><span class=\"bfk\"><span id=\"cai_1\" style=\"width:0%;\"><em id=\"cai_2\">0%</em></span></span></a>\n" +
+                 "</div>\n" +
+                 "</div>\n" +
+                 "</div>\n" +
+                 "</div>\n" +
+                 "</div>\n" +
+                 "<div class=\"comm_itembox\" id=\"xqjs\">\n" +
+                 "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
+                 "<div class=\"des\">\n" +
+                 "<strong>小米云服务mac版官方版</strong>是一款专门提供给苹果电脑用户的云文件同步助手工具。该软件能够帮助用户把自己小米手机存在云盘的内容批量下载到本地，或者是批量将电脑中的文件传输到小米云端去，然后也可以在手机上看到由你在mac端上传的文件。而且该工具的体积十分小巧，界面更是传承自小米的简约风格，功能使用，大家直接下载安装登录就可以开始使用，可以轻松管理用户在手机端备份传值小米云盘的所有文件。不管大家的文件、压缩包、图片、短信、手机号码，还是便签等各种数据都可以通过它来进行管理。而且这个小米云服务最大的有点就是十分安全，拥有多种加密技术，可以很好的保护用户的资料安全，下载上传完全不在话下，多端自由同步，更是可以在您的mac电脑上定位自己的小米设备，是不是非常棒的样子呢。如果大家在小米云服务助手mac版更改了同步设置，其他手机、平板设备一样会同步该功能，有需要的用户不要错过哦，赶紧来下载体验吧。<br />\n" +
+                 "<img src=\"//img.32r.com/uppic/220429/2022042915502947.jpg\" alt=\"\" /> \n" +
+                 "<h3>\n" +
+                 "\t小米云服务是什么\n" +
+                 "</h3>\n" +
+                 "小米云服务是小米集团推出的个人数据存储服务。您的照片、视频、通讯录、短信、便签等重要个人数据将被安全地存储至云端，并保持实时更新，可随时随地实现多设备共享。小米云服务内置在小米品牌手机、平板、电视、IoT等设备中，同时提供Windows及Mac的电脑端版本和网页版，方便跨设备使用。云服务首次开启时，每人将享受 5GB 的免费云空间，后续可按需升级。\n" +
+                 "<h3>\n" +
+                 "\t小米云服务mac版官方版特色\n" +
+                 "</h3>\n" +
+                 "1、全面的个人数据云存储<br />\n" +
+                 "为您同步备份联系人、通话记录、短信、便签、照片、WiFi、应用等各种数据，再也不用担心数据丢失<br />\n" +
+                 "2、轻松迁移数据至新手机<br />\n" +
+                 "手机数据迁移变得前所未有的简单，只需登录您的账户，顷刻间，短信、联系人、通话记录、便签等个人数据即自动出现在新手机上<br />\n" +
+                 "3、随时随地管理，强大又简单<br />\n" +
+                 "在任何电脑上登录 i.mi.com ，您都可以随时管理自己的个人数据，数据只要一个地方修改，所有设备自动同步。您甚至可以脱离手机，在网页上发送短信、编写便签，或者定位手机位置。一切是如此自然，而又如此非凡。<br />\n" +
+                 "4、将美景轻松分享给朋友<br />\n" +
+                 "不论是去旅游还是搞聚会，如何相互分享大家拍摄的照片？<br />\n" +
+                 "创建一个云相册共享给大家，每个人都可以把自己的照片放到相册中，交换美景从未如此简单！\n" +
+                 "<h3>\n" +
+                 "\t软件功能\n" +
+                 "</h3>\n" +
+                 "1、云输入<br />\n" +
+                 "电脑运行了小米云服务助手之后，任何地方复制的文字都会自动发动到手机剪贴板。<br />\n" +
+                 "2、云盘<br />\n" +
+                 "除了手机上的数据之外，还能上传各种类型的文件到云盘，电脑与手机均可随时下载使用。<br />\n" +
+                 "3、个人数据随时管理<br />\n" +
+                 "电脑运行了小米云服务助手后，可随时查看或修改手机云服务的个人数据，包括相册、便签、短信、通讯录，数据只要一个地方修改，所有设备自动同步。<br />\n" +
+                 "4、远程控制<br />\n" +
+                 "电脑运行了小米云服务助手后，可以在客户端中进行发短信、编写便签、定位手机登操作。\n" +
+                 "<h3>\n" +
+                 "\t小米云服务mac版官方版使用教程\n" +
+                 "</h3>\n" +
+                 "1、用户安装之后，直接通过小米账号登录软件，登录之后可以开启本地云盘保存文件位置；<br />\n" +
+                 "<img src=\"//img.32r.com/uppic/220429/202204291603107979.jpg\" alt=\"\" /><br />\n" +
+                 "2、设置完成之后我们就可以看到我们此前小米手机上的照片和其他一些文件了；<br />\n" +
+                 "<img src=\"//img.32r.com/uppic/220429/202204291603145474.jpg\" alt=\"\" /><br />\n" +
+                 "3、点击左下角的设置就可以设置文件的保存位置和备份需求了。<br />\n" +
+                 "<img src=\"//img.32r.com/uppic/220429/202204291603164554.jpg\" alt=\"\" /> \n" +
+                 "<h3>\n" +
+                 "\t常见问题\n" +
+                 "</h3>\n" +
+                 "<strong>登录时遇到问题怎么办？</strong><br />\n" +
+                 "如果在登录小米云服务时遇到问题，请尝试以下操作：<br />\n" +
+                 "1、键入密码时，请确保未启用 Caps Lock 键（密码区分大小写）。<br />\n" +
+                 "2、确保已经注册小米帐号，若未注册请先注册小米帐号。<br />\n" +
+                 "3、如果您忘记了密码，可以通过手机短信登录，或通过点击忘记密码重置密码。<br />\n" +
+                 "<strong>帐号被终止服务怎么办？</strong><br />\n" +
+                 "只有以下情况，小米云服务帐号服务才会被终止：<br />\n" +
+                 "1、帐号不活跃达一年及以上情况<br />\n" +
+                 "根据小米云服务用户协议，不活跃达一年的云服务帐号，将面临被终止服务风险。不活跃帐号达一年：即用户在连续的一年里都未使用过小米云服务。<br />\n" +
+                 "2、用户主动选择放弃使用云服务<br />\n" +
+                 "若您的帐号不活跃将近一年，我们会向您的设备、绑定的帐号邮箱发送帐号冻结通知。若您在有效日期内激活帐号，您的帐号依然可以正常使用云服务功能。同时您也可以选择不再使用云服务，关闭服务前您务必保存好云端的存储数据，数据一旦清除皆不可恢复。</div>\n" +
+                 "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
+                 "</div>\n" +
+                 "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
+                 "<div class=\"syDeReTitle\">\n" +
+                 "<h2><em><b></b><big>下</big></em>载地址</h2>\n" +
+                 "<ul class=\"fr tab_toplist tab_head1\">\n" +
+                 "<li class=\"cur\"><span><i></i>Mac版</span></li>\n" +
+                 "<li>/<span><i></i>电脑版</span></li>\n" +
+                 "<li>/<span><i></i>安卓版</span></li>\n" +
+                 "</ul>\n" +
+                 "</div>\n" +
+                 "<div class=\"con_boxinfo\" style=\"position: relative; min-height: 380px;\">\n" +
+                 "<div class=\"down_kinList tab_body1\">\n" +
+                 "<div class=\"fl dw_addressList deta_cont_item\">\n" +
+                 "<div class=\"dw_name\"><span>小米云服务mac版 v2.6.2官方版</span></div>\n" +
+                 "<div class=\"w300 gsxzdz\">\n" +
+                 "<dl class=\"pt_dwload\">\n" +
+                 "<dt>本地下载通道：</dt>\n" +
+                 "<dd><a href=\"https://api.32r.com/down/83888/1\" target=\"_blank\" rel=\"nofollow\"><i></i>浙江电信下载</a></dd>\n" +
+                 "<dd><a href=\"https://api.32r.com/down/83888/2\" target=\"_blank\" rel=\"nofollow\"><i></i>北京联通下载</a></dd>\n" +
+                 "<dd><a href=\"https://api.32r.com/down/83888/10\" target=\"_blank\" rel=\"nofollow\"><i></i>江苏电信下载</a></dd>\n" +
+                 "<dd><a href=\"https://api.32r.com/down/83888/4\" target=\"_blank\" rel=\"nofollow\"><i></i>广东电信下载</a></dd>\n" +
+                 "</dl>\n" +
+                 "</div>\n" +
+                 "</div>\n" +
+                 "<div class=\"fl dw_addressList deta_cont_item\" style=\"display: none\">\n" +
+                 "<div class=\"dw_name\"><a href=\"https://www.32r.com/soft/11891.html\">小米云服务PC客户端 v2.6.2官方版</a></div>\n" +
+                 "<div class=\"w300\">\n" +
+                 "<dl class=\"pt_dwload\">\n" +
+                 "<dt>本地下载通道：</dt>\n" +
+                 "<dd><a href=\"https://api.32r.com/down/11891/1\" target=\"_blank\" rel=\"nofollow\"><i></i>浙江电信下载</a></dd>\n" +
+                 "<dd><a href=\"https://api.32r.com/down/11891/2\" target=\"_blank\" rel=\"nofollow\"><i></i>北京联通下载</a></dd>\n" +
+                 "<dd><a href=\"https://api.32r.com/down/11891/10\" target=\"_blank\" rel=\"nofollow\"><i></i>江苏电信下载</a></dd>\n" +
+                 "<dd><a href=\"https://api.32r.com/down/11891/4\" target=\"_blank\" rel=\"nofollow\"><i></i>广东电信下载</a></dd>\n" +
+                 "</dl>";
          // 匹配条件，将 (*) 替换为实际的正则表达式通配符 .*?
-         String matchPattern = "keywords(*)=\"[参数]\"(*)description(*)=\"[参数]\"(*)canonical(*)=\"[参数]\"";
+         String matchPattern = "<div class=\"des\">[参数]<div class=\"loadMore\">";
          // 组合格式
-         String resultFormat = "关键字：[参数1]###描述：[参数2]###额外内容：[参数3]";
+         String resultFormat = "[参数1]";
          // 调用方法提取内容并格式化输出
          String result = spiderExtractAndFormat(input, matchPattern, resultFormat);
          // 输出结果
          System.out.println(result);
-         */
+
 
 
         /** 清除html标签内的样式和属性 - 调用示例
@@ -286,11 +389,13 @@ public class HyResultProcessing {
     public static String spiderExtractAndFormat(String input, String matchPattern, String resultFormat) {
         // 用于匹配的正则表达式，将 [参数] 替换为捕获组，并将 (*) 替换为合法的 .*?
         String regex = matchPattern
-                .replace("[参数]", "([^\"]+)")  // 替换 [参数] 为捕获组
+//                .replace("[参数]", "([^\"]+)")  // 替换 [参数] 为捕获组
+                .replace("[参数]", "(.*?)")  // 替换 [参数] 为非贪婪模式的捕获组
                 .replace("(*)", ".*?");         // 将通配符替换为 .*?
 
         // 编译正则表达式
-        Pattern pattern = Pattern.compile(regex);
+//        Pattern pattern = Pattern.compile(regex);
+        Pattern pattern = Pattern.compile(regex, Pattern.DOTALL); // DOTALL 使 '.' 能匹配换行符
         Matcher matcher = pattern.matcher(input);
 
         // 存储提取到的参数值
@@ -298,22 +403,31 @@ public class HyResultProcessing {
         int index = 0;
 
         // 遍历匹配的内容，提取参数值
+//        if (matcher.find()) {
+//            for (int i = 1; i <= matcher.groupCount(); i++) {
+//                extractedParams[index] = matcher.group(i);  // 捕获组的内容
+//                index++;
+//            }
+//        }
+
         if (matcher.find()) {
             for (int i = 1; i <= matcher.groupCount(); i++) {
-                extractedParams[index] = matcher.group(i);  // 捕获组的内容
+                extractedParams[index] = matcher.group(i).trim();  // 捕获组的内容，去除首尾空白
                 index++;
             }
         }
-
         // 提取格式中的参数占位符个数
         int placeholderCount = countPlaceholders(resultFormat);
 
         // 遍历替换参数，如果参数不足，填充 "无" 占位符
+//        for (int i = 1; i <= placeholderCount; i++) {
+//            String replacement = (i <= index) ? extractedParams[i - 1] : "无";  // 若参数不足，用 "无" 填充
+//            resultFormat = resultFormat.replace("[参数" + i + "]", replacement);
+//        }
         for (int i = 1; i <= placeholderCount; i++) {
-            String replacement = (i <= index) ? extractedParams[i - 1] : "无";  // 若参数不足，用 "无" 填充
+            String replacement = (i <= index && extractedParams[i - 1] != null) ? extractedParams[i - 1] : "无";  // 若参数不足，用 "无" 填充
             resultFormat = resultFormat.replace("[参数" + i + "]", replacement);
         }
-
         return resultFormat;
     }
 
