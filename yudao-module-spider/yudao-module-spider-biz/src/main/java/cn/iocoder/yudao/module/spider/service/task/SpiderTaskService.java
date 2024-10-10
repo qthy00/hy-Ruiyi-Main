@@ -4,6 +4,8 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
 
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -16,5 +18,5 @@ public interface SpiderTaskService {
      * @param reqVO 包含测试地址和采集规则列表
      * @return 返回结果集
      */
-    CommonResult<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws Exception;
+    List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws Exception;
 }

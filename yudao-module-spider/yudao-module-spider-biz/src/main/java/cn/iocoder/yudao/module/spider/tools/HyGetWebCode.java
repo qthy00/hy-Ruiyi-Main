@@ -21,22 +21,23 @@ public class HyGetWebCode {
 
 
     public static void main(String[] args) throws IOException {
-        /** 检查url返回值 - 示例调用
+        /** 检查url返回值 - 示例调用*/
          String url1 = "https://www.xueciyuan.com/data/235380.html";  // 正常链接
          String url2 = "https://www.xueciyuan.com/data/2353888.html.com";  // 无效链接
-
+         String url ="https://www.32r.com/app/5395.html";
          System.out.println("URL: " + url1 + " is accessible: " + isURLAccessible(url1));
          System.out.println("URL: " + url2 + " is accessible: " + isURLAccessible(url2));
-         */
+         System.out.println("URL: " + url + " is accessible: " + isURLAccessible(url));
+
 
 
         /** 获取网页源码-基础版测试
         //String url = "https://www.xueciyuan.com"; // 你的URL
         //String url = "https://detail.tmall.com/item.htm?id=534580179217"; // 天猫
         //String url = "https://item.jd.com/12507045.html"; // 京东
-        String url = "http://product.dangdang.com/29666741.html"; // 当当网
+       //String url = "http://product.dangdang.com/29666741.html"; // 当当网
         //String url = "https://api.32r.com/down/136866"; // 会重定向的下载url
-
+        String url ="https://www.32r.com/app/5395.html";
         try {
             String pageSource = getWebRequest(url);
             System.out.println(pageSource); // 打印网页源码

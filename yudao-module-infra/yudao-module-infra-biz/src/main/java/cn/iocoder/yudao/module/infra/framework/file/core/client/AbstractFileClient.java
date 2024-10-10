@@ -3,6 +3,9 @@ package cn.iocoder.yudao.module.infra.framework.file.core.client;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 /**
  * 文件客户端的抽象类，提供模板方法，减少子类的冗余代码
  *
@@ -67,6 +70,46 @@ public abstract class AbstractFileClient<Config extends FileClientConfig> implem
 
     }
 
+    protected String getCommonFilePath(String path, String type, String category) {
+        if( category == null || category.isBlank()){
+            category = "";
+        }
+        // 格式路径
+        String typePath = determineTypePath(type);
+        // 日期路径
+        SimpleDateFormat sdf = new SimpleDateFormat("ddyyMM");
+        String datePath = "/" + sdf.format(new Date());
+        // 拼接路径
+        return category + typePath + datePath + "/" + path;
+        //return config.getBasePath() + path;
+    }
+
+    protected String determineTypePath(String type) {
+        if (type != null) {
+            if (type.contains("image")) {
+                return "/image";
+            } else if (type.contains("video")) {
+                return "/video";
+            } else if (type.contains("audio")) {
+                return "/audio";
+            } else if (type.contains("text")) {
+                return "/text";
+            } else if (type.contains("pdf")) {
+                return "/pdf";
+            } else if (type.contains("zip")) {
+                return "/zip";
+            } else if (type.contains("sheet")) {
+                return "/excel";
+            } else if (type.contains("dosexec")) {
+                return "/exe";
+            }else if (type.contains("word")) {
+                return "/word";
+            }
+            // 可添加更多类型判断
+        }
+        // 默认路径
+        return "/others";
+    }
 
 
 }

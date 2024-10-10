@@ -53,7 +53,7 @@ public class RulePropertiesVO {
     public static class AcqFixedData {
         private String fixedString;
         private String randomString;
-        private String randomLength;
+        private Integer randomLength;
         private RandomNumber randomNumber;
         private String randomInfo;
         private String timeFormat;
@@ -100,9 +100,11 @@ public class RulePropertiesVO {
     }
     @Data
     public static class AcqFile {
-        private String uploadFile;
+        private Boolean filterInsert;
+        private String content;
         private Integer fileReader;
         private Boolean noHtml;
+        private String fileUrl;
     }
     @Data
     public static class SeparateWords {

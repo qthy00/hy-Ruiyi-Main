@@ -1,10 +1,13 @@
 package cn.iocoder.yudao.module.infra.api.file;
 
 import cn.iocoder.yudao.module.infra.service.file.FileService;
+import cn.iocoder.yudao.module.infra.tools.file.hyReadTextToList_;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
+
+import java.util.List;
 
 /**
  * 文件 API 实现类
@@ -18,9 +21,17 @@ public class FileApiImpl implements FileApi {
     @Resource
     private FileService fileService;
 
+
+    @Resource
+    private hyReadTextToList_ fileTools;
+
     @Override
     public String createFile(String name, String path, byte[] content) {
         return fileService.createFile(name, path, content, null);
     }
 
+    @Override
+    public List<String> readTextToList(String filePath) {
+        return fileTools.readTextToList(filePath);
+    }
 }

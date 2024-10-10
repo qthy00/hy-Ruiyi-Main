@@ -14,9 +14,9 @@ import java.time.LocalDateTime;
 @Data
 public class SpiderTaskTestRespVO {
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    private LocalDateTime createTime;
+    @Schema(description = "规则名")
+    private String ruleName;
 
-    @Schema(description = "索引id", requiredMode = Schema.RequiredMode.REQUIRED, example = "8066")
-    private Integer id;
+    @Schema(description = "结果")
+    private String ruleResult;
 }

@@ -12,6 +12,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+
 /**
  * @author Lilia
  * @Description
@@ -29,7 +33,7 @@ public class SpiderTaskController {
     @PostMapping("/test")
     @Operation(summary = "测试采集规则")
     @PreAuthorize("@ss.hasPermission('spider:task-list:create')")
-    public CommonResult<SpiderTaskTestRespVO> getTaskTest(@Valid @RequestBody SpiderTaskTestReqVO reqVO) throws Exception {
-        return (spiderTaskService.getTaskTest(reqVO));
+    public CommonResult<List<SpiderTaskTestRespVO>> getTaskTest(@Valid @RequestBody SpiderTaskTestReqVO reqVO) throws Exception {
+        return success(spiderTaskService.getTaskTest(reqVO));
     }
 }

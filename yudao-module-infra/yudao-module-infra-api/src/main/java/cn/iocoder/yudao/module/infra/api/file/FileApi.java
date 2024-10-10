@@ -1,5 +1,9 @@
 package cn.iocoder.yudao.module.infra.api.file;
 
+import jakarta.annotation.Resource;
+
+import java.util.List;
+
 /**
  * 文件 API 接口
  *
@@ -38,4 +42,12 @@ public interface FileApi {
      */
     String createFile(String name, String path, byte[] content);
 
+
+    /**
+     * 使用文件路径读取文件。
+     *
+     * @param filePath 文件路径。
+     * @return 文件内容。
+     */
+    List<String> readTextToList(String filePath);
 }

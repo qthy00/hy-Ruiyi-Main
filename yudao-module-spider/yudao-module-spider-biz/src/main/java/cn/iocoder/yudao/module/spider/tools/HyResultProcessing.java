@@ -16,6 +16,7 @@ import org.jsoup.select.Elements;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -1134,23 +1135,59 @@ public class HyResultProcessing {
         StringBuilder result = new StringBuilder(htmlSource);
         Random random = new Random();
 
+        String[] strings = contentToInsert.split("\n");
+
         if (!avoidTagsMode) {
             // 简单模式：不考虑标签，随意插入
             for (int i = 0; i < insertCount; i++) {
+                int randomString = random.nextInt(strings.length);
                 int randomPosition = random.nextInt(result.length());
-                result.insert(randomPosition, contentToInsert);
+                result.insert(randomPosition, strings[randomString]);
             }
         } else {
             // 考虑标签模式：不会插入到标签内部
             List<Integer> validPositions = getValidInsertionPositions(htmlSource);
 
             for (int i = 0; i < insertCount && !validPositions.isEmpty(); i++) {
+                int randomString = random.nextInt(strings.length);
                 int randomIndex = random.nextInt(validPositions.size());
                 int insertPosition = validPositions.get(randomIndex);
-                result.insert(insertPosition, contentToInsert);
+                result.insert(insertPosition, strings[randomString]);
 
                 // 每次插入后，更新合法插入位置
-                validPositions = updateValidPositionsAfterInsert(validPositions, insertPosition, contentToInsert.length());
+                validPositions = updateValidPositionsAfterInsert(validPositions, insertPosition, strings[randomString].length());
+            }
+        }
+
+        return result.toString();
+    }
+    public static String insertContentRandomly(String htmlSource, List<String> contentToInsert, int insertCount, boolean... avoidTags) {
+        if(contentToInsert.isEmpty()){
+         return  htmlSource;
+        }
+        boolean avoidTagsMode = (avoidTags.length > 0) ? avoidTags[0] : false;
+        StringBuilder result = new StringBuilder(htmlSource);
+        Random random = new Random();
+
+        if (!avoidTagsMode) {
+            // 简单模式：不考虑标签，随意插入
+            for (int i = 0; i < insertCount; i++) {
+                int randomString = random.nextInt(contentToInsert.size());
+                int randomPosition = random.nextInt(result.length());
+                result.insert(randomPosition, contentToInsert.get(randomString));
+            }
+        } else {
+            // 考虑标签模式：不会插入到标签内部
+            List<Integer> validPositions = getValidInsertionPositions(htmlSource);
+
+            for (int i = 0; i < insertCount && !validPositions.isEmpty(); i++) {
+                int randomString = random.nextInt(contentToInsert.size());
+                int randomIndex = random.nextInt(validPositions.size());
+                int insertPosition = validPositions.get(randomIndex);
+                result.insert(insertPosition, contentToInsert.get(randomString));
+
+                // 每次插入后，更新合法插入位置
+                validPositions = updateValidPositionsAfterInsert(validPositions, insertPosition, contentToInsert.get(randomString).length());
             }
         }
 
@@ -1398,4 +1435,33 @@ public class HyResultProcessing {
     }
 
 
+    public static String getRandomString(String str, Integer randomLength) {
+        Random random = new Random();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < randomLength; i++) {
+            int number = random.nextInt(str.length());
+            sb.append(str.charAt(number));
+        }
+        return sb.toString();
+    }
+
+    public static String getRandomNumber(Integer min, Integer max) {
+        Random random = new Random();
+        return String.valueOf(random.nextInt(max - min + 1) + min);
+    }
+
+    // 按传入的时间格式返回当前系统时间
+    public static String getTime(String timeFormat) {
+        SimpleDateFormat sdf = new SimpleDateFormat(timeFormat);
+        return sdf.format(new Date());
+    }
+
+    //根据传入的参数设返回当前时间的9位的时间戳或者13位的时间戳
+    public static String getTimeStamp(Integer timeStamp) {
+        if (timeStamp == 0) {
+            return String.valueOf(System.currentTimeMillis() / 1000);
+        } else {
+            return String.valueOf(System.currentTimeMillis());
+        }
+    }
 }

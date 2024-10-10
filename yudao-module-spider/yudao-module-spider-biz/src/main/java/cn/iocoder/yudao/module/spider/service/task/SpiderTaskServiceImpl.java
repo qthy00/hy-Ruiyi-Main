@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.spider.service.task;
 
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.RulePropertiesVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
@@ -10,20 +10,38 @@ import cn.iocoder.yudao.module.spider.enums.HandleResultOption;
 import cn.iocoder.yudao.module.spider.tools.HyGetWebCode;
 import cn.iocoder.yudao.module.spider.tools.HyResultProcessing;
 import cn.iocoder.yudao.module.spider.utils.StringUtils;
-import cn.iocoder.yudao.module.system.api.tools.web.HyExtractContentApi;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.ClassicHttpRequest;
+import org.apache.hc.core5.http.HttpResponse;
+import org.apache.hc.core5.http.protocol.BasicHttpContext;
+import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.http.HttpEntity;
+import org.apache.http.impl.client.BasicResponseHandler;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.cache.RedisCache;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.spider.enums.ErrorCodeConstants.TEST_URL_ACCESS_DENIED;
 import static cn.iocoder.yudao.module.spider.enums.ErrorCodeConstants.TEST_URL_NOT_EXISTS;
-import static cn.iocoder.yudao.module.spider.tools.HyResultProcessing.removeTags;
 
 /**
  * @author Lilia
@@ -33,83 +51,115 @@ import static cn.iocoder.yudao.module.spider.tools.HyResultProcessing.removeTags
 @Service
 @Slf4j
 public class SpiderTaskServiceImpl implements SpiderTaskService {
-
+    @Value("${qthy.env}")
+    private String env;
 
     @Resource
-    private HyExtractContentApi hyExtractContentApi;
+    private FileApi fileApi;
+
+    @Resource
+    private RedisTemplate<String, String> redisTemplate;
 
     @Override
-    public CommonResult<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws Exception {
+    public List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws Exception {
         if (reqVO.getUrl().isEmpty()) {
             throw exception(TEST_URL_NOT_EXISTS);
         }
-        if (!HyGetWebCode.isURLAccessible(reqVO.getUrl())) {
-            throw exception(TEST_URL_ACCESS_DENIED);
-        }
-        // 1. 获取网页端源码
-        String origin = HyGetWebCode.getWebRequest(reqVO.getUrl());
+        //if (!HyGetWebCode.isURLAccessible(reqVO.getUrl())) {
+        //    throw exception(TEST_URL_ACCESS_DENIED);
+        //}
 
         List<TaskRuleDO> ruleList = reqVO.getTaskRule();
-        log.info("hyGetCodeApi:{}", origin);
+        List<SpiderTaskTestRespVO> handleResults = new ArrayList<>();
         // 2. 按采集规则处理源码
         for (TaskRuleDO rule : ruleList) {
             // 2.1 解析规则
-            Object jsonObject = StringUtils.convertJsonToObject(rule.getProperties());
-            RulePropertiesVO propertiesVO = BeanUtils.toBean(jsonObject, RulePropertiesVO.class);
-            propertiesVO.setRuleName(rule.getName());
-            // 2.2 判断此条规则状态，如果规则状态为未激活，则对该规则不做处理，直接跳过
+            RulePropertiesVO propertiesVO = parseRuleProperties(rule);
+            // 2.2 跳过未激活的规则
             if (rule.getStatus().equals(0)) {
                 continue;
             }
+            String result = "";
             // 2.3  判断处理方式：源码采集 Vs 固定数据
             if (propertiesVO.getIsFixed().equals(0)) {
-                // 2.3.1 固定数据
-                RulePropertiesVO.AcqFixedData fixedData = propertiesVO.getFixedData();
-
-            } else {
-                // 2.3.2 源码采集
-                RulePropertiesVO.AcqOriginSetting originSetting = propertiesVO.getOriginSetting();
-                RulePropertiesVO.AcqRule acqRule = propertiesVO.getRule();
-                RulePropertiesVO.AcqHandleResult handleResult = propertiesVO.getHandleResult();
-
-                // 2.3.2.1 采集源码区域设置
-                if (originSetting.getIsSetting()) {
-                    String startPattern = originSetting.getStart();
-                    String endPattern = originSetting.getEnd();
-                    origin = hyExtractContentApi.extractContent(origin, startPattern, endPattern);
-                    log.info("getOriginSetting:{}", origin);
+                // 获取网页端源码
+                String origin = HyGetWebCode.getWebRequest(reqVO.getUrl());
+                if (origin == null) {
+                    continue;
                 }
-
-                // 2.3.2.2 采集内容规则
-                String matchPattern = acqRule.getMatchRule();
-                String resultFormat = acqRule.getResultRule();
-                Boolean isLoop = acqRule.getRepeat();
-                String delimiter = acqRule.getDelimiter().isBlank() ? acqRule.getDelimiter() : "###";
-                String result = "";
-                if(isLoop) {
-                    result = HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat, delimiter);
-                }else{
-                    result = HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat);
-                }
-                // 2.3.2.3 处理结果
-                for (RulePropertiesVO.HandleFlowArray array : handleResult.getHandleFlow()) {
-                    result = spiderHandleResult(result, array.getValue(), handleResult);
-                }
-
+                result = processOriginCollection(propertiesVO, origin);
+            }else{
+                // 2.4 固定数据
+                result = processFixedData(propertiesVO);
             }
-
-
-
-
-            // 2.3. 处理内容区域
-
+            handleResults.add(new SpiderTaskTestRespVO().setRuleName(rule.getName()).setRuleResult(result));
         }
-        return null;
+        return handleResults;
     }
 
+    private RulePropertiesVO parseRuleProperties(TaskRuleDO rule) throws Exception {
+        Object jsonObject = StringUtils.convertJsonToObject(rule.getProperties());
+        RulePropertiesVO propertiesVO = BeanUtils.toBean(jsonObject, RulePropertiesVO.class);
+        propertiesVO.setRuleName(rule.getName());
+        return propertiesVO;
+    }
 
-    public static String spiderHandleResult(String data, Integer optionValue, RulePropertiesVO.AcqHandleResult handleResult) {
+    private String processOriginCollection(RulePropertiesVO propertiesVO, String origin) {
+        // 2.3.1 采集源码区域设置
+        RulePropertiesVO.AcqOriginSetting originSetting = propertiesVO.getOriginSetting();
+        if (originSetting.getIsSetting()) {
+            origin = HyResultProcessing.extractContent(origin, originSetting.getStart(),  originSetting.getEnd(), false);
+        }
+        // 2.3.2 采集内容规则
+        RulePropertiesVO.AcqRule acqRule = propertiesVO.getRule();
+        String matchPattern = acqRule.getMatchRule();
+        String resultFormat = acqRule.getResultRule();
+        Boolean isLoop = acqRule.getRepeat();
+        String delimiter = acqRule.getDelimiter().isBlank() ? "###" : acqRule.getDelimiter();
 
+        // 根据是否需要循环处理结果
+        String result = isLoop
+                ? HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat, delimiter)
+                : HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat);
+
+        // 2.3.3 处理结果
+        for (RulePropertiesVO.HandleFlowArray array : propertiesVO.getHandleResult().getHandleFlow()) {
+            result = spiderHandleResult(result, array.getValue(), propertiesVO.getHandleResult());
+        }
+
+        return result;
+    }
+
+    private String processFixedData(RulePropertiesVO propertiesVO) {
+        RulePropertiesVO.AcqFixedData fixedData = propertiesVO.getFixedData();
+        RulePropertiesVO.RandomNumber randomNumber = fixedData.getRandomNumber();
+        String result = "";
+        if(!fixedData.getFixedString().isBlank()){
+            result = fixedData.getFixedString();
+        }
+        if(!fixedData.getRandomString().isBlank() && fixedData.getRandomLength() > 0){
+            result = HyResultProcessing.getRandomString(fixedData.getRandomString(), fixedData.getRandomLength());
+        }
+        if( randomNumber.getMin() > 0 && randomNumber.getMax() > 0){
+            result = HyResultProcessing.getRandomNumber(randomNumber.getMin(), randomNumber.getMax());
+        }
+        // TODO 待明确
+        if(!fixedData.getRandomInfo().isBlank()){
+            //result = HyResultProcessing.getRandomString(fixedData.getRandomInfo());
+        }
+        if(!fixedData.getTimeFormat().isBlank()){
+            result = HyResultProcessing.getTime(fixedData.getTimeFormat());
+        }
+        if(fixedData.getTimeStamp() >= 0){
+            result = HyResultProcessing.getTimeStamp(fixedData.getTimeStamp());
+        }
+        return result;
+    }
+
+    public String spiderHandleResult(String data, Integer optionValue, RulePropertiesVO.AcqHandleResult handleResult) {
+        if (optionValue == null) {
+            return data;
+        }
         HandleResultOption option = HandleResultOption.fromValue(optionValue);
 
         // 定义一个映射表，将处理逻辑与枚举项关联
@@ -129,21 +179,21 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         return handlers.getOrDefault(option, d -> d).apply(data);
     }
 
-    private static String handleHtmlTag(String data, RulePropertiesVO.HandleHtmlTag handleHtmlTag) {
+    private String handleHtmlTag(String data, RulePropertiesVO.HandleHtmlTag handleHtmlTag) {
         // 将过滤的 HTML 标签用逗号分隔并替换 "###" 为逗号后，转为 Set
         Set<String> tags = Arrays.stream(handleHtmlTag.getFilterHtml().replace("###", ",").split(","))
                 .collect(Collectors.toSet());
         // 根据过滤选项执行不同的处理操作
         return switch (handleHtmlTag.getFilterOption()) {
-            case 1 -> HyResultProcessing.removeTags(data,tags);
+            case 1 -> HyResultProcessing.removeTags(data, tags);
             case 2 -> HyResultProcessing.cleanHtml(data, tags, null);
-            case 3 -> HyResultProcessing.removeTagsButKeepContent(data,tags);
+            case 3 -> HyResultProcessing.removeTagsButKeepContent(data, tags);
             default -> data;
         };
     }
 
 
-    private static String replaceContent(String data, List<RulePropertiesVO.ReplaceContentArray> replaceContent) {
+    private String replaceContent(String data, List<RulePropertiesVO.ReplaceContentArray> replaceContent) {
         Map<String, String> replacements = new HashMap<>();
         for (RulePropertiesVO.ReplaceContentArray item : replaceContent) {
             replacements.put(item.getFrom(), item.getTo());
@@ -151,84 +201,144 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         return HyResultProcessing.replaceText(data, replacements);
     }
 
-    private static String transferData(String data, RulePropertiesVO.TransferData transferData) {
+    private String transferData(String data, RulePropertiesVO.TransferData transferData) {
         // 简繁体转换
         boolean isSimplified = transferData.getSimpleOrTraditional() == 1;
         data = HyResultProcessing.convertChinese(data, isSimplified);
-        // 大小写转换
-        data = HyResultProcessing.convertToPinyin(data, transferData.getUpOrLower(), transferData.getSeparator(), transferData.getUseTune());
-        // TODO 拼音结果取最大长度
-
+        // 拼音大小写转换
+        data = HyResultProcessing.convertToPinyin(data, transferData.getUpOrLower(), transferData.getSeparator(), transferData.getUseTune(), transferData.getContentLength());
         return data;
     }
 
-    private static String handleImage(String data, RulePropertiesVO.HandleImage handleImage) {
-        // TODO 多张图片分隔符
-        List<String> result = HyResultProcessing.extractImageUrls(data, handleImage.getFilterImage().equals(1));
+    private String handleImage(String data, RulePropertiesVO.HandleImage handleImage) {
         // 处理分隔符，若为空则使用默认分隔符 ###
         String imgSeparator = handleImage.getImgSeparator();
-        if(imgSeparator == null || imgSeparator.isBlank()){
+        if (imgSeparator == null || imgSeparator.isBlank()) {
             imgSeparator = "###";
         }
-        return String.join(imgSeparator, result);
+        return HyResultProcessing.extractImageUrls(data, handleImage.getFilterImage().equals(1), imgSeparator);
     }
 
-    private static String prefixOrSuffix(String data, RulePropertiesVO.PrefixOrSuffix prefixOrSuffix) {
-        if(prefixOrSuffix.getNoPrefixOrSuffix()){
+    private String prefixOrSuffix(String data, RulePropertiesVO.PrefixOrSuffix prefixOrSuffix) {
+        if (prefixOrSuffix.getNoPrefixOrSuffix()) {
             return data;
         }
         return HyResultProcessing.addContent(data, prefixOrSuffix.getPrefix(), prefixOrSuffix.getSuffix());
     }
 
 
-    private static String handleInsert(String data, RulePropertiesVO.AcqFile handleInsert) {
-        // TODO 文件上传待处理
+    private String handleInsert(String data, RulePropertiesVO.AcqFile handleInsert) {
+
+        //判断是文件插入还是字符串插入
+        if (handleInsert.getFilterInsert()) {
+            // 获取文件路径
+            String fileUrl = handleInsert.getFileUrl();
+            String fileName = "spider:"+extractSpecificString(fileUrl);
+            // 尝试从 Redis 中获取内容
+            List<String> content = redisTemplate.opsForList().range(fileName, 0, -1);
+
+            if (content == null || content.isEmpty()) {
+                content = fetchContent(fileUrl);
+                if (content != null) {
+                    redisTemplate.opsForList().leftPushAll(fileName, content);
+                    redisTemplate.expire(fileName, 1, TimeUnit.DAYS);
+                }
+            }
+            data = HyResultProcessing.insertContentRandomly(data, content, handleInsert.getFileReader(), handleInsert.getNoHtml());
+        } else {
+            // 随机插入
+            data = HyResultProcessing.insertContentRandomly(data, handleInsert.getContent(), handleInsert.getFileReader(), handleInsert.getNoHtml());
+        }
         return data;
     }
 
-    private static int charLength(String data, Boolean charLength) {
+    private int charLength(String data, Boolean charLength) {
         return HyResultProcessing.calculateStringLength(data, !charLength);
     }
 
-    private static String fillValue(String data, String fillValue) {
+    private String fillValue(String data, String fillValue) {
         return (data == null || data.isBlank()) ? fillValue : data;
     }
 
-    private static String summaryLength(String data, Integer summaryLength) {
+    private String summaryLength(String data, Integer summaryLength) {
         HyResultProcessing.summarizeArticle(data, 3, summaryLength);
         return data;
     }
 
-    private static String separateWords(String data, RulePropertiesVO.SeparateWords separateWords) {
+    private String separateWords(String data, RulePropertiesVO.SeparateWords separateWords) {
         // 将文章分割成句子
         String[] sentences = data.split("(?<=。|！|？)");
         // 计算词频
         Map<String, Integer> wordFrequencies = HyResultProcessing.getWordFrequencies(sentences);
         // 提取前指定数量的高频词
-        List<String> result =  wordFrequencies.entrySet().stream()
+        List<String> result = wordFrequencies.entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
                 .limit(separateWords.getAmount())
                 .map(Map.Entry::getKey)
                 .toList();
         // 处理分隔符，若为空则使用默认分隔符 ###
         String wordSeparator = separateWords.getWordSeparator();
-        if(wordSeparator == null || wordSeparator.isBlank()){
+        if (wordSeparator == null || wordSeparator.isBlank()) {
             wordSeparator = "###";
         }
         return String.join(wordSeparator, result);
     }
 
+    // 从路径中获取md5值
+    private String extractSpecificString(String url) {
+        // 找到最后一个斜杠的位置
+        int lastSlashIndex = url.lastIndexOf('/');
+        // 找到文件名的结束位置，即最后的 .txt
+        int dotIndex = url.lastIndexOf('.');
+        // 使用 substring 提取文件名
+        return url.substring(lastSlashIndex + 1, dotIndex); // 返回提取的字符串
+    }
 
 
+    private List<String> fetchContent(String fileUrl) {
+        List<String> content = new ArrayList<>();
+        // 判断是否为本地环境，本地环境发请求到服务器读取
+        if ("local".equals(this.env)) {
+            fetchFromServer(fileUrl, content);
+        } else if (fileUrl.contains("dd.qthy.cc")) {
+            String modifiedUrl = modifyFileUrl(fileUrl);
+            // 读取文件内容
+            content = fileApi.readTextToList(modifiedUrl);
+        }
+        return content;
+    }
 
+    private void fetchFromServer(String fileUrl, List<String> content) {
+        try {
+            // 使用 URI 构造 URL
+            URI uri = new URI(fileUrl);
+            HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
+            connection.setRequestMethod("GET");
 
+            // 获取响应码
+            int responseCode = connection.getResponseCode();
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                // 使用 BufferedReader 读取内容
+                try (BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+                    String inputLine;
+                    while ((inputLine = in.readLine()) != null) {
+                        content.add(inputLine);
+                    }
+                }
+            } else {
+                throw new IOException("Failed to fetch document. HTTP Status: " + responseCode);
+            }
+        } catch (URISyntaxException e) {
+            log.error("Invalid URL: " + fileUrl);
+        } catch (IOException e) {
+            log.error("Error fetching document: " + e.getMessage());
+        }
+    }
 
-
-
-
-
-
-
+    private String modifyFileUrl(String fileUrl) {
+        return fileUrl.replace("http://dd.qthy.cc", "/wwwqthy")
+                .replace("https://dd.qthy.cc", "/wwwqthy");
+    }
 
 
 }

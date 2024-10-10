@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.infra.tools.file;
 
+import org.springframework.stereotype.Component;
+
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -18,56 +20,56 @@ import java.util.Random;
  * Ps：应用于Spider爬虫-
  */
 
-
+@Component
 public class hyReadTextToList_ {
 
-    public static void main(String[] args) {
-
-
-        /**
-         * 调用示例代码 文件路径
-         * */
-        String filePath = "D:\\temp\\2.hy";  // 指定文件路径
-        // 调用不限制长度的版本
-        List<String> lines = readTextToList(filePath);
-        System.out.println("路径读取的内容（不限制长度）：");
-        lines.forEach(System.out::println);  // 输出所有行
-
-        /**
-         * 调用示例代码 File 对象
-         * */
-        File file = new File("D:\\temp\\1.hy");
-        int maxLineLength = 50;  // 每行最大长度为 50 字符
-        lines = readTextToList(file, maxLineLength);
-        System.out.println("\nFile对象 读取的内容（限制长度为 " + maxLineLength + "）：");
-        lines.forEach(System.out::println);  // 输出截断后的行
-
-        /**
-         * 调用示例代码 InputStream 数据流
-         * */
-        try (InputStream inputStream = new FileInputStream(file)) {
-            // 调用 readTextToList 方法
-            List<String> lines1 = readTextToList(inputStream, maxLineLength, true);   //参数3不传递则不自动关闭数据流
-            System.out.println("\ninputStream数据流 读取的内容（限制长度为 " + maxLineLength + "）：");
-            // 输出读取的内容
-            for (String line : lines1) {
-                System.out.println(line);
-            }
-        } catch (IOException e) {
-            System.err.println("打开文件时出错: " + e.getMessage());
-        }
-
-        /** 多维几个中随机取值
-         List<List<String>> multiList = new ArrayList<>();
-         multiList.add(List.of("11", "22", "33", "44", "55", "66", "77", "88", "99"));
-         multiList.add(List.of("AA", "BB", "CC", "EE", "DD", "FF", "GG", "HH", "JJ"));
-         multiList.add(List.of("aa", "bb", "cc", "ee", "dd", "ff", "gg", "hh", "jj"));
-         // 随机取3个元素并拼接
-         String result = pickRandomElements(multiList, 3, ", ");
-         System.out.println(result);
-         */
-
-    }
+    //public void main(String[] args) {
+    //
+    //
+    //    /**
+    //     * 调用示例代码 文件路径
+    //     * */
+    //    String filePath = "D:\\temp\\2.hy";  // 指定文件路径
+    //    // 调用不限制长度的版本
+    //    List<String> lines = readTextToList(filePath);
+    //    System.out.println("路径读取的内容（不限制长度）：");
+    //    lines.forEach(System.out::println);  // 输出所有行
+    //
+    //    /**
+    //     * 调用示例代码 File 对象
+    //     * */
+    //    File file = new File("D:\\temp\\1.hy");
+    //    int maxLineLength = 50;  // 每行最大长度为 50 字符
+    //    lines = readTextToList(file, maxLineLength);
+    //    System.out.println("\nFile对象 读取的内容（限制长度为 " + maxLineLength + "）：");
+    //    lines.forEach(System.out::println);  // 输出截断后的行
+    //
+    //    /**
+    //     * 调用示例代码 InputStream 数据流
+    //     * */
+    //    try (InputStream inputStream = new FileInputStream(file)) {
+    //        // 调用 readTextToList 方法
+    //        List<String> lines1 = readTextToList(inputStream, maxLineLength, true);   //参数3不传递则不自动关闭数据流
+    //        System.out.println("\ninputStream数据流 读取的内容（限制长度为 " + maxLineLength + "）：");
+    //        // 输出读取的内容
+    //        for (String line : lines1) {
+    //            System.out.println(line);
+    //        }
+    //    } catch (IOException e) {
+    //        System.err.println("打开文件时出错: " + e.getMessage());
+    //    }
+    //
+    //    /** 多维几个中随机取值
+    //     List<List<String>> multiList = new ArrayList<>();
+    //     multiList.add(List.of("11", "22", "33", "44", "55", "66", "77", "88", "99"));
+    //     multiList.add(List.of("AA", "BB", "CC", "EE", "DD", "FF", "GG", "HH", "JJ"));
+    //     multiList.add(List.of("aa", "bb", "cc", "ee", "dd", "ff", "gg", "hh", "jj"));
+    //     // 随机取3个元素并拼接
+    //     String result = pickRandomElements(multiList, 3, ", ");
+    //     System.out.println(result);
+    //     */
+    //
+    //}
 
 
     /**
@@ -78,7 +80,7 @@ public class hyReadTextToList_ {
      * @param closeStream   是否关闭输入流，true 表示关闭，false 表示不关闭。
      * @return 读取到的文本行组成的列表。
      */
-    public static List<String> readTextToList(InputStream inputStream, int maxLineLength, boolean closeStream) {
+    public List<String> readTextToList(InputStream inputStream, int maxLineLength, boolean closeStream) {
         List<String> lines = new ArrayList<>();  // 用于存储读取的行
 
         // 创建 BufferedReader 用于按行读取文本
@@ -116,7 +118,7 @@ public class hyReadTextToList_ {
      * @param inputStream 输入流对象。
      * @return 读取到的文本行组成的列表。
      */
-    public static List<String> readTextToList(InputStream inputStream) {
+    public List<String> readTextToList(InputStream inputStream) {
         return readTextToList(inputStream, Integer.MAX_VALUE, true);  // 默认不限制长度
     }
 
@@ -127,7 +129,7 @@ public class hyReadTextToList_ {
      * @param maxLineLength 每行最大长度。
      * @return 读取到的文本行组成的列表。
      */
-    public static List<String> readTextToList(InputStream inputStream, int maxLineLength) {
+    public List<String> readTextToList(InputStream inputStream, int maxLineLength) {
         return readTextToList(inputStream, maxLineLength, true);  // 关闭流
     }
 
@@ -138,7 +140,7 @@ public class hyReadTextToList_ {
      * @param maxLineLength 每行最大长度。
      * @return 读取到的文本行组成的列表。
      */
-    public static List<String> readTextToList(String filePath, int maxLineLength) {
+    public List<String> readTextToList(String filePath, int maxLineLength) {
         try (InputStream inputStream = new FileInputStream(filePath)) {
             return readTextToList(inputStream, maxLineLength, true);  // 关闭流
         } catch (FileNotFoundException e) {
@@ -156,7 +158,7 @@ public class hyReadTextToList_ {
      * @param filePath 文件路径。
      * @return 读取到的文本行组成的列表。
      */
-    public static List<String> readTextToList(String filePath) {
+    public List<String> readTextToList(String filePath) {
         return readTextToList(filePath, Integer.MAX_VALUE);  // 默认不限制长度
     }
 
@@ -167,7 +169,7 @@ public class hyReadTextToList_ {
      * @param maxLineLength 每行最大长度。
      * @return 读取到的文本行组成的列表。
      */
-    public static List<String> readTextToList(File file, int maxLineLength) {
+    public List<String> readTextToList(File file, int maxLineLength) {
         return readTextToList(file.getAbsolutePath(), maxLineLength);  // 通过文件路径调用
     }
 
@@ -177,7 +179,7 @@ public class hyReadTextToList_ {
      * @param file 文件对象。
      * @return 读取到的文本行组成的列表。
      */
-    public static List<String> readTextToList(File file) {
+    public List<String> readTextToList(File file) {
         return readTextToList(file, Integer.MAX_VALUE);  // 默认不限制长度
     }
 
