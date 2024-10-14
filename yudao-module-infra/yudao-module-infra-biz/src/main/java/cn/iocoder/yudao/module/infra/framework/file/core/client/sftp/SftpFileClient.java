@@ -54,6 +54,16 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
     }
 
     @Override
+    public void uploadForSpider(byte[] content, String path, String name) {
+
+        File file = FileUtils.createTempFile(content);
+        String filePath = path + "/" + name;
+        // 确保远程路径存在
+        createRemoteDirIfNotExists(path);
+        sftp.upload(filePath, file);
+    }
+
+    @Override
     public void delete(String path, String type, String category) {
         String targetPath = super.getCommonFilePath(path, type, category);
         String filePath = config.getBasePath() + targetPath;
@@ -105,7 +115,6 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
             if (ls == null || ls.isEmpty()) {
                 sftp.mkdir(fullPath.toString());
             }
-
         }
     }
 }

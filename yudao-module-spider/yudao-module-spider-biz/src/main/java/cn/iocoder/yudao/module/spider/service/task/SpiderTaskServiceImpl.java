@@ -12,29 +12,17 @@ import cn.iocoder.yudao.module.spider.tools.HyResultProcessing;
 import cn.iocoder.yudao.module.spider.utils.StringUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.hc.client5.http.classic.methods.HttpGet;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
-import org.apache.hc.client5.http.impl.classic.HttpClients;
-import org.apache.hc.core5.http.ClassicHttpRequest;
-import org.apache.hc.core5.http.HttpResponse;
-import org.apache.hc.core5.http.protocol.BasicHttpContext;
-import org.apache.hc.core5.http.protocol.HttpContext;
-import org.apache.http.HttpEntity;
-import org.apache.http.impl.client.BasicResponseHandler;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.cache.RedisCache;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.FileNameMap;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URL;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -53,6 +41,12 @@ import static cn.iocoder.yudao.module.spider.enums.ErrorCodeConstants.TEST_URL_N
 public class SpiderTaskServiceImpl implements SpiderTaskService {
     @Value("${qthy.env}")
     private String env;
+    @Value("${qthy.spider.root-url}")
+    private String rootDir;
+    @Value("${qthy.spider.base-url}")
+    private String baseUrl;
+    @Value("${qthy.spider.access-url}")
+    private String accessUrl;
 
     @Resource
     private FileApi fileApi;
@@ -88,7 +82,9 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
                     continue;
                 }
                 result = processOriginCollection(propertiesVO, origin);
-            }else{
+
+
+            } else {
                 // 2.4 固定数据
                 result = processFixedData(propertiesVO);
             }
@@ -104,11 +100,14 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         return propertiesVO;
     }
 
-    private String processOriginCollection(RulePropertiesVO propertiesVO, String origin) {
+    private String processOriginCollection(RulePropertiesVO propertiesVO, String origin) throws IOException {
         // 2.3.1 采集源码区域设置
         RulePropertiesVO.AcqOriginSetting originSetting = propertiesVO.getOriginSetting();
         if (originSetting.getIsSetting()) {
-            origin = HyResultProcessing.extractContent(origin, originSetting.getStart(),  originSetting.getEnd(), false);
+            origin = HyResultProcessing.extractContent(origin, originSetting.getStart(), originSetting.getEnd(), false);
+        }
+        if (origin == null) {
+            return "";
         }
         // 2.3.2 采集内容规则
         RulePropertiesVO.AcqRule acqRule = propertiesVO.getRule();
@@ -122,11 +121,81 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
                 ? HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat, delimiter)
                 : HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat);
 
+
         // 2.3.3 处理结果
         for (RulePropertiesVO.HandleFlowArray array : propertiesVO.getHandleResult().getHandleFlow()) {
             result = spiderHandleResult(result, array.getValue(), propertiesVO.getHandleResult());
         }
 
+        // 2.3.4 结果过滤
+        result = applyContentFilter(result, propertiesVO.getHandleResult().getContentFilter());
+
+        // 2.3.5 文件下载
+        result = downloadFile(result, propertiesVO.getHandleResult().getFileDownload(), delimiter);
+
+        return result;
+    }
+
+    // 文件下载处理
+    private String downloadFile(String result, RulePropertiesVO.FileDownload fileConfig, String delimiter) throws IOException {
+        if (!fileConfig.getFile() || result == null || result.isBlank()) {
+            return result;
+        }
+        String dir = HyResultProcessing.convertDateTimeFormat(fileConfig.getDir(), false);
+        // 存储地址
+        String targetPath = rootDir + baseUrl + dir + "/";
+        // 下载文件地址
+        String[] urls = result.split(delimiter);
+        // 返回服务器下载地址
+        List<String> openUrls = new ArrayList<>();
+        for (String url : urls) {
+            if(url.startsWith("//")){
+                url = "https:" + url;
+            }
+            String fileName = url.substring(url.lastIndexOf("/") + 1);
+            String openUrl = fileApi.downloadFile(url, targetPath, fileName);
+            openUrls.add(openUrl);
+        }
+        return String.join(delimiter, openUrls);
+    }
+
+
+    // 结果集过滤相关方法
+    public String applyContentFilter(String result, RulePropertiesVO.ContentFilter filter) {
+        boolean isFilter = true;
+        boolean flag = false;
+
+        // 过滤条件：根据长度过滤
+        if (filter.getNeedFilter()) {
+            isFilter = switch (filter.getLengthOption()) {
+                case 1 -> result.length() > filter.getLength();  // 大于
+                case 2 -> result.length() == filter.getLength(); // 等于
+                case 3 -> result.length() < filter.getLength();  // 小于
+                default -> true;  // 默认不过滤
+            };
+        }
+
+        // 过滤条件：包含的字符串
+        if (!filter.getInclude().isBlank() && isFilter) {
+            flag = !result.contains(filter.getInclude());  // 如果结果不包含 filter.getInclude()，则不满足
+        }
+
+        // 过滤条件：排除的字符串
+        if (!filter.getExclude().isBlank() && isFilter) {
+            flag = result.contains(filter.getExclude());  // 如果结果包含 filter.getExclude()，则不满足
+        }
+
+        // 过滤条件：结果不能为空
+        if (filter.getNotEmpty()) {
+            flag = result.isBlank();  // 如果结果为空，则不满足
+        }
+
+        // 如果过滤条件不满足，返回特定信息
+        if (flag) {
+            return "[--不满足过滤条件，该采集任务将不予发布--]";
+        }
+
+        // 过滤条件满足，返回原结果
         return result;
     }
 
@@ -134,23 +203,22 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         RulePropertiesVO.AcqFixedData fixedData = propertiesVO.getFixedData();
         RulePropertiesVO.RandomNumber randomNumber = fixedData.getRandomNumber();
         String result = "";
-        if(!fixedData.getFixedString().isBlank()){
+        if (!fixedData.getFixedString().isBlank()) {
             result = fixedData.getFixedString();
         }
-        if(!fixedData.getRandomString().isBlank() && fixedData.getRandomLength() > 0){
+        if (!fixedData.getRandomString().isBlank() && fixedData.getRandomLength() > 0) {
             result = HyResultProcessing.getRandomString(fixedData.getRandomString(), fixedData.getRandomLength());
         }
-        if( randomNumber.getMin() > 0 && randomNumber.getMax() > 0){
+        if (randomNumber.getMin() > 0 && randomNumber.getMax() > 0) {
             result = HyResultProcessing.getRandomNumber(randomNumber.getMin(), randomNumber.getMax());
         }
-        // TODO 待明确
-        if(!fixedData.getRandomInfo().isBlank()){
-            //result = HyResultProcessing.getRandomString(fixedData.getRandomInfo());
+        if (!fixedData.getRandomInfo().isBlank()) {
+            result = HyResultProcessing.getRandomInfo(fixedData.getRandomInfo());
         }
-        if(!fixedData.getTimeFormat().isBlank()){
+        if (!fixedData.getTimeFormat().isBlank()) {
             result = HyResultProcessing.getTime(fixedData.getTimeFormat());
         }
-        if(fixedData.getTimeStamp() >= 0){
+        if (fixedData.getTimeStamp() >= 0) {
             result = HyResultProcessing.getTimeStamp(fixedData.getTimeStamp());
         }
         return result;
@@ -233,7 +301,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         if (handleInsert.getFilterInsert()) {
             // 获取文件路径
             String fileUrl = handleInsert.getFileUrl();
-            String fileName = "spider:"+extractSpecificString(fileUrl);
+            String fileName = "spider:" + extractSpecificString(fileUrl);
             // 尝试从 Redis 中获取内容
             List<String> content = redisTemplate.opsForList().range(fileName, 0, -1);
 

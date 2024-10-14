@@ -64,4 +64,15 @@ public interface FileService {
      */
     FilePresignedUrlRespVO getFilePresignedUrl(String path) throws Exception;
 
+
+    /**
+     * 下载文件
+     *
+     * @param uri      文件 URI
+     * @param localPath 本地存储路径
+     * @param name     文件名
+     * @return 服务器文件路径
+     */
+    String downloadFile(String uri, String localPath, String name);
+
 }

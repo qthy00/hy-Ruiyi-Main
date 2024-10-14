@@ -34,4 +34,11 @@ public class FileApiImpl implements FileApi {
     public List<String> readTextToList(String filePath) {
         return fileTools.readTextToList(filePath);
     }
+
+
+    @Override
+    public String downloadFile(String uri, String localPath, String name) {
+        return fileService.downloadFile(uri, localPath, name);
+    }
+
 }

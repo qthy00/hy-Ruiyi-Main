@@ -28,6 +28,18 @@ public interface FileClient {
     String upload(byte[] content, String path, String type, String category) throws Exception;
 
     /**
+     * 上传文件(主要用于爬虫)
+     *
+     * @param content 文件流
+     * @param path    相对路径
+     * @param name    文件名
+     * @throws Exception 上传文件时，抛出 Exception 异常
+     */
+    default void uploadForSpider(byte[] content, String path, String name) throws Exception{
+        throw new UnsupportedOperationException("不支持的操作");
+    };
+
+    /**
      * 删除文件
      *
      * @param path 相对路径
@@ -52,5 +64,7 @@ public interface FileClient {
     default FilePresignedUrlRespDTO getPresignedObjectUrl(String path) throws Exception {
         throw new UnsupportedOperationException("不支持的操作");
     }
+
+
 
 }

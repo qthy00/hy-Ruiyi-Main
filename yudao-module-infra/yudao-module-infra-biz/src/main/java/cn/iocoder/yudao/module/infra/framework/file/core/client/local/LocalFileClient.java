@@ -49,6 +49,7 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         //return super.formatFileUrl(config.getDomain(), path);
     }
 
+
     @Override
     public void delete(String path, String type, String category) {
         String targetPath = super.getCommonFilePath(path, type, category);

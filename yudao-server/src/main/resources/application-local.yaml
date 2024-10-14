@@ -313,3 +313,7 @@ justauth:
 
 qthy:
   env: local
+  spider: # 爬虫配置
+    root-url: /wwwqthy  #/wwwqthy # 爬虫文件存储的根目录
+    base-url: /102/hyserver/spider/download # 爬虫文件存储的基础目录
+    access-url: https://dd.qthy.cc # 爬虫文件的访问地址
