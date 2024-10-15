@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.spider.tools;
 
-import cn.hutool.core.io.file.FileNameUtil;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.RulePropertiesVO;
 import com.github.houbb.opencc4j.util.ZhConverterUtil;
 import net.sourceforge.pinyin4j.PinyinHelper;
