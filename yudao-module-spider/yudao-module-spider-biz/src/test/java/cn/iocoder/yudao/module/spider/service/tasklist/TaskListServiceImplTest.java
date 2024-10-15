@@ -8,8 +8,8 @@ import jakarta.annotation.Resource;
 import cn.iocoder.yudao.framework.test.core.ut.BaseDbUnitTest;
 
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskListDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.mysql.tasklist.TaskListMapper;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskListMapper;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
 import org.springframework.context.annotation.Import;

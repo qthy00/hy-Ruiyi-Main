@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist;
+package cn.iocoder.yudao.module.spider.dal.dataobject.tasklist;
 
 import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;

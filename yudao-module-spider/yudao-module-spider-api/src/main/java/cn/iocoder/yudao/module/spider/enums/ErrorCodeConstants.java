@@ -16,4 +16,7 @@ public interface ErrorCodeConstants {
     ErrorCode TEST_URL_NOT_EXISTS = new ErrorCode(4_002_001, "测试地址不能为空");
     ErrorCode TEST_URL_ACCESS_DENIED = new ErrorCode(4_002_002, "测试地址无法正常访问");
     ErrorCode TEST_RULE_NOT_EXISTS = new ErrorCode(4_002_002, "采集结果处理流程不能为空");
+
+    // ========== 任务发布  4_003_001==========
+    ErrorCode PUBLISH_NOT_EXISTS = new ErrorCode(4_003_001, "采集结果处理流程不能为空");
 }
