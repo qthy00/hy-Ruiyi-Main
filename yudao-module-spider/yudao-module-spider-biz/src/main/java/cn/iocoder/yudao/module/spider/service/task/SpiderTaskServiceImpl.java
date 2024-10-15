@@ -141,9 +141,9 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         if (!fileConfig.getFile() || result == null || result.isBlank()) {
             return result;
         }
+        // 文件夹命名规则——时间
         String dir = HyResultProcessing.convertDateTimeFormat(fileConfig.getDir(), false);
-        // 存储地址
-        String targetPath = rootDir + baseUrl + dir + "/";
+
         // 下载文件地址
         String[] urls = result.split(delimiter);
         // 返回服务器下载地址
@@ -153,6 +153,10 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
                 url = "https:" + url;
             }
             String fileName = url.substring(url.lastIndexOf("/") + 1);
+            // 文件夹命名规则——文件后缀
+            dir = HyResultProcessing.convertExtName(fileName, dir);
+            // 存储地址
+            String targetPath = rootDir + baseUrl + dir + "/";
             String openUrl = fileApi.downloadFile(url, targetPath, fileName);
             openUrls.add(openUrl);
         }

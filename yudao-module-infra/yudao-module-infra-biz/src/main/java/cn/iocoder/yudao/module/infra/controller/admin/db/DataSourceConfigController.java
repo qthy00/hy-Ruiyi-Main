@@ -35,6 +35,13 @@ public class DataSourceConfigController {
         return success(dataSourceConfigService.createDataSourceConfig(createReqVO));
     }
 
+    @PostMapping("/test")
+    @Operation(summary = "测试数据源配置")
+    @PreAuthorize("@ss.hasPermission('infra:data-source-config:create')")
+    public CommonResult<Boolean> testDataSourceConfig(@Valid @RequestBody DataSourceConfigSaveReqVO createReqVO) {
+        return success(dataSourceConfigService.testDataSourceConfig(createReqVO));
+    }
+
     @PutMapping("/update")
     @Operation(summary = "更新数据源配置")
     @PreAuthorize("@ss.hasPermission('infra:data-source-config:update')")

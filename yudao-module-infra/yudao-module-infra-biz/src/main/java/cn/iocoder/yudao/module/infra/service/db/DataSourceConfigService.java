@@ -50,4 +50,10 @@ public interface DataSourceConfigService {
      */
     List<DataSourceConfigDO> getDataSourceConfigList();
 
+    /**
+     * 测试数据源配置是否能够正常连接
+     *
+     * @return 数据源配置列表
+     */
+    Boolean testDataSourceConfig(DataSourceConfigSaveReqVO createReqVO);
 }
