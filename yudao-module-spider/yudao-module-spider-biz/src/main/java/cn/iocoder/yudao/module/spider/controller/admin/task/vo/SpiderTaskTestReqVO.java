@@ -1,11 +1,9 @@
 package cn.iocoder.yudao.module.spider.controller.admin.task.vo;
 
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
 
 import java.util.List;
 

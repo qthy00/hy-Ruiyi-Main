@@ -7,10 +7,9 @@ import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
 import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
 import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
 /**
  * @author Lilia
  * @Description
@@ -58,10 +57,6 @@ public class TaskListRespVO {
     @Schema(description = "任务规则列表")
     @ExcelProperty("任务规则列表")
     private List<TaskRuleDO> taskRules;
-
-    @Schema(description = "发布规则列表")
-    @ExcelProperty("发布规则列表")
-    private List<TaskReleaseDO> taskReleases;
 
     @Schema(description = "其他设置列表")
     @ExcelProperty("其他设置列表")

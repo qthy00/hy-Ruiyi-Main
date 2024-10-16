@@ -3,11 +3,10 @@ package cn.iocoder.yudao.module.spider.service.tasklist;
 import java.util.*;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskListDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
 /**
@@ -75,15 +74,6 @@ public interface TaskListService {
      */
     List<TaskRuleDO> getTaskRuleListByTaskId(Integer taskId);
 
-    // ==================== 子表（发布规则） ====================
-
-    /**
-     * 获得发布规则列表
-     *
-     * @param taskId 任务id
-     * @return 发布规则列表
-     */
-    List<TaskReleaseDO> getTaskReleaseListByTaskId(Integer taskId);
 
     // ==================== 子表（其他设置） ====================
 

@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.spider.service.tasklist;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.*;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.*;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -17,11 +17,10 @@ import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.mysql.tasklist.TaskListMapper;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.mysql.tasklist.TaskUrlMapper;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.mysql.tasklist.TaskRuleMapper;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.mysql.tasklist.TaskReleaseMapper;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.mysql.tasklist.TaskOtherMapper;
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskListMapper;
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskUrlMapper;
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskRuleMapper;
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskOtherMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
@@ -44,8 +43,6 @@ public class TaskListServiceImpl implements TaskListService {
     @Resource
     private TaskRuleMapper taskRuleMapper;
     @Resource
-    private TaskReleaseMapper taskReleaseMapper;
-    @Resource
     private TaskOtherMapper taskOtherMapper;
 
     @Override
@@ -64,7 +61,6 @@ public class TaskListServiceImpl implements TaskListService {
         // 插入子表，使用通用方法
         insertTaskSubTable(taskId, createReqVO.getTaskUrls(), taskUrlMapper::insertBatch, TaskUrlDO::setTaskId);
         insertTaskSubTable(taskId, createReqVO.getTaskRules(), taskRuleMapper::insertBatch, TaskRuleDO::setTaskId);
-        insertTaskSubTable(taskId, createReqVO.getTaskReleases(),  taskReleaseMapper::insertBatch, TaskReleaseDO::setTaskId);
         insertTaskSubTable(taskId, createReqVO.getTaskOthers(), taskOtherMapper::insertBatch, TaskOtherDO::setTaskId);
     }
 
@@ -95,7 +91,6 @@ public class TaskListServiceImpl implements TaskListService {
         // 更新子表，使用通用方法
         updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskUrls(), taskUrlMapper::selectListByTaskId, taskUrlMapper::insertBatch, taskUrlMapper::updateBatch, taskUrlMapper::deleteBatchIds, TaskUrlDO::setTaskId, TaskUrlDO.class);
         updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskRules(), taskRuleMapper::selectListByTaskId, taskRuleMapper::insertBatch, taskRuleMapper::updateBatch, taskRuleMapper::deleteBatchIds, TaskRuleDO::setTaskId, TaskRuleDO.class);
-        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskReleases(), taskReleaseMapper::selectListByTaskId, taskReleaseMapper::insertBatch, taskReleaseMapper::updateBatch, taskReleaseMapper::deleteBatchIds, TaskReleaseDO::setTaskId, TaskReleaseDO.class);
         updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskOthers(), taskOtherMapper::selectListByTaskId, taskOtherMapper::insertBatch, taskOtherMapper::updateBatch, taskOtherMapper::deleteBatchIds, TaskOtherDO::setTaskId, TaskOtherDO.class);
     }
 
@@ -203,7 +198,6 @@ public class TaskListServiceImpl implements TaskListService {
     private void deleteSubTables(Integer taskId) {
         deleteTaskSubTable(taskId, taskUrlMapper::deleteByTaskId);
         deleteTaskSubTable(taskId, taskRuleMapper::deleteByTaskId);
-        deleteTaskSubTable(taskId, taskReleaseMapper::deleteByTaskId);
         deleteTaskSubTable(taskId, taskOtherMapper::deleteByTaskId);
     }
 
@@ -224,7 +218,6 @@ public class TaskListServiceImpl implements TaskListService {
         if (taskListDO != null) {
             respVO.setTaskUrls(taskUrlMapper.selectListByTaskId(respVO.getId()));
             respVO.setTaskRules(taskRuleMapper.selectListByTaskId(respVO.getId()));
-            respVO.setTaskReleases(taskReleaseMapper.selectListByTaskId(respVO.getId()));
             respVO.setTaskOthers(taskOtherMapper.selectListByTaskId(respVO.getId()));
         }
         return respVO;
@@ -248,12 +241,7 @@ public class TaskListServiceImpl implements TaskListService {
     public List<TaskRuleDO> getTaskRuleListByTaskId(Integer taskId) {
         return taskRuleMapper.selectListByTaskId(taskId);
     }
-    // ==================== 子表（发布规则） ====================
 
-    @Override
-    public List<TaskReleaseDO> getTaskReleaseListByTaskId(Integer taskId) {
-        return taskReleaseMapper.selectListByTaskId(taskId);
-    }
     // ==================== 子表（其他设置） ====================
 
     @Override

@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.RulePropertiesVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
 import cn.iocoder.yudao.module.spider.enums.HandleResultOption;
 import cn.iocoder.yudao.module.spider.tools.HyGetWebCode;
 import cn.iocoder.yudao.module.spider.tools.HyResultProcessing;
@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.FileNameMap;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -141,9 +140,9 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         if (!fileConfig.getFile() || result == null || result.isBlank()) {
             return result;
         }
+        // 文件夹命名规则——时间
         String dir = HyResultProcessing.convertDateTimeFormat(fileConfig.getDir(), false);
-        // 存储地址
-        String targetPath = rootDir + baseUrl + dir + "/";
+
         // 下载文件地址
         String[] urls = result.split(delimiter);
         // 返回服务器下载地址
@@ -153,6 +152,10 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
                 url = "https:" + url;
             }
             String fileName = url.substring(url.lastIndexOf("/") + 1);
+            // 文件夹命名规则——文件后缀
+            dir = HyResultProcessing.convertExtName(fileName, dir);
+            // 存储地址
+            String targetPath = rootDir + baseUrl + dir + "/";
             String openUrl = fileApi.downloadFile(url, targetPath, fileName);
             openUrls.add(openUrl);
         }

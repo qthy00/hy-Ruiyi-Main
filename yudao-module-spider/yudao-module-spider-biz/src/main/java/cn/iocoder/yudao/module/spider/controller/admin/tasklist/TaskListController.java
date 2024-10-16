@@ -25,11 +25,10 @@ import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskListDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskUrlDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskRuleDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskReleaseDO;
-import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.dal.dataobject.tasklist.TaskOtherDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
 import cn.iocoder.yudao.module.spider.service.tasklist.TaskListService;
 
 /**
@@ -119,15 +118,7 @@ public class TaskListController {
         return success(taskListService.getTaskRuleListByTaskId(taskId));
     }
 
-    // ==================== 子表（发布规则） ====================
 
-    @GetMapping("/task-release/list-by-task-id")
-    @Operation(summary = "获得发布规则列表")
-    @Parameter(name = "taskId", description = "任务id")
-    @PreAuthorize("@ss.hasPermission('spider:task-list:query')")
-    public CommonResult<List<TaskReleaseDO>> getTaskReleaseListByTaskId(@RequestParam("taskId") Integer taskId) {
-        return success(taskListService.getTaskReleaseListByTaskId(taskId));
-    }
 
     // ==================== 子表（其他设置） ====================
 

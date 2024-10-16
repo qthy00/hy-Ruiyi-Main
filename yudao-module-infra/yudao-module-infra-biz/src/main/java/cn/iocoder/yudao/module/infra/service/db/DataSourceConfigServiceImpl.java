@@ -87,6 +87,13 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
         return result;
     }
 
+    @Override
+    public Boolean testDataSourceConfig(DataSourceConfigSaveReqVO reqVO) {
+        DataSourceConfigDO config = BeanUtils.toBean(reqVO, DataSourceConfigDO.class);
+        validateConnectionOK(config);
+        return true;
+    }
+
     private void validateConnectionOK(DataSourceConfigDO config) {
         boolean success = JdbcUtils.isConnectionOK(config.getUrl(), config.getUsername(), config.getPassword());
         if (!success) {
