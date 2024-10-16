@@ -16,24 +16,28 @@ import java.security.NoSuchAlgorithmException;
 @Service
 public class HyMd5_Impl implements HyMd5Api {
 
+    public HyMd5_Impl() {
+        System.out.println("@@@@@@@@@@@@@@@@@@@@@  HyMd5_Impl  @@@@@ Bean 被加载！");
+    }
+
     @Resource
     private HyMd5_ hyMd5_;
 
     // 获取文件MD5值
     @Override
     public String getMd5(File file) throws NoSuchAlgorithmException, IOException {
-        return hyMd5_.getMd5(file);
+        return HyMd5_.getMd5(file);
     }
 
     // 获取字节数组MD5值
     @Override
     public String getMd5(byte[] file) throws IOException, NoSuchAlgorithmException {
-        return hyMd5_.getMd5(file);
+        return HyMd5_.getMd5(file);
     }
 
     // 获取字符串MD5值
     @Override
     public String getMd5(String file) throws IOException, NoSuchAlgorithmException {
-        return hyMd5_.getMd5(file);
+        return HyMd5_.getMd5(file);
     }
 }

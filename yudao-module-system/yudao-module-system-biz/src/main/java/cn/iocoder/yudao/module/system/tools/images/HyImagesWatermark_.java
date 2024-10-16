@@ -4,7 +4,6 @@ import net.coobird.thumbnailator.Thumbnails;
 import net.coobird.thumbnailator.geometry.Position;
 import net.coobird.thumbnailator.geometry.Positions;
 
-
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -18,6 +17,8 @@ import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.ImageOutputStream;
 
+import java.awt.*;
+
 
 /**
  * @author hy-yfd
@@ -26,7 +27,9 @@ import javax.imageio.stream.ImageOutputStream;
  * 1。给图片添加水印。
  * 2。除了常规的图像格式以外，已完善支持webp，tif，bmp，等
  * 3。参数outputImagePath输出图片路径，如果为指定图片格式，则自动按照原图片格式输出。
- * 4。
+ * 4。文字水印已支持，目前只能通过字体倍率来调整字体高度，默认为1，则是1倍。代码会自行根据图片的宽高来确定字体的基础高度。
+ * 5。文字水印功能暂不支持指定尺寸输出，默认使用原图尺寸输出，如有该需求，则先通过省略图功能裁剪后再执行文字水印添加。
+ * 6。
  * Ps：后续可能的优化方向：
  * 1。根据原图尺寸不同，使用不同的水印文件。避免导致水印过大或过小。
  * 2。
@@ -36,6 +39,28 @@ public class HyImagesWatermark_ {
 
     // 示例调用
     public static void main(String[] args) {
+
+
+        /** 测试生成文字水印功能代码
+        String inputPath = "D:\\temp\\1.webp";  // 原图路径
+        String outputPath = "D:\\temp\\999.png";    // 输出图像路径
+        String text = "Sample Watermark";          // 水印文字
+        Font font = new Font("Arial", Font.BOLD, 64);  // 水印字体
+        Color color = new Color(255, 0, 0);        // 水印颜色（红色）
+        float transparency = 0.5f;                 // 水印透明度
+        Positions position = Positions.BOTTOM_RIGHT;  // 水印位置
+        float quality = 0.9f;                      // 输出质量
+        int width = 500;                           // 输出图像宽度
+        int height = 250;                          // 输出图像高度
+
+        String result = addTextWatermark(inputPath, outputPath, text, color, null,0.7f, transparency, 0.6f);
+        // 根据结果判断处理是否成功
+        if (!result.isEmpty()) {
+            System.out.println("水印添加并裁剪成功，图片保存至: " + result);
+        } else {
+            System.out.println("水印添加或裁剪失败。");
+        }
+         */
 
         /** 参数：原图路径，水印图路径，输出路径，图片宽高，透明度，图片质量，水印位置
          String result = addWatermarkAndFitToSize(
@@ -56,43 +81,42 @@ public class HyImagesWatermark_ {
          }
          */
 
-        /** 参数：原图路径，水印图路径，输出路径，图片宽高，透明度，图片质量，水印位置 */
-        String result = addWatermark(
-                "D:\\temp\\1.jpg",   // 原图路径
-                "D:\\temp\\ico.png",   // 水印图片路径
-                "D:\\temp\\666",  // 输出图片路径
-                800, 500,  // 输出图片的宽和高
-                0.68f,  // 水印透明度 (0.0 - 1.0)
-                0.8f,  // 输出图片质量 (0.0 - 1.0)
-                null,   // 水印位置
-                Positions.CENTER         // 裁剪起始位置（如从中心裁剪）
+        /** 参数：原图路径，水印图路径，输出路径，图片宽高，透明度，图片质量，水印位置
+         String result = addWatermark(
+         "D:\\temp\\1.png",   // 原图路径
+         "D:\\temp\\ico.png",   // 水印图片路径
+         "D:\\temp\\6126686.png",  // 输出图片路径
+         500, 1000,  // 输出图片的宽和高
+         0.68f,  // 水印透明度 (0.0 - 1.0)
+         0.8f,  // 输出图片质量 (0.0 - 1.0)
+         Positions.BOTTOM_RIGHT   // 水印位置
+         //                Positions.CENTER         // 裁剪起始位置（如从中心裁剪）
+         */
+        /**
+         * 水印位置：
+         *  Positions.TOP_CENTER（正上方）
+         *  Positions.TOP_RIGHT（右上方）
+         *  Positions.TOP_LEFT（左上方）
+         *  Positions.CENTER（正中心）
+         *  Positions.CENTER_RIGHT（中右方）
+         *  Positions.CENTER_LEFT（中左方）
+         *  Positions.BOTTOM_RIGHT（右下角）
+         *  Positions.BOTTOM_CENTER（正下角）
+         *  Positions.BOTTOM_LEFT（左下角）
+         */
 
-                /**
-                 * 水印位置：
-                 *  Positions.TOP_CENTER（正上方）
-                 *  Positions.TOP_RIGHT（右上方）
-                 *  Positions.TOP_LEFT（左上方）
-                 *  Positions.CENTER（正中心）
-                 *  Positions.CENTER_RIGHT（中右方）
-                 *  Positions.CENTER_LEFT（中左方）
-                 *  Positions.BOTTOM_RIGHT（右下角）
-                 *  Positions.BOTTOM_CENTER（正下角）
-                 *  Positions.BOTTOM_LEFT（左下角）
-                 */
-
-                /**
-                 * 裁剪区域：
-                 *  Positions.CENTER（从中心裁剪）
-                 *  Positions.BOTTOM_CENTER（正下角）
-                 */
-        );
-
-        // 根据结果判断处理是否成功
-        if (!result.isEmpty()) {
-            System.out.println("水印添加并裁剪成功，图片保存至: " + result);
-        } else {
-            System.out.println("水印添加或裁剪失败。");
-        }
+        /**
+         * 裁剪区域：
+         *  Positions.CENTER（从中心裁剪）
+         *  Positions.BOTTOM_CENTER（正下角）
+         );
+         // 根据结果判断处理是否成功
+         if (!result.isEmpty()) {
+         System.out.println("水印添加并裁剪成功，图片保存至: " + result);
+         } else {
+         System.out.println("水印添加或裁剪失败。");
+         }
+         */
     }
 
 
@@ -399,6 +423,8 @@ public class HyImagesWatermark_ {
 
     /**
      * 给图片添加水印，并在缩放后进行裁剪，确保图片整体完整显示，输出图像大小固定。
+     * 简易模式从图像正中心截取缩略图，严格按照参数宽高裁剪。
+     * 不支持判断输出格式，不支持随机水印位置，代码执行效率高一倍。
      *
      * @param inputImagePath     原图路径
      * @param watermarkImagePath 水印图片路径
@@ -410,7 +436,7 @@ public class HyImagesWatermark_ {
      * @param watermarkPosition  水印位置（使用 Thumbnailator 的 Positions 枚举类）
      * @return 如果成功返回输出图片路径，失败返回空字符串
      */
-    public static String addWatermarkAndFitToSize(
+    public static String addWatermark(
             String inputImagePath,
             String watermarkImagePath,
             String outputImagePath,
@@ -447,5 +473,180 @@ public class HyImagesWatermark_ {
         }
     }
 
+
+    /**
+     * 添加文字水印到图像，并支持输出WebP格式。
+     *
+     * @param inputImagePath     输入图像路径
+     * @param outputImagePath    输出图像路径
+     * @param text               文字水印内容
+     * @param color              文字颜色
+     * @param position           文字水印位置，若为 null 则随机位置
+     * @param fontSizeMultiplier 字体大小倍率，默认值为1
+     * @param transparency       文字透明度（0.0 - 1.0）
+     * @param quality            输出图像质量（0.0 - 1.0）
+     * @return 输出图像路径
+     */
+    public static String addTextWatermark(
+            String inputImagePath,
+            String outputImagePath,
+            String text,
+            Color color,
+            Positions position,
+            float fontSizeMultiplier,
+            float transparency,
+            float quality) {
+
+        try {
+            // 读取原图
+            BufferedImage originalImage = ImageIO.read(new File(inputImagePath));
+
+            // 动态调整字体大小，根据图片的宽高综合设置合适的字体
+            Font font = getAdaptiveFont(originalImage, text, fontSizeMultiplier);
+
+            // 创建一个和原图大小一样的图像，用来绘制水印
+            BufferedImage watermarkedImage = new BufferedImage(
+                    originalImage.getWidth(),
+                    originalImage.getHeight(),
+                    BufferedImage.TYPE_INT_ARGB);
+
+            // 创建图像画布
+            Graphics2D g2d = watermarkedImage.createGraphics();
+
+            // 将原图绘制到水印画布上
+            g2d.drawImage(originalImage, 0, 0, null);
+
+            // 设置水印文字的透明度
+            AlphaComposite alpha = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, transparency);
+            g2d.setComposite(alpha);
+
+            // 设置水印文字的字体和颜色
+            g2d.setFont(font);
+            g2d.setColor(color);
+
+            // 获取文字水印的位置，如果为 null 则生成随机位置
+            FontMetrics fontMetrics = g2d.getFontMetrics();
+            int textWidth = fontMetrics.stringWidth(text);
+            int textHeight = fontMetrics.getHeight();
+
+            Point textPosition;
+            if (position == null) {
+                // 如果位置为空，生成随机位置
+                textPosition = getRandomPosition(originalImage.getWidth(), originalImage.getHeight(), textWidth, textHeight);
+            } else {
+                // 如果提供了固定位置，计算位置
+                textPosition = calculateTextPosition(originalImage.getWidth(), originalImage.getHeight(), textWidth, textHeight, position);
+            }
+
+            // 绘制文字水印
+            g2d.drawString(text, textPosition.x, textPosition.y);
+
+            // 释放图形资源
+            g2d.dispose();
+
+            // 使用 Thumbnailator 保存图像
+            Thumbnails.of(watermarkedImage)
+                    .size(originalImage.getWidth(), originalImage.getHeight()) // 使用原图宽高
+                    .outputQuality(quality) // 设置输出质量
+                    .toFile(new File(outputImagePath)); // 输出到文件
+
+            return outputImagePath;
+
+        } catch (IOException e) {
+            System.err.println("处理图片时发生错误: " + e.getMessage());
+            return "";
+        }
+    }
+
+    /**
+     * 根据图片的宽和高来动态计算字体大小，并使用字体大小倍率进行调整。
+     *
+     * @param image             原图像
+     * @param text              文字水印内容
+     * @param fontSizeMultiplier 字体大小倍率，用户可以调节字体大小
+     * @return 返回适应图片大小的字体
+     */
+    private static Font getAdaptiveFont(BufferedImage image, String text, float fontSizeMultiplier) {
+        int imageWidth = image.getWidth();
+        int imageHeight = image.getHeight();
+
+        // 假设字体的初始大小为图片高度的 10% 或宽度的 10%，取较小值
+        int baseFontSize = (int) (Math.min(imageWidth, imageHeight) * 0.1);
+
+        // 根据字体长度计算需要调整的大小
+        int expectedTextWidth = text.length() * baseFontSize / 2;  // 简单估算每个字符占用的宽度
+
+        // 如果文字宽度大于图片宽度的一定比例，缩小字体
+        if (expectedTextWidth > imageWidth * 0.8) {
+            baseFontSize = (int) (baseFontSize * (imageWidth * 0.8 / expectedTextWidth));
+        }
+
+        // 根据倍率调整字体大小
+        int finalFontSize = (int) (baseFontSize * fontSizeMultiplier);
+
+        // 返回调整后的字体
+        return new Font("Arial", Font.BOLD, finalFontSize);
+    }
+
+    /**
+     * 随机生成水印的具体像素位置，确保水印不会超出图像范围。
+     *
+     * @param imageWidth  图片的宽度
+     * @param imageHeight 图片的高度
+     * @param textWidth   水印文字的宽度
+     * @param textHeight  水印文字的高度
+     * @return 随机生成的水印位置坐标
+     */
+    private static Point getRandomPosition(int imageWidth, int imageHeight, int textWidth, int textHeight) {
+        // 确保水印不会超出图片的边界
+        int maxX = imageWidth - textWidth;
+        int maxY = imageHeight - textHeight;
+
+        // 生成随机坐标
+        int x = (int) (Math.random() * maxX); // 随机生成x坐标
+        int y = (int) (Math.random() * maxY); // 随机生成y坐标
+
+        return new Point(x, y); // 返回随机位置坐标
+    }
+
+    /**
+     * 计算水印文本的坐标位置
+     *
+     * @param imageWidth  图片宽度
+     * @param imageHeight 图片高度
+     * @param textWidth   文字宽度
+     * @param textHeight  文字高度
+     * @param position    水印位置
+     * @return 返回绘制文字的坐标
+     */
+    private static Point calculateTextPosition(int imageWidth, int imageHeight, int textWidth, int textHeight, Positions position) {
+        int x = 0, y = 0;
+
+        switch (position) {
+            case TOP_LEFT:
+                x = 10;
+                y = textHeight;
+                break;
+            case TOP_RIGHT:
+                x = imageWidth - textWidth - 10;
+                y = textHeight;
+                break;
+            case BOTTOM_LEFT:
+                x = 10;
+                y = imageHeight - 10;
+                break;
+            case BOTTOM_RIGHT:
+                x = imageWidth - textWidth - 10;
+                y = imageHeight - 10;
+                break;
+            case CENTER:
+            default:
+                x = (imageWidth - textWidth) / 2;
+                y = (imageHeight + textHeight) / 2;
+                break;
+        }
+
+        return new Point(x, y);
+    }
 
 }
