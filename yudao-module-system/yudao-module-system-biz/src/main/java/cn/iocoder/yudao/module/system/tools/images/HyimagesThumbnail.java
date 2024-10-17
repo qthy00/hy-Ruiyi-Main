@@ -1,22 +1,21 @@
 package cn.iocoder.yudao.module.system.tools.images;
 
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.awt.*;
+import java.util.Iterator;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageOutputStream;
-import java.util.Iterator;
+import javax.imageio.ImageIO;
 
 
 /**
  * @author hy-yfd
  * @date 2024/10/15 17:54
- * 代码说明：图像省略图生成
- * 支持 PSD 格式， PSD生成缩略图默认会使用png格式，确保透明度可以生效。
- * 如果不需要透明度则可以指定保存成webp或jpeg格式
+ * 代码说明：图像省略图生成   -> 需要引入库（）
+ * 支持 PSD 格式， PSD生成缩略图默认会使用png格式，确保透明度可以生效。如果不需要透明度则可以指定保存成webp或jpeg格式
  */
 
 
@@ -185,16 +184,6 @@ public class HyimagesThumbnail {
         }
         return format;
     }
-
-
-
-
-
-
-
-
-
-
 
 
 //

@@ -18,14 +18,15 @@ import java.nio.file.Paths;
 @Component
 public class HyMd5_ {
 
+    public HyMd5_() {
+        System.out.println("@@@@@@@@@@@@@@@@@@@@@ HyMd5_ Bean 被加载！");
+    }
+
     // 调用方法，用于演示计算MD5哈希值。
     public static void main(String[] args) throws NoSuchAlgorithmException {
 
-
         long statTime = System.currentTimeMillis();
-
-        String filePath = "D:\\图片\\234306d4mzllkt4q6vlhxr.png";
-
+        String filePath = "D:\\temp\\f5e07408f6de79d35259c56e38daea84.png";
         try {
 
             File file = new File(filePath); // 文件内容11 + 字符长度2 = "112"
