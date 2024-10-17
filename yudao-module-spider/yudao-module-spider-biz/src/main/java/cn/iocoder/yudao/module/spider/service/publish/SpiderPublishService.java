@@ -6,6 +6,9 @@ import cn.iocoder.yudao.module.spider.controller.admin.publish.vo.SpiderPublishS
 import cn.iocoder.yudao.module.spider.dal.dataobject.publish.SpiderPublishDO;
 import jakarta.validation.Valid;
 
+import java.util.List;
+import java.util.Set;
+
 /**
  * 发布规则 Service 接口
  *
@@ -51,4 +54,8 @@ public interface SpiderPublishService {
      */
     PageResult<SpiderPublishDO> getPublishPage(SpiderPublishPageReqVO pageReqVO);
 
+    void updateStatus(Integer id, Integer status);
+
+
+    List<SpiderPublishDO> getPublishListByStatus(Integer status);
 }

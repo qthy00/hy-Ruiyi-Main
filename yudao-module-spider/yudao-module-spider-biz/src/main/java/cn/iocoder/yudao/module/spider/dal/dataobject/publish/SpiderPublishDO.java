@@ -42,11 +42,11 @@ public class SpiderPublishDO extends BaseDO {
     /**
      * 是否为默认数据源
      */
-    private Boolean defaultDb;
+    private Integer defaultDb;
     /**
      * 状态
      */
-    private Boolean status;
+    private Integer status;
     /**
      * 参数数组
      */

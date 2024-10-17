@@ -7,7 +7,11 @@ import java.util.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-10-16 17:59
+ **/
 @Schema(description = "管理后台 - 发布规则 Response VO")
 @Data
 @ExcelIgnoreUnannotated
@@ -35,11 +39,11 @@ public class SpiderPublishRespVO {
 
     @Schema(description = "是否为默认数据源", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("是否为默认数据源")
-    private Boolean defaultDb;
+    private Integer defaultDb;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @ExcelProperty("状态")
-    private Boolean status;
+    private Integer status;
 
     @Schema(description = "参数数组", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("参数数组")

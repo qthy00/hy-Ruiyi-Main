@@ -4,6 +4,8 @@ import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
+import java.util.List;
+
 /**
  * 任务列表 DO
  *
@@ -46,5 +48,9 @@ public class TaskListDO extends BaseDO {
      * 任务说明
      */
     private String taskText;
+    /**
+     * 发布规则
+     */
+    private String publishRules;
 
 }

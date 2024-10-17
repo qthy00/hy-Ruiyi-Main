@@ -12,6 +12,7 @@ import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -129,59 +130,6 @@ public class TaskListServiceImpl implements TaskListService {
             deleteBatchIds.accept(deleteIds);
         }
     }
-
-
-    //private void updateSubTables(TaskListSaveReqVO updateReqVO) {
-    //    // 更新子表，使用通用方法
-    //    updateTaskSubTable("taskUrls", updateReqVO.getId(), BeanUtils.toBean(updateReqVO.getTaskUrls(), TaskUrlDO.class));
-    //    updateTaskSubTable("taskRules", updateReqVO.getId(), BeanUtils.toBean(updateReqVO.getTaskRules(), TaskRuleDO.class));
-    //    updateTaskSubTable("taskRelease", updateReqVO.getId(), BeanUtils.toBean(updateReqVO.getTaskReleases(), TaskReleaseDO.class));
-    //    updateTaskSubTable("taskOthers", updateReqVO.getId(), BeanUtils.toBean(updateReqVO.getTaskOthers(), TaskOtherDO.class));
-    //}
-    //
-    //private <T> void updateTaskSubTable(String type, Integer taskId, List<T> list) {
-    //    // 1. 对比新老数据，获得添加、删除、修改的列表
-    //    List<TaskCommonSubVO> oldList = switch (type) {
-    //        case "taskUrls" -> BeanUtils.toBean(taskUrlMapper.selectListByTaskId(taskId), TaskCommonSubVO.class);
-    //        case "taskRules" -> BeanUtils.toBean(taskRuleMapper.selectListByTaskId(taskId), TaskCommonSubVO.class);
-    //        case "taskRelease" -> BeanUtils.toBean(taskReleaseMapper.selectListByTaskId(taskId), TaskCommonSubVO.class);
-    //        case "taskOthers" -> BeanUtils.toBean(taskOtherMapper.selectListByTaskId(taskId), TaskCommonSubVO.class);
-    //        default -> null;
-    //    };
-    //    List<TaskCommonSubVO> newList = BeanUtils.toBean(list, TaskCommonSubVO.class);
-    //
-    //    if (oldList != null) {
-    //        List<List<TaskCommonSubVO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
-    //        if (CollUtil.isNotEmpty(diffList.getFirst())) {
-    //            switch (type) {
-    //                case "taskUrls" ->
-    //                        insertTaskSubTable(taskId, BeanUtils.toBean(diffList.getFirst(), TaskUrlDO.class), taskUrlMapper::insertBatch, TaskUrlDO::setTaskId);
-    //                case "taskRules" ->
-    //                        insertTaskSubTable(taskId, BeanUtils.toBean(diffList.getFirst(), TaskRuleDO.class), taskRuleMapper::insertBatch, TaskRuleDO::setTaskId);
-    //                case "taskRelease" ->
-    //                        insertTaskSubTable(taskId, BeanUtils.toBean(diffList.getFirst(), TaskReleaseDO.class), taskReleaseMapper::insertBatch, TaskReleaseDO::setTaskId);
-    //                case "taskOthers" ->
-    //                        insertTaskSubTable(taskId, BeanUtils.toBean(diffList.getFirst(), TaskOtherDO.class), taskOtherMapper::insertBatch, TaskOtherDO::setTaskId);
-    //            }
-    //        }
-    //        if (CollUtil.isNotEmpty(diffList.get(1))) {
-    //            switch (type) {
-    //                case "taskUrls" -> taskUrlMapper.updateBatch(BeanUtils.toBean(diffList.get(1), TaskUrlDO.class));
-    //                case "taskRules" -> taskRuleMapper.updateBatch(BeanUtils.toBean(diffList.get(1), TaskRuleDO.class));
-    //                case "taskRelease" -> taskReleaseMapper.updateBatch(BeanUtils.toBean(diffList.get(1), TaskReleaseDO.class));
-    //                case "taskOthers" -> taskOtherMapper.updateBatch(BeanUtils.toBean(diffList.get(1), TaskOtherDO.class));
-    //            }
-    //        }
-    //        if (CollUtil.isNotEmpty(diffList.get(2))) {
-    //            switch (type) {
-    //                case "taskUrls" -> taskUrlMapper.deleteBatchIds(convertList(diffList.get(2), TaskCommonSubVO::getId));
-    //                case "taskRules" -> taskRuleMapper.deleteBatchIds(convertList(diffList.get(2), TaskCommonSubVO::getId));
-    //                case "taskRelease" -> taskReleaseMapper.deleteBatchIds(convertList(diffList.get(2), TaskCommonSubVO::getId));
-    //                case "taskOthers" -> taskOtherMapper.deleteBatchIds(convertList(diffList.get(2), TaskCommonSubVO::getId));
-    //            }
-    //        }
-    //    }
-    //}
 
 
     @Override

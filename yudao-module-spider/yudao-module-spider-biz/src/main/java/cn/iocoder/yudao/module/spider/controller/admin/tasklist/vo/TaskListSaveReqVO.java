@@ -34,6 +34,9 @@ public class TaskListSaveReqVO {
     @Schema(description = "任务说明")
     private String taskText;
 
+    @Schema(description = "关联的发布规则ID")
+    private String publishRules;
+
     @Schema(description = "链接规则列表")
     private List<TaskUrlDO> taskUrls;
 

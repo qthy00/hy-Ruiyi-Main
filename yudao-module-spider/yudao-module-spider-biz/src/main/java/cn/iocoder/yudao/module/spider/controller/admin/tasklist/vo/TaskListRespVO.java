@@ -50,6 +50,10 @@ public class TaskListRespVO {
     @ExcelProperty("任务说明")
     private String taskText;
 
+    @Schema(description = "关联的发布规则")
+    @ExcelProperty("关联的发布规则")
+    private String publishRules;
+
     @Schema(description = "链接规则列表")
     @ExcelProperty("链接规则列表")
     private List<TaskUrlDO> taskUrls;

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.spider.controller.admin.publish;
 
 import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -9,6 +10,7 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.module.spider.controller.admin.publish.vo.SpiderPublishPageReqVO;
 import cn.iocoder.yudao.module.spider.controller.admin.publish.vo.SpiderPublishRespVO;
 import cn.iocoder.yudao.module.spider.controller.admin.publish.vo.SpiderPublishSaveReqVO;
+import cn.iocoder.yudao.module.spider.controller.admin.publish.vo.SpiderPublishSimpleListRespVO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.publish.SpiderPublishDO;
 import cn.iocoder.yudao.module.spider.service.publish.SpiderPublishService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,6 +28,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static java.util.Collections.singleton;
 
 /**
  * @author Lilia
@@ -56,6 +59,16 @@ public class SpiderPublishController {
         return success(true);
     }
 
+    @PutMapping("/update-status")
+    @Operation(summary = "更新发布状态")
+    @Parameter(name = "id", description = "编号", required = true)
+    @Parameter(name = "status", description = "状态", required = true)
+    @PreAuthorize("@ss.hasPermission('spider:publish:update')")
+    public CommonResult<Boolean> updatePublishStatus(@RequestParam("id") Integer id, @RequestParam("status") Integer status) {
+        publishService.updateStatus(id, status);
+        return success(true);
+    }
+
     @DeleteMapping("/delete")
     @Operation(summary = "删除发布规则")
     @Parameter(name = "id", description = "编号", required = true)
@@ -80,6 +93,13 @@ public class SpiderPublishController {
     public CommonResult<PageResult<SpiderPublishRespVO>> getPublishPage(@Valid SpiderPublishPageReqVO pageReqVO) {
         PageResult<SpiderPublishDO> pageResult = publishService.getPublishPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, SpiderPublishRespVO.class));
+    }
+
+    @GetMapping("/simple-list")
+    @Operation(summary = "获得发布规则精简列表")
+    public CommonResult<List<SpiderPublishSimpleListRespVO>> getPublishSimpleList() {
+        List<SpiderPublishDO> list = publishService.getPublishListByStatus(CommonStatusEnum.ENABLE.getStatus());
+        return success(BeanUtils.toBean(list, SpiderPublishSimpleListRespVO.class));
     }
 
     @GetMapping("/export-excel")
