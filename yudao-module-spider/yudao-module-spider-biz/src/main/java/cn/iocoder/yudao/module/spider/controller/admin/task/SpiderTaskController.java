@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReq
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
 import cn.iocoder.yudao.module.spider.service.task.SpiderTaskService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
@@ -35,5 +36,42 @@ public class SpiderTaskController {
     @PreAuthorize("@ss.hasPermission('spider:task-list:create')")
     public CommonResult<List<SpiderTaskTestRespVO>> getTaskTest(@Valid @RequestBody SpiderTaskTestReqVO reqVO) throws Exception {
         return success(spiderTaskService.getTaskTest(reqVO));
+    }
+
+    @GetMapping("/collect/start")
+    @Operation(summary = "启动任务")
+    @Parameter(name = "taskId", description = "任务id")
+    @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
+    public CommonResult<Boolean> startTask(@RequestParam("taskId") Integer taskId) {
+        spiderTaskService.startTask(taskId);
+        return success(true);
+    }
+
+    @GetMapping("/collect/pause")
+    @Operation(summary = "暂停任务")
+    @Parameter(name = "taskId", description = "任务id")
+    @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
+    public CommonResult<Boolean> pauseTask(@RequestParam("taskId") Integer taskId) {
+        spiderTaskService.pauseTask(taskId);
+        return success(true);
+    }
+
+    @GetMapping("/collect/resume")
+    @Operation(summary = "恢复任务")
+    @Parameter(name = "taskId", description = "任务id")
+    @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
+    public CommonResult<Boolean> resumeTask(@RequestParam("taskId") Integer taskId) {
+        spiderTaskService.resumeTask(taskId);
+        return success(true);
+    }
+
+
+    @GetMapping("/collect/stop")
+    @Operation(summary = "停止任务")
+    @Parameter(name = "taskId", description = "任务id")
+    @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
+    public CommonResult<Boolean> stopTask(@RequestParam("taskId") Integer taskId) {
+        spiderTaskService.stopTask(taskId);
+        return success(true);
     }
 }

@@ -4,6 +4,8 @@ import cn.iocoder.yudao.framework.common.core.KeyValue;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotNull;
+
+import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -12,7 +14,9 @@ import java.util.List;
  * @author 芋道源码
  */
 @Data
-public class SmsSendMessage {
+public class SmsSendMessage implements Serializable {
+
+    public static final String QUEUE = "SEND_MESSAGE_QUEUE"; // 重点：需要增加消息对应的 Queue
 
     /**
      * 短信日志编号

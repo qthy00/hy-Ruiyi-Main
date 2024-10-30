@@ -142,6 +142,11 @@ spring:
     # Kafka Consumer Listener 监听器配置
     listener:
       missing-topics-fatal: false # 消费监听接口监听的主题不存在时，默认会报错。所以通过设置为 false ，解决报错
+  # RabbitMQ 配置项，对应 RabbitMQProperties 配置类
+  amqp:
+    deserialization:
+      trust:
+        all: true
 
 --- #################### 芋道相关配置 ####################
 
@@ -163,8 +168,8 @@ yudao:
       topic: ${spring.application.name}-websocket # 消息发送的 RocketMQ Topic
       consumer-group: ${spring.application.name}-websocket-consumer # 消息发送的 RocketMQ Consumer Group
     sender-rabbitmq:
-      exchange: ${spring.application.name}-websocket-exchange # 消息发送的 RabbitMQ Exchange
-      queue: ${spring.application.name}-websocket-queue # 消息发送的 RabbitMQ Queue
+      exchange: qthy-websocket-exchange # 消息发送的 RabbitMQ Exchange
+      queue: qthy-websocket-queue # 消息发送的 RabbitMQ Queue
     sender-kafka:
       topic: ${spring.application.name}-websocket # 消息发送的 Kafka Topic
       consumer-group: ${spring.application.name}-websocket-consumer # 消息发送的 Kafka Consumer Group

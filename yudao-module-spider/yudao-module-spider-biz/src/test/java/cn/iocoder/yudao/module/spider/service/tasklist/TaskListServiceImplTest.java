@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
 import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskListMapper;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.annotation.Import;
 
 import static cn.iocoder.yudao.module.spider.enums.ErrorCodeConstants.*;
@@ -29,11 +30,15 @@ import static org.junit.jupiter.api.Assertions.*;
 @Import(TaskListServiceImpl.class)
 public class TaskListServiceImplTest extends BaseDbUnitTest {
 
+
     @Resource
     private TaskListServiceImpl taskListService;
 
     @Resource
     private TaskListMapper taskListMapper;
+
+
+
 
     @Test
     public void testCreateTaskList_success() {

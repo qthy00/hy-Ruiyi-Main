@@ -19,4 +19,31 @@ public interface SpiderTaskService {
      * @return 返回结果集
      */
     List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws Exception;
+
+    /**
+     * 启动任务
+     *
+     * @param taskId 任务id
+     */
+    void startTask(Integer taskId);
+
+    /**
+     * 暂停任务
+     *
+     * @param taskId 任务id
+     */
+    void pauseTask(Integer taskId);
+
+    /**
+     * 恢复任务
+     *
+     * @param taskId 任务id
+     */
+    void resumeTask(Integer taskId);
+    /**
+     * 停止任务
+     *
+     * @param taskId 任务id
+     */
+    void stopTask(Integer taskId);
 }

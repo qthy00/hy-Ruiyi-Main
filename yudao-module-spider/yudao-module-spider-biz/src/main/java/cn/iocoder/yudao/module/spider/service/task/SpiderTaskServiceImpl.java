@@ -5,8 +5,13 @@ import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.RulePropertiesVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListRespVO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
 import cn.iocoder.yudao.module.spider.enums.HandleResultOption;
+import cn.iocoder.yudao.module.spider.mq.producer.collection.CollectionProducer;
+import cn.iocoder.yudao.module.spider.service.tasklist.TaskListService;
 import cn.iocoder.yudao.module.spider.tools.HyGetWebCode;
 import cn.iocoder.yudao.module.spider.tools.HyResultProcessing;
 import cn.iocoder.yudao.module.spider.utils.StringUtils;
@@ -22,6 +27,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLStreamHandler;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -52,6 +58,12 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
     @Resource
     private RedisTemplate<String, String> redisTemplate;
+
+    @Resource
+    private TaskListService taskListService;
+
+    @Resource
+    private CollectionProducer collectionProducer;
 
     @Override
     public List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws Exception {
@@ -91,6 +103,54 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         }
         return handleResults;
     }
+
+
+    /**
+     * 1. 获取任务信息
+     * 2. 获取采集规则
+     * 3. 根据采集规则获取采集结果
+     * 4. 将采集结果存储到数据库
+     * 5. 采集完毕通知消息队列
+     * @param taskId 任务id
+     */
+
+    @Override
+    public void startTask(Integer taskId) {
+        // 1. 获取任务信息
+        TaskListRespVO task = taskListService.getTaskList(taskId);
+        // 2. 获取需要采集的地址
+        List<String> urls = handleTaskUrls(task.getTaskUrls());
+        // 3. 获取采集规则
+        List<TaskRuleDO> ruleList = task.getTaskRules();
+
+
+    }
+
+    private List<String> handleTaskUrls(List<TaskUrlDO> taskUrls) {
+        List<String> urls = new ArrayList<>();
+        for (TaskUrlDO taskUrl : taskUrls) {
+            if(taskUrl.getStatus().equals(0)){
+
+            }
+        }
+        return urls;
+    }
+
+    @Override
+    public void pauseTask(Integer taskId) {
+
+    }
+
+    @Override
+    public void resumeTask(Integer taskId) {
+
+    }
+
+    @Override
+    public void stopTask(Integer taskId) {
+
+    }
+
 
     private RulePropertiesVO parseRuleProperties(TaskRuleDO rule) throws Exception {
         Object jsonObject = StringUtils.convertJsonToObject(rule.getProperties());

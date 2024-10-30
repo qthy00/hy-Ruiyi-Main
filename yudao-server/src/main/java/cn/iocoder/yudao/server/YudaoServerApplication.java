@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.server;
 
 // 这是Spring Boot应用程序的启动引导类，用于启动Spring应用
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.boot.SpringApplication;
 // 复合注解，包含@Configuration、@EnableAutoConfiguration和@ComponentScan，它可以简化配置和启动Spring Boot应用程序。
 import org.springframework.boot.autoconfigure.SpringBootApplication;

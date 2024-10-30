@@ -102,6 +102,11 @@
             <version>2.0.1-snapshot</version>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.amqp</groupId>
+            <artifactId>spring-rabbit</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
 

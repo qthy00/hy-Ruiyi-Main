@@ -19,4 +19,7 @@ public interface ErrorCodeConstants {
 
     // ========== 任务发布  4_003_001==========
     ErrorCode PUBLISH_NOT_EXISTS = new ErrorCode(4_003_001, "采集结果处理流程不能为空");
+
+    // ========== 采集记录  4_004_001==========
+    ErrorCode TASK_LOG_NOT_EXISTS = new ErrorCode(4_004_001, "采集记录不存在");
 }

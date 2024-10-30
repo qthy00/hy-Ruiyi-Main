@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.spider.service.tasklist;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.*;
+import cn.iocoder.yudao.module.spider.mq.producer.collection.CollectionProducer;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -45,6 +46,8 @@ public class TaskListServiceImpl implements TaskListService {
     private TaskRuleMapper taskRuleMapper;
     @Resource
     private TaskOtherMapper taskOtherMapper;
+
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -196,5 +199,7 @@ public class TaskListServiceImpl implements TaskListService {
     public List<TaskOtherDO> getTaskOtherListByTaskId(Integer taskId) {
         return taskOtherMapper.selectListByTaskId(taskId);
     }
+
+
 
 }

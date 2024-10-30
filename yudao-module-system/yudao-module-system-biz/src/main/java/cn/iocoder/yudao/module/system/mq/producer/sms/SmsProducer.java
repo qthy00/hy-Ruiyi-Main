@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.system.mq.producer.sms;
 import cn.iocoder.yudao.framework.common.core.KeyValue;
 import cn.iocoder.yudao.module.system.mq.message.sms.SmsSendMessage;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
@@ -19,8 +20,11 @@ import java.util.List;
 @Component
 public class SmsProducer {
 
+    //@Resource
+    //private ApplicationContext applicationContext;
+
     @Resource
-    private ApplicationContext applicationContext;
+    private RabbitTemplate rabbitTemplate;
 
     /**
      * 发送 {@link SmsSendMessage} 消息
@@ -35,7 +39,8 @@ public class SmsProducer {
                                    Long channelId, String apiTemplateId, List<KeyValue<String, Object>> templateParams) {
         SmsSendMessage message = new SmsSendMessage().setLogId(logId).setMobile(mobile);
         message.setChannelId(channelId).setApiTemplateId(apiTemplateId).setTemplateParams(templateParams);
-        applicationContext.publishEvent(message);
+        //applicationContext.publishEvent(message);
+        rabbitTemplate.convertAndSend(SmsSendMessage.QUEUE, message);
     }
 
 }

@@ -111,15 +111,28 @@ rocketmq:
 spring:
   # RabbitMQ 配置项，对应 RabbitProperties 配置类
   rabbitmq:
-    host: 127.0.0.1 # RabbitMQ 服务的地址
+    host: 60.190.126.126 # RabbitMQ 服务的地址
     port: 5672 # RabbitMQ 服务的端口
-    virtual-host: #虚拟主机
-    username: rabbit # RabbitMQ 服务的账号
-    password: rabbit # RabbitMQ 服务的密码
+    virtual-host: /hysaas #虚拟主机
+    username: hysaas # RabbitMQ 服务的账号
+    password: hysaas # RabbitMQ 服务的密码
+    listener:
+      simple:
+        prefetch: 1 # 每次从 RabbitMQ 服务器拉取的消息数量
+        acknowledge-mode: auto # 消息确认模式，可选 manual、auto、none。默认为 none
+        deserialization:
+          trust:
+            all: true
+        message-converter:
+          trusted-packages: "cn.iocoder.yudao.module.system.mq.message.sms"
+    connection-timeout: 200 # 连接超时时间，单位：毫秒
+    template:
+      retry:
+        enabled: true # 是否开启重试
+        max-attempts: 2 # 最大重试次数
   # Kafka 配置项，对应 KafkaProperties 配置类
   kafka:
     bootstrap-servers: 127.0.0.1:9092 # 指定 Kafka Broker 地址，可以设置多个，以逗号分隔
-
 --- #################### 服务保障相关配置 ####################
 
 # Lock4j 配置项

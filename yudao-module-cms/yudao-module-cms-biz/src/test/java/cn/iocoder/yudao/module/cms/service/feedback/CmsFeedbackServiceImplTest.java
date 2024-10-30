@@ -26,14 +26,17 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author 叶福东
  */
-@Import(CmsFeedbackServiceImpl.class)
+@Import({CmsFeedbackServiceImpl.class})
 public class CmsFeedbackServiceImplTest extends BaseDbUnitTest {
+
 
     @Resource
     private CmsFeedbackServiceImpl feedbackService;
 
     @Resource
     private CmsFeedbackMapper feedbackMapper;
+
+
 
     @Test
     public void testCreateFeedback_success() {
