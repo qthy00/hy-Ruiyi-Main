@@ -344,8 +344,60 @@ public class HyResultProcessing {
         // 输出替换后的字符串
         System.out.println(result);
          */
-    }
+        // 示例输入
+        String source = """
+                <li class="itemli">
+                <a href="//www.32r.com/zx/6810.html" target="_blank" class="artic_img"><img src="//img.32r.com/logo/20241016/528b154d1b005995d792f34711ce19c5.jpg"></a>
+                <div class="artic_info">
+                <p class="artic_name"><a href="//www.32r.com/zx/6810.html" target="_blank">师父武德结局触发条件</a></p>
+                <p class="artic_sum">
+                    师父武德结局怎么触发？师父游戏中拥有着多个不同的结局，其中武德结局是许多玩家想要知道怎么才能触发的，对此本站为玩家们带来师父武德结局触发条件，通过下方帮助即可触发，希望对大家有所帮助！师父武德结局触发条件
+                <p>
+                <span><label><i class="read"></i>阅读：</label>15次</span>
+                <span><label><i class="time"></i>更新时间：</label>2024-10-16</span>
+                </p>
+                </div>
+                </li>
+                <li class="itemli">
+                <a href="//www.32r.com/zx/6811.html" target="_blank" class="artic_img"><img src="//img.32r.com/logo/20241016/8800fbab541836458e6a89e9064a61a2.jpg"></a>
+                <div class="artic_info">
+                <p class="artic_name"><a href="//www.32r.com/zx/6811.html" target="_blank">师父连招表</a></p>
+                <p class="artic_sum">
+                    相信许多玩家第一次下载师父游戏不知道人物的常用连招出招有哪些，从而导致游戏体验感极差，看见别的玩家体验非常丝滑，非常羡慕！对此为了帮助新手玩家更好上手，本站为大家提供师父连招表，以下是常用连招出招方法，可以让你更快上手操作！
+                <p>
+                <span><label><i class="read"></i>阅读：</label>17次</span>
+                <span><label><i class="time"></i>更新时间：</label>2024-10-16</span>
+                </p>
+                </div>
+                </li>
+                """;
 
+        // 匹配规则
+        String rule = "<li class=\"itemli\">(*)<a href=\"[内容地址]\"(*)<p class=\"artic_name\">(*)\">[标签:mc]</a>(*)</li>";
+
+        // 二次处理内容地址
+        String addressPrefix = "ht111tps:";
+
+        // 执行处理
+        List<Map<String, Map<String, String>>> results = processString(source, rule, addressPrefix);
+
+        // 输出结果
+        if (results.isEmpty()) {
+            System.out.println("无结果");
+        } else {
+            for (Map<String, Map<String, String>> result : results) {
+                for (Map.Entry<String, Map<String, String>> entry : result.entrySet()) {
+                    System.out.println("内容地址: " + entry.getKey());
+                    for (Map.Entry<String, String> tagEntry : entry.getValue().entrySet()) {
+                        System.out.println(tagEntry.getKey() + ": " + tagEntry.getValue());
+                    }
+                    System.out.println("-------------------");
+                }
+            }
+        }
+
+
+    }
 
 
     /***************************************** HTML源码区域设置 *****************************************/
@@ -374,6 +426,74 @@ public class HyResultProcessing {
             }
         }
         return null; // 如果没有匹配到，返回 null
+    }
+
+    /***************************************** 列表页获取内容URL集合 *****************************************/
+    /**
+     * 处理源字符串，根据指定的拆解规则提取内容地址和各个标签值。
+     *
+     * 功能描述：
+     * 根据给定的拆解规则，将源字符串中的特定内容提取出来，并生成一个嵌套的 Map 结构，
+     * 该结构中包含内容地址和对应的标签数据，以便于后续的二次处理。
+     *
+     * 参数说明：
+     * @param source        源字符串，包含了待提取的内容。
+     * @param rule          拆解规则，定义了内容地址和各个标签的匹配方式。
+     *                      规则中使用 [内容地址] 表示内容地址的位置，[标签:XXX] 表示标签的名称和位置，
+     *                      (*) 表示任意内容的通配符。
+     * @param addressPrefix 地址前缀，用于拼接完整的内容地址。
+     * @return List<Map<String, Map<String, String>>> 结果集合
+     *         - 第一层 Map 中的 key 表示内容地址。
+     *         - 第二层 Map 的 key 表示标签名称，value 表示标签内容。
+     */
+    public static List<Map<String, Map<String, String>>> processString(String source, String rule, String addressPrefix) {
+        // 存储最终的处理结果
+        List<Map<String, Map<String, String>>> results = new ArrayList<>();
+
+        // 处理规则，将 (*) 替换为正则表达式中表示任意字符的 ".*?"
+        String processedRule = rule.replace("(*)", ".*?");
+
+        // 提取出规则中的所有标签（[标签:xxx] 格式），并存储标签名称
+        List<String> tagList = new ArrayList<>();
+        Matcher tagMatcher = Pattern.compile("\\[标签:(.+?)\\]").matcher(processedRule);
+        while (tagMatcher.find()) {
+            tagList.add(tagMatcher.group(1)); // 将每个标签的名称添加到列表
+        }
+
+        // 将规则中的 [内容地址] 替换为捕获组，用于匹配内容地址
+        processedRule = processedRule.replace("[内容地址]", "([^\"]+)");
+
+        // 将规则中的每个 [标签:xxx] 替换为非贪婪的捕获组 (.*?)
+        for (String tag : tagList) {
+            processedRule = processedRule.replace("[标签:" + tag + "]", "(.*?)");
+        }
+
+        // 编译生成的正则表达式，用于匹配源字符串
+        Pattern pattern = Pattern.compile(processedRule, Pattern.DOTALL);
+        Matcher matcher = pattern.matcher(source);
+
+        // 遍历匹配源字符串中的所有符合条件的部分
+        while (matcher.find()) {
+            // 存储当前匹配到的内容地址和标签数据
+            Map<String, Map<String, String>> addressData = new HashMap<>();
+            Map<String, String> tagData = new HashMap<>();
+
+            // 获取内容地址（带前缀），并作为第一层 Map 的 key
+            String address = addressPrefix + matcher.group(1);
+            addressData.put(address, tagData);
+
+            // 遍历所有标签，获取对应的内容并添加到第二层 Map
+            for (int i = 0; i < tagList.size(); i++) {
+                String tagName = tagList.get(i);               // 获取标签名称
+                String tagValue = matcher.group(i + 2).trim(); // 获取标签内容并去除首尾空格
+                tagData.put(tagName, tagValue);                // 将标签名和内容添加到标签 Map
+            }
+
+            // 将处理好的地址和标签数据添加到结果集合中
+            results.add(addressData);
+        }
+
+        return results;
     }
 
     /***************************************** 正则提取HTML源码 *****************************************/

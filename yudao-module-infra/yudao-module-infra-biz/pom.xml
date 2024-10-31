@@ -74,6 +74,20 @@
             <version>1.0.2</version>
         </dependency>
 
+        <!-- WebMagic 核心依赖 - 爬虫 -->
+        <dependency>
+            <groupId>us.codecraft</groupId>
+            <artifactId>webmagic-core</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <!-- WebMagic 的扩展功能 - 爬虫 -->
+        <dependency>
+            <groupId>us.codecraft</groupId>
+            <artifactId>webmagic-extension</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
+
 
 
         <!-- DB 相关 -->

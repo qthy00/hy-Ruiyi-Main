@@ -65,5 +65,8 @@ public interface ErrorCodeConstants {
 
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(3_003_005, "试题-待确认答案表（采集数据）不存在");
 
+    // ========== CPU信息 TODO 补充编号 ==========
+    ErrorCode INFO_HARDWARE_CPU_NOT_EXISTS = new ErrorCode(444, "CPU信息不存在");
+
 
 }

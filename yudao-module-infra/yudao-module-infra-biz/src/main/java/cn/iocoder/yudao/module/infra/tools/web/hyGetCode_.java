@@ -9,6 +9,9 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
+import java.io.FileWriter;
+import java.io.IOException;
+
 
 /**
  * @author hy-yfd
@@ -26,16 +29,50 @@ public class hyGetCode_ {
         //String url = "https://www.xueciyuan.com"; // 你的URL
         //String url = "https://detail.tmall.com/item.htm?id=534580179217"; // 天猫
         //String url = "https://item.jd.com/12507045.html"; // 京东
-        String url = "http://product.dangdang.com/29666741.html"; // 当当网
+//        String url = "http://product.dangdang.com/29666741.html"; // 当当网
+        String url = "https://avatars.githubusercontent.com/u/1351884?v=4?s=400"; // 当当网
         //String url = "https://api.32r.com/down/136866"; // 会重定向的下载url
 
         try {
             String pageSource = getWebRequest(url);
+
+            // 文件路径（可以根据需要调整路径）
+            String filePath = "D:\\temp\\1\\1ddd.txt";
+
+            // 调用方法写出字符串到文件
+            writeStringToFile(pageSource, filePath);
+
             System.out.println(pageSource); // 打印网页源码
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+
+    // 将字符串写入到文件的方法
+    public static void writeStringToFile(String content, String filePath) {
+        FileWriter writer = null;
+        try {
+            // 创建 FileWriter 对象，用于写入文件
+            writer = new FileWriter(filePath);
+
+            // 将字符串内容写入文件
+            writer.write(content);
+
+            System.out.println("文件写入成功: " + filePath);
+        } catch (IOException e) {
+            e.printStackTrace();  // 捕获并打印异常
+        } finally {
+            // 确保 FileWriter 被关闭，释放资源
+            try {
+                if (writer != null) {
+                    writer.close();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
 
 
     /**
@@ -70,7 +107,7 @@ public class hyGetCode_ {
 
             // 如果未找到字符集编码信息，则默认使用 UTF-8 编码
             if (encoding == null) {
-                encoding = StandardCharsets.UTF_8;
+                encoding = StandardCharsets.US_ASCII;
             }
 
             // 读取响应输入流，将网页源码读入字符串并返回
