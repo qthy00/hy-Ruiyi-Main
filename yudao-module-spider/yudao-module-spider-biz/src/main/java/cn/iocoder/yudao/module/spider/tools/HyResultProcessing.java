@@ -38,7 +38,7 @@ public class HyResultProcessing {
 
     public static void main(String[] args) {
 
-        /** 对应采集规则中，获取字段功能
+        /** 对应采集规则中，获取字段功能 */
          String input = "<div class=\"fr w300\">\n" +
          "<div class=\"score_box\" id=\"softinfo\" sid=\"83888\">\n" +
          "<div class=\"score_num\">\n" +
@@ -80,7 +80,7 @@ public class HyResultProcessing {
          String result = spiderExtractAndFormat(input, matchPattern, resultFormat);
          // 输出结果
          System.out.println(result);
-         */
+
 
 
         /** 循环匹配结果，拼接结果返回
@@ -379,23 +379,20 @@ public class HyResultProcessing {
         String addressPrefix = "ht111tps:";
 
         // 执行处理
-        List<Map<String, Map<String, String>>> results = processString(source, rule, addressPrefix);
+        //Map<String, Map<String, String>> results = processString(source, rule, addressPrefix);
 
         // 输出结果
-        if (results.isEmpty()) {
-            System.out.println("无结果");
-        } else {
-            for (Map<String, Map<String, String>> result : results) {
-                for (Map.Entry<String, Map<String, String>> entry : result.entrySet()) {
-                    System.out.println("内容地址: " + entry.getKey());
-                    for (Map.Entry<String, String> tagEntry : entry.getValue().entrySet()) {
-                        System.out.println(tagEntry.getKey() + ": " + tagEntry.getValue());
-                    }
-                    System.out.println("-------------------");
-                }
-            }
-        }
-
+        //if (results.isEmpty()) {
+        //    System.out.println("无结果");
+        //} else {
+        //        for (Map.Entry<String, Map<String, String>> entry : results.entrySet()) {
+        //            System.out.println("内容地址: " + entry.getKey());
+        //            for (Map.Entry<String, String> tagEntry : entry.getValue().entrySet()) {
+        //                System.out.println(tagEntry.getKey() + ": " + tagEntry.getValue());
+        //            }
+        //            System.out.println("-------------------");
+        //        }
+        //}
 
     }
 
@@ -446,9 +443,9 @@ public class HyResultProcessing {
      *         - 第一层 Map 中的 key 表示内容地址。
      *         - 第二层 Map 的 key 表示标签名称，value 表示标签内容。
      */
-    public static List<Map<String, Map<String, String>>> processString(String source, String rule, String addressPrefix) {
+    public static Map<String, Map<String, String>> processString(String source, String rule, String addressPrefix, String exclude, String include) {
         // 存储最终的处理结果
-        List<Map<String, Map<String, String>>> results = new ArrayList<>();
+        Map<String, Map<String, String>> results = new HashMap<>();
 
         // 处理规则，将 (*) 替换为正则表达式中表示任意字符的 ".*?"
         String processedRule = rule.replace("(*)", ".*?");
@@ -475,12 +472,15 @@ public class HyResultProcessing {
         // 遍历匹配源字符串中的所有符合条件的部分
         while (matcher.find()) {
             // 存储当前匹配到的内容地址和标签数据
-            Map<String, Map<String, String>> addressData = new HashMap<>();
             Map<String, String> tagData = new HashMap<>();
 
             // 获取内容地址（带前缀），并作为第一层 Map 的 key
             String address = addressPrefix + matcher.group(1);
-            addressData.put(address, tagData);
+
+            // 如果地址包含要排除或没有需包含的字符串，则跳过该地址
+            if ((!exclude.isBlank() && address.contains(exclude)) || (!include.isBlank() && !address.contains(include))) {
+                continue;
+            }
 
             // 遍历所有标签，获取对应的内容并添加到第二层 Map
             for (int i = 0; i < tagList.size(); i++) {
@@ -490,7 +490,7 @@ public class HyResultProcessing {
             }
 
             // 将处理好的地址和标签数据添加到结果集合中
-            results.add(addressData);
+            results.put(address, tagData);
         }
 
         return results;
@@ -510,6 +510,7 @@ public class HyResultProcessing {
         String regex = matchPattern
 //                .replace("[参数]", "([^\"]+)")  // 替换 [参数] 为捕获组
                 .replace("[参数]", "(.*?)")  // 替换 [参数] 为非贪婪模式的捕获组
+                .replace("[地址]", "(.*?)")
                 .replace("(*)", ".*?");         // 将通配符替换为 .*?
 
         // 编译正则表达式

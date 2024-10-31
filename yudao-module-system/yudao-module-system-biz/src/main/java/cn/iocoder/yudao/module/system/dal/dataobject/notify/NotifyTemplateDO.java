@@ -69,4 +69,6 @@ public class NotifyTemplateDO extends BaseDO {
      */
     private String remark;
 
+    private Integer notShow;
+
 }

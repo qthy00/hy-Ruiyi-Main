@@ -42,6 +42,10 @@ public class TaskListRespVO {
     @ExcelProperty("已采集量")
     private Integer dataVolume;
 
+    @Schema(description = "采集状态", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("采集状态")
+    private Integer collectionStatus;
+
     @Schema(description = "入口链接", example = "https://www.qthy.cc")
     @ExcelProperty("入口链接")
     private String taskUrl;

@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.spider.dal.dataobject.tasklist;
 
+import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
 import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import org.glassfish.jaxb.core.v2.TODO;
 
 import java.util.List;
 
@@ -52,5 +54,10 @@ public class TaskListDO extends BaseDO {
      * 发布规则
      */
     private String publishRules;
+
+    /**
+     * 采集状态
+     */
+    private Integer collectionStatus;
 
 }

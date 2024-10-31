@@ -23,6 +23,13 @@ public interface TaskLogService {
     Integer createTaskLog(@Valid TaskLogSaveReqVO createReqVO);
 
     /**
+     * 批量创建采集记录
+     *
+     * @param createList 待创建信息列表
+     */
+    void createBatchTaskLog(List<TaskLogDO> createList);
+
+    /**
      * 更新采集记录
      *
      * @param updateReqVO 更新信息
@@ -50,6 +57,7 @@ public interface TaskLogService {
      * @param pageReqVO 分页查询
      * @return 采集记录分页
      */
-    PageResult<TaskLogDO> getTaskLogPage(TaskLogPageReqVO pageReqVO);
+    PageResult<TaskLogRespVO> getTaskLogPage(TaskLogPageReqVO pageReqVO);
 
+    TaskLogDO selectTaskLogByTaskIdAndUrl(Integer taskId, String url);
 }

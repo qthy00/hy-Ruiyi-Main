@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.spider.service.tasklist;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.*;
+import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
 import cn.iocoder.yudao.module.spider.mq.producer.collection.CollectionProducer;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import org.springframework.stereotype.Service;
@@ -200,6 +201,15 @@ public class TaskListServiceImpl implements TaskListService {
         return taskOtherMapper.selectListByTaskId(taskId);
     }
 
+    @Override
+    public void updateTaskCollectionStatus(Integer taskId, CollectionStatus collectionStatus) {
+        validateTaskListExists(taskId);
+
+        TaskListDO updateObj = new TaskListDO()
+                .setId(taskId)
+                .setCollectionStatus(collectionStatus.getValue());
+        taskListMapper.updateById(updateObj);
+    }
 
 
 }

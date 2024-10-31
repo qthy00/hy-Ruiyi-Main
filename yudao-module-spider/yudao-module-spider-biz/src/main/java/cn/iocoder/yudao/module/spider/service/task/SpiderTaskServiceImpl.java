@@ -2,39 +2,49 @@ package cn.iocoder.yudao.module.spider.service.task;
 
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
-import cn.iocoder.yudao.module.spider.controller.admin.task.vo.RulePropertiesVO;
-import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
-import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
+import cn.iocoder.yudao.module.spider.controller.admin.task.vo.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListRespVO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklog.TaskLogDO;
+import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
 import cn.iocoder.yudao.module.spider.enums.HandleResultOption;
 import cn.iocoder.yudao.module.spider.mq.producer.collection.CollectionProducer;
 import cn.iocoder.yudao.module.spider.service.tasklist.TaskListService;
+import cn.iocoder.yudao.module.spider.service.tasklog.TaskLogService;
 import cn.iocoder.yudao.module.spider.tools.HyGetWebCode;
 import cn.iocoder.yudao.module.spider.tools.HyResultProcessing;
 import cn.iocoder.yudao.module.spider.utils.StringUtils;
+import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 
+import javax.lang.model.util.Elements;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.lang.reflect.InvocationTargetException;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLStreamHandler;
 import java.util.*;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.spider.enums.ErrorCodeConstants.TEST_URL_NOT_EXISTS;
+import static cn.iocoder.yudao.module.spider.framework.job.SpiderJobConfiguration.SPIDER_THREAD_POOL_TASK_EXECUTOR;
+import static cn.iocoder.yudao.module.spider.tools.HyResultProcessing.spiderExtractAndFormat;
 
 /**
  * @author Lilia
@@ -50,8 +60,11 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     private String rootDir;
     @Value("${qthy.spider.base-url}")
     private String baseUrl;
-    @Value("${qthy.spider.access-url}")
-    private String accessUrl;
+
+    /**
+     * 通知超时时间，单位：秒
+     */
+    public static final int COLLECTION_TIMEOUT = 120;
 
     @Resource
     private FileApi fileApi;
@@ -63,38 +76,60 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     private TaskListService taskListService;
 
     @Resource
+    private TaskLogService taskLogService;
+
+    @Resource
     private CollectionProducer collectionProducer;
 
+    @Resource(name = SPIDER_THREAD_POOL_TASK_EXECUTOR)
+    private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+
     @Override
-    public List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws Exception {
+    public List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) {
+        // 1. 校验
         if (reqVO.getUrl().isEmpty()) {
             throw exception(TEST_URL_NOT_EXISTS);
         }
-        //if (!HyGetWebCode.isURLAccessible(reqVO.getUrl())) {
-        //    throw exception(TEST_URL_ACCESS_DENIED);
-        //}
 
         List<TaskRuleDO> ruleList = reqVO.getTaskRule();
+        // 2. 按采集规则处理源码
+        return getCollectionData(reqVO.getUrl(), ruleList);
+    }
+
+
+    @Override
+    public List<SpiderTaskTestListRespVO> getTaskTestList(UrlPropertiesVO reqVO) {
+        // 1. 解析地址
+        List<String> urlList  = List.of(reqVO.getUrls().split("\n"));
+        // 2. 按采集规则处理源码
+        return fetchAndProcessUrls2(urlList, reqVO);
+    }
+
+
+
+    public List<SpiderTaskTestRespVO> getCollectionData(String url, List<TaskRuleDO> ruleList) {
         List<SpiderTaskTestRespVO> handleResults = new ArrayList<>();
         // 2. 按采集规则处理源码
         for (TaskRuleDO rule : ruleList) {
             // 2.1 解析规则
-            RulePropertiesVO propertiesVO = parseRuleProperties(rule);
+            RulePropertiesVO propertiesVO = parseProperties(rule.getProperties(), RulePropertiesVO.class, rule.getName());
             // 2.2 跳过未激活的规则
-            if (rule.getStatus().equals(0)) {
+            if (rule.getStatus().equals(1)) {
                 continue;
             }
             String result = "";
             // 2.3  判断处理方式：源码采集 Vs 固定数据
             if (propertiesVO.getIsFixed().equals(0)) {
                 // 获取网页端源码
-                String origin = HyGetWebCode.getWebRequest(reqVO.getUrl());
-                if (origin == null) {
-                    continue;
+                try {
+                    String origin = HyGetWebCode.getWebRequest(url);
+                    if (origin == null) {
+                        continue;
+                    }
+                    result = processOriginCollection(propertiesVO, origin);
+                }catch (Exception e){
+                    log.error("采集失败",e);
                 }
-                result = processOriginCollection(propertiesVO, origin);
-
-
             } else {
                 // 2.4 固定数据
                 result = processFixedData(propertiesVO);
@@ -105,35 +140,162 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     }
 
 
-    /**
-     * 1. 获取任务信息
-     * 2. 获取采集规则
-     * 3. 根据采集规则获取采集结果
-     * 4. 将采集结果存储到数据库
-     * 5. 采集完毕通知消息队列
-     * @param taskId 任务id
-     */
+
 
     @Override
-    public void startTask(Integer taskId) {
+    public void startTask(Integer taskId, Long userId) throws InterruptedException {
+        // 0. 修改任务状态
+        taskListService.updateTaskCollectionStatus(taskId, CollectionStatus.IN_PROGRESS);
+
         // 1. 获取任务信息
         TaskListRespVO task = taskListService.getTaskList(taskId);
+
         // 2. 获取需要采集的地址
-        List<String> urls = handleTaskUrls(task.getTaskUrls());
-        // 3. 获取采集规则
-        List<TaskRuleDO> ruleList = task.getTaskRules();
+        Map<String, Map<String, String>> listToHandle = handleTaskUrls(task.getTaskUrls());
 
+        List<TaskLogDO> createList = new ArrayList<>();
+        // 4. 遍历需要采集的地址处理每一个网址获得采集数据
+        // 2. 异步执行采集
+        CountDownLatch latch = new CountDownLatch(listToHandle.size());
 
+        for (Map.Entry<String, Map<String, String>> urlEntry : listToHandle.entrySet()) {
+            threadPoolTaskExecutor.execute(() -> {
+                try {
+                    createList.addAll(executeCollection(urlEntry, task.getTaskRules(), task.getId()));
+                } finally {
+                    latch.countDown();
+                }
+            });
+
+        }
+        // 等待完成
+        awaitExecuteCollection(latch);
+        // 5. 将采集结果存储到数据库
+        saveCollectionData(createList);
+        // 6. 采集完毕通知消息队列
+        collectionProducer.sendCollectionFinished(task.getId(), task.getTaskName(), userId);
     }
 
-    private List<String> handleTaskUrls(List<TaskUrlDO> taskUrls) {
-        List<String> urls = new ArrayList<>();
-        for (TaskUrlDO taskUrl : taskUrls) {
-            if(taskUrl.getStatus().equals(0)){
+    private void awaitExecuteCollection(CountDownLatch latch) throws InterruptedException {
+        long size = latch.getCount();
+        for (int i = 0; i < COLLECTION_TIMEOUT; i++) {
+            if (latch.await(1L, TimeUnit.SECONDS)) {
+                return;
+            }
+            log.info("[awaitExecuteNotify][任务处理中， 总任务数({}) 剩余任务数({})]", size, latch.getCount());
+        }
+        log.error("[awaitExecuteNotify][任务未处理完，总任务数({}) 剩余任务数({})]", size, latch.getCount());
+    }
 
+    private List<TaskLogDO> executeCollection(Map.Entry<String, Map<String, String>> urlEntry, List<TaskRuleDO> ruleList, Integer taskId) {
+        String url = urlEntry.getKey();
+        Map<String, String> tagsMap = urlEntry.getValue();
+
+        List<TaskLogDO> createList = new ArrayList<>();
+
+        // 4.1 根据采集规则获取处理结果
+        List<SpiderTaskTestRespVO> collectionData = getCollectionData(url, ruleList);
+
+        if (tagsMap != null && !tagsMap.isEmpty()) {
+            for (Map.Entry<String, String> tag : tagsMap.entrySet()) {
+                collectionData.add(new SpiderTaskTestRespVO().setRuleName(tag.getKey()).setRuleResult(tag.getValue()));
             }
         }
-        return urls;
+
+        TaskLogDO taskLogDO = new TaskLogDO()
+                .setTaskId(taskId)
+                .setUrl(url)
+                .setData(JSON.toJSONString(collectionData))
+                .setCollected(true);
+        createList.add(taskLogDO);
+
+        return createList;
+    }
+
+
+    private void saveCollectionData(List<TaskLogDO> createList) {
+        List<TaskLogDO> uniqueData = new ArrayList<>();
+
+        for (TaskLogDO data : createList) {
+            TaskLogDO taskLogDO = taskLogService.selectTaskLogByTaskIdAndUrl(data.getTaskId(), data.getUrl());
+            if(taskLogDO == null){
+                uniqueData.add(data);
+            }
+        }
+        taskLogService.createBatchTaskLog(uniqueData);
+    }
+
+    private Map<String, Map<String, String>> handleTaskUrls(List<TaskUrlDO> taskUrls) {
+        Map<String, Map<String, String>> resultList  = new HashMap<>();
+        // 1. 遍历地址规则
+        for (TaskUrlDO taskUrl : taskUrls) {
+            // 只处理状态为激活的规则
+            if(taskUrl.getStatus().equals(0)){
+                // 2. 解析地址规则
+                UrlPropertiesVO propertiesVO = parseProperties(taskUrl.getProperties(), UrlPropertiesVO.class, taskUrl.getName());
+                List<String> urlList  = List.of(propertiesVO.getUrls().split("\n"));
+                // 3. 根据是否为内容页做不同处理
+                if(propertiesVO.getContentPage()){
+                    resultList.putAll(createUrlMaps(urlList));
+                }else{
+                    resultList.putAll(fetchAndProcessUrls(urlList, propertiesVO));
+                }
+            }
+        }
+        return resultList;
+    }
+
+    private Map<String, Map<String, String>> createUrlMaps(List<String> urls) {
+        Map<String, Map<String, String>> urlMap = new HashMap<>();
+        for (String url : urls) {
+            urlMap.put(url, new HashMap<>());
+        }
+        return urlMap;
+    }
+
+    private Map<String, Map<String, String>> fetchAndProcessUrls(List<String> gateUrls, UrlPropertiesVO properties) {
+        Map<String, Map<String, String>> resultMap = new HashMap<>();
+
+        for (String gateUrl : gateUrls) {
+            resultMap.putAll(processUrls(gateUrl, properties));
+        }
+        return resultMap;
+    }
+
+    private List<SpiderTaskTestListRespVO> fetchAndProcessUrls2(List<String> gateUrls, UrlPropertiesVO properties) {
+        List<SpiderTaskTestListRespVO> result = new ArrayList<>();
+        for (String gateUrl : gateUrls) {
+            Map<String, Map<String, String>> urlMap = processUrls(gateUrl, properties);
+            List<String> urls = new ArrayList<>();
+            for (Map.Entry<String, Map<String, String>> entry : urlMap.entrySet()) {
+                urls.add(entry.getKey());
+            }
+            SpiderTaskTestListRespVO vo = new SpiderTaskTestListRespVO()
+                    .setTitle("列表页地址："+ gateUrl)
+                    .setUrls(urls);
+            result.add(vo);
+        }
+        return result;
+    }
+
+    private Map<String, Map<String, String>> processUrls(String gateUrl, UrlPropertiesVO properties) {
+        Map<String, Map<String, String>> urlMap = new HashMap<>();
+        try {
+            // 获取网页端源码
+            String source = HyGetWebCode.getWebRequest(gateUrl);
+            if (!source.isBlank()) {
+                source = HyResultProcessing.extractContent(source, properties.getUrlsSetting().getStart(), properties.getUrlsSetting().getEnd(), false);
+                urlMap.putAll(HyResultProcessing.processString(source,
+                        properties.getUrlsRule(),
+                        properties.getSewUrl(),
+                        properties.getUrlsFilter().getExclude(),
+                        properties.getUrlsFilter().getInclude()));
+
+            }
+        } catch (Exception e) {
+            log.error("Error fetching web code for URL: {}", gateUrl, e);
+        }
+        return urlMap;
     }
 
     @Override
@@ -151,11 +313,22 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
     }
 
-
-    private RulePropertiesVO parseRuleProperties(TaskRuleDO rule) throws Exception {
-        Object jsonObject = StringUtils.convertJsonToObject(rule.getProperties());
-        RulePropertiesVO propertiesVO = BeanUtils.toBean(jsonObject, RulePropertiesVO.class);
-        propertiesVO.setRuleName(rule.getName());
+    /**
+     * 处理属性的json数据
+     * @param source json数据
+     * @param clazz 属性类
+     * @param name 规则名称
+     * @return 属性对象
+     * @param <T> 属性对象类型
+     */
+    private <T> T parseProperties(String source, Class<T> clazz, String name) {
+        Object jsonObject = StringUtils.convertJsonToObject(source);
+        T propertiesVO = BeanUtils.toBean(jsonObject, clazz);
+        try {
+            clazz.getMethod("setRuleName", String.class).invoke(propertiesVO, name);
+        } catch (Exception e) {
+            log.error("setRuleName error", e);
+        }
         return propertiesVO;
     }
 
@@ -177,8 +350,8 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
         // 根据是否需要循环处理结果
         String result = isLoop
-                ? HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat, delimiter)
-                : HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat);
+                ? spiderExtractAndFormat(origin, matchPattern, resultFormat, delimiter)
+                : spiderExtractAndFormat(origin, matchPattern, resultFormat);
 
 
         // 2.3.3 处理结果

@@ -29,21 +29,20 @@ import cn.iocoder.yudao.module.spider.controller.admin.tasklog.vo.*;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklog.TaskLogDO;
 import cn.iocoder.yudao.module.spider.service.tasklog.TaskLogService;
 
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-11-01 5:30
+ **/
+
 @Tag(name = "管理后台 - 采集记录")
 @RestController
-@RequestMapping("/spider/task-log")
+@RequestMapping("/spider/collection")
 @Validated
 public class TaskLogController {
 
     @Resource
     private TaskLogService taskLogService;
-
-    @PostMapping("/create")
-    @Operation(summary = "创建采集记录")
-    @PreAuthorize("@ss.hasPermission('spider:task-log:create')")
-    public CommonResult<Integer> createTaskLog(@Valid @RequestBody TaskLogSaveReqVO createReqVO) {
-        return success(taskLogService.createTaskLog(createReqVO));
-    }
 
     @PutMapping("/update")
     @Operation(summary = "更新采集记录")
@@ -75,21 +74,20 @@ public class TaskLogController {
     @Operation(summary = "获得采集记录分页")
     @PreAuthorize("@ss.hasPermission('spider:task-log:query')")
     public CommonResult<PageResult<TaskLogRespVO>> getTaskLogPage(@Valid TaskLogPageReqVO pageReqVO) {
-        PageResult<TaskLogDO> pageResult = taskLogService.getTaskLogPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, TaskLogRespVO.class));
+        return success(taskLogService.getTaskLogPage(pageReqVO));
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出采集记录 Excel")
-    @PreAuthorize("@ss.hasPermission('spider:task-log:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportTaskLogExcel(@Valid TaskLogPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<TaskLogDO> list = taskLogService.getTaskLogPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "采集记录.xls", "数据", TaskLogRespVO.class,
-                        BeanUtils.toBean(list, TaskLogRespVO.class));
-    }
+    //@GetMapping("/export-excel")
+    //@Operation(summary = "导出采集记录 Excel")
+    //@PreAuthorize("@ss.hasPermission('spider:task-log:export')")
+    //@ApiAccessLog(operateType = EXPORT)
+    //public void exportTaskLogExcel(@Valid TaskLogPageReqVO pageReqVO,
+    //          HttpServletResponse response) throws IOException {
+    //    pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+    //    List<TaskLogDO> list = taskLogService.getTaskLogPage(pageReqVO).getList();
+    //    // 导出 Excel
+    //    ExcelUtils.write(response, "采集记录.xls", "数据", TaskLogRespVO.class,
+    //                    BeanUtils.toBean(list, TaskLogRespVO.class));
+    //}
 
 }

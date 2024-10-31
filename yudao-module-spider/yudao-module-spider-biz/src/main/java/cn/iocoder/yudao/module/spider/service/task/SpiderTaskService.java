@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.spider.service.task;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestListRespVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
+import cn.iocoder.yudao.module.spider.controller.admin.task.vo.UrlPropertiesVO;
 
 import java.util.List;
 
@@ -18,14 +20,14 @@ public interface SpiderTaskService {
      * @param reqVO 包含测试地址和采集规则列表
      * @return 返回结果集
      */
-    List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws Exception;
+    List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO);
 
     /**
      * 启动任务
      *
      * @param taskId 任务id
      */
-    void startTask(Integer taskId);
+    void startTask(Integer taskId, Long userId) throws InterruptedException;
 
     /**
      * 暂停任务
@@ -46,4 +48,6 @@ public interface SpiderTaskService {
      * @param taskId 任务id
      */
     void stopTask(Integer taskId);
+
+    List<SpiderTaskTestListRespVO> getTaskTestList(UrlPropertiesVO reqVO);
 }

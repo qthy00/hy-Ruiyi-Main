@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.spider.service.tasklist;
 
 import java.util.*;
+
+import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
@@ -85,4 +87,5 @@ public interface TaskListService {
      */
     List<TaskOtherDO> getTaskOtherListByTaskId(Integer taskId);
 
+    void updateTaskCollectionStatus(Integer taskId, CollectionStatus collectionStatus);
 }

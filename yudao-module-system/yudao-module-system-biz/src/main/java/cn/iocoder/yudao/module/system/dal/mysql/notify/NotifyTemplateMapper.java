@@ -16,6 +16,7 @@ public interface NotifyTemplateMapper extends BaseMapperX<NotifyTemplateDO> {
 
     default PageResult<NotifyTemplateDO> selectPage(NotifyTemplatePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<NotifyTemplateDO>()
+                .eq(NotifyTemplateDO::getNotShow, 0)
                 .likeIfPresent(NotifyTemplateDO::getCode, reqVO.getCode())
                 .likeIfPresent(NotifyTemplateDO::getName, reqVO.getName())
                 .eqIfPresent(NotifyTemplateDO::getStatus, reqVO.getStatus())

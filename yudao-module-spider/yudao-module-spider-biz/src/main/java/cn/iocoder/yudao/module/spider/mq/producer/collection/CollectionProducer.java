@@ -21,11 +21,11 @@ public class CollectionProducer {
     /**
      * 发送 {@link CollectionMessage} 消息
      *
-     * @param logId 短信日志编号
+     * @param taskId 采集任务编号
+     * @param taskName 采集任务名
      */
-    public void sendSmsSendMessage() {
-        CollectionMessage message = new CollectionMessage();
-
+    public void sendCollectionFinished(Integer taskId, String taskName, Long userId) {
+        CollectionMessage message = new CollectionMessage().setTaskId(taskId).setTaskName(taskName).setUserId(userId);
         rabbitTemplate.convertAndSend(CollectionMessage.QUEUE, message);
     }
 }

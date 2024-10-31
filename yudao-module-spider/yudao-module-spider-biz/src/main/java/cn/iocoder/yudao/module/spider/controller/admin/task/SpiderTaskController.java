@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.spider.controller.admin.task;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestListRespVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
+import cn.iocoder.yudao.module.spider.controller.admin.task.vo.UrlPropertiesVO;
 import cn.iocoder.yudao.module.spider.service.task.SpiderTaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,17 +35,24 @@ public class SpiderTaskController {
 
     @PostMapping("/test")
     @Operation(summary = "测试采集规则")
-    @PreAuthorize("@ss.hasPermission('spider:task-list:create')")
-    public CommonResult<List<SpiderTaskTestRespVO>> getTaskTest(@Valid @RequestBody SpiderTaskTestReqVO reqVO) throws Exception {
+    @PreAuthorize("@ss.hasPermission('spider:task-list:test')")
+    public CommonResult<List<SpiderTaskTestRespVO>> getTaskTest(@Valid @RequestBody SpiderTaskTestReqVO reqVO) {
         return success(spiderTaskService.getTaskTest(reqVO));
+    }
+
+    @PostMapping("/testList")
+    @Operation(summary = "测试通过列表页获取内容页")
+    @PreAuthorize("@ss.hasPermission('spider:task-list:test')")
+    public CommonResult<List<SpiderTaskTestListRespVO>> getTaskTestList(@Valid @RequestBody UrlPropertiesVO reqVO) {
+        return success(spiderTaskService.getTaskTestList(reqVO));
     }
 
     @GetMapping("/collect/start")
     @Operation(summary = "启动任务")
     @Parameter(name = "taskId", description = "任务id")
     @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
-    public CommonResult<Boolean> startTask(@RequestParam("taskId") Integer taskId) {
-        spiderTaskService.startTask(taskId);
+    public CommonResult<Boolean> startTask(@RequestParam("taskId") Integer taskId, @RequestParam("userId") Long userId) throws InterruptedException {
+        spiderTaskService.startTask(taskId, userId);
         return success(true);
     }
 

@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.spider.mq.message.collection;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * @author Lilia
@@ -14,6 +15,7 @@ public class CollectionMessage implements Serializable {
 
     public static final String QUEUE = "SPIDER_COLLECTION_QUEUE";
 
-
-
+    private Integer taskId;
+    private String taskName;
+    private Long userId;
 }

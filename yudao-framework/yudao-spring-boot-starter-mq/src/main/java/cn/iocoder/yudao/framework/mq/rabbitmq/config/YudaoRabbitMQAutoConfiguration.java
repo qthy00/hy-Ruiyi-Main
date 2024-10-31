@@ -46,7 +46,7 @@ public class YudaoRabbitMQAutoConfiguration {
 
         // 配置 DefaultJackson2JavaTypeMapper 并设置信任的包
         DefaultJackson2JavaTypeMapper typeMapper = new DefaultJackson2JavaTypeMapper();
-        typeMapper.setTrustedPackages("cn.iocoder.yudao.module.system.mq.message.sms");
+        typeMapper.setTrustedPackages("cn.iocoder.yudao.module.system.mq.message.sms", "cn.iocoder.yudao.module.spider.mq.message.collection");
 
         // 将类型映射器设置到转换器上
         converter.setJavaTypeMapper(typeMapper);

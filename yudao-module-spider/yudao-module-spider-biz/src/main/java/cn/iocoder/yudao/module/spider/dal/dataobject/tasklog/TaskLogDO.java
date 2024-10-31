@@ -23,6 +23,16 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 public class TaskLogDO extends BaseDO {
 
     /**
+     * 用户类型 - 系统
+     *
+     */
+    public static final Integer USER_TYPE_SYSTEM = 0;
+    /**
+     * 用户编号 - 系统
+     */
+    public static final Long USER_ID_SYSTEM = 0L;
+
+    /**
      * 索引id
      */
     @TableId
@@ -38,11 +48,11 @@ public class TaskLogDO extends BaseDO {
     /**
      * 是否已采集-0则未采集，1则已采集
      */
-    private Integer collected;
+    private Boolean collected;
     /**
      * 是否已发布-0则未发布，1则已发布
      */
-    private Integer published;
+    private Boolean published;
     /**
      * 采集具体数据-json
      */

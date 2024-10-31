@@ -20,12 +20,12 @@ public interface TaskLogMapper extends BaseMapperX<TaskLogDO> {
     default PageResult<TaskLogDO> selectPage(TaskLogPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<TaskLogDO>()
                 .eqIfPresent(TaskLogDO::getTaskId, reqVO.getTaskId())
-                .eqIfPresent(TaskLogDO::getUrl, reqVO.getUrl())
-                .eqIfPresent(TaskLogDO::getCollected, reqVO.getCollected())
-                .eqIfPresent(TaskLogDO::getPublished, reqVO.getPublished())
-                .eqIfPresent(TaskLogDO::getData, reqVO.getData())
-                .betweenIfPresent(TaskLogDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(TaskLogDO::getId));
     }
 
+    default TaskLogDO selectByTaskIdAndUrl(Integer taskId, String url){
+        return selectOne(new LambdaQueryWrapperX<TaskLogDO>()
+                .eq(TaskLogDO::getTaskId, taskId)
+                .eq(TaskLogDO::getUrl, url));
+    };
 }
