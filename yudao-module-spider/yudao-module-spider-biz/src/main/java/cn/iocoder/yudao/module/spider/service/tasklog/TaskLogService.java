@@ -60,4 +60,10 @@ public interface TaskLogService {
     PageResult<TaskLogRespVO> getTaskLogPage(TaskLogPageReqVO pageReqVO);
 
     TaskLogDO selectTaskLogByTaskIdAndUrl(Integer taskId, String url);
+
+    List<TaskLogDO> selectListByTaskId(Integer taskId);
+
+    void deleteTaskLogByTaskId(Integer taskId);
+
+    Long countByTaskId(Integer taskId);
 }

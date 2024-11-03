@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestLis
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.UrlPropertiesVO;
+import org.springframework.scheduling.annotation.Async;
 
 import java.util.List;
 
@@ -29,6 +30,10 @@ public interface SpiderTaskService {
      */
     void startTask(Integer taskId, Long userId) throws InterruptedException;
 
+
+    @Async
+    void startCollection(Integer taskId, Long userId, Boolean isResume);
+
     /**
      * 暂停任务
      *
@@ -41,7 +46,7 @@ public interface SpiderTaskService {
      *
      * @param taskId 任务id
      */
-    void resumeTask(Integer taskId);
+    void resumeTask(Integer taskId, Long userId);
     /**
      * 停止任务
      *
@@ -50,4 +55,6 @@ public interface SpiderTaskService {
     void stopTask(Integer taskId);
 
     List<SpiderTaskTestListRespVO> getTaskTestList(UrlPropertiesVO reqVO);
+
+    void clearCollectionData(Integer taskId);
 }

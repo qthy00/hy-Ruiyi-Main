@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.spider.service.tasklist;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.*;
 import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
-import cn.iocoder.yudao.module.spider.mq.producer.collection.CollectionProducer;
 import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -14,7 +13,6 @@ import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -83,14 +81,20 @@ public class TaskListServiceImpl implements TaskListService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateTaskList(TaskListSaveReqVO updateReqVO) {
+        updateTaskListOnly(updateReqVO);
+        // 更新子表
+        updateSubTables(updateReqVO);
+    }
+
+    @Override
+    public void updateTaskListOnly(TaskListSaveReqVO updateReqVO) {
         // 校验存在
         validateTaskListExists(updateReqVO.getId());
         // 更新主表
         TaskListDO updateObj = BeanUtils.toBean(updateReqVO, TaskListDO.class);
         taskListMapper.updateById(updateObj);
-        // 更新子表
-        updateSubTables(updateReqVO);
     }
+
 
     private void updateSubTables(TaskListSaveReqVO updateReqVO) {
         // 更新子表，使用通用方法
@@ -202,12 +206,33 @@ public class TaskListServiceImpl implements TaskListService {
     }
 
     @Override
-    public void updateTaskCollectionStatus(Integer taskId, CollectionStatus collectionStatus) {
+    public void updateTaskCollectionStatus(Integer taskId, CollectionStatus collectionStatus, Long userId) {
         validateTaskListExists(taskId);
 
         TaskListDO updateObj = new TaskListDO()
                 .setId(taskId)
                 .setCollectionStatus(collectionStatus.getValue());
+
+        if(userId != null){
+            updateObj.setCreator(userId.toString())
+                    .setUpdater(userId.toString());
+        }
+
+        taskListMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void updateTaskFailedUrlsAndProgress(Integer taskId, List<String> failedUrls, String progressIndex, Long userId) {
+        validateTaskListExists(taskId);
+
+        TaskListDO updateObj = new TaskListDO()
+                .setId(taskId)
+                .setFailedUrls(String.join( ",", failedUrls))
+                .setProgressIndex(progressIndex);
+
+        updateObj.setCreator(userId.toString())
+                .setUpdater(userId.toString());
+
         taskListMapper.updateById(updateObj);
     }
 

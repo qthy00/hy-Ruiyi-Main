@@ -12,7 +12,10 @@ public enum CollectionStatus {
     NOT_COLLECTED(0),
     IN_PROGRESS(1),
     COMPLETED(2),
-    FAILED(2);
+    FAILED(3),
+    COLLECT_PAUSE(4),
+    COLLECT_RESUME(6),
+    COLLECT_STOP(5);
 
     private final int value;
     CollectionStatus(int value) { this.value = value; }

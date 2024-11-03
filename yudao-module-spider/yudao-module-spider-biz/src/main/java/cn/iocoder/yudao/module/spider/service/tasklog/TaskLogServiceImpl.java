@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.spider.service.tasklog;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
 import cn.iocoder.yudao.module.spider.utils.StringUtils;
 import com.alibaba.fastjson.JSON;
@@ -46,6 +47,9 @@ public class TaskLogServiceImpl implements TaskLogService {
 
     @Override
     public void createBatchTaskLog(List<TaskLogDO> createList) {
+        if(CollUtil.isEmpty(createList)){
+            return;
+        }
         taskLogMapper.insertBatch(createList);
     }
 
@@ -97,6 +101,21 @@ public class TaskLogServiceImpl implements TaskLogService {
     @Override
     public TaskLogDO selectTaskLogByTaskIdAndUrl(Integer taskId, String url) {
         return taskLogMapper.selectByTaskIdAndUrl(taskId, url);
+    }
+
+    @Override
+    public List<TaskLogDO> selectListByTaskId(Integer taskId) {
+        return taskLogMapper.selectListByTaskId(taskId);
+    }
+
+    @Override
+    public void deleteTaskLogByTaskId(Integer taskId) {
+        taskLogMapper.deleteByTaskId(taskId);
+    }
+
+    @Override
+    public Long countByTaskId(Integer taskId) {
+        return taskLogMapper.countByTaskId(taskId);
     }
 
 }

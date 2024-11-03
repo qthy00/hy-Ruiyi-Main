@@ -61,6 +61,15 @@ public class TaskLogController {
         return success(true);
     }
 
+    @DeleteMapping("/clear-data")
+    @Operation(summary = "根据任务Id删除记录")
+    @Parameter(name = "id", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('spider:task-log:delete')")
+    public CommonResult<Boolean> deleteTaskLogByTaskId(@RequestParam("id") Integer taskId) {
+        taskLogService.deleteTaskLogByTaskId(taskId);
+        return success(true);
+    }
+
     @GetMapping("/get")
     @Operation(summary = "获得采集记录")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")

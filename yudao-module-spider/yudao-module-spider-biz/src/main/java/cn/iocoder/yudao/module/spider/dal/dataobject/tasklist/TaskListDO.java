@@ -60,4 +60,14 @@ public class TaskListDO extends BaseDO {
      */
     private Integer collectionStatus;
 
+    /**
+     * 采集失败链接
+     */
+    private String failedUrls;
+
+    /**
+     * 采集进度索引
+     */
+    private String progressIndex;
+
 }

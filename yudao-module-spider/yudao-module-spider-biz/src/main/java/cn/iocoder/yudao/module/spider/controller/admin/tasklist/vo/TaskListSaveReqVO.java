@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo;
 
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
@@ -15,7 +16,7 @@ import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
  **/
 @Schema(description = "管理后台 - 任务列表新增/修改 Request VO")
 @Data
-public class TaskListSaveReqVO {
+public class TaskListSaveReqVO extends BaseDO {
 
     @Schema(description = "索引id", requiredMode = Schema.RequiredMode.REQUIRED, example = "8066")
     private Integer id;
@@ -33,6 +34,18 @@ public class TaskListSaveReqVO {
 
     @Schema(description = "任务说明")
     private String taskText;
+
+    @Schema(description = "采集状态")
+    private Integer collectionStatus;
+
+    @Schema(description = "采集量")
+    private Integer dataVolume;
+
+    @Schema(description = "采集失败地址")
+    private String failedUrls;
+
+    @Schema(description = "采集索引信息")
+    private String progressIndex;
 
     @Schema(description = "关联的发布规则ID")
     private String publishRules;

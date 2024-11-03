@@ -33,6 +33,8 @@ public interface TaskListService {
      */
     void updateTaskList(@Valid TaskListSaveReqVO updateReqVO);
 
+    void updateTaskListOnly(TaskListSaveReqVO updateReqVO);
+
     /**
      * 删除任务列表
      *
@@ -87,5 +89,8 @@ public interface TaskListService {
      */
     List<TaskOtherDO> getTaskOtherListByTaskId(Integer taskId);
 
-    void updateTaskCollectionStatus(Integer taskId, CollectionStatus collectionStatus);
+    void updateTaskCollectionStatus(Integer taskId, CollectionStatus collectionStatus, Long userId);
+
+    void updateTaskFailedUrlsAndProgress(Integer taskId, List<String> failedUrls, String progressIndex, Long userId);
+
 }

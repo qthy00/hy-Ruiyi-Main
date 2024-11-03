@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.spider.mq.message.collection;
 
+import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -18,4 +19,6 @@ public class CollectionMessage implements Serializable {
     private Integer taskId;
     private String taskName;
     private Long userId;
+    private CollectionStatus status;
+    private Integer progress;
 }

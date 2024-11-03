@@ -60,7 +60,7 @@ public class SpiderTaskController {
     @Operation(summary = "暂停任务")
     @Parameter(name = "taskId", description = "任务id")
     @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
-    public CommonResult<Boolean> pauseTask(@RequestParam("taskId") Integer taskId) {
+    public CommonResult<Boolean> pauseTask(@RequestParam("taskId") Integer taskId, @RequestParam("userId") Long userId) {
         spiderTaskService.pauseTask(taskId);
         return success(true);
     }
@@ -69,8 +69,8 @@ public class SpiderTaskController {
     @Operation(summary = "恢复任务")
     @Parameter(name = "taskId", description = "任务id")
     @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
-    public CommonResult<Boolean> resumeTask(@RequestParam("taskId") Integer taskId) {
-        spiderTaskService.resumeTask(taskId);
+    public CommonResult<Boolean> resumeTask(@RequestParam("taskId") Integer taskId, @RequestParam("userId") Long userId) {
+        spiderTaskService.resumeTask(taskId, userId);
         return success(true);
     }
 
@@ -83,4 +83,16 @@ public class SpiderTaskController {
         spiderTaskService.stopTask(taskId);
         return success(true);
     }
+
+
+    @DeleteMapping("/clear-data")
+    @Operation(summary = "根据任务Id删除记录")
+    @Parameter(name = "id", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
+    public CommonResult<Boolean> clearCollectionData(@RequestParam("id") Integer taskId) {
+        spiderTaskService.clearCollectionData(taskId);
+        return success(true);
+    }
+
+
 }

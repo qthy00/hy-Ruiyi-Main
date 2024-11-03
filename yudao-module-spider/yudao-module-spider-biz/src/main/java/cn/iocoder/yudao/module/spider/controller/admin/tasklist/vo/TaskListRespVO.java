@@ -70,4 +70,12 @@ public class TaskListRespVO {
     @ExcelProperty("其他设置列表")
     private List<TaskOtherDO> taskOthers;
 
+    @Schema(description = "采集进度索引")
+    @ExcelProperty("采集进度索引")
+    private String progressIndex;
+
+    @Schema(description = "采集失败链接")
+    @ExcelProperty("采集失败链接")
+    private String failedUrls;
+
 }
