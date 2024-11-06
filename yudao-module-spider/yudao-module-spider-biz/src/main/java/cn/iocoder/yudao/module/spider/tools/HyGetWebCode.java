@@ -335,6 +335,81 @@ public class HyGetWebCode {
 
 
     /**
+     * 通过 GET 方式获取指定 URL 的网页源码，使用指定的字符编码。
+     *
+     * @param urlString 目标网页的 URL 字符串
+     * @param headers   请求头信息，以键值对形式传递（可设置 User-Agent 等）
+     * @param timeout   连接和读取的超时时间（单位为毫秒）
+     * @param encoding  指定的字符编码（例如 "UTF-8", "GBK", "GB2312" 等） 如果传递参数有误，则默认使用utf-8
+     * @return 获取到的网页源码内容（字符串形式）
+     * @throws Exception 如果请求失败或者响应状态码不是 200（HTTP_OK），抛出异常
+     */
+    public static String getWebRequest(String urlString, Map<String, String> headers, int timeout, String encoding) throws Exception {
+        // 创建 URL 对象，并打开一个 HTTP 连接
+        URL url = new URL(urlString);
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+
+        // 设置请求方法为 GET
+        connection.setRequestMethod("GET");
+
+        // 设置连接和读取超时时间
+        connection.setConnectTimeout(timeout);
+        connection.setReadTimeout(timeout);
+
+        // 设置请求头信息（模拟浏览器行为，或其他特定的头信息）
+        if (headers != null) {
+            for (Map.Entry<String, String> header : headers.entrySet()) {
+                connection.setRequestProperty(header.getKey(), header.getValue());
+            }
+        }
+
+        // 发起请求并建立连接
+        connection.connect();
+
+        // 获取服务器响应的状态码，判断是否请求成功
+        int responseCode = connection.getResponseCode();
+
+        if (responseCode == HttpURLConnection.HTTP_OK) {
+            // 使用指定编码读取响应输入流，将网页源码读入字符串并返回
+            Charset charset = getCharset(encoding);  // 调用单独的编码获取方法
+
+            try (InputStream inputStream = connection.getInputStream();
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, charset))) {
+
+                StringBuilder responseContent = new StringBuilder();
+                String line;
+
+                // 逐行读取响应内容，并将其拼接成一个完整的字符串
+                while ((line = reader.readLine()) != null) {
+                    responseContent.append(line);
+                }
+                return responseContent.toString();  // 返回网页源码内容
+            }
+        } else {
+            throw new Exception("无法获取网页，响应代码：" + responseCode);
+        }
+    }
+
+    /**
+     * 根据给定的编码名称返回对应的 Charset 对象。
+     * 如果编码不可用，则返回默认编码 UTF-8。
+     *
+     * @param encoding 编码名称（如 "UTF-8", "GBK", "GB2312"）
+     * @return 对应的 Charset 对象，如果未找到则返回 UTF-8
+     */
+    private static Charset getCharset(String encoding) {
+        try {
+            // 尝试使用给定的编码名称获取 Charset
+            return Charset.forName(encoding);
+        } catch (Exception e) {
+            // 如果编码名称无效或不支持，使用 UTF-8 作为默认编码
+            return StandardCharsets.UTF_8;
+        }
+    }
+
+
+
+    /**
      * 从响应头的 Content-Type 字段中提取字符编码
      *
      * @param contentType 响应头的 Content-Type 值
