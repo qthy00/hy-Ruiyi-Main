@@ -14,7 +14,15 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.nodes.Entities;
 import org.jsoup.select.Elements;
+import org.w3c.dom.NodeList;
+import org.xml.sax.InputSource;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPath;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathExpression;
+import javax.xml.xpath.XPathFactory;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -38,7 +46,7 @@ public class HyResultProcessing {
 
     public static void main(String[] args) {
 
-        /** 对应采集规则中，获取字段功能 */
+        /** 对应采集规则中，获取字段功能
          String input = "<div class=\"fr w300\">\n" +
          "<div class=\"score_box\" id=\"softinfo\" sid=\"83888\">\n" +
          "<div class=\"score_num\">\n" +
@@ -80,35 +88,34 @@ public class HyResultProcessing {
          String result = spiderExtractAndFormat(input, matchPattern, resultFormat);
          // 输出结果
          System.out.println(result);
-
-
+         */
 
         /** 循环匹配结果，拼接结果返回
-        String input = "<div class=\"comm_itembox\" id=\"xqjs\">\n" +
-                "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
-                "<div class=\"des\">\n" +
-                "<strong>小米云服务mac版官方版111</strong>\n" +
-                "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
-                "</div>\n" +
-                "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
-                "<div class=\"syDeReTitle\">"+"<div class=\"comm_itembox\" id=\"xqjs\">\n" +
-                "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
-                "<div class=\"des\">\n" +
-                "<strong>小米云服务mac版官方版222</strong>\n" +
-                "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
-                "</div>\n" +
-                "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
-                "<div class=\"syDeReTitle\">";
-        // 匹配模式：要从输入中提取的部分
-        String matchPattern = "<div class=\"des\">[参数]<div class=\"loadMore\">";
-        // 结果格式：输出时的格式
-        String resultFormat = "[参数1]";
-        // 指定分隔符：多个结果之间的分隔符
-        String delimiter = "###";
-        // 调用方法，获取结果
-        String result = spiderExtractAndFormat(input, matchPattern, resultFormat, delimiter);
-        // 输出提取结果
-        System.out.println(result);  // 输出为：<strong>小米云服务mac版官方版</strong>
+         String input = "<div class=\"comm_itembox\" id=\"xqjs\">\n" +
+         "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
+         "<div class=\"des\">\n" +
+         "<strong>小米云服务mac版官方版111</strong>\n" +
+         "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
+         "</div>\n" +
+         "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
+         "<div class=\"syDeReTitle\">"+"<div class=\"comm_itembox\" id=\"xqjs\">\n" +
+         "<div class=\"syDeReTitle\"><h2><em><b></b><big>详</big></em>情介绍</h2></div>\n" +
+         "<div class=\"des\">\n" +
+         "<strong>小米云服务mac版官方版222</strong>\n" +
+         "<div class=\"loadMore\"><span><i class=\"Tclose\"></i><i class=\"Topen\"></i></span></div>\n" +
+         "</div>\n" +
+         "<div class=\"comm_itembox pbt0\" id=\"xzdz\">\n" +
+         "<div class=\"syDeReTitle\">";
+         // 匹配模式：要从输入中提取的部分
+         String matchPattern = "<div class=\"des\">[参数]<div class=\"loadMore\">";
+         // 结果格式：输出时的格式
+         String resultFormat = "[参数1]";
+         // 指定分隔符：多个结果之间的分隔符
+         String delimiter = "###";
+         // 调用方法，获取结果
+         String result = spiderExtractAndFormat(input, matchPattern, resultFormat, delimiter);
+         // 输出提取结果
+         System.out.println(result);  // 输出为：<strong>小米云服务mac版官方版</strong>
          */
 
 
@@ -196,18 +203,18 @@ public class HyResultProcessing {
          */
 
         /** 文本转拼音 示例代码
-        // 无参数调用，默认首字母大写，无音调，无分隔符。
-        String pinyin1 = convertToPinyin("中国欢迎你");
-        System.out.println(pinyin1);  // 输出: NiHao
-        // 参数2为 大小写类型，（0：全小写，1：全大写，2：首字母大写）
-        String pinyin2 = convertToPinyin("中国欢迎你", 1);
-        System.out.println(pinyin2);  // 输出: NIHAO
-        // 参数3为 拼音之间的间隔符
-        String pinyin3 = convertToPinyin("中国欢迎你", 0, ",");
-        System.out.println(pinyin3);  // 输出: ni,hao
-        // 参数4为 是否输出带音调的拼音（false默认不带，true则带音调，特别注意带音调字符码必须是utf8或者其他支持的字符码）
-        String pinyin4 = convertToPinyin("中国欢迎你", 2, " ", true,-1);
-        System.out.println(pinyin4);  // 输出: Nǐ Hǎo
+         // 无参数调用，默认首字母大写，无音调，无分隔符。
+         String pinyin1 = convertToPinyin("中国欢迎你");
+         System.out.println(pinyin1);  // 输出: NiHao
+         // 参数2为 大小写类型，（0：全小写，1：全大写，2：首字母大写）
+         String pinyin2 = convertToPinyin("中国欢迎你", 1);
+         System.out.println(pinyin2);  // 输出: NIHAO
+         // 参数3为 拼音之间的间隔符
+         String pinyin3 = convertToPinyin("中国欢迎你", 0, ",");
+         System.out.println(pinyin3);  // 输出: ni,hao
+         // 参数4为 是否输出带音调的拼音（false默认不带，true则带音调，特别注意带音调字符码必须是utf8或者其他支持的字符码）
+         String pinyin4 = convertToPinyin("中国欢迎你", 2, " ", true,-1);
+         System.out.println(pinyin4);  // 输出: Nǐ Hǎo
          */
 
         /** 测试字符串，包含 HTML 和普通图片链接
@@ -330,56 +337,87 @@ public class HyResultProcessing {
          */
 
         /** 批量替换 改版 - 增加通配符(*)
-        String source = "Hello, welcome to China! Today is a sunny day in Beijing. Hello everyone!";
-        // 创建 Map 集合，定义替换规则，key 包含通配符 (*)
-        Map<String, String> replacements = new HashMap<>();
-        replacements.put("Hello", "<<<666>>>");     // 通配符在末尾，替换 Hello 到末尾的所有内容
-//        replacements.put("(*)China", "the world");    // 通配符在开头，替换到 China 的内容
-//        replacements.put("sunny", "rainy");
-//        replacements.put("Beijing", "Shanghai");
+         String source = "Hello, welcome to China! Today is a sunny day in Beijing. Hello everyone!";
+         // 创建 Map 集合，定义替换规则，key 包含通配符 (*)
+         Map<String, String> replacements = new HashMap<>();
+         replacements.put("Hello", "<<<666>>>");     // 通配符在末尾，替换 Hello 到末尾的所有内容
+         //        replacements.put("(*)China", "the world");    // 通配符在开头，替换到 China 的内容
+         //        replacements.put("sunny", "rainy");
+         //        replacements.put("Beijing", "Shanghai");
 
-        // 调用 replaceText 方法
-        String result = replaceText(source, replacements);
+         // 调用 replaceText 方法
+         String result = replaceText(source, replacements);
 
-        // 输出替换后的字符串
-        System.out.println(result);
+         // 输出替换后的字符串
+         System.out.println(result);
          */
-        // 示例输入
-        String source = """
-                <li class="itemli">
-                <a href="//www.32r.com/zx/6810.html" target="_blank" class="artic_img"><img src="//img.32r.com/logo/20241016/528b154d1b005995d792f34711ce19c5.jpg"></a>
-                <div class="artic_info">
-                <p class="artic_name"><a href="//www.32r.com/zx/6810.html" target="_blank">师父武德结局触发条件</a></p>
-                <p class="artic_sum">
-                    师父武德结局怎么触发？师父游戏中拥有着多个不同的结局，其中武德结局是许多玩家想要知道怎么才能触发的，对此本站为玩家们带来师父武德结局触发条件，通过下方帮助即可触发，希望对大家有所帮助！师父武德结局触发条件
-                <p>
-                <span><label><i class="read"></i>阅读：</label>15次</span>
-                <span><label><i class="time"></i>更新时间：</label>2024-10-16</span>
-                </p>
-                </div>
-                </li>
-                <li class="itemli">
-                <a href="//www.32r.com/zx/6811.html" target="_blank" class="artic_img"><img src="//img.32r.com/logo/20241016/8800fbab541836458e6a89e9064a61a2.jpg"></a>
-                <div class="artic_info">
-                <p class="artic_name"><a href="//www.32r.com/zx/6811.html" target="_blank">师父连招表</a></p>
-                <p class="artic_sum">
-                    相信许多玩家第一次下载师父游戏不知道人物的常用连招出招有哪些，从而导致游戏体验感极差，看见别的玩家体验非常丝滑，非常羡慕！对此为了帮助新手玩家更好上手，本站为大家提供师父连招表，以下是常用连招出招方法，可以让你更快上手操作！
-                <p>
-                <span><label><i class="read"></i>阅读：</label>17次</span>
-                <span><label><i class="time"></i>更新时间：</label>2024-10-16</span>
-                </p>
-                </div>
-                </li>
-                """;
 
-        // 匹配规则
-        String rule = "<li class=\"itemli\">(*)<a href=\"[内容地址]\"(*)<p class=\"artic_name\">(*)\">[标签:mc]</a>(*)</li>";
+        /** 示例输入 列表获取内容页URL, 包括获取自定义标签
+         String source = """
+         <li class="itemli">
+         <a href="//www.32r.com/zx/6810.html" target="_blank" class="artic_img"><img src="//img.32r.com/logo/20241016/528b154d1b005995d792f34711ce19c5.jpg"></a>
+         <div class="artic_info">
+         <p class="artic_name"><a href="//www.32r.com/zx/6810.html" target="_blank">师父武德结局触发条件</a></p>
+         <p class="artic_sum">
+         师父武德结局怎么触发？师父游戏中拥有着多个不同的结局，其中武德结局是许多玩家想要知道怎么才能触发的，对此本站为玩家们带来师父武德结局触发条件，通过下方帮助即可触发，希望对大家有所帮助！师父武德结局触发条件
+         <p>
+         <span><label><i class="read"></i>阅读：</label>15次</span>
+         <span><label><i class="time"></i>更新时间：</label>2024-10-16</span>
+         </p>
+         </div>
+         </li>
+         <li class="itemli">
+         <a href="//www.32r.com/zx/6811.html" target="_blank" class="artic_img"><img src="//img.32r.com/logo/20241016/8800fbab541836458e6a89e9064a61a2.jpg"></a>
+         <div class="artic_info">
+         <p class="artic_name"><a href="//www.32r.com/zx/6811.html" target="_blank">师父连招表</a></p>
+         <p class="artic_sum">
+         相信许多玩家第一次下载师父游戏不知道人物的常用连招出招有哪些，从而导致游戏体验感极差，看见别的玩家体验非常丝滑，非常羡慕！对此为了帮助新手玩家更好上手，本站为大家提供师父连招表，以下是常用连招出招方法，可以让你更快上手操作！
+         <p>
+         <span><label><i class="read"></i>阅读：</label>17次</span>
+         <span><label><i class="time"></i>更新时间：</label>2024-10-16</span>
+         </p>
+         </div>
+         </li>
+         """;
 
-        // 二次处理内容地址
-        String addressPrefix = "ht111tps:";
+         // 匹配规则
+         String rule = "<li class=\"itemli\">(*)<a href=\"[内容地址]\"(*)<p class=\"artic_name\">(*)\">[标签:mc]</a>(*)</li>";
 
+         // 二次处理内容地址
+         String addressPrefix = "ht111tps:";
+
+         // 执行处理
+         List<Map<String, Map<String, String>>> results = processString(source, rule, addressPrefix);
         // 执行处理
         //Map<String, Map<String, String>> results = processString(source, rule, addressPrefix);
+
+         // 输出结果
+         if (results.isEmpty()) {
+         System.out.println("无结果");
+         } else {
+         for (Map<String, Map<String, String>> result : results) {
+         for (Map.Entry<String, Map<String, String>> entry : result.entrySet()) {
+         System.out.println("内容地址: " + entry.getKey());
+         for (Map.Entry<String, String> tagEntry : entry.getValue().entrySet()) {
+         System.out.println(tagEntry.getKey() + ": " + tagEntry.getValue());
+         }
+         System.out.println("-------------------");
+         }
+         }
+         }
+         */
+
+        /** 用于测试xpath方式 提取html源码内容 - 依赖第三方 jsoup 库
+        String html = "<html><body><div class='content'>Hello, World!</div><div class='content'>Welcome to XPath</div></body></html>";
+        String xpath = "//div[@class='content']"; // XPath 表达式
+        try {
+            String content = getContentByXPath(html, xpath);
+            System.out.println("匹配的内容: \n" + content);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+         */
+
 
         // 输出结果
         //if (results.isEmpty()) {
@@ -395,6 +433,9 @@ public class HyResultProcessing {
         //}
 
     }
+
+
+
 
 
     /***************************************** HTML源码区域设置 *****************************************/
@@ -439,9 +480,9 @@ public class HyResultProcessing {
      *                      规则中使用 [内容地址] 表示内容地址的位置，[标签:XXX] 表示标签的名称和位置，
      *                      (*) 表示任意内容的通配符。
      * @param addressPrefix 地址前缀，用于拼接完整的内容地址。
-     * @return List<Map<String, Map<String, String>>> 结果集合
-     *         - 第一层 Map 中的 key 表示内容地址。
-     *         - 第二层 Map 的 key 表示标签名称，value 表示标签内容。
+     * @return List<Map < String, Map < String, String>>> 结果集合
+     * - 第一层 Map 中的 key 表示内容地址。
+     * - 第二层 Map 的 key 表示标签名称，value 表示标签内容。
      */
     public static Map<String, Map<String, String>> processString(String source, String rule, String addressPrefix, String exclude, String include) {
         // 存储最终的处理结果
@@ -555,7 +596,7 @@ public class HyResultProcessing {
     /**
      * 从输入字符串中根据匹配模式提取参数，并根据结果格式进行格式化
      *
-     * @param input       输入字符串
+     * @param input        输入字符串
      * @param matchPattern 匹配模式（可以使用 [参数] 占位符，(*) 用于匹配任意字符）
      * @param resultFormat 结果格式（使用 [参数1], [参数2] 等占位符）
      * @param delimiter    用于拼接多个结果的分隔符
@@ -1285,9 +1326,10 @@ public class HyResultProcessing {
 
         return result.toString();
     }
+
     public static String insertContentRandomly(String htmlSource, List<String> contentToInsert, int insertCount, boolean... avoidTags) {
-        if(contentToInsert.isEmpty()){
-         return  htmlSource;
+        if (contentToInsert.isEmpty()) {
+            return htmlSource;
         }
         boolean avoidTagsMode = (avoidTags.length > 0) ? avoidTags[0] : false;
         StringBuilder result = new StringBuilder(htmlSource);
@@ -1590,7 +1632,7 @@ public class HyResultProcessing {
     }
 
     public static String getRandomInfo(String content) {
-        if(content.isBlank()) {
+        if (content.isBlank()) {
             return "";
         }
         String[] strings = content.split("\n");
