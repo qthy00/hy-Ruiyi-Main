@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.infra.api.websocket.WebSocketSenderApi;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListRespVO;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListSaveReqVO;
+import cn.iocoder.yudao.module.spider.converter.ObjectToMapConverter;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklog.TaskLogDO;
@@ -24,10 +25,8 @@ import cn.iocoder.yudao.module.spider.utils.StringUtils;
 import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,7 +48,7 @@ import java.util.stream.Collectors;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.spider.enums.ErrorCodeConstants.TEST_URL_NOT_EXISTS;
 import static cn.iocoder.yudao.module.spider.framework.job.SpiderJobConfiguration.SPIDER_THREAD_POOL_TASK_EXECUTOR;
-import static cn.iocoder.yudao.module.spider.tools.HyResultProcessing.spiderExtractAndFormat;
+
 
 /**
  * @author Lilia
@@ -109,8 +108,9 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         }
 
         List<TaskRuleDO> ruleList = reqVO.getTaskRule();
+        GlobalSettingVO settingVO = reqVO.getGlobalSetting();
         // 2. 按采集规则处理源码
-        return getCollectionData(reqVO.getUrl(), ruleList);
+        return getCollectionData(reqVO.getUrl(), ruleList, settingVO);
     }
 
     @Override
@@ -124,7 +124,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     @Override
     public void startTask(Integer taskId, Long userId) {
         TaskListRespVO vo = taskListService.getTaskList(taskId);
-        if (vo == null || vo.getCollectionStatus().equals(CollectionStatus.COMPLETED.getValue())) {
+        if (vo == null) {
             return;
         }
         // 1. 修改采集状态
@@ -209,7 +209,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     }
 
 
-    public List<SpiderTaskTestRespVO> getCollectionData(String url, List<TaskRuleDO> ruleList) {
+    public List<SpiderTaskTestRespVO> getCollectionData(String url, List<TaskRuleDO> ruleList, GlobalSettingVO settingVO) {
         List<SpiderTaskTestRespVO> handleResults = new ArrayList<>();
         // 2. 按采集规则处理源码
         for (TaskRuleDO rule : ruleList) {
@@ -224,7 +224,8 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
             if (propertiesVO.getIsFixed().equals(0)) {
                 // 获取网页端源码
                 try {
-                    String origin = HyGetWebCode.getWebRequest(url);
+                    Map<String, Object> headersMap = ObjectToMapConverter.convertToMap(settingVO.getHttp().getHeaders());
+                    String origin = HyGetWebCode.getWebRequest(url, headersMap, 5000, settingVO.getHttp().getEncodingType());
                     if (origin == null) {
                         continue;
                     }
@@ -243,68 +244,52 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
 
     @Override
-    @Async(SPIDER_THREAD_POOL_TASK_EXECUTOR)
     @Transactional
     public void startCollection(Integer taskId, Long userId, Boolean isResume) {
         // 启动任务
         dataCollectionTask.start();
-        // 1. 获取任务信息
+        // 1. 获取任务信息和需要采集的地址
         TaskListRespVO task = taskListService.getTaskList(taskId);
-        // 2. 获取需要采集的地址
-        Map<String, Map<String, String>> listToHandle = getUrlsFromCache(taskId, task.getTaskUrls());
-
+        Map<String, Map<String, String>> urlsToHandle = getUrlsFromCache(taskId, task.getTaskUrls());
+        log.info("=================================需要===========采集的个数：{}", urlsToHandle.size());
         // 使用线程安全的集合存储采集结果
-        List<TaskLogDO> createList = new CopyOnWriteArrayList<>();
-        List<String> failedUrls = new CopyOnWriteArrayList<>();
+        List<TaskLogDO> collectedData = new CopyOnWriteArrayList<>();
+        List<String> failedUrls = initializeFailedUrls(isResume, task.getFailedUrls());
 
-        if (isResume && !task.getFailedUrls().isBlank()) {
-            String[] split = task.getFailedUrls().split(",");
-            failedUrls.addAll(List.of(split));
-        }
+        AtomicInteger progressIndex = new AtomicInteger();
+        String totalUrls = String.valueOf(urlsToHandle.size());
 
-
-        AtomicInteger index = new AtomicInteger();
-        String total = listToHandle.size() + "";
-        if (isResume) {
+        if (isResume && task.getProgressIndex().contains(":")) {
             String[] progressInfo = task.getProgressIndex().split(":");
-            index.set(Integer.parseInt(progressInfo[0]));
-            total = progressInfo[1];
+            progressIndex.set(Integer.parseInt(progressInfo[0]));
+            totalUrls = progressInfo[1];
         }
 
-        CountDownLatch latch = new CountDownLatch(listToHandle.size());
-
-        // 3. 使用并行流处理URL集合
-        listToHandle.entrySet().parallelStream().forEach(urlEntry -> {
-            threadPoolTaskExecutor.execute(() -> {
-                try {
-                    // 检查任务是否在运行，如果running为false则直接退出
-                    if (!dataCollectionTask.isRunning() || dataCollectionTask.isPaused()) {
-                        return;
-                    }
-                    // 执行采集
-                    List<TaskLogDO> result = executeCollection(urlEntry, task.getTaskRules(), task.getId(), userId);
-                    createList.addAll(result);
-                    index.incrementAndGet();
-                } catch (Exception e) {
-                    // 捕获异常并记录失败的 URL
-                    failedUrls.add(urlEntry.getKey());
-                    log.error("[采集失败][URL: {}][异常: {}]", urlEntry.getKey(), e.getMessage());
-                } finally {
-                    latch.countDown();
-                }
-            });
-        });
+        CountDownLatch latch = new CountDownLatch(urlsToHandle.size());
+        // 3. 处理采集任务
+        urlsToHandle.entrySet().forEach(urlEntry ->
+                processUrl(urlEntry, task, userId, collectedData, failedUrls, progressIndex, latch)
+        );
 
         // 4. 等待所有采集任务完成
         awaitExecuteCollection(latch, taskId, userId);
+        log.info("=================================采集结果的个数：{}", collectedData.size());
         // 5. 存储采集结果
-        saveCollectionData(createList);
+        finalizeCollection(taskId, userId, task, collectedData, failedUrls, progressIndex.get(), totalUrls);
+    }
 
-        String progressIndex = index.get() + ":" + total;
+    // 处理采集结果
+    private void finalizeCollection(Integer taskId, Long userId, TaskListRespVO task, List<TaskLogDO> collectedData,
+                                    List<String> failedUrls, int currentIndex, String totalUrls) {
+        log.info("=================================采集结果的个数：{}", collectedData.size());
+        saveCollectionData(collectedData);
+
+
+        String progressIndex = currentIndex + ":" + totalUrls;
         // 如果任务停止则将采集进度重置为0，以及清空已采集的缓存，以便重新采集
         if (!dataCollectionTask.isRunning() && !dataCollectionTask.isPaused()) {
+            resetTaskProgress(taskId);
             progressIndex = "0";
-            redisTemplateMap.delete(COLLECTION_EXISTURLS + taskId);
         }
 
         TaskListSaveReqVO updateVO = new TaskListSaveReqVO()
@@ -319,14 +304,66 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
             collectionProducer.sendCollectionFinished(task.getId(), task.getTaskName(), userId);
             // 7. 关闭任务并清空缓存
             dataCollectionTask.stop();
-            redisTemplateMap.delete(COLLECTION_TASKURLS + taskId);
-            redisTemplateMap.delete(COLLECTION_EXISTURLS + taskId);
+            resetTaskProgress(taskId);
             updateVO.setCollectionStatus(CollectionStatus.COMPLETED.getValue())
-                    .setDataVolume(Integer.valueOf(total));
+                    .setDataVolume(Integer.valueOf(totalUrls));
         }
-        taskListService.updateTaskListOnly(updateVO);
 
+        taskListService.updateTaskListOnly(updateVO);
     }
+
+    // 手动清除redis中的缓存
+    private void resetTaskProgress(Integer taskId) {
+        redisTemplateMap.delete(COLLECTION_EXISTURLS + taskId);
+        redisTemplateMap.delete(COLLECTION_TASKURLS + taskId);
+    }
+
+    /**
+     * 采集规则
+     *
+     * @param urlEntry      任务地址
+     * @param task          采集任务信息
+     * @param userId        用户ID
+     * @param collectedData 采集结果
+     * @param failedUrls    采集失败地址
+     * @param progressIndex 采集进度
+     * @param latch         计数器
+     */
+    private void processUrl(Map.Entry<String, Map<String, String>> urlEntry, TaskListRespVO task,
+                            Long userId, List<TaskLogDO> collectedData, List<String> failedUrls,
+                            AtomicInteger progressIndex, CountDownLatch latch) {
+        threadPoolTaskExecutor.execute(() -> {
+            try {
+                if (!dataCollectionTask.isActive()) {
+                    return;
+                }
+                // TODO 全局设置，线程的间隔时间
+                List<TaskLogDO> result = executeCollection(urlEntry, task, userId);
+                collectedData.addAll(result);
+                progressIndex.incrementAndGet();
+            } catch (Exception e) {
+                failedUrls.add(urlEntry.getKey());
+                log.error("[采集失败][URL: {}][Error: {}]", urlEntry.getKey(), e.getMessage());
+            } finally {
+                latch.countDown();
+            }
+        });
+    }
+
+    /**
+     * 在恢复采集的时候初始化失败地址
+     *
+     * @param isResume   是否为恢复采集
+     * @param failedUrls 失败的地址
+     */
+    private List<String> initializeFailedUrls(Boolean isResume, String failedUrls) {
+        List<String> failedList = new CopyOnWriteArrayList<>();
+        if (isResume && failedUrls != null && !failedUrls.isBlank()) {
+            failedList.addAll(List.of(failedUrls.split(",")));
+        }
+        return failedList;
+    }
+
 
     private Map<String, Map<String, String>> getUrlsFromCache(Integer taskId, List<TaskUrlDO> taskUrls) {
         // 尝试从 Redis 中获取数据
@@ -392,14 +429,14 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         webSocketSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), "spider-progress", message);
     }
 
-    private List<TaskLogDO> executeCollection(Map.Entry<String, Map<String, String>> urlEntry, List<TaskRuleDO> ruleList, Integer taskId, Long userId) {
+    private List<TaskLogDO> executeCollection(Map.Entry<String, Map<String, String>> urlEntry, TaskListRespVO task, Long userId) {
         String url = urlEntry.getKey();
         Map<String, String> tagsMap = urlEntry.getValue();
 
         List<TaskLogDO> createList = new ArrayList<>();
-
+        GlobalSettingVO settingVO = parseProperties(task.getTaskOthers().getFirst().getProperties(), GlobalSettingVO.class, null);
         // 根据采集规则获取处理结果
-        List<SpiderTaskTestRespVO> collectionData = getCollectionData(url, ruleList);
+        List<SpiderTaskTestRespVO> collectionData = getCollectionData(url, task.getTaskRules(), settingVO);
         // 将标签信息添加到采集结果
         if (tagsMap != null && !tagsMap.isEmpty()) {
             for (Map.Entry<String, String> tag : tagsMap.entrySet()) {
@@ -408,7 +445,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         }
         // 创建并添加 TaskLogDO
         TaskLogDO taskLogDO = (TaskLogDO) new TaskLogDO()
-                .setTaskId(taskId)
+                .setTaskId(task.getId())
                 .setUrl(url)
                 .setData(JSON.toJSONString(collectionData))
                 .setCollected(true)
@@ -424,18 +461,19 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         if (CollUtil.isEmpty(createList)) {
             return;
         }
+
+        List<String> collect = createList.stream()
+                .map(TaskLogDO::getUrl) // 提取每个 TaskLogDO 对象的 url
+                .toList();
+        redisTemplate.opsForList().leftPushAll(COLLECTION_EXISTURLS + createList.getFirst().getTaskId(), collect);
+
+
         taskLogService.selectListByTaskId(createList.getFirst().getTaskId()).forEach(taskLogDO -> {
             createList.removeIf(data -> data.getUrl().equals(taskLogDO.getUrl()));
         });
 
         taskLogService.createBatchTaskLog(createList);
 
-        if (!CollUtil.isEmpty(createList)) {
-            List<String> collect = createList.stream()
-                    .map(TaskLogDO::getUrl) // 提取每个 TaskLogDO 对象的 url
-                    .toList();
-            redisTemplate.opsForList().leftPushAll(COLLECTION_EXISTURLS + createList.getFirst().getTaskId(), collect);
-        }
 
     }
 
@@ -535,10 +573,12 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     private <T> T parseProperties(String source, Class<T> clazz, String name) {
         Object jsonObject = StringUtils.convertJsonToObject(source);
         T propertiesVO = BeanUtils.toBean(jsonObject, clazz);
-        try {
-            clazz.getMethod("setRuleName", String.class).invoke(propertiesVO, name);
-        } catch (Exception e) {
-            log.error("setRuleName error", e);
+        if(name != null){
+            try {
+                clazz.getMethod("setRuleName", String.class).invoke(propertiesVO, name);
+            } catch (Exception e) {
+                log.error("setRuleName error", e);
+            }
         }
         return propertiesVO;
     }
@@ -561,8 +601,8 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
         // 根据是否需要循环处理结果
         String result = isLoop
-                ? spiderExtractAndFormat(origin, matchPattern, resultFormat, delimiter)
-                : spiderExtractAndFormat(origin, matchPattern, resultFormat);
+                ? HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat, delimiter)
+                : HyResultProcessing.spiderExtractAndFormat(origin, matchPattern, resultFormat);
 
 
         // 2.3.3 处理结果

@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -216,7 +217,7 @@ public class HyGetWebCode {
      * @return 获取到的网页源码内容（字符串形式）
      * @throws Exception 如果请求失败或者响应状态码不是 200（HTTP_OK），抛出异常
      */
-    public static String getWebRequest(String urlString, Map<String, String> headers, int timeout) throws Exception {
+    public static String getWebRequest(String urlString, Map<String, Object> headers, int timeout) throws Exception {
         // 创建 URL 对象，并打开一个 HTTP 连接
         URL url = new URL(urlString);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -230,8 +231,8 @@ public class HyGetWebCode {
 
         // 设置请求头信息（模拟浏览器行为，或其他特定的头信息）
         if (headers != null) {
-            for (Map.Entry<String, String> header : headers.entrySet()) {
-                connection.setRequestProperty(header.getKey(), header.getValue());
+            for (Map.Entry<String, Object> header : headers.entrySet()) {
+                connection.setRequestProperty(header.getKey(), header.getValue().toString());
             }
         }
 
@@ -344,7 +345,7 @@ public class HyGetWebCode {
      * @return 获取到的网页源码内容（字符串形式）
      * @throws Exception 如果请求失败或者响应状态码不是 200（HTTP_OK），抛出异常
      */
-    public static String getWebRequest(String urlString, Map<String, String> headers, int timeout, String encoding) throws Exception {
+    public static String getWebRequest(String urlString, Map<String, Object> headers, int timeout, String encoding) throws Exception {
         // 创建 URL 对象，并打开一个 HTTP 连接
         URL url = new URL(urlString);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -358,8 +359,8 @@ public class HyGetWebCode {
 
         // 设置请求头信息（模拟浏览器行为，或其他特定的头信息）
         if (headers != null) {
-            for (Map.Entry<String, String> header : headers.entrySet()) {
-                connection.setRequestProperty(header.getKey(), header.getValue());
+            for (Map.Entry<String, Object> header : headers.entrySet()) {
+                connection.setRequestProperty(header.getKey(), header.getValue().toString());
             }
         }
 

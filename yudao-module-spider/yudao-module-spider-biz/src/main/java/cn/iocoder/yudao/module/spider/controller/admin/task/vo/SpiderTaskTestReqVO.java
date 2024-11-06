@@ -22,4 +22,7 @@ public class SpiderTaskTestReqVO {
 
     @Schema(description = "采集规则列表")
     private List<TaskRuleDO> taskRule;
+
+    @Schema(description = "全局设置")
+    private GlobalSettingVO globalSetting;
 }

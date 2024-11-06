@@ -76,22 +76,5 @@ public class CollectionProducer {
         rabbitTemplate.convertAndSend(CollectionMessage.QUEUE, message);
     }
 
-    /**
-     * 发送 {@link CollectionMessage} 消息， 停止采集
-     *
-     * @param taskId 采集任务编号
-     * @param taskName 采集任务名
-     */
-    public void sendCollectionStop(Integer taskId, String taskName) {
-        CollectionMessage message = new CollectionMessage()
-                .setTaskId(taskId)
-                .setTaskName(taskName)
-                .setStatus(CollectionStatus.COLLECT_STOP);
-        rabbitTemplate.convertAndSend(CollectionMessage.QUEUE, message);
-    }
-
-
-
-
 
 }

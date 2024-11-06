@@ -33,4 +33,26 @@ public class StringUtils {
         }
     }
 
+    // 将驼峰命名的属性名转换成-连接
+    public static String camelToKebabCase(String camelCase) {
+        if (camelCase == null || camelCase.isEmpty()) {
+            return camelCase;
+        }
+
+        StringBuilder kebabCase = new StringBuilder();
+        // 遍历每个字符
+        for (char c : camelCase.toCharArray()) {
+            // 如果字符是大写字母
+            if (Character.isUpperCase(c)) {
+                // 在大写字母前加上短横线，并将字母转换为小写
+                kebabCase.append("-").append(Character.toLowerCase(c));
+            } else {
+                // 否则直接添加字符
+                kebabCase.append(c);
+            }
+        }
+
+        return kebabCase.toString();
+    }
+
 }
