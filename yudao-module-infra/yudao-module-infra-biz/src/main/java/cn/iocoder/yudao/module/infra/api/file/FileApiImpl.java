@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.infra.api.file;
 
+import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.service.file.FileService;
 import cn.iocoder.yudao.module.infra.tools.file.hyReadTextToList_;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,11 @@ public class FileApiImpl implements FileApi {
     @Override
     public String downloadFile(String uri, String localPath, String name) {
         return fileService.downloadFile(uri, localPath, name);
+    }
+
+    @Override
+    public String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) {
+        return fileService.downloadFile(uri, localPath, name, properties);
     }
 
 }

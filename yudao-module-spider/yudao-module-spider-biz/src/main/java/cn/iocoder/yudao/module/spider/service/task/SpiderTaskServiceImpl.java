@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.infra.api.websocket.WebSocketSenderApi;
-import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListRespVO;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListSaveReqVO;
@@ -665,7 +665,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
             }else{
                 dir = rootDir + baseUrl + prefixDir + "/" + dir;
             }
-            String openUrl = fileApi.downloadFile(url, dir, fileName);
+            String openUrl = fileApi.downloadFile(url, dir, fileName, globalSetting);
             openUrls.add(openUrl);
         }
         return String.join(delimiter, openUrls);

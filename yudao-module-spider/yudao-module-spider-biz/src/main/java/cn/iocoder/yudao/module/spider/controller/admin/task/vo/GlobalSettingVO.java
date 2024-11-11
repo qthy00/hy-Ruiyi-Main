@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.spider.controller.admin.task.vo;
 
-import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
 import lombok.Data;
 
 /**

@@ -1,16 +1,12 @@
 package cn.iocoder.yudao.module.infra.tools.web;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
-import java.io.FileWriter;
-import java.io.IOException;
 
 
 /**
@@ -172,6 +168,38 @@ public class hyGetCode_ {
         return null;
     }
 
+
+    public static byte[] downloadImage(String urlString) throws IOException {
+        URL url = new URL(urlString);
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setRequestMethod("GET");
+        connection.setConnectTimeout(5000); // 设置连接超时时间
+        connection.setReadTimeout(5000);    // 设置读取超时时间
+
+        // 检查 HTTP 响应码是否成功
+        if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+            throw new IOException("Failed to download image, HTTP status: " + connection.getResponseCode());
+        }
+
+        // 从连接中获取输入流
+        try (InputStream inputStream = connection.getInputStream();
+             ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+
+            // 创建缓冲区
+            byte[] buffer = new byte[4096];
+            int bytesRead;
+
+            // 将输入流中的数据写入字节数组输出流
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+            }
+
+            // 返回完整的字节数组
+            return outputStream.toByteArray();
+        } finally {
+            connection.disconnect(); // 关闭连接
+        }
+    }
 
 
 }

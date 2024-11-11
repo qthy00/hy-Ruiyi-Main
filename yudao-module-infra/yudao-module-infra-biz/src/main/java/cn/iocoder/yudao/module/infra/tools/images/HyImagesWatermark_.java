@@ -1,8 +1,12 @@
 package cn.iocoder.yudao.module.infra.tools.images;
 
+import cn.iocoder.yudao.module.infra.tools.web.hyGetCode_;
+import jakarta.annotation.Resource;
 import net.coobird.thumbnailator.Thumbnails;
 import net.coobird.thumbnailator.geometry.Position;
 import net.coobird.thumbnailator.geometry.Positions;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestTemplate;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -36,7 +40,6 @@ import java.io.*;
  * 1。根据原图尺寸不同，使用不同的水印文件。避免导致水印过大或过小。
  * 2。
  */
-
 public class HyImagesWatermark_ {
 
     // 示例调用
@@ -122,7 +125,7 @@ public class HyImagesWatermark_ {
 
         /**
          * 数据流添加水印，调用示例
-         * */
+         *
         // 定义输入输出文件路径
         String inputImagePath = "D:\\temp\\1.png";
         String watermarkImagePath = "D:\\temp\\1.jpg";
@@ -158,7 +161,7 @@ public class HyImagesWatermark_ {
         } catch (Exception e) {
             System.err.println("处理图片时出错: " + e.getMessage());
         }
-
+         */
     }
 
     /****************************************** 添加图片水印（数据流） ******************************************/
@@ -193,14 +196,17 @@ public class HyImagesWatermark_ {
             throw new IOException("无法读取输入图像数据流");
         }
 
-        // 检查水印文件路径有效性
-        File watermarkFile = new File(watermarkImagePath);
-        if (!watermarkFile.exists() || !watermarkFile.isFile()) {
-            throw new IOException("水印图片文件不存在: " + watermarkImagePath);
-        }
+        // TODO 本地读取水印图片，检查水印文件路径有效性
+        //File watermarkFile = new File(watermarkImagePath);
+        //if (!watermarkFile.exists() || !watermarkFile.isFile()) {
+        //    throw new IOException("水印图片文件不存在: " + watermarkImagePath);
+        //}
 
+        // url下载水印图片
+        byte[] imageBytes = hyGetCode_.downloadImage(watermarkImagePath);
+        InputStream watermarkImageStream = new ByteArrayInputStream(imageBytes);
         // 读取水印图像
-        BufferedImage watermarkImage = ImageIO.read(watermarkFile);
+        BufferedImage watermarkImage = ImageIO.read(watermarkImageStream);
         if (watermarkImage == null) {
             throw new IOException("无法读取水印图像: " + watermarkImagePath);
         }
@@ -210,8 +216,10 @@ public class HyImagesWatermark_ {
         int originalHeight = originalImage.getHeight();
 
         // 根据宽高比等比例缩放图像
-        if (width == 0 || height == 0) {
+        if (width == 0) {
             width = originalWidth;
+        }
+        if (height == 0) {
             height = originalHeight;
         }
 
@@ -644,6 +652,7 @@ public class HyImagesWatermark_ {
     }
 
 
+    /****************************************** 添加文字水印（路径版） ******************************************/
     /**
      * 添加文字水印到图像，并支持输出WebP格式。
      *
@@ -726,6 +735,98 @@ public class HyImagesWatermark_ {
             System.err.println("处理图片时发生错误: " + e.getMessage());
             return "";
         }
+    }
+
+
+    /****************************************** 添加图片水印（数据流） ******************************************/
+    /**
+     * 添加文字水印到图像，并支持输出WebP格式。
+     *
+     * @param inputStream        输入图像的输入流
+     * @param text               文字水印内容
+     * @param color              文字颜色
+     * @param position           文字水印位置，若为 null 则随机位置
+     * @param fontSizeMultiplier 字体大小倍率，默认值为1
+     * @param transparency       文字透明度（0.0 - 1.0）
+     * @param quality            输出图像质量（0.0 - 1.0）
+     */
+    public static OutputStream addTextWatermark(
+            InputStream inputStream,
+            OutputStream outputStream,
+            String text,
+            Color color,
+            Positions position,
+            float fontSizeMultiplier,
+            float transparency,
+            float quality,
+            String formatName) {
+
+        try {
+            // 读取原图
+            BufferedImage originalImage = ImageIO.read(inputStream);
+            if (originalImage == null) {
+                throw new IOException("无法读取输入图像数据流");
+            }
+
+            // 动态调整字体大小，根据图片的宽高综合设置合适的字体
+            Font font = getAdaptiveFont(originalImage, text, fontSizeMultiplier);
+
+            // 创建一个和原图大小一样的图像，用来绘制水印
+            BufferedImage watermarkedImage = new BufferedImage(
+                    originalImage.getWidth(),
+                    originalImage.getHeight(),
+                    BufferedImage.TYPE_INT_ARGB);
+
+            // 创建图像画布
+            Graphics2D g2d = watermarkedImage.createGraphics();
+
+            // 将原图绘制到水印画布上
+            g2d.drawImage(originalImage, 0, 0, null);
+
+            // 设置水印文字的透明度
+            AlphaComposite alpha = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, transparency);
+            g2d.setComposite(alpha);
+
+            // 设置水印文字的字体和颜色
+            g2d.setFont(font);
+            g2d.setColor(color);
+
+            // 获取文字水印的位置，如果为 null 则生成随机位置
+            FontMetrics fontMetrics = g2d.getFontMetrics();
+            int textWidth = fontMetrics.stringWidth(text);
+            int textHeight = fontMetrics.getHeight();
+
+            Point textPosition;
+            if (position == null) {
+                // 如果位置为空，生成随机位置
+                textPosition = getRandomPosition(originalImage.getWidth(), originalImage.getHeight(), textWidth, textHeight);
+            } else {
+                // 如果提供了固定位置，计算位置
+                textPosition = calculateTextPosition(originalImage.getWidth(), originalImage.getHeight(), textWidth, textHeight, position);
+            }
+
+            // 绘制文字水印
+            g2d.drawString(text, textPosition.x, textPosition.y);
+
+            // 释放图形资源
+            g2d.dispose();
+
+            // 使用 Thumbnailator 保存图像
+            Thumbnails.Builder<BufferedImage> thumbnailBuilder = Thumbnails.of(watermarkedImage)
+                    .size(originalImage.getWidth(), originalImage.getHeight()) // 使用原图宽高
+                    .outputQuality(quality); // 设置输出质量
+
+            if(formatName == null){
+                formatName = "png"; // 默认格式为 PNG
+            }
+
+            thumbnailBuilder.outputFormat(formatName).toOutputStream(outputStream);
+
+        } catch (IOException e) {
+            System.err.println("处理图片时发生错误: " + e.getMessage());
+        }
+
+        return outputStream;
     }
 
     /**

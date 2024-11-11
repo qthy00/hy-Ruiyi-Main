@@ -12,7 +12,7 @@ import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO;
-import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
 import cn.iocoder.yudao.module.infra.dal.mysql.file.FileMapper;
@@ -31,7 +31,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
-import java.io.ByteArrayInputStream;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.FILE_NOT_EXISTS;
@@ -239,76 +241,109 @@ public class FileServiceImpl implements FileService {
     @SneakyThrows
     public String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) {
         String url = null;
+        String mUrl = null;
+
         // 1. 发送请求并获取文件的字节数组
         ResponseEntity<byte[]> response = restTemplate.getForEntity(uri, byte[].class);
         // 2. 检查响应状态码是否成功
-        if (response.getStatusCode().is2xxSuccessful()) {
-            // 3. 获取字节数组
-            byte[] fileBytes = response.getBody();
-            if (fileBytes != null) {
-                // 获取文件Md5值
-                String md5 = hyMd5Api.getMd5(fileBytes);
-                // 校验 md5 不存在
-                FileMgrDO fileVO = fileMgrMapper.selectByMd5(md5);
-                if (fileVO != null && StrUtil.isNotBlank(fileVO.getMUrl())) {
-                    return fileVO.getMUrl();
-                }
-
-                // 生成文件路径
-                String newName = getNewName(name, md5, fileBytes);
-                String path = localPath + newName;
-                //临时存储地址
-                String tempPath = localPath + "temp/" +newName;
-
-                if(fileVO != null && StrUtil.isBlank(fileVO.getMUrl())){
-                    // 添加文本水印
-                    addTextWatermark(fileVO.getPath(), tempPath, properties);
-                    // 添加图片水印
-                    addImageWatermark(tempPath, path, properties);
-                }
-
-
-
-
-
-
-                // 4. 将字节数组保存到本地文件
-                if ("local".equals(this.env)) {
-                    FileClient client = fileConfigService.getMasterFileClient();
-                    Assert.notNull(client, "客户端(master) 不能为空");
-                    client.uploadForSpider(fileBytes, localPath, newName);
-                } else {
-                    FileUtil.writeBytes(fileBytes, path);
-                }
-                // 5. 返回文件类型和大小
-                String type = FileTypeUtils.getMineType(fileBytes, name);
-                url = path.replace(this.rootDir, this.accessUrl);
-
-                // 保存到数据库
-                FileMgrDO fileDO = new FileMgrDO()
-                        .setName(name)
-                        .setMd5(md5)
-                        .setPath(path)
-                        .setUrl(url)
-                        .setType(type)
-                        .setSize(fileBytes.length)
-                        .setCategory("spider");
-                fileMgrMapper.insert(fileDO);
-            } else {
-                log.error("Empty file content received from URI: " + uri);
-            }
-        } else {
+        if (!response.getStatusCode().is2xxSuccessful()) {
             log.error("Failed to download file, HTTP Status: " + response.getStatusCode());
+            return null;
         }
-        return url;
+
+        // 3. 获取字节数组
+        byte[] fileBytes = response.getBody();
+        if (fileBytes == null) {
+            log.error("Empty file content received from URI: " + uri);
+            return null;
+        }
+
+        // 获取文件Md5值 并校验 md5 是否已存在
+        String md5 = hyMd5Api.getMd5(fileBytes);
+        FileMgrDO existingFile = fileMgrMapper.selectByMd5(md5);
+        if (existingFile != null && StrUtil.isNotBlank(existingFile.getMUrl())) {
+            return existingFile.getMUrl();
+        }
+
+        // 返回文件类型
+        String type = FileTypeUtils.getMineType(fileBytes, name);
+
+        // 添加水印（如果需要）
+        byte[] mFileBytes = addWatermarkIfNeeded(fileBytes, properties, name);
+        String mMd5 = mFileBytes != null ? hyMd5Api.getMd5(mFileBytes) : "";
+
+        // 生成文件路径
+        String newName = getNewName(name, md5, fileBytes);
+        String path = localPath + newName;
+        String mName = "";
+        String mPath = "";
+        if (StrUtil.isNotBlank(mMd5)) {
+            String fileUrl = properties.getWatermark().getImg().getFileUrl();
+            Boolean hasImgType = properties.getWatermark().getImg().getHasImgType();
+            String extName = null;
+            if (StrUtil.isNotBlank(fileUrl) && hasImgType) {
+                extName = properties.getWatermark().getImg().getImgType();
+            }
+            mName = getNewName(name, mMd5, mFileBytes, extName);
+            mPath = localPath + mName;
+        }
+
+        // 4. 将字节数组保存到本地文件
+        saveFileToLocal(fileBytes, mFileBytes, localPath, newName, mName, existingFile);
+
+        // 5. 返回文件 URL
+        url = path.replace(this.rootDir, this.accessUrl);
+        mUrl = mPath.replace(this.rootDir, this.accessUrl);
+
+        // 6. 保存文件信息到数据库
+        if(existingFile == null){
+            saveFileToDatabase(name, md5, path, url, type, fileBytes.length, mMd5, mPath, mUrl, mFileBytes);
+        }else if(mFileBytes != null){
+            updateFileToDatabase(existingFile.getId(), name, mMd5, mPath, mUrl, mFileBytes);
+        }
+
+        return StrUtil.isNotBlank(mUrl) ? mUrl : url;
     }
 
-    private void addImageWatermark(String path, String tempPath, FilePropertiesVO properties) {
+
+
+    private byte[] addWatermarkIfNeeded(byte[] fileBytes, FilePropertiesVO properties, String name) {
+        // 判断文件是否为图片
+        if (!FileTypeUtils.getMineType(fileBytes, name).contains("image")) {
+            return null;
+        }
+
+        InputStream inputStream = new ByteArrayInputStream(fileBytes);
+        InputStream inputStream2 = new ByteArrayInputStream(fileBytes);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        String title = properties.getWatermark().getText().getName();
+        String imgUrl = properties.getWatermark().getImg().getFileUrl();
+
+        if (StrUtil.isNotBlank(title)) {
+            // 添加文本水印
+            addTextWatermark(inputStream, outputStream, properties, title);
+            // 添加水印后直接返回
+            return outputStream.toByteArray();
+        }
+
+        if (StrUtil.isNotBlank(imgUrl)) {
+            // 添加图片水印
+            if (shouldAddImageWatermark(fileBytes, properties, inputStream)) {
+                addImageWatermark(inputStream2, outputStream, properties);
+            }
+        }
+
+        return outputStream.toByteArray();
+    }
+
+    private void addImageWatermark(InputStream inputStream, OutputStream outputStream, FilePropertiesVO properties) {
         String fileUrl = properties.getWatermark().getImg().getFileUrl();
+        //fileUrl = fileUrl.replace(this.accessUrl, this.rootDir);
         //水印位置
         String positionValue = properties.getWatermark().getImg().getPosition();
         Positions position = null;
-        if(StrUtil.isNotBlank(positionValue) && !"RANDOM".equals(positionValue)) {
+        if (StrUtil.isNotBlank(positionValue) && !"RANDOM".equals(positionValue)) {
             position = Positions.valueOf(positionValue);
         }
 
@@ -327,37 +362,30 @@ public class FileServiceImpl implements FileService {
             default:
                 break;
         }
-        //添加图片水印
-        HyImagesWatermark_.addWatermark(path, fileUrl, tempPath, width,height,1.0f, quality , position, Positions.CENTER );
+        try {
+            HyImagesWatermark_.addWatermark(inputStream, fileUrl, outputStream, width, height, 1.0f, quality, position, Positions.CENTER);
+        } catch (Exception e) {
+            log.error("addImageWatermark error", e);
+        }
     }
 
-    private void addTextWatermark(String path, String tempPath, FilePropertiesVO properties) {
-        String title = properties.getWatermark().getText().getName();
+    private void addTextWatermark(InputStream inputStream, OutputStream outputStream, FilePropertiesVO properties, String title) {
+
         String positionValue = properties.getWatermark().getText().getPosition();
         Positions position = null;
-        if(StrUtil.isNotBlank(positionValue) && !"RANDOM".equals(positionValue)) {
+        if (StrUtil.isNotBlank(positionValue) && !"RANDOM".equals(positionValue)) {
             position = Positions.valueOf(positionValue);
         }
-
-        if(StrUtil.isNotBlank(title)) {
-            String outPath = HyImagesWatermark_.addTextWatermark(path, tempPath, title, null, position, 1, 1, 1);
-            if(StrUtil.isBlank(outPath)) {
-                log.error("文字水印添加失败: " + path);
-            }
-        }
-
+        HyImagesWatermark_.addTextWatermark(inputStream, outputStream, title, null, position, 1, 1, 1, null);
     }
 
-    private String getPath(String name, String md5, byte[] content, String basePath) {
-        String path = getNewName(name, md5, content);
-        return basePath + path;
-    }
-
-    private String getNewName(String name, String md5, byte[] content) {
+    private String getNewName(String name, String md5, byte[] content, String extName) {
         String newName;
         // 情况一：如果存在 name，则优先使用 name 的后缀
-        if (StrUtil.isNotBlank(name)) {
-            String extName = FileNameUtil.extName(name);
+        if(extName != null){
+            newName = md5 + "." + extName;
+        } else if (StrUtil.isNotBlank(name)) {
+            extName = FileNameUtil.extName(name);
             newName = StrUtil.isBlank(extName) ? md5 : md5 + "." + extName;
         } else {
             // 情况二：基于 content 计算
@@ -366,4 +394,94 @@ public class FileServiceImpl implements FileService {
         return newName;
     }
 
+    private String getNewName(String name, String md5, byte[] content) {
+        return getNewName(name, md5, content, null);
+    }
+
+    private void saveFileToLocal(byte[] fileBytes, byte[] mFileBytes, String localPath, String name, String mName, FileMgrDO existingFile) {
+        if ("local".equals(this.env)) {
+            FileClient client = fileConfigService.getMasterFileClient();
+            Assert.notNull(client, "客户端(master) 不能为空");
+            try {
+                if(existingFile == null){
+                    client.uploadForSpider(fileBytes, localPath, name);
+                }
+
+                if (mFileBytes != null) {
+                    client.uploadForSpider(mFileBytes, localPath, mName);
+                }
+            } catch (Exception e) {
+                log.error("upload file error", e);
+            }
+        } else {
+            if(existingFile == null){
+                FileUtil.writeBytes(fileBytes, localPath + name);
+            }
+
+            if (mFileBytes != null) {
+                FileUtil.writeBytes(mFileBytes, localPath + mName);
+            }
+        }
+    }
+
+    private void saveFileToDatabase(String name, String md5, String path, String url, String type, int size,
+                                    String mMd5, String mPath, String mUrl, byte[] mFileBytes) {
+        FileMgrDO fileDO = new FileMgrDO()
+                .setName(name)
+                .setMd5(md5)
+                .setPath(path)
+                .setUrl(url)
+                .setType(type)
+                .setSize(size)
+                .setCategory("spider");
+        if (mFileBytes != null) {
+            fileDO.setMMd5(mMd5)
+                    .setMPath(mPath)
+                    .setMSize(mFileBytes.length)
+                    .setMUrl(mUrl)
+                    .setMType(FileTypeUtils.getMineType(mFileBytes, name));
+        }
+
+        fileMgrMapper.insert(fileDO);
+    }
+
+    private void updateFileToDatabase(Long id, String name, String mMd5, String mPath, String mUrl, byte[] mFileBytes) {
+        FileMgrDO fileDO = new FileMgrDO()
+                .setId(id)
+                .setMMd5(mMd5)
+                .setMPath(mPath)
+                .setMSize(mFileBytes.length)
+                .setMUrl(mUrl)
+                .setMType(FileTypeUtils.getMineType(mFileBytes, name));
+        fileMgrMapper.updateById(fileDO);
+    }
+
+    private boolean shouldAddImageWatermark(byte[] fileBytes, FilePropertiesVO properties, InputStream inputStream) {
+        try {
+            BufferedImage image = ImageIO.read(inputStream);
+            if (image == null) {
+                return false;
+            }
+
+            // 获取图片的宽度和高度
+            int width = image.getWidth();
+            int height = image.getHeight();
+
+            // 获取水印图片的限制条件
+            boolean isSizeLimit = properties.getWatermark().getImg().getIsSizeLimit();
+            int sizeLimit = properties.getWatermark().getImg().getSizeLimit() * 1024;
+            boolean isWidthLimit = properties.getWatermark().getImg().getIsWidthLimit();
+            Integer widthLimit = properties.getWatermark().getImg().getWidthLimit();
+            boolean isHeightLimit = properties.getWatermark().getImg().getIsHeightLimit();
+            Integer heightLimit = properties.getWatermark().getImg().getHeightLimit();
+
+            // 检查是否符合水印添加的条件
+            return !(isSizeLimit && fileBytes.length < sizeLimit) &&
+                    !(isWidthLimit && width < widthLimit) &&
+                    !(isHeightLimit && height < heightLimit);
+        } catch (IOException e) {
+            log.error("Failed to read image for watermark validation", e);
+            return false;
+        }
+    }
 }

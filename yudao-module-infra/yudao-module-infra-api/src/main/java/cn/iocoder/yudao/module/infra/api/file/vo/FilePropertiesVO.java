@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.infra.controller.admin.file.vo.file;
+package cn.iocoder.yudao.module.infra.api.file.vo;
 
 import lombok.Data;
 
@@ -47,6 +47,7 @@ public class FilePropertiesVO {
         private Integer compressScale;
         private Integer compressWidth;
         private Integer compressHeight;
+        private Boolean hasImgType;
         private String imgType;
 
     }
