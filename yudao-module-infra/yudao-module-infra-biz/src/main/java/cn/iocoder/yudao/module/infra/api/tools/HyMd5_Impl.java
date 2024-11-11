@@ -1,7 +1,7 @@
-package cn.iocoder.yudao.module.system.api.tools;
+package cn.iocoder.yudao.module.infra.api.tools;
 
-import cn.iocoder.yudao.module.system.api.tools.ryption.HyMd5Api;
-import cn.iocoder.yudao.module.system.tools.ryption.HyMd5_;
+import cn.iocoder.yudao.module.infra.tools.ryption.HyMd5_;
+import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -10,19 +10,12 @@ import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * @author hy-yfd
- * @date 2024年09月18日 4:04
- */
+ * @author Lilia
+ * @Description
+ * @date 2024-11-11 13:26
+ **/
 @Service
-public class HyMd5_Impl implements HyMd5Api {
-
-    public HyMd5_Impl() {
-        System.out.println("@@@@@@@@@@@@@@@@@@@@@  HyMd5_Impl  @@@@@ Bean 被加载！");
-    }
-
-    @Resource
-    private HyMd5_ hyMd5_;
-
+public class HyMd5_Impl  implements HyMd5Api {
     // 获取文件MD5值
     @Override
     public String getMd5(File file) throws NoSuchAlgorithmException, IOException {
