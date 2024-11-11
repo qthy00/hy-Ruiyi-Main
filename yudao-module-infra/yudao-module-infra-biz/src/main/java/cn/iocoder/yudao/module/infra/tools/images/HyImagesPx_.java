@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.infra.tools.images;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -8,21 +7,24 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import net.coobird.thumbnailator.Thumbnails;
+
 
 /**
  * @author hy-yfd
  * @date 2024/9/24 5:27
  * 代码说明：
- *  1。获取文件的宽和高（像素大小）
+ * 1。获取文件的宽和高（像素大小）
+ * 2。除了常规的图像格式以外，已完善支持webp，psd，tif，等
+ * 3。
  */
-public class imagesPx_ {
-
+public class HyImagesPx_ {
 
 
     // 示例调用
     public static void main(String[] args) {
         // 测试获取图片像素尺寸
-        String imagePath = "D:\\temp\\2.png";  // 图片路径
+        String imagePath = "D:\\temp\\3.psd";  // 图片路径
         List<Integer> dimensions = getImageDimensions(imagePath);
 
         if (!dimensions.isEmpty()) {
@@ -33,8 +35,6 @@ public class imagesPx_ {
         }
     }
 
-
-
     /**
      * 获取图片的像素宽高
      *
@@ -43,8 +43,8 @@ public class imagesPx_ {
      */
     public static List<Integer> getImageDimensions(String imagePath) {
         try {
-            // 读取图片文件
-            BufferedImage image = ImageIO.read(new File(imagePath));
+            // 尝试使用 Thumbnailator 读取图片文件，支持多种格式，包括 WebP 和 PSD
+            BufferedImage image = Thumbnails.of(new File(imagePath)).scale(1).asBufferedImage();
 
             if (image != null) {
                 // 获取图片宽度和高度
@@ -67,7 +67,6 @@ public class imagesPx_ {
             return Collections.emptyList();
         }
     }
-
 
 
 }

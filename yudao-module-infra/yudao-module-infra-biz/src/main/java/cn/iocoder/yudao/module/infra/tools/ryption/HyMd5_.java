@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.system.tools.ryption;
+package cn.iocoder.yudao.module.infra.tools.ryption;
 
 import org.springframework.stereotype.Component;
 
@@ -17,10 +17,6 @@ import java.nio.file.Paths;
  */
 @Component
 public class HyMd5_ {
-
-    public HyMd5_() {
-        System.out.println("@@@@@@@@@@@@@@@@@@@@@ HyMd5_ Bean 被加载！");
-    }
 
     // 调用方法，用于演示计算MD5哈希值。
     public static void main(String[] args) throws NoSuchAlgorithmException {

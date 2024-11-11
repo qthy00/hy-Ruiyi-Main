@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.system.tools.images;
+package cn.iocoder.yudao.module.infra.tools.images;
 
 
 import java.awt.image.BufferedImage;

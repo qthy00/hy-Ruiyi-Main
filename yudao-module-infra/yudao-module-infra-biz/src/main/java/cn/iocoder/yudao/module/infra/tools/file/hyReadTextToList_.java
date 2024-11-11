@@ -184,7 +184,46 @@ public class hyReadTextToList_ {
     }
 
 
+    // 从每个子集合中随机取指定个数的内容并拼接
+    public static String pickRandomElements(List<List<String>> multiList, int count, String separator) {
+        Random random = new Random();
+        List<String> selectedElements = new ArrayList<>();
 
+        // 遍历多维集合中的每一个子集合
+        for (List<String> list : multiList) {
+            List<String> tempList = new ArrayList<>(list);  // 创建临时副本，避免修改原集合
 
+            // 如果 count 大于子集合大小，则只取所有元素
+            int elementsToPick = Math.min(count, tempList.size());
+
+            // 随机从当前子集合中取出指定数量的元素
+            for (int i = 0; i < elementsToPick; i++) {
+                int randomIndex = random.nextInt(tempList.size());
+                selectedElements.add(tempList.get(randomIndex));
+                tempList.remove(randomIndex);  // 避免重复选择
+            }
+        }
+
+        // 用分隔符拼接取出的元素并返回
+        return String.join(separator, selectedElements);
+    }
+
+    // 读取文件内容到 List<String> 中，跳过空行
+    public static List<String> readFileToList(String filePath) {
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            // 按行读取文件内容，跳过空行
+            while ((line = reader.readLine()) != null) {
+                // 去掉前后空白并检查是否为空行
+                if (!line.trim().isEmpty()) {
+                    lines.add(line);
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("读取文件时出错: " + e.getMessage());
+        }
+        return lines;
+    }
 
 }

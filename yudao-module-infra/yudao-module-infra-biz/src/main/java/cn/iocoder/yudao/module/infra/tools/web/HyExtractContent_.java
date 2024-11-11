@@ -1,19 +1,15 @@
-package cn.iocoder.yudao.module.system.tools.web;
+package cn.iocoder.yudao.module.infra.tools.web;
 
-import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.List;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.text.SimpleDateFormat;
-
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author hy-yfd
@@ -37,25 +33,24 @@ import java.text.SimpleDateFormat;
  * 参数2："<li><img(*)src=";
  * 参数3："/>(*)</li>";
  * 返回结果：["https://111SSS, "https://222SSS, "https://333SSS]
- * 四、清除html标签中的样式和属性，用于提取不同网站文章时，属性样式混乱，清除后自己网址统一样式。
- * 五、清除html标签，保留内容。
- * 六、过滤html整个标签。
+ * <p>
+ * <p>
  * 七、通过正则表达式替换内容，返回处理后文本。补充说明：如果要过滤指定内容，只要把第三个参数传递空字符串，则可实现过滤。
+ * <p>
  * 八、通过正则表达式提取内容，返回提取的内容集合
+ * <p>
  * 九、内容摘要，截取字符串指定长度，支持正向和反向截取。汉字和字母都按数量 1 计算
- * 十、内容前后增加指定文本
+ * <p>
  * 十一、计算文本长度
  * 十二、随机位置插入内容，默认无参则完全随机插入，第三个参数true则避免插入到HTML标签内以防止混乱
  * 十三、通过时间变化，数值变化，字母变化等，批量处理url地址，返回集合
  * 十四、
- * <p>
  * 支持多重模糊匹配，通配符 (*) ，执行效率比没有模糊匹配的 extractContent方法要慢2-3倍；
  * 2。
  */
 
 
 public class HyExtractContent_ {
-
 
     public static void main(String[] args) {
 
@@ -846,6 +841,16 @@ public class HyExtractContent_ {
         // 将 (*) 替换为匹配任意字符的正则表达式 .*
         return pattern.replace("(*)", ".*?");
     }
+
+
+
+
+
+
+
+
+
+
 
 
 }

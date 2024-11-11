@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.system.tools.web;
+package cn.iocoder.yudao.module.infra.tools.web;
 
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 

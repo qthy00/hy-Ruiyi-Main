@@ -4,7 +4,12 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
+import lombok.SneakyThrows;
+import org.springframework.scheduling.annotation.Async;
+
+import java.util.concurrent.Future;
 
 /**
  * 文件 Service 接口
@@ -75,4 +80,5 @@ public interface FileService {
      */
     String downloadFile(String uri, String localPath, String name);
 
+    String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties);
 }

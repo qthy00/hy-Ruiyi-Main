@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.infra.api.websocket.WebSocketSenderApi;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePropertiesVO;
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListRespVO;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListSaveReqVO;
@@ -208,33 +209,39 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
     }
 
-
+    // 处理要采集的数据
     public List<SpiderTaskTestRespVO> getCollectionData(String url, List<TaskRuleDO> ruleList, GlobalSettingVO settingVO) {
         List<SpiderTaskTestRespVO> handleResults = new ArrayList<>();
-        // 2. 按采集规则处理源码
+        String origin = null;
+        // 先获取网页端源码
+        try {
+            Map<String, Object> headersMap = ObjectToMapConverter.convertToMap(settingVO.getHttp().getHeaders());
+            origin = HyGetWebCode.getWebRequest(url, headersMap, 5000, settingVO.getHttp().getEncodingType());
+        } catch (Exception e) {
+            log.error("源码获取失败：{}", e.getMessage());
+        }
+
+        // 遍历采集规则处理源码
         for (TaskRuleDO rule : ruleList) {
-            // 2.1 解析规则
+            // 1 解析规则
             RulePropertiesVO propertiesVO = parseProperties(rule.getProperties(), RulePropertiesVO.class, rule.getName());
-            // 2.2 跳过未激活的规则
+            // 2 跳过未激活的规则
             if (rule.getStatus().equals(1)) {
                 continue;
             }
             String result = "";
-            // 2.3  判断处理方式：源码采集 Vs 固定数据
+            // 3  判断处理方式：源码采集 Vs 固定数据
             if (propertiesVO.getIsFixed().equals(0)) {
-                // 获取网页端源码
+                if (origin == null || origin.isEmpty()) {
+                    continue;
+                }
                 try {
-                    Map<String, Object> headersMap = ObjectToMapConverter.convertToMap(settingVO.getHttp().getHeaders());
-                    String origin = HyGetWebCode.getWebRequest(url, headersMap, 5000, settingVO.getHttp().getEncodingType());
-                    if (origin == null) {
-                        continue;
-                    }
-                    result = processOriginCollection(propertiesVO, origin);
+                    result = processOriginCollection(propertiesVO, origin, settingVO.getFileImg());
                 } catch (Exception e) {
                     log.error("采集失败", e);
                 }
             } else {
-                // 2.4 固定数据
+                // 3.2 固定数据
                 result = processFixedData(propertiesVO);
             }
             handleResults.add(new SpiderTaskTestRespVO().setRuleName(rule.getName()).setRuleResult(result));
@@ -251,6 +258,9 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         // 1. 获取任务信息和需要采集的地址
         TaskListRespVO task = taskListService.getTaskList(taskId);
         Map<String, Map<String, String>> urlsToHandle = getUrlsFromCache(taskId, task.getTaskUrls());
+        GlobalSettingVO settingVO = parseProperties(task.getTaskOthers().getFirst().getProperties(), GlobalSettingVO.class, null);
+
+
         log.info("=================================需要===========采集的个数：{}", urlsToHandle.size());
         // 使用线程安全的集合存储采集结果
         List<TaskLogDO> collectedData = new CopyOnWriteArrayList<>();
@@ -268,7 +278,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         CountDownLatch latch = new CountDownLatch(urlsToHandle.size());
         // 3. 处理采集任务
         urlsToHandle.entrySet().forEach(urlEntry ->
-                processUrl(urlEntry, task, userId, collectedData, failedUrls, progressIndex, latch)
+                processUrl(urlEntry, task, userId, collectedData, failedUrls, progressIndex, latch, settingVO)
         );
 
         // 4. 等待所有采集任务完成
@@ -331,14 +341,18 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
      */
     private void processUrl(Map.Entry<String, Map<String, String>> urlEntry, TaskListRespVO task,
                             Long userId, List<TaskLogDO> collectedData, List<String> failedUrls,
-                            AtomicInteger progressIndex, CountDownLatch latch) {
+                            AtomicInteger progressIndex, CountDownLatch latch, GlobalSettingVO settingVO) {
         threadPoolTaskExecutor.execute(() -> {
             try {
                 if (!dataCollectionTask.isActive()) {
                     return;
                 }
-                // TODO 全局设置，线程的间隔时间
-                List<TaskLogDO> result = executeCollection(urlEntry, task, userId);
+                // 根据全局设置中的线程间隔时间暂停线程
+                Integer start = settingVO.getTaskRunning().getCollect().getInterval().getStart();
+                Integer end = settingVO.getTaskRunning().getCollect().getInterval().getEnd();
+                Thread.sleep(StringUtils.getRandomNumber(start, end));
+                log.info("[线程暂停======][毫秒: {}]]", StringUtils.getRandomNumber(start, end));
+                List<TaskLogDO> result = executeCollection(urlEntry, task, userId, settingVO);
                 collectedData.addAll(result);
                 progressIndex.incrementAndGet();
             } catch (Exception e) {
@@ -429,12 +443,14 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         webSocketSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), "spider-progress", message);
     }
 
-    private List<TaskLogDO> executeCollection(Map.Entry<String, Map<String, String>> urlEntry, TaskListRespVO task, Long userId) {
+    //执行采集的主要流程
+    private List<TaskLogDO> executeCollection(Map.Entry<String, Map<String, String>> urlEntry,
+                                              TaskListRespVO task, Long userId,
+                                              GlobalSettingVO settingVO) {
         String url = urlEntry.getKey();
         Map<String, String> tagsMap = urlEntry.getValue();
 
         List<TaskLogDO> createList = new ArrayList<>();
-        GlobalSettingVO settingVO = parseProperties(task.getTaskOthers().getFirst().getProperties(), GlobalSettingVO.class, null);
         // 根据采集规则获取处理结果
         List<SpiderTaskTestRespVO> collectionData = getCollectionData(url, task.getTaskRules(), settingVO);
         // 将标签信息添加到采集结果
@@ -583,7 +599,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         return propertiesVO;
     }
 
-    private String processOriginCollection(RulePropertiesVO propertiesVO, String origin) throws IOException {
+    private String processOriginCollection(RulePropertiesVO propertiesVO, String origin, FilePropertiesVO globalSetting){
         // 2.3.1 采集源码区域设置
         RulePropertiesVO.AcqOriginSetting originSetting = propertiesVO.getOriginSetting();
         if (originSetting.getIsSetting()) {
@@ -614,15 +630,20 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         result = applyContentFilter(result, propertiesVO.getHandleResult().getContentFilter());
 
         // 2.3.5 文件下载
-        result = downloadFile(result, propertiesVO.getHandleResult().getFileDownload(), delimiter);
+        result = downloadFile(result, propertiesVO.getHandleResult().getFileDownload(), delimiter, globalSetting);
 
         return result;
     }
 
     // 文件下载处理
-    private String downloadFile(String result, RulePropertiesVO.FileDownload fileConfig, String delimiter) throws IOException {
+    private String downloadFile(String result, RulePropertiesVO.FileDownload fileConfig, String delimiter,
+                                FilePropertiesVO globalSetting) {
         if (!fileConfig.getFile() || result == null || result.isBlank()) {
             return result;
+        }
+        String prefixDir = globalSetting.getFile().getDir();
+        if(!prefixDir.startsWith("/")){
+            prefixDir = "/" + prefixDir;
         }
         // 文件夹命名规则——时间
         String dir = HyResultProcessing.convertDateTimeFormat(fileConfig.getDir(), false);
@@ -639,8 +660,12 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
             // 文件夹命名规则——文件后缀
             dir = HyResultProcessing.convertExtName(fileName, dir);
             // 存储地址
-            String targetPath = rootDir + baseUrl + dir + "/";
-            String openUrl = fileApi.downloadFile(url, targetPath, fileName);
+            if(dir.startsWith("/")){
+                dir = rootDir + baseUrl + prefixDir + dir;
+            }else{
+                dir = rootDir + baseUrl + prefixDir + "/" + dir;
+            }
+            String openUrl = fileApi.downloadFile(url, dir, fileName);
             openUrls.add(openUrl);
         }
         return String.join(delimiter, openUrls);

@@ -399,6 +399,9 @@ public class HyGetWebCode {
      * @return 对应的 Charset 对象，如果未找到则返回 UTF-8
      */
     private static Charset getCharset(String encoding) {
+        if( encoding == null || encoding.isEmpty()) {
+            return StandardCharsets.UTF_8;
+        }
         try {
             // 尝试使用给定的编码名称获取 Charset
             return Charset.forName(encoding);

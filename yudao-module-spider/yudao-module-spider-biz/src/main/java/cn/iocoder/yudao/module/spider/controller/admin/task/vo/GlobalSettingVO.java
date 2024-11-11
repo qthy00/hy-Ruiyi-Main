@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.spider.controller.admin.task.vo;
 
-import com.github.benmanes.caffeine.cache.stats.ConcurrentStatsCounter;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePropertiesVO;
 import lombok.Data;
 
 /**
@@ -13,7 +13,7 @@ public class GlobalSettingVO {
 
     private TaskRunningSetting taskRunning;
     private HttpSetting http;
-    private FileImgSetting fileImg;
+    private FilePropertiesVO fileImg;
     private FileUploadSetting fileUpload;
     private RepeatSetting repeat;
     private ProxySetting proxy;
@@ -42,51 +42,6 @@ public class GlobalSettingVO {
         private String referer;
         private String timeout;
         private String autoRedirect;
-    }
-
-    @Data
-    public static class FileImgSetting {
-        private OtherSettingFile file;
-        private WatermarkSetting watermark;
-    }
-
-    @Data
-    public static class OtherSettingFile {
-        private String dir;
-        private String prefix;
-        private String meantimeNum;
-        private String blockNum;
-    }
-
-    @Data
-    public static class WatermarkSetting {
-        private WatermarkBaseSetting text;
-        private WatermarkImgSetting img;
-    }
-
-    @Data
-    public static class WatermarkBaseSetting {
-        private String name;
-        private String position;
-
-    }
-    @Data
-    public static class WatermarkImgSetting {
-        private String name;
-        private String position;
-        private String fileUrl;
-        private Boolean isSizeLimit;
-        private Integer sizeLimit;
-        private Boolean isWidthLimit;
-        private Integer widthLimit;
-        private Boolean isHeightLimit;
-        private Integer heightLimit;
-        private Integer compress;
-        private Integer compressScale;
-        private Integer compressWidth;
-        private Integer compressHeight;
-        private String imgType;
-
     }
 
     @Data
