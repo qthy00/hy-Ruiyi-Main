@@ -20,9 +20,11 @@ import cn.iocoder.yudao.module.infra.dal.mysql.file.FileMgrMapper;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.FileClient;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.s3.FilePresignedUrlRespDTO;
 import cn.iocoder.yudao.module.infra.framework.file.core.utils.FileTypeUtils;
+import cn.iocoder.yudao.module.infra.tools.images.HyImagesWatermark_;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import net.coobird.thumbnailator.geometry.Positions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -247,18 +249,29 @@ public class FileServiceImpl implements FileService {
                 // 获取文件Md5值
                 String md5 = hyMd5Api.getMd5(fileBytes);
                 // 校验 md5 不存在
-                url = validateMd5Exists(md5);
-                if (StrUtil.isNotEmpty(url) && !"NOT_EXISTS".equals(url)) {
-                    return url;
+                FileMgrDO fileVO = fileMgrMapper.selectByMd5(md5);
+                if (fileVO != null && StrUtil.isNotBlank(fileVO.getMUrl())) {
+                    return fileVO.getMUrl();
                 }
-                //    TODO 二次处理，添加水印之类的
-                // 添加水印
-                addWatermark(fileBytes, properties);
-
 
                 // 生成文件路径
                 String newName = getNewName(name, md5, fileBytes);
                 String path = localPath + newName;
+                //临时存储地址
+                String tempPath = localPath + "temp/" +newName;
+
+                if(fileVO != null && StrUtil.isBlank(fileVO.getMUrl())){
+                    // 添加文本水印
+                    addTextWatermark(fileVO.getPath(), tempPath, properties);
+                    // 添加图片水印
+                    addImageWatermark(tempPath, path, properties);
+                }
+
+
+
+
+
+
                 // 4. 将字节数组保存到本地文件
                 if ("local".equals(this.env)) {
                     FileClient client = fileConfigService.getMasterFileClient();
@@ -290,8 +303,48 @@ public class FileServiceImpl implements FileService {
         return url;
     }
 
-    private void addWatermark(byte[] fileBytes, FilePropertiesVO properties) {
+    private void addImageWatermark(String path, String tempPath, FilePropertiesVO properties) {
+        String fileUrl = properties.getWatermark().getImg().getFileUrl();
+        //水印位置
+        String positionValue = properties.getWatermark().getImg().getPosition();
+        Positions position = null;
+        if(StrUtil.isNotBlank(positionValue) && !"RANDOM".equals(positionValue)) {
+            position = Positions.valueOf(positionValue);
+        }
 
+        float quality = 1;
+        int width = 0;
+        int height = 0;
+        Integer compress = properties.getWatermark().getImg().getCompress();
+        switch (compress) {
+            case 1:
+                quality = (float) properties.getWatermark().getImg().getCompressScale() / 100;
+                break;
+            case 2:
+                width = properties.getWatermark().getImg().getCompressWidth();
+                height = properties.getWatermark().getImg().getCompressHeight();
+                break;
+            default:
+                break;
+        }
+        //添加图片水印
+        HyImagesWatermark_.addWatermark(path, fileUrl, tempPath, width,height,1.0f, quality , position, Positions.CENTER );
+    }
+
+    private void addTextWatermark(String path, String tempPath, FilePropertiesVO properties) {
+        String title = properties.getWatermark().getText().getName();
+        String positionValue = properties.getWatermark().getText().getPosition();
+        Positions position = null;
+        if(StrUtil.isNotBlank(positionValue) && !"RANDOM".equals(positionValue)) {
+            position = Positions.valueOf(positionValue);
+        }
+
+        if(StrUtil.isNotBlank(title)) {
+            String outPath = HyImagesWatermark_.addTextWatermark(path, tempPath, title, null, position, 1, 1, 1);
+            if(StrUtil.isBlank(outPath)) {
+                log.error("文字水印添加失败: " + path);
+            }
+        }
 
     }
 

@@ -171,6 +171,11 @@ public class HyImagesWatermark_ {
             int originalHeight = originalImage.getHeight();
 
             // 计算宽高比，先等比例缩放
+            if(width == 0 || height == 0) {
+                width = originalWidth;
+                height = originalHeight;
+            }
+
             double scaleWidth = (double) width / originalWidth;
             double scaleHeight = (double) height / originalHeight;
             double scaleFactor = Math.max(scaleWidth, scaleHeight);  // 取较大的缩放因子
