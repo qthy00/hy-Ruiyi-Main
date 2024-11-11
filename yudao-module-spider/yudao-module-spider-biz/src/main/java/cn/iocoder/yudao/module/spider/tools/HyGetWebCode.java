@@ -104,7 +104,6 @@ public class HyGetWebCode {
             System.out.println("响应内容：");
             System.out.println(response);
 
-
         } catch (Exception e) {
             e.printStackTrace();
         }

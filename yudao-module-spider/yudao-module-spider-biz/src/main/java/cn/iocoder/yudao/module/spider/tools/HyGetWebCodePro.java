@@ -13,8 +13,17 @@ package cn.iocoder.yudao.module.spider.tools;
 
 public class HyGetWebCodePro {
 
+/**
+ * @author hy-yfd
+ * @date 2024/11/6 13:04
+ * 代码说明：
+ *  1.在服务器驱动浏览器打开目标网页,获取源码
+ *  2.在平台上启动按钮,弹出路径选择框,判断文件夹内是否为空.打开用户本地浏览器.引导用户登录网站.缓存自动保存在对应目录.
+ *  3.用户在平台上创建缓存文件夹,上传对应的缓存文件. 在采集获取内容时, 应用该文件夹中的缓存.
+ *  4.
+ */
 
-
+// thinkbook 16p
 
 
 

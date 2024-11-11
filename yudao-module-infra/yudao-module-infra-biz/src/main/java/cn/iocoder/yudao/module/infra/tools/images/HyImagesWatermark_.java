@@ -8,6 +8,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.Random;
 import java.awt.Point;
 import java.io.FileOutputStream;
@@ -18,6 +19,7 @@ import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.ImageOutputStream;
 
 import java.awt.*;
+import java.io.*;
 
 
 /**
@@ -42,7 +44,7 @@ public class HyImagesWatermark_ {
 
 
         /** 测试生成文字水印功能代码
-        String inputPath = "D:\\temp\\1.webp";  // 原图路径
+        String inputPath = "D:\\temp\\1.webp";      // 原图路径
         String outputPath = "D:\\temp\\999.png";    // 输出图像路径
         String text = "Sample Watermark";          // 水印文字
         Font font = new Font("Arial", Font.BOLD, 64);  // 水印字体
@@ -117,9 +119,172 @@ public class HyImagesWatermark_ {
          System.out.println("水印添加或裁剪失败。");
          }
          */
+
+        /**
+         * 数据流添加水印，调用示例
+         * */
+        // 定义输入输出文件路径
+        String inputImagePath = "D:\\temp\\1.png";
+        String watermarkImagePath = "D:\\temp\\1.jpg";
+        String outputImagePath = "D:\\temp\\111sy.png";
+
+        // 定义处理参数
+        int width = 800;                // 输出图像宽度
+        int height = 600;               // 输出图像高度
+        float transparency = 0.5f;      // 水印透明度
+        float quality = 0.8f;           // 输出图像质量
+        Position watermarkPosition = null;  // 随机水印位置
+        Positions cropPosition = Positions.CENTER;  // 居中裁剪位置
+
+        // 调用 addWatermark 方法
+        try (InputStream inputStream = new FileInputStream(inputImagePath);
+             OutputStream outputStream = new FileOutputStream(outputImagePath)) {
+
+            // 调用 addWatermark 方法处理图像
+            addWatermark(
+                    inputStream,
+                    watermarkImagePath,
+                    outputStream,
+                    width,
+                    height,
+                    transparency,
+                    quality,
+                    watermarkPosition,
+                    cropPosition
+            );
+
+            System.out.println("水印添加成功，输出图像保存在：" + outputImagePath);
+
+        } catch (Exception e) {
+            System.err.println("处理图片时出错: " + e.getMessage());
+        }
+
+    }
+
+    /****************************************** 添加图片水印（数据流） ******************************************/
+    /**
+     * 添加水印并对图像进行缩放、裁剪处理，支持 WebP 格式输出。
+     *
+     * @param inputStream        输入图像的输入流
+     * @param watermarkImagePath 水印图片文件路径
+     * @param outputStream       输出图像的输出流
+     * @param width              最终输出图像的宽度
+     * @param height             最终输出图像的高度
+     * @param transparency       水印透明度 (0.0 - 1.0)
+     * @param quality            输出图像质量 (0.0 - 1.0)
+     * @param watermarkPosition  水印位置，可为 null 表示随机位置
+     * @param cropPosition       裁剪位置
+     * @throws IOException       处理图像时的 I/O 异常
+     */
+    public static void addWatermark(
+            InputStream inputStream,
+            String watermarkImagePath,
+            OutputStream outputStream,
+            int width,
+            int height,
+            float transparency,
+            float quality,
+            Position watermarkPosition, // 可以为 null
+            Positions cropPosition) throws IOException {
+
+        // 读取原始输入图像
+        BufferedImage originalImage = ImageIO.read(inputStream);
+        if (originalImage == null) {
+            throw new IOException("无法读取输入图像数据流");
+        }
+
+        // 检查水印文件路径有效性
+        File watermarkFile = new File(watermarkImagePath);
+        if (!watermarkFile.exists() || !watermarkFile.isFile()) {
+            throw new IOException("水印图片文件不存在: " + watermarkImagePath);
+        }
+
+        // 读取水印图像
+        BufferedImage watermarkImage = ImageIO.read(watermarkFile);
+        if (watermarkImage == null) {
+            throw new IOException("无法读取水印图像: " + watermarkImagePath);
+        }
+
+        // 获取原始图像的宽高
+        int originalWidth = originalImage.getWidth();
+        int originalHeight = originalImage.getHeight();
+
+        // 根据宽高比等比例缩放图像
+        if (width == 0 || height == 0) {
+            width = originalWidth;
+            height = originalHeight;
+        }
+
+        double scaleWidth = (double) width / originalWidth;
+        double scaleHeight = (double) height / originalHeight;
+        double scaleFactor = Math.max(scaleWidth, scaleHeight); // 使用较大缩放因子
+
+        int scaledWidth = (int) (originalWidth * scaleFactor);
+        int scaledHeight = (int) (originalHeight * scaleFactor);
+
+        // 第一步：将原图等比例缩放到大于或等于目标尺寸
+        BufferedImage scaledImage = Thumbnails.of(originalImage)
+                .size(scaledWidth, scaledHeight)
+                .asBufferedImage(); // 缩放后的图像
+
+        // 第二步：对缩放后的图像进行裁剪，并添加水印
+        Thumbnails.Builder<BufferedImage> thumbnailBuilder = Thumbnails.of(scaledImage)
+                .sourceRegion(cropPosition, width, height) // 按指定裁剪区域裁剪
+                .size(width, height) // 输出图像的尺寸
+                .outputQuality(quality); // 设置图像质量
+
+        // 如果水印位置未指定，则生成随机位置
+        if (watermarkPosition == null) {
+            watermarkPosition = getRandomPositionForCrop(width, height, watermarkImage);
+        }
+
+        // 添加水印
+        thumbnailBuilder.watermark(watermarkPosition, watermarkImage, transparency);
+
+        BufferedImage outputImage = thumbnailBuilder.asBufferedImage(); // 获取处理后的图像
+
+        // 获取输入图像的格式名称
+        String formatName = "png"; // 默认格式为 PNG
+        saveAsWebPOrDefault(outputImage, outputStream, formatName);
+    }
+    /**
+     * 根据输出格式保存图像，支持 WebP 格式。
+     *
+     * @param image       要保存的图像
+     * @param outputStream 输出图像的输出流
+     * @param formatName  输出图像的格式名称
+     * @throws IOException 保存时的 I/O 异常
+     */
+    public static void saveAsWebPOrDefault(BufferedImage image, OutputStream outputStream, String formatName) throws IOException {
+        if ("webp".equalsIgnoreCase(formatName)) {
+            saveAsWebP(image, outputStream);
+        } else {
+            ImageIO.write(image, formatName, outputStream);
+        }
+    }
+
+    /**
+     * 将图像保存为 WebP 格式。
+     *
+     * @param image        要保存的图像
+     * @param outputStream 输出流
+     * @throws IOException 保存时的 I/O 异常
+     */
+    public static void saveAsWebP(BufferedImage image, OutputStream outputStream) throws IOException {
+        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("webp");
+        if (!writers.hasNext()) {
+            throw new IllegalStateException("没有找到支持WebP格式的ImageWriter");
+        }
+
+        ImageWriter writer = writers.next();
+        try (ImageOutputStream ios = ImageIO.createImageOutputStream(outputStream)) {
+            writer.setOutput(ios);
+            writer.write(image);
+        }
     }
 
 
+    /****************************************** 添加图片水印（路径版） ******************************************/
     /**
      * 给图片添加水印，并在缩放后进行裁剪（带像素限制，常用推荐）
      *
