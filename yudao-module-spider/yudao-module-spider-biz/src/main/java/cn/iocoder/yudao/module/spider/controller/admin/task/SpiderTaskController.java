@@ -1,10 +1,7 @@
 package cn.iocoder.yudao.module.spider.controller.admin.task;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestListRespVO;
-import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestReqVO;
-import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRespVO;
-import cn.iocoder.yudao.module.spider.controller.admin.task.vo.UrlPropertiesVO;
+import cn.iocoder.yudao.module.spider.controller.admin.task.vo.*;
 import cn.iocoder.yudao.module.spider.service.task.SpiderTaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -45,6 +42,13 @@ public class SpiderTaskController {
     @PreAuthorize("@ss.hasPermission('spider:task-list:test')")
     public CommonResult<List<SpiderTaskTestListRespVO>> getTaskTestList(@Valid @RequestBody UrlPropertiesVO reqVO) {
         return success(spiderTaskService.getTaskTestList(reqVO));
+    }
+
+    @PostMapping("/collect/single")
+    @Operation(summary = "采集单个内容地址")
+    @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
+    public CommonResult<List<SpiderTaskTestRespVO>> getSingleCollect(@Valid @RequestBody SpiderTaskSingleReqVO reqVO) {
+        return success(spiderTaskService.getSingleCollect(reqVO.getTaskId(), reqVO.getTargetUrl()));
     }
 
     @GetMapping("/collect/start")

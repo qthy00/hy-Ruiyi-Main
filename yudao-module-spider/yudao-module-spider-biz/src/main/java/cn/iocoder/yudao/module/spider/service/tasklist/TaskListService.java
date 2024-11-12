@@ -93,4 +93,5 @@ public interface TaskListService {
 
     void updateTaskFailedUrlsAndProgress(Integer taskId, List<String> failedUrls, String progressIndex, Long userId);
 
+    List<TaskListDO> getTaskSimpleList(TaskListPageReqVO taskListPageReqVO);
 }

@@ -236,5 +236,10 @@ public class TaskListServiceImpl implements TaskListService {
         taskListMapper.updateById(updateObj);
     }
 
+    @Override
+    public List<TaskListDO> getTaskSimpleList(TaskListPageReqVO reqVO) {
+        return taskListMapper.selectList(reqVO);
+    }
+
 
 }

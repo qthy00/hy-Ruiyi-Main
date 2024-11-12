@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.spider.controller.admin.task.vo.*;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListRespVO;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.TaskListSaveReqVO;
 import cn.iocoder.yudao.module.spider.converter.ObjectToMapConverter;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskOtherDO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskRuleDO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskUrlDO;
 import cn.iocoder.yudao.module.spider.dal.dataobject.tasklog.TaskLogDO;
@@ -26,6 +27,7 @@ import cn.iocoder.yudao.module.spider.utils.StringUtils;
 import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -209,6 +211,18 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
     }
 
+    @Override
+    public List<SpiderTaskTestRespVO> getSingleCollect(Integer taskId, String targetUrl) {
+        TaskListRespVO task = taskListService.getTaskList(taskId);
+        if (task == null) {
+            return null;
+        }
+        List<TaskRuleDO> ruleList = task.getTaskRules();
+        GlobalSettingVO settingVO = parseProperties(task.getTaskOthers().getFirst().getProperties(), GlobalSettingVO.class, null);
+
+        return getCollectionData(targetUrl, ruleList, settingVO);
+    }
+
     // 处理要采集的数据
     public List<SpiderTaskTestRespVO> getCollectionData(String url, List<TaskRuleDO> ruleList, GlobalSettingVO settingVO) {
         List<SpiderTaskTestRespVO> handleResults = new ArrayList<>();
@@ -238,7 +252,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
                 try {
                     result = processOriginCollection(propertiesVO, origin, settingVO.getFileImg());
                 } catch (Exception e) {
-                    log.error("采集失败", e);
+                    log.error("采集失败, {}", e.getMessage());
                 }
             } else {
                 // 3.2 固定数据
@@ -641,13 +655,13 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         if (!fileConfig.getFile() || result == null || result.isBlank()) {
             return result;
         }
+        // 全局设置中的目录
         String prefixDir = globalSetting.getFile().getDir();
         if(!prefixDir.startsWith("/")){
             prefixDir = "/" + prefixDir;
         }
         // 文件夹命名规则——时间
         String dir = HyResultProcessing.convertDateTimeFormat(fileConfig.getDir(), false);
-
         // 下载文件地址
         String[] urls = result.split(delimiter);
         // 返回服务器下载地址
@@ -658,14 +672,14 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
             }
             String fileName = url.substring(url.lastIndexOf("/") + 1);
             // 文件夹命名规则——文件后缀
-            dir = HyResultProcessing.convertExtName(fileName, dir);
+            String path = HyResultProcessing.convertExtName(fileName, dir);
             // 存储地址
-            if(dir.startsWith("/")){
-                dir = rootDir + baseUrl + prefixDir + dir;
+            if(path.startsWith("/")){
+                path = rootDir + baseUrl + prefixDir + path;
             }else{
-                dir = rootDir + baseUrl + prefixDir + "/" + dir;
+                path = rootDir + baseUrl + prefixDir + "/" + path;
             }
-            String openUrl = fileApi.downloadFile(url, dir, fileName, globalSetting);
+            String openUrl = fileApi.downloadFile(url, path, fileName, globalSetting);
             openUrls.add(openUrl);
         }
         return String.join(delimiter, openUrls);

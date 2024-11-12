@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import javax.imageio.ImageIO;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
 
@@ -242,17 +243,22 @@ public class FileServiceImpl implements FileService {
     public String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) {
         String url = null;
         String mUrl = null;
-
+        byte[] fileBytes;
         // 1. 发送请求并获取文件的字节数组
-        ResponseEntity<byte[]> response = restTemplate.getForEntity(uri, byte[].class);
-        // 2. 检查响应状态码是否成功
-        if (!response.getStatusCode().is2xxSuccessful()) {
-            log.error("Failed to download file, HTTP Status: " + response.getStatusCode());
+        try {
+            ResponseEntity<byte[]> response = restTemplate.getForEntity(uri, byte[].class);
+            // 2. 检查响应状态码是否成功
+            if (!response.getStatusCode().is2xxSuccessful()) {
+                log.error("Failed to download file, HTTP Status: " + response.getStatusCode());
+                return "访问目标文件404";
+            }
+            // 3. 获取字节数组
+            fileBytes = response.getBody();
+        }catch (Exception e){
+            log.error("下载文件失败, Status: " + e.getMessage());
             return null;
         }
 
-        // 3. 获取字节数组
-        byte[] fileBytes = response.getBody();
         if (fileBytes == null) {
             log.error("Empty file content received from URI: " + uri);
             return null;
@@ -346,7 +352,8 @@ public class FileServiceImpl implements FileService {
         if (StrUtil.isNotBlank(positionValue) && !"RANDOM".equals(positionValue)) {
             position = Positions.valueOf(positionValue);
         }
-
+        // 水印透明度（0.0 - 1.0）
+        float transparency = properties.getWatermark().getImg().getTransparency();
         float quality = 1;
         int width = 0;
         int height = 0;
@@ -363,20 +370,27 @@ public class FileServiceImpl implements FileService {
                 break;
         }
         try {
-            HyImagesWatermark_.addWatermark(inputStream, fileUrl, outputStream, width, height, 1.0f, quality, position, Positions.CENTER);
+            HyImagesWatermark_.addWatermark(inputStream, fileUrl, outputStream, width, height, transparency, quality, position, Positions.CENTER);
         } catch (Exception e) {
             log.error("addImageWatermark error", e);
         }
     }
 
     private void addTextWatermark(InputStream inputStream, OutputStream outputStream, FilePropertiesVO properties, String title) {
-
+        // 传入的颜色值为#FFE4B5格式，故首先去掉开头的#，再转换成16进制
+        String hexColor = properties.getWatermark().getText().getColor().substring(1);
+        Color color = new Color(Integer.parseInt(hexColor, 16));
+        // 文字透明度（0.0 - 1.0）
+        float transparency = properties.getWatermark().getText().getTransparency();
+        // 输出图像质量（0.0 - 1.0）
+        float quality = properties.getWatermark().getText().getCompressScale();
+        // 文字水印位置
         String positionValue = properties.getWatermark().getText().getPosition();
         Positions position = null;
         if (StrUtil.isNotBlank(positionValue) && !"RANDOM".equals(positionValue)) {
             position = Positions.valueOf(positionValue);
         }
-        HyImagesWatermark_.addTextWatermark(inputStream, outputStream, title, null, position, 1, 1, 1, null);
+        HyImagesWatermark_.addTextWatermark(inputStream, outputStream, title, color, position, 1f, transparency, quality, null);
     }
 
     private String getNewName(String name, String md5, byte[] content, String extName) {
@@ -399,7 +413,7 @@ public class FileServiceImpl implements FileService {
     }
 
     private void saveFileToLocal(byte[] fileBytes, byte[] mFileBytes, String localPath, String name, String mName, FileMgrDO existingFile) {
-        if ("local".equals(this.env)) {
+        if ("dev".equals(this.env)) {
             FileClient client = fileConfigService.getMasterFileClient();
             Assert.notNull(client, "客户端(master) 不能为空");
             try {
@@ -411,15 +425,15 @@ public class FileServiceImpl implements FileService {
                     client.uploadForSpider(mFileBytes, localPath, mName);
                 }
             } catch (Exception e) {
-                log.error("upload file error", e);
+                log.error("文件上传失：{}", e.getMessage());
             }
         } else {
             if(existingFile == null){
-                FileUtil.writeBytes(fileBytes, localPath + name);
+                FileUtil.writeBytes(fileBytes, "D:\\"+localPath + name);
             }
 
             if (mFileBytes != null) {
-                FileUtil.writeBytes(mFileBytes, localPath + mName);
+                FileUtil.writeBytes(mFileBytes, "D:\\"+localPath + mName);
             }
         }
     }

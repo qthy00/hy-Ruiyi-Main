@@ -750,7 +750,7 @@ public class HyImagesWatermark_ {
      * @param transparency       文字透明度（0.0 - 1.0）
      * @param quality            输出图像质量（0.0 - 1.0）
      */
-    public static OutputStream addTextWatermark(
+    public static void addTextWatermark(
             InputStream inputStream,
             OutputStream outputStream,
             String text,
@@ -826,7 +826,6 @@ public class HyImagesWatermark_ {
             System.err.println("处理图片时发生错误: " + e.getMessage());
         }
 
-        return outputStream;
     }
 
     /**
@@ -856,7 +855,7 @@ public class HyImagesWatermark_ {
         int finalFontSize = (int) (baseFontSize * fontSizeMultiplier);
 
         // 返回调整后的字体
-        return new Font("Arial", Font.BOLD, finalFontSize);
+        return new Font("Dialog", Font.BOLD, finalFontSize);
     }
 
     /**

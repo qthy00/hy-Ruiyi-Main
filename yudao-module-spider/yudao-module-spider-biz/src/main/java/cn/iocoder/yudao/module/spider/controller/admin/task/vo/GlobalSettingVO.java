@@ -14,10 +14,8 @@ public class GlobalSettingVO {
     private TaskRunningSetting taskRunning;
     private HttpSetting http;
     private FilePropertiesVO fileImg;
-    private FileUploadSetting fileUpload;
     private RepeatSetting repeat;
-    private ProxySetting proxy;
-    private NoticeSetting notice;
+
 
     @Data
     public static class TaskRunningSetting {
@@ -45,25 +43,10 @@ public class GlobalSettingVO {
     }
 
     @Data
-    public static class FileUploadSetting {
-
-    }
-
-    @Data
     public static class RepeatSetting {
         private Boolean open;
         private Integer repeatNum;
         private String filterInfo;
-    }
-
-    @Data
-    public static class ProxySetting {
-
-    }
-
-    @Data
-    public static class NoticeSetting {
-
     }
 
     @Data

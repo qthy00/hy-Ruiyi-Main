@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.TaskListDO;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
 
+import java.util.List;
+
 /**
  * 任务列表 Mapper
  *
@@ -23,6 +25,13 @@ public interface TaskListMapper extends BaseMapperX<TaskListDO> {
                 .betweenIfPresent(TaskListDO::getDataVolume, reqVO.getDataVolume())
                 .eqIfPresent(TaskListDO::getTaskUrl, reqVO.getTaskUrl())
                 .eqIfPresent(TaskListDO::getTaskText, reqVO.getTaskText())
+                .orderByDesc(TaskListDO::getId));
+    }
+
+
+    default List<TaskListDO> selectList(TaskListPageReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<TaskListDO>()
+                .eqIfPresent(TaskListDO::getStatus, reqVO.getStatus())
                 .orderByDesc(TaskListDO::getId));
     }
 

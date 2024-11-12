@@ -57,4 +57,6 @@ public interface SpiderTaskService {
     List<SpiderTaskTestListRespVO> getTaskTestList(UrlPropertiesVO reqVO);
 
     void clearCollectionData(Integer taskId);
+
+    List<SpiderTaskTestRespVO> getSingleCollect(Integer taskId, String targetUrl);
 }

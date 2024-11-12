@@ -30,6 +30,9 @@ public class FilePropertiesVO {
     public static class WatermarkBaseSetting {
         private String name;
         private String position;
+        private String color;
+        private float transparency;
+        private float compressScale;
 
     }
     @Data
@@ -37,6 +40,7 @@ public class FilePropertiesVO {
         private String name;
         private String position;
         private String fileUrl;
+        private float transparency;
         private Boolean isSizeLimit;
         private Integer sizeLimit;
         private Boolean isWidthLimit;

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.spider.controller.admin.tasklist;
 
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -84,6 +85,16 @@ public class TaskListController {
         PageResult<TaskListDO> pageResult = taskListService.getTaskListPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, TaskListRespVO.class));
     }
+
+    @GetMapping("/simple-list")
+    @Operation(summary = "获得任务精简信息列表", description = "只包含状态为激活的任务，主要用于前端的下拉选项")
+    @PreAuthorize("@ss.hasPermission('spider:task-list:query')")
+    public CommonResult<List<TaskSimpleRespVO>> getTaskSimpleList() {
+        List<TaskListDO> list = taskListService.getTaskSimpleList(
+                new TaskListPageReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus()));
+        return success(BeanUtils.toBean(list, TaskSimpleRespVO.class));
+    }
+
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出任务列表 Excel")
