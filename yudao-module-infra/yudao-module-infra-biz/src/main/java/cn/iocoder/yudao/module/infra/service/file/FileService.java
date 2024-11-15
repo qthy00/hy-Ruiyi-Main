@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO;
 import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
+import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
 
 /**
  * 文件 Service 接口
@@ -20,7 +21,7 @@ public interface FileService {
      * @param pageReqVO 分页查询
      * @return 文件分页
      */
-    PageResult<FileDO> getFilePage(FilePageReqVO pageReqVO);
+    PageResult<FileMgrDO> getFilePage(FilePageReqVO pageReqVO);
 
     /**
      * 保存文件，并返回文件的访问路径

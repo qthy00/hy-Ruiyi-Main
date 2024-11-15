@@ -376,6 +376,15 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     public boolean addGoods(CmsCateAddGoodsReqVO reqVO) {
         // 将 spuIds 转换为逗号分隔的字符串
         String spuIdsStr = StrUtil.join(",", reqVO.getSpuIds());
+
+        CmsColumnDO columnDO = cmsColumnMapper.selectById(reqVO.getId());
+        if(columnDO == null){
+            return false;
+        }
+        // 如果现有的 spuIds 字符串不为空，则在其基础上追加新的 spuIds
+        if (columnDO.getSpuIds() != null && !columnDO.getSpuIds().isEmpty()) {
+            spuIdsStr = columnDO.getSpuIds() + "," + spuIdsStr;
+        }
         // 创建更新对象
         CmsColumnDO update = new CmsColumnDO()
                 .setSpuIds(spuIdsStr)

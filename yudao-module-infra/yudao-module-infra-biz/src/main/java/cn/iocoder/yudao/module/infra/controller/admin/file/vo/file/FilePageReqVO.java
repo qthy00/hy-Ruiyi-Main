@@ -11,14 +11,23 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-11-15 20:48
+ **/
+
 @Schema(description = "管理后台 - 文件分页 Request VO")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class FilePageReqVO extends PageParam {
 
-    @Schema(description = "文件路径，模糊匹配", example = "yudao")
+    @Schema(description = "文件路径，模糊匹配", example = "hy")
     private String path;
+
+    @Schema(description = "文件路径，模糊匹配", example = "hy")
+    private String name;
 
     @Schema(description = "文件类型，模糊匹配", example = "jpg")
     private String type;

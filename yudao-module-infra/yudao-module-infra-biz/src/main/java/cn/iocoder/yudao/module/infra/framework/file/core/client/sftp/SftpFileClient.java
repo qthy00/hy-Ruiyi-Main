@@ -4,6 +4,7 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.ssh.Sftp;
 import cn.iocoder.yudao.framework.common.util.io.FileUtils;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.AbstractFileClient;
 
 import java.io.File;
@@ -38,10 +39,10 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
     }
 
     @Override
-    public String upload(byte[] content, String path, String type, String category) {
-        //// 创建目录
+    public String uploadBak(byte[] content, String path, String type, String category) {
+        // 创建目录
         String targetPath = super.getCommonFilePath(path, type, category);
-        //// 执行写入
+        // 执行写入
         String filePath = config.getBasePath() + targetPath;
         String remoteDir = config.getBasePath() + getRemoteDir(type, category);
         //filePath = getFilePath(path);
@@ -52,6 +53,23 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
         // 拼接返回路径
         return config.getDomain() + targetPath;
     }
+
+    @Override
+    public FileUploadRespVO upload(byte[] content, String path, String type, String category) {
+        // 创建目录
+        String targetPath = super.getCommonFilePath(path, type, category);
+        // 执行写入
+        String filePath = config.getBasePath() + targetPath;
+        String remoteDir = config.getBasePath() + getRemoteDir(type, category);
+        //filePath = getFilePath(path);
+        File file = FileUtils.createTempFile(content);
+        // 确保远程路径存在
+        createRemoteDirIfNotExists(remoteDir);
+        sftp.upload(filePath, file);
+        // 返回
+        return new FileUploadRespVO().setPath(filePath).setUrl(config.getDomain() + targetPath);
+    }
+
 
     @Override
     public void uploadForSpider(byte[] content, String path, String name) {
@@ -65,9 +83,7 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
 
     @Override
     public void delete(String path, String type, String category) {
-        String targetPath = super.getCommonFilePath(path, type, category);
-        String filePath = config.getBasePath() + targetPath;
-        sftp.delFile(filePath);
+        sftp.delFile(path);
     }
 
     @Override

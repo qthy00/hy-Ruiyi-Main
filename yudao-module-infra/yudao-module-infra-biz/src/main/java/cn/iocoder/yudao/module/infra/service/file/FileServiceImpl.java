@@ -13,6 +13,7 @@ import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReq
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO;
 import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
 import cn.iocoder.yudao.module.infra.dal.mysql.file.FileMapper;
@@ -70,56 +71,51 @@ public class FileServiceImpl implements FileService {
     private RestTemplate restTemplate;
 
     @Override
-    public PageResult<FileDO> getFilePage(FilePageReqVO pageReqVO) {
-        return fileMapper.selectPage(pageReqVO);
+    public PageResult<FileMgrDO> getFilePage(FilePageReqVO pageReqVO) {
+        return fileMgrMapper.selectPage(pageReqVO);
     }
 
     @Override
     @SneakyThrows
     @Transactional(rollbackFor = Exception.class)
-    public String createFile(String name, String path, byte[] content, String category) {
-        // 计算默认的 path 名
-        String type = FileTypeUtils.getMineType(content, name);
-        if (StrUtil.isEmpty(path)) {
-
-            // 获取文件Md5值
-            String md5Hex = hyMd5Api.getMd5(content);
-
-            // 情况一：如果存在 name，则优先使用 name 的后缀
-            if (StrUtil.isNotBlank(name)) {
-                String extName = FileNameUtil.extName(name);
-                path = StrUtil.isBlank(extName) ? md5Hex : md5Hex + "." + extName;
-            } else {
-                // 情况二：基于 content 计算
-                path = md5Hex + '.' + FileTypeUtil.getType(new ByteArrayInputStream(content));
-            }
-            // 原代码 // path = FileUtils.generatePath(content, name);
-
+    public String createFile(String name, String md5, byte[] content, String category) {
+        // 获取文件Md5值
+        String md5Name = "";
+        if (StrUtil.isEmpty(md5)) {
+            md5 = hyMd5Api.getMd5(content);
+            md5Name = getNewName(name, md5, content);
         }
-        // 校验 path 不存在
-        String url = validatePathExists(path);
-        if (StrUtil.isNotEmpty(url)) {
-            return url;
+        // 校验 md5 不存在
+        FileMgrDO fileDO = validateMd5Exists(md5);
+        if (fileDO != null) {
+            // 优先返回 mUrl，如果为空则返回 url
+            return fileDO.getMUrl() != null && !fileDO.getMUrl().isBlank()
+                    ? fileDO.getMUrl()
+                    : fileDO.getUrl();
         }
-        // 如果 name 为空，则使用 path 填充
+
+        // 如果 name 为空，则使用md5值命名
         if (StrUtil.isEmpty(name)) {
-            name = path;
+            name = md5Name;
         }
+        // 获取文件类型
+        String type = FileTypeUtils.getMineType(content, name);
         // 上传到文件存储器
         FileClient client = fileConfigService.getMasterFileClient();
         Assert.notNull(client, "客户端(master) 不能为空");
-        url = client.upload(content, path, type, category);
+        FileUploadRespVO respVO = client.upload(content, md5Name, type, category);
         // 保存到数据库
-        FileDO file = new FileDO()
+        FileMgrDO file = new FileMgrDO()
                 .setConfigId(client.getId())
                 .setName(name)
-                .setPath(path)
-                .setUrl(url)
+                .setMd5(md5)
+                .setPath(respVO.getPath())
+                .setUrl(respVO.getUrl())
                 .setType(type)
                 .setSize(content.length)
                 .setCategory(category);
-        fileMapper.insert(file);
-        return url;
+        fileMgrMapper.insert(file);
+        return respVO.getUrl();
     }
 
     @Override
@@ -132,42 +128,35 @@ public class FileServiceImpl implements FileService {
     @Override
     public void deleteFile(Long id) throws Exception {
         // 校验存在
-        FileDO file = validateFileExists(id);
+        FileMgrDO file = validateFileExists(id);
 
-        // 从文件存储器中删除
-        FileClient client = fileConfigService.getFileClient(file.getConfigId());
-        Assert.notNull(client, "客户端({}) 不能为空", file.getConfigId());
-        // 删除文件
-        client.delete(file.getPath(), file.getType(), file.getCategory());
+        //// 从文件存储器中删除
+        //FileClient client = fileConfigService.getFileClient(file.getConfigId());
+        //Assert.notNull(client, "客户端({}) 不能为空", file.getConfigId());
+        //// 删除文件
+        //client.delete(file.getPath(), file.getType(), file.getCategory());
 
         // 删除记录
-        fileMapper.deleteById(id);
+        fileMgrMapper.deleteById(id);
     }
 
-    private FileDO validateFileExists(Long id) {
-        FileDO fileDO = fileMapper.selectById(id);
+    private FileMgrDO validateFileExists(Long id) {
+        FileMgrDO fileDO = fileMgrMapper.selectById(id);
         if (fileDO == null) {
             throw exception(FILE_NOT_EXISTS);
         }
         return fileDO;
     }
 
-    private String validatePathExists(String path) {
-        FileDO fileDO = fileMapper.selectByPath(path);
-        if (fileDO != null) {
-            return fileDO.getUrl();
-        }
-        return null;
-    }
-
-    private String validateMd5Exists(String md5) {
+    private FileMgrDO validateMd5Exists(String md5) {
         FileMgrDO fileDO = fileMgrMapper.selectByMd5(md5);
-        if (fileDO != null && !fileDO.getMUrl().isBlank()) {
-            return fileDO.getMUrl();
-        } else if (fileDO != null) {
-            return "NOT_EXISTS";
+        if (fileDO == null) {
+            return null;
         }
-        return null;
+        if (fileDO.getDeleted()) {
+            fileMgrMapper.updateByIdRecycle(fileDO.getId());
+        }
+        return fileDO;
     }
 
     @Override
@@ -201,9 +190,12 @@ public class FileServiceImpl implements FileService {
                 // 获取文件Md5值
                 String md5 = hyMd5Api.getMd5(fileBytes);
                 // 校验 md5 不存在
-                url = validateMd5Exists(md5);
-                if (StrUtil.isNotEmpty(url)) {
-                    return url;
+                FileMgrDO file = validateMd5Exists(md5);
+                if (file != null) {
+                    // 优先返回 mUrl，如果为空则返回 url
+                    return file.getMUrl() != null && !file.getMUrl().isBlank()
+                            ? file.getMUrl()
+                            : file.getUrl();
                 }
                 // 生成文件路径
                 String newName = getNewName(name, md5, fileBytes);
@@ -254,7 +246,7 @@ public class FileServiceImpl implements FileService {
             }
             // 3. 获取字节数组
             fileBytes = response.getBody();
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("下载文件失败, Status: " + e.getMessage());
             return null;
         }
@@ -266,10 +258,11 @@ public class FileServiceImpl implements FileService {
 
         // 获取文件Md5值 并校验 md5 是否已存在
         String md5 = hyMd5Api.getMd5(fileBytes);
-        FileMgrDO existingFile = fileMgrMapper.selectByMd5(md5);
-        if (existingFile != null && StrUtil.isNotBlank(existingFile.getMUrl())) {
-            return existingFile.getMUrl();
+        FileMgrDO file = validateMd5Exists(md5);
+        if (file != null && file.getMUrl() != null && !file.getMUrl().isBlank()) {
+            return file.getMUrl();
         }
+
 
         // 返回文件类型
         String type = FileTypeUtils.getMineType(fileBytes, name);
@@ -295,22 +288,21 @@ public class FileServiceImpl implements FileService {
         }
 
         // 4. 将字节数组保存到本地文件
-        saveFileToLocal(fileBytes, mFileBytes, localPath, newName, mName, existingFile);
+        saveFileToLocal(fileBytes, mFileBytes, localPath, newName, mName, file);
 
         // 5. 返回文件 URL
         url = path.replace(this.rootDir, this.accessUrl);
         mUrl = mPath.replace(this.rootDir, this.accessUrl);
 
         // 6. 保存文件信息到数据库
-        if(existingFile == null){
+        if (file == null) {
             saveFileToDatabase(name, md5, path, url, type, fileBytes.length, mMd5, mPath, mUrl, mFileBytes);
-        }else if(mFileBytes != null){
-            updateFileToDatabase(existingFile.getId(), name, mMd5, mPath, mUrl, mFileBytes);
+        } else if (mFileBytes != null) {
+            updateFileToDatabase(file.getId(), name, mMd5, mPath, mUrl, mFileBytes);
         }
 
         return StrUtil.isNotBlank(mUrl) ? mUrl : url;
     }
-
 
 
     private byte[] addWatermarkIfNeeded(byte[] fileBytes, FilePropertiesVO properties, String name) {
@@ -396,7 +388,7 @@ public class FileServiceImpl implements FileService {
     private String getNewName(String name, String md5, byte[] content, String extName) {
         String newName;
         // 情况一：如果存在 name，则优先使用 name 的后缀
-        if(extName != null){
+        if (extName != null) {
             newName = md5 + "." + extName;
         } else if (StrUtil.isNotBlank(name)) {
             extName = FileNameUtil.extName(name);
@@ -413,11 +405,11 @@ public class FileServiceImpl implements FileService {
     }
 
     private void saveFileToLocal(byte[] fileBytes, byte[] mFileBytes, String localPath, String name, String mName, FileMgrDO existingFile) {
-        if ("dev".equals(this.env)) {
+        if ("local".equals(this.env)) {
             FileClient client = fileConfigService.getMasterFileClient();
             Assert.notNull(client, "客户端(master) 不能为空");
             try {
-                if(existingFile == null){
+                if (existingFile == null) {
                     client.uploadForSpider(fileBytes, localPath, name);
                 }
 
@@ -428,12 +420,12 @@ public class FileServiceImpl implements FileService {
                 log.error("文件上传失：{}", e.getMessage());
             }
         } else {
-            if(existingFile == null){
-                FileUtil.writeBytes(fileBytes, "D:\\"+localPath + name);
+            if (existingFile == null) {
+                FileUtil.writeBytes(fileBytes, "D:\\" + localPath + name);
             }
 
             if (mFileBytes != null) {
-                FileUtil.writeBytes(mFileBytes, "D:\\"+localPath + mName);
+                FileUtil.writeBytes(mFileBytes, "D:\\" + localPath + mName);
             }
         }
     }

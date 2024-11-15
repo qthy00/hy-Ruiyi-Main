@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.infra.framework.file.core.client.s3;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.AbstractFileClient;
 import io.minio.*;
 import io.minio.http.Method;
@@ -87,7 +88,7 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
     }
 
     @Override
-    public String upload(byte[] content, String path, String type,String category) throws Exception {
+    public String uploadBak(byte[] content, String path, String type,String category) throws Exception {
         // 执行上传
         client.putObject(PutObjectArgs.builder()
                 .bucket(config.getBucket()) // bucket 必须传递
@@ -97,6 +98,19 @@ public class S3FileClient extends AbstractFileClient<S3FileClientConfig> {
                 .build());
         // 拼接返回路径
         return config.getDomain() + "/" + path;
+    }
+
+    @Override
+    public FileUploadRespVO upload(byte[] content, String path, String type, String category) throws Exception {
+        // 执行上传
+        client.putObject(PutObjectArgs.builder()
+                .bucket(config.getBucket()) // bucket 必须传递
+                .contentType(type)
+                .object(path) // 相对路径作为 key
+                .stream(new ByteArrayInputStream(content), content.length, -1) // 文件内容
+                .build());
+        // 拼接返回路径
+        return new FileUploadRespVO().setPath("").setUrl(config.getDomain() + "/" + path);
     }
 
     @Override

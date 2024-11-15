@@ -6,6 +6,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.ftp.Ftp;
 import cn.hutool.extra.ftp.FtpException;
 import cn.hutool.extra.ftp.FtpMode;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.AbstractFileClient;
 
 import java.io.ByteArrayInputStream;
@@ -38,7 +39,7 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
     }
 
     @Override
-    public String upload(byte[] content, String path, String type,String category) {
+    public String uploadBak(byte[] content, String path, String type,String category) {
         // 执行写入
         String filePath = getFilePath(path);
         String fileName = FileUtil.getName(filePath);
@@ -50,6 +51,21 @@ public class FtpFileClient extends AbstractFileClient<FtpFileClientConfig> {
         }
         // 拼接返回路径
         return super.formatFileUrl(config.getDomain(), path);
+    }
+
+    @Override
+    public FileUploadRespVO upload(byte[] content, String path, String type, String category) {
+        // 执行写入
+        String filePath = getFilePath(path);
+        String fileName = FileUtil.getName(filePath);
+        String dir = StrUtil.removeSuffix(filePath, fileName);
+        ftp.reconnectIfTimeout();
+        boolean success = ftp.upload(dir, fileName, new ByteArrayInputStream(content));
+        if (!success) {
+            throw new FtpException(StrUtil.format("上传文件到目标目录 ({}) 失败", filePath));
+        }
+        // 拼接返回路径
+        return new FileUploadRespVO().setPath(filePath).setUrl(super.formatFileUrl(config.getDomain(), path));
     }
 
     @Override

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.infra.framework.file.core.client.db;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileContentDO;
 import cn.iocoder.yudao.module.infra.dal.mysql.file.FileContentMapper;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.AbstractFileClient;
@@ -28,12 +29,21 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
     }
 
     @Override
-    public String upload(byte[] content, String path, String type, String category) {
+    public String uploadBak(byte[] content, String path, String type, String category) {
         FileContentDO contentDO = new FileContentDO().setConfigId(getId())
                 .setPath(path).setContent(content);
         fileContentMapper.insert(contentDO);
         // 拼接返回路径
         return super.formatFileUrl(config.getDomain(), path);
+    }
+
+    @Override
+    public FileUploadRespVO upload(byte[] content, String path, String type, String category) {
+        FileContentDO contentDO = new FileContentDO().setConfigId(getId())
+                .setPath(path).setContent(content);
+        fileContentMapper.insert(contentDO);
+
+        return new FileUploadRespVO().setPath("").setUrl(super.formatFileUrl(config.getDomain(), path));
     }
 
     @Override

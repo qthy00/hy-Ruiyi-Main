@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.infra.framework.file.core.client.local;
 
 import cn.hutool.core.io.FileUtil;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.AbstractFileClient;
 import org.dromara.hutool.core.date.DateUtil;
 
@@ -37,7 +38,7 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
     }
 
     @Override
-    public String upload(byte[] content, String path, String type, String category) {
+    public String uploadBak(byte[] content, String path, String type, String category) {
         // 创建目录
         String targetPath = super.getCommonFilePath(path, type, category);
         // 执行写入
@@ -47,6 +48,18 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         // 返回访问路径
         return config.getDomain() + targetPath;
         //return super.formatFileUrl(config.getDomain(), path);
+    }
+
+    @Override
+    public FileUploadRespVO upload(byte[] content, String path, String type, String category) {
+        // 创建目录
+        String targetPath = super.getCommonFilePath(path, type, category);
+        // 执行写入
+        String filePath = config.getBasePath() + targetPath;
+
+        FileUtil.writeBytes(content, filePath);
+        // 返回访问路径
+        return new FileUploadRespVO().setPath(filePath).setUrl(config.getDomain() + targetPath);
     }
 
 
