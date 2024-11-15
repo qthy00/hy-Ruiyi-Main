@@ -405,7 +405,7 @@ public class FileServiceImpl implements FileService {
     }
 
     private void saveFileToLocal(byte[] fileBytes, byte[] mFileBytes, String localPath, String name, String mName, FileMgrDO existingFile) {
-        if ("local".equals(this.env)) {
+        if ("dev".equals(this.env)) {
             FileClient client = fileConfigService.getMasterFileClient();
             Assert.notNull(client, "客户端(master) 不能为空");
             try {
