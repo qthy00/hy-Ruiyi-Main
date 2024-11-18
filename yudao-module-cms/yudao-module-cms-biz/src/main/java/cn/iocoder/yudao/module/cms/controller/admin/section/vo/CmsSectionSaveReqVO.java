@@ -16,7 +16,6 @@ public class CmsSectionSaveReqVO {
     private Long id;
 
     @Schema(description = "小节名", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
-    @NotEmpty(message = "小节名不能为空")
     private String name;
 
     @Schema(description = "所属章节ID", example = "14011")
@@ -25,6 +24,7 @@ public class CmsSectionSaveReqVO {
     @Schema(description = "所属站点ID", example = "32315")
     private Long siteId;
 
+    @Schema(description = "排序", example = "32315")
     private Integer myOrder;
 
 }

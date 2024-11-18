@@ -48,6 +48,13 @@ public class CmsSectionController {
         return success(cmsSectionService.createSection(createReqVO));
     }
 
+    @PostMapping("/create-batch")
+    @Operation(summary = "批量创建章节下的小节")
+    @PreAuthorize("@ss.hasPermission('cms:column-section:create')")
+    public CommonResult<Boolean> createSectionBatch(@Valid @RequestBody List<CmsSectionSaveReqVO> createReqVO) {
+        return success(cmsSectionService.createSectionBatch(createReqVO));
+    }
+
     @PutMapping("/update")
     @Operation(summary = "更新章节下的小节")
     @PreAuthorize("@ss.hasPermission('cms:column-section:update')")

@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.subject;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.stream.CollectorUtil;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterNodeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
@@ -12,6 +14,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
+import org.checkerframework.checker.units.qual.C;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -66,6 +70,33 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean createWithChapters(CmsSubjectWithChapterVO createReqVO) {
+        // 1. 关联已有科目
+        if (createReqVO.getAssociated()) {
+            handleAssociatedSubjects(createReqVO.getSubjectIds(), createReqVO.getCategoryId());
+            return true;
+        }
+        // 2. 新增科目
+        CmsSubjectDO subjectDO = BeanUtils.toBean(createReqVO, CmsSubjectDO.class);
+        Long subjectId = createSubject(subjectDO, createReqVO.getCategoryId());
+        // 3. 将科目关联到其他栏目
+        handleAssociatedCategory(subjectId, createReqVO.getAssociatedCateIds());
+        // 4. 批量新增章节和小节
+        List<CmsChapterSaveReqVO> chapters = createReqVO.getChapters();
+        if (CollUtil.isNotEmpty(chapters)) {
+            chapters.forEach(chapter -> chapter.setSubjectId(subjectId));
+            cmsChapterService.createChapterBatch(createReqVO.getChapters());
+        }
+        return true;
+    }
+
+    @Override
+    public List<CmsSubjectTreeVO> selectAssociatedCate(Long id) {
+        return cmsSubjectMapper.selectAssociatedCate(id);
+    }
+
 
     @Override
     public void updateSubjects(CmsSubjectSaveReqVO updateReqVO) {
@@ -88,7 +119,6 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     }
 
 
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteSubjects(Long id) {
@@ -96,7 +126,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         validateTagsExists(id);
         // 校验是否有章节
         CmsChapterDO chapterDO = cmsChapterService.getChapterBySubjectId(id);
-        if(chapterDO != null){
+        if (chapterDO != null) {
             throw exception(CMS_SUBJECT_HAS_CHAPTER);
         }
         // 删除
@@ -120,6 +150,59 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     public List<CmsSubjectSimpleRespVO> getSubjectsList(Long siteId) {
         CmsSubjectReqVO reqVO = new CmsSubjectReqVO().setSiteId(siteId);
         return BeanUtils.toBean(cmsSubjectMapper.selectList(reqVO), CmsSubjectSimpleRespVO.class);
+
+    }
+
+
+
+    // 批量关联科目和栏目
+    private void handleAssociatedSubjects(List<Long> subjectIds, Long categoryId) {
+        if (CollUtil.isEmpty(subjectIds)) {
+            throw exception(CMS_SUBJECT_ASSOCIATION_EMPTY);
+        }
+        cmsColumnSubjectMapper.insertAssociated(subjectIds, categoryId);
+    }
+    private void handleAssociatedCategory(Long subjectId, List<Long> categoryIds) {
+        if(CollUtil.isNotEmpty(categoryIds)) {
+            cmsColumnSubjectMapper.insertAssociatedCategory(subjectId, categoryIds);
+        }
+    }
+
+
+    private void validateSubjectNameExists(String subjectName, Long siteId) {
+        CmsSubjectDO subject = cmsSubjectMapper.selectOne(
+                CmsSubjectDO::getName, subjectName,
+                CmsSubjectDO::getSiteId, siteId);
+        if (subject != null) {
+            throw exception(CMS_SUBJECT_NAME_EXISTS);
+        }
+    }
+
+    @Override
+    public List<CmsSubjectTreeVO> getSubjectGroupByCategory(Long siteId) {
+        List<CmsSubjectListVO> list = cmsSubjectMapper.selectListWithCateInfo(siteId);
+        // 1. 按 categoryId 分组
+        Map<Long, List<CmsSubjectListVO>> groupedByCategory = list.stream()
+                .collect(Collectors.groupingBy(CmsSubjectListVO::getCategoryId));
+
+        // 2. 将分组结果转换为 List<CmsSubjectTreeVO>
+        return groupedByCategory.entrySet().stream()
+                .map(entry -> {
+                    Long categoryId = entry.getKey();
+                    List<CmsSubjectListVO> subjects = entry.getValue();
+                    // 2.1 将 CmsSubjectListVO 转换为 CmsSubjectTreeVO
+                    List<CmsSubjectTreeVO> subjectVs = BeanUtils.toBean(subjects, CmsSubjectTreeVO.class);
+
+                    // 2.2 构建 CmsSubjectTreeVO
+                    CmsSubjectTreeVO columnSubjectVO = new CmsSubjectTreeVO();
+                    columnSubjectVO.setId(String.valueOf(categoryId));
+                    columnSubjectVO.setName(subjects.getFirst().getCategoryName()); // 使用分组中第一个的分类名
+                    columnSubjectVO.setChildren(subjectVs);
+
+                    return columnSubjectVO;
+                })
+                .collect(Collectors.toList());
+
     }
 
 
@@ -148,7 +231,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
                     chapters.forEach(chapter -> {
                         // 获取小节信息
                         List<CmsSectionRespVO> sections = nodesBySection.getOrDefault(chapter.getId(), Collections.emptyList());
-                        sections.forEach(section ->{
+                        sections.forEach(section -> {
                             section.setChapterName(chapter.getName());
                         });
                         chapter.setSectionList(sections);
@@ -167,7 +250,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     }
 
     @Override
-    public List<CmsSubjectTreeVO>getSubjectTree(Long categoryId) {
+    public List<CmsSubjectTreeVO> getSubjectTree(Long categoryId) {
         // 获取科目信息
         List<CmsSubjectRespVO> subjects = self.getSubjectsByCateId(categoryId);
         // 获取所有章节和小节信息，减少数据库查询次数
@@ -194,7 +277,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         Long subjectId = createReqVO.getSubjectId();
         Long chapterId = createReqVO.getChapterId();
 
-        if(subjectId == 0){
+        if (subjectId == 0) {
             CmsSubjectSaveReqVO subjectVO = new CmsSubjectSaveReqVO()
                     .setName(createReqVO.getSubjectName())
                     .setCategoryId(createReqVO.getCategoryId())
@@ -204,7 +287,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
 
         // 创建和插入章节
-        if(chapterId == 0 &&( createReqVO.getChapterName() != null && !createReqVO.getChapterName().isEmpty())){
+        if (chapterId == 0 && (createReqVO.getChapterName() != null && !createReqVO.getChapterName().isEmpty())) {
             CmsChapterSaveReqVO chapterVO = new CmsChapterSaveReqVO()
                     .setName(createReqVO.getChapterName())
                     .setSubjectId(subjectId)
@@ -213,7 +296,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
 
         Long sectionId = 0L;
-        if(createReqVO.getSectionName() != null && !createReqVO.getSectionName().isEmpty()){
+        if (createReqVO.getSectionName() != null && !createReqVO.getSectionName().isEmpty()) {
             // 创建和插入小节
             CmsSectionSaveReqVO sectionVO = new CmsSectionSaveReqVO()
                     .setChapterId(chapterId)
@@ -235,11 +318,12 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     private Long createNewSubject(CmsSubjectSaveReqVO createReqVO) {
         CmsSubjectDO createObj = BeanUtils.toBean(createReqVO, CmsSubjectDO.class);
         cmsSubjectMapper.insert(createObj);
-        if(createReqVO.getCategoryId() != null && createReqVO.getCategoryId() > 0){
+        if (createReqVO.getCategoryId() != null && createReqVO.getCategoryId() > 0) {
             self.createColumnSubjectAss(createObj.getId(), createReqVO.getCategoryId());
         }
         return createObj.getId();
     }
+
     //已经有同名科目存在的时候，检查是否已经建立相应的栏目和科目关系
     @Override
     @TenantIgnore
@@ -280,8 +364,13 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
                 .setChildren(children);
     }
 
-
-
-
+    // 创建单个科目
+    private Long createSubject(CmsSubjectDO subject, Long categoryId) {
+        validateSubjectNameExists(subject.getName(), subject.getSiteId());
+        cmsSubjectMapper.insert(subject);
+        // 创建科目与栏目的关联关系
+        cmsColumnSubjectMapper.insertAssociated(List.of(subject.getId()), categoryId);
+        return subject.getId();
+    }
 
 }

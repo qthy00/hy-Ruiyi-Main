@@ -36,4 +36,7 @@ public class CmsSubjectRespVO {
     @Schema(description = "章节列表")
     private List<CmsChapterNodeVO> chapterList;
 
+    @Schema(description = "关联栏目")
+    private List<CmsSubjectTreeVO> associatedCateTags;
+
 }

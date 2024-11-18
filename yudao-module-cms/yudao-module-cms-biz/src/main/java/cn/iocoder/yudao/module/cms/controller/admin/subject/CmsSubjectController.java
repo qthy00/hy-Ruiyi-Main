@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.subject;
 
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
+import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -10,20 +11,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
 import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
-import java.io.IOException;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import java.util.*;
+
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
@@ -42,7 +35,6 @@ public class CmsSubjectController {
     private CmsSubjectService cmsSubjectService;
 
 
-
     @GetMapping("/tree")
     @Operation(summary = "获得科目树，科目-章节-小节级联")
     @Parameter(name = "id", description = "栏目ID", required = true)
@@ -57,6 +49,14 @@ public class CmsSubjectController {
     @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:create')")
     public CommonResult<CmsSubjectTreeSaveRespVO> addClassifications(@Valid @RequestBody CmsSubjectTreeSaveVO createReqVO) {
         return success(cmsSubjectService.addClassifications(createReqVO));
+    }
+
+
+    @PostMapping("/createWithChapters")
+    @Operation(summary = "创建科目（包含章节小节信息）")
+    @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:create')")
+    public CommonResult<Boolean> createWithChapters(@Valid @RequestBody CmsSubjectWithChapterVO createReqVO) {
+        return success(cmsSubjectService.createWithChapters(createReqVO));
     }
 
 
@@ -98,7 +98,9 @@ public class CmsSubjectController {
     @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:query')")
     public CommonResult<CmsSubjectRespVO> getTags(@RequestParam("id") Long id) {
         CmsSubjectDO tags = cmsSubjectService.getSubjects(id);
-        return success(BeanUtils.toBean(tags, CmsSubjectRespVO.class));
+        CmsSubjectRespVO respVO = BeanUtils.toBean(tags, CmsSubjectRespVO.class);
+        respVO.setAssociatedCateTags(cmsSubjectService.selectAssociatedCate(id));
+        return success(respVO);
     }
 
     @GetMapping("/page")
@@ -109,14 +111,23 @@ public class CmsSubjectController {
         return success(respVO);
     }
 
-    @GetMapping("/list")
-    @Operation(summary = "获得所有科目列表")
+    @GetMapping("/simple-list")
+    @Operation(summary = "获得所有科目列表简单信息")
     @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:query')")
     @Parameter(name = "siteId", description = "所属站点")
     public CommonResult<List<CmsSubjectSimpleRespVO>> getSubjectsList(@RequestParam("siteId") Long siteId) {
         List<CmsSubjectSimpleRespVO> respVO = cmsSubjectService.getSubjectsList(siteId);
         return success(respVO);
     }
+
+    @GetMapping("/list")
+    @Operation(summary = "获得所有科目列表简单信息")
+    @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:query')")
+    @Parameter(name = "siteId", description = "所属站点")
+    public CommonResult<List<CmsSubjectTreeVO>> getSubjectGroupByCategory(@RequestParam("siteId") Long siteId) {
+        return success(cmsSubjectService.getSubjectGroupByCategory(siteId));
+    }
+
 
 
 

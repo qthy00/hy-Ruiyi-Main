@@ -8,8 +8,24 @@
     </insert>
 
 
+    <insert id="insertAssociated">
+        INSERT IGNORE INTO `cms_column_cate_subject` (`category_id`, `subject_id`)
+        VALUES
+        <foreach collection="subjectIds" item="subjectId" separator=",">
+            (#{categoryId}, #{subjectId})
+        </foreach>
+    </insert>
 
-<!--    <delete id="deleteAssociationBySubjectId" parameterType="java.lang.Long">-->
+    <insert id="insertAssociatedCategory">
+        INSERT IGNORE INTO `cms_column_cate_subject` (`category_id`, `subject_id`)
+        VALUES
+        <foreach collection="categoryIds" item="categoryId" separator=",">
+            (#{categoryId}, #{subjectId})
+        </foreach>
+    </insert>
+
+
+    <!--    <delete id="deleteAssociationBySubjectId" parameterType="java.lang.Long">-->
 <!--        DELETE FROM `cms_column_cate_subject`-->
 <!--        WHERE `subject_id` = #{subjectId}-->
 <!--    </delete>-->

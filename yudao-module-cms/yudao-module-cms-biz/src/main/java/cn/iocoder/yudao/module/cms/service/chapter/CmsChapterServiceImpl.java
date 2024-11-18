@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.chapter;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
@@ -11,6 +13,7 @@ import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.velocity.runtime.directive.contrib.For;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -66,6 +69,21 @@ public class CmsChapterServiceImpl implements CmsChapterService {
         } else {
             return existingChapter.getId();
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean createChapterBatch(List<CmsChapterSaveReqVO> createReqVO) {
+        for (CmsChapterSaveReqVO reqVO : createReqVO) {
+            Long chapterId = createChapter(reqVO);
+            List<CmsSectionSaveReqVO> sections = reqVO.getSections();
+            if (CollUtil.isNotEmpty(sections)) {
+                // 批量创建小节
+                sections.forEach(section -> section.setChapterId(chapterId));
+                cmsSectionService.createSectionBatch(sections);
+            }
+        }
+        return true;
     }
 
     @Override
@@ -197,4 +215,6 @@ public class CmsChapterServiceImpl implements CmsChapterService {
 
         return resp;
     }
+
+
 }

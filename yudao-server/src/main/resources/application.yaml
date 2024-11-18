@@ -254,7 +254,6 @@ yudao:
       - tmp_report_data_income
       - cms_column_cate_subject
       - cms_info_exam_assign
-      - cms_column_cate_subject
   sms-code: # 短信验证码相关的配置项
     expire-times: 10h # 过期时间
     send-frequency: 1m # 短信发送频率

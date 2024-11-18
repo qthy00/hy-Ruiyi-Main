@@ -27,7 +27,11 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-11-18 18:16
+ **/
 @Tag(name = "管理后台 - 章节")
 @RestController
 @RequestMapping("/cms/chapter")
@@ -42,6 +46,13 @@ public class CmsChapterController {
     @PreAuthorize("@ss.hasPermission('cms:column-chapter:create')")
     public CommonResult<Long> createChapter(@Valid @RequestBody CmsChapterSaveReqVO createReqVO) {
         return success(cmsChapterService.createChapter(createReqVO));
+    }
+
+    @PostMapping("/create-batch")
+    @Operation(summary = "创建章节")
+    @PreAuthorize("@ss.hasPermission('cms:column-chapter:create')")
+    public CommonResult<Boolean> createChapterBatch(@Valid @RequestBody List<CmsChapterSaveReqVO> createReqVO) {
+        return success(cmsChapterService.createChapterBatch(createReqVO));
     }
 
     @PutMapping("/update")

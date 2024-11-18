@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.chapter;
 
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import jakarta.validation.*;
@@ -63,4 +64,7 @@ public interface CmsChapterService {
      * @return 章节列表
      */
     List<AppCmsChapterRespVO> getMistakesChapterList(AppMistakeChapterReqVO reqVO);
+
+    Boolean createChapterBatch(List<CmsChapterSaveReqVO> createReqVO);
+
 }

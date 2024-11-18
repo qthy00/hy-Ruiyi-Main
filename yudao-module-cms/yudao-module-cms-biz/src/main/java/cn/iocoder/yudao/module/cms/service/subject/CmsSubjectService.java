@@ -1,10 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.subject;
 
-import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
 import java.util.List;
 
@@ -44,6 +42,8 @@ public interface CmsSubjectService {
      * @return 科目
      */
     CmsSubjectDO getSubjects(Long id);
+
+    List<CmsSubjectTreeVO> getSubjectGroupByCategory(Long siteId);
 
     /**
      * 获得科目分页
@@ -109,5 +109,7 @@ public interface CmsSubjectService {
     List<CmsSubjectSimpleRespVO> getSubjectsList(Long siteId);
 
 
+    Boolean createWithChapters(CmsSubjectWithChapterVO createReqVO);
 
+    List<CmsSubjectTreeVO> selectAssociatedCate(Long id);
 }

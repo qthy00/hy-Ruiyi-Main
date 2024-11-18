@@ -1,9 +1,12 @@
 package cn.iocoder.yudao.module.cms.service.section;
 
+import cn.hutool.log.Log;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.*;
@@ -15,6 +18,7 @@ import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_SECTION_EXISTS;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_SECTION_NOT_EXISTS;
 
 /**
@@ -24,6 +28,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_SECTION_N
  */
 @Service
 @Validated
+@Slf4j
 public class CmsSectionServiceImpl implements CmsSectionService {
 
     @Resource
@@ -45,6 +50,20 @@ public class CmsSectionServiceImpl implements CmsSectionService {
             return existingSection.getId();
         }
     }
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean createSectionBatch(List<CmsSectionSaveReqVO> createReqVO) {
+        try {
+            cmsSectionMapper.insertBatch(BeanUtils.toBean(createReqVO, CmsSectionDO.class));
+        }catch (Exception e){
+            log.error("批量插入失败: {}", e.getMessage());
+            throw exception(CMS_SECTION_EXISTS);
+        }
+        return true;
+    }
+
 
     @Override
     public void updateSection(CmsSectionSaveReqVO updateReqVO) {

@@ -59,4 +59,7 @@ public interface CmsSectionService {
      * @return 小节列表
      */
     List<AppCmsSectionRespVO> getMistakesSectionList(AppMistakeChapterReqVO reqVO);
+
+
+    Boolean createSectionBatch(List<CmsSectionSaveReqVO> createReqVO);
 }

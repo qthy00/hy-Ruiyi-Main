@@ -1,8 +1,12 @@
 package cn.iocoder.yudao.module.cms.controller.admin.chapter.vo;
 
+import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionSaveReqVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import jakarta.validation.constraints.*;
+
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -26,5 +30,7 @@ public class CmsChapterSaveReqVO {
     private Long siteId;
 
     private Integer myOrder;
+
+    private List<CmsSectionSaveReqVO> sections;
 
 }

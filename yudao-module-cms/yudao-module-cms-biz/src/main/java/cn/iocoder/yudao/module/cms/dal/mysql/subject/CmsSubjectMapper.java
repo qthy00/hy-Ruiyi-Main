@@ -3,11 +3,11 @@ package cn.iocoder.yudao.module.cms.dal.mysql.subject;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 /**
@@ -34,4 +34,8 @@ public interface CmsSubjectMapper extends BaseMapperX<CmsSubjectDO> {
 
     List<CmsSubjectRespVO> getSubjectsByCateId(@Param("categoryId") Long categoryId);
 
+    List<CmsSubjectListVO> selectListWithCateInfo(@Param("siteId") Long siteId);
+
+
+    List<CmsSubjectTreeVO> selectAssociatedCate(@Param("id") Long id);
 }
