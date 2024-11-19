@@ -135,6 +135,9 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
         delete(tName, id);
     };
 
+    @Delete("DELETE FROM cms_info_exam_assign WHERE info_id = #{id}")
+    void delAssignInfo(@Param("id") Long id);
+
     @Delete("DELETE FROM ${tableName} WHERE id = #{id}")
     void delete(@Param("tableName") String tableName, @Param("id") Long id);
 
@@ -246,4 +249,12 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     }
 
 
+    @Select("SELECT * FROM cms_info_exam_assign WHERE cms_info_exam_assign.subject_id = #{id}")
+    Object validateExistsBySubjectId(@Param("id") Long id);
+
+    @Select("SELECT * FROM cms_info_exam_assign WHERE cms_info_exam_assign.chapter_id = #{id}")
+    Object validateExistsByChapterId(@Param("id") Long id);
+
+    @Select("SELECT * FROM cms_info_exam_assign WHERE cms_info_exam_assign.section_id = #{id}")
+    Object validateExistsBySectionId(@Param("id") Long id);
 }

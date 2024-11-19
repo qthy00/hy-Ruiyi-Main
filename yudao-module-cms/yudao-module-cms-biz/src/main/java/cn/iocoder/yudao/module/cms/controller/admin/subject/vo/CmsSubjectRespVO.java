@@ -4,6 +4,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterNodeVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import com.alibaba.excel.annotation.*;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -38,5 +40,8 @@ public class CmsSubjectRespVO {
 
     @Schema(description = "关联栏目")
     private List<CmsSubjectTreeVO> associatedCateTags;
+
+    @Schema(description = "考试信息")
+    private CmsSubjectWithChapterVO.SubjectInfo info;
 
 }

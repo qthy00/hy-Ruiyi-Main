@@ -8,6 +8,8 @@ import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
 
+import java.util.List;
+
 /**
  * 文件 Service 接口
  *
@@ -47,7 +49,7 @@ public interface FileService {
      *
      * @param id 编号
      */
-    void deleteFile(Long id) throws Exception;
+    void deleteFile(List<Long> ids);
 
     /**
      * 获得文件内容

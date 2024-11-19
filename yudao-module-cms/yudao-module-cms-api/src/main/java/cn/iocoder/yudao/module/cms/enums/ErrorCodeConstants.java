@@ -45,17 +45,20 @@ public interface ErrorCodeConstants {
 
     // ========== 科目 编号 3_003_000 ==========
     ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(3_003_001, "科目不存在！");
-    ErrorCode CMS_SUBJECT_NAME_EXISTS = new ErrorCode(3_003_001, "已存在同名科目，请更换科目名后重试。");
-    ErrorCode CMS_SUBJECT_HAS_CHAPTER = new ErrorCode(3_003_002, "科目下还有章节，无法直接删除！");
-    ErrorCode CMS_SUBJECT_ASSOCIATION_EMPTY = new ErrorCode(3_002_003, "关联科目不能为空");
+    ErrorCode CMS_SUBJECT_NAME_EXISTS = new ErrorCode(3_003_002, "已存在同名科目，请更换科目名后重试。");
+    ErrorCode CMS_SUBJECT_HAS_CHAPTER = new ErrorCode(3_003_003, "科目下还有章节，无法直接删除！");
+    ErrorCode CMS_SUBJECT_ASSOCIATION_EMPTY = new ErrorCode(3_002_004, "关联科目不能为空");
+    ErrorCode CMS_SUBJECT_HAS_CONTENT = new ErrorCode(3_002_005, "该科目下存在相关联的题目，无法直接删除。");
 
     // ========== 章节 编号 3_004_000 ==========
     ErrorCode CMS_CHAPTER_NOT_EXISTS = new ErrorCode(3_004_001, "章节不存在");
     ErrorCode CMS_CHAPTER_HAS_SECTION = new ErrorCode(3_004_002, "章节下还有小节，无法直接删除！");
+    ErrorCode CMS_CHAPTER_HAS_CONTENT = new ErrorCode(3_004_002, "该章节下存在相关联的题目，无法直接删除！");
 
     // ========== 章节下的小节 编号 3_005_000 ==========
     ErrorCode CMS_SECTION_NOT_EXISTS = new ErrorCode(3_005_001, "章节下的小节不存在");
     ErrorCode CMS_SECTION_EXISTS = new ErrorCode(3_005_001, "含有已存在的小节，请检查后重新提交");
+    ErrorCode CMS_SECTION_HAS_CONTENT = new ErrorCode(3_005_001, "该小节下存在相关联的题目，无法直接删除！");
 
 
 

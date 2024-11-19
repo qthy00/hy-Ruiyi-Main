@@ -158,7 +158,6 @@ public class CmsColumnController {
         List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(reqVO);
         // 只返回 id、name 等精简字段
         return success(BeanUtils.toBean(list, CmsColumnSimpleRespVO.class));
-
     }
 
     @GetMapping("/export-excel")

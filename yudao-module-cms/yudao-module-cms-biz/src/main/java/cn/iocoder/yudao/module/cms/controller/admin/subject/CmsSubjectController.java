@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.subject;
 
 import cn.hutool.log.Log;
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import org.springframework.web.bind.annotation.*;
@@ -101,6 +102,7 @@ public class CmsSubjectController {
         CmsSubjectDO tags = cmsSubjectService.getSubjects(id);
         CmsSubjectRespVO respVO = BeanUtils.toBean(tags, CmsSubjectRespVO.class);
         respVO.setAssociatedCateTags(cmsSubjectService.selectAssociatedCate(id));
+        respVO.setInfo(JsonUtils.parseObject(tags.getProperties(), CmsSubjectWithChapterVO.SubjectInfo.class));
         return success(respVO);
     }
 

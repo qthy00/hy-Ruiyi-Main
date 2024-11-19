@@ -36,6 +36,7 @@ import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.FILE_NOT_EXISTS;
@@ -126,9 +127,12 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
-    public void deleteFile(Long id) throws Exception {
+    @Transactional
+    public void deleteFile(List<Long> ids) {
+        fileMgrMapper.deleteBatchIds(ids);
         // 校验存在
-        FileMgrDO file = validateFileExists(id);
+        //FileMgrDO file = validateFileExists(id);
+
 
         //// 从文件存储器中删除
         //FileClient client = fileConfigService.getFileClient(file.getConfigId());
@@ -137,7 +141,7 @@ public class FileServiceImpl implements FileService {
         //client.delete(file.getPath(), file.getType(), file.getCategory());
 
         // 删除记录
-        fileMgrMapper.deleteById(id);
+        //fileMgrMapper.deleteById(id);
     }
 
     private FileMgrDO validateFileExists(Long id) {

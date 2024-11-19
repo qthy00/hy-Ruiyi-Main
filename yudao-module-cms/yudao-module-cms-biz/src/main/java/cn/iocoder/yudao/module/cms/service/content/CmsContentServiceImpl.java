@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_SUBJECT_HAS_CONTENT;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_EXISTS;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getUserId;
@@ -120,7 +121,7 @@ public class CmsContentServiceImpl implements CmsContentService {
             // 删除
             cmsContentMapper.deleteRecycleContent(id, deleteReqVO.getTableName());
             //清空相关标签
-            cmsColumnInfoTagMapper.deleteByInfoId(id, deleteReqVO.getSiteId(), deleteReqVO.getTableName());
+            cmsContentMapper.delAssignInfo(id);
         }
 
     }

@@ -38,4 +38,6 @@ public class CmsSubjectDO extends BaseDO {
 
     private Integer myOrder;
 
+    private String properties;
+
 }

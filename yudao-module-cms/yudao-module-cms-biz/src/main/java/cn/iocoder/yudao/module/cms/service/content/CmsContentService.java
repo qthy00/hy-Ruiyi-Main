@@ -103,4 +103,5 @@ public interface CmsContentService {
     List<AppCmsQuestionRespVO> getWrongQuestionList(AppCmsQuestionReqVO reqVO);
 
     List<AppCmsQuestionRespVO> getDayQuestionList(AppCmsQuestionReqVO reqVO);
+
 }

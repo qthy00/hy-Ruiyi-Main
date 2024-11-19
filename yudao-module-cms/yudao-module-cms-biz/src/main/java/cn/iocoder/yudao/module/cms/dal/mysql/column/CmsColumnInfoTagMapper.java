@@ -21,12 +21,4 @@ public interface CmsColumnInfoTagMapper extends BaseMapperX<CmsColumnInfoTagDO> 
 
 
 
-    @Delete("delete from cms_column_info_tag " +
-            "where info_id = #{id}" +
-            " and site_id = #{siteId} " +
-            "and table_name = #{tableName}")
-    void deleteByInfoId(@Param("id") Long id,
-                        @Param("siteId") Long siteId,
-                        @Param("tableName") String tableName);
-
 }

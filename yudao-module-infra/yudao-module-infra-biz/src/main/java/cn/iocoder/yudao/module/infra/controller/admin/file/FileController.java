@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
+import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -25,6 +26,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 /**
@@ -65,10 +71,9 @@ public class FileController {
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除文件")
-    @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('infra:file:delete')")
-    public CommonResult<Boolean> deleteFile(@RequestParam("id") Long id) throws Exception {
-        fileService.deleteFile(id);
+    public CommonResult<Boolean> deleteFile(@RequestBody FileDeleteReqVO deleteReqVO) {
+        fileService.deleteFile(deleteReqVO.getIds());
         return success(true);
     }
 
@@ -95,6 +100,28 @@ public class FileController {
             return;
         }
         ServletUtils.writeAttachment(response, path, content);
+    }
+
+    @GetMapping("/download")
+    @PermitAll
+    @Operation(summary = "批量下载文件")
+    public void getFileContent(FileDeleteReqVO deleteReqVO, HttpServletResponse response) throws IOException {
+
+        List<String> fileUrls = deleteReqVO.getFileUrls();
+        response.setContentType("multipart/mixed; boundary=--file-boundary");
+        ServletOutputStream outputStream = response.getOutputStream();
+        for (String fileUrl : fileUrls) {
+            try (InputStream fileStream = new URL(fileUrl).openStream()) {
+                String filename = fileUrl.substring(fileUrl.lastIndexOf("/") + 1);
+                outputStream.write(("--file-boundary\r\n").getBytes());
+                outputStream.write(("Content-Disposition: attachment; filename=" + filename + "\r\n").getBytes());
+                outputStream.write("\r\n".getBytes());
+                fileStream.transferTo(outputStream);
+                outputStream.write("\r\n".getBytes());
+            }
+        }
+        outputStream.write(("--file-boundary--\r\n").getBytes());
+        outputStream.flush();
     }
 
     @GetMapping("/page")

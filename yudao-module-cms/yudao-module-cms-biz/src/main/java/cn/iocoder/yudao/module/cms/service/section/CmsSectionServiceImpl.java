@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.cms.service.section;
 import cn.hutool.log.Log;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -18,8 +20,7 @@ import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_SECTION_EXISTS;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_SECTION_NOT_EXISTS;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 
 /**
  * 章节下的小节 Service 实现类
@@ -33,6 +34,10 @@ public class CmsSectionServiceImpl implements CmsSectionService {
 
     @Resource
     private CmsSectionMapper cmsSectionMapper;
+
+    @Resource
+    private CmsContentMapper cmsContentMapper;
+
 
     @Override
     public Long createSection(CmsSectionSaveReqVO createReqVO) {
@@ -78,13 +83,23 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     public void deleteSection(Long id) {
         // 校验存在
         validateColumnSectionExists(id);
+        // 校验是否有绑定的题目
+        validateContentExists(id);
         // 删除
         cmsSectionMapper.deleteById(id);
     }
 
+
     private void validateColumnSectionExists(Long id) {
         if (cmsSectionMapper.selectById(id) == null) {
             throw exception(CMS_SECTION_NOT_EXISTS);
+        }
+    }
+
+    private void validateContentExists(Long id){
+        Object object = cmsContentMapper.validateExistsBySectionId(id);
+        if(object != null){
+            throw exception(CMS_SECTION_HAS_CONTENT);
         }
     }
 

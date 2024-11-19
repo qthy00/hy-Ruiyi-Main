@@ -100,6 +100,8 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     public void deleteChapter(Long id) {
         // 校验存在
         validateCmsChapterExists(id);
+        // 校验是否有绑定的题目
+        validateContentExists(id);
         // 校验是否有小节
         Optional<CmsSectionDO> sectionDO = Optional.ofNullable(cmsSectionMapper.selectOne(CmsSectionDO::getChapterId, id));
         if (sectionDO.isEmpty()) {
@@ -113,6 +115,13 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     private void validateCmsChapterExists(Long id) {
         if (cmsChapterMapper.selectById(id) == null) {
             throw exception(CMS_CHAPTER_NOT_EXISTS);
+        }
+    }
+
+    private void validateContentExists(Long id){
+        Object object = cmsContentMapper.validateExistsByChapterId(id);
+        if(object != null){
+            throw exception(CMS_CHAPTER_HAS_CONTENT);
         }
     }
 

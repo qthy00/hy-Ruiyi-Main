@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.subject;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.stream.CollectorUtil;
 import cn.hutool.log.Log;
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterNodeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
@@ -13,7 +14,9 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.C;
@@ -59,6 +62,9 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     @Resource
     private CmsSectionService cmsSectionService;
 
+    @Resource
+    private CmsContentMapper cmsContentMapper;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createSubjects(CmsSubjectSaveReqVO createReqVO) {
@@ -81,6 +87,9 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
             handleAssociatedSubjects(createReqVO.getSubjectIds(), createReqVO.getCategoryId());
             return true;
         }
+
+        // 将考试信息转换成JSON存储
+        createReqVO.setProperties(JsonUtils.toJsonString(createReqVO.getInfo()));
         // 2. 新增科目
         CmsSubjectDO subjectDO = BeanUtils.toBean(createReqVO, CmsSubjectDO.class);
         Long subjectId = createSubject(subjectDO, createReqVO.getCategoryId());
@@ -106,6 +115,8 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     public void updateSubjects(CmsSubjectWithChapterVO updateReqVO) {
         // 校验存在
         validateTagsExists(updateReqVO.getId());
+        // 将考试信息转换成JSON存储
+        updateReqVO.setProperties(JsonUtils.toJsonString(updateReqVO.getInfo()));
         // 更新
         CmsSubjectDO updateObj = BeanUtils.toBean(updateReqVO, CmsSubjectDO.class);
         try {
@@ -137,6 +148,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     public void deleteSubjects(Long id, Long categoryId) {
         // 校验存在
         validateTagsExists(id);
+        validateContentExists(id);
         // 校验是否有章节
         CmsChapterDO chapterDO = cmsChapterService.getChapterBySubjectId(id);
         if (chapterDO != null) {
@@ -155,6 +167,13 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     private void validateTagsExists(Long id) {
         if (cmsSubjectMapper.selectById(id) == null) {
             throw exception(CMS_SUBJECT_NOT_EXISTS);
+        }
+    }
+
+    private void validateContentExists(Long id){
+        Object object = cmsContentMapper.validateExistsBySubjectId(id);
+        if(object != null){
+            throw exception(CMS_SUBJECT_HAS_CONTENT);
         }
     }
 
