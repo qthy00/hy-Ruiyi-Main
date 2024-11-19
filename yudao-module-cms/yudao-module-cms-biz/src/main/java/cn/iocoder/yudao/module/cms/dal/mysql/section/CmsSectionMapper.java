@@ -31,7 +31,7 @@ public interface CmsSectionMapper extends BaseMapperX<CmsSectionDO> {
 
     default List<CmsSectionDO> selectListForTree() {
         return selectList(new LambdaQueryWrapperX<CmsSectionDO>()
-                .orderByDesc(CmsSectionDO::getMyOrder));
+                .orderByAsc(CmsSectionDO::getMyOrder, CmsSectionDO::getId));
     };
 
     List<AppCmsSectionRespVO> getMistakesSectionList(@Param("reqVO") AppMistakeChapterReqVO reqVO);

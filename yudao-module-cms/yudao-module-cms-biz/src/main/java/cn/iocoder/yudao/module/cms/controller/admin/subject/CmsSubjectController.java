@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.subject;
 
+import cn.hutool.log.Log;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import org.springframework.web.bind.annotation.*;
@@ -70,7 +71,7 @@ public class CmsSubjectController {
     @PutMapping("/update")
     @Operation(summary = "更新科目")
     @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:update')")
-    public CommonResult<Boolean> updateSubjects(@Valid @RequestBody CmsSubjectSaveReqVO updateReqVO) {
+    public CommonResult<Boolean> updateSubjects(@Valid @RequestBody CmsSubjectWithChapterVO updateReqVO) {
         cmsSubjectService.updateSubjects(updateReqVO);
         return success(true);
     }
@@ -87,8 +88,8 @@ public class CmsSubjectController {
     @Operation(summary = "删除科目")
     @Parameter(name = "id", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:info-exam-subject:delete')")
-    public CommonResult<Boolean> deleteSubjects(@RequestParam("id") Long id) {
-        cmsSubjectService.deleteSubjects(id);
+    public CommonResult<Boolean> deleteSubjects(@RequestParam("id") Long id, @RequestParam("cateId") Long cateId ) {
+        cmsSubjectService.deleteSubjects(id, cateId);
         return success(true);
     }
 

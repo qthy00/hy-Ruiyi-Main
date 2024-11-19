@@ -31,7 +31,7 @@ public interface CmsChapterMapper extends BaseMapperX<CmsChapterDO> {
 
     default List<CmsChapterDO> selectListForTree() {
         return selectList(new LambdaQueryWrapperX<CmsChapterDO>()
-                .orderByDesc(CmsChapterDO::getMyOrder));
+                .orderByAsc(CmsChapterDO::getMyOrder, CmsChapterDO::getId));
     }
 
     default List<CmsChapterDO> selectListBySubjectId(Long subjectId){

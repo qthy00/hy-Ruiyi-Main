@@ -18,11 +18,6 @@ import lombok.*;
 public class CmsColumnSubjectDO {
 
     /**
-     * 编号
-     */
-    @TableId
-    private Long id;
-    /**
      * 标签ID
      */
     private Long subjectId;

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.subject;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.stream.CollectorUtil;
+import cn.hutool.log.Log;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterNodeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
@@ -14,6 +15,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
+import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.C;
 import org.checkerframework.checker.units.qual.N;
 import org.springframework.context.annotation.Lazy;
@@ -40,6 +42,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@Slf4j
 public class CmsSubjectServiceImpl implements CmsSubjectService {
 
     @Resource
@@ -81,7 +84,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         // 2. 新增科目
         CmsSubjectDO subjectDO = BeanUtils.toBean(createReqVO, CmsSubjectDO.class);
         Long subjectId = createSubject(subjectDO, createReqVO.getCategoryId());
-        // 3. 将科目关联到其他栏目
+        // 3. 创建科目与栏目的关联关系
         handleAssociatedCategory(subjectId, createReqVO.getAssociatedCateIds());
         // 4. 批量新增章节和小节
         List<CmsChapterSaveReqVO> chapters = createReqVO.getChapters();
@@ -99,12 +102,22 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
 
     @Override
-    public void updateSubjects(CmsSubjectSaveReqVO updateReqVO) {
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSubjects(CmsSubjectWithChapterVO updateReqVO) {
         // 校验存在
         validateTagsExists(updateReqVO.getId());
         // 更新
         CmsSubjectDO updateObj = BeanUtils.toBean(updateReqVO, CmsSubjectDO.class);
-        cmsSubjectMapper.updateById(updateObj);
+        try {
+            cmsSubjectMapper.updateById(updateObj);
+        } catch (Exception e) {
+            log.error("科目名重复: {}", e.getMessage() ,e);
+            throw exception(CMS_SUBJECT_NAME_EXISTS);
+        }
+        // 删除已有的关联关系再重新创建
+        cmsColumnSubjectMapper.deleteAssociationBySubjectId(updateObj.getId());
+        handleAssociatedCategory(updateObj.getId(), updateReqVO.getAssociatedCateIds());
+
     }
 
 
@@ -121,7 +134,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void deleteSubjects(Long id) {
+    public void deleteSubjects(Long id, Long categoryId) {
         // 校验存在
         validateTagsExists(id);
         // 校验是否有章节
@@ -129,10 +142,14 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         if (chapterDO != null) {
             throw exception(CMS_SUBJECT_HAS_CHAPTER);
         }
-        // 删除
-        cmsSubjectMapper.deleteById(id);
         //解除和栏目的关系
-        self.deleteAssociationBySubjectId(id);
+        cmsColumnSubjectMapper.deleteAssociation(id, categoryId);
+        // 重新查询是否还有其他关联关系
+        int count = cmsColumnSubjectMapper.countBySubjectId(id);
+        if(count == 0) {
+            // 删除
+            cmsSubjectMapper.deleteById(id);
+        }
     }
 
     private void validateTagsExists(Long id) {
@@ -169,13 +186,15 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     }
 
 
-    private void validateSubjectNameExists(String subjectName, Long siteId) {
-        CmsSubjectDO subject = cmsSubjectMapper.selectOne(
-                CmsSubjectDO::getName, subjectName,
-                CmsSubjectDO::getSiteId, siteId);
-        if (subject != null) {
+    private Long validateSubjectNameExists(String subjectName, Long siteId) {
+        CmsSubjectDO subject = cmsSubjectMapper.validateNameExists(subjectName, siteId);
+        if (subject != null && subject.getDeleted()) {
+            cmsSubjectMapper.recycleSubject(subject.getId());
+            return subject.getId();
+        }else if(subject != null ){
             throw exception(CMS_SUBJECT_NAME_EXISTS);
         }
+        return null;
     }
 
     @Override
@@ -366,11 +385,14 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
     // 创建单个科目
     private Long createSubject(CmsSubjectDO subject, Long categoryId) {
-        validateSubjectNameExists(subject.getName(), subject.getSiteId());
-        cmsSubjectMapper.insert(subject);
-        // 创建科目与栏目的关联关系
-        cmsColumnSubjectMapper.insertAssociated(List.of(subject.getId()), categoryId);
-        return subject.getId();
+        Long id = validateSubjectNameExists(subject.getName(), subject.getSiteId());
+        if(id == null){
+            cmsSubjectMapper.insert(subject);
+            return subject.getId();
+        }
+        subject.setId(id);
+        cmsSubjectMapper.updateById(subject);
+       return id;
     }
 
 }

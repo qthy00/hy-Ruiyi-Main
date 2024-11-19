@@ -16,23 +16,15 @@ import com.alibaba.excel.annotation.*;
 public class CmsChapterRespVO {
 
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "20659")
-    @ExcelProperty("编号")
     private Long id;
 
     @Schema(description = "章节名", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
-    @ExcelProperty("章节名")
     private String name;
 
     @Schema(description = "所属科目ID", example = "17985")
-    @ExcelProperty("所属科目ID")
     private Long subjectId;
 
-    @Schema(description = "所属站点ID", example = "26507")
-    @ExcelProperty("所属站点ID")
-    private Long siteId;
-
-    @Schema(description = "创建时间")
-    @ExcelProperty("创建时间")
-    private LocalDateTime createTime;
+    @Schema(description = "排序", example = "17985")
+    private Integer myOrder;
 
 }

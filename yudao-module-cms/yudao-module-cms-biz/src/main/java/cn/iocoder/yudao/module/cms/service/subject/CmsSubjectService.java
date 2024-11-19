@@ -26,14 +26,14 @@ public interface CmsSubjectService {
      *
      * @param updateReqVO 更新信息
      */
-    void updateSubjects(@Valid CmsSubjectSaveReqVO updateReqVO);
+    void updateSubjects(@Valid CmsSubjectWithChapterVO updateReqVO);
 
     /**
      * 删除科目
      *
      * @param id 编号
      */
-    void deleteSubjects(Long id);
+    void deleteSubjects(Long id, Long cateId);
 
     /**
      * 获得科目

@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 /**
@@ -31,11 +32,16 @@ public interface CmsSubjectMapper extends BaseMapperX<CmsSubjectDO> {
                 .orderByDesc(CmsSubjectDO::getMyOrder));
     }
 
-
     List<CmsSubjectRespVO> getSubjectsByCateId(@Param("categoryId") Long categoryId);
 
     List<CmsSubjectListVO> selectListWithCateInfo(@Param("siteId") Long siteId);
 
 
     List<CmsSubjectTreeVO> selectAssociatedCate(@Param("id") Long id);
+
+    @Select("SELECT id, `name`, deleted FROM cms_column_subject WHERE `name` = #{subjectName}  AND site_id = #{siteId}")
+    CmsSubjectDO validateNameExists(@Param("subjectName") String subjectName, @Param("siteId") Long siteId);
+
+    @Update("UPDATE cms_column_subject SET deleted = 0 WHERE id = #{id}")
+    void recycleSubject(@Param("id") Long id);
 }

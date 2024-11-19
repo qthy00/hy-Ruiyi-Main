@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.mysql.column;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnSubjectDO;
 import org.apache.ibatis.annotations.*;
+import org.apache.poi.ss.formula.functions.T;
 
 import java.util.List;
 /**
@@ -29,6 +30,12 @@ public interface CmsColumnSubjectMapper extends BaseMapperX<CmsColumnSubjectDO> 
 
     @Delete("DELETE FROM `cms_column_cate_subject` WHERE `subject_id` = ${subjectId}")
     void deleteAssociationBySubjectId(@Param("subjectId") Long subjectId);
+
+    @Delete("DELETE FROM `cms_column_cate_subject` WHERE `subject_id` = ${subjectId} AND `category_id` = ${categoryId}")
+    void deleteAssociation(@Param("subjectId") Long subjectId, @Param("categoryId") Long categoryId);
+
+    @Select("SELECT COUNT(1) FROM `cms_column_cate_subject` WHERE `subject_id` = ${subjectId}")
+    int countBySubjectId(@Param("subjectId") Long subjectId);
 
     void insertAssociated(@Param("subjectIds") List<Long> subjectIds, @Param("categoryId") Long categoryId);
 
