@@ -60,14 +60,6 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     List<AppCmsQuestionRespVO> getDayQuestionList(@Param("reqVO") AppCmsQuestionReqVO reqVO);
 
 
-    @Select("SELECT * FROM ${tableName} t " +
-            "LEFT JOIN cms_column_info_tag t1 ON t.id = t1.info_id " +
-            "${ew.customSqlSegment}")
-    Page<CmsContentDO> selectPage(
-            @Param("page") IPage<CmsContentDO> page,
-            @Param(Constants.WRAPPER) MPJLambdaWrapperX<CmsContentDO> queryWrapper,
-            @Param("tableName") String tableName);
-
 
     default CmsContentDO getContentDetail(Long id, String tableName) {
         String tName = "cms_info_" + tableName;

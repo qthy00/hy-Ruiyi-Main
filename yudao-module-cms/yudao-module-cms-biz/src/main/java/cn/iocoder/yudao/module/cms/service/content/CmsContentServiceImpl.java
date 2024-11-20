@@ -13,7 +13,6 @@ import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqV
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnInfoTagMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
@@ -34,7 +33,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_SUBJECT_HAS_CONTENT;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_EXISTS;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getUserId;
@@ -56,9 +54,6 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Resource
     private CmsSubjectService cmsSubjectService;
-
-    @Resource
-    private CmsColumnInfoTagMapper cmsColumnInfoTagMapper;
 
     @Resource
     private CmsQuestionAssignMapper cmsQuestionAssignMapper;
