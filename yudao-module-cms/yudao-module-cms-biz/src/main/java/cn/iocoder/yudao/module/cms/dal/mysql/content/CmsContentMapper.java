@@ -249,4 +249,13 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
     @Select("SELECT * FROM cms_info_exam_assign WHERE cms_info_exam_assign.section_id = #{id}")
     Object validateExistsBySectionId(@Param("id") Long id);
+
+    @Update("UPDATE cms_info_exam_assign SET section_name = #{name} WHERE cms_info_exam_assign.section_id = #{id}")
+    void updateSectionName(@Param("id") Long id, @Param("name") String name);
+
+    @Update("UPDATE cms_info_exam_assign SET chapter_name = #{name} WHERE cms_info_exam_assign.chapter_id = #{id}")
+    void updateChapterName(@Param("id") Long id, @Param("name") String name);
+
+    @Update("UPDATE cms_info_exam_assign SET subject_name = #{name} WHERE cms_info_exam_assign.subject_id = #{id}")
+    void updateSubjectName(@Param("id") Long id, @Param("name") String name);
 }

@@ -39,4 +39,5 @@ public interface CmsChapterMapper extends BaseMapperX<CmsChapterDO> {
                 .eqIfPresent(CmsChapterDO::getSubjectId, subjectId)
                 .orderByDesc(CmsChapterDO::getMyOrder));
     }
+
 }

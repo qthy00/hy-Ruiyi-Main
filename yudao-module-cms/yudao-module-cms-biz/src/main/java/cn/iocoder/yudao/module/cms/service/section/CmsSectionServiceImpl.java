@@ -1,9 +1,14 @@
 package cn.iocoder.yudao.module.cms.service.section;
 
 import cn.hutool.log.Log;
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,6 +39,12 @@ public class CmsSectionServiceImpl implements CmsSectionService {
 
     @Resource
     private CmsSectionMapper cmsSectionMapper;
+
+    @Resource
+    private CmsChapterMapper cmsChapterMapper;
+
+    @Resource
+    private CmsSubjectMapper cmsSubjectMapper;
 
     @Resource
     private CmsContentMapper cmsContentMapper;
@@ -69,14 +80,17 @@ public class CmsSectionServiceImpl implements CmsSectionService {
         return true;
     }
 
-
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void updateSection(CmsSectionSaveReqVO updateReqVO) {
         // 校验存在
         validateColumnSectionExists(updateReqVO.getId());
         // 更新
         CmsSectionDO updateObj = BeanUtils.toBean(updateReqVO, CmsSectionDO.class);
         cmsSectionMapper.updateById(updateObj);
+        // 同步更新信息分配表中的小节名
+        cmsContentMapper.updateSectionName(updateReqVO.getId(), updateReqVO.getName());
+
     }
 
     @Override
@@ -117,6 +131,8 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     public List<AppCmsSectionRespVO> getMistakesSectionList(AppMistakeChapterReqVO reqVO) {
         return cmsSectionMapper.getMistakesSectionList(reqVO);
     }
+
+
 
 
 }

@@ -128,6 +128,8 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         // 删除已有的关联关系再重新创建
         cmsColumnSubjectMapper.deleteAssociationBySubjectId(updateObj.getId());
         handleAssociatedCategory(updateObj.getId(), updateReqVO.getAssociatedCateIds());
+        // 同步更新信息分配表中的章节名
+        cmsContentMapper.updateSubjectName(updateObj.getId(), updateObj.getName());
 
     }
 

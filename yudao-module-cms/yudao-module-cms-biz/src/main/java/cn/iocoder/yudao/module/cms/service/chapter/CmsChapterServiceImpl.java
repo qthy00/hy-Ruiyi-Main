@@ -13,7 +13,9 @@ import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.apache.velocity.runtime.directive.contrib.For;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -87,12 +89,15 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void updateChapter(CmsChapterSaveReqVO updateReqVO) {
         // 校验存在
         validateCmsChapterExists(updateReqVO.getId());
         // 更新
         CmsChapterDO updateObj = BeanUtils.toBean(updateReqVO, CmsChapterDO.class);
         cmsChapterMapper.updateById(updateObj);
+        // 同步更新信息分配表中的章节名
+        cmsContentMapper.updateChapterName(updateReqVO.getId(), updateReqVO.getName());
     }
 
     @Override

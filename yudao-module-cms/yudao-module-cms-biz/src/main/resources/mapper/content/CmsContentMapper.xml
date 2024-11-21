@@ -133,7 +133,6 @@
         WHERE i.id = #{id}
     </select>
 
-
     <!-- 查询指定章节的信息记录数 -->
     <select id="selectTotalCountByChapterId" resultType="int">
         SELECT COUNT(*)
