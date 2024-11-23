@@ -1,10 +1,12 @@
 package cn.iocoder.yudao.module.infra.tools.images;
 
+import cn.hutool.core.io.FileUtil;
 import cn.iocoder.yudao.module.infra.tools.web.hyGetCode_;
 import jakarta.annotation.Resource;
 import net.coobird.thumbnailator.Thumbnails;
 import net.coobird.thumbnailator.geometry.Position;
 import net.coobird.thumbnailator.geometry.Positions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
@@ -41,6 +43,13 @@ import java.io.*;
  * 2。
  */
 public class HyImagesWatermark_ {
+
+    @Value("${qthy.env}")
+    private static String env;
+    @Value("${qthy.spider.root-url}")
+    private static String rootDir;
+    @Value("${qthy.spider.access-url}")
+    private static String accessUrl;
 
     // 示例调用
     public static void main(String[] args) {
@@ -202,11 +211,24 @@ public class HyImagesWatermark_ {
         //    throw new IOException("水印图片文件不存在: " + watermarkImagePath);
         //}
 
-        // url下载水印图片
-        byte[] imageBytes = hyGetCode_.downloadImage(watermarkImagePath);
+        byte[] imageBytes;
+
+        if("local".equals(env)){
+            // url下载水印图片
+            imageBytes = hyGetCode_.downloadImage(watermarkImagePath);
+        }else{
+            // 替换水印图片地址，获得本地路径
+            String imagePath = watermarkImagePath.replace(accessUrl, rootDir);
+            imageBytes= FileUtil.readBytes(imagePath);
+        }
+
         InputStream watermarkImageStream = new ByteArrayInputStream(imageBytes);
         // 读取水印图像
         BufferedImage watermarkImage = ImageIO.read(watermarkImageStream);
+
+
+
+
         if (watermarkImage == null) {
             throw new IOException("无法读取水印图像: " + watermarkImagePath);
         }
