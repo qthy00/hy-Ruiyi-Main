@@ -217,8 +217,8 @@ public class HyImagesWatermark_ {
             // url下载水印图片
             imageBytes = hyGetCode_.downloadImage(watermarkImagePath);
         }else{
-            // 替换水印图片地址，获得本地路径
-            String imagePath = watermarkImagePath.replace(accessUrl, rootDir);
+            // 替换水印图片地址，获得图片在服务器的本地路径
+            String imagePath = watermarkImagePath.replace("https://dd.qthy.cc", "/wwwqthy");
             imageBytes= FileUtil.readBytes(imagePath);
         }
 
