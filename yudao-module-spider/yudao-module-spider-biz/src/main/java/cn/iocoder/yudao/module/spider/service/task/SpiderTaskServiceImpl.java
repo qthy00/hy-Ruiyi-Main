@@ -105,7 +105,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
 
     @Override
-    public List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) {
+    public List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws IOException, NoSuchAlgorithmException {
         // 1. 校验
         if (reqVO.getUrl().isEmpty()) {
             throw exception(TEST_URL_NOT_EXISTS);
@@ -213,7 +213,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     }
 
     @Override
-    public List<SpiderTaskTestRespVO> getSingleCollect(Integer taskId, String targetUrl) {
+    public List<SpiderTaskTestRespVO> getSingleCollect(Integer taskId, String targetUrl) throws IOException, NoSuchAlgorithmException {
         TaskListRespVO task = taskListService.getTaskList(taskId);
         if (task == null) {
             return null;
@@ -225,7 +225,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     }
 
     // 处理要采集的数据
-    public List<SpiderTaskTestRespVO> getCollectionData(String url, List<TaskRuleDO> ruleList, GlobalSettingVO settingVO) {
+    public List<SpiderTaskTestRespVO> getCollectionData(String url, List<TaskRuleDO> ruleList, GlobalSettingVO settingVO) throws IOException, NoSuchAlgorithmException {
         List<SpiderTaskTestRespVO> handleResults = new ArrayList<>();
         String origin = null;
         // 先获取网页端源码
@@ -250,11 +250,9 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
                 if (origin == null || origin.isEmpty()) {
                     continue;
                 }
-                try {
+
                     result = processOriginCollection(propertiesVO, origin, settingVO.getFileImg());
-                } catch (Exception e) {
-                    log.error("采集失败, {}", e.getMessage());
-                }
+
             } else {
                 // 3.2 固定数据
                 result = processFixedData(propertiesVO);
@@ -461,7 +459,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
     //执行采集的主要流程
     private List<TaskLogDO> executeCollection(Map.Entry<String, Map<String, String>> urlEntry,
                                               TaskListRespVO task, Long userId,
-                                              GlobalSettingVO settingVO) {
+                                              GlobalSettingVO settingVO) throws IOException, NoSuchAlgorithmException {
         String url = urlEntry.getKey();
         Map<String, String> tagsMap = urlEntry.getValue();
 

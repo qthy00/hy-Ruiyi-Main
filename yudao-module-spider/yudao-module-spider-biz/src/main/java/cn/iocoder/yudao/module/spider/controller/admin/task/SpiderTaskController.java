@@ -12,6 +12,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -33,7 +35,7 @@ public class SpiderTaskController {
     @PostMapping("/test")
     @Operation(summary = "测试采集规则")
     @PreAuthorize("@ss.hasPermission('spider:task-list:test')")
-    public CommonResult<List<SpiderTaskTestRespVO>> getTaskTest(@Valid @RequestBody SpiderTaskTestReqVO reqVO) {
+    public CommonResult<List<SpiderTaskTestRespVO>> getTaskTest(@Valid @RequestBody SpiderTaskTestReqVO reqVO) throws IOException, NoSuchAlgorithmException {
         return success(spiderTaskService.getTaskTest(reqVO));
     }
 
@@ -47,7 +49,7 @@ public class SpiderTaskController {
     @PostMapping("/collect/single")
     @Operation(summary = "采集单个内容地址")
     @PreAuthorize("@ss.hasPermission('spider:task-list:collect')")
-    public CommonResult<List<SpiderTaskTestRespVO>> getSingleCollect(@Valid @RequestBody SpiderTaskSingleReqVO reqVO) {
+    public CommonResult<List<SpiderTaskTestRespVO>> getSingleCollect(@Valid @RequestBody SpiderTaskSingleReqVO reqVO) throws IOException, NoSuchAlgorithmException {
         return success(spiderTaskService.getSingleCollect(reqVO.getTaskId(), reqVO.getTargetUrl()));
     }
 

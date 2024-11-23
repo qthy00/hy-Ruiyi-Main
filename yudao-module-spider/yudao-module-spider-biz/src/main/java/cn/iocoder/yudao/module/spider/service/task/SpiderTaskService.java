@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.spider.controller.admin.task.vo.SpiderTaskTestRes
 import cn.iocoder.yudao.module.spider.controller.admin.task.vo.UrlPropertiesVO;
 import org.springframework.scheduling.annotation.Async;
 
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /**
@@ -21,7 +23,7 @@ public interface SpiderTaskService {
      * @param reqVO 包含测试地址和采集规则列表
      * @return 返回结果集
      */
-    List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO);
+    List<SpiderTaskTestRespVO> getTaskTest(SpiderTaskTestReqVO reqVO) throws IOException, NoSuchAlgorithmException;
 
     /**
      * 启动任务
@@ -58,5 +60,5 @@ public interface SpiderTaskService {
 
     void clearCollectionData(Integer taskId);
 
-    List<SpiderTaskTestRespVO> getSingleCollect(Integer taskId, String targetUrl);
+    List<SpiderTaskTestRespVO> getSingleCollect(Integer taskId, String targetUrl) throws IOException, NoSuchAlgorithmException;
 }
