@@ -409,7 +409,7 @@ public class FileServiceImpl implements FileService {
     }
 
     private void saveFileToLocal(byte[] fileBytes, byte[] mFileBytes, String localPath, String name, String mName, FileMgrDO existingFile) {
-        if ("dev".equals(this.env)) {
+        if ("local".equals(this.env)) {
             FileClient client = fileConfigService.getMasterFileClient();
             Assert.notNull(client, "客户端(master) 不能为空");
             try {
@@ -425,11 +425,11 @@ public class FileServiceImpl implements FileService {
             }
         } else {
             if (existingFile == null) {
-                FileUtil.writeBytes(fileBytes, "D:\\" + localPath + name);
+                FileUtil.writeBytes(fileBytes, localPath + name);
             }
 
             if (mFileBytes != null) {
-                FileUtil.writeBytes(mFileBytes, "D:\\" + localPath + mName);
+                FileUtil.writeBytes(mFileBytes, localPath + mName);
             }
         }
     }

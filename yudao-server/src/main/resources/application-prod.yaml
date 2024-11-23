@@ -326,7 +326,7 @@ justauth:
     timeout: 24h # 超时时长，目前只对 Redis 缓存生效，默认 3 分钟
 
 qthy:
-  env: local
+  env: prod
   spider: # 爬虫配置
     root-url: /wwwqthy  #/wwwqthy # 爬虫文件存储的根目录
     base-url: /102/hyserver/spider/download # 爬虫文件存储的基础目录

@@ -17,9 +17,13 @@ import lombok.*;
 @AllArgsConstructor
 public class CmsColumnSubjectDO {
 
+
+
+
     /**
      * 标签ID
      */
+    @TableId
     private Long subjectId;
     /**
      * 栏目ID
