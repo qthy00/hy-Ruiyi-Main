@@ -49,5 +49,6 @@ nbdist/
 rebel.xml
 
 application-my.yaml
+application.properties
 
 /yudao-ui-app/unpackage/

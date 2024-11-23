@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.infra.framework.file.core.client.local;
 
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.log.Log;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.AbstractFileClient;
+import lombok.extern.slf4j.Slf4j;
 import org.dromara.hutool.core.date.DateUtil;
 
 import java.io.BufferedReader;
@@ -20,6 +22,7 @@ import java.util.Date;
  *
  * @author 芋道源码
  */
+@Slf4j
 public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
 
     public LocalFileClient(Long id, LocalFileClientConfig config) {
@@ -43,7 +46,6 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         String targetPath = super.getCommonFilePath(path, type, category);
         // 执行写入
         String filePath = config.getBasePath() + targetPath;
-
         FileUtil.writeBytes(content, filePath);
         // 返回访问路径
         return config.getDomain() + targetPath;
@@ -56,7 +58,7 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         String targetPath = super.getCommonFilePath(path, type, category);
         // 执行写入
         String filePath = config.getBasePath() + targetPath;
-
+        log.info("文件存储路径：{}",filePath);
         FileUtil.writeBytes(content, filePath);
         // 返回访问路径
         return new FileUploadRespVO().setPath(filePath).setUrl(config.getDomain() + targetPath);

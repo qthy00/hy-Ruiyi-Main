@@ -255,7 +255,7 @@ public class FileServiceImpl implements FileService {
             return null;
         }
 
-        if (fileBytes == null) {
+        if (fileBytes == null || fileBytes.length == 0) {
             log.error("Empty file content received from URI: " + uri);
             return null;
         }
@@ -273,7 +273,7 @@ public class FileServiceImpl implements FileService {
 
         // 添加水印（如果需要）
         byte[] mFileBytes = addWatermarkIfNeeded(fileBytes, properties, name);
-        String mMd5 = mFileBytes != null ? hyMd5Api.getMd5(mFileBytes) : "";
+        String mMd5 = mFileBytes != null && mFileBytes.length != 0 ? hyMd5Api.getMd5(mFileBytes) : "";
 
         // 生成文件路径
         String newName = getNewName(name, md5, fileBytes);
