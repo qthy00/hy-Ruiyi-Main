@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.infra.api.file;
 import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
 import jakarta.annotation.Resource;
 
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /**
@@ -61,5 +63,5 @@ public interface FileApi {
      * @return 服务器文件路径
      */
     String downloadFile(String uri, String localPath, String name);
-    String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties);
+    String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) throws IOException, NoSuchAlgorithmException;
 }

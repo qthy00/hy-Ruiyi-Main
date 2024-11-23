@@ -40,6 +40,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -613,7 +614,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         return propertiesVO;
     }
 
-    private String processOriginCollection(RulePropertiesVO propertiesVO, String origin, FilePropertiesVO globalSetting){
+    private String processOriginCollection(RulePropertiesVO propertiesVO, String origin, FilePropertiesVO globalSetting) throws IOException, NoSuchAlgorithmException {
         // 2.3.1 采集源码区域设置
         RulePropertiesVO.AcqOriginSetting originSetting = propertiesVO.getOriginSetting();
         if (originSetting.getIsSetting()) {
@@ -651,7 +652,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
 
     // 文件下载处理
     private String downloadFile(String result, RulePropertiesVO.FileDownload fileConfig, String delimiter,
-                                FilePropertiesVO globalSetting) {
+                                FilePropertiesVO globalSetting) throws IOException, NoSuchAlgorithmException {
         if (!fileConfig.getFile() || result == null || result.isBlank()) {
             return result;
         }

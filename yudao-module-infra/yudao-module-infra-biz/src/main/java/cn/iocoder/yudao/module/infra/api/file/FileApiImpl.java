@@ -8,6 +8,8 @@ import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
 
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /**
@@ -43,7 +45,7 @@ public class FileApiImpl implements FileApi {
     }
 
     @Override
-    public String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) {
+    public String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) throws IOException, NoSuchAlgorithmException {
         return fileService.downloadFile(uri, localPath, name, properties);
     }
 
