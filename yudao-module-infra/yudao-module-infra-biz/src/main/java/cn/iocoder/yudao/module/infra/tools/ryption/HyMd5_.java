@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.infra.tools.ryption;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
@@ -16,6 +17,7 @@ import java.nio.file.Paths;
  * @date 2024年09月18日 3:49
  */
 @Component
+@Slf4j
 public class HyMd5_ {
 
     // 调用方法，用于演示计算MD5哈希值。
@@ -111,12 +113,12 @@ public class HyMd5_ {
      *
      * @param content 要计算MD5值的字节数组 （byte[]）
      * @return 内容的MD5哈希值
-     * @throws NoSuchAlgorithmException 不支持MD5算法时抛出
      */
     public static String getMd5(byte[] content) throws NoSuchAlgorithmException {
         // 检查内容是否有效
         if (content == null || content.length == 0) {
-            throw new IllegalArgumentException("无效内容！");
+            log.error("getMd5传入的内容为无效内容！");
+            return null;
         }
         // 初始化MessageDigest为MD5
         MessageDigest messageDigest = MessageDigest.getInstance("MD5");

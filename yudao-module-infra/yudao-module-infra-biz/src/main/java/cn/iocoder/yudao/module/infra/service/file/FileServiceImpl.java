@@ -36,6 +36,7 @@ import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -235,8 +236,7 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
-    @SneakyThrows
-    public String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) {
+    public String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) throws IOException, NoSuchAlgorithmException {
         String url = null;
         String mUrl = null;
         byte[] fileBytes;
@@ -273,7 +273,8 @@ public class FileServiceImpl implements FileService {
 
         // 添加水印（如果需要）
         byte[] mFileBytes = addWatermarkIfNeeded(fileBytes, properties, name);
-        String mMd5 = mFileBytes != null && mFileBytes.length > 0 ? hyMd5Api.getMd5(mFileBytes) : "";
+
+        String mMd5 = mFileBytes != null && mFileBytes.length != 0 ? hyMd5Api.getMd5(mFileBytes) : "";
 
         // 生成文件路径
         String newName = getNewName(name, md5, fileBytes);

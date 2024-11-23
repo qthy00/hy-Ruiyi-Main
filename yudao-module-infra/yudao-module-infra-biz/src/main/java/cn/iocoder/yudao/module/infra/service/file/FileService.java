@@ -8,6 +8,8 @@ import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
 
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /**
@@ -79,5 +81,5 @@ public interface FileService {
      */
     String downloadFile(String uri, String localPath, String name);
 
-    String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties);
+    String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) throws IOException, NoSuchAlgorithmException;
 }
