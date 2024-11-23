@@ -429,7 +429,7 @@ public class FileServiceImpl implements FileService {
                 FileUtil.writeBytes(fileBytes, localPath + name);
             }
 
-            if (mFileBytes != null) {
+            if (mFileBytes != null && mFileBytes.length > 0) {
                 FileUtil.writeBytes(mFileBytes, localPath + mName);
             }
         }
