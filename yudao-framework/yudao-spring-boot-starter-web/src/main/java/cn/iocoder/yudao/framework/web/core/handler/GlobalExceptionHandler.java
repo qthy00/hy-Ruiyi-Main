@@ -340,6 +340,13 @@ public class GlobalExceptionHandler {
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
                     "[CMS 系统 - 表结构未导入]");
         }
+        // 9. 论坛系统
+        if (message.contains("bbs_")) {
+            log.error("[论坛系统 - 表结构未导入]");
+            return CommonResult.error(NOT_IMPLEMENTED.getCode(),
+                    "[论坛系统 - 表结构未导入]");
+        }
+
         return null;
     }
 
