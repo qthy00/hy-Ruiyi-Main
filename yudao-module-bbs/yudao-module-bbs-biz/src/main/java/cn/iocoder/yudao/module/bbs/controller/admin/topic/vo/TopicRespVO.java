@@ -21,6 +21,12 @@ public class TopicRespVO {
     @ExcelProperty("话题")
     private String topic;
 
+    @Schema(description = "虚拟浏览量", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Long virtualView;
+
+    @Schema(description = "浏览量", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Long viewCount;
+
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("排序")
     private Integer sort;

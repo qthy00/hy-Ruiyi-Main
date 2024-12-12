@@ -2,10 +2,14 @@ package cn.iocoder.yudao.module.bbs.dal.mysql.post;
 
 import java.util.*;
 
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostPageReqVO;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.post.ForumPostDO;
+import cn.iocoder.yudao.module.bbs.enums.ForumStatusEnum;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.bbs.controller.admin.post.vo.*;
 
@@ -19,7 +23,6 @@ public interface ForumPostMapper extends BaseMapperX<ForumPostDO> {
 
     default PageResult<ForumPostDO> selectPage(ForumPostPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<ForumPostDO>()
-                .likeIfPresent(ForumPostDO::getUserName, reqVO.getUserName())
                 .eqIfPresent(ForumPostDO::getUid, reqVO.getUid())
                 .eqIfPresent(ForumPostDO::getVoteId, reqVO.getVoteId())
                 .eqIfPresent(ForumPostDO::getTopicId, reqVO.getTopicId())
@@ -38,17 +41,21 @@ public interface ForumPostMapper extends BaseMapperX<ForumPostDO> {
                 .eqIfPresent(ForumPostDO::getSummary, reqVO.getSummary())
                 .eqIfPresent(ForumPostDO::getSort, reqVO.getSort())
                 .eqIfPresent(ForumPostDO::getRedEnvelopeId, reqVO.getRedEnvelopeId())
-                .eqIfPresent(ForumPostDO::getMarkdown, reqVO.getMarkdown())
-                .eqIfPresent(ForumPostDO::getMarkdownContent, reqVO.getMarkdownContent())
                 .eqIfPresent(ForumPostDO::getWeight, reqVO.getWeight())
-                .eqIfPresent(ForumPostDO::getAddress, reqVO.getAddress())
-                .eqIfPresent(ForumPostDO::getLongitude, reqVO.getLongitude())
-                .eqIfPresent(ForumPostDO::getLatitude, reqVO.getLatitude())
                 .betweenIfPresent(ForumPostDO::getLastReplyTime, reqVO.getLastReplyTime())
                 .betweenIfPresent(ForumPostDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(ForumPostDO::getFavoriteCount, reqVO.getFavoriteCount())
-                .eqIfPresent(ForumPostDO::getDislike, reqVO.getDislike())
                 .orderByDesc(ForumPostDO::getId));
+    }
+
+    default PageResult<ForumPostDO> selectLastPage(AppForumPostPageReqVO reqVO) {
+        String topicId = null;
+        if(reqVO.getTopicId() != null){
+            topicId = "," + reqVO.getTopicId() + ",";
+        }
+        return selectPage(reqVO, new LambdaQueryWrapperX<ForumPostDO>()
+                .eqIfPresent(ForumPostDO::getStatus, ForumStatusEnum.PUBLISH.getStatus())
+                .likeIfPresent(ForumPostDO::getTopicId, topicId)
+                .orderByDesc(ForumPostDO::getTop, ForumPostDO::getCreateTime));
     }
 
 }

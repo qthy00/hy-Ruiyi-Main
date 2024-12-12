@@ -1,11 +1,14 @@
 package cn.iocoder.yudao.module.bbs.service.post;
 
 import java.util.*;
+
+import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostPageReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.bbs.controller.admin.post.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.post.ForumPostDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import org.checkerframework.checker.units.qual.N;
 
 /**
  * 论坛帖子 Service 接口
@@ -20,7 +23,7 @@ public interface ForumPostService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createForumPost(@Valid ForumPostSaveReqVO createReqVO);
+    Long createForumPost(@Valid ForumPostSaveReqVO createReqVO, String userIp);
 
     /**
      * 更新论坛帖子
@@ -51,5 +54,7 @@ public interface ForumPostService {
      * @return 论坛帖子分页
      */
     PageResult<ForumPostDO> getForumPostPage(ForumPostPageReqVO pageReqVO);
+
+    PageResult<ForumPostDO> getLastPostPage(AppForumPostPageReqVO pageReqVO);
 
 }

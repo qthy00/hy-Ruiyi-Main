@@ -52,4 +52,11 @@ public interface TopicService {
      */
     PageResult<TopicDO> getTopicPage(TopicPageReqVO pageReqVO);
 
+    List<TopicDO> getListByIds(Collection<String> ids);
+
+    TopicDO getTopicByName(String topic);
+
+    List<TopicDO> getTopicListTop(String keyword);
+
+    void updateTopicPostCount(Long id);
 }

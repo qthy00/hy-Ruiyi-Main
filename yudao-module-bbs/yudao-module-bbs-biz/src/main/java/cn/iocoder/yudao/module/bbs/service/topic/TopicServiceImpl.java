@@ -1,11 +1,15 @@
 package cn.iocoder.yudao.module.bbs.service.topic;
 
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.druid.sql.ast.expr.SQLCaseExpr;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
+
 import cn.iocoder.yudao.module.bbs.controller.admin.topic.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.topic.TopicDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -69,6 +73,37 @@ public class TopicServiceImpl implements TopicService {
     @Override
     public PageResult<TopicDO> getTopicPage(TopicPageReqVO pageReqVO) {
         return topicMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<TopicDO> getListByIds(Collection<String> ids) {
+        Set<Long> idSet = new HashSet<>();
+        ids.forEach(item -> {
+            if (StrUtil.isNotEmpty(item)) {
+                // 将分隔后的字符串数组转化为 Long 类型的集合，并添加到 idSet 中，自动去重
+                Set<Long> splitIds = Arrays.stream(item.split(","))
+                        .filter(StrUtil::isNotEmpty)
+                        .map(Long::parseLong)  // 转换为 Long 类型
+                        .collect(Collectors.toSet());
+                idSet.addAll(splitIds);  // 将转换后的 ids 添加到 idSet，保持唯一性
+            }
+        });
+        return topicMapper.selectListByIds(idSet);
+    }
+
+    @Override
+    public TopicDO getTopicByName(String topic) {
+        return topicMapper.selectOne(TopicDO::getTopic, topic);
+    }
+
+    @Override
+    public List<TopicDO> getTopicListTop(String keyword) {
+        return topicMapper.selectListForTop10(keyword);
+    }
+
+    @Override
+    public void updateTopicPostCount(Long id) {
+        topicMapper.incrementPostCount(id);
     }
 
 }

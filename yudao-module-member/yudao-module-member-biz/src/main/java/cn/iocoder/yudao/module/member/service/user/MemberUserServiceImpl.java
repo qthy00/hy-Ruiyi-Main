@@ -78,6 +78,11 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     @Override
+    public MemberUserDO getUserByUid(String uid) {
+        return memberUserMapper.selectByUid(uid);
+    }
+
+    @Override
     public List<MemberUserDO> getUserListByNickname(String nickname) {
         return memberUserMapper.selectListByNicknameLike(nickname);
     }
@@ -152,6 +157,14 @@ public class MemberUserServiceImpl implements MemberUserService {
             return ListUtil.empty();
         }
         return memberUserMapper.selectBatchIds(ids);
+    }
+
+    @Override
+    public List<MemberUserDO> getUserListByUid(Collection<String> uids) {
+        if (CollUtil.isEmpty(uids)) {
+            return ListUtil.empty();
+        }
+        return memberUserMapper.selectListByUid(uids);
     }
 
     @Override
@@ -332,6 +345,9 @@ public class MemberUserServiceImpl implements MemberUserService {
         }
         return true;
     }
+
+
+
     private static final String PREFIX = "hyid_";
     private static String generateUID(){
         // 获取当前时间戳（毫秒级）并转换为十六进制

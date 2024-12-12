@@ -91,6 +91,14 @@ public interface MemberUserService {
     List<MemberUserDO> getUserList(Collection<Long> ids);
 
     /**
+     * 通过用户 唯一码 查询用户们
+     *
+     * @param uids 用户 唯一码
+     * @return 用户对象信息数组
+     */
+    List<MemberUserDO> getUserListByUid(Collection<String> uids);
+
+    /**
      * 【会员】修改基本信息
      *
      * @param userId 用户编号
@@ -195,4 +203,5 @@ public interface MemberUserService {
      */
     boolean updateUserPoint(Long userId, Integer point);
 
+    MemberUserDO getUserByUid(String uid);
 }

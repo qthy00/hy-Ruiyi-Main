@@ -32,6 +32,14 @@ public interface MemberUserApi {
     List<MemberUserRespDTO> getUserList(Collection<Long> ids);
 
     /**
+     * 获得会员用户信息们
+     *
+     * @param uids 用户唯一编号的数组
+     * @return 用户信息们
+     */
+    List<MemberUserRespDTO> getUserListByUid(Collection<String> uids);
+
+    /**
      * 获得会员用户 Map
      *
      * @param ids 用户编号的数组
@@ -57,4 +65,12 @@ public interface MemberUserApi {
      * @return 用户信息
      */
     MemberUserRespDTO getUserByMobile(String mobile);
+
+    /**
+     * 基于uid，精准匹配用户
+     *
+     * @param uid 用户唯一编号
+     * @return 用户信息
+     */
+    MemberUserRespDTO getUserByUid(String uid);
 }

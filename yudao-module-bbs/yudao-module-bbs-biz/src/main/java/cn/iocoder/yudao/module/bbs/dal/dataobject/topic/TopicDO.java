@@ -31,9 +31,31 @@ public class TopicDO extends BaseDO {
      * 话题
      */
     private String topic;
+
+    /**
+     * 描述
+     */
+    private String description;
+
+    /**
+     * 浏览量
+     */
+    private Long viewCount;
+    /**
+     * 相关帖子量
+     */
+    private Long postCount;
+
+    /**
+     * 虚拟浏览量
+     */
+    private Long virtualView;
+
     /**
      * 排序
      */
     private Integer sort;
+
+    private Integer status;
 
 }

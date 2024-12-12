@@ -11,6 +11,7 @@ import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,9 +27,17 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
         return selectOne(MemberUserDO::getMobile, mobile);
     }
 
+    default MemberUserDO selectByUid(String uid){
+        return selectOne(MemberUserDO::getUid, uid);
+    }
     default List<MemberUserDO> selectListByNicknameLike(String nickname) {
         return selectList(new LambdaQueryWrapperX<MemberUserDO>()
                 .likeIfPresent(MemberUserDO::getNickname, nickname));
+    }
+
+    default List<MemberUserDO> selectListByUid(Collection<String> uid) {
+        return selectList(new LambdaQueryWrapperX<MemberUserDO>()
+                .in(MemberUserDO::getUid, uid));
     }
 
     default PageResult<MemberUserDO> selectPage(MemberUserPageReqVO reqVO) {
@@ -92,5 +101,6 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
                 .eq(MemberUserDO::getId, id);
         return update(null, lambdaUpdateWrapper);
     }
+
 
 }

@@ -24,11 +24,16 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 
 import cn.iocoder.yudao.module.bbs.controller.admin.post.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.post.ForumPostDO;
 import cn.iocoder.yudao.module.bbs.service.post.ForumPostService;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-12-09 1:41
+ **/
 @Tag(name = "管理后台 - 论坛帖子")
 @RestController
 @RequestMapping("/bbs/post")
@@ -42,7 +47,7 @@ public class ForumPostController {
     @Operation(summary = "创建论坛帖子")
     @PreAuthorize("@ss.hasPermission('bbs:forum-post:create')")
     public CommonResult<Long> createForumPost(@Valid @RequestBody ForumPostSaveReqVO createReqVO) {
-        return success(forumPostService.createForumPost(createReqVO));
+        return success(forumPostService.createForumPost(createReqVO, getClientIP()));
     }
 
     @PutMapping("/update")

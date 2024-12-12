@@ -48,7 +48,7 @@ public class ForumPostServiceImplTest extends BaseDbUnitTest {
         ForumPostSaveReqVO createReqVO = randomPojo(ForumPostSaveReqVO.class).setId(null);
 
         // 调用
-        Long forumPostId = forumPostService.createForumPost(createReqVO);
+        Long forumPostId = forumPostService.createForumPost(createReqVO, null);
         // 断言
         assertNotNull(forumPostId);
         // 校验记录的属性是否正确
@@ -110,7 +110,6 @@ public class ForumPostServiceImplTest extends BaseDbUnitTest {
     public void testGetForumPostPage() {
        // mock 数据
        ForumPostDO dbForumPost = randomPojo(ForumPostDO.class, o -> { // 等会查询到
-           o.setUserName(null);
            o.setUid(null);
            o.setVoteId(null);
            o.setTopicId(null);
@@ -129,21 +128,11 @@ public class ForumPostServiceImplTest extends BaseDbUnitTest {
            o.setSummary(null);
            o.setSort(null);
            o.setRedEnvelopeId(null);
-           o.setMarkdown(null);
-           o.setMarkdownContent(null);
            o.setWeight(null);
-           o.setAddress(null);
-           o.setLongitude(null);
-           o.setLatitude(null);
            o.setLastReplyTime(null);
            o.setCreateTime(null);
-           o.setFavoriteCount(null);
-           o.setLike(null);
-           o.setDislike(null);
        });
        forumPostMapper.insert(dbForumPost);
-       // 测试 userName 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setUserName(null)));
        // 测试 uid 不匹配
        forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setUid(null)));
        // 测试 voteId 不匹配
@@ -180,28 +169,13 @@ public class ForumPostServiceImplTest extends BaseDbUnitTest {
        forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setSort(null)));
        // 测试 redEnvelopeId 不匹配
        forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setRedEnvelopeId(null)));
-       // 测试 markdown 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setMarkdown(null)));
-       // 测试 markdownContent 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setMarkdownContent(null)));
        // 测试 weight 不匹配
        forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setWeight(null)));
-       // 测试 address 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setAddress(null)));
-       // 测试 longitude 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setLongitude(null)));
-       // 测试 latitude 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setLatitude(null)));
+
        // 测试 lastReplyTime 不匹配
        forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setLastReplyTime(null)));
        // 测试 createTime 不匹配
        forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setCreateTime(null)));
-       // 测试 favoriteCount 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setFavoriteCount(null)));
-       // 测试 like 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setLike(null)));
-       // 测试 dislike 不匹配
-       forumPostMapper.insert(cloneIgnoreId(dbForumPost, o -> o.setDislike(null)));
        // 准备参数
        ForumPostPageReqVO reqVO = new ForumPostPageReqVO();
        reqVO.setUserName(null);

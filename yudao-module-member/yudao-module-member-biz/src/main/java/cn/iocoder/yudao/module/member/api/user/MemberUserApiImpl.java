@@ -35,6 +35,11 @@ public class MemberUserApiImpl implements MemberUserApi {
     }
 
     @Override
+    public List<MemberUserRespDTO> getUserListByUid(Collection<String> uids) {
+        return MemberUserConvert.INSTANCE.convertList2(userService.getUserListByUid(uids));
+    }
+
+    @Override
     public List<MemberUserRespDTO> getUserListByNickname(String nickname) {
         return MemberUserConvert.INSTANCE.convertList2(userService.getUserListByNickname(nickname));
     }
@@ -42,6 +47,11 @@ public class MemberUserApiImpl implements MemberUserApi {
     @Override
     public MemberUserRespDTO getUserByMobile(String mobile) {
         return MemberUserConvert.INSTANCE.convert2(userService.getUserByMobile(mobile));
+    }
+
+    @Override
+    public MemberUserRespDTO getUserByUid(String uid) {
+        return MemberUserConvert.INSTANCE.convert2(userService.getUserByUid(uid));
     }
 
 }

@@ -85,7 +85,7 @@ public class MemberUserDO extends TenantBaseDO {
     // ========== 基础信息 ==========
 
     /**
-     * 用户昵称
+     * 用户唯一码
      */
     private String uid;
 

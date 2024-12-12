@@ -17,6 +17,11 @@ public class MemberUserRespDTO {
      * 用户ID
      */
     private Long id;
+
+    /**
+     * 用户唯一ID
+     */
+    private String uid;
     /**
      * 用户昵称
      */

@@ -28,10 +28,6 @@ public class ForumPostDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 用户名
-     */
-    private String userName;
-    /**
      * 用户唯一码
      */
     private String uid;
@@ -42,7 +38,7 @@ public class ForumPostDO extends BaseDO {
     /**
      * 话题ID
      */
-    private Long topicId;
+    private String topicId;
     /**
      * 是否允许评论
      */
@@ -59,14 +55,7 @@ public class ForumPostDO extends BaseDO {
      * 帖子类型：0 图文 ，1文章，2视频 ，3投票
      */
     private Integer type;
-    /**
-     * 评论总数
-     */
-    private Long commentCount;
-    /**
-     * 查看总数
-     */
-    private Long viewCount;
+
     /**
      * 标题
      */
@@ -104,44 +93,37 @@ public class ForumPostDO extends BaseDO {
      */
     private String redEnvelopeId;
     /**
-     * 是否使用Markdown
-     */
-    private Boolean markdown;
-    /**
-     * Markdown内容
-     */
-    private String markdownContent;
-    /**
      * 权重
      */
     private Double weight;
     /**
-     * 地址
+     * 地区
      */
-    private String address;
-    /**
-     * 经度
-     */
-    private Double longitude;
-    /**
-     * 纬度
-     */
-    private Double latitude;
+    private String area;
+
     /**
      * 最后回复时间
      */
     private LocalDateTime lastReplyTime;
     /**
+     * 评论总数
+     */
+    private Long commentCount;
+    /**
+     * 查看总数
+     */
+    private Long viewCount;
+    /**
      * 收藏量
      */
-    private Integer favoriteCount;
+    private Integer collectCount;
     /**
      * 点赞量
      */
-    private Integer liked;
+    private Integer likeCount;
     /**
      * 不赞同量
      */
-    private Integer dislike;
+    private Integer dislikeCount;
 
 }
