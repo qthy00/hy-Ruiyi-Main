@@ -186,8 +186,10 @@ public class CmsChapterServiceImpl implements CmsChapterService {
                     AppCmsChapterRespVO respVO = BeanUtils.toBean(chapter, AppCmsChapterRespVO.class);
                     Object obj = chapterIdToTotalMap.get(chapter.getId());
                     AppCmsChapterTotal object = BeanUtils.toBean(obj, AppCmsChapterTotal.class);
-                    respVO.setTotal(object.getTotal());
-                    respVO.setSectionList(sectionsByChapter.get(chapter.getId()));
+                    if( object != null){
+                        respVO.setTotal(object.getTotal());
+                        respVO.setSectionList(sectionsByChapter.get(chapter.getId()));
+                    }
                     return respVO;
                 })
                 .collect(Collectors.toList());
