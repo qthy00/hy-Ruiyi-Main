@@ -57,4 +57,5 @@ public interface ForumPostService {
 
     PageResult<ForumPostDO> getLastPostPage(AppForumPostPageReqVO pageReqVO);
 
+    void updatePostPermission(ForumPostSaveReqVO updateReqVO);
 }

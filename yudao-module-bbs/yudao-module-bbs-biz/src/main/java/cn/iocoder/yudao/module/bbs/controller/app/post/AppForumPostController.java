@@ -11,6 +11,7 @@ import cn.iocoder.yudao.module.bbs.controller.admin.post.vo.ForumPostSaveReqVO;
 import cn.iocoder.yudao.module.bbs.controller.admin.topic.vo.TopicRespVO;
 import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostPageReqVO;
 import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostPageVO;
+import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostRespVO;
 import cn.iocoder.yudao.module.bbs.controller.app.topic.vo.AppTopicRespVO;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.post.ForumPostDO;
 import cn.iocoder.yudao.module.bbs.convert.post.ForumPostConvert;
@@ -64,6 +65,14 @@ public class AppForumPostController {
         return success(forumPostService.createForumPost(createReqVO, getClientIP()));
     }
 
+    @PostMapping("/permission")
+    @Operation(summary = "设置权限")
+    @PreAuthenticated
+    public CommonResult<Boolean> updatePostPermission(@RequestBody ForumPostSaveReqVO updateReqVO) {
+        forumPostService.updatePostPermission(updateReqVO);
+        return success(true);
+    }
+
     @GetMapping("/lastPost")
     @Operation(summary = "获得帖子分页")
     public CommonResult<PageResult<AppForumPostPageVO>> getForumPost(@Valid AppForumPostPageReqVO pageReqVO) {
@@ -86,7 +95,7 @@ public class AppForumPostController {
     @GetMapping("/get")
     @Operation(summary = "获得帖子详情")
     @Parameter(name = "id", description = "帖子ID", required = true, example = "1")
-    public CommonResult<AppForumPostPageVO> getPost(@RequestParam("id") Long id) {
+    public CommonResult<AppForumPostRespVO> getPost(@RequestParam("id") Long id) {
         ForumPostDO topicDO = forumPostService.getForumPost(id);
         if (topicDO == null) {
             return success(null);
@@ -98,6 +107,15 @@ public class AppForumPostController {
         }
 
         return success(ForumPostConvert.INSTANCE.convert(topicDO, user, topicList));
+    }
+
+    @DeleteMapping(value = "/delete")
+    @Operation(summary = "删除帖子")
+    @PreAuthenticated
+    @Parameter(name = "id", description = "帖子ID", required = true, example = "1")
+    public CommonResult<Boolean> deleteFavorite(@RequestParam("id") Long id){
+        forumPostService.deleteForumPost(id);
+        return success(true);
     }
 
 }

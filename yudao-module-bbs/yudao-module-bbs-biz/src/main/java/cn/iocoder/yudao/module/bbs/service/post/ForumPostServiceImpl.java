@@ -111,6 +111,14 @@ public class ForumPostServiceImpl implements ForumPostService {
         return forumPostMapper.selectLastPage(pageReqVO);
     }
 
+    @Override
+    public void updatePostPermission(ForumPostSaveReqVO updateReqVO) {
+        // 校验存在
+        validateForumPostExists(updateReqVO.getId());
+        // 更新
+        forumPostMapper.updateById(BeanUtils.toBean(updateReqVO, ForumPostDO.class));
+    }
+
 
 //    =================== APP ====================
 

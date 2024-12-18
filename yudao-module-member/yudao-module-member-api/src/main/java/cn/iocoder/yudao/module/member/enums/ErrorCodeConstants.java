@@ -56,9 +56,14 @@ public interface ErrorCodeConstants {
     ErrorCode GROUP_HAS_USER = new ErrorCode(1_004_012_001, "用户分组下存在用户，无法删除");
 
 
-    // ========== 指定会员行为，获取奖励配置表 TODO 补充编号 ==========
-    ErrorCode EXP_CONFIG_NOT_EXISTS = new ErrorCode(1_004_022_000, "指定行为，获取奖励配置表不存在");
+    // ========== 指定会员行为，获取奖励配置表 1-004-013-000 ==========
+    ErrorCode EXP_CONFIG_NOT_EXISTS = new ErrorCode(1_004_013_001, "指定行为，获取奖励配置表不存在");
 
-    // ========== 用户搜索记录表 TODO 补充编号 ==========
-    ErrorCode SEARCH_HISTORY_NOT_EXISTS = new ErrorCode(1_004_023_000, "用户搜索记录表不存在");
+    // ========== 用户搜索记录表 1_004_014_001 ==========
+    ErrorCode SEARCH_HISTORY_NOT_EXISTS = new ErrorCode(1_004_014_001, "用户搜索记录表不存在");
+
+    // ========== 用户关注 1_004_015_001 ==========
+
+    ErrorCode FOLLOW_NOT_EXISTS = new ErrorCode(1_004_015_001, "用户关注表不存在");
+
 }

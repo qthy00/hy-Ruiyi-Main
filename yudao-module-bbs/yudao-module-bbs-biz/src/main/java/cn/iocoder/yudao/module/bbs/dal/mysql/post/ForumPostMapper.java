@@ -48,14 +48,25 @@ public interface ForumPostMapper extends BaseMapperX<ForumPostDO> {
     }
 
     default PageResult<ForumPostDO> selectLastPage(AppForumPostPageReqVO reqVO) {
-        String topicId = null;
-        if(reqVO.getTopicId() != null){
-            topicId = "," + reqVO.getTopicId() + ",";
-        }
-        return selectPage(reqVO, new LambdaQueryWrapperX<ForumPostDO>()
+
+        String topicId = reqVO.getTopicId() != null ? "," + reqVO.getTopicId() + "," : null;
+
+        // 构建查询条件
+        LambdaQueryWrapperX<ForumPostDO> queryWrapper = new LambdaQueryWrapperX<ForumPostDO>()
                 .eqIfPresent(ForumPostDO::getStatus, ForumStatusEnum.PUBLISH.getStatus())
-                .likeIfPresent(ForumPostDO::getTopicId, topicId)
-                .orderByDesc(ForumPostDO::getTop, ForumPostDO::getCreateTime));
+                .likeIfPresent(ForumPostDO::getTopicId, topicId);
+
+        // 判断排序逻辑
+        if (Boolean.TRUE.equals(reqVO.getIsNew())) {
+            // 最新列表
+            queryWrapper.orderByDesc(ForumPostDO::getCreateTime);
+        } else {
+            // 推荐列表
+            queryWrapper.orderByDesc(ForumPostDO::getTop, ForumPostDO::getCreateTime);
+        }
+
+        return selectPage(reqVO, queryWrapper);
+
     }
 
 }

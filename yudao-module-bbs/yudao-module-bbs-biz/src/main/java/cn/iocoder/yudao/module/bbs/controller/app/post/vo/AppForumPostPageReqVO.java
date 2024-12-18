@@ -15,4 +15,10 @@ public class AppForumPostPageReqVO extends PageParam {
 
     @Schema(description = "话题ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer topicId;
+
+    @Schema(description = "是否为最新列表")
+    private Boolean isNew;
+
+    @Schema(description = "是否为关注列表")
+    private Boolean isFollow;
 }

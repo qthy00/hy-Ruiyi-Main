@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostPageVO;
+import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostRespVO;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.post.ForumPostDO;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.topic.TopicDO;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
@@ -95,8 +96,8 @@ public interface ForumPostConvert {
     }
 
 
-    default AppForumPostPageVO convert(ForumPostDO topicDO, MemberUserRespDTO user, List<TopicDO> topicList){
-        AppForumPostPageVO result = BeanUtils.toBean(topicDO, AppForumPostPageVO.class);
+    default AppForumPostRespVO convert(ForumPostDO topicDO, MemberUserRespDTO user, List<TopicDO> topicList){
+        AppForumPostRespVO result = BeanUtils.toBean(topicDO, AppForumPostRespVO.class);
 
         if (user != null) {
             result.setNickname(user.getNickname());

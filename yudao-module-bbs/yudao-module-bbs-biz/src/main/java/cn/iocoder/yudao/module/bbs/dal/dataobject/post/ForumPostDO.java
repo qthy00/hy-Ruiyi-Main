@@ -40,13 +40,21 @@ public class ForumPostDO extends BaseDO {
      */
     private String topicId;
     /**
-     * 是否允许评论
+     * 是否允许评论: 0 公开，1关注的人评论，2禁止评论
      */
-    private Boolean allow;
+    private Integer allow;
     /**
      * 是否精华
      */
     private Boolean essence;
+    /**
+     * 是否私密：0 公开， 1 私密
+     */
+    private Boolean privacy;
+    /**
+     * 是否推荐: 0 不推荐，1 推荐
+     */
+    private Boolean recommend;
     /**
      * 是否置顶
      */

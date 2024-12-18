@@ -25,7 +25,7 @@ public class ForumPostSaveReqVO {
     private List<String> topicIds;
 
     @Schema(description = "是否允许评论")
-    private Boolean allow;
+    private Integer allow;
 
     @Schema(description = "标题")
     private String title;
@@ -42,5 +42,8 @@ public class ForumPostSaveReqVO {
 
     @Schema(description = "状态")
     private Integer status;
+
+    @Schema(description = "是否设置为私密")
+    private Boolean privacy;
 
 }
