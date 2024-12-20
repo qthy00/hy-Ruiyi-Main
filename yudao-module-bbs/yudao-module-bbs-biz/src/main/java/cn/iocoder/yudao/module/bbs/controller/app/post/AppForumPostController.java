@@ -25,6 +25,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import org.checkerframework.checker.units.qual.K;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -116,6 +117,24 @@ public class AppForumPostController {
     public CommonResult<Boolean> deleteFavorite(@RequestParam("id") Long id){
         forumPostService.deleteForumPost(id);
         return success(true);
+    }
+
+    @GetMapping("/like")
+    @Operation(summary = "赞同")
+    @PreAuthenticated
+    @Parameter(name = "id", description = "帖子ID", required = true, example = "1")
+    @Parameter(name = "status", description = "状态", required = true, example = "1")
+    public CommonResult<Long> updatePostLike(@RequestParam("id") Long id, @RequestParam("status") Integer status) {
+        return success(forumPostService.updatePostLike(id, status));
+    }
+
+    @GetMapping("/collect")
+    @Operation(summary = "收藏")
+    @PreAuthenticated
+    @Parameter(name = "id", description = "帖子ID", required = true, example = "1")
+    @Parameter(name = "status", description = "状态", required = true, example = "1")
+    public CommonResult<Long> updatePostCollect(@RequestParam("id") Long id, @RequestParam("status") Integer status) {
+        return success(forumPostService.updatePostCollect(id, status));
     }
 
 }

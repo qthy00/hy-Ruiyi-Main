@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.bbs.controller.app.topic;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.security.core.annotations.PreAuthenticated;
 import cn.iocoder.yudao.module.bbs.controller.admin.topic.vo.TopicRespVO;
 import cn.iocoder.yudao.module.bbs.controller.app.topic.vo.AppTopicRespVO;
 import cn.iocoder.yudao.module.bbs.controller.app.topic.vo.AppTopicSimpleRespVO;
@@ -14,10 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -52,5 +50,6 @@ public class AppTopicController {
         List<TopicDO> topics = topicService.getTopicListTop(keyword);
         return success(ForumTopicConvert.INSTANCE.convertList(topics));
     }
+
 
 }

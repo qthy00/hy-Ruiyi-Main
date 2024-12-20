@@ -99,7 +99,7 @@ public class ForumPostDO extends BaseDO {
     /**
      * 发红包Id
      */
-    private String redEnvelopeId;
+    private Long redEnvelopeId;
     /**
      * 权重
      */
@@ -124,14 +124,14 @@ public class ForumPostDO extends BaseDO {
     /**
      * 收藏量
      */
-    private Integer collectCount;
+    private Long collectCount;
     /**
      * 点赞量
      */
-    private Integer likeCount;
+    private Long likeCount;
     /**
      * 不赞同量
      */
-    private Integer dislikeCount;
+    private Long dislikeCount;
 
 }

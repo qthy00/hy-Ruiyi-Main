@@ -4,6 +4,8 @@ import cn.iocoder.yudao.framework.ip.core.Area;
 import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostPageReqVO;
 import cn.iocoder.yudao.module.bbs.service.topic.TopicService;
+import cn.iocoder.yudao.module.member.api.favorite.MemberFavoriteApi;
+import cn.iocoder.yudao.module.member.api.like.MemberLikeApi;
 import org.apache.poi.ss.formula.functions.T;
 import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,12 @@ public class ForumPostServiceImpl implements ForumPostService {
 
     @Resource
     private TopicService topicService;
+
+    @Resource
+    private MemberLikeApi memberLikeApi;
+
+    @Resource
+    private MemberFavoriteApi memberFavoriteApi;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -117,6 +125,35 @@ public class ForumPostServiceImpl implements ForumPostService {
         validateForumPostExists(updateReqVO.getId());
         // 更新
         forumPostMapper.updateById(BeanUtils.toBean(updateReqVO, ForumPostDO.class));
+    }
+
+    @Override
+    @Transactional
+    public Long updatePostLike(Long id, Integer status) {
+        // status 0 取消点赞 1 点赞
+        if(status == 1){
+            forumPostMapper.incrementPostLike(id);
+            memberLikeApi.addLike(id, 0);
+        }else{
+            forumPostMapper.decrementPostLike(id);
+            memberLikeApi.removeLike(id, 0);
+        }
+        ForumPostDO postDO = forumPostMapper.selectById(id);
+        return postDO.getLikeCount();
+    }
+
+    @Override
+    public Long updatePostCollect(Long id, Integer status) {
+        // status 0 取消点赞 1 点赞
+        if(status == 1){
+            forumPostMapper.incrementPostCollect(id);
+            memberFavoriteApi.addFavorite(id, 0);
+        }else{
+            forumPostMapper.decrementPostCollect(id);
+            memberFavoriteApi.removeFavorite(id, 0);
+        }
+        ForumPostDO postDO = forumPostMapper.selectById(id);
+        return postDO.getCollectCount();
     }
 
 

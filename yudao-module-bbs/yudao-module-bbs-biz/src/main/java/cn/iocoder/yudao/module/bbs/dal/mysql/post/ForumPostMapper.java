@@ -12,6 +12,8 @@ import cn.iocoder.yudao.module.bbs.dal.dataobject.post.ForumPostDO;
 import cn.iocoder.yudao.module.bbs.enums.ForumStatusEnum;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.bbs.controller.admin.post.vo.*;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 论坛帖子 Mapper
@@ -69,4 +71,15 @@ public interface ForumPostMapper extends BaseMapperX<ForumPostDO> {
 
     }
 
+    @Update("UPDATE `bbs_post` SET `like_count` = `like_count` + 1 WHERE `id` = #{id}")
+    void incrementPostLike(@Param("id") Long id);
+
+    @Update("UPDATE `bbs_post` SET `like_count` = `like_count` - 1 WHERE `id` = #{id}")
+    void decrementPostLike(@Param("id") Long id);
+
+    @Update("UPDATE `bbs_post` SET `collect_count` = `collect_count` + 1 WHERE `id` = #{id}")
+    void incrementPostCollect(@Param("id") Long id);
+
+    @Update("UPDATE `bbs_post` SET `collect_count` = `collect_count` - 1 WHERE `id` = #{id}")
+    void decrementPostCollect(@Param("id") Long id);
 }

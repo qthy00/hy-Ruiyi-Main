@@ -58,4 +58,8 @@ public interface ForumPostService {
     PageResult<ForumPostDO> getLastPostPage(AppForumPostPageReqVO pageReqVO);
 
     void updatePostPermission(ForumPostSaveReqVO updateReqVO);
+
+    Long updatePostLike(Long id, Integer status);
+
+    Long updatePostCollect(Long id, Integer status);
 }

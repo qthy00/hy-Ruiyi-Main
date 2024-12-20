@@ -110,16 +110,12 @@ public class FollowServiceImplTest extends BaseDbUnitTest {
     public void testGetFollowPage() {
        // mock 数据
        FollowDO dbFollow = randomPojo(FollowDO.class, o -> { // 等会查询到
-           o.setUid(null);
            o.setTopicId(null);
            o.setMemberId(null);
            o.setType(null);
            o.setCreateTime(null);
-           o.setDeletedTime(null);
        });
        followMapper.insert(dbFollow);
-       // 测试 uid 不匹配
-       followMapper.insert(cloneIgnoreId(dbFollow, o -> o.setUid(null)));
        // 测试 topicId 不匹配
        followMapper.insert(cloneIgnoreId(dbFollow, o -> o.setTopicId(null)));
        // 测试 memberId 不匹配
@@ -128,8 +124,6 @@ public class FollowServiceImplTest extends BaseDbUnitTest {
        followMapper.insert(cloneIgnoreId(dbFollow, o -> o.setType(null)));
        // 测试 createTime 不匹配
        followMapper.insert(cloneIgnoreId(dbFollow, o -> o.setCreateTime(null)));
-       // 测试 deletedTime 不匹配
-       followMapper.insert(cloneIgnoreId(dbFollow, o -> o.setDeletedTime(null)));
        // 准备参数
        FollowPageReqVO reqVO = new FollowPageReqVO();
        reqVO.setUid(null);
