@@ -37,7 +37,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 
 /**
@@ -83,11 +83,11 @@ public class AppForumPostController {
         }
         // 拼接数据
         List<MemberUserRespDTO> userList = memberUserApi.getUserListByUid(
-                convertList(pageResult.getList(), ForumPostDO::getUid));
+                convertSet(pageResult.getList(), ForumPostDO::getUid));
         List<TopicDO> topicList = null;
         if(pageReqVO.getTopicId() == null){
             topicList = topicService.getListByIds(
-                    convertList(pageResult.getList(), ForumPostDO::getTopicId));
+                    convertSet(pageResult.getList(), ForumPostDO::getTopicId));
         }
 
         return success(ForumPostConvert.INSTANCE.convertPage(pageResult, userList, topicList));

@@ -33,7 +33,8 @@ public class AppLikeController {
     @Operation(summary = "查询用户是否已点赞")
     @Parameter(name = "dataId", description = "信息编号", required = true)
     @Parameter(name = "type", description = "类型", required = true)
-    public CommonResult<Boolean> getLikeStatus(@RequestParam("dataId") Long dataId, @RequestParam("type") Long type) {
+    public CommonResult<Boolean> getLikeStatus(@RequestParam("dataId") Long dataId,
+                                               @RequestParam("type") Long type) {
         return success(likeService.getLikeStatus(dataId, type, getLoginUserId()));
     }
 

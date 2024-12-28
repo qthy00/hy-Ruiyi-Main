@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.bbs.service.comment;
 
 import java.util.*;
+
+import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentLikeReqVO;
+import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentPageReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.bbs.controller.admin.comment.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.comment.ForumCommentDO;
@@ -20,7 +23,7 @@ public interface ForumCommentService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createForumComment(@Valid ForumCommentSaveReqVO createReqVO);
+    Long createForumComment(@Valid ForumCommentSaveReqVO createReqVO, String userIp);
 
     /**
      * 更新论坛评论
@@ -52,4 +55,9 @@ public interface ForumCommentService {
      */
     PageResult<ForumCommentDO> getForumCommentPage(ForumCommentPageReqVO pageReqVO);
 
+    PageResult<ForumCommentDO> getCommentPageByPostId(AppForumCommentPageReqVO pageReqVO);
+
+    void incrementCommentReplyCount(Long commentId);
+
+    Long updateCommentLike(AppForumCommentLikeReqVO reqVO);
 }

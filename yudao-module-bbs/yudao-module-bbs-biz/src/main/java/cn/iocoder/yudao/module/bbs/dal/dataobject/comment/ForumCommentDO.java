@@ -40,9 +40,13 @@ public class ForumCommentDO extends BaseDO {
      */
     private Boolean staff;
     /**
-     * 话题
+     * 内容
      */
     private String content;
+    /**
+     * 图片地址
+     */
+    private String media;
     /**
      * 排序
      */
@@ -55,5 +59,17 @@ public class ForumCommentDO extends BaseDO {
      * 状态 10.待审核 20.已发布 110.待审核用户删除 120.已发布用户删除 100010.待审核员工删除 100020.已发布员工删除
      */
     private Integer status;
+    /**
+     * 赞同数
+     */
+    private Long likeCount;
+    /**
+     * 赞同数
+     */
+    private Long dislikeCount;
+    /**
+     * 回复数
+     */
+    private Long replyCount;
 
 }

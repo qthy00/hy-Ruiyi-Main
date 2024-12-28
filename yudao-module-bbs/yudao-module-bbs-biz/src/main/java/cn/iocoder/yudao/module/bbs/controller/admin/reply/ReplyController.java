@@ -24,6 +24,7 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 
 import cn.iocoder.yudao.module.bbs.controller.admin.reply.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ReplyDO;
@@ -42,7 +43,7 @@ public class ReplyController {
     @Operation(summary = "创建论坛回复")
     @PreAuthorize("@ss.hasPermission('bbs:reply:create')")
     public CommonResult<Long> createReply(@Valid @RequestBody ReplySaveReqVO createReqVO) {
-        return success(replyService.createReply(createReqVO));
+        return success(replyService.createReply(createReqVO, getClientIP()));
     }
 
     @PutMapping("/update")

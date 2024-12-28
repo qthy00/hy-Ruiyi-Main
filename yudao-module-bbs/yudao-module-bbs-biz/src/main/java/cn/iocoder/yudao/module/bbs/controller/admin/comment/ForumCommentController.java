@@ -24,11 +24,16 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 
 import cn.iocoder.yudao.module.bbs.controller.admin.comment.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.comment.ForumCommentDO;
 import cn.iocoder.yudao.module.bbs.service.comment.ForumCommentService;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2024-12-21 5:23
+ **/
 @Tag(name = "管理后台 - 论坛评论")
 @RestController
 @RequestMapping("/bbs/comment")
@@ -41,7 +46,7 @@ public class ForumCommentController {
     @Operation(summary = "创建论坛评论")
     @PreAuthorize("@ss.hasPermission('bbs:forum-comment:create')")
     public CommonResult<Long> createForumComment(@Valid @RequestBody ForumCommentSaveReqVO createReqVO) {
-        return success(forumCommentService.createForumComment(createReqVO));
+        return success(forumCommentService.createForumComment(createReqVO, getClientIP()));
     }
 
     @PutMapping("/update")

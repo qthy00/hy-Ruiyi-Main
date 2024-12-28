@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import org.checkerframework.checker.units.qual.A;
 
 /**
  * 论坛回复 DO
@@ -48,6 +49,10 @@ public class ReplyDO extends BaseDO {
      */
     private Boolean staff;
     /**
+     * 图片地址
+     */
+    private String media;
+    /**
      * 内容
      */
     private String content;
@@ -63,5 +68,13 @@ public class ReplyDO extends BaseDO {
      * 状态 10.待审核 20.已发布 
      */
     private Integer status;
+    /**
+     * 赞同数
+     */
+    private Long likeCount;
+    /**
+     * 赞同数
+     */
+    private Long dislikeCount;
 
 }

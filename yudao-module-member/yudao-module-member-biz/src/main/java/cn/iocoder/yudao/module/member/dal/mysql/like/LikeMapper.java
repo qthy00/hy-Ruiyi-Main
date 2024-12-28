@@ -29,4 +29,11 @@ public interface LikeMapper extends BaseMapperX<LikeDO> {
 
     @Delete("DELETE FROM `member_like` WHERE `data_id` = #{dataId} AND `type` = #{type} AND `user_id` = #{loginUserId}")
     void deleteLikeByDataId(Long dataId, Integer type, Long loginUserId);
+
+    default List<LikeDO> selectListByUserId(List<Integer> type, Long userId){
+        return selectList(new LambdaQueryWrapperX<LikeDO>()
+                .in(LikeDO::getType, type)
+                .eq(LikeDO::getUserId, userId)
+                .orderByDesc(LikeDO::getId));
+    }
 }

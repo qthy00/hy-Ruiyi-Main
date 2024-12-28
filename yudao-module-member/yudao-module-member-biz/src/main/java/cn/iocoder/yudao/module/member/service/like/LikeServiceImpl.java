@@ -84,4 +84,9 @@ public class LikeServiceImpl implements LikeService {
         return likeDO != null;
     }
 
+    @Override
+    public List<LikeDO> getLikeStatusByUserId(List<Integer> type, Long userId) {
+        return likeMapper.selectListByUserId(type, userId);
+    }
+
 }

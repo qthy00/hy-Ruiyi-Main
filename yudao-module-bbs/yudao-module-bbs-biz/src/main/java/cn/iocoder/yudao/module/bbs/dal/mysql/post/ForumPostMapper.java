@@ -82,4 +82,7 @@ public interface ForumPostMapper extends BaseMapperX<ForumPostDO> {
 
     @Update("UPDATE `bbs_post` SET `collect_count` = `collect_count` - 1 WHERE `id` = #{id}")
     void decrementPostCollect(@Param("id") Long id);
+
+    @Update("UPDATE `bbs_post` SET `view_count` = `view_count` + 1 WHERE `id` = #{id}")
+    void updateViewCount(@Param("id") Long id);
 }

@@ -19,6 +19,7 @@ import java.util.*;
 import java.time.LocalDateTime;
 
 import static cn.hutool.core.util.RandomUtil.*;
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 import static cn.iocoder.yudao.module.bbs.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.*;
 import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.*;
@@ -48,7 +49,7 @@ public class ForumCommentServiceImplTest extends BaseDbUnitTest {
         ForumCommentSaveReqVO createReqVO = randomPojo(ForumCommentSaveReqVO.class).setId(null);
 
         // 调用
-        Long forumCommentId = forumCommentService.createForumComment(createReqVO);
+        Long forumCommentId = forumCommentService.createForumComment(createReqVO, getClientIP());
         // 断言
         assertNotNull(forumCommentId);
         // 校验记录的属性是否正确

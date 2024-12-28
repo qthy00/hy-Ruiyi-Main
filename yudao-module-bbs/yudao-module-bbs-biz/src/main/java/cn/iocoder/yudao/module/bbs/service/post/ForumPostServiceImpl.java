@@ -106,6 +106,7 @@ public class ForumPostServiceImpl implements ForumPostService {
 
     @Override
     public ForumPostDO getForumPost(Long id) {
+        forumPostMapper.updateViewCount(id);
         return forumPostMapper.selectById(id);
     }
 
@@ -128,7 +129,7 @@ public class ForumPostServiceImpl implements ForumPostService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Long updatePostLike(Long id, Integer status) {
         // status 0 取消点赞 1 点赞
         if(status == 1){
@@ -138,8 +139,8 @@ public class ForumPostServiceImpl implements ForumPostService {
             forumPostMapper.decrementPostLike(id);
             memberLikeApi.removeLike(id, 0);
         }
-        ForumPostDO postDO = forumPostMapper.selectById(id);
-        return postDO.getLikeCount();
+
+        return forumPostMapper.selectById(id).getLikeCount();
     }
 
     @Override

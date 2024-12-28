@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.bbs.service.reply;
 
 import java.util.*;
+
+import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentLikeReqVO;
+import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentPageReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.bbs.controller.admin.reply.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ReplyDO;
@@ -20,7 +23,7 @@ public interface ReplyService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createReply(@Valid ReplySaveReqVO createReqVO);
+    Long createReply(@Valid ReplySaveReqVO createReqVO, String userIp);
 
     /**
      * 更新论坛回复
@@ -52,4 +55,9 @@ public interface ReplyService {
      */
     PageResult<ReplyDO> getReplyPage(ReplyPageReqVO pageReqVO);
 
+    List<ReplyDO> getReplyByCommentIds(Set<Long> longs);
+
+    PageResult<ReplyDO> getReplyPageByCommentId(AppForumCommentPageReqVO pageReqVO);
+
+    Long updateReplyLike(AppForumCommentLikeReqVO reqVO);
 }

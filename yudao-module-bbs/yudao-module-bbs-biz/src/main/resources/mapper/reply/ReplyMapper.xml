@@ -9,4 +9,18 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="selectListByCommentIds" resultType="cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ReplyDO">
+        SELECT *
+        FROM (
+            SELECT id, pid, comment_id, uid, to_uid, media, content, ip, like_count,
+                   ROW_NUMBER() OVER (PARTITION BY comment_id ORDER BY id DESC) AS row_num
+            FROM bbs_reply
+            WHERE comment_id IN
+            <foreach collection="commentIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        ) t
+        WHERE t.row_num &lt; 3
+    </select>
+
 </mapper>

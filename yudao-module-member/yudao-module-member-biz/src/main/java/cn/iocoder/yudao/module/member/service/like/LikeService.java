@@ -55,4 +55,6 @@ public interface LikeService {
     void deleteLikeByDataId(Long dataId, Integer type, Long loginUserId);
 
     Boolean getLikeStatus(Long dataId, Long type, Long loginUserId);
+
+    List<LikeDO> getLikeStatusByUserId(List<Integer> type, Long userId);
 }
