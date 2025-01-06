@@ -20,6 +20,7 @@ import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +30,9 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -196,7 +199,7 @@ public class CmsContentServiceImpl implements CmsContentService {
             return;
         }
 
-        List<CmsQuestionAssignDO> assignList = new ArrayList<>();
+        Set<CmsQuestionAssignDO> assignList = new HashSet<>();
         //检查科目是否为公共科目
         for (CmsClassificationsReqVO vo : classifications) {
             //如果SubjectId不为空则检查是否为公共科目
