@@ -28,10 +28,7 @@ public interface CmsColumnSubjectMapper extends BaseMapperX<CmsColumnSubjectDO> 
     @Delete("DELETE FROM `cms_column_cate_subject` WHERE `category_id` = ${columnId}")
     void deleteAssociationByCateId(@Param("columnId") Long columnId);
 
-    @Delete("DELETE FROM `cms_column_cate_subject` WHERE `subject_id` = ${subjectId}")
-    void deleteAssociationBySubjectId(@Param("subjectId") Long subjectId);
 
-    @Delete("DELETE FROM `cms_column_cate_subject` WHERE `subject_id` = ${subjectId} AND `category_id` = ${categoryId}")
     void deleteAssociation(@Param("subjectId") Long subjectId, @Param("categoryId") Long categoryId);
 
     @Select("SELECT COUNT(1) FROM `cms_column_cate_subject` WHERE `subject_id` = ${subjectId}")

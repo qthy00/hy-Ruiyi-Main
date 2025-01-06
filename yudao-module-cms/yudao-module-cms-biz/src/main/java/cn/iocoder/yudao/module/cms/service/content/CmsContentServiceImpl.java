@@ -116,9 +116,8 @@ public class CmsContentServiceImpl implements CmsContentService {
             // 删除
             cmsContentMapper.deleteRecycleContent(id, deleteReqVO.getTableName());
             //清空相关标签
-            cmsContentMapper.delAssignInfo(id);
+            cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, id);
         }
-
     }
 
     private void validateInfoNewsSoftPublishExists(Long id, String tableName) {
@@ -193,20 +192,38 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId) {
         //空列表检查
-        if (classifications == null || classifications.isEmpty()) {
+        if (CollectionUtils.isEmpty(classifications)) {
             return;
         }
-        //使用 stream 和 map 方法将 classifications 转换为 CmsQuestionAssignDO 对象的列表。
-        List<CmsQuestionAssignDO> assignList = classifications.stream()
-                .map(vo -> {
-                    CmsQuestionAssignDO assignDO = BeanUtils.toBean(vo, CmsQuestionAssignDO.class);
-                    assignDO.setInfoId(id);
-                    assignDO.setTenantId(tenantId);
-                    return assignDO;
-                })
-                .toList();
+
+        List<CmsQuestionAssignDO> assignList = new ArrayList<>();
+        //检查科目是否为公共科目
+        for (CmsClassificationsReqVO vo : classifications) {
+            //如果SubjectId不为空则检查是否为公共科目
+            if(vo.getSubjectId() != null && vo.getSubjectId() != 0) {
+                List<CmsSubjectTreeVO> categories = cmsSubjectService.selectAssociatedCate(vo.getSubjectId());
+                if(!CollectionUtils.isEmpty(categories)){
+                    for (CmsSubjectTreeVO item : categories) {
+                        CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
+                        assignDO.setCategoryId(Long.valueOf(item.getId()));
+                        assignDO.setCategoryName(item.getName());
+                        assignList.add(assignDO);
+                    }
+                }
+            }else{
+                CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
+                assignList.add(assignDO);
+            }
+        }
         //批量插入
         cmsQuestionAssignMapper.insertBatch(assignList);
+    }
+
+    private CmsQuestionAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
+        CmsQuestionAssignDO assignDO = BeanUtils.toBean(vo, CmsQuestionAssignDO.class);
+        assignDO.setInfoId(infoId);
+        assignDO.setTenantId(tenantId);
+        return assignDO;
     }
 
     @Override

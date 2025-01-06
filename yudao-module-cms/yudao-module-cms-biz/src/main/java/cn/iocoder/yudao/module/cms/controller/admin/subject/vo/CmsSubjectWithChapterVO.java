@@ -28,6 +28,7 @@ public class CmsSubjectWithChapterVO {
     private Integer myOrder;
     private Long siteId;
     private Integer isDefault;
+    private Boolean isPublic;
 
     private List<CmsChapterSaveReqVO> chapters;
 

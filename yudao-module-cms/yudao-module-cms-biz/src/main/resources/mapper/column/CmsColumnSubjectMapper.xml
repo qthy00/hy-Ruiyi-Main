@@ -25,6 +25,15 @@
     </insert>
 
 
+    <delete id="deleteAssociation">
+        DELETE FROM `cms_column_cate_subject`
+        WHERE `subject_id` = #{subjectId}
+        <if test="categoryId != null">
+            AND `category_id` = #{categoryId}
+        </if>
+    </delete>
+
+
     <!--    <delete id="deleteAssociationBySubjectId" parameterType="java.lang.Long">-->
 <!--        DELETE FROM `cms_column_cate_subject`-->
 <!--        WHERE `subject_id` = #{subjectId}-->

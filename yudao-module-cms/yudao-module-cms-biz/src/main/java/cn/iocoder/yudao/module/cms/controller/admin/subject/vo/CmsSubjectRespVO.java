@@ -32,6 +32,9 @@ public class CmsSubjectRespVO {
     @Schema(description = "是否默认")
     private Integer isDefault;
 
+    @Schema(description = "是否默认")
+    private Boolean isPublic;
+
     @Schema(description = "排序")
     private Integer myOrder;
 

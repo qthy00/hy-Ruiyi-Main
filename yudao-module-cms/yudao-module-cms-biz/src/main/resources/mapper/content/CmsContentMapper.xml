@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper">
+    <update id="updateSubjectedStatus">
+        UPDATE cms_info_exam
+        SET subjected = #{subjected}
+        WHERE id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
     <!-- 分页查询 -->
     <select id="selectByCateId" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
-        SELECT q.id, q.pattern, q.content, q.num, q.correct_num
+        SELECT DISTINCT q.id, q.pattern, q.content, q.num, q.correct_num
         FROM  ${tableName} q
         JOIN cms_info_exam_assign iea ON q.id = iea.info_id
         WHERE iea.category_id = #{reqVO.categoryId}
@@ -35,7 +43,7 @@
     </select>
     <!-- 查询总记录数 -->
     <select id="selectTotalCountByCateId" resultType="long">
-        SELECT COUNT(*)
+        SELECT COUNT(DISTINCT q.id)
         FROM  ${tableName} q
         JOIN cms_info_exam_assign iea ON q.id = iea.info_id
         WHERE iea.category_id = #{reqVO.categoryId}
@@ -66,7 +74,7 @@
     </select>
     <!-- 分页查询回收站列表 -->
     <select id="selectRecycleContent" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
-        SELECT q.id, q.pattern, q.content, q.num, q.correct_num
+        SELECT DISTINCT q.id, q.pattern, q.content, q.num, q.correct_num
         FROM  ${tableName} q
         JOIN cms_info_exam_assign iea ON q.id = iea.info_id
         WHERE iea.category_id = #{reqVO.categoryId}
@@ -97,7 +105,7 @@
     </select>
     <!-- 查询总记录数 -->
     <select id="selectTotalCountRecycle" resultType="long">
-        SELECT COUNT(*)
+        SELECT COUNT(DISTINCT q.id)
         FROM  ${tableName} q
         JOIN cms_info_exam_assign iea ON q.id = iea.info_id
         WHERE iea.category_id = #{reqVO.categoryId}

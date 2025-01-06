@@ -7,8 +7,10 @@ import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
@@ -55,6 +57,9 @@ public class CmsChapterServiceImpl implements CmsChapterService {
 
     @Resource
     private CmsSectionService cmsSectionService;
+
+    @Resource
+    private CmsQuestionAssignMapper cmsQuestionAssignMapper;
 
     @Override
     public Long createChapter(CmsChapterSaveReqVO createReqVO) {
@@ -124,8 +129,8 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     }
 
     private void validateContentExists(Long id){
-        Object object = cmsContentMapper.validateExistsByChapterId(id);
-        if(object != null){
+        List<CmsQuestionAssignDO> objects = cmsQuestionAssignMapper.selectLists(null, null, id, null);
+        if (CollUtil.isNotEmpty(objects)) {
             throw exception(CMS_CHAPTER_HAS_CONTENT);
         }
     }

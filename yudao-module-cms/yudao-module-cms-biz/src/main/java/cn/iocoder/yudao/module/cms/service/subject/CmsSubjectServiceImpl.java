@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.subject;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.stream.CollectorUtil;
 import cn.hutool.log.Log;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
@@ -12,15 +11,19 @@ import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionSaveReq
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnSubjectDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
+import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.C;
 import org.checkerframework.checker.units.qual.N;
+import org.dromara.hutool.core.stream.CollectorUtil;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -64,6 +67,9 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
     @Resource
     private CmsContentMapper cmsContentMapper;
+
+    @Resource
+    private CmsQuestionAssignMapper cmsQuestionAssignMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -122,15 +128,65 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         try {
             cmsSubjectMapper.updateById(updateObj);
         } catch (Exception e) {
-            log.error("科目名重复: {}", e.getMessage() ,e);
+            log.error("科目名重复: {}", e.getMessage(), e);
             throw exception(CMS_SUBJECT_NAME_EXISTS);
         }
-        // 删除已有的关联关系再重新创建
-        cmsColumnSubjectMapper.deleteAssociationBySubjectId(updateObj.getId());
-        handleAssociatedCategory(updateObj.getId(), updateReqVO.getAssociatedCateIds());
+
+        // 获取关联的类别ID
+        List<Long> older = cmsSubjectMapper.selectAssociatedCate(updateObj.getId())
+                .stream()
+                .map(CmsSubjectTreeVO::getId)
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
+        List<Long> newer = updateReqVO.getAssociatedCateIds();
+        // 计算类别ID的差异
+        List<Set<Long>> categoryIds = CmsCommonUtils.compareSets(older, newer);
+
+        // 批量删除旧的关联关系和信息分配
+        if (CollUtil.isNotEmpty(categoryIds.get(0))) {
+            deleteOldAssociations(updateObj.getId(), categoryIds.getFirst());
+        }
+
+        // 批量创建新的关联关系
+        if (CollUtil.isNotEmpty(categoryIds.get(1))) {
+            handleAssociatedCategory(updateObj.getId(), new ArrayList<>(categoryIds.get(1)));
+        }
+
+        // 处理信息分配
+        if (CollUtil.isNotEmpty(categoryIds.get(2))) {
+            handleQuestionAssigns(categoryIds.get(2), updateObj.getId(), categoryIds.get(1));
+        }
+
         // 同步更新信息分配表中的章节名
         cmsContentMapper.updateSubjectName(updateObj.getId(), updateObj.getName());
 
+    }
+
+    // 处理信息分配
+    private void handleQuestionAssigns(Set<Long> commonCategoryIds, Long subjectId, Set<Long> categoryIds) {
+        Long cateId = commonCategoryIds.stream().findFirst().orElse(null);
+        if (cateId != null) {
+            List<CmsQuestionAssignDO> questionAssigns = cmsQuestionAssignMapper.selectLists(cateId, subjectId, null, null);
+
+            if (CollUtil.isNotEmpty(questionAssigns)) {
+                List<CmsQuestionAssignDO> newQuestionAssigns = new ArrayList<>();
+                for (Long id : categoryIds) {
+                    for (CmsQuestionAssignDO vo : questionAssigns) {
+                        vo.setCategoryId(id);
+                        newQuestionAssigns.add(vo);
+                    }
+                }
+                cmsQuestionAssignMapper.insertBatch(newQuestionAssigns);
+            }
+        }
+    }
+
+    // 批量删除旧的关联关系和信息分配
+    private void deleteOldAssociations(Long subjectId, Set<Long> categoryIds) {
+        for (Long categoryId : categoryIds) {
+            cmsColumnSubjectMapper.deleteAssociation(subjectId, categoryId);
+            cmsQuestionAssignMapper.deleteByCateIdAndSubjectId(categoryId, subjectId);
+        }
     }
 
 
@@ -157,10 +213,20 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
             throw exception(CMS_SUBJECT_HAS_CHAPTER);
         }
         //解除和栏目的关系
-        cmsColumnSubjectMapper.deleteAssociation(id, categoryId);
+        cmsColumnSubjectMapper.deleteAssociation(id, null);
+        //// 更新信息的分配状态 (目前是存在信息则不删除)
+        //List<Long> infoIds = cmsQuestionAssignMapper.selectList(id, null)
+        //        .stream()
+        //        .map(CmsQuestionAssignDO::getInfoId)
+        //        .toList();
+        //if(CollUtil.isNotEmpty(infoIds)){
+        //    cmsContentMapper.updateSubjectedStatus(infoIds, 0);
+        //}
+        ////解除和信息的分配关系
+        //cmsQuestionAssignMapper.updateByCateIdAndSubId(categoryId, id);
         // 重新查询是否还有其他关联关系
         int count = cmsColumnSubjectMapper.countBySubjectId(id);
-        if(count == 0) {
+        if (count == 0) {
             // 删除
             cmsSubjectMapper.deleteById(id);
         }
@@ -172,9 +238,9 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
     }
 
-    private void validateContentExists(Long id){
-        Object object = cmsContentMapper.validateExistsBySubjectId(id);
-        if(object != null){
+    private void validateContentExists(Long id) {
+        List<CmsQuestionAssignDO> objects = cmsQuestionAssignMapper.selectLists(null, id, null, null);
+        if (CollUtil.isNotEmpty(objects)) {
             throw exception(CMS_SUBJECT_HAS_CONTENT);
         }
     }
@@ -192,7 +258,6 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     }
 
 
-
     // 批量关联科目和栏目
     private void handleAssociatedSubjects(List<Long> subjectIds, Long categoryId) {
         if (CollUtil.isEmpty(subjectIds)) {
@@ -200,8 +265,9 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
         cmsColumnSubjectMapper.insertAssociated(subjectIds, categoryId);
     }
+
     private void handleAssociatedCategory(Long subjectId, List<Long> categoryIds) {
-        if(CollUtil.isNotEmpty(categoryIds)) {
+        if (CollUtil.isNotEmpty(categoryIds)) {
             cmsColumnSubjectMapper.insertAssociatedCategory(subjectId, categoryIds);
         }
     }
@@ -212,7 +278,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         if (subject != null && subject.getDeleted()) {
             cmsSubjectMapper.recycleSubject(subject.getId());
             return subject.getId();
-        }else if(subject != null ){
+        } else if (subject != null) {
             throw exception(CMS_SUBJECT_NAME_EXISTS);
         }
         return null;
@@ -384,11 +450,6 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         cmsColumnSubjectMapper.createColumnSubjectAssociation(subjectId, categoryId);
     }
 
-    @Override
-    @TenantIgnore
-    public void deleteAssociationBySubjectId(Long subjectId) {
-        cmsColumnSubjectMapper.deleteAssociationBySubjectId(subjectId);
-    }
 
     @Override
     @TenantIgnore
@@ -407,13 +468,13 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     // 创建单个科目
     private Long createSubject(CmsSubjectDO subject, Long categoryId) {
         Long id = validateSubjectNameExists(subject.getName(), subject.getSiteId());
-        if(id == null){
+        if (id == null) {
             cmsSubjectMapper.insert(subject);
             return subject.getId();
         }
         subject.setId(id);
         cmsSubjectMapper.updateById(subject);
-       return id;
+        return id;
     }
 
 }

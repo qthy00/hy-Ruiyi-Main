@@ -31,13 +31,25 @@ public class CmsSubjectDO extends BaseDO {
       科目简称
      */
     private String aliasName;
-
+    /*
+       所属站点
+      */
     private Long siteId;
-
+    /*
+       是否为默认科目
+      */
     private Integer isDefault;
-
+    /*
+   是否为公共科目
+  */
+    private Boolean isPublic;
+    /*
+       排序
+      */
     private Integer myOrder;
-
+    /*
+       其他属性
+      */
     private String properties;
 
 }

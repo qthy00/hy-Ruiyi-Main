@@ -1,13 +1,16 @@
 package cn.iocoder.yudao.module.cms.service.section;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.log.Log;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import lombok.extern.slf4j.Slf4j;
@@ -41,13 +44,10 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     private CmsSectionMapper cmsSectionMapper;
 
     @Resource
-    private CmsChapterMapper cmsChapterMapper;
-
-    @Resource
-    private CmsSubjectMapper cmsSubjectMapper;
-
-    @Resource
     private CmsContentMapper cmsContentMapper;
+
+    @Resource
+    private CmsQuestionAssignMapper cmsQuestionAssignMapper;
 
 
     @Override
@@ -111,8 +111,8 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     }
 
     private void validateContentExists(Long id){
-        Object object = cmsContentMapper.validateExistsBySectionId(id);
-        if(object != null){
+        List<CmsQuestionAssignDO> objects = cmsQuestionAssignMapper.selectLists(null, null, null, id);
+        if (CollUtil.isNotEmpty(objects)) {
             throw exception(CMS_SECTION_HAS_CONTENT);
         }
     }

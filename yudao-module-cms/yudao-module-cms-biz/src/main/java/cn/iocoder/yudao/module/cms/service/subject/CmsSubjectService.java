@@ -89,10 +89,8 @@ public interface CmsSubjectService {
     /**
      * 删除栏目和科目之间的关联
      *
-     * @param subjectId 科目ID
+     * @param categoryId 栏目ID
      */
-    void deleteAssociationBySubjectId(Long subjectId);
-
     void deleteAssociationByCateId(Long categoryId);
     /**
      * 更新科目的展示状态
