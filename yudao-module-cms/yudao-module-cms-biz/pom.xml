@@ -97,6 +97,12 @@
             <groupId>org.springframework.amqp</groupId>
             <artifactId>spring-rabbit</artifactId>
         </dependency>
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-module-member-api</artifactId>
+            <version>2.0.1-snapshot</version>
+            <scope>compile</scope>
+        </dependency>
     </dependencies>
 
 

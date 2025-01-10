@@ -37,7 +37,11 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.SPU_NOT_ENABLE;
 import static cn.iocoder.yudao.module.product.enums.ErrorCodeConstants.SPU_NOT_EXISTS;
-
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/1/10 11:55
+ **/
 @Tag(name = "用户 APP - 商品 SPU")
 @RestController
 @RequestMapping("/product/spu")
