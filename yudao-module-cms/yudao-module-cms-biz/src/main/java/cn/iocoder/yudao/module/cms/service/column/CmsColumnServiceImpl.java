@@ -449,6 +449,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         return rowsAffected > 0;
     }
 
+    @Override
+    public Long getLastId(Long siteId) {
+        return cmsColumnMapper.selectLastId(siteId);
+    }
+
     private Long getParentIdByName(String parentName) {
         //如果parentName为空，则为顶级栏目
         if (StrUtil.isEmpty(parentName)) {

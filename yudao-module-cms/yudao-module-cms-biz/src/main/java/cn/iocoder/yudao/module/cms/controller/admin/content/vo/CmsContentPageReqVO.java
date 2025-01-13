@@ -26,16 +26,22 @@ public class CmsContentPageReqVO extends PageParam {
 
     @Schema(description = "科目id")
     private Long subjectId;
+
     @Schema(description = "所属章节")
     private Long chapterId;
+
     @Schema(description = "所属小节")
     private Long sectionId;
+
     @Schema(description = "是否已分配科目")
     private Integer subjected;
+
     @Schema(description = "题目类型")
     private Integer pattern;
+
     @Schema(description = "题目出处")
     private String origin;
+
     @Schema(description = "是否有科目")
     private String isExistSubject;
 
@@ -53,6 +59,24 @@ public class CmsContentPageReqVO extends PageParam {
 
     @Schema(description = "状态", example = "1")
     private Boolean status;
+
+    @Schema(description = "题目选项")
+    private String optionBox;
+
+    @Schema(description = "答案")
+    private String answer;
+
+    @Schema(description = "解析")
+    private String analysis;
+
+    @Schema(description = "考点")
+    private String point;
+
+    @Schema(description = "排序")
+    private String sortField;
+
+    @Schema(description = "排序")
+    private String sortOrder;
 
 
 }

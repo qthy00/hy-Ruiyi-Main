@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.excel.core.enums.ExcelColumn;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -218,5 +219,11 @@ public class CmsColumnController {
     }
 
 
-
+    @GetMapping("/lastId")
+    @Operation(summary = "获得栏目最新ID")
+    @Parameter(name = "siteId", description = "站点编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
+    public CommonResult<Long> getLastId(@RequestParam("siteId") Long siteId) {
+        return success(cmsColumnService.getLastId(siteId));
+    }
 }

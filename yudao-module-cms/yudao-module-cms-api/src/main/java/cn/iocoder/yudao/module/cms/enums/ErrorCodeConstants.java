@@ -42,6 +42,7 @@ public interface ErrorCodeConstants {
     ErrorCode COLUMN_NAME_EXISTS = new ErrorCode(3_002_011, "已存在名为【{}】的栏目！");
     ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(3_002_012, "同级目录目下已经存在该栏目路径的栏目！");
     ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(3_002_013, "不能在终极栏目下添加子栏目！");
+    ErrorCode COLUMN_IS_NOT_SELECTED = new ErrorCode(3_002_014, "请先选择栏目");
 
     // ========== 科目 编号 3_003_000 ==========
     ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(3_003_001, "科目不存在！");

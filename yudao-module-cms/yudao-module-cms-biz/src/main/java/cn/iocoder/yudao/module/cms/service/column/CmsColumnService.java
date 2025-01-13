@@ -99,4 +99,6 @@ public interface CmsColumnService {
     PageResult<ProductSpuPageRespVO> getSpuPage(CmsCateSpuReqVO pageReqVO);
 
     boolean removeGoods(CmsCateAddGoodsReqVO reqVO);
+
+    Long getLastId(Long siteId);
 }

@@ -13,9 +13,16 @@
     <select id="selectByCateId" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
         SELECT DISTINCT q.id, q.pattern, q.content, q.num, q.correct_num
         FROM  ${tableName} q
-        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
-        WHERE iea.category_id = #{reqVO.categoryId}
-        AND q.subjected = #{reqVO.subjected}
+        <if test="reqVO.categoryId != null">
+            JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        </if>
+        WHERE q.deleted = 0
+        <if test="reqVO.id != null">
+            AND q.id = #{reqVO.id}
+        </if>
+        <if test="reqVO.subjected != null">
+            AND q.subjected = #{reqVO.subjected}
+        </if>
         <if test="reqVO.subjectId != null">
             AND iea.subject_id = #{reqVO.subjectId}
         </if>
@@ -37,17 +44,38 @@
         <if test="reqVO.title != null">
             AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
-        AND q.deleted = 0
-        ORDER BY q.id DESC
-        LIMIT #{offset}, #{reqVO.pageSize};
+        <if test="reqVO.optionBox != null">
+            AND q.option_box LIKE CONCAT('%', #{reqVO.optionBox}, '%')
+        </if>
+        <if test="reqVO.answer != null">
+            AND q.answer LIKE CONCAT('%', #{reqVO.answer}, '%')
+        </if>
+        <if test="reqVO.analysis != null">
+            AND q.analysis LIKE CONCAT('%', #{reqVO.analysis}, '%')
+        </if>
+        <if test="reqVO.point != null">
+            AND q.point LIKE CONCAT('%', #{reqVO.point}, '%')
+        </if>
+        <if test="reqVO.categoryId != null">
+            AND iea.category_id = #{reqVO.categoryId}
+        </if>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{reqVO.pageSize}
     </select>
     <!-- 查询总记录数 -->
     <select id="selectTotalCountByCateId" resultType="long">
         SELECT COUNT(DISTINCT q.id)
         FROM  ${tableName} q
-        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
-        WHERE iea.category_id = #{reqVO.categoryId}
-        AND q.subjected = #{reqVO.subjected}
+        <if test="reqVO.categoryId != null">
+            JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        </if>
+        WHERE q.deleted = 0
+        <if test="reqVO.id != null">
+            AND q.id = #{reqVO.id}
+        </if>
+        <if test="reqVO.subjected != null">
+            AND q.subjected = #{reqVO.subjected}
+        </if>
         <if test="reqVO.subjectId != null">
             AND iea.subject_id = #{reqVO.subjectId}
         </if>
@@ -69,7 +97,21 @@
         <if test="reqVO.title != null">
             AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
-        AND q.deleted = 0
+        <if test="reqVO.optionBox != null">
+            AND q.option_box LIKE CONCAT('%', #{reqVO.optionBox}, '%')
+        </if>
+        <if test="reqVO.answer != null">
+            AND q.answer LIKE CONCAT('%', #{reqVO.answer}, '%')
+        </if>
+        <if test="reqVO.analysis != null">
+            AND q.analysis LIKE CONCAT('%', #{reqVO.analysis}, '%')
+        </if>
+        <if test="reqVO.point != null">
+            AND q.point LIKE CONCAT('%', #{reqVO.point}, '%')
+        </if>
+        <if test="reqVO.categoryId != null">
+            AND iea.category_id = #{reqVO.categoryId}
+        </if>
         ORDER BY q.id DESC
     </select>
     <!-- 分页查询回收站列表 -->

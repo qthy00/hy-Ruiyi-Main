@@ -8,6 +8,8 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 /**
  * @author 好游-叶福东
@@ -60,4 +62,7 @@ public interface CmsColumnMapper extends BaseMapperX<CmsColumnDO> {
     default List<CmsColumnDO> selectListByStatus(Integer status){
         return selectList(CmsColumnDO::getStatus, status);
     };
+
+    @Select("SELECT MAX(id) FROM cms_column_category where site_id = #{siteId} ")
+    Long selectLastId(@Param("siteId") Long siteId);
 }
