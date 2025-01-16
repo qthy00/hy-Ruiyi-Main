@@ -291,6 +291,21 @@
         <include refid="baseSelectFieldsOptions"/>
         <include refid="baseSelectFieldsFooter"/>
     </select>
-
+    <select id="selectListForType" resultType="java.lang.Integer">
+        SELECT q.pattern
+        FROM cms_info_exam q
+        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        <where>
+            <if test="reqVO.chapterId != 0">
+                AND iea.chapter_id = #{reqVO.chapterId}
+            </if>
+            <if test="reqVO.sectionId != 0">
+                AND iea.section_id = #{reqVO.sectionId}
+            </if>
+        </where>
+        AND q.deleted = 0
+        GROUP BY q.pattern
+        ORDER BY q.pattern
+    </select>
 
 </mapper>

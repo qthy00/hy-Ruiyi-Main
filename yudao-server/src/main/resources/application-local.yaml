@@ -71,6 +71,11 @@ spring:
       database: 0 # 数据库索引
 #    password: dev # 密码，建议生产环境开启
 
+#   elasticsearch:
+#     uris: https://60.190.126.126:39298 # ES 地址
+#     username: elastic
+#     password: eKh-RpmP_Da7bmR64ZT6
+
 --- #################### 定时任务相关配置 ####################
 
 # Quartz 配置项，对应 QuartzProperties 配置类
@@ -159,7 +164,9 @@ management:
       base-path: /actuator # Actuator 提供的 API 接口的根目录。默认为 /actuator
       exposure:
         include: '*' # 需要开放的端点。默认值只打开 health 和 info 两个端点。通过设置 * ，可以开放所有端点。
-
+#   health:
+#     elasticsearch:
+#       enabled: false # 是否开启 Elasticsearch 的健康检查。默认为 true
 # Spring Boot Admin 配置项
 spring:
   boot:

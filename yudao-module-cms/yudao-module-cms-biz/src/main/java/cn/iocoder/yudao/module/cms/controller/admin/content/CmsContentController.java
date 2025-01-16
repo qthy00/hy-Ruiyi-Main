@@ -130,6 +130,15 @@ public class CmsContentController {
         return success(result);
     }
 
+    @GetMapping("/list-by-title")
+    @Operation(summary = "根据标题查询获取信息分类列表")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
+    public CommonResult<PageResult<CmsExamContentListReqVO>> getContentListByTitle(@Valid CmsContentPageReqVO pageReqVO) {
+        PageResult<CmsContentDO> pageResult = cmsContentService.getContentPage(pageReqVO);
+        PageResult<CmsExamContentListReqVO> result = BeanUtils.toBean(pageResult, CmsExamContentListReqVO.class);
+        return success(result);
+    }
+
     //@GetMapping("/export-excel")
     //@Operation(summary = "导出软件类资讯表 - 正常信息 Excel")
     //@PreAuthorize("@ss.hasPermission('cms:content:export')")

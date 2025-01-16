@@ -30,6 +30,8 @@
         <module>yudao-module-cms-biz</module>
         <module>yudao-module-statistic-api</module>
         <module>yudao-module-statistic-biz</module>
+        <module>yudao-module-cms-search-api</module>
+        <module>yudao-module-cms-search-biz</module>
     </modules>
 
 

@@ -17,4 +17,16 @@
         GROUP BY a.section_id
         ORDER BY a.section_id
     </select>
+
+
+    <select id="selectListByChapterIds" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO">
+        SELECT * FROM cms_column_section
+        WHERE chapter_id IN
+        <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+            #{chapterId}
+        </foreach>
+        AND deleted = 0
+        AND tenant_id = 1
+        ORDER BY my_order, id
+        </select>
 </mapper>

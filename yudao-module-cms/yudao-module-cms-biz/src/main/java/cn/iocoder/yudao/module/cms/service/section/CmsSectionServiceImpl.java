@@ -81,6 +81,11 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     }
 
     @Override
+    public List<CmsSectionDO> getSectionListByChapterIds(List<Long> chapterIds) {
+        return cmsSectionMapper.selectListByChapterIds(chapterIds);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSection(CmsSectionSaveReqVO updateReqVO) {
         // 校验存在

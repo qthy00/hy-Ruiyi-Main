@@ -16,7 +16,6 @@ import org.jetbrains.annotations.NotNull;
 public class AppCmsQuestionReqVO {
 
     @Schema(description = "用户唯一ID", example = "29518")
-    @NotNull
     private String uid;
 
     @Schema(description = "所属栏目ID", example = "29518")

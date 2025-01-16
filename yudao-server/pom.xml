@@ -123,6 +123,13 @@
             <version>${revision}</version>
         </dependency>
 
+        <!-- CMS 全文检索相关模块。默认注释，保证编译速度 -->
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-module-cms-search-biz</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
         <!-- 爬虫 相关模块。默认注释，保证编译速度 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>

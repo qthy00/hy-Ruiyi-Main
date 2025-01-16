@@ -269,6 +269,12 @@ public class CmsContentServiceImpl implements CmsContentService {
         return respVO;
     }
 
+    @Override
+    public List<Integer> getQuestionType(AppCmsQuestionReqVO reqVO) {
+        return cmsContentMapper.selectListForType(reqVO);
+    }
+
+
     private boolean hasSubject(List<CmsClassificationsReqVO> classifications) {
         return classifications.stream().anyMatch(vo -> vo.getSubjectId() > 0);
     }

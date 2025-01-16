@@ -35,6 +35,8 @@ public class AppCmsQuestionsController {
 
     @Resource
     private CmsContentService cmsContentService;
+
+
     @GetMapping("/list")
     @Operation(summary = "根据科目id获取题目列表")
     public CommonResult<List<AppCmsQuestionRespVO>> getChapterList(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
@@ -57,6 +59,13 @@ public class AppCmsQuestionsController {
     public CommonResult<List<AppCmsQuestionRespVO>> getDayQuestionList(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
         log.info("getChapterList reqVO:{}",reqVO);
         List<AppCmsQuestionRespVO> list = cmsContentService.getDayQuestionList(reqVO);
+        return success(list);
+    }
+
+    @GetMapping("/type")
+    @Operation(summary = "获取题目类型")
+    public CommonResult<List<Integer>> getQuestionType(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
+        List<Integer> list = cmsContentService.getQuestionType(reqVO);
         return success(list);
     }
 }

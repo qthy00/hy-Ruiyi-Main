@@ -151,15 +151,16 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     }
 
     @Override
-    @Cacheable(cacheNames = RedisKeyConstants.EXERCISE_CATEGORY, key = "#subjectId", unless = "#result == null")
+    //@Cacheable(cacheNames = RedisKeyConstants.EXERCISE_CATEGORY, key = "#subjectId", unless = "#result == null")
     public List<AppCmsChapterRespVO> getChapterListBySubjectId(Long subjectId) {
         List<CmsChapterDO> chapterList = cmsChapterMapper.selectListBySubjectId(subjectId);
-        List<CmsSectionDO> allSections = cmsSectionService.getSectionList();
 
         // 获取所有章节的ID列表
         List<Long> chapterIds = chapterList.stream()
                 .map(CmsChapterDO::getId)
                 .toList();
+
+        List<CmsSectionDO> allSections = cmsSectionService.getSectionListByChapterIds(chapterIds);
 
         List<Long> sectionIds = allSections.stream()
                 .map(CmsSectionDO::getId)

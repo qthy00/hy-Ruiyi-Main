@@ -64,4 +64,5 @@ public interface CmsSectionService {
     Boolean createSectionBatch(List<CmsSectionSaveReqVO> createReqVO);
 
 
+    List<CmsSectionDO> getSectionListByChapterIds(List<Long> chapterIds);
 }

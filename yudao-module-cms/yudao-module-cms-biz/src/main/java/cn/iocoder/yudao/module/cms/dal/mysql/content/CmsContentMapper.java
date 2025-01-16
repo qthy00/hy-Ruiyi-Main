@@ -249,4 +249,6 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
 
     void updateSubjectedStatus(@Param("ids") List<Long> ids, @Param("subjected") int subjected);
+
+    List<Integer> selectListForType(@Param("reqVO") AppCmsQuestionReqVO reqVO);
 }

@@ -104,4 +104,5 @@ public interface CmsContentService {
 
     List<AppCmsQuestionRespVO> getDayQuestionList(AppCmsQuestionReqVO reqVO);
 
+    List<Integer> getQuestionType(@Valid AppCmsQuestionReqVO reqVO);
 }
