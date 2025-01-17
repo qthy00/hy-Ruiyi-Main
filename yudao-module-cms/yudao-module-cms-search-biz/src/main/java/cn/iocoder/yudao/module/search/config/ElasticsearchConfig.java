@@ -36,6 +36,7 @@ public class ElasticsearchConfig {
 
     @Bean
     public RestClient restClient() throws Exception {
+        String fingerprint = "AE:4B:A8:C0:A3:1A:A7:51:72:65:F4:E7:BD:E2:4D:5A:BB:37:2D:ED:7A:CD:77:36:A3:97:28:1F:FC:EC:C7:1A";
         String host = "60.190.126.126";
         int port = 39298;
         String userName = "elastic";
@@ -46,11 +47,12 @@ public class ElasticsearchConfig {
                 AuthScope.ANY, new UsernamePasswordCredentials(userName, password)
         );
 
-        File certFile = new File("certs/es-api-ca.crt");
-        System.out.println(certFile.getAbsolutePath());
-        System.out.println(certFile);
         SSLContext sslContext = TransportUtils
-                .sslContextFromHttpCaCrt(certFile);
+                .sslContextFromCaFingerprint(fingerprint);
+
+        //File certFile = new File("certs/es-api-ca.crt");
+        //SSLContext sslContext = TransportUtils
+        //        .sslContextFromHttpCaCrt(certFile);
 
         return RestClient.builder(new HttpHost(host, port, "https"))
                 .setHttpClientConfigCallback(hc -> hc
