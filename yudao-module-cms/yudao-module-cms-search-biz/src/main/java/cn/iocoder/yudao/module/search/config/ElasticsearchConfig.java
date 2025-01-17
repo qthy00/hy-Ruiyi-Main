@@ -46,9 +46,11 @@ public class ElasticsearchConfig {
                 AuthScope.ANY, new UsernamePasswordCredentials(userName, password)
         );
 
-        SSLContext sslContext = SSLContexts.custom()
-                .loadTrustMaterial((chain, authType) -> true)
-                .build();
+        File certFile = new File("certs/es-api-ca.crt");
+        System.out.println(certFile.getAbsolutePath());
+        System.out.println(certFile);
+        SSLContext sslContext = TransportUtils
+                .sslContextFromHttpCaCrt(certFile);
 
         return RestClient.builder(new HttpHost(host, port, "https"))
                 .setHttpClientConfigCallback(hc -> hc

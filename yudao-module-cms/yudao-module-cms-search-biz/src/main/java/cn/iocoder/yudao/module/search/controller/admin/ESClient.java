@@ -62,9 +62,11 @@ public class ESClient {
                 AuthScope.ANY, new UsernamePasswordCredentials(userName, password)
         );
 
-        SSLContext sslContext = SSLContexts.custom()
-                .loadTrustMaterial((chain, authType) -> true) // 忽略证书验证
-                .build();
+        File certFile = new File("certs/es-api-ca.crt");
+        System.out.println(certFile.getAbsolutePath());
+        System.out.println(certFile);
+        SSLContext sslContext = TransportUtils
+                .sslContextFromHttpCaCrt(certFile);
 
         RestClient restClient = RestClient
                 .builder(new HttpHost(host, port, "https"))
