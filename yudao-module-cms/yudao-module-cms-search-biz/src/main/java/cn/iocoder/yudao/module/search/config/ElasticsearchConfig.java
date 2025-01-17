@@ -15,6 +15,7 @@ import org.apache.http.impl.client.BasicCredentialsProvider;
 
 import org.apache.http.ssl.SSLContexts;
 import org.elasticsearch.client.RestClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -33,14 +34,26 @@ import java.security.NoSuchAlgorithmException;
 @Configuration
 public class ElasticsearchConfig {
 
+    @Value("${elasticsearch.host}")
+    private String host;
+
+    @Value("${elasticsearch.port}")
+    private int port;
+
+    @Value("${elasticsearch.fingerprint}")
+    private String fingerprint;
+
+    @Value("${elasticsearch.userName}")
+    private String userName;
+
+    @Value("${elasticsearch.password}")
+    private String password;
 
     @Bean
     public RestClient restClient() throws Exception {
-        String fingerprint = "AE:4B:A8:C0:A3:1A:A7:51:72:65:F4:E7:BD:E2:4D:5A:BB:37:2D:ED:7A:CD:77:36:A3:97:28:1F:FC:EC:C7:1A";
-        String host = "60.190.126.126";
-        int port = 39298;
-        String userName = "elastic";
-        String password = "5Nck3xbKiDYYVZPHWm3Z";
+        //String fingerprint = "AE:4B:A8:C0:A3:1A:A7:51:72:65:F4:E7:BD:E2:4D:5A:BB:37:2D:ED:7A:CD:77:36:A3:97:28:1F:FC:EC:C7:1A";
+        //String userName = "elastic";
+        //String password = "5Nck3xbKiDYYVZPHWm3Z";
 
         BasicCredentialsProvider credsProv = new BasicCredentialsProvider();
         credsProv.setCredentials(

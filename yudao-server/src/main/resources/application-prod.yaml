@@ -331,3 +331,11 @@ qthy:
     root-url: /wwwqthy  #/wwwqthy # 爬虫文件存储的根目录
     base-url: /102/hyserver/spider/download # 爬虫文件存储的基础目录
     access-url: https://dd.qthy.cc # 爬虫文件的访问地址
+
+
+elasticsearch:
+  host: 127.0.0.1
+  port: 39298
+  fingerprint: AE:4B:A8:C0:A3:1A:A7:51:72:65:F4:E7:BD:E2:4D:5A:BB:37:2D:ED:7A:CD:77:36:A3:97:28:1F:FC:EC:C7:1A
+  userName: elastic
+  password: 5Nck3xbKiDYYVZPHWm3Z
