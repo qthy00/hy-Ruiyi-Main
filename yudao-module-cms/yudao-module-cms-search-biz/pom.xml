@@ -19,6 +19,7 @@
         cms内容全文检索模块
     </description>
 
+
     <dependencies>
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
@@ -61,7 +62,6 @@
         <dependency>
             <groupId>co.elastic.clients</groupId>
             <artifactId>elasticsearch-java</artifactId>
-            <version>8.17.0</version>
         </dependency>
 
         <dependency>
