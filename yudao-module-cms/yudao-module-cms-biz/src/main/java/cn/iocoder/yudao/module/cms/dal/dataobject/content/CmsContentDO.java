@@ -201,6 +201,26 @@ public class CmsContentDO extends BaseDO {
      * 是否关联科目
      */
     private Integer subjected;
+    /**
+     * 父级题目ID
+     */
+    private Long parentId;
+    /**
+     * 父级题目下的子题目排序
+     */
+    private Integer parentSonOrder;
+    /**
+     * 父级题目下的子题目类型
+     */
+    private Integer parentSonPattern;
+    /**
+     * 父级题目
+     */
+    private String parentQuestion;
+
+
+
+
 
     /**
      * 租户Id

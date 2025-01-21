@@ -1,13 +1,18 @@
 package cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked;
 
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsQuestionSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CmsQuestionPatternEnum;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +24,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.content.examQuestionUnchecked.CmsExamQuestionUncheckedMapper;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,14 +42,6 @@ import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 @Validated
 public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUncheckedService {
 
-    @Resource
-    private CmsExamQuestionUncheckedMapper examQuestionUncheckedMapper;
-
-    @Resource
-    private CmsContentService cmsContentService;
-
-
-
     // 静态映射表：题目类型和对应的题型枚举
     private static final Map<List<String>, CmsQuestionPatternEnum> QUESTION_PATTERN_MAP = new HashMap<>();
 
@@ -56,6 +54,10 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         QUESTION_PATTERN_MAP.put(Arrays.asList("简答题", "案例题", "问答题", "论述题", "计算题"), CmsQuestionPatternEnum.SHORT_ANSWER);
     }
 
+    @Resource
+    private CmsExamQuestionUncheckedMapper examQuestionUncheckedMapper;
+    @Resource
+    private CmsContentService cmsContentService;
 
     @Override
     public Long createExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO createReqVO) {
@@ -126,32 +128,72 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
     @Override
     public CmsExamQuestionUncheckedRespVO getExamQuestionUnchecked(Long id) {
         // 查询
-        CmsExamQuestionUncheckedDO examQuestionUnchecked = examQuestionUncheckedMapper.selectById(id);
+        CmsExamQuestionUncheckedDO uncheckedDO = examQuestionUncheckedMapper.selectById(id);
         // 转换成响应VO
-        CmsExamQuestionUncheckedRespVO respVO = BeanUtils.toBean(examQuestionUnchecked, CmsExamQuestionUncheckedRespVO.class);
-        if (examQuestionUnchecked != null) {
-            String[] options = examQuestionUnchecked.getOptionBox().split("###");
-            List<String[]> list = new ArrayList<>();
-            for (String s : options) {
-                if (!"".equals(s)) {
-                    Pattern pattern = Pattern.compile("([A-Z])([,.、:：。])(.*)");
-                    Matcher matcher = pattern.matcher(s);
-                    if (matcher.matches()) {
-                        String[] array = new String[2];
-                        array[0] = matcher.group(1);
-                        array[1] = matcher.group(3);
-                        list.add(array);
-                    }
-                }
+        CmsExamQuestionUncheckedRespVO respVO = BeanUtils.toBean(uncheckedDO, CmsExamQuestionUncheckedRespVO.class);
+        // 判断是否为复合题
+        if (uncheckedDO != null && (uncheckedDO.getContent().contains("【背景资料】") ||
+                uncheckedDO.getParentId() > 0)) {
+            respVO.setPattern(8);
+            // 查询复合题
+            if (uncheckedDO.getParentId() > 0) {
+                List<CmsExamQuestionUncheckedDO> uncheckedList = examQuestionUncheckedMapper.selectListByParentId(uncheckedDO.getParentId());
+                respVO.setQuestionList(BeanUtils.toBean(uncheckedList, CmsExamQuestionUncheckedRespVO.class));
+            } else if (uncheckedDO.getContent().contains("【背景资料】")) {
+                respVO.setAllToOne(true);
             }
-            respVO.setOptions(list);
         }
         return respVO;
     }
 
     @Override
+    public CmsExamQuestionUncheckedRespVO getExamQuestionUncheckedOneMore(Long id, String type) {
+        if (!"next".equals(type) && !"prev".equals(type)) {
+            throw new IllegalArgumentException("Invalid type: " + type + ". Expected 'next' or 'prev'.");
+        }
+
+        LambdaQueryWrapper<CmsExamQuestionUncheckedDO> queryWrapper = new LambdaQueryWrapperX<>();
+        if ("next".equals(type)) {
+            queryWrapper.gt(CmsExamQuestionUncheckedDO::getId, id)
+                    .orderByAsc(CmsExamQuestionUncheckedDO::getId);
+        } else {
+            queryWrapper.lt(CmsExamQuestionUncheckedDO::getId, id)
+                    .orderByDesc(CmsExamQuestionUncheckedDO::getId);
+        }
+
+        queryWrapper.last("LIMIT 1");
+        CmsExamQuestionUncheckedDO one = examQuestionUncheckedMapper.selectOne(queryWrapper);
+        if (one == null) {
+            return null;
+        }
+        return getExamQuestionUnchecked(one.getId());
+    }
+
+
+    @Override
     public PageResult<CmsExamQuestionUncheckedDO> getExamQuestionUncheckedPage(CmsExamQuestionUncheckedPageReqVO pageReqVO) {
         return examQuestionUncheckedMapper.selectPage(pageReqVO);
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void archiveQuestion(CmsQuestionSaveReqVO createReqVO, Boolean isChecked) {
+        CmsExamQuestionUncheckedDO uncheckedDO = examQuestionUncheckedMapper.selectById(createReqVO.getId());
+        // 校验存在
+        if (uncheckedDO == null) {
+            throw exception(EXAM_QUESTION_UNCHECKED_NOT_EXISTS);
+        }
+        // 更新
+        uncheckedDO.setIsChecked(isChecked);
+        if(isChecked){
+            uncheckedDO.setAnswer(createReqVO.getAnswer());
+        }
+        examQuestionUncheckedMapper.updateById(uncheckedDO);
+        // 归档
+        examQuestionUncheckedMapper.archive(createReqVO.getId(), createReqVO.getTableName());
+        //删除原记录
+        examQuestionUncheckedMapper.deleteCompletelyById(createReqVO.getId());
+    }
+
 
 }

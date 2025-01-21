@@ -45,6 +45,15 @@ public class CmsExamQuestionUncheckedController {
         return success(examQuestionUncheckedService.getExamQuestionUnchecked(id));
     }
 
+    @GetMapping("/one-more")
+    @Operation(summary = "获得试题-待确认答案表（采集数据）")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "type", description = "操作方向", required = true, example = "next")
+    public CommonResult<CmsExamQuestionUncheckedRespVO> getExamQuestionUncheckedOneMore(@RequestParam("id") Long id,
+                                                                                        @RequestParam("type") String type) {
+        return success(examQuestionUncheckedService.getExamQuestionUncheckedOneMore(id, type));
+    }
+
     @GetMapping("/page")
     @Operation(summary = "获得试题-待确认答案表（采集数据）分页")
     public CommonResult<PageResult<CmsExamQuestionUncheckedRespVO>> getExamQuestionUncheckedPage(@Valid CmsExamQuestionUncheckedPageReqVO pageReqVO) {

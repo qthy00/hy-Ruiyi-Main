@@ -3,11 +3,7 @@ package cn.iocoder.yudao.module.cms.service.content;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
@@ -21,6 +17,8 @@ import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
 import org.apache.poi.ss.formula.functions.T;
+import org.aspectj.bridge.MessageWriter;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,10 +27,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -67,36 +62,156 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long createContent(CmsContentNewsSaveReqVO createReqVO) throws IllegalAccessException {
+    public void createQuestion(CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
         // 插入
         CmsContentDO content = BeanUtils.toBean(createReqVO, CmsContentDO.class);
-        content.setSubjected(hasSubject(createReqVO.getClassifications()) ? 1 : 0);
-        content.setCreator(getUserId());
-        content.setTenantId(getTenantId());
+        populateCommonFields(content, createReqVO.getClassifications());
 
         Long id = insertContent(content, createReqVO.getTableName());
         // 关联栏目和章节信息
         insertClassifications(createReqVO.getClassifications(), id, getTenantId());
-        // 返回
-        return id;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void createQuestionBatch(CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
+        // 插入
+        long parentId = System.currentTimeMillis();
+        List<CmsQuestionSaveReqVO.SubQuestion> questionList = createReqVO.getQuestionList();
+        for (CmsQuestionSaveReqVO.SubQuestion question : questionList) {
+            CmsContentDO content = buildContent(createReqVO, question);
+            Long id = insertContent(content, createReqVO.getTableName());
+            // 关联栏目和章节信息
+            insertClassifications(createReqVO.getClassifications(), id, getTenantId());
+        }
+    }
+
+    /**
+     * 填充公共字段
+     */
+    private void populateCommonFields(CmsContentDO content, List<CmsClassificationsReqVO> classifications) {
+        content.setSubjected(hasSubject(classifications) ? 1 : 0);
+        content.setCreator(getUserId());
+        content.setUpdater(getUserId());
+        content.setTenantId(getTenantId());
+    }
+
+    @Override
+    public Long insertContent(CmsContentDO content, String tableName) throws IllegalAccessException {
+        return cmsContentMapper.insertContent(content, tableName, jdbcTemplate);
     }
 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateContent(CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException {
+    public void updateQuestion(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
         // 校验存在
-        validateInfoNewsSoftPublishExists(updateReqVO.getId(), updateReqVO.getTableName());
-        // 更新
+        CmsContentDO contentDO = cmsContentMapper.getContentDetail(updateReqVO.getId(), updateReqVO.getTableName());
+        if (contentDO == null) {
+            throw exception(CONTENT_NOT_EXISTS);
+        }
+        List<Long> ids = new ArrayList<>();
+        if(contentDO.getParentId() > 0){
+            ids = cmsContentMapper.selectListByParentId(contentDO.getParentId())
+                    .stream()
+                    .map(CmsExamContentRespVO::getId)
+                    .toList();
+        }
+
+        if (isCompositeToComposite(contentDO, updateReqVO)) {
+            handleCompositeToComposite(updateReqVO);
+        } else if (isCompositeToNonComposite(contentDO, updateReqVO)) {
+            handleCompositeToNonComposite(updateReqVO, ids);
+        } else if (isNonCompositeToComposite(contentDO, updateReqVO)) {
+            handleNonCompositeToComposite(updateReqVO);
+        } else {
+            handleNonCompositeToNonComposite(updateReqVO);
+        }
+    }
+
+    private boolean isCompositeToComposite(CmsContentDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
+        return contentDO.getPattern() == 8 && updateReqVO.getPattern() == 8;
+    }
+    private boolean isCompositeToNonComposite(CmsContentDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
+        return contentDO.getPattern() == 8 && updateReqVO.getPattern() != 8;
+    }
+    private boolean isNonCompositeToComposite(CmsContentDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
+        return contentDO.getPattern() != 8 && updateReqVO.getPattern() == 8;
+    }
+
+    private void handleCompositeToComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
+        List<CmsQuestionSaveReqVO.SubQuestion> list = updateReqVO.getQuestionList();
+        for (CmsQuestionSaveReqVO.SubQuestion question : list) {
+            CmsContentDO content = buildContent(updateReqVO, question);
+            cmsContentMapper.updateContent(content, updateReqVO.getTableName(), jdbcTemplate);
+            updateClassifications(updateReqVO);
+        }
+    }
+
+    private void handleCompositeToNonComposite(CmsQuestionSaveReqVO updateReqVO, List<Long> ids) throws IllegalAccessException {
+        deleteRemainingSubQuestions(updateReqVO, ids);
         CmsContentDO updateObj = BeanUtils.toBean(updateReqVO, CmsContentDO.class);
         updateObj.setUpdater(getUserId());
-
         cmsContentMapper.updateContent(updateObj, updateReqVO.getTableName(), jdbcTemplate);
+        updateClassifications(updateReqVO);
+    }
+
+    private void handleNonCompositeToComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
+        long parentId = System.currentTimeMillis();
+        List<CmsQuestionSaveReqVO.SubQuestion> updateList = updateReqVO.getQuestionList();
+        for (CmsQuestionSaveReqVO.SubQuestion question : updateList) {
+            CmsContentDO content = buildContent(updateReqVO, question);
+            content.setParentId(parentId);
+
+            if (question.getId() != null && question.getId().equals(updateReqVO.getId())) {
+                cmsContentMapper.updateContent(content, updateReqVO.getTableName(), jdbcTemplate);
+                updateClassifications(updateReqVO);
+            } else {
+                Long id = insertContent(content, updateReqVO.getTableName());
+                insertClassifications(updateReqVO.getClassifications(), id, getTenantId());
+            }
+        }
+    }
+
+    private void handleNonCompositeToNonComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
+        CmsContentDO updateObj = BeanUtils.toBean(updateReqVO, CmsContentDO.class);
+        updateObj.setUpdater(getUserId());
+        cmsContentMapper.updateContent(updateObj, updateReqVO.getTableName(), jdbcTemplate);
+        updateClassifications(updateReqVO);
+    }
+
+    private CmsContentDO buildContent(CmsQuestionSaveReqVO updateReqVO, CmsQuestionSaveReqVO.SubQuestion question) throws IllegalAccessException {
+        CmsContentDO content = BeanUtils.toBean(question, CmsContentDO.class);
+        content.setSiteId(updateReqVO.getSiteId());
+        content.setPattern(updateReqVO.getPattern());
+        content.setQuestionType(updateReqVO.getQuestionType());
+        content.setParentQuestion(updateReqVO.getParentQuestion());
+        populateCommonFields(content, updateReqVO.getClassifications());
+        return content;
+    }
+    
+
+    private void deleteRemainingSubQuestions(CmsQuestionSaveReqVO updateReqVO, List<Long> ids) {
+        List<Long> delIds = new ArrayList<>();
+        for (Long id : ids) {
+            if (!Objects.equals(id, updateReqVO.getId())) {
+                delIds.add(id);
+            }
+        }
+        deleteContent(new CmsContentDeleteReqVO()
+                .setIds(delIds)
+                .setTableName(updateReqVO.getTableName())
+                .setSiteId(updateReqVO.getSiteId()));
+    }
+
+    private void updateClassifications(CmsQuestionSaveReqVO updateReqVO) {
         //清空原有标签
         cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, updateReqVO.getId());
         //更新标签
         insertClassifications(updateReqVO.getClassifications(), updateReqVO.getId(), getTenantId());
     }
+
+
 
     @Override
     public void deleteContent(CmsContentDeleteReqVO deleteReqVO) {
@@ -106,7 +221,6 @@ public class CmsContentServiceImpl implements CmsContentService {
             // 删除
             Long userId = WebFrameworkUtils.getLoginUserId();
             cmsContentMapper.deleteContent(id, deleteReqVO.getTableName(), userId);
-
         }
     }
 
@@ -165,10 +279,6 @@ public class CmsContentServiceImpl implements CmsContentService {
         }
     }
 
-    @Override
-    public Long insertContent(CmsContentDO content, String tableName) throws IllegalAccessException {
-        return cmsContentMapper.insertContent(content, tableName, jdbcTemplate);
-    }
 
     @Override
     public List<CmsClassificationsRespVO> getClassifications(Long id, String tName, Long siteId) {
@@ -203,9 +313,9 @@ public class CmsContentServiceImpl implements CmsContentService {
         //检查科目是否为公共科目
         for (CmsClassificationsReqVO vo : classifications) {
             //如果SubjectId不为空则检查是否为公共科目
-            if(vo.getSubjectId() != null && vo.getSubjectId() != 0) {
+            if (vo.getSubjectId() != null && vo.getSubjectId() != 0) {
                 List<CmsSubjectTreeVO> categories = cmsSubjectService.selectAssociatedCate(vo.getSubjectId());
-                if(!CollectionUtils.isEmpty(categories)){
+                if (!CollectionUtils.isEmpty(categories)) {
                     for (CmsSubjectTreeVO item : categories) {
                         CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
                         assignDO.setCategoryId(Long.valueOf(item.getId()));
@@ -213,7 +323,7 @@ public class CmsContentServiceImpl implements CmsContentService {
                         assignList.add(assignDO);
                     }
                 }
-            }else{
+            } else {
                 CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
                 assignList.add(assignDO);
             }
@@ -274,9 +384,17 @@ public class CmsContentServiceImpl implements CmsContentService {
         return cmsContentMapper.selectListForType(reqVO);
     }
 
+    @Override
+    public CmsExamContentRespVO getQuestionBatch(CmsContentDO contentDO) {
+        CmsExamContentRespVO respVO = BeanUtils.toBean(contentDO, CmsExamContentRespVO.class);
+        List<CmsExamContentRespVO> questionList = cmsContentMapper.selectListByParentId(contentDO.getParentId());
+        respVO.setQuestionList(questionList);
+        return respVO;
+    }
+
 
     private boolean hasSubject(List<CmsClassificationsReqVO> classifications) {
-        return classifications.stream().anyMatch(vo -> vo.getSubjectId() > 0);
+        return classifications.stream().anyMatch(vo -> vo.getSubjectId() != null && vo.getSubjectId() > 0);
     }
 
     private void addValueIfPositive(Long id, String prefix, String name, List<String> value) {

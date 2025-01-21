@@ -1,10 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentDeleteReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentNewsSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -24,16 +20,16 @@ public interface CmsContentService {
      * 创建软件类资讯表 - 正常信息
      *
      * @param createReqVO 创建信息
-     * @return 编号
      */
-    Long createContent(@Valid CmsContentNewsSaveReqVO createReqVO) throws IllegalAccessException;
-
+    void createQuestion(@Valid CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException;
+    void createQuestionBatch(@Valid CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException;
+    Long insertContent(CmsContentDO content, String tableName) throws IllegalAccessException;
     /**
      * 更新软件类资讯表 - 正常信息
      *
      * @param updateReqVO 更新信息
      */
-    void updateContent(@Valid CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException;
+    void updateQuestion(@Valid CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException;
 
     /**
      * 删除信息
@@ -81,13 +77,6 @@ public interface CmsContentService {
      */
     void restoreContent(CmsContentDeleteReqVO updateReqVO);
 
-
-    /**
-     * 新增信息
-     *
-     */
-    Long insertContent(CmsContentDO content, String tableName) throws IllegalAccessException;
-
     List<CmsClassificationsRespVO> getClassifications(Long id, String tableName, Long siteId);
 
     void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId);
@@ -105,4 +94,7 @@ public interface CmsContentService {
     List<AppCmsQuestionRespVO> getDayQuestionList(AppCmsQuestionReqVO reqVO);
 
     List<Integer> getQuestionType(@Valid AppCmsQuestionReqVO reqVO);
+
+
+    CmsExamContentRespVO getQuestionBatch(CmsContentDO contentDO);
 }

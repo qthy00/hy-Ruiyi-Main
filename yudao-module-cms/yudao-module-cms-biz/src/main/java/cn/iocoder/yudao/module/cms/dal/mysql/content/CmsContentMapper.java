@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamContentRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -251,4 +252,6 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     void updateSubjectedStatus(@Param("ids") List<Long> ids, @Param("subjected") int subjected);
 
     List<Integer> selectListForType(@Param("reqVO") AppCmsQuestionReqVO reqVO);
+
+    List<CmsExamContentRespVO> selectListByParentId(@Param("parentId") Long parentId);
 }

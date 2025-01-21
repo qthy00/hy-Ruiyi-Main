@@ -307,5 +307,13 @@
         GROUP BY q.pattern
         ORDER BY q.pattern
     </select>
+    <select id="selectListByParentId"
+            resultType="cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamContentRespVO">
+        SELECT *
+        FROM cms_info_exam
+        WHERE parent_id = #{parentId}
+        AND deleted = 0
+        ORDER BY parent_son_order
+    </select>
 
 </mapper>

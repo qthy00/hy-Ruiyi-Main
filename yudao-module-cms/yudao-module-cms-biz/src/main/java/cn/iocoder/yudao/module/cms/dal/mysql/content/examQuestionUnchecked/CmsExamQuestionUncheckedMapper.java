@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.lang.reflect.Field;
+import java.util.List;
 
 /**
  * 试题-待确认答案表（采集数据） Mapper
@@ -83,4 +84,11 @@ public interface CmsExamQuestionUncheckedMapper extends BaseMapperX<CmsExamQuest
 
     @Delete("DELETE FROM cms_info_exam_uncertain WHERE id = #{id}")
     void deleteCompletely(@Param("id") Long id);
+
+    default List<CmsExamQuestionUncheckedDO> selectListByParentId(Long parentId){
+        return selectList(new LambdaQueryWrapperX<CmsExamQuestionUncheckedDO>()
+                .eqIfPresent(CmsExamQuestionUncheckedDO::getParentId, parentId)
+                .orderByAsc(CmsExamQuestionUncheckedDO::getParentSonOrder));
+
+    }
 }

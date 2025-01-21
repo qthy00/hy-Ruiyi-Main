@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo;
 
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamContentRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
@@ -53,8 +54,8 @@ public class CmsExamQuestionUncheckedRespVO {
     private String content;
 
     @Schema(description = "题目选项[###进行分割]")
-    @ExcelProperty("题目选项[###进行分割]")
-    private List<String[]> options;
+    @ExcelProperty("题目选项")
+    private String optionBox;
 
     @Schema(description = "采集时的答案")
     @ExcelProperty("采集时的答案")
@@ -88,5 +89,21 @@ public class CmsExamQuestionUncheckedRespVO {
     @Schema(description = "最终答案[只填写选项即可],简答题例外")
     @ExcelProperty("最终答案[只填写选项即可],简答题例外")
     private String answer;
+
+    @Schema(description = "类型")
+    @ExcelProperty("类型")
+    private Integer pattern;
+
+    @Schema(description = "是否合而为一")
+    @ExcelProperty("是否合而为一")
+    private Boolean allToOne;
+
+    @Schema(description = "通用题干")
+    @ExcelProperty("通用题干")
+    private String parentQuestion;
+
+    @Schema(description = "栏目科目信息")
+    @ExcelProperty("栏目科目信息")
+    private List<CmsExamQuestionUncheckedRespVO> questionList;
 
 }

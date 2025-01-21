@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsQuestionSaveReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.examQuestionUnchecked.CmsExamQuestionUncheckedDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -52,4 +53,7 @@ public interface CmsExamQuestionUncheckedService {
      */
     PageResult<CmsExamQuestionUncheckedDO> getExamQuestionUncheckedPage(CmsExamQuestionUncheckedPageReqVO pageReqVO);
 
+    void archiveQuestion(@Valid CmsQuestionSaveReqVO createReqVO, Boolean isChecked);
+
+    CmsExamQuestionUncheckedRespVO getExamQuestionUncheckedOneMore(Long id, String type);
 }

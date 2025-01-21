@@ -112,13 +112,41 @@ public class CmsContentNewsSaveReqVO {
     @Schema(description = "考点")
     private String point;
 
-    @Schema(description = "关联章节")
-    private String chapter;
-
-    @Schema(description = "题目出处")
-    private String origin;
-
     @Schema(description = "关联标签和栏目")
     private List<CmsClassificationsReqVO> classifications;
+
+    @Schema(description = "通用题干")
+    private String parentQuestion;
+
+    //@Schema(description = "子题目列表")
+    //private List<subQuestion> questionList;
+
+    //@Data
+    //public static class subQuestion{
+    //
+    //    @Schema(description = "子题目索引id")
+    //    private Long id;
+    //
+    //    @Schema(description = "子题目题面内容")
+    //    private String content;
+    //
+    //    @Schema(description = "子题目答案")
+    //    private String answer;
+    //
+    //    @Schema(description = "子题目选项")
+    //    private String optionBox;
+    //
+    //    @Schema(description = "子题目考点")
+    //    private String point;
+    //
+    //    @Schema(description = "子题目解析")
+    //    private String analysis;
+    //
+    //    @Schema(description = "子题目类型[0单项,1多选,2判断,4填空,5案例]")
+    //    private Integer parentSonPattern;
+    //
+    //    @Schema(description = "父级题目下的子题目排序")
+    //    private Integer parentSonOrder;
+    //}
 
 }

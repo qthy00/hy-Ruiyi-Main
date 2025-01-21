@@ -1,8 +1,15 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked.CmsExamQuestionUncheckedService;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.apache.poi.ss.formula.functions.T;
+import org.checkerframework.checker.units.qual.N;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -39,19 +46,48 @@ public class CmsContentController {
 
     @Resource
     private CmsContentService cmsContentService;
+    @Resource
+    private CmsExamQuestionUncheckedService cmsQuestionUncheckedService;
 
     @PostMapping("/create")
     @Operation(summary = "创建信息")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
-    public CommonResult<Long> createContent(@Valid @RequestBody CmsContentNewsSaveReqVO createReqVO) throws IllegalAccessException {
-        return success(cmsContentService.createContent(createReqVO));
+    public CommonResult<Boolean> createQuestion(@Valid @RequestBody CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
+        boolean isPatternBatch = createReqVO.getPattern().equals(8);
+        if (isPatternBatch) {
+            cmsContentService.createQuestionBatch(createReqVO);
+        } else {
+            cmsContentService.createQuestion(createReqVO);
+        }
+        return success(true);
+    }
+
+    @PostMapping("/checked")
+    @Operation(summary = "创建信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:create')")
+    @Transactional(rollbackFor = Exception.class)
+    public CommonResult<Boolean> createQuestionFromUncheck(@Valid @RequestBody CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
+        boolean isPatternBatch = createReqVO.getPattern().equals(8);
+        if (isPatternBatch) {
+            cmsContentService.createQuestionBatch(createReqVO);
+
+            if (CollUtil.isNotEmpty(createReqVO.getQuestionList())) {
+                createReqVO.getQuestionList().stream()
+                        .map(question -> BeanUtils.toBean(question, CmsQuestionSaveReqVO.class))
+                        .forEach(vo -> cmsQuestionUncheckedService.archiveQuestion(vo, true));
+            }
+        } else {
+            cmsContentService.createQuestion(createReqVO);
+            cmsQuestionUncheckedService.archiveQuestion(createReqVO, true);
+        }
+        return success(true);
     }
 
     @PutMapping("/update")
     @Operation(summary = "更新信息")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
-    public CommonResult<Boolean> updateContent(@Valid @RequestBody CmsContentNewsSaveReqVO updateReqVO) throws IllegalAccessException {
-        cmsContentService.updateContent(updateReqVO);
+    public CommonResult<Boolean> updateQuestion(@Valid @RequestBody CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
+        cmsContentService.updateQuestion(updateReqVO);
         return success(true);
     }
 
@@ -83,23 +119,30 @@ public class CmsContentController {
     @GetMapping("/get")
     @Operation(summary = "获得软件类资讯表 - 正常信息")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "tableName", description = "表名", required = true)
+    @Parameter(name = "siteId", description = "站点ID", required = true)
+    @Parameter(name = "pattern", description = "题目类型")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
     public CommonResult<Object> getInfoNewsSoftPublish(@RequestParam("id") Long id,
                                                        @RequestParam("tableName") String tableName,
-                                                       @RequestParam("siteId") Long siteId) {
+                                                       @RequestParam("siteId") Long siteId,
+                                                       @RequestParam(value = "pattern", required = false) Integer pattern) {
         //获取基本信息
         CmsContentDO contentDO = cmsContentService.getContentDetail(id, tableName);
         //获取标签栏目关联信息
         List<CmsClassificationsRespVO> classifications = cmsContentService.getClassifications(id, tableName, siteId);
-        Object result;
         if ("exam".equals(tableName)) {
-            CmsExamContentRespVO respVO = BeanUtils.toBean(contentDO, CmsExamContentRespVO.class);
+            CmsExamContentRespVO respVO;
+            if (pattern != null && pattern == 8) {
+                respVO = cmsContentService.getQuestionBatch(contentDO);
+            } else {
+                respVO = BeanUtils.toBean(contentDO, CmsExamContentRespVO.class);
+            }
             respVO.setClassifications(classifications);
-            result = respVO;
-        }else{
-            result = BeanUtils.toBean(contentDO, CmsContentRespVO.class);
+            return success(respVO);
+        } else {
+            return success(BeanUtils.toBean(contentDO, CmsContentRespVO.class));
         }
-        return success(result);
     }
 
     @GetMapping("/page")
@@ -110,7 +153,7 @@ public class CmsContentController {
         PageResult<?> result = null;
         if ("exam".equals(pageReqVO.getTableName())) {
             result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
-        }else{
+        } else {
             result = BeanUtils.toBean(pageResult, CmsContentRespVO.class);
         }
         return success(result);
@@ -124,7 +167,7 @@ public class CmsContentController {
         PageResult<?> result = null;
         if ("exam".equals(pageReqVO.getTableName())) {
             result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
-        }else{
+        } else {
             result = BeanUtils.toBean(pageResult, CmsContentRespVO.class);
         }
         return success(result);

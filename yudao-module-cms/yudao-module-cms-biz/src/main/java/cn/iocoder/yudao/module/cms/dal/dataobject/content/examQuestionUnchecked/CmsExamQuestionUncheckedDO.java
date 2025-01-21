@@ -93,6 +93,23 @@ public class CmsExamQuestionUncheckedDO extends BaseDO {
      * 最终答案[只填写选项即可],简答题例外
      */
     private String answer;
+    /**
+     * 父级题目ID
+     */
+    private Long parentId;
+    /**
+     * 父级题目下的子题目排序
+     */
+    private Integer parentSonOrder;
+    /**
+     * 父级题目下的子题目类型
+     */
+    private Integer parentSonPattern;
+    /**
+     * 父级题目
+     */
+    private String parentQuestion;
+
 
 
 }

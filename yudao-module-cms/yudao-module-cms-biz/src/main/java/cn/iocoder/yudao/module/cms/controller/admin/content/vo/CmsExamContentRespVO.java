@@ -57,14 +57,6 @@ public class CmsExamContentRespVO {
     @ExcelProperty("考点")
     private String point;
 
-    @Schema(description = "关联章节")
-    @ExcelProperty("关联章节")
-    private String chapter;
-
-    @Schema(description = "题目出处")
-    @ExcelProperty("题目出处")
-    private String origin;
-
     @Schema(description = "答题次数")
     @ExcelProperty("答题次数")
     private Long num;
@@ -76,5 +68,22 @@ public class CmsExamContentRespVO {
     @Schema(description = "栏目科目信息")
     @ExcelProperty("栏目科目信息")
     private List<CmsClassificationsRespVO> classifications;
+
+    @Schema(description = "通用题干")
+    @ExcelProperty("通用题干")
+    private String parentQuestion;
+
+    @Schema(description = "子题目类型[0单项,1多选,2判断,4填空,5案例]")
+    @ExcelProperty("子题目类型")
+    private Integer parentSonPattern;
+
+    @Schema(description = "父级题目下的子题目排序")
+    @ExcelProperty("子题目排序")
+    private Integer parentSonOrder;
+
+    @Schema(description = "栏目科目信息")
+    @ExcelProperty("栏目科目信息")
+    private List<CmsExamContentRespVO> questionList;
+
 
 }
