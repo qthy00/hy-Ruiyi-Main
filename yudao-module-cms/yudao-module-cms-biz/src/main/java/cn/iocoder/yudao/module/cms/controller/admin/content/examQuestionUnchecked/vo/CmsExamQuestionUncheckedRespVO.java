@@ -98,6 +98,10 @@ public class CmsExamQuestionUncheckedRespVO {
     @ExcelProperty("是否合而为一")
     private Boolean allToOne;
 
+    @Schema(description = "父级ID")
+    @ExcelProperty("父级ID")
+    private Long parentId;
+
     @Schema(description = "通用题干")
     @ExcelProperty("通用题干")
     private String parentQuestion;

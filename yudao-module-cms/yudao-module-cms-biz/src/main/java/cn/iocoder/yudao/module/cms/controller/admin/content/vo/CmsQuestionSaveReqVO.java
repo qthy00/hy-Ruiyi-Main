@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -57,6 +58,9 @@ public class CmsQuestionSaveReqVO {
 
     @Schema(description = "题目年份")
     private Integer questionYear;
+
+    @Schema(description = "父级ID")
+    private Long parentId;
 
     @Data
     public static class SubQuestion{

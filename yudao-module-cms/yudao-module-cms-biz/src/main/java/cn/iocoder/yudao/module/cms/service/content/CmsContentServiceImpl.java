@@ -81,6 +81,11 @@ public class CmsContentServiceImpl implements CmsContentService {
         for (CmsQuestionSaveReqVO.SubQuestion question : questionList) {
             CmsContentDO content = buildContent(createReqVO, question);
             content.setId(null);
+            if(createReqVO.getParentId() > 0){
+                content.setParentId(createReqVO.getParentId());
+            }else {
+                content.setParentId(parentId);
+            }
             Long id = insertContent(content, createReqVO.getTableName());
             // 关联栏目和章节信息
             insertClassifications(createReqVO.getClassifications(), id, getTenantId());

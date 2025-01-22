@@ -75,7 +75,10 @@ public class CmsContentController {
             if (CollUtil.isNotEmpty(createReqVO.getQuestionList())) {
                 createReqVO.getQuestionList().stream()
                         .map(question -> BeanUtils.toBean(question, CmsQuestionSaveReqVO.class))
-                        .forEach(vo -> cmsQuestionUncheckedService.archiveQuestion(vo, true));
+                        .forEach(vo -> {
+                            vo.setTableName(createReqVO.getTableName());
+                            cmsQuestionUncheckedService.archiveQuestion(vo, true);
+                        });
             }
         } else {
             cmsContentService.createQuestion(createReqVO.setId(null));
