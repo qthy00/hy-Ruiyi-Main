@@ -81,6 +81,10 @@ public class CmsExamContentRespVO {
     @ExcelProperty("子题目排序")
     private Integer parentSonOrder;
 
+    @Schema(description = "题目年份")
+    @ExcelProperty("题目年份")
+    private Integer questionYear;
+
     @Schema(description = "栏目科目信息")
     @ExcelProperty("栏目科目信息")
     private List<CmsExamContentRespVO> questionList;

@@ -68,8 +68,9 @@ public class CmsContentController {
     @Transactional(rollbackFor = Exception.class)
     public CommonResult<Boolean> createQuestionFromUncheck(@Valid @RequestBody CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
         boolean isPatternBatch = createReqVO.getPattern().equals(8);
+        Long id = createReqVO.getId();
         if (isPatternBatch) {
-            cmsContentService.createQuestionBatch(createReqVO);
+            cmsContentService.createQuestionBatch(createReqVO.setId(null));
 
             if (CollUtil.isNotEmpty(createReqVO.getQuestionList())) {
                 createReqVO.getQuestionList().stream()
@@ -77,8 +78,8 @@ public class CmsContentController {
                         .forEach(vo -> cmsQuestionUncheckedService.archiveQuestion(vo, true));
             }
         } else {
-            cmsContentService.createQuestion(createReqVO);
-            cmsQuestionUncheckedService.archiveQuestion(createReqVO, true);
+            cmsContentService.createQuestion(createReqVO.setId(null));
+            cmsQuestionUncheckedService.archiveQuestion(createReqVO.setId(id), true);
         }
         return success(true);
     }

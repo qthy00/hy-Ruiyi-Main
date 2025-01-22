@@ -218,8 +218,10 @@ public class CmsContentDO extends BaseDO {
      */
     private String parentQuestion;
 
-
-
+    /**
+     * 题目年份
+     */
+    private Integer questionYear;
 
 
     /**

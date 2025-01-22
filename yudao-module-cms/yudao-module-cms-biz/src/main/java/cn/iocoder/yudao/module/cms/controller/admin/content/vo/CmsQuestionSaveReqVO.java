@@ -52,6 +52,12 @@ public class CmsQuestionSaveReqVO {
     @Schema(description = "子题目列表")
     private List<SubQuestion> questionList;
 
+    @Schema(description = "题目难度")
+    private Integer difficulty;
+
+    @Schema(description = "题目年份")
+    private Integer questionYear;
+
     @Data
     public static class SubQuestion{
 
@@ -78,6 +84,7 @@ public class CmsQuestionSaveReqVO {
 
         @Schema(description = "父级题目下的子题目排序")
         private Integer parentSonOrder;
+
     }
 
 }

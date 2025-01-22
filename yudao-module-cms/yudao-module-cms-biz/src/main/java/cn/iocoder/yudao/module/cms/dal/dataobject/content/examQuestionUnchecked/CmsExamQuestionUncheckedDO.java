@@ -104,11 +104,19 @@ public class CmsExamQuestionUncheckedDO extends BaseDO {
     /**
      * 父级题目下的子题目类型
      */
-    private Integer parentSonPattern;
+    private String parentSonPattern;
     /**
      * 父级题目
      */
     private String parentQuestion;
+    /**
+     * 题目难度
+     */
+    private Integer difficulty;
+    /**
+     * 题目年份
+     */
+    private Integer questionYear;
 
 
 

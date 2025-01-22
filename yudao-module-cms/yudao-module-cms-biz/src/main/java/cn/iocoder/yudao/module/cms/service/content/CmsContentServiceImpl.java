@@ -180,13 +180,15 @@ public class CmsContentServiceImpl implements CmsContentService {
         updateClassifications(updateReqVO);
     }
 
-    private CmsContentDO buildContent(CmsQuestionSaveReqVO updateReqVO, CmsQuestionSaveReqVO.SubQuestion question) throws IllegalAccessException {
+    private CmsContentDO buildContent(CmsQuestionSaveReqVO reqVO, CmsQuestionSaveReqVO.SubQuestion question) throws IllegalAccessException {
         CmsContentDO content = BeanUtils.toBean(question, CmsContentDO.class);
-        content.setSiteId(updateReqVO.getSiteId());
-        content.setPattern(updateReqVO.getPattern());
-        content.setQuestionType(updateReqVO.getQuestionType());
-        content.setParentQuestion(updateReqVO.getParentQuestion());
-        populateCommonFields(content, updateReqVO.getClassifications());
+        content.setSiteId(reqVO.getSiteId());
+        content.setPattern(reqVO.getPattern());
+        content.setQuestionType(reqVO.getQuestionType());
+        content.setParentQuestion(reqVO.getParentQuestion());
+        content.setDifficulty(reqVO.getDifficulty());
+        content.setQuestionYear(reqVO.getQuestionYear());
+        populateCommonFields(content, reqVO.getClassifications());
         return content;
     }
     
