@@ -80,6 +80,7 @@ public class CmsContentServiceImpl implements CmsContentService {
         List<CmsQuestionSaveReqVO.SubQuestion> questionList = createReqVO.getQuestionList();
         for (CmsQuestionSaveReqVO.SubQuestion question : questionList) {
             CmsContentDO content = buildContent(createReqVO, question);
+            content.setId(null);
             Long id = insertContent(content, createReqVO.getTableName());
             // 关联栏目和章节信息
             insertClassifications(createReqVO.getClassifications(), id, getTenantId());
