@@ -118,4 +118,6 @@ public interface CmsContentService {
     void checkTags();
 
     void updateDuplicationStatus(@Valid List<Long> ids);
+
+    void batchCheckQuestion(@Valid CmsQuestionSaveReqVO reqVO);
 }

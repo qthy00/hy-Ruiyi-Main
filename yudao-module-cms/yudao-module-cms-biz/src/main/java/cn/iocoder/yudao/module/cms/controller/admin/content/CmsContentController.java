@@ -65,7 +65,7 @@ public class CmsContentController {
     }
 
     @PostMapping("/checked")
-    @Operation(summary = "创建信息")
+    @Operation(summary = "审核题目")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
     @Transactional(rollbackFor = Exception.class)
     public CommonResult<Boolean> createQuestionFromUncheck(@Valid @RequestBody CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
@@ -88,6 +88,16 @@ public class CmsContentController {
         }
         return success(true);
     }
+
+    @PostMapping("/batch-checked")
+    @Operation(summary = "批量审核题目")
+    @PreAuthorize("@ss.hasPermission('cms:content:create')")
+    @Transactional(rollbackFor = Exception.class)
+    public CommonResult<Boolean> createQuestionFromUncheckBatch(@Valid @RequestBody CmsQuestionSaveReqVO reqVO) {
+        cmsContentService.batchCheckQuestion(reqVO);
+        return success(true);
+    }
+
 
     @PutMapping("/update")
     @Operation(summary = "更新信息")

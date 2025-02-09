@@ -16,11 +16,13 @@ public enum CmsQuestionPatternEnum {
     // ==================题库-题型===========================
     SINGLE_SELECT(0, "单选题"),
     MULTI_SELECT(1, "多选题"),
-    SINGLE_MULTI_SELECT(2, "不定项选择题"),
+    SINGLE_MULTI_SELECT(2, "不定项"),
     JUDGE(3, "判断题"),
     FILL_BLANK(4, "填空题"),
     SHORT_ANSWER(5, "简答题"),
     CASE_ANSWER(6, "案例题"),
+    CASE_ESSAY(7, "论述题"),
+    CASE_COMPLEX(8, "复合题"),
     ;
 
     @EnumValue

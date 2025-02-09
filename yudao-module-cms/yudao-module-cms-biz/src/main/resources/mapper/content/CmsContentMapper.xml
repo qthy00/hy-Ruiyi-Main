@@ -139,8 +139,10 @@
     <select id="selectRecycleContent" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
         SELECT DISTINCT q.id, q.pattern, q.content, q.num, q.correct_num
         FROM  ${tableName} q
-        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
-        WHERE iea.category_id = #{reqVO.categoryId}
+        <if test="reqVO.categoryId != null">
+            JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        </if>
+        WHERE q.deleted = 1
         <if test="reqVO.subjectId != null">
             AND iea.subject_id = #{reqVO.subjectId}
         </if>
@@ -162,7 +164,9 @@
         <if test="reqVO.title != null">
             AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
-        AND q.deleted = 1
+        <if test="reqVO.categoryId != null">
+            AND iea.category_id = #{reqVO.categoryId}
+        </if>
         ORDER BY q.id DESC
         LIMIT #{offset}, #{reqVO.pageSize};
     </select>
@@ -170,8 +174,10 @@
     <select id="selectTotalCountRecycle" resultType="long">
         SELECT COUNT(DISTINCT q.id)
         FROM  ${tableName} q
-        JOIN cms_info_exam_assign iea ON q.id = iea.info_id
-        WHERE iea.category_id = #{reqVO.categoryId}
+        <if test="reqVO.categoryId != null">
+            JOIN cms_info_exam_assign iea ON q.id = iea.info_id
+        </if>
+        WHERE q.deleted = 1
         <if test="reqVO.subjectId != null">
             AND iea.subject_id = #{reqVO.subjectId}
         </if>
@@ -193,7 +199,9 @@
         <if test="reqVO.title != null">
             AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
-        AND q.deleted = 1
+        <if test="reqVO.categoryId != null">
+            AND iea.category_id = #{reqVO.categoryId}
+        </if>
         ORDER BY q.id DESC
     </select>
 

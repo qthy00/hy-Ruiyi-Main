@@ -225,7 +225,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
      */
     @Override
     public List<List<CmsQuestionDoc>> groupDocuments(Integer threshold) throws IOException {
-        long startTime = System.currentTimeMillis();
         // 1. 批量拉取所有文档
         List<CmsQuestionDoc> docs = fetchAllDocuments(null);
         int n = docs.size();
@@ -291,22 +290,16 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         }
         groupMap.entrySet().removeIf(entry -> entry.getValue() != null && entry.getValue().size() == 1);
 
-        long endTime = System.currentTimeMillis();
-        System.out.println("Execution time:~~~~~~~~~~~~~~~~~~ " + (endTime - startTime) + " ms");
         return new ArrayList<>(groupMap.values());
     }
 
     public List<List<CmsQuestionDoc>> groupDocumentsImprovedBucketing(Integer threshold, Long categoryId) throws IOException {
-        long startTime = System.currentTimeMillis();
         // 1. 批量拉取所有文档
         List<CmsQuestionDoc> docs = fetchAllDocuments(categoryId);
         int n = docs.size();
-        System.out.println("题目: ~~~~~~~~~~~~~~~~~~" + n + " 条");
         if(n == 0){
             return new ArrayList<>();
         }
-        long endTime = System.currentTimeMillis();
-        System.out.println("累计耗时1: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
 
         // 2. 根据用户传入的相似率（threshold: 50-90）计算允许的最大 Hamming 距离
         // 例如：threshold 为 90 表示要求 90% 相似，
@@ -341,9 +334,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
             precomputed.add(stratSegments);
         }
 
-        System.out.println("期间耗时1.5: ~~~~~~~~~" + (System.currentTimeMillis() - endTime)/1000 + " s");
-        endTime = System.currentTimeMillis();
-        System.out.println("累计耗时1.5: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
 
         // 并行分桶
         Map<String, List<Integer>> buckets = new ConcurrentHashMap<>();
@@ -358,26 +348,7 @@ public class CmsSearchServiceImpl implements CmsSearchService {
             }
         });
 
-        //// 对每个策略分别生成桶键
-        //for (int stratIndex = 0; stratIndex < strategies.size(); stratIndex++) {
-        //    int[] offsets = strategies.get(stratIndex);
-        //    for (int i = 0; i < n; i++) {
-        //        long fp = docs.get(i).getFingerprint();
-        //        if (fp == 0) {
-        //            continue; // 跳过无效指纹
-        //        }
-        //        // 对于当前策略，遍历每个段
-        //        for (int offset : offsets) {
-        //            long segmentValue = (fp >> offset) & mask;
-        //            // 桶键包含策略编号和当前段的起始位，保证不同策略之间互不干扰
-        //            String bucketKey = stratIndex + "_" + offset + "_" + segmentValue;
-        //            buckets.computeIfAbsent(bucketKey, k -> new ArrayList<>()).add(i);
-        //        }
-        //    }
-        //}
-        System.out.println("期间耗时2: ~~~~~~~~~" + (System.currentTimeMillis() - endTime)/1000 + " s");
-        endTime = System.currentTimeMillis();
-        System.out.println("累计耗时2: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
+
 
         // 并行生成候选对并立即过滤
         UnionFind uf = new UnionFind(n);
@@ -402,42 +373,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         });
 
 
-
-        //// 4. 利用所有桶生成候选对：仅对同一桶内的文档建立候选对（避免全量两两比较）
-        //Set<Pair> candidatePairs = new HashSet<>();
-        //for (List<Integer> bucket : buckets.values()) {
-        //    int size = bucket.size();
-        //    if (size <= 1) {
-        //        continue;
-        //    }
-        //    // 对桶内文档索引两两组合，加入候选对集合
-        //    for (int i = 0; i < size; i++) {
-        //        for (int j = i + 1; j < size; j++) {
-        //            candidatePairs.add(new Pair(bucket.get(i), bucket.get(j)));
-        //        }
-        //    }
-        //}
-        //System.out.println("期间耗时3: ~~~~~~~~~" + (System.currentTimeMillis() - endTime)/1000 + " s");
-        //endTime = System.currentTimeMillis();
-        //System.out.println("累计耗时3: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
-        //// 5. 利用 Union-Find 将候选对中相似的文档合并到同一组中
-        //UnionFind uf = new UnionFind(n);
-        //for (Pair pair : candidatePairs) {
-        //    int i = pair.i, j = pair.j;
-        //    // 若已经在同一组则跳过
-        //    if (uf.find(i) == uf.find(j)) {
-        //        continue;
-        //    }
-        //    long fp1 = docs.get(i).getFingerprint();
-        //    long fp2 = docs.get(j).getFingerprint();
-        //    // 如果两个文档的 Hamming 距离在允许范围内，则合并
-        //    if (hammingDistance(fp1, fp2) <= allowedDistance) {
-        //        uf.union(i, j);
-        //    }
-        //}
-        System.out.println("期间耗时4: ~~~~~~~~~" + (System.currentTimeMillis() - endTime)/1000 + " s");
-        endTime = System.currentTimeMillis();
-        System.out.println("累计耗时4: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
         // 6. 根据并查集结果构造最终分组
         Map<Integer, List<CmsQuestionDoc>> groupMap = new HashMap<>();
         for (int i = 0; i < n; i++) {
@@ -447,9 +382,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         // 过滤掉只包含单个文档的分组（非重复组）
         groupMap.entrySet().removeIf(entry -> entry.getValue().size() == 1);
 
-        System.out.println("期间耗时5: ~~~~~~~~~" + (System.currentTimeMillis() - endTime)/1000 + " s");
-        endTime = System.currentTimeMillis();
-        System.out.println("累计耗时5: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
 
         return new ArrayList<>(groupMap.values());
     }
@@ -458,7 +390,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
 
     @Override
     public PageResult<List<CmsQuestionDoc>> groupDuplicateDocuments(CmsSearchQuestionReqVO reqVO) throws IOException {
-        long startTime = System.currentTimeMillis();
         Long userId = getLoginUserId();
         // 判断是否需要从缓存中读取
         if (reqVO.getCacheClear() == null || !reqVO.getCacheClear()) {
@@ -468,20 +399,15 @@ public class CmsSearchServiceImpl implements CmsSearchService {
             }
         }
         long endTime = System.currentTimeMillis();
-        System.out.println("累计耗时0: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
         // 如果缓存不存在或不从缓存中读取，则调用业务逻辑进行分组
         List<List<CmsQuestionDoc>> groups = groupDocumentsImprovedBucketing(reqVO.getThreshold(), reqVO.getCategoryId());
         long total = groups.size();
-        System.out.println("总计数量: ~~~~~~~~~~~~~~~~~~" + total + " 个");
         if(CollUtil.isEmpty(groups)){
             return new PageResult<>(List.of(), 0L);
         }
         // 将分组结果存入 Redis
         questionRedisDAO.setGroups(userId,groups);
 
-        System.out.println("redis:期间耗时6: ~~~~~~~~~" + (System.currentTimeMillis() - endTime)/1000 + " s");
-        endTime = System.currentTimeMillis();
-        System.out.println("累计耗时6: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
 
 
         // 计算分页范围，注意 subList 的结束下标是排它性的
@@ -496,9 +422,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         }
         // 截取指定分页数据
         List<List<CmsQuestionDoc>> lists = groups.subList(start, end);
-        System.out.println("期间耗时7: ~~~~~~~~~" + (System.currentTimeMillis() - endTime)/1000 + " s");
-        endTime = System.currentTimeMillis();
-        System.out.println("累计耗时7: ~~~~~~~~~~~~~~~~~~" + (endTime - startTime)/1000 + " s");
 
         return new PageResult<>(lists, total);
     }

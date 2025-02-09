@@ -1,20 +1,25 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.examQuestionUnchecked.CmsExamQuestionUncheckedDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.examQuestionUnchecked.CmsExamQuestionUncheckedMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
+import cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked.CmsExamQuestionUncheckedService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.infra.tools.string.SimHashUtil;
 import com.alibaba.fastjson.JSON;
@@ -28,12 +33,14 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_EXISTS;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getUserId;
+import static cn.iocoder.yudao.module.cms.utils.CmsQuestionPatternUtil.getCodeByPatternName;
 
 /**
  * 软件类资讯表 - 正常信息 Service 实现类
@@ -58,6 +65,9 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Resource
     private CmsCacheService cmsCacheService;
+
+    @Resource
+    private CmsExamQuestionUncheckedMapper examQuestionUncheckedMapper;
 
 
     @Override
@@ -155,6 +165,92 @@ public class CmsContentServiceImpl implements CmsContentService {
         cmsContentMapper.updateDuplicationStatus(ids, 1);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchCheckQuestion(CmsQuestionSaveReqVO reqVO) {
+        // 1. 构造分页请求参数
+        CmsExamQuestionUncheckedPageReqVO pageReqVO = new CmsExamQuestionUncheckedPageReqVO();
+        pageReqVO.setPageSize(300);
+        int pageNo = 1;
+        // 2. 创建线程池，线程数可根据实际情况调整
+        ExecutorService executor = Executors.newFixedThreadPool(10);
+
+        try {
+            while (true) {
+                pageReqVO.setPageNo(pageNo);
+                PageResult<CmsExamQuestionUncheckedDO> page = examQuestionUncheckedMapper.selectPage(pageReqVO);
+                List<CmsExamQuestionUncheckedDO> list = page.getList();
+
+                // 如果当前页没有数据，则退出循环
+                if (list == null || list.isEmpty()) {
+                    break;
+                }
+                // 3. 对当前页数据进行并发处理
+                List<Future<?>> futures = new ArrayList<>();
+                for (CmsExamQuestionUncheckedDO uncheckedDO : page.getList()) {
+                    Future<?> future = executor.submit(() -> {
+                        try {
+                             //将审核数据转换为保存数据
+                            CmsQuestionSaveReqVO saveReqVO = new CmsQuestionSaveReqVO()
+                                    .setSiteId(reqVO.getSiteId())
+                                    .setTableName(reqVO.getTableName())
+                                    .setQuestionType(reqVO.getQuestionType())
+                                    .setClassifications(reqVO.getClassifications())
+                                    .setContent(uncheckedDO.getContent())
+                                    .setOptionBox(uncheckedDO.getOptionBox())
+                                    .setAnswer(uncheckedDO.getAnswer())
+                                    .setAnalysis(uncheckedDO.getAnswerAnaly())
+                                    .setPoint(uncheckedDO.getAnswerPoint())
+                                    .setParentId(uncheckedDO.getParentId())
+                                    .setParentQuestion(uncheckedDO.getParentQuestion())
+                                    .setParentSonOrder(uncheckedDO.getParentSonOrder())
+                                    .setDifficulty(uncheckedDO.getDifficulty())
+                                    .setQuestionYear(uncheckedDO.getQuestionYear());
+
+                            saveReqVO.setPattern(getCodeByPatternName(uncheckedDO.getType()));
+                            saveReqVO.setParentSonPattern(getCodeByPatternName(uncheckedDO.getParentSonPattern()));
+                            createQuestion(saveReqVO.setId(null));
+
+                            // 归档审核数据
+                            uncheckedDO.setIsChecked(true);
+                            examQuestionUncheckedMapper.updateById(uncheckedDO);
+                            // 归档
+                            examQuestionUncheckedMapper.archive(uncheckedDO.getId(), reqVO.getTableName());
+                            //删除原记录
+                            examQuestionUncheckedMapper.deleteCompletelyById(uncheckedDO.getId());
+                        } catch (Exception e) {
+                            // 这里建议做详细日志记录或异常处理
+                            throw new RuntimeException(e);
+                        }
+                    });
+                    futures.add(future);
+                }
+                // 4. 等待当前页的所有任务执行完成
+                for (Future<?> future : futures) {
+                    try {
+                        future.get();
+                    } catch (InterruptedException | ExecutionException e) {
+                        // 可以在这里对异常进行记录或其他处理
+                        throw new RuntimeException(e);
+                    }
+                }
+                // 处理下一页数据
+                pageNo++;
+            }
+        } finally {
+            // 5. 关闭线程池，释放资源
+            executor.shutdown(); // 关闭线程池
+            try {
+                if (!executor.awaitTermination(60, TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
     private boolean isCompositeToComposite(CmsContentDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
         return contentDO.getPattern() == 8 && updateReqVO.getPattern() == 8;
     }
@@ -226,7 +322,7 @@ public class CmsContentServiceImpl implements CmsContentService {
         return content;
     }
 
-    private long getFingerprint (String text) {
+    private long getFingerprint(String text) {
         // 清洗文本，只保留字母、数字和中文字符, 避免了正则表达式的开销，适合处理大量数据
         StringBuilder cleanedText = new StringBuilder();
         for (char c : text.toCharArray()) {
@@ -550,9 +646,6 @@ public class CmsContentServiceImpl implements CmsContentService {
         //System.out.println("小节更新完毕");
 
 
-
-
-
         // ==================  检查分配表中的科目章节小节是否有不存在而未删除的情况 ===============
         //Set<Long> idsSection = cmsContentMapper.getSectionIds();
         //long n0 = idsSection.size();
@@ -682,8 +775,6 @@ public class CmsContentServiceImpl implements CmsContentService {
 
 
     }
-
-
 
 
 }
