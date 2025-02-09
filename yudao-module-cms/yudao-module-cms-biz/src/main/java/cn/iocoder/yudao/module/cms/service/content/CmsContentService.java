@@ -97,4 +97,25 @@ public interface CmsContentService {
 
 
     CmsExamContentRespVO getQuestionBatch(CmsContentDO contentDO);
+
+    /**
+     * 获取题目
+     *
+     * @param offset 偏移量
+     * @param pageSize 每页大小
+     * @return 获取题目
+     */
+    List<CmsContentDO> selectQuestionsByPage(int offset, int pageSize);
+
+    void updateFingerprints(List<CmsContentDO> documents);
+
+    void updateFingerprint(Long id, Long fingerprint);
+
+    List<CmsContentDO> getQuestionByIds(List<Long> ids, String tableName);
+
+    void updateQuestionDuplication(@Valid CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException;
+
+    void checkTags();
+
+    void updateDuplicationStatus(@Valid List<Long> ids);
 }

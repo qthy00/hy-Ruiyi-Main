@@ -26,6 +26,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 
 /**
@@ -70,8 +71,20 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
         return selectById(tName, queryWrapper);
     }
 
+    default List<CmsContentDO> getContentDetailByIds(List<Long> ids, String tableName) {
+        String tName = "cms_info_" + tableName;
+        LambdaQueryWrapperX<CmsContentDO> queryWrapper = new LambdaQueryWrapperX<>();
+        queryWrapper.in(CmsContentDO::getId, ids);
+        return selectByIds(tName, queryWrapper);
+    }
+
     @Select("SELECT * FROM ${tableName} ${ew.customSqlSegment}")
     CmsContentDO selectById(@Param("tableName") String tableName, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsContentDO> queryWrapper);
+
+    @Select("SELECT * FROM ${tableName} ${ew.customSqlSegment}")
+    List<CmsContentDO> selectByIds(@Param("tableName") String tableName, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsContentDO> queryWrapper);
+
+
 
     default Long insertContent(CmsContentDO content, String tableName, JdbcTemplate jdbcTemplate) throws IllegalAccessException {
         String tName = "cms_info_" + tableName;
@@ -251,7 +264,30 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
     void updateSubjectedStatus(@Param("ids") List<Long> ids, @Param("subjected") int subjected);
 
+    void updateDuplicationStatus(@Param("ids") List<Long> ids, @Param("duplicated") int duplicated);
+
     List<Integer> selectListForType(@Param("reqVO") AppCmsQuestionReqVO reqVO);
 
     List<CmsExamContentRespVO> selectListByParentId(@Param("parentId") Long parentId);
+
+    List<CmsContentDO> selectQuestionsByPage(@Param("offset") int offset, @Param("limit") int limit);
+
+    /**
+     * 更新文档的 fingerprint 字段
+     *
+     * @param documents          文档列表
+     */
+    void updateFingerprints(@Param("documents") List<CmsContentDO> documents);
+
+    void updateFingerprint(@Param("id") long id, @Param("fingerprint") long fingerprint);
+
+    Set<Long> getChapterIds();
+
+    Set<Long> getSectionIds();
+
+    Set<Long> getSubjectIds();
+
+    Set<Long> getInfoIds();
+
+
 }

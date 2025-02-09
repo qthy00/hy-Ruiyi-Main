@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked.CmsExamQuestionUncheckedService;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.apache.poi.ss.formula.functions.T;
+import org.checkerframework.checker.units.qual.K;
 import org.checkerframework.checker.units.qual.N;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +32,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_E
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -95,6 +97,24 @@ public class CmsContentController {
         return success(true);
     }
 
+    @PutMapping("/update-checked")
+    @Operation(summary = "合并信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> updateQuestionDuplication(@Valid @RequestBody CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
+        cmsContentService.updateQuestionDuplication(updateReqVO);
+        return success(true);
+    }
+
+    @PutMapping("/non-duplication")
+    @Operation(summary = "标记题目为不重复")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> updateQuestionNonDuplicate(@RequestBody CmsContentDeleteReqVO reqVO) {
+        cmsContentService.updateDuplicationStatus(reqVO.getIds());
+        return success(true);
+    }
+
+
+
     @PutMapping("/restore")
     @Operation(summary = "还原回收站信息")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
@@ -149,6 +169,37 @@ public class CmsContentController {
         }
     }
 
+
+    @PostMapping("/batch")
+    @Operation(summary = "获得软件类资讯表 - 正常信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
+    public CommonResult<List<CmsExamContentRespVO>> getQuestionByIds(@RequestBody CmsContentDeleteReqVO reqVO) {
+        // 参数校验
+        if (reqVO.getIds() == null || reqVO.getIds().isEmpty()) {
+            throw new IllegalArgumentException("ID列表不能为空");
+        }
+        String tableName = "exam";
+        Long siteId = 4L;
+        //获取基本信息
+        List<CmsContentDO> contentDO = cmsContentService.getQuestionByIds(reqVO.getIds(),tableName);
+
+        List<CmsExamContentRespVO> result = new ArrayList<>();
+        for (CmsContentDO content : contentDO) {
+            //获取标签栏目关联信息
+            List<CmsClassificationsRespVO> classifications = cmsContentService.getClassifications(content.getId(), tableName, siteId);
+            CmsExamContentRespVO respVO;
+            if (content.getPattern() == 8) {
+                respVO = cmsContentService.getQuestionBatch(content);
+            } else {
+                respVO = BeanUtils.toBean(content, CmsExamContentRespVO.class);
+            }
+            respVO.setClassifications(classifications);
+            result.add(respVO);
+        }
+        return success(result);
+    }
+
+
     @GetMapping("/page")
     @Operation(summary = "获得信息列表")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
@@ -185,6 +236,23 @@ public class CmsContentController {
         PageResult<CmsExamContentListReqVO> result = BeanUtils.toBean(pageResult, CmsExamContentListReqVO.class);
         return success(result);
     }
+
+
+
+
+
+
+
+    //@GetMapping("/check-tags")
+    //@Operation(summary = "清理不存在的分配关系")
+    //@PreAuthorize("@ss.hasPermission('cms:content:query')")
+    //public CommonResult<Boolean> checkTags() {
+    //    cmsContentService.checkTags();
+    //    return success(true);
+    //}
+
+
+
 
     //@GetMapping("/export-excel")
     //@Operation(summary = "导出软件类资讯表 - 正常信息 Excel")

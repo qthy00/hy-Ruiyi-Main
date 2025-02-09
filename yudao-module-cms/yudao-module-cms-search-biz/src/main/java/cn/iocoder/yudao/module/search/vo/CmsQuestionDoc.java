@@ -34,9 +34,11 @@ public class CmsQuestionDoc {
     private String parentQuestion;
     private Boolean subjected;
     private Boolean deleted;
+    private Boolean duplicated;
     private Long tenantId;
     private String createTime;
     private String  updateTime;
+    private Long fingerprint;
     private List<Category> categories;
 
     @Data

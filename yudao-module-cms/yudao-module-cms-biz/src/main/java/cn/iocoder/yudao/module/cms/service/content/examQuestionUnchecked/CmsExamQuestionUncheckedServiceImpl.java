@@ -132,15 +132,12 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         // 转换成响应VO
         CmsExamQuestionUncheckedRespVO respVO = BeanUtils.toBean(uncheckedDO, CmsExamQuestionUncheckedRespVO.class);
         // 判断是否为复合题
-        if (uncheckedDO != null && (uncheckedDO.getContent().contains("【背景资料】") ||
-                uncheckedDO.getParentId() > 0)) {
+        if (uncheckedDO != null && uncheckedDO.getParentId() > 0) {
             respVO.setPattern(8);
             // 查询复合题
             if (uncheckedDO.getParentId() > 0) {
                 List<CmsExamQuestionUncheckedDO> uncheckedList = examQuestionUncheckedMapper.selectListByParentId(uncheckedDO.getParentId());
                 respVO.setQuestionList(BeanUtils.toBean(uncheckedList, CmsExamQuestionUncheckedRespVO.class));
-            } else if (uncheckedDO.getContent().contains("【背景资料】")) {
-                respVO.setAllToOne(true);
             }
         }
         return respVO;

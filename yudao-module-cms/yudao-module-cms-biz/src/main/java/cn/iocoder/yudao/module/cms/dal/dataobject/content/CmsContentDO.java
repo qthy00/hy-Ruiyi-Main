@@ -178,9 +178,9 @@ public class CmsContentDO extends BaseDO {
     private String point;
 
     /**
-     * 关联章节
+     * 是否已去重
      */
-    private String chapter;
+    private Boolean duplicated;
 
     /**
      * 题目出处
@@ -222,6 +222,10 @@ public class CmsContentDO extends BaseDO {
      * 题目年份
      */
     private Integer questionYear;
+    /**
+     * 题目指纹
+     */
+    private Long fingerprint;
 
 
     /**

@@ -20,6 +20,9 @@ public class CmsQuestionSaveReqVO {
     @Schema(description = "索引id")
     private Long id;
 
+    @Schema(description = "索引id数组")
+    private List<Long> ids;
+
     @Schema(description = "站点id")
     private Long siteId;
 

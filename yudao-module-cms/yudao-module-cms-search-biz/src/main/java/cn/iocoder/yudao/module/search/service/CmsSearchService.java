@@ -5,6 +5,9 @@ import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO
 import cn.iocoder.yudao.module.search.vo.CmsQuestionDoc;
 import jakarta.validation.Valid;
 
+import java.io.IOException;
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -15,4 +18,14 @@ public interface CmsSearchService {
      * 查询题目列表
      */
     PageResult<CmsQuestionDoc> queryDocument(@Valid CmsSearchQuestionReqVO reqVO);
+    /**
+     * 分页处理文档数据，计算并更新 fingerprint
+     *
+     * @param pageSize 每页大小
+     */
+    void updateFingerprint(int pageSize);
+
+    List<List<CmsQuestionDoc>> groupDocuments(Integer threshold) throws IOException;
+
+    PageResult<List<CmsQuestionDoc>> groupDuplicateDocuments(CmsSearchQuestionReqVO reqVO) throws IOException;
 }

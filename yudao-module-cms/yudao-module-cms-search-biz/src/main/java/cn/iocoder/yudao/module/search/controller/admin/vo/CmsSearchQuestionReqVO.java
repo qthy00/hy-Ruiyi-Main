@@ -14,4 +14,19 @@ import lombok.Data;
 public class CmsSearchQuestionReqVO extends PageParam {
     @Schema(description = "关键词")
     private String keyword;
+
+    @Schema(description = "重复率")
+    private Integer threshold;
+
+    @Schema(description = "是否刷新数据")
+    private Boolean cacheClear;
+
+    @Schema(description = "栏目ID")
+    private Long categoryId;
+
+    @Schema(description = "起始索引值")
+    private Long startId;
+
+    @Schema(description = "结束索引值")
+    private Long endId;
 }
