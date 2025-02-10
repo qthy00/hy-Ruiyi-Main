@@ -39,10 +39,11 @@ public interface CmsExamQuestionUncheckedMapper extends BaseMapperX<CmsExamQuest
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getAcqAddress, reqVO.getAcqAddress())
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getIsChecked, reqVO.getIsChecked())
                 .eqIfPresent(CmsExamQuestionUncheckedDO::getAnswer, reqVO.getAnswer())
+                .eqIfPresent(CmsExamQuestionUncheckedDO::getParentId, reqVO.getParentId())
                 .orderByDesc(CmsExamQuestionUncheckedDO::getId));
     }
 
-    default void archive(Long id, String tableName){
+    default void archive(Long id, String tableName) {
         String target = "cms_info_" + tableName + "_archive";
         String source = "cms_info_" + tableName + "_uncertain";
         String insertColumns = buildInsertColumns();
@@ -52,12 +53,14 @@ public interface CmsExamQuestionUncheckedMapper extends BaseMapperX<CmsExamQuest
                 " FROM " + source +
                 " WHERE id = #{id} ";
         archive(insertSql, id);
-    };
+    }
+
+    ;
 
     @Insert("${insertSql}")
     void archive(@Param("insertSql") String insertSql, @Param("id") Long id);
 
-    default String buildInsertColumns(){
+    default String buildInsertColumns() {
         Class<? extends CmsExamQuestionUncheckedDO> contentClass = CmsExamQuestionUncheckedDO.class;
         Field[] fields = contentClass.getDeclaredFields();
         StringBuilder columnsBuilder = new StringBuilder();
@@ -75,20 +78,38 @@ public interface CmsExamQuestionUncheckedMapper extends BaseMapperX<CmsExamQuest
         if (!columnsBuilder.isEmpty()) {
             columnsBuilder.delete(columnsBuilder.length() - 2, columnsBuilder.length());
         }
-        return ""+columnsBuilder ;
+        return "" + columnsBuilder;
     }
 
-    default void deleteCompletelyById(Long id){
+    default void deleteCompletelyById(Long id) {
         deleteCompletely(id);
-    };
+    }
+
+    ;
 
     @Delete("DELETE FROM cms_info_exam_uncertain WHERE id = #{id}")
     void deleteCompletely(@Param("id") Long id);
 
-    default List<CmsExamQuestionUncheckedDO> selectListByParentId(Long parentId){
-        return selectList(new LambdaQueryWrapperX<CmsExamQuestionUncheckedDO>()
-                .eqIfPresent(CmsExamQuestionUncheckedDO::getParentId, parentId)
-                .orderByAsc(CmsExamQuestionUncheckedDO::getParentSonOrder));
+    default List<CmsExamQuestionUncheckedDO> selectListByParentId(Long parentId) {
+        if (parentId != null && parentId > 0) {
+            return selectList(new LambdaQueryWrapperX<CmsExamQuestionUncheckedDO>()
+                    .eqIfPresent(CmsExamQuestionUncheckedDO::getParentId, parentId)
+                    .orderByAsc(CmsExamQuestionUncheckedDO::getParentSonOrder));
+        }
+        return null;
+    }
 
+    default List<CmsExamQuestionUncheckedDO> selectListWithParentId() {
+        return selectList(new LambdaQueryWrapperX<CmsExamQuestionUncheckedDO>()
+                .gt(CmsExamQuestionUncheckedDO::getParentId, 0)
+                .orderByAsc(CmsExamQuestionUncheckedDO::getParentSonOrder));
+    }
+
+    default List<CmsExamQuestionUncheckedDO> selectListAfterId(Long lastId, Integer size, Long parentId){
+        return selectList(new LambdaQueryWrapperX<CmsExamQuestionUncheckedDO>()
+                .eq(CmsExamQuestionUncheckedDO::getParentId, parentId)
+                .gt(CmsExamQuestionUncheckedDO::getId, lastId)
+                .orderByAsc(CmsExamQuestionUncheckedDO::getId)
+                .last("LIMIT " + size));
     }
 }

@@ -60,4 +60,7 @@ public class CmsExamQuestionUncheckedPageReqVO extends PageParam {
     @Schema(description = "最终答案[只填写选项即可],简答题例外")
     private String answer;
 
+    @Schema(description = "父级ID")
+    private Long parentId;
+
 }

@@ -20,10 +20,11 @@ public class hyId_ implements Serializable {
      * @param args
      */
     public static void main(String[] args) {
-        hyId_ snowflake = new hyId_(0, 0);
-        for (int i = 0; i < 20; i++) {
-            System.out.println(snowflake.GetId());
-        }
+        //hyId_ snowflake = new hyId_();
+        //for (int i = 0; i < 20; i++) {
+        //    System.out.println(snowflake.getId());
+        //}
+        System.out.println(new hyId_().getId());
     }
 
 
@@ -38,7 +39,7 @@ public class hyId_ implements Serializable {
      * 默认为 2022 年 11 月 15 日  13时 8分 8秒
      * 1668488888L
      */
-    private final long START_TIMESTAMP;
+    private long START_TIMESTAMP = 1668488888L;
 
     /**
      * 数据标识占用位数
@@ -79,8 +80,8 @@ public class hyId_ implements Serializable {
      * workerId 和 datacenterId 分别表示机器标识和数据中心标识。
      * sequence 是序列号，每毫秒的初始值为 0，当同一毫秒内生成多个 ID 时，sequence 会递增
      */
-    private final long workerId;
-    private final long datacenterId;
+    private long workerId = 0;
+    private long datacenterId = 0;
     private long sequence = 0L;
 
     /**
@@ -88,6 +89,9 @@ public class hyId_ implements Serializable {
      * 如果相同，则需要递增序列号；如果不同，则重置序列号。
      */
     private long lastTimestamp = -1L;
+
+
+    public hyId_() {}
 
     /**
      * 默认构造方法，接受 workerId 和 datacenterId，调用了另一个构造函数。
@@ -109,10 +113,7 @@ public class hyId_ implements Serializable {
      * @param datacenterId
      */
     public hyId_(LocalDateTime localDateTime, long workerId, long datacenterId) {
-        if (localDateTime == null) {
-            //2022-11-15 13:8:8 北京时间（好游科技 成立时间）
-            this.START_TIMESTAMP = 1668488888L;
-        } else {
+        if (localDateTime != null) {
             this.START_TIMESTAMP = localDateTime.toEpochSecond(ZoneOffset.of("+8"));
         }
         if (workerId > MAX_WORKERID || workerId < 0) {
@@ -136,7 +137,7 @@ public class hyId_ implements Serializable {
      *
      * @return long:id
      */
-    public synchronized long GetId() {
+    public synchronized long getId() {
         long currentTimestamp = getCurrentTimestamp();
 
         // 如果当前时间小于上次生成ID的时间戳，说明发生了时钟倒退
@@ -199,7 +200,7 @@ public class hyId_ implements Serializable {
      * @return String:id
      */
     public String nextStringId() {
-        return Long.toString(GetId());
+        return Long.toString(getId());
     }
 
     /**

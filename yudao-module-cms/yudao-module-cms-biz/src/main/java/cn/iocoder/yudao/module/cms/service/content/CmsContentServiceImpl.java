@@ -21,9 +21,12 @@ import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
 import cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked.CmsExamQuestionUncheckedService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
+import cn.iocoder.yudao.module.infra.tools.random.hyId_;
 import cn.iocoder.yudao.module.infra.tools.string.SimHashUtil;
 import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +50,7 @@ import static cn.iocoder.yudao.module.cms.utils.CmsQuestionPatternUtil.getCodeBy
  *
  * @author 叶福东
  */
+@Slf4j
 @Service
 @Validated
 public class CmsContentServiceImpl implements CmsContentService {
@@ -88,16 +92,12 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Transactional(rollbackFor = Exception.class)
     public void createQuestionBatch(CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
         // 插入
-        long parentId = System.currentTimeMillis();
+        long parentId = new hyId_().getId();
         List<CmsQuestionSaveReqVO.SubQuestion> questionList = createReqVO.getQuestionList();
         for (CmsQuestionSaveReqVO.SubQuestion question : questionList) {
             CmsContentDO content = buildContent(createReqVO, question);
             content.setId(null);
-            if (createReqVO.getParentId() > 0) {
-                content.setParentId(createReqVO.getParentId());
-            } else {
-                content.setParentId(parentId);
-            }
+            content.setParentId(parentId);
             Long id = insertContent(content, createReqVO.getTableName());
             // 关联栏目和章节信息
             insertClassifications(createReqVO.getClassifications(), id, getTenantId());
@@ -168,62 +168,66 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void batchCheckQuestion(CmsQuestionSaveReqVO reqVO) {
-        // 1. 构造分页请求参数
-        CmsExamQuestionUncheckedPageReqVO pageReqVO = new CmsExamQuestionUncheckedPageReqVO();
-        pageReqVO.setPageSize(300);
-        int pageNo = 1;
-        // 2. 创建线程池，线程数可根据实际情况调整
+        // 1. 创建线程池，线程数可根据实际情况调整
         ExecutorService executor = Executors.newFixedThreadPool(10);
-
         try {
-            while (true) {
-                pageReqVO.setPageNo(pageNo);
-                PageResult<CmsExamQuestionUncheckedDO> page = examQuestionUncheckedMapper.selectPage(pageReqVO);
-                List<CmsExamQuestionUncheckedDO> list = page.getList();
+            // 2.先处理复合题：先查询所有带 parentId 的数据，再按 parentId 分组
+            List<CmsExamQuestionUncheckedDO> listWithParentId = examQuestionUncheckedMapper.selectListWithParentId();
+            Map<Long, List<CmsExamQuestionUncheckedDO>> groupedList = listWithParentId.stream()
+                    .collect(Collectors.groupingBy(CmsExamQuestionUncheckedDO::getParentId));
 
+            hyId_ snowflake = new hyId_();
+
+            // 将复合题处理任务组装为 Callable 任务列表
+            List<Callable<Void>> compoundTasks = new ArrayList<>();
+            groupedList.forEach((parentId, groupList) -> {
+                if (groupList.size() > 1) { // 只有同一 parentId 下存在多条记录时，才视为复合题
+                    Long pid = snowflake.getId();
+                    for (CmsExamQuestionUncheckedDO uncheckedDO : groupList) {
+                        compoundTasks.add(() -> {
+                            processUncheckedDO(reqVO, uncheckedDO, pid);
+                            return null;
+                        });
+                    }
+                }
+            });
+            // 并发执行所有复合题任务
+            List<Future<Void>> compoundFutures = null;
+            try {
+                compoundFutures = executor.invokeAll(compoundTasks);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            // 等待所有复合题任务执行完成
+            for (Future<Void> future : compoundFutures) {
+                try {
+                    future.get();
+                } catch (InterruptedException | ExecutionException e) {
+                    throw new RuntimeException("处理复合题时出错", e);
+                }
+            }
+            // 3. 分页处理剩余题目
+            Long lastId = 0L;
+            while (true) {
+                List<CmsExamQuestionUncheckedDO> list = examQuestionUncheckedMapper.selectListAfterId(lastId, 300, 0L);
                 // 如果当前页没有数据，则退出循环
                 if (list == null || list.isEmpty()) {
                     break;
                 }
-                // 3. 对当前页数据进行并发处理
-                List<Future<?>> futures = new ArrayList<>();
-                for (CmsExamQuestionUncheckedDO uncheckedDO : page.getList()) {
-                    Future<?> future = executor.submit(() -> {
-                        try {
-                             //将审核数据转换为保存数据
-                            CmsQuestionSaveReqVO saveReqVO = new CmsQuestionSaveReqVO()
-                                    .setSiteId(reqVO.getSiteId())
-                                    .setTableName(reqVO.getTableName())
-                                    .setQuestionType(reqVO.getQuestionType())
-                                    .setClassifications(reqVO.getClassifications())
-                                    .setContent(uncheckedDO.getContent())
-                                    .setOptionBox(uncheckedDO.getOptionBox())
-                                    .setAnswer(uncheckedDO.getAnswer())
-                                    .setAnalysis(uncheckedDO.getAnswerAnaly())
-                                    .setPoint(uncheckedDO.getAnswerPoint())
-                                    .setParentId(uncheckedDO.getParentId())
-                                    .setParentQuestion(uncheckedDO.getParentQuestion())
-                                    .setParentSonOrder(uncheckedDO.getParentSonOrder())
-                                    .setDifficulty(uncheckedDO.getDifficulty())
-                                    .setQuestionYear(uncheckedDO.getQuestionYear());
+                // 将当前页数据封装为 Callable 任务
+                List<Callable<Void>> tasks = list.stream()
+                        .map(uncheckedDO -> (Callable<Void>) () -> {
+                            processUncheckedDO(reqVO, uncheckedDO, 0L);
+                            return null;
+                        })
+                        .collect(Collectors.toList());
 
-                            saveReqVO.setPattern(getCodeByPatternName(uncheckedDO.getType()));
-                            saveReqVO.setParentSonPattern(getCodeByPatternName(uncheckedDO.getParentSonPattern()));
-                            createQuestion(saveReqVO.setId(null));
-
-                            // 归档审核数据
-                            uncheckedDO.setIsChecked(true);
-                            examQuestionUncheckedMapper.updateById(uncheckedDO);
-                            // 归档
-                            examQuestionUncheckedMapper.archive(uncheckedDO.getId(), reqVO.getTableName());
-                            //删除原记录
-                            examQuestionUncheckedMapper.deleteCompletelyById(uncheckedDO.getId());
-                        } catch (Exception e) {
-                            // 这里建议做详细日志记录或异常处理
-                            throw new RuntimeException(e);
-                        }
-                    });
-                    futures.add(future);
+                // 并发执行当前页所有任务，并等待完成
+                List<Future<Void>> futures = null;
+                try {
+                    futures = executor.invokeAll(tasks);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
                 }
                 // 4. 等待当前页的所有任务执行完成
                 for (Future<?> future : futures) {
@@ -235,7 +239,7 @@ public class CmsContentServiceImpl implements CmsContentService {
                     }
                 }
                 // 处理下一页数据
-                pageNo++;
+                lastId = list.getLast().getId();
             }
         } finally {
             // 5. 关闭线程池，释放资源
@@ -250,6 +254,50 @@ public class CmsContentServiceImpl implements CmsContentService {
             }
         }
     }
+
+    /**
+     * 处理单条审核数据的通用逻辑：转换、创建题目、归档及删除原记录
+     *
+     * @param reqVO      业务请求参数
+     * @param uncheckedDO  待处理的审核数据
+     * @param pid        复合题统一父ID；非复合题传 0L
+     */
+    @Transactional(rollbackFor = Exception.class)
+    protected void processUncheckedDO(CmsQuestionSaveReqVO reqVO, CmsExamQuestionUncheckedDO uncheckedDO, Long pid) {
+        try {
+            // 将审核数据转换为保存数据，并传入对应的父ID（复合题时使用非 0 的 pid）
+            CmsQuestionSaveReqVO saveVO = getSaveReqVO(reqVO, uncheckedDO, pid);
+            createQuestion(saveVO);
+            // 归档审核数据：标记已审核、更新数据库状态、归档记录、删除原记录
+            uncheckedDO.setIsChecked(true);
+            examQuestionUncheckedMapper.updateById(uncheckedDO);
+            examQuestionUncheckedMapper.archive(uncheckedDO.getId(), reqVO.getTableName());
+            examQuestionUncheckedMapper.deleteCompletelyById(uncheckedDO.getId());
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static CmsQuestionSaveReqVO getSaveReqVO(CmsQuestionSaveReqVO reqVO, CmsExamQuestionUncheckedDO uncheckedDO, Long parentId) {
+        return new CmsQuestionSaveReqVO()
+                .setSiteId(reqVO.getSiteId())
+                .setTableName(reqVO.getTableName())
+                .setQuestionType(reqVO.getQuestionType())
+                .setClassifications(reqVO.getClassifications())
+                .setContent(uncheckedDO.getContent())
+                .setOptionBox(uncheckedDO.getOptionBox())
+                .setAnswer(uncheckedDO.getAnswer())
+                .setAnalysis(uncheckedDO.getAnswerAnaly())
+                .setPoint(uncheckedDO.getAnswerPoint())
+                .setParentId(parentId)
+                .setParentQuestion(uncheckedDO.getParentQuestion())
+                .setParentSonOrder(uncheckedDO.getParentSonOrder())
+                .setDifficulty(uncheckedDO.getDifficulty())
+                .setQuestionYear(uncheckedDO.getQuestionYear())
+                .setPattern(getCodeByPatternName(uncheckedDO.getType()))
+                .setParentSonPattern(getCodeByPatternName(uncheckedDO.getParentSonPattern()));
+    }
+
 
     private boolean isCompositeToComposite(CmsContentDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
         return contentDO.getPattern() == 8 && updateReqVO.getPattern() == 8;
@@ -283,7 +331,7 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     private void handleNonCompositeToComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
-        long parentId = System.currentTimeMillis();
+        long parentId = new hyId_().getId();
         List<CmsQuestionSaveReqVO.SubQuestion> updateList = updateReqVO.getQuestionList();
         for (CmsQuestionSaveReqVO.SubQuestion question : updateList) {
             CmsContentDO content = buildContent(updateReqVO, question);
@@ -577,6 +625,59 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void checkTags() {
+
+        //转换父级ID
+        ExecutorService executor = Executors.newFixedThreadPool(10);
+        try {
+            // 2.先处理复合题：先查询所有带 parentId 的数据，再按 parentId 分组
+            List<CmsContentDO> listWithParentId = cmsContentMapper.selectListWithParentId();
+            Map<Long, List<CmsContentDO>> groupedList = listWithParentId.stream()
+                    .collect(Collectors.groupingBy(CmsContentDO::getParentId));
+
+            hyId_ snowflake = new hyId_();
+
+            // 将复合题处理任务组装为 Callable 任务列表
+            List<Callable<Void>> compoundTasks = new ArrayList<>();
+            groupedList.forEach((parentId, groupList) -> {
+                if (groupList.size() > 1) { // 只有同一 parentId 下存在多条记录时，才视为复合题
+                    Long pid = snowflake.getId();
+                    for (CmsContentDO uncheckedDO : groupList) {
+                        compoundTasks.add(() -> {
+                            // 更新复合题的 pid
+                            cmsContentMapper.updateParentId(uncheckedDO.getId(),pid);
+                            log.info("处理复合题：{} -> {} -> {}", parentId, uncheckedDO.getId(), pid);
+                            return null;
+                        });
+                    }
+                }
+            });
+            // 并发执行所有复合题任务
+            List<Future<Void>> compoundFutures = null;
+            try {
+                compoundFutures = executor.invokeAll(compoundTasks);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            // 等待所有复合题任务执行完成
+            for (Future<Void> future : compoundFutures) {
+                try {
+                    future.get();
+                } catch (InterruptedException | ExecutionException e) {
+                    throw new RuntimeException("处理复合题时出错", e);
+                }
+            }
+        }finally {
+            // 5. 关闭线程池，释放资源
+            executor.shutdown(); // 关闭线程池
+            try {
+                if (!executor.awaitTermination(60, TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
 
         //// ================== 更新分配表中的科目章节小节名 ===============
         //List<CmsQuestionAssignDO> list = cmsQuestionAssignMapper.selectList();

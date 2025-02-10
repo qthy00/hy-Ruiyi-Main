@@ -29,6 +29,11 @@
         SET fingerprint = #{fingerprint}
         WHERE id = #{id}
     </update>
+    <update id="updateParentId">
+        UPDATE cms_info_exam
+        SET parent_id = #{parentId}
+        WHERE id = #{id}
+    </update>
 
     <!-- 分页查询 -->
     <select id="selectByCateId" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
@@ -367,6 +372,12 @@
     </select>
     <select id="getInfoIds" resultType="java.lang.Long">
         SELECT id FROM cms_info_exam
+    </select>
+    <select id="selectListWithParentId"
+            resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO">
+        SELECT * FROM cms_info_exam
+        WHERE parent_id > 0
+        ORDER BY parent_id
     </select>
 
 </mapper>

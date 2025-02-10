@@ -290,4 +290,7 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     Set<Long> getInfoIds();
 
 
+    List<CmsContentDO> selectListWithParentId();
+
+    void updateParentId(@Param("id")Long id, @Param("parentId")Long parentId);
 }

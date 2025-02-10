@@ -253,13 +253,13 @@ public class CmsContentController {
 
 
 
-    //@GetMapping("/check-tags")
-    //@Operation(summary = "清理不存在的分配关系")
-    //@PreAuthorize("@ss.hasPermission('cms:content:query')")
-    //public CommonResult<Boolean> checkTags() {
-    //    cmsContentService.checkTags();
-    //    return success(true);
-    //}
+    @GetMapping("/check-tags")
+    @Operation(summary = "清理不存在的分配关系")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
+    public CommonResult<Boolean> checkTags() {
+        cmsContentService.checkTags();
+        return success(true);
+    }
 
 
 
