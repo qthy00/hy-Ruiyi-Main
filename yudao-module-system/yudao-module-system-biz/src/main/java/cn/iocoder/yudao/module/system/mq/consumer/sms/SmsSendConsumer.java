@@ -31,4 +31,5 @@ public class SmsSendConsumer {
         log.info("[onMessage][消息内容({})]", message);
         smsSendService.doSendSms(message);
     }
+
 }

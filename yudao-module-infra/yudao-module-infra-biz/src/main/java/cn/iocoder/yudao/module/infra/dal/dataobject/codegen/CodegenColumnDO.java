@@ -12,7 +12,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 /**
- * 代码生成 category 字段定义
+ * 代码生成 column 字段定义
  *
  * @author 芋道源码
  */
@@ -45,8 +45,8 @@ public class CodegenColumnDO extends BaseDO {
     private String columnName;
     /**
      * 数据库字段类型
-     *关联 {@link TableField.MetaInfo#getJdbcType()}
      *
+     * 关联 {@link TableField.MetaInfo#getJdbcType()}
      */
     private String dataType;
     /**
@@ -67,12 +67,6 @@ public class CodegenColumnDO extends BaseDO {
      * 关联 {@link TableField#isKeyFlag()}
      */
     private Boolean primaryKey;
-    /**
-     * 是否自增
-     *
-     * 关联 {@link TableField#isKeyIdentityFlag()}
-     */
-    private Boolean autoIncrement;
     /**
      * 排序
      */

@@ -239,7 +239,7 @@ public class CmsContentServiceImpl implements CmsContentService {
                     }
                 }
                 // 处理下一页数据
-                lastId = list.getLast().getId();
+                lastId = list.get(list.size() - 1).getId();
             }
         } finally {
             // 5. 关闭线程池，释放资源
@@ -447,6 +447,8 @@ public class CmsContentServiceImpl implements CmsContentService {
         long total = cmsContentMapper.selectTotalCountByCateId(pageReqVO, tableName);
         return new PageResult<>(records, total);
     }
+
+
 
 
     @Override
@@ -830,7 +832,7 @@ public class CmsContentServiceImpl implements CmsContentService {
         ////    查询
         //List<CmsQuestionAssignDO> infoByIdsSubject = cmsQuestionAssignMapper.getInfoByIds(missingSubject, null, null, null);
         //System.out.println("缺失科目的文档数量：" + infoByIdsSubject.size());
-        //System.out.println("缺失科目的文档最小ID：" + infoByIdsSubject.getFirst().getInfoId());
+        //System.out.println("缺失科目的文档最小ID：" + infoByIdsSubject.get(0).getInfoId());
         //System.out.println("缺失科目的文档最大ID：" + infoByIdsSubject.getLast().getInfoId());
 
         //List<Long> infoIds = new ArrayList<>();

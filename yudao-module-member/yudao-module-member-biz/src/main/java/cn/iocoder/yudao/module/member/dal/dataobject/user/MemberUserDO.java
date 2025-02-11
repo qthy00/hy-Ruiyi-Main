@@ -18,10 +18,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.time.LocalDateTime;
 import java.util.List;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月19日 17:03
+ * 会员用户 DO
  *
  *  代码说明：
  *      1.会员用户 DO
@@ -29,8 +27,6 @@ import java.util.List;
  *      3.密码默认使用BCryptPasswordEncoder进行加密，并且无法修改。
  *      4.
  */
-
-
 @TableName(value = "member_user", autoResultMap = true)
 @KeySequence("member_user_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
@@ -81,7 +77,6 @@ public class MemberUserDO extends TenantBaseDO {
      */
     private LocalDateTime loginDate;
 
-
     // ========== 基础信息 ==========
 
     /**
@@ -93,7 +88,6 @@ public class MemberUserDO extends TenantBaseDO {
      * 用户昵称
      */
     private String nickname;
-
     /**
      * 用户头像
      */
@@ -123,7 +117,6 @@ public class MemberUserDO extends TenantBaseDO {
      * 用户备注
      */
     private String mark;
-
 
     // ========== 其它信息 ==========
 

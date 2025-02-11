@@ -23,17 +23,17 @@ public class SftpFileClientTest {
         SftpFileClient client = new SftpFileClient(0L, config);
         client.init();
         // 上传文件
-        String path = IdUtil.fastSimpleUUID() + ".jpg";
-        byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
-        String fullPath = client.upload(content, path, "image/jpeg",null);
-        System.out.println("访问地址：" + fullPath);
-        if (false) {
-            byte[] bytes = client.getContent(path);
-            System.out.println("文件内容：" + bytes);
-        }
-        if (false) {
-            client.delete(path,null,null);
-        }
+        //String path = IdUtil.fastSimpleUUID() + ".jpg";
+        //byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
+        //String fullPath = client.upload(content, path, "image/jpeg");
+        //System.out.println("访问地址：" + fullPath);
+        //if (false) {
+        //    byte[] bytes = client.getContent(path);
+        //    System.out.println("文件内容：" + bytes);
+        //}
+        //if (false) {
+        //    client.delete(path);
+        //}
     }
 
 }

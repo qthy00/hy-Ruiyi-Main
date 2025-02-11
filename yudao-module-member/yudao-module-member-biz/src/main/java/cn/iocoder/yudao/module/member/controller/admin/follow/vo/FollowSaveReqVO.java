@@ -1,11 +1,9 @@
 package cn.iocoder.yudao.module.member.controller.admin.follow.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
-import jakarta.validation.constraints.*;
-import org.springframework.format.annotation.DateTimeFormat;
-import java.time.LocalDateTime;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
 /**
  * @author Lilia
  * @Description

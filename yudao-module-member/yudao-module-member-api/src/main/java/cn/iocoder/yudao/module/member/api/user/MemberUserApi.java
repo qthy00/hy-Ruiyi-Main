@@ -67,11 +67,11 @@ public interface MemberUserApi {
     MemberUserRespDTO getUserByMobile(String mobile);
 
     /**
-     * 基于uid，精准匹配用户
+     * 校验用户是否存在
      *
-     * @param uid 用户唯一编号
-     * @return 用户信息
+     * @param id 用户编号
      */
-    MemberUserRespDTO getUserByUid(String uid);
+    void validateUser(Long id);
 
+    MemberUserRespDTO getUserByUid(String uid);
 }

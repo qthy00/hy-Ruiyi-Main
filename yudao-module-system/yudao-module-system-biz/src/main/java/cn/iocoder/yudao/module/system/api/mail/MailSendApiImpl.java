@@ -8,14 +8,10 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:49
+ * 邮件发送 API 实现类
  *
- *  代码说明：
- *      1.邮件发送 API 实现类
- *      2.
+ * @author wangjingyi
  */
-
 @Service
 @Validated
 public class MailSendApiImpl implements MailSendApi {

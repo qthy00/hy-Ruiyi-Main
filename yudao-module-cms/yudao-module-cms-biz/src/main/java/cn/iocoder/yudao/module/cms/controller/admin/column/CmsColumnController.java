@@ -1,12 +1,9 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column;
 
-import cn.iocoder.yudao.framework.common.core.KeyValue;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.excel.core.enums.ExcelColumn;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
-import org.checkerframework.checker.units.qual.N;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -24,10 +21,9 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
-import cn.iocoder.yudao.framework.apilog.core.annotations.ApiAccessLog;
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-import static cn.iocoder.yudao.module.cms.enums.DictTypeConstants.*;
 
 
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
@@ -192,23 +188,23 @@ public class CmsColumnController {
                         .isOpenComment(true).isOpenContribute(true).build()
         );
         // 输出
-        ExcelUtils.write(response, "栏目导入模板.xls", "栏目列表", CmsColumnImportExcelVO.class, list, builderSelectMap());
+        ExcelUtils.write(response, "栏目导入模板.xls", "栏目列表", CmsColumnImportExcelVO.class, list);
     }
 
-    private List<KeyValue<ExcelColumn, List<String>>> builderSelectMap() {
-        List<KeyValue<ExcelColumn, List<String>>> selectMap = new ArrayList<>();
-        // 字典数据类型
-        List<String> booleanStrings  = dictDataApi.getDictDataLabelList(BOOLEAN_STRING);
-        //获取数据表信息
-        List<String> modelNames = ModelUtils.getInstance().getModelNames();
-        // 添加到 selectMap 中
-        selectMap.add(new KeyValue<>(ExcelColumn.F, modelNames));
-        selectMap.add(new KeyValue<>(ExcelColumn.J, booleanStrings )); // 是否为终极栏目
-        selectMap.add(new KeyValue<>(ExcelColumn.K, booleanStrings )); // 是否需要审核
-        selectMap.add(new KeyValue<>(ExcelColumn.L, booleanStrings )); // 是否开启评论
-        selectMap.add(new KeyValue<>(ExcelColumn.M, booleanStrings )); // 是否开放投稿
-        return selectMap;
-    }
+    //private List<KeyValue<ExcelColumn, List<String>>> builderSelectMap() {
+    //    List<KeyValue<ExcelColumn, List<String>>> selectMap = new ArrayList<>();
+    //    // 字典数据类型
+    //    List<String> booleanStrings  = dictDataApi.getDictDataLabelList(BOOLEAN_STRING);
+    //    //获取数据表信息
+    //    List<String> modelNames = ModelUtils.getInstance().getModelNames();
+    //    // 添加到 selectMap 中
+    //    selectMap.add(new KeyValue<>(ExcelColumn.F, modelNames));
+    //    selectMap.add(new KeyValue<>(ExcelColumn.J, booleanStrings )); // 是否为终极栏目
+    //    selectMap.add(new KeyValue<>(ExcelColumn.K, booleanStrings )); // 是否需要审核
+    //    selectMap.add(new KeyValue<>(ExcelColumn.L, booleanStrings )); // 是否开启评论
+    //    selectMap.add(new KeyValue<>(ExcelColumn.M, booleanStrings )); // 是否开放投稿
+    //    return selectMap;
+    //}
 
     @PostMapping("/import")
     @Operation(summary = "导入栏目")

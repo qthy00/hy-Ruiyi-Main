@@ -40,7 +40,7 @@ public class AppLikeController {
 
     //@PostMapping("/add")
     //@Operation(summary = "创建用户点赞记录")
-    //@PreAuthenticated
+    //
     //public CommonResult<Long> createLike(@Valid @RequestBody LikeSaveReqVO reqVO) {
     //    reqVO.setUserId(getLoginUserId());
     //    return success(likeService.createLike(reqVO));

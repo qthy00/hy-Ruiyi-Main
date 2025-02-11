@@ -5,14 +5,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:40
+ * 社交用户 Response DTO
  *
- *  代码说明：
- *      1.社交用户 Response DTO
- *      2.
+ * @author 芋道源码
  */
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

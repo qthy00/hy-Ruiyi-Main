@@ -7,11 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-/**
- * @author Lilia
- * @Description
- * @date 2024-06-10 12:55
- **/
+
 @Schema(description = "用户 APP - 登录 Response VO")
 @Data
 @NoArgsConstructor

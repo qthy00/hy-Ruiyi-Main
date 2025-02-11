@@ -5,21 +5,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
-/**
- * @author 好游-叶福东
- * @date 2024年04月19日 17:22
- * 
- *  代码说明：
- *      1.
- *      2.
- */
-
 @Schema(description = "用户 APP - 用户个人信息 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class AppMemberUserInfoRespVO {
+
+    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    private Long id;
 
     @Schema(description = "用户唯一编号", requiredMode = Schema.RequiredMode.REQUIRED)
     private String uid;

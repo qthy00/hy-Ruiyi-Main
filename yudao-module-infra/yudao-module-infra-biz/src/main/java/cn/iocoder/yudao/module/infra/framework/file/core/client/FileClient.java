@@ -77,6 +77,4 @@ public interface FileClient {
         throw new UnsupportedOperationException("不支持的操作");
     }
 
-
-
 }

@@ -3,14 +3,10 @@ package cn.iocoder.yudao.module.system.api.social.dto;
 import lombok.Data;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:39
+ * 微信公众号 JSAPI 签名 Response DTO
  *
- *  代码说明：
- *      1.微信公众号 JSAPI 签名 Response DTO
- *      2.
+ * @author 芋道源码
  */
-
 @Data
 public class SocialWxJsapiSignatureRespDTO {
 

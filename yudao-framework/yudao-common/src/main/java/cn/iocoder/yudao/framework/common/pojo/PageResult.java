@@ -6,11 +6,7 @@ import lombok.Data;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-/**
- * @author Lilia
- * @Description
- * @date 2024-07-07 21:43
- **/
+
 @Schema(description = "分页结果")
 @Data
 public final class PageResult<T> implements Serializable {

@@ -4,17 +4,11 @@ import cn.hutool.core.util.ArrayUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:34
+ * OAuth2 授权类型（模式）的枚举
  *
- *  代码说明：
- *      1.OAuth2 授权类型（模式）的枚举
- *      2.
+ * @author 芋道源码
  */
-
-
 @AllArgsConstructor
 @Getter
 public enum OAuth2GrantTypeEnum {
@@ -28,7 +22,7 @@ public enum OAuth2GrantTypeEnum {
 
     private final String grantType;
 
-    public static OAuth2GrantTypeEnum getByGranType(String grantType) {
+    public static OAuth2GrantTypeEnum getByGrantType(String grantType) {
         return ArrayUtil.firstMatch(o -> o.getGrantType().equals(grantType), values());
     }
 

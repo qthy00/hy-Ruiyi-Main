@@ -1,21 +1,20 @@
 package cn.iocoder.yudao.module.member.service.like;
 
-import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import cn.iocoder.yudao.module.member.controller.admin.like.vo.*;
-import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
+import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikePageReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikeSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
 import cn.iocoder.yudao.module.member.dal.mysql.like.LikeMapper;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.LIKE_NOT_EXISTS;
 
 /**
  * 用户点赞表 Service 实现类

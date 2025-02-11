@@ -5,11 +5,7 @@ import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.constraints.NotNull;
-/**
- * @author Lilia
- * @Description
- * @date 2024-06-07 11:21
- **/
+
 @Schema(description = "管理后台 - 上传文件 Request VO")
 @Data
 public class FileUploadReqVO {

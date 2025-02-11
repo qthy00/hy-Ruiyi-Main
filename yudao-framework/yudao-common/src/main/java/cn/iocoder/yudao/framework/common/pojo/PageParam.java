@@ -7,11 +7,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-/**
- * @author Lilia
- * @Description
- * @date 2024/5/3 21:43
- **/
+
 @Schema(description="分页参数")
 @Data
 public class PageParam implements Serializable {

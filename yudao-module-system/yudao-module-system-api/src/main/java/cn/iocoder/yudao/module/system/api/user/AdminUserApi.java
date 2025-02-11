@@ -8,17 +8,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:37
+ * Admin 用户 API 接口
  *
- *  代码说明：
- *      1.Admin 用户 API 接口
- *      2.
+ * @author 芋道源码
  */
-
-
 public interface AdminUserApi {
 
     /**

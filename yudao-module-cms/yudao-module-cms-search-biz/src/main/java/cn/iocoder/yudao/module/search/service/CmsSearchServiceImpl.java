@@ -86,7 +86,7 @@ public class CmsSearchServiceImpl implements CmsSearchService {
                             if (hit.highlight() != null && hit.highlight().containsKey(QUESTION_FIELD_CONTENT)) {
                                 List<String> highlights  = hit.highlight().get(QUESTION_FIELD_CONTENT);
                                 if (!highlights.isEmpty()) {
-                                    doc.setContent(highlights.getFirst());
+                                    doc.setContent(highlights.get(0));
                                 }
                             }
                             //  提取文档ID
@@ -200,7 +200,7 @@ public class CmsSearchServiceImpl implements CmsSearchService {
                 allDocs.addAll(docs);
 
                 // 更新 search_after 参数
-                searchAfter = hits.getLast().sort();
+                searchAfter = hits.get(hits.size() - 1).sort();
             }
         } finally {
             //  关闭 PIT，释放 ES 资源

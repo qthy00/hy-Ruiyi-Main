@@ -1,9 +1,8 @@
 package cn.iocoder.yudao.module.member.controller.admin.favorite.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
 /**
  * @author Lilia
  * @Description

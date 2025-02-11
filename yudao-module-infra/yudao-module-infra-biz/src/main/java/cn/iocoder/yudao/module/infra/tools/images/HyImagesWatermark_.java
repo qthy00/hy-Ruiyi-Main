@@ -2,30 +2,21 @@ package cn.iocoder.yudao.module.infra.tools.images;
 
 import cn.hutool.core.io.FileUtil;
 import cn.iocoder.yudao.module.infra.tools.web.hyGetCode_;
-import jakarta.annotation.Resource;
 import net.coobird.thumbnailator.Thumbnails;
 import net.coobird.thumbnailator.geometry.Position;
 import net.coobird.thumbnailator.geometry.Positions;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.RestTemplate;
 
 import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.Random;
-import java.awt.Point;
-import java.io.FileOutputStream;
-import java.util.Iterator;
 import javax.imageio.ImageReader;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.ImageOutputStream;
-
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.*;
+import java.util.Iterator;
+import java.util.Random;
 
 
 /**

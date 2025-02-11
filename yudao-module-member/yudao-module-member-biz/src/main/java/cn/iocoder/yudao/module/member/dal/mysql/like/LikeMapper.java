@@ -1,14 +1,14 @@
 package cn.iocoder.yudao.module.member.dal.mysql.like;
 
-import java.util.*;
-
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikePageReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
-import cn.iocoder.yudao.module.member.controller.admin.like.vo.*;
+
+import java.util.List;
 
 /**
  * 用户点赞表 Mapper

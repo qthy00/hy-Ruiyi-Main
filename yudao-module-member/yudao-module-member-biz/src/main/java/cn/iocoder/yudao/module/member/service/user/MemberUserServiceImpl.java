@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.member.service.user;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.*;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
@@ -41,17 +40,11 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月19日 17:16
+ * 会员 User Service 实现类
  *
- *  代码说明：
- *      1.会员 User Service 实现类
- *      2.
+ * @author 芋道源码
  */
-
-
 @Service
 @Valid
 @Slf4j
@@ -89,7 +82,19 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Map<String, Object> createUserIfAbsent(String mobile, String registerIp, Integer terminal) {
+    public MemberUserDO createUserIfAbsent(String mobile, String registerIp, Integer terminal) {
+        // 用户已经存在
+        MemberUserDO user = memberUserMapper.selectByMobile(mobile);
+        if (user != null) {
+            return user;
+        }
+        // 用户不存在，则进行创建
+        return createUser(mobile, null, null, registerIp, terminal);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> createUserIfAbsentBak(String mobile, String registerIp, Integer terminal) {
         // 用户已经存在
         MemberUserDO user = memberUserMapper.selectByMobile(mobile);
         Boolean isNewUser = user == null;
@@ -128,6 +133,7 @@ public class MemberUserServiceImpl implements MemberUserService {
             user.setNickname("用户" + RandomUtil.randomNumbers(6));
         }
         memberUserMapper.insert(user);
+
         // 发送 MQ 消息：用户创建
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 

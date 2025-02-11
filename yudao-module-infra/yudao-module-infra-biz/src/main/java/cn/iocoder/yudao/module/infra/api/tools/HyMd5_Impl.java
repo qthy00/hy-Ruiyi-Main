@@ -1,8 +1,7 @@
 package cn.iocoder.yudao.module.infra.api.tools;
 
-import cn.iocoder.yudao.module.infra.tools.ryption.HyMd5_;
 import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
-import jakarta.annotation.Resource;
+import cn.iocoder.yudao.module.infra.tools.ryption.HyMd5_;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -15,7 +14,7 @@ import java.security.NoSuchAlgorithmException;
  * @date 2024-11-11 13:26
  **/
 @Service
-public class HyMd5_Impl  implements HyMd5Api {
+public class HyMd5_Impl implements HyMd5Api {
     // 获取文件MD5值
     @Override
     public String getMd5(File file) throws NoSuchAlgorithmException, IOException {

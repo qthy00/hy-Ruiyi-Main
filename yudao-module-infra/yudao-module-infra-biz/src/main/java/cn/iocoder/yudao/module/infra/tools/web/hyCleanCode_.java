@@ -1,15 +1,5 @@
 package cn.iocoder.yudao.module.infra.tools.web;
 
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
-
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 /**
  * @author hy-yfd
  * @date 2024/9/28 19:15

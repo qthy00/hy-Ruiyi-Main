@@ -6,10 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * @author Lilia
- * @Description pay 模块的 web 组件的 Configuration
- * @date 2024/4/15 11:36
- **/
+ * pay 模块的 web 组件的 Configuration
+ *
+ * @author 芋道源码
+ */
 @Configuration(proxyBeanMethods = false)
 public class PayWebConfiguration {
 

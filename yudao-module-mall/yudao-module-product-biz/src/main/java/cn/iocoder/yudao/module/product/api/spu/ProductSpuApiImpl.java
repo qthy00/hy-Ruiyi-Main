@@ -34,7 +34,7 @@ public class ProductSpuApiImpl implements ProductSpuApi {
     }
 
     @Override
-    public PageResult<ProductSpuPageRespVO> getSpuPage(ProductSpuPageByIdsReqVO reqVO) {
+    public PageResult<ProductSpuPageRespVO> getSpuPage2(ProductSpuPageByIdsReqVO reqVO) {
         PageResult<ProductSpuDO> spus = spuService.getSpuPageByIds(reqVO);
         return BeanUtils.toBean(spus, ProductSpuPageRespVO.class);
     }
@@ -49,6 +49,12 @@ public class ProductSpuApiImpl implements ProductSpuApi {
     public ProductSpuRespDTO getSpu(Long id) {
         ProductSpuDO spu = spuService.getSpu(id);
         return BeanUtils.toBean(spu, ProductSpuRespDTO.class);
+    }
+
+    @Override
+    public PageResult<ProductSpuPageRespVO> getSpuPage(ProductSpuPageByIdsReqVO spuReq) {
+        PageResult<ProductSpuDO> spus = spuService.getSpuPageByIds(spuReq);
+        return BeanUtils.toBean(spus, ProductSpuPageRespVO.class);
     }
 
 }

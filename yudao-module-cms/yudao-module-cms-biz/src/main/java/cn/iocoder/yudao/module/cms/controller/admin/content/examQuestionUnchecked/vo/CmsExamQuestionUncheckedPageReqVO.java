@@ -18,8 +18,8 @@ public class CmsExamQuestionUncheckedPageReqVO extends PageParam {
     @Schema(description = "题目类目")
     private String category;
 
-    @Schema(description = "题目试卷出处")
-    private String origin;
+    //@Schema(description = "题目试卷出处")
+    //private String origin;
 
     @Schema(description = "题目类型")
     private String type;

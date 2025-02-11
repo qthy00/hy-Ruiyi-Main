@@ -3,16 +3,12 @@ package cn.iocoder.yudao.module.system.enums.mail;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:35
+ * 邮件的发送状态枚举
  *
- *  代码说明：
- *      1.邮件的发送状态枚举
- *      2.
+ * @author wangjingyi
+ * @since 2022/4/10 13:39
  */
-
 @Getter
 @AllArgsConstructor
 public enum MailSendStatusEnum {

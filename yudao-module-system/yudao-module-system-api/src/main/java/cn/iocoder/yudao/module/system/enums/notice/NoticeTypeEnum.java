@@ -3,17 +3,11 @@ package cn.iocoder.yudao.module.system.enums.notice;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:35
+ * 通知类型
  *
- *  代码说明：
- *      1.通知类型
- *      2.
+ * @author 芋道源码
  */
-
-
 @Getter
 @AllArgsConstructor
 public enum NoticeTypeEnum {

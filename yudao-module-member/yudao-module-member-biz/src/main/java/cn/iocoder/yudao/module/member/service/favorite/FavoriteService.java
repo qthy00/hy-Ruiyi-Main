@@ -1,11 +1,10 @@
 package cn.iocoder.yudao.module.member.service.favorite;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.*;
-import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoritePageReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoriteSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
+import jakarta.validation.Valid;
 
 /**
  * 用户收藏表 Service 接口

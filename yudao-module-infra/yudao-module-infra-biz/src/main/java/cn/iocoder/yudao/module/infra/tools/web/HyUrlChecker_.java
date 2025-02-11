@@ -1,10 +1,6 @@
 package cn.iocoder.yudao.module.infra.tools.web;
 
-import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-
 import java.io.IOException;
-import java.net.*;
-
 import java.net.HttpURLConnection;
 import java.net.URL;
 

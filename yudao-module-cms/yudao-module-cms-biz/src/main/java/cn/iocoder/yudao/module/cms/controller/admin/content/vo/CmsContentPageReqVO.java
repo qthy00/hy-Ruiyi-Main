@@ -39,9 +39,6 @@ public class CmsContentPageReqVO extends PageParam {
     @Schema(description = "题目类型")
     private Integer pattern;
 
-    @Schema(description = "题目出处")
-    private String origin;
-
     @Schema(description = "是否有科目")
     private String isExistSubject;
 

@@ -11,21 +11,17 @@ import org.apache.ibatis.type.JdbcType;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月19日 17:10
+ * 基础实体对象
  *
- *  代码说明：
- *      1.基础实体对象
- *      2.为什么实现 {@link TransPojo} 接口？
- *      3.因为使用 Easy-Trans TransType.SIMPLE 模式，集成 MyBatis Plus 查询
+ * 为什么实现 {@link TransPojo} 接口？
+ * 因为使用 Easy-Trans TransType.SIMPLE 模式，集成 MyBatis Plus 查询
+ *
+ * @author 芋道源码
  */
-
-
 @Data
 @JsonIgnoreProperties(value = "transMap") // 由于 Easy-Trans 会添加 transMap 属性，避免 Jackson 在 Spring Cache 反序列化报错
-public abstract class  BaseDO implements Serializable, TransPojo {
+public abstract class BaseDO implements Serializable, TransPojo {
 
     /**
      * 创建时间
@@ -39,12 +35,14 @@ public abstract class  BaseDO implements Serializable, TransPojo {
     private LocalDateTime updateTime;
     /**
      * 创建者，目前使用 SysUser 的 id 编号
+     *
      * 使用 String 类型的原因是，未来可能会存在非数值的情况，留好拓展性。
      */
     @TableField(fill = FieldFill.INSERT, jdbcType = JdbcType.VARCHAR)
     private String creator;
     /**
      * 更新者，目前使用 SysUser 的 id 编号
+     *
      * 使用 String 类型的原因是，未来可能会存在非数值的情况，留好拓展性。
      */
     @TableField(fill = FieldFill.INSERT_UPDATE, jdbcType = JdbcType.VARCHAR)

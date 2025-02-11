@@ -2,32 +2,20 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-
-
-
-    <!-- Maven 模型版本 -->
-    <modelVersion>4.0.0</modelVersion>
-    <!-- 项目的唯一标识符 -->
-    <artifactId>yudao-module-system-api</artifactId>
-    <!-- 项目打包方式 -->
-    <packaging>jar</packaging>
-    <!-- 项目名称 -->
-    <name>${project.artifactId}</name>
-    <!-- 项目描述 -->
-    <description>
-        system 模块 API，暴露给其它模块调用
-    </description>
-
-
-    <!-- 用于指定当前项目的父项目信息 -->
     <parent>
         <groupId>cn.iocoder.boot</groupId>
         <artifactId>yudao-module-system</artifactId>
         <version>${revision}</version>
     </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>yudao-module-system-api</artifactId>
+    <packaging>jar</packaging>
 
+    <name>${project.artifactId}</name>
+    <description>
+        system 模块 API，暴露给其它模块调用
+    </description>
 
-    <!-- 外部依赖库 -->
     <dependencies>
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
@@ -40,17 +28,6 @@
             <artifactId>spring-boot-starter-validation</artifactId>
             <optional>true</optional>
         </dependency>
-        <dependency>
-            <groupId>org.jetbrains</groupId>
-            <artifactId>annotations</artifactId>
-            <version>RELEASE</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>net.coobird</groupId>
-            <artifactId>thumbnailator</artifactId>
-        </dependency>
     </dependencies>
-
 
 </project>

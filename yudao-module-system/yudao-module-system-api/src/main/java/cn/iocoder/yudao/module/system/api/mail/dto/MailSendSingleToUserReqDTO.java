@@ -7,14 +7,10 @@ import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:46
+ * 邮件发送 Request DTO
  *
- *  代码说明：
- *      1.邮件发送 Request DTO
- *      2.
+ * @author wangjingqi
  */
-
 @Data
 public class MailSendSingleToUserReqDTO {
 

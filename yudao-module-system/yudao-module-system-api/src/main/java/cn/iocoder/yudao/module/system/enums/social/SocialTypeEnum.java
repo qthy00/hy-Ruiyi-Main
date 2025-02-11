@@ -1,25 +1,20 @@
 package cn.iocoder.yudao.module.system.enums.social;
 
 import cn.hutool.core.util.ArrayUtil;
-import cn.iocoder.yudao.framework.common.core.IntArrayValuable;
+import cn.iocoder.yudao.framework.common.core.ArrayValuable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.util.Arrays;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:27
+ * 社交平台的类型枚举
  *
- *  代码说明：
- *      1.社交平台的类型枚举
- *      2.
+ * @author 芋道源码
  */
-
 @Getter
 @AllArgsConstructor
-public enum SocialTypeEnum implements IntArrayValuable {
+public enum SocialTypeEnum implements ArrayValuable<Integer> {
 
     /**
      * Gitee
@@ -60,7 +55,7 @@ public enum SocialTypeEnum implements IntArrayValuable {
     WECHAT_MINI_APP(34, "WECHAT_MINI_APP"),
     ;
 
-    public static final int[] ARRAYS = Arrays.stream(values()).mapToInt(SocialTypeEnum::getType).toArray();
+    public static final Integer[] ARRAYS = Arrays.stream(values()).map(SocialTypeEnum::getType).toArray(Integer[]::new);
 
     /**
      * 类型
@@ -72,7 +67,7 @@ public enum SocialTypeEnum implements IntArrayValuable {
     private final String source;
 
     @Override
-    public int[] array() {
+    public Integer[] array() {
         return ARRAYS;
     }
 

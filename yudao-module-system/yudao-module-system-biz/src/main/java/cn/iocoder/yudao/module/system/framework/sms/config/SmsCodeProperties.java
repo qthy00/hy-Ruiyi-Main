@@ -6,11 +6,7 @@ import org.springframework.validation.annotation.Validated;
 
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
-/**
- * @author Lilia
- * @Description
- * @date 2024-06-10 2:09
- **/
+
 @ConfigurationProperties(prefix = "yudao.sms-code")
 @Validated
 @Data

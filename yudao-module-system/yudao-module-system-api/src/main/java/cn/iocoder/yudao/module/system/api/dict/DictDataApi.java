@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.system.api.dict;
 
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
 
 import java.util.Collection;
@@ -8,14 +10,10 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:47
+ * 字典数据 API 接口
  *
- *  代码说明：
- *      1.字典数据 API 接口
- *      2.
+ * @author 芋道源码
  */
-
 public interface DictDataApi {
 
     /**
@@ -36,6 +34,21 @@ public interface DictDataApi {
      * @return 字典数据
      */
     DictDataRespDTO getDictData(String type, String value);
+
+    /**
+     * 获得指定的字典标签，从缓存中
+     *
+     * @param type  字典类型
+     * @param value 字典数据值
+     * @return 字典标签
+     */
+    default String getDictDataLabel(String type, Integer value) {
+        DictDataRespDTO dictData = getDictData(type, String.valueOf(value));
+        if (ObjUtil.isNull(dictData)) {
+            return StrUtil.EMPTY;
+        }
+        return dictData.getLabel();
+    }
 
     /**
      * 解析获得指定的字典数据，从缓存中

@@ -28,7 +28,7 @@ public class AppExamMistakesController {
 
     //@GetMapping("/chapter-list")
     //@Operation(summary = "获取错题集分类目录")
-    //@PreAuthenticated
+    //
     //public CommonResult<List<AppMistakesChapterRespVO>> getChapterList() {
     //
     //    List<AppMistakesChapterRespVO> list = new ArrayList<>();

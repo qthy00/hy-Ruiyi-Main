@@ -14,11 +14,7 @@ import org.hibernate.validator.constraints.Length;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
-/**
- * @author Lilia
- * @Description
- * @date 2024-06-10 2:21
- **/
+
 @Schema(description = "用户 APP - 手机 + 验证码登录 Request VO,如果登录并绑定社交用户，需要传递 social 开头的参数")
 @Data
 @NoArgsConstructor

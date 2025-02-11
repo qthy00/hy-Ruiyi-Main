@@ -1,21 +1,11 @@
 package cn.iocoder.yudao.module.infra.framework.file.core.client.local;
 
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.log.Log;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.framework.file.core.client.AbstractFileClient;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.hutool.core.date.DateUtil;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
 /**
  * 本地文件客户端
@@ -64,7 +54,6 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         return new FileUploadRespVO().setPath(filePath).setUrl(config.getDomain() + targetPath);
     }
 
-
     @Override
     public void delete(String path, String type, String category) {
         String targetPath = super.getCommonFilePath(path, type, category);
@@ -79,5 +68,8 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
         return FileUtil.readBytes(filePath);
     }
 
+    private String getFilePath(String path) {
+        return config.getBasePath() + path;
+    }
 
 }

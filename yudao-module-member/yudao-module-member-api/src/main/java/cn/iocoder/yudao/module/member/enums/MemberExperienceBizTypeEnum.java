@@ -11,9 +11,6 @@ import java.util.Objects;
  *
  * @author owen
  */
-
-
-
 @Getter
 @AllArgsConstructor
 public enum MemberExperienceBizTypeEnum {

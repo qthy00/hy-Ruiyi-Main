@@ -64,9 +64,6 @@
         <if test="reqVO.pattern != null">
             AND q.pattern = #{reqVO.pattern}
         </if>
-        <if test="reqVO.origin != null">
-            AND q.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
-        </if>
         <if test="reqVO.title != null">
             AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
@@ -117,9 +114,6 @@
         <if test="reqVO.pattern != null">
             AND q.pattern = #{reqVO.pattern}
         </if>
-        <if test="reqVO.origin != null">
-            AND q.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
-        </if>
         <if test="reqVO.title != null">
             AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
@@ -163,9 +157,6 @@
         <if test="reqVO.pattern != null">
             AND q.pattern = #{reqVO.pattern}
         </if>
-        <if test="reqVO.origin != null">
-            AND q.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
-        </if>
         <if test="reqVO.title != null">
             AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')
         </if>
@@ -197,9 +188,6 @@
         </if>
         <if test="reqVO.pattern != null">
             AND q.pattern = #{reqVO.pattern}
-        </if>
-        <if test="reqVO.origin != null">
-            AND q.origin LIKE CONCAT('%', #{reqVO.origin}, '%')
         </if>
         <if test="reqVO.title != null">
             AND q.content LIKE CONCAT('%', #{reqVO.title}, '%')

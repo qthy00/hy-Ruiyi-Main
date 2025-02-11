@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.member.service.auth;
 
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.ObjectUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.TerminalEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
@@ -42,14 +41,10 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerm
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月19日 17:05
+ * 会员的认证 Service 接口
  *
- *  代码说明：
- *      1.会员的认证 Service 接口
- *      2.
+ * @author 芋道源码
  */
-
 @Service
 @Slf4j
 public class MemberAuthServiceImpl implements MemberAuthService {
@@ -80,7 +75,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         }
 
         // 创建 Token 令牌，记录登录日志
-        return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE, openid,false);
+        return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE, openid, false);
     }
 
     @Override
@@ -90,11 +85,18 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         String userIp = getClientIP();
         smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_LOGIN.getScene(), userIp));
 
-        // 获得注册用户
-        Map<String, Object> result = userService.createUserIfAbsent(reqVO.getMobile(), userIp, getTerminal());
+        // 获得获得注册用户
+        //MemberUserDO user = userService.createUserIfAbsent(reqVO.getMobile(), userIp, getTerminal());
+        Map<String, Object> result = userService.createUserIfAbsentBak(reqVO.getMobile(), userIp, getTerminal());
         boolean isNewUser = (boolean) result.get("isNewUser");
         MemberUserDO user = (MemberUserDO) result.get("user");
         Assert.notNull(user, "获取用户失败，结果为空");
+
+        // 校验是否禁用
+        if (CommonStatusEnum.isDisable(user.getStatus())) {
+            createLoginLog(user.getId(), reqVO.getMobile(), LoginLogTypeEnum.LOGIN_SMS, LoginResultEnum.USER_DISABLED);
+            throw exception(AUTH_LOGIN_USER_DISABLED);
+        }
 
         // 如果 socialType 非空，说明需要绑定社交用户
         String openid = null;
@@ -132,7 +134,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         }
 
         // 创建 Token 令牌，记录登录日志
-        return createTokenAfterLoginSuccess(user, user.getMobile(), LoginLogTypeEnum.LOGIN_SOCIAL, socialUser.getOpenid(),false);
+        return createTokenAfterLoginSuccess(user, user.getMobile(), LoginLogTypeEnum.LOGIN_SOCIAL, socialUser.getOpenid(), false);
     }
 
     @Override
@@ -143,7 +145,9 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         Assert.notNull(phoneNumberInfo, "获得手机信息失败，结果为空");
 
         // 获得获得注册用户
-        Map<String, Object> result  = userService.createUserIfAbsent(phoneNumberInfo.getPurePhoneNumber(),
+        //MemberUserDO user = userService.createUserIfAbsent(phoneNumberInfo.getPurePhoneNumber(),
+        //        getClientIP(), TerminalEnum.WECHAT_MINI_PROGRAM.getTerminal());
+        Map<String, Object> result  = userService.createUserIfAbsentBak(phoneNumberInfo.getPurePhoneNumber(),
                 getClientIP(), TerminalEnum.WECHAT_MINI_PROGRAM.getTerminal());
         MemberUserDO user = (MemberUserDO) result.get("user");
         boolean isNewUser = (boolean) result.get("isNewUser");
@@ -154,11 +158,11 @@ public class MemberAuthServiceImpl implements MemberAuthService {
                 SocialTypeEnum.WECHAT_MINI_APP.getType(), reqVO.getLoginCode(), reqVO.getState()));
 
         // 创建 Token 令牌，记录登录日志
-        return createTokenAfterLoginSuccess(user, user.getMobile(), LoginLogTypeEnum.LOGIN_SOCIAL, openid, isNewUser);
+        return createTokenAfterLoginSuccess(user, user.getMobile(), LoginLogTypeEnum.LOGIN_SOCIAL, openid,isNewUser);
     }
 
     private AppAuthLoginRespVO createTokenAfterLoginSuccess(MemberUserDO user, String mobile,
-                                                            LoginLogTypeEnum logType, String openid,Boolean isNewUser) {
+                                                            LoginLogTypeEnum logType, String openid, Boolean isNewUser) {
         // 插入登陆日志
         createLoginLog(user.getId(), mobile, logType, LoginResultEnum.SUCCESS);
         // 创建 Token 令牌
@@ -187,7 +191,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
         // 校验是否禁用
-        if (ObjectUtil.notEqual(user.getStatus(), CommonStatusEnum.ENABLE.getStatus())) {
+        if (CommonStatusEnum.isDisable(user.getStatus())) {
             createLoginLog(user.getId(), mobile, logTypeEnum, LoginResultEnum.USER_DISABLED);
             throw exception(AUTH_LOGIN_USER_DISABLED);
         }
@@ -225,7 +229,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Override
     public void sendSmsCode(Long userId, AppAuthSmsSendReqVO reqVO) {
-        // 情况 1：如果是修改手机场景，需要校验新手机号是否已经注册，如果已注册则说明不能使用该手机号
+        // 情况 1：如果是修改手机场景，需要校验新手机号是否已经注册，说明不能使用该手机了
         if (Objects.equals(reqVO.getScene(), SmsSceneEnum.MEMBER_UPDATE_MOBILE.getScene())) {
             MemberUserDO user = userService.getUserByMobile(reqVO.getMobile());
             if (user != null && !Objects.equals(user.getId(), userId)) {
@@ -242,6 +246,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         // 情况 3：如果是修改密码场景，需要查询手机号，无需前端传递
         if (Objects.equals(reqVO.getScene(), SmsSceneEnum.MEMBER_UPDATE_PASSWORD.getScene())) {
             MemberUserDO user = userService.getUser(userId);
+            // TODO 芋艿：后续 member user 手机非强绑定，这块需要做下调整；
             reqVO.setMobile(user.getMobile());
         }
 
@@ -258,7 +263,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     public AppAuthLoginRespVO refreshToken(String refreshToken) {
         OAuth2AccessTokenRespDTO accessTokenDO = oauth2TokenApi.refreshAccessToken(refreshToken,
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT);
-        return AuthConvert.INSTANCE.convert(accessTokenDO, null,false);
+        return AuthConvert.INSTANCE.convert(accessTokenDO, null, false);
     }
 
     private void createLogoutLog(Long userId) {

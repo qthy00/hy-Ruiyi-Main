@@ -223,7 +223,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
             List<AppCmsSectionRespVO> sectionList = chapterSectionMap.get(chapterId);
             if (sectionList != null && !sectionList.isEmpty()) {
                 // 用于获取章节名
-                AppCmsSectionRespVO firstSection = sectionList.getFirst();
+                AppCmsSectionRespVO firstSection = sectionList.get(0);
 
                 AppCmsChapterRespVO vo = new AppCmsChapterRespVO()
                         .setId(chapterId)

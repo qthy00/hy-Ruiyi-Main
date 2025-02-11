@@ -1,11 +1,12 @@
 package cn.iocoder.yudao.module.member.service.like;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.member.controller.admin.like.vo.*;
-import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikePageReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikeSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 用户点赞表 Service 接口

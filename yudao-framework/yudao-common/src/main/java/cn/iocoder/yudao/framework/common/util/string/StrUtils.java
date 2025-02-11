@@ -11,14 +11,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 7:56
+ * 字符串工具类
  *
- *  代码说明：
- *      1.字符串工具类
- *      2.
+ * @author 芋道源码
  */
-
 public class StrUtils {
 
     public static String maxLength(CharSequence str, int maxLength) {

@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.infra.api.file;
 
 import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
-import jakarta.annotation.Resource;
 
 import java.io.IOException;
 import java.security.NoSuchAlgorithmException;

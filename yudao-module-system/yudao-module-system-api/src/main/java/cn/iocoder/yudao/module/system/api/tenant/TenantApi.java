@@ -3,15 +3,10 @@ package cn.iocoder.yudao.module.system.api.tenant;
 import java.util.List;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:39
+ * 多租户的 API 接口
  *
- *  代码说明：
- *      1.多租户的 API 接口
- *      2.
+ * @author 芋道源码
  */
-
-
 public interface TenantApi {
 
     /**

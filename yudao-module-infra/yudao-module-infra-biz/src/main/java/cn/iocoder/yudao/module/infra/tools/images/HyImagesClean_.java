@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.infra.tools.images;
 
 import javax.imageio.ImageIO;
-import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;

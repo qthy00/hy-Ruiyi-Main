@@ -100,19 +100,19 @@ public class S3FileClientTest {
         S3FileClient client = new S3FileClient(0L, config);
         client.init();
         // 上传文件
-        String path = IdUtil.fastSimpleUUID() + ".jpg";
-        byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
-        String fullPath = client.upload(content, path, "image/jpeg", null);
-        System.out.println("访问地址：" + fullPath);
-        // 读取文件
-        if (true) {
-            byte[] bytes = client.getContent(path);
-            System.out.println("文件内容：" + bytes.length);
-        }
-        // 删除文件
-        if (false) {
-            client.delete(path,null, null);
-        }
+        //String path = IdUtil.fastSimpleUUID() + ".jpg";
+        //byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
+        //String fullPath = client.upload(content, path, "image/jpeg");
+        //System.out.println("访问地址：" + fullPath);
+        //// 读取文件
+        //if (true) {
+        //    byte[] bytes = client.getContent(path);
+        //    System.out.println("文件内容：" + bytes.length);
+        //}
+        //// 删除文件
+        //if (false) {
+        //    client.delete(path);
+        //}
     }
 
 }

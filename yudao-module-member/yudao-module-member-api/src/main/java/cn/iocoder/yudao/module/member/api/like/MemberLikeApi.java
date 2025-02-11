@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.member.api.like;
 
 import cn.iocoder.yudao.module.member.api.like.dto.MemberLikeDTO;
 
-import java.lang.reflect.Type;
 import java.util.List;
 
 /**

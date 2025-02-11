@@ -13,18 +13,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月19日 17:15
+ * 会员用户 Service 接口
  *
- *  代码说明：
- *      1.会员用户 Service 接口
- *      2.
+ * @author 芋道源码
  */
-
-
-
 public interface MemberUserService {
 
     /**
@@ -43,6 +36,8 @@ public interface MemberUserService {
      */
     List<MemberUserDO> getUserListByNickname(String nickname);
 
+    MemberUserDO getUserByUid(String uid);
+
     /**
      * 基于手机号创建用户。
      * 如果用户已经存在，则直接进行返回
@@ -52,7 +47,9 @@ public interface MemberUserService {
      * @param terminal   终端 {@link TerminalEnum}
      * @return 用户对象
      */
-    Map<String, Object> createUserIfAbsent(@Mobile String mobile, String registerIp, Integer terminal);
+    MemberUserDO createUserIfAbsent(@Mobile String mobile, String registerIp, Integer terminal);
+
+    Map<String, Object> createUserIfAbsentBak(@Mobile String mobile, String registerIp, Integer terminal);
 
     /**
      * 创建用户
@@ -203,5 +200,4 @@ public interface MemberUserService {
      */
     boolean updateUserPoint(Long userId, Integer point);
 
-    MemberUserDO getUserByUid(String uid);
 }

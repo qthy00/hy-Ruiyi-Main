@@ -13,11 +13,7 @@ import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
-/**
- * @author Lilia
- * @Description
- * @date 2024-07-07 20:10
- **/
+
 @Mapper
 public interface MpTagConvert {
 

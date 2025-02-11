@@ -61,6 +61,13 @@ public class BeanUtils {
         return new PageResult<>(list, source.getTotal());
     }
 
+    public static void copyProperties(Object source, Object target) {
+        if (source == null || target == null) {
+            return;
+        }
+        BeanUtil.copyProperties(source, target, false);
+    }
+
     public static <K, S, T> Map<K, List<T>> toBean(Map<K, List<S>> source, Class<T> targetType) {
         if (source == null) {
             return null;

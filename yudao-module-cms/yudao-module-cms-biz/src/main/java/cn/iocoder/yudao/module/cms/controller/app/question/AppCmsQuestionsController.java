@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.app.question;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.security.core.annotations.PreAuthenticated;
+
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
@@ -46,7 +46,7 @@ public class AppCmsQuestionsController {
 
     @GetMapping("/wrong-list")
     @Operation(summary = "根据科目id获取错题集的题目列表")
-    @PreAuthenticated
+
     public CommonResult<List<AppCmsQuestionRespVO>> getWrongQuestionList(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
         log.info("getChapterList reqVO:{}",reqVO);
         List<AppCmsQuestionRespVO> list = cmsContentService.getWrongQuestionList(reqVO);
@@ -55,7 +55,7 @@ public class AppCmsQuestionsController {
 
     @GetMapping("/day-list")
     @Operation(summary = "根据科目ID每日一练的题目列表")
-    @PreAuthenticated
+
     public CommonResult<List<AppCmsQuestionRespVO>> getDayQuestionList(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
         log.info("getChapterList reqVO:{}",reqVO);
         List<AppCmsQuestionRespVO> list = cmsContentService.getDayQuestionList(reqVO);

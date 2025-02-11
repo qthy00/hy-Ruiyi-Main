@@ -1,11 +1,10 @@
 package cn.iocoder.yudao.module.bpm.dal.dataobject.definition;
 
-import lombok.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.*;
 
 /**
  * BPM 流程表达式 DO
@@ -34,7 +33,7 @@ public class BpmProcessExpressionDO extends BaseDO {
     /**
      * 表达式状态
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 枚举 {@link TODO common_status 对应的类}
      */
     private Integer status;
     /**

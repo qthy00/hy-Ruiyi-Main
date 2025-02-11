@@ -3,17 +3,15 @@ package cn.iocoder.yudao.module.system.api.oauth2.dto;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:45
+ * OAuth2.0 访问令牌的校验 Response DTO
  *
- *  代码说明：
- *      1.OAuth2.0 访问令牌的校验 Response DTO
- *      2.
+ * @author 芋道源码
  */
-
 @Data
 public class OAuth2AccessTokenCheckRespDTO implements Serializable {
 
@@ -26,6 +24,10 @@ public class OAuth2AccessTokenCheckRespDTO implements Serializable {
      */
     private Integer userType;
     /**
+     * 用户信息
+     */
+    private Map<String, String> userInfo;
+    /**
      * 租户编号
      */
     private Long tenantId;
@@ -33,5 +35,9 @@ public class OAuth2AccessTokenCheckRespDTO implements Serializable {
      * 授权范围的数组
      */
     private List<String> scopes;
+    /**
+     * 过期时间
+     */
+    private LocalDateTime expiresTime;
 
 }

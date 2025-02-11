@@ -10,17 +10,11 @@ import java.util.function.Function;
 
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 7:47
+ * Array 工具类
  *
- *  代码说明：
- *      1.Array 工具类
- *      2.
+ * @author 芋道源码
  */
-
-
 public class ArrayUtils {
 
     /**

@@ -47,11 +47,6 @@ public class FileDO extends BaseDO {
      * 文件的 MIME 类型，例如 "application/octet-stream"
      */
     private String type;
-
-    /**
-     * 文件类目
-     */
-    private String category;
     /**
      * 文件大小
      */

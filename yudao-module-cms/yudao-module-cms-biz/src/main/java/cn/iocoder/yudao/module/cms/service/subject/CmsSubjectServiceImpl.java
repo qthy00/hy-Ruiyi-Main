@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.subject;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.log.Log;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterNodeVO;
@@ -17,13 +16,9 @@ import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.C;
-import org.checkerframework.checker.units.qual.N;
-import org.dromara.hutool.core.stream.CollectorUtil;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -144,7 +139,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
         // 批量删除旧的关联关系和信息分配
         if (CollUtil.isNotEmpty(categoryIds.get(0))) {
-            deleteOldAssociations(updateObj.getId(), categoryIds.getFirst());
+            deleteOldAssociations(updateObj.getId(), categoryIds.get(0));
         }
 
         // 批量创建新的关联关系
@@ -302,7 +297,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
                     // 2.2 构建 CmsSubjectTreeVO
                     CmsSubjectTreeVO columnSubjectVO = new CmsSubjectTreeVO();
                     columnSubjectVO.setId(String.valueOf(categoryId));
-                    columnSubjectVO.setName(subjects.getFirst().getCategoryName()); // 使用分组中第一个的分类名
+                    columnSubjectVO.setName(subjects.get(0).getCategoryName()); // 使用分组中第一个的分类名
                     columnSubjectVO.setChildren(subjectVs);
 
                     return columnSubjectVO;

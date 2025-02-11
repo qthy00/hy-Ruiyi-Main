@@ -6,9 +6,6 @@ import lombok.ToString;
 
 import jakarta.validation.constraints.NotNull;
 
-
-
-
 @Schema(description = "管理后台 - 用户修改积分 Request VO")
 @Data
 @ToString(callSuper = true)

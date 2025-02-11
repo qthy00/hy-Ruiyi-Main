@@ -9,7 +9,7 @@ import org.springframework.validation.annotation.Validated;
  *
  * @author Wanwan
  */
-@ConfigurationProperties(prefix = "yudao.cache")
+@ConfigurationProperties("yudao.cache")
 @Data
 @Validated
 public class YudaoCacheProperties {

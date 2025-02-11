@@ -1,11 +1,7 @@
 package cn.iocoder.yudao.module.member.controller.app.follow;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.framework.security.core.annotations.PreAuthenticated;
-import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowRespVO;
 import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowSaveReqVO;
-import cn.iocoder.yudao.module.member.dal.dataobject.follow.FollowDO;
 import cn.iocoder.yudao.module.member.service.follow.FollowService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +32,7 @@ public class AppFollowController {
 
     @PostMapping("/create")
     @Operation(summary = "新增关注")
-    @PreAuthenticated
+
     public CommonResult<Long> updateFollow(@RequestBody FollowSaveReqVO reqVO) {
         reqVO.setUerId(getLoginUserId());
         return success(followService.createFollow(reqVO));

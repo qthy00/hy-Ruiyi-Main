@@ -11,14 +11,10 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:49
+ * 字典数据 API 实现类
  *
- *  代码说明：
- *      1.字典数据 API 实现类
- *      2.
+ * @author 芋道源码
  */
-
 @Service
 public class DictDataApiImpl implements DictDataApi {
 

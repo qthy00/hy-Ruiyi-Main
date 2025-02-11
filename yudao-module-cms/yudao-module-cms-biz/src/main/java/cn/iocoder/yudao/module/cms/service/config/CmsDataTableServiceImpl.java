@@ -140,7 +140,7 @@ public class CmsDataTableServiceImpl implements CmsDataTableService {
         List<CmsDataColumnDO> columns = CmsDataBuilder.buildColumns(table.getId(), tableInfo.getFields());
         // 如果没有主键，则使用第一个字段作为主键
 //        if (!tableInfo.isHavePrimaryKey()) {
-//            columns.getFirst().setPrimaryKey(true);
+//            columns.get(0).setPrimaryKey(true);
 //        }
         dataColumnMapper.insertBatch(columns);
         return table.getId();

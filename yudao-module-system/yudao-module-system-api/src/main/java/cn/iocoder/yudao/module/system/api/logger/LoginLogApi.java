@@ -5,14 +5,10 @@ import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import jakarta.validation.Valid;
 
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:46
+ * 登录日志的 API 接口
  *
- *  代码说明：
- *      1.登录日志的 API 接口
- *      2.
+ * @author 芋道源码
  */
-
 public interface LoginLogApi {
 
     /**

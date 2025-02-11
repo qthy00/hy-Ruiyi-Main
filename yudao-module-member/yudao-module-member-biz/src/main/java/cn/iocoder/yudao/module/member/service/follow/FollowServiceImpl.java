@@ -1,22 +1,22 @@
 package cn.iocoder.yudao.module.member.service.follow;
 
-import org.checkerframework.checker.units.qual.N;
-import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import cn.iocoder.yudao.module.member.controller.admin.follow.vo.*;
-import cn.iocoder.yudao.module.member.dal.dataobject.follow.FollowDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
+import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowPageReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.dataobject.follow.FollowDO;
 import cn.iocoder.yudao.module.member.dal.mysql.follow.FollowMapper;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.FOLLOW_NOT_EXISTS;
 
 /**
  * 用户关注表 Service 实现类

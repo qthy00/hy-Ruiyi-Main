@@ -3,16 +3,9 @@ package cn.iocoder.yudao.module.system.enums.logger;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-
 /**
- * @author 好游-叶福东
- * @date 2024年04月12日 13:36
- *
- *  代码说明：
- *      1.登录结果的枚举类
- *      2.
+ * 登录结果的枚举类
  */
-
 @Getter
 @AllArgsConstructor
 public enum LoginResultEnum {

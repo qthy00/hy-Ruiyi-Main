@@ -11,12 +11,6 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-/**
- * @author Lilia
- * @Description
- * @date 2024-11-15 20:48
- **/
-
 @Schema(description = "管理后台 - 文件分页 Request VO")
 @Data
 @EqualsAndHashCode(callSuper = true)

@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.member.service.follow;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.member.controller.admin.follow.vo.*;
-import cn.iocoder.yudao.module.member.dal.dataobject.follow.FollowDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowPageReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.dataobject.follow.FollowDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 用户关注表 Service 接口

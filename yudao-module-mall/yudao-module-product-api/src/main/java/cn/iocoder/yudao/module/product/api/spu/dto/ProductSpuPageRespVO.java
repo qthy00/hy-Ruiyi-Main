@@ -1,8 +1,5 @@
 package cn.iocoder.yudao.module.product.api.spu.dto;
 
-import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
-import cn.iocoder.yudao.module.product.enums.DictTypeConstants;
-
 import lombok.Data;
 
 import java.util.List;

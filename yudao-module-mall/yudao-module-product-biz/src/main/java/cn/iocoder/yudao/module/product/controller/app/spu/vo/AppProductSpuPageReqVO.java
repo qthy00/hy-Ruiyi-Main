@@ -11,12 +11,6 @@ import lombok.ToString;
 
 import java.util.List;
 
-
-/**
- * @author Lilia
- * @Description
- * @date 2024-09-24 13:12
- **/
 @Schema(description = "用户 App - 商品 SPU 分页 Request VO")
 @Data
 @EqualsAndHashCode(callSuper = true)

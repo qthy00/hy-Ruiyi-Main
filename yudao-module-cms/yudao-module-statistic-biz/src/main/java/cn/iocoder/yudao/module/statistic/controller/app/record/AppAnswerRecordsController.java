@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.statistic.controller.app.record;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.security.core.annotations.PreAuthenticated;
+
 import cn.iocoder.yudao.module.statistic.controller.app.record.vo.AppAnswerRecordsSaveReqVO;
 import cn.iocoder.yudao.module.statistic.service.record.CmsAnswerRecordsService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,14 +35,14 @@ public class AppAnswerRecordsController {
 
     @PostMapping("/create-records")
     @Operation(summary = "创建做题记录")
-    @PreAuthenticated
+
     public CommonResult<Boolean> createRecords(@RequestBody AppAnswerRecordsSaveReqVO createReqVO) {
         return success(cmsAnswerRecordsService.createExerciseRecords(createReqVO));
     }
 
     @PutMapping("/update-records")
     @Operation(summary = "更新做题记录")
-    @PreAuthenticated
+
     public CommonResult<Boolean> updateRecords(@RequestBody AppAnswerRecordsSaveReqVO updateReqVO) {
         return success(cmsAnswerRecordsService.updateExerciseRecords(updateReqVO));
     }
