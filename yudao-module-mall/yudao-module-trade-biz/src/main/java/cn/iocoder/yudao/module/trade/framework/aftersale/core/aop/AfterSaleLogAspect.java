@@ -59,7 +59,7 @@ public class AfterSaleLogAspect {
     private AfterSaleLogService afterSaleLogService;
 
     @AfterReturning(pointcut = "@annotation(afterSaleLog)")
-    public void doAfterReturning(JoinPoint joinPoint, AfterSaleLog afterSaleLog) {
+    public void doAfterReturning(JoinPoint joinPoint, AfterSaleLog afterSaleLog)     {
         try {
             // 1.1 操作用户
             Integer userType = getUserType();

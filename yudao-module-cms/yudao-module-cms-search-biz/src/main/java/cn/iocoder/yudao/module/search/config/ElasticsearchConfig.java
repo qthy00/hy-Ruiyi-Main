@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import javax.net.ssl.SSLContext;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author Lilia
@@ -55,6 +56,11 @@ public class ElasticsearchConfig {
                 .sslContextFromCaFingerprint(fingerprint);
 
         return RestClient.builder(new HttpHost(host, port, "https"))
+                .setRequestConfigCallback(requestConfigBuilder ->
+                        requestConfigBuilder
+                                .setConnectTimeout(5000)    // 建立连接的超时时间：5秒
+                                .setSocketTimeout(60000)    // 等待响应的超时时间：60秒
+                )
                 .setHttpClientConfigCallback(hc -> hc
                         .setSSLContext(sslContext)
                         .setDefaultCredentialsProvider(credsProv))

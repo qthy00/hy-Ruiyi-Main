@@ -74,7 +74,7 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     default List<CmsContentDO> getContentDetailByIds(List<Long> ids, String tableName) {
         String tName = "cms_info_" + tableName;
         LambdaQueryWrapperX<CmsContentDO> queryWrapper = new LambdaQueryWrapperX<>();
-        queryWrapper.in(CmsContentDO::getId, ids);
+        queryWrapper.in(CmsContentDO::getId, ids).eq(CmsContentDO::getDeleted, 0);
         return selectByIds(tName, queryWrapper);
     }
 
