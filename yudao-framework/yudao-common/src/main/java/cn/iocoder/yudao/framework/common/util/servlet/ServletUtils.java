@@ -12,6 +12,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 客户端工具类
@@ -45,9 +46,17 @@ public class ServletUtils {
      * @param request 请求
      * @return cs
      */
-    public static String getCurrentSite(HttpServletRequest request) {
+    public static Long getCurrentSite(HttpServletRequest request) {
         String cs = request.getHeader("Current-Site");
-        return cs != null ? cs : "";
+        return Optional.ofNullable(cs)
+                .map(s -> {
+                    try {
+                        return Long.parseLong(s);
+                    } catch (NumberFormatException e) {
+                        return null; // 或者其他默认值
+                    }
+                })
+                .orElse(null);
     }
 
     /**
@@ -71,7 +80,7 @@ public class ServletUtils {
         return getUserAgent(request);
     }
 
-    public static String getCurrentSite() {
+    public static Long getCurrentSite() {
         HttpServletRequest request = getRequest();
         if (request == null) {
             return null;

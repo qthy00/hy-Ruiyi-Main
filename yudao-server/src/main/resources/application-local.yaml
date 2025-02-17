@@ -1,5 +1,5 @@
 server:
-  port: 48080
+  port: 38080
 
 --- #################### 数据库相关配置 ####################
 spring:
@@ -321,7 +321,9 @@ qthy:
     root-url: /wwwqthy  #/wwwqthy # 爬虫文件存储的根目录
     base-url: /102/hyserver/spider/download # 爬虫文件存储的基础目录
     access-url: https://dd.qthy.cc # 爬虫文件的访问地址
-
+  cms: # CMS配置
+    backend-url: https://localhost:38080/admin-api/  #后台访问地址
+    resource-root: D:\\data\\cms\\download   #资源根目录
 
 elasticsearch:
   host: 60.190.126.126

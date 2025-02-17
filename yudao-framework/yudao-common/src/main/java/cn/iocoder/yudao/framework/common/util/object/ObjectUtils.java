@@ -5,6 +5,7 @@ import cn.hutool.core.util.ReflectUtil;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -58,6 +59,24 @@ public class ObjectUtils {
     @SafeVarargs
     public static <T> boolean equalsAny(T obj, T... array) {
         return Arrays.asList(array).contains(obj);
+    }
+
+    /**
+     * 数组中是否存在任意对象为空
+     *
+     * @param objects
+     * @return
+     */
+    public static boolean isAnyNull(Object... objects) {
+        if (Objects.isNull(objects)) {
+            return true;
+        }
+        for (Object object : objects) {
+            if (Objects.isNull(object)) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

@@ -14,7 +14,6 @@ import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Component;
@@ -22,7 +21,6 @@ import org.springframework.stereotype.Component;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
-import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -32,8 +30,8 @@ import java.util.Objects;
  **/
 @Slf4j
 @RequiredArgsConstructor
-@Component(CmsResourceType.BEAN_NAME_PREFIX + ResourceType_Image.ID)
-public class ResourceType_Image implements CmsResourceType{
+@Component(CmsResourceType.BEAN_NAME_PREFIX + CmsResourceType_Image.ID)
+public class CmsResourceType_Image implements CmsResourceType{
 
     @Resource
     private FileApi fileApi;

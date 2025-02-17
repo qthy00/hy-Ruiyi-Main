@@ -1,7 +1,15 @@
 package cn.iocoder.yudao.framework.common.util.spring;
 
 import cn.hutool.extra.spring.SpringUtil;
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.BeanFactoryAware;
+import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
+import org.springframework.context.ApplicationEvent;
+import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.Objects;
@@ -11,10 +19,8 @@ import java.util.Objects;
  *
  * @author 芋道源码
  */
-public class SpringUtils extends SpringUtil {
 
-    /** Spring应用上下文环境 */
-    private static ConfigurableListableBeanFactory beanFactory;
+public class SpringUtils extends SpringUtil  {
 
     /**
      * 是否为生产环境
@@ -27,8 +33,5 @@ public class SpringUtils extends SpringUtil {
     }
 
 
-    public static <T> Map<String, T> getBeanMap(Class<T> claz) {
-        return beanFactory.getBeansOfType(claz);
-    }
 
 }

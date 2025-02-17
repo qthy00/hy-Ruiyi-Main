@@ -26,7 +26,7 @@ public class ConfigPropertyUtils {
      */
     public static final String SensitivePlaceholder = "******";
 
-    private static final Map<String, CmsPropertyService> ConfigProperties = SpringUtils.getBeanMap(CmsPropertyService.class);
+    private static final Map<String, CmsPropertyService> ConfigProperties = SpringUtil.getBeanMap(CmsPropertyService.class);
 
     /**
      * 获取配置属性声明类

@@ -8,9 +8,6 @@ import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import org.apache.commons.lang3.StringUtils;
@@ -92,11 +89,6 @@ public class CmsSiteDO extends BaseDO {
      * 所属部门编码
      */
     private String deptCode;
-
-    /**
-     * 排序标识
-     */
-    private Long sortFlag;
 
     /**
      * SEO关键词

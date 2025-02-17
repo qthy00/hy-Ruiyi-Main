@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.publishPipe;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -42,6 +43,8 @@ public class CmsPublishPipeController {
     @Operation(summary = "创建发布通道")
     @PreAuthorize("@ss.hasPermission('cms:publish-pipe:create')")
     public CommonResult<Long> createPublishPipe(@Valid @RequestBody CmsPublishPipeSaveReqVO createReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        createReqVO.setSiteId(siteId);
         return success(publishPipeService.createPublishPipe(createReqVO));
     }
 
@@ -49,6 +52,8 @@ public class CmsPublishPipeController {
     @Operation(summary = "更新发布通道")
     @PreAuthorize("@ss.hasPermission('cms:publish-pipe:update')")
     public CommonResult<Boolean> updatePublishPipe(@Valid @RequestBody CmsPublishPipeSaveReqVO updateReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        updateReqVO.setSiteId(siteId);
         publishPipeService.updatePublishPipe(updateReqVO);
         return success(true);
     }
@@ -75,6 +80,8 @@ public class CmsPublishPipeController {
     @Operation(summary = "获得发布通道分页")
     @PreAuthorize("@ss.hasPermission('cms:publish-pipe:query')")
     public CommonResult<PageResult<CmsPublishPipeRespVO>> getPublishPipePage(@Valid CmsPublishPipePageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
         PageResult<CmsPublishPipeDO> pageResult = publishPipeService.getPublishPipePage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsPublishPipeRespVO.class));
     }
@@ -85,6 +92,8 @@ public class CmsPublishPipeController {
     @ApiAccessLog(operateType = EXPORT)
     public void exportPublishPipeExcel(@Valid CmsPublishPipePageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<CmsPublishPipeDO> list = publishPipeService.getPublishPipePage(pageReqVO).getList();
         // 导出 Excel

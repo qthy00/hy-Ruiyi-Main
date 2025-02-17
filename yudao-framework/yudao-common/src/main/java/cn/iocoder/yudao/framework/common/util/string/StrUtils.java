@@ -1,13 +1,13 @@
 package cn.iocoder.yudao.framework.common.util.string;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.StrPool;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
+import org.apache.commons.lang3.StringUtils;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.text.MessageFormat;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -190,6 +190,148 @@ public class StrUtils{
 
     public static String toBinary(String str) {
         return toBinary(str, true);
+    }
+
+
+    /**
+     * 将一个字符串中的指定片段全部替换，替换过程中不进行正则处理。
+     *
+     * @param str
+     * @param searchStr
+     * @param replacement
+     * @return
+     */
+    public static String replaceEx(String str, String searchStr, String replacement) {
+        if (str == null || str.length() == 0 || replacement == null) {
+            return str;
+        }
+        if (searchStr == null || searchStr.length() == 0 || searchStr.length() > str.length()) {
+            return str;
+        }
+        StringBuilder sb = null;
+        int lastIndex = 0;
+        while (true) {
+            int index = str.indexOf(searchStr, lastIndex);
+            if (index < 0) {
+                break;
+            } else {
+                if (sb == null) {
+                    sb = new StringBuilder();
+                }
+                sb.append(str.substring(lastIndex, index));
+                sb.append(replacement);
+            }
+            lastIndex = index + searchStr.length();
+        }
+        if (lastIndex == 0) {
+            return str;
+        }
+        sb.append(str.substring(lastIndex));
+        return sb.toString();
+    }
+
+    /**
+     * * 判断一个对象数组是否为空
+     *
+     * @param objects
+     *            要判断的对象数组
+     ** @return true：为空 false：非空
+     */
+    public static boolean isEmpty(Object[] objects) {
+        return Objects.isNull(objects) || (objects.length == 0);
+    }
+
+    /**
+     * 格式化路径，去掉`../`、`./`等类似路径避免文件泄露
+     *
+     * @param path 路径
+     * @return 格式化路径
+     */
+    public static String normalizePath(String path) {
+        path = path.replace('\\', '/');
+
+        path = replaceEx(path, "../", "/");
+        path = replaceEx(path, "./", "/");
+        path = replaceEx(path, "~/", "/");
+        if (path.endsWith("..")) {
+            path = path.substring(0, path.length() - 2);
+        }
+        path = path.replaceAll("/+", "/");
+        return path;
+    }
+
+    /**
+     * MessageFormat.format
+     *
+     * @param message
+     * @param params
+     * @return
+     */
+    public static String messageFormat(String message, Object... params) {
+        if (StringUtils.isBlank(message) || isEmpty(params)) {
+            return message;
+        }
+        return MessageFormat.format(message, params);
+    }
+
+    /**
+     * 首字符转小写
+     *
+     * @param str
+     * @return
+     */
+    public static String lowerFirst(String str) {
+        if (StringUtils.isEmpty(str)) {
+            return str;
+        }
+        char firstChar = str.charAt(0);
+        if (Character.isUpperCase(firstChar)) {
+            return Character.toLowerCase(firstChar) + str.substring(1);
+        }
+        return str;
+    }
+
+
+    /**
+     * 首字符转大写
+     *
+     * @param str
+     * @return
+     */
+    public static String upperFirst(String str) {
+        if (StringUtils.isEmpty(str)) {
+            return str;
+        }
+        char firstChar = str.charAt(0);
+        if (Character.isLowerCase(firstChar)) {
+            return Character.toUpperCase(firstChar) + str.substring(1);
+        }
+        return str;
+    }
+
+    /**
+     * 字符串转Map
+     *
+     * @param str
+     * @param entrySpliter
+     * @param keySpliter
+     * @return
+     */
+    public static Map<String, String> splitToMap(String str, String entrySpliter, String keySpliter) {
+        Map<String, String> map = new HashMap<>();
+        if (StringUtils.isEmpty(str)) {
+            return map;
+        }
+        String[] entries = str.split(entrySpliter);
+        for (String entry : entries) {
+            String[] kv = entry.split(keySpliter);
+            String key = kv[0].trim();
+            if (StringUtils.isEmpty(key)) {
+                continue;
+            }
+            map.put(key, kv.length > 1 ? kv[1] : null);
+        }
+        return map;
     }
 
 }

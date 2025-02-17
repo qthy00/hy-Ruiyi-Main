@@ -4,7 +4,6 @@ import cn.hutool.core.io.file.FileNameUtil;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.compress.utils.FileNameUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Component;
 
@@ -17,8 +16,8 @@ import java.util.Objects;
  * @date 2025/2/16 14:56
  **/
 @RequiredArgsConstructor
-@Component(CmsResourceType.BEAN_NAME_PREFIX + ResourceType_Audio.ID)
-public class ResourceType_Audio implements CmsResourceType{
+@Component(CmsResourceType.BEAN_NAME_PREFIX + CmsResourceType_Audio.ID)
+public class CmsResourceType_Audio implements CmsResourceType{
 
     public final static String ID = "audio";
 

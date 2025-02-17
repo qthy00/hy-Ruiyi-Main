@@ -84,7 +84,12 @@ public interface ErrorCodeConstants {
 
     // ========== 发布通道 3_011_000 ==========
     ErrorCode PUBLISH_PIPE_NOT_EXISTS = new ErrorCode(3_011_001, "发布通道不存在");
+    ErrorCode PUBLISH_PIPE_CODE_EXISTS = new ErrorCode(3_011_002, "该发布通道编码已存在，请更换重试");
 
     // ========== 扩展属性 3_012_000 ==========
     ErrorCode CMS_INVALID_PROPERTY = new ErrorCode(3_012_001, "扩展属性[{0}={1}]校验失败");
+
+    // ========== 内部数据 3_013_000 ==========
+    ErrorCode CMS_INTERNAL_INVALID_URL = new ErrorCode(3_013_001, "处理内部资源地址失败：{0}");
+    ErrorCode CMS_INTERNAL_NOT_ALLOW_PARAM = new ErrorCode(3_013_001, "内部链接自定义参数不可使用固定参数(id)");
 }

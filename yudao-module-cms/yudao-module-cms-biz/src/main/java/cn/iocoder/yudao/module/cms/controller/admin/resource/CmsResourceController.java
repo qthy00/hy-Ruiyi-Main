@@ -43,7 +43,11 @@ public class CmsResourceController {
     private CmsResourceService resourceService;
 
     @GetMapping("/types")
+    @Operation(summary = "获取资源类型")
     public CommonResult<List<Map<String, String>>> getResourceTypes() {
+        if (ContentCoreUtils.getResourceTypes().isEmpty()) {
+            return success(new ArrayList<>());
+        }
         List<Map<String, String>> list = ContentCoreUtils.getResourceTypes().stream()
                 .map(rt -> Map.of(
                         "id", rt.getId(),

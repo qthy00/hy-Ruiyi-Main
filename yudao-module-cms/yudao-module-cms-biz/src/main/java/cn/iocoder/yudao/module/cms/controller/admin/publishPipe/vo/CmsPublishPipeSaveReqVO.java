@@ -12,8 +12,7 @@ public class CmsPublishPipeSaveReqVO {
     @Schema(description = "主键ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "12963")
     private Long id;
 
-    @Schema(description = "站点ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "3349")
-    @NotNull(message = "站点ID不能为空")
+    @Schema(description = "站点ID", example = "3349")
     private Long siteId;
 
     @Schema(description = "发布点名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
@@ -24,8 +23,8 @@ public class CmsPublishPipeSaveReqVO {
     @NotEmpty(message = "发布点编码（同站点唯一标识）不能为空")
     private String code;
 
-    @Schema(description = "状态 0 启用 1 关闭 ", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotNull(message = "状态 0 启用 1 关闭 不能为空")
+    @Schema(description = "状态 ", example = "2")
+    @NotNull(message = "状态 0不能为空")
     private Integer status;
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
