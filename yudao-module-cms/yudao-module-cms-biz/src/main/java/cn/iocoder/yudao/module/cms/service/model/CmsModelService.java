@@ -1,0 +1,66 @@
+package cn.iocoder.yudao.module.cms.service.model;
+
+import java.util.*;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.model.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.modelfield.CmsModelFieldDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+
+/**
+ * 内容模型 Service 接口
+ *
+ * @author Lilia
+ */
+public interface CmsModelService {
+
+    /**
+     * 创建内容模型
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createModel(@Valid CmsModelSaveReqVO createReqVO);
+
+    /**
+     * 更新内容模型
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateModel(@Valid CmsModelSaveReqVO updateReqVO);
+
+    /**
+     * 删除内容模型
+     *
+     * @param id 编号
+     */
+    void deleteModel(Long id);
+
+    /**
+     * 获得内容模型
+     *
+     * @param id 编号
+     * @return 内容模型
+     */
+    CmsModelDO getModel(Long id);
+
+    /**
+     * 获得内容模型分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 内容模型分页
+     */
+    PageResult<CmsModelDO> getModelPage(CmsModelPageReqVO pageReqVO);
+
+    // ==================== 子表（内容模型字段） ====================
+
+    /**
+     * 获得内容模型字段列表
+     *
+     * @param modelId 所属模型ID
+     * @return 内容模型字段列表
+     */
+    List<CmsModelFieldDO> getModelFieldListByModelId(Long modelId);
+
+}

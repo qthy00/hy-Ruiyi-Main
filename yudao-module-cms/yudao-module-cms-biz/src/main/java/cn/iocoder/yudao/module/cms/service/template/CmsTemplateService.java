@@ -1,0 +1,55 @@
+package cn.iocoder.yudao.module.cms.service.template;
+
+import java.util.*;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.template.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.template.CmsTemplateDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+
+/**
+ * 模板管理 Service 接口
+ *
+ * @author Lilia
+ */
+public interface CmsTemplateService {
+
+    /**
+     * 创建模板管理
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createTemplate(@Valid CmsTemplateSaveReqVO createReqVO);
+
+    /**
+     * 更新模板管理
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateTemplate(@Valid CmsTemplateSaveReqVO updateReqVO);
+
+    /**
+     * 删除模板管理
+     *
+     * @param id 编号
+     */
+    void deleteTemplate(Long id);
+
+    /**
+     * 获得模板管理
+     *
+     * @param id 编号
+     * @return 模板管理
+     */
+    CmsTemplateDO getTemplate(Long id);
+
+    /**
+     * 获得模板管理分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 模板管理分页
+     */
+    PageResult<CmsTemplateDO> getTemplatePage(CmsTemplatePageReqVO pageReqVO);
+
+}

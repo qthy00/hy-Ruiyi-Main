@@ -44,6 +44,8 @@ public interface FileApi {
      */
     String createFile(String name, String path, byte[] content);
 
+    void upload(Long configId, byte[] content, String path, String type, String category) throws Exception;
+
 
     /**
      * 使用文件路径读取文件。
@@ -52,6 +54,17 @@ public interface FileApi {
      * @return 文件内容。
      */
     List<String> readTextToList(String filePath);
+
+
+    /**
+     * 获得文件内容
+     *
+     * @param configId 配置编号
+     * @param path     文件路径
+     * @return 文件内容
+     */
+    byte[] getFileContent(Long configId, String path) throws Exception;
+
 
     /**
      * 下载文件

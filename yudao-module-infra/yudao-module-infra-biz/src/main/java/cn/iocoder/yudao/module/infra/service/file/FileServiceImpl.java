@@ -127,6 +127,8 @@ public class FileServiceImpl implements FileService {
         return file.getId();
     }
 
+
+
     @Override
     @Transactional
     public void deleteFile(List<Long> ids) {
@@ -170,6 +172,14 @@ public class FileServiceImpl implements FileService {
         Assert.notNull(client, "客户端({}) 不能为空", configId);
         return client.getContent(path);
     }
+
+    @Override
+    public void upload(Long configId, byte[] content, String path, String type, String category) throws Exception{
+        FileClient client = fileConfigService.getFileClient(configId);
+        Assert.notNull(client, "客户端({}) 不能为空", configId);
+        client.upload(content, path, type, category);
+    }
+
 
     @Override
     public FilePresignedUrlRespVO getFilePresignedUrl(String path) throws Exception {

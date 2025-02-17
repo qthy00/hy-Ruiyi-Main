@@ -1,0 +1,55 @@
+package cn.iocoder.yudao.module.cms.service.publishPipe;
+
+import java.util.*;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+
+/**
+ * 发布通道 Service 接口
+ *
+ * @author Lilia
+ */
+public interface CmsPublishPipeService {
+
+    /**
+     * 创建发布通道
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createPublishPipe(@Valid CmsPublishPipeSaveReqVO createReqVO);
+
+    /**
+     * 更新发布通道
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updatePublishPipe(@Valid CmsPublishPipeSaveReqVO updateReqVO);
+
+    /**
+     * 删除发布通道
+     *
+     * @param id 编号
+     */
+    void deletePublishPipe(Long id);
+
+    /**
+     * 获得发布通道
+     *
+     * @param id 编号
+     * @return 发布通道
+     */
+    CmsPublishPipeDO getPublishPipe(Long id);
+
+    /**
+     * 获得发布通道分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 发布通道分页
+     */
+    PageResult<CmsPublishPipeDO> getPublishPipePage(CmsPublishPipePageReqVO pageReqVO);
+
+}

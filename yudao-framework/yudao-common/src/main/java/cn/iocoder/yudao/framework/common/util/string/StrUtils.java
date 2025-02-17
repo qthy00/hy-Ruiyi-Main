@@ -15,7 +15,44 @@ import java.util.stream.Collectors;
  *
  * @author 芋道源码
  */
-public class StrUtils {
+public class StrUtils{
+
+    public static final String DOT = ".";
+
+    /** 下划线 */
+    public static final char C_Underline = '_';
+
+    public static final String Underline = "" + C_Underline;
+
+    /**
+     * 字符常量：反斜杠 {@code "/"}
+     */
+    public static final char C_BACKSLASH = '\\';
+
+    /**
+     * 字符串常量：反斜杠 {@code "\"}
+     */
+    public static final String BACKSLASH = "" + C_BACKSLASH;
+
+    /**
+     * 字符常量：斜杠 {@code "/"}
+     */
+    public static final char C_SLASH = '/';
+
+    /**
+     * 字符串常量：斜杠 {@code "/"}
+     */
+    public static final String SLASH = "" + C_SLASH;
+
+    /**
+     * 字符常量：逗号 {@code ','}
+     */
+    public static final char C_COMMA = ',';
+
+    /**
+     * 字符串常量：逗号 {@code ','}
+     */
+    public static final String COMMA = "" + C_COMMA;
 
     public static String maxLength(CharSequence str, int maxLength) {
         return StrUtil.maxLength(str, maxLength - 3); // -3 的原因，是该方法会补充 ... 恰好
@@ -75,6 +112,84 @@ public class StrUtils {
         return Arrays.stream(content.split("\n"))
                 .filter(line -> !line.contains(sequence))
                 .collect(Collectors.joining("\n"));
+    }
+
+
+    public static String leftPad(String str, int size, char padChar) {
+        if (str == null) {
+            return null;
+        } else {
+            int pads = size - str.length();
+            if (pads <= 0) {
+                return str;
+            } else {
+                return pads > 8192 ? leftPad(str, size, String.valueOf(padChar)) : repeat(padChar, pads).concat(str);
+            }
+        }
+    }
+
+    public static String leftPad(String str, int size, String padStr) {
+        if (str == null) {
+            return null;
+        } else {
+            if (StrUtil.isEmpty(padStr)) {
+                padStr = " ";
+            }
+
+            int padLen = padStr.length();
+            int strLen = str.length();
+            int pads = size - strLen;
+            if (pads <= 0) {
+                return str;
+            } else if (padLen == 1 && pads <= 8192) {
+                return leftPad(str, size, padStr.charAt(0));
+            } else if (pads == padLen) {
+                return padStr.concat(str);
+            } else if (pads < padLen) {
+                return padStr.substring(0, pads).concat(str);
+            } else {
+                char[] padding = new char[pads];
+                char[] padChars = padStr.toCharArray();
+
+                for(int i = 0; i < pads; ++i) {
+                    padding[i] = padChars[i % padLen];
+                }
+
+                return (new String(padding)).concat(str);
+            }
+        }
+    }
+
+    public static String repeat(char ch, int repeat) {
+        if (repeat <= 0) {
+            return "";
+        } else {
+            char[] buf = new char[repeat];
+            Arrays.fill(buf, ch);
+            return new String(buf);
+        }
+    }
+
+    /**
+     * 转二进制字符串
+     *
+     * @param str 字符串
+     * @param leftPad 高位补零
+     */
+    public static String toBinary(String str, boolean leftPad) {
+        StringBuilder binary = new StringBuilder();
+        for (char ch : str.toCharArray()) {
+            String binaryString = Integer.toBinaryString(ch);
+            if (leftPad) {
+                binaryString = leftPad(binaryString, 8, '0');
+            }
+            binary.append(binaryString);
+        }
+        return binary.toString();
+    }
+
+    public static String toBinary(String str) {
+        return toBinary(str, true);
     }
 
 }

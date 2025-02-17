@@ -1,6 +1,10 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.site;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_SiteUrl;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_StaticSuffix;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
@@ -9,14 +13,15 @@ import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 网站管理 DO
  *
  * @author 叶福东
  */
-@TableName("cms_settings_website")
-@KeySequence("cms_settings_website_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName("cms_website")
+@KeySequence("cms_website_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -55,6 +60,11 @@ public class CmsSiteDO extends BaseDO {
      * 网站路径
      */
     private String path;
+
+    /**
+     * 网站目录（唯一）
+     */
+    private String dir;
     /**
      * 续费日期
      */
@@ -69,13 +79,77 @@ public class CmsSiteDO extends BaseDO {
     private Integer myOrder;
     /**
      * 状态
-     *
      * 枚举 {@link CommonStatusEnum}
      */
     private Integer status;
-    /**
-     * 删除时间
-     */
-    private LocalDateTime deletedTime;
 
+    /**
+     * 站点资源访问域名
+     */
+    private String resourceUrl;
+
+    /**
+     * 所属部门编码
+     */
+    private String deptCode;
+
+    /**
+     * 排序标识
+     */
+    private Long sortFlag;
+
+    /**
+     * SEO关键词
+     */
+    private String seoKeywords;
+
+    /**
+     * SEO描述
+     */
+    private String seoDescription;
+
+    /**
+     * SEO标题
+     */
+    private String seoTitle;
+
+    /**
+     * 发布通道配置
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, Object>> publishPipeProps;
+
+    /**
+     * 扩展属性配置
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, String> configProps;
+
+    public Map<String, String> getConfigProps() {
+        if (this.configProps == null) {
+            this.configProps = new HashMap<>();
+        }
+        return configProps;
+    }
+
+    public Map<String, Object> getPublishPipeProps(String publishPipeCode) {
+        if (this.publishPipeProps == null) {
+            this.publishPipeProps = new HashMap<>();
+        }
+        return this.publishPipeProps.computeIfAbsent(publishPipeCode, k -> new HashMap<>());
+    }
+
+    public String getIndexTemplate(String publishPipeCode) {
+        return PublishPipeProp_IndexTemplate.getValue(publishPipeCode, this.publishPipeProps);
+    }
+
+    public String getStaticSuffix(String publishPipeCode) {
+        return PublishPipeProp_StaticSuffix.getValue(publishPipeCode, this.publishPipeProps);
+    }
+
+    public String getUrl(String publishPipeCode) {
+        String ppUrl = PublishPipeProp_SiteUrl.getValue(publishPipeCode, this.publishPipeProps);
+        ppUrl = StringUtils.appendIfMissing(ppUrl, "/");
+        return Objects.requireNonNullElse(ppUrl, StringUtils.EMPTY);
+    }
 }

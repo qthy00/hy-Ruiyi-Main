@@ -42,6 +42,15 @@ public class ServletUtils {
     }
 
     /**
+     * @param request 请求
+     * @return cs
+     */
+    public static String getCurrentSite(HttpServletRequest request) {
+        String cs = request.getHeader("Current-Site");
+        return cs != null ? cs : "";
+    }
+
+    /**
      * 获得请求
      *
      * @return HttpServletRequest
@@ -60,6 +69,14 @@ public class ServletUtils {
             return null;
         }
         return getUserAgent(request);
+    }
+
+    public static String getCurrentSite() {
+        HttpServletRequest request = getRequest();
+        if (request == null) {
+            return null;
+        }
+        return getCurrentSite(request);
     }
 
     public static String getClientIP() {

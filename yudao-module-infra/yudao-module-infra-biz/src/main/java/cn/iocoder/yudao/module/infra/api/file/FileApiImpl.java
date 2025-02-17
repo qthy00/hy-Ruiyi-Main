@@ -34,8 +34,18 @@ public class FileApiImpl implements FileApi {
     }
 
     @Override
+    public void upload(Long configId, byte[] content, String path, String type, String category) throws Exception {
+        fileService.upload(configId, content, path, type, category);
+    }
+
+    @Override
     public List<String> readTextToList(String filePath) {
         return fileTools.readTextToList(filePath);
+    }
+
+    @Override
+    public byte[] getFileContent(Long configId, String path) throws Exception {
+        return fileService.getFileContent(configId, path);
     }
 
 

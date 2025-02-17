@@ -74,5 +74,17 @@ public interface ErrorCodeConstants {
     // ========== CPU信息  3_007_000 ==========
     ErrorCode INFO_HARDWARE_CPU_NOT_EXISTS = new ErrorCode(3_007_001, "CPU信息不存在");
 
+    // ========== 模板  3_008_000 ==========
+    ErrorCode TEMPLATE_NOT_EXISTS = new ErrorCode(3_008_001, "模板管理不存在");
+    // ========== 模型  3_009_000 ==========
+    ErrorCode MODEL_FIELD_NOT_EXISTS = new ErrorCode(3_009_001, "内容模型字段不存在");
+    ErrorCode MODEL_NOT_EXISTS = new ErrorCode(3_009_002, "内容模型不存在");
+    // ========== 资源  3_010_000 ==========
+    ErrorCode RESOURCE_NOT_EXISTS = new ErrorCode(3_010_001, "CMS资源不存在");
 
+    // ========== 发布通道 3_011_000 ==========
+    ErrorCode PUBLISH_PIPE_NOT_EXISTS = new ErrorCode(3_011_001, "发布通道不存在");
+
+    // ========== 扩展属性 3_012_000 ==========
+    ErrorCode CMS_INVALID_PROPERTY = new ErrorCode(3_012_001, "扩展属性[{0}={1}]校验失败");
 }

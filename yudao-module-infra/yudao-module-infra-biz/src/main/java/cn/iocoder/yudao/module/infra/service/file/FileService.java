@@ -46,6 +46,8 @@ public interface FileService {
      */
     Long createFile(FileCreateReqVO createReqVO);
 
+    void upload(Long configId, byte[] content, String path, String type, String category) throws Exception;
+
     /**
      * 删除文件
      *
