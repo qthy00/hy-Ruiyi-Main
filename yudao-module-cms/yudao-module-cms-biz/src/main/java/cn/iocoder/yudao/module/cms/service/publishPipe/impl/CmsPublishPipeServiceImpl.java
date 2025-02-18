@@ -1,12 +1,20 @@
 package cn.iocoder.yudao.module.cms.service.publishPipe.impl;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
+import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
-import jakarta.validation.constraints.NotEmpty;
+import cn.iocoder.yudao.module.cms.utils.FileExUtils;
+import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.io.FileUtils;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.*;
@@ -15,6 +23,13 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.publishPipe.CmsPublishPipeMapper;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -26,6 +41,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@RequiredArgsConstructor
 public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
 
     @Resource
@@ -34,14 +50,64 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
     @Resource
     private CmsSiteService siteService;
 
+    @Resource
+    private CmsSiteDAO siteDAO;
+
+
+    private final List<CmsPublishPipeProp> publishPipeProps;
+
+
+    /**
+     * 站点首页模板初始默认内容
+     */
+    private static final String DEFAULT_INDEX_TEMPLATE_CONTENT = """
+			<html>
+				<head>
+					<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+					<title>${Site.name}</title>
+				</head>
+				<body>
+					<h1>${Site.name}</h1>
+					<h3>${Site.createTime!}</h3>
+				</body>
+			</html>
+			""";
+
+
+
+
     @Override
-    public Long createPublishPipe(CmsPublishPipeSaveReqVO createReqVO) {
+    @Transactional(rollbackFor = Exception.class)
+    public Long createPublishPipe(CmsPublishPipeSaveReqVO createReqVO) throws IOException {
+        // 创建发布通道目录
+        CmsSiteDO site = siteService.getSite(createReqVO.getSiteId());
         validateCodeUnique(createReqVO.getCode(), createReqVO.getSiteId(), createReqVO.getId());
+
         // 插入
         CmsPublishPipeDO publishPipe = BeanUtils.toBean(createReqVO, CmsPublishPipeDO.class);
         publishPipeMapper.insert(publishPipe);
-        // 创建发布通道目录
-        CmsSiteDO site = siteService.getSite(createReqVO.getSiteId());
+
+        String siteRoot = SiteUtils.getSiteRoot(site, publishPipe.getCode());
+        FileExUtils.mkdirs(siteRoot + "js"); // js文件目录
+        FileExUtils.mkdirs(siteRoot + "css"); // css文件目录
+        FileExUtils.mkdirs(siteRoot + "images"); // 图片资源目录
+        FileExUtils.mkdirs(siteRoot + "include"); // 区块文件目录
+        FileExUtils.mkdirs(siteRoot + "html"); // 静态文件目录
+        FileExUtils.mkdirs(siteRoot + CmsCoreConstants.TEMPLATE_DIRECTORY); // 模板文件目录
+        // 默认首页模板
+        //site.getPublishPipeProps(publishPipe.getCode())
+        //        .put(PublishPipeProp_IndexTemplate.KEY, "index" + TemplateSuffix.getValue());
+        site.setPublishPipeProps(publishPipe.getCode(), PublishPipeProp_IndexTemplate.KEY, "index" + TemplateSuffix.getValue());
+        siteService.updateById(site);
+        siteDAO.delete(site.getId());
+
+        String indexTemplateFilePath = siteRoot + CmsCoreConstants.TEMPLATE_DIRECTORY
+                + site.getIndexTemplate(publishPipe.getCode());
+        File indexTemplateFile = new File(indexTemplateFilePath);
+        if (!indexTemplateFile.exists()) {
+            FileUtils.writeStringToFile(indexTemplateFile, DEFAULT_INDEX_TEMPLATE_CONTENT, StandardCharsets.UTF_8);
+        }
+
         // 返回
         return publishPipe.getId();
     }
@@ -93,4 +159,27 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
         return publishPipeMapper.selectPage(pageReqVO);
     }
 
+    @Override
+    public List<CmsPublishPipeDO> getPublishPipeList(Long siteId) {
+        return publishPipeMapper.selectList(siteId);
+    }
+
+    @Override
+    public List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId,
+                                                          CmsPublishPipeProp.PublishPipePropUseType useType,
+                                                          Map<String, Map<String, Object>> props) {
+        List<CmsPublishPipeProp> list = this.publishPipeProps.stream()
+                .filter(p -> p.getUseTypes().contains(useType))
+                .toList();
+        return this.getPublishPipeList(siteId).stream().map(pp -> {
+            CmsPublishPipePropVO prop = CmsPublishPipePropVO.newInstance(pp.getCode(), pp.getName(),
+                    Objects.isNull(props) ? null : props.get(pp.getCode()));
+            list.forEach(p -> {
+                if (!prop.getProps().containsKey(p.getKey())) {
+                    prop.getProps().put(p.getKey(), p.getDefaultValue());
+                }
+            });
+            return prop;
+        }).toList();
+    }
 }

@@ -20,5 +20,11 @@ public interface RedisKeyConstants {
      */
     String EXERCISE_CATEGORY = "exercise_category";
 
+    /**
+     * 站点信息缓存
+     * KEY 格式：cms:site:{siteId}
+     * VALUE 数据格式
+     */
+    String CMS_SITE = "cms:site:%s";
 
 }

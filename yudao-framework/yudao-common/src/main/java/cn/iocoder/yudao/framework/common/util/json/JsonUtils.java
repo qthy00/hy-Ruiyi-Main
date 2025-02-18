@@ -4,6 +4,7 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -12,11 +13,14 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.K;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * JSON 工具类
@@ -207,4 +211,34 @@ public class JsonUtils {
         return JSONUtil.isTypeJSONObject(str);
     }
 
+
+    /**
+     * 解析 JSON 字符串成指定Map，如果解析失败，则返回 null
+     *
+     * @param text 字符串
+     * @param typeReference 类型引用
+     * @return 指定类型的对象
+     */
+    public static <T> T parseMapQuietly(String text, TypeReference<T> typeReference) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(text, typeReference);
+        } catch (JsonProcessingException e) {
+            return null;
+        }
+    }
+
+    public static <T> T parseMap(String text, TypeReference<T> typeReference) {
+        if (text == null || text.trim().isEmpty()) {
+             return (T) new HashMap<>();
+        }
+        try {
+            T result = objectMapper.readValue(text, typeReference);
+            return result == null ? (T) new HashMap<>() : result;
+        } catch (JsonProcessingException e) {
+            return (T) new HashMap<>();
+        }
+    }
 }

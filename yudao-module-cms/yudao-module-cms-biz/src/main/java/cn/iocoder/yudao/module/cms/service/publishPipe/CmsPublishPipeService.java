@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.publishPipe;
 
+import java.io.IOException;
 import java.util.*;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.*;
@@ -20,7 +21,7 @@ public interface CmsPublishPipeService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createPublishPipe(@Valid CmsPublishPipeSaveReqVO createReqVO);
+    Long createPublishPipe(@Valid CmsPublishPipeSaveReqVO createReqVO) throws IOException;
 
     /**
      * 更新发布通道
@@ -52,4 +53,7 @@ public interface CmsPublishPipeService {
      */
     PageResult<CmsPublishPipeDO> getPublishPipePage(CmsPublishPipePageReqVO pageReqVO);
 
+    List<CmsPublishPipeDO> getPublishPipeList(Long siteId);
+
+    List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId, CmsPublishPipeProp.PublishPipePropUseType useType, Map<String, Map<String, Object>> props);
 }

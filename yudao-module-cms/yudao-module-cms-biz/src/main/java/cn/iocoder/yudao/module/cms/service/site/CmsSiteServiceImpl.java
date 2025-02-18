@@ -94,4 +94,9 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         Assert.notNull(site, "无站点数据");
         return site;
     }
+
+    @Override
+    public void updateById(CmsSiteDO site) {
+        siteMapper.updateById(site);
+    }
 }

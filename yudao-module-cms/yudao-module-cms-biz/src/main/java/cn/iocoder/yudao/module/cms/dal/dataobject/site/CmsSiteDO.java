@@ -1,11 +1,16 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.site;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_SiteUrl;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_StaticSuffix;
+import com.baomidou.mybatisplus.extension.handlers.AbstractJsonTypeHandler;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.*;
+
+import java.lang.reflect.Field;
 import java.util.*;
 import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
@@ -109,11 +114,14 @@ public class CmsSiteDO extends BaseDO {
      * 发布通道配置
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
-    private Map<String, Map<String, Object>> publishPipeProps;
+    private String publishPipeProps;
 
     /**
      * 扩展属性配置
      */
+    @TableField(exist = false)
+    private Map<String, Map<String, Object>> props;
+
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, String> configProps;
 
@@ -124,24 +132,60 @@ public class CmsSiteDO extends BaseDO {
         return configProps;
     }
 
-    public Map<String, Object> getPublishPipeProps(String publishPipeCode) {
-        if (this.publishPipeProps == null) {
-            this.publishPipeProps = new HashMap<>();
+    public Map<String, Map<String, Object>> getPublishPipeProps() {
+        PublishPipeMapTypeHandler typeHandler = new PublishPipeMapTypeHandler(PublishPipeMapTypeHandler.class);
+        Map<String, Map<String, Object>> parse = typeHandler.parse(this.publishPipeProps);
+
+        if(parse != null){
+            this.props = parse;
         }
-        return this.publishPipeProps.computeIfAbsent(publishPipeCode, k -> new HashMap<>());
+        return this.props;
+    }
+
+    public void setPublishPipeProps(String publishPipeCode, String key, String value){
+        PublishPipeMapTypeHandler typeHandler = new PublishPipeMapTypeHandler(PublishPipeMapTypeHandler.class);
+        Map<String, Map<String, Object>> parse = typeHandler.parse(this.publishPipeProps);
+
+        if(parse != null){
+            this.props = parse;
+        }
+        Map<String, Object> map = this.props.computeIfAbsent(publishPipeCode, k -> new HashMap<>());
+        map.put(key, value);
+        this.publishPipeProps = typeHandler.toJson(this.props);
     }
 
     public String getIndexTemplate(String publishPipeCode) {
-        return PublishPipeProp_IndexTemplate.getValue(publishPipeCode, this.publishPipeProps);
+        return PublishPipeProp_IndexTemplate.getValue(publishPipeCode, this.props);
     }
 
     public String getStaticSuffix(String publishPipeCode) {
-        return PublishPipeProp_StaticSuffix.getValue(publishPipeCode, this.publishPipeProps);
+        return PublishPipeProp_StaticSuffix.getValue(publishPipeCode, this.props);
     }
 
     public String getUrl(String publishPipeCode) {
-        String ppUrl = PublishPipeProp_SiteUrl.getValue(publishPipeCode, this.publishPipeProps);
+        String ppUrl = PublishPipeProp_SiteUrl.getValue(publishPipeCode, this.props);
         ppUrl = StringUtils.appendIfMissing(ppUrl, "/");
         return Objects.requireNonNullElse(ppUrl, StringUtils.EMPTY);
     }
+
+
+    public static class PublishPipeMapTypeHandler extends AbstractJsonTypeHandler<Map<String, Map<String, Object>>> {
+        public PublishPipeMapTypeHandler(Class<?> type) {
+            super(type);
+        }
+
+        public PublishPipeMapTypeHandler(Class<?> type, Field field) {
+            super(type, field);
+        }
+        @Override
+        public Map<String, Map<String, Object>> parse(String json) {
+            return JsonUtils.parseMap(json, new TypeReference<Map<String, Map<String, Object>>>() {});
+        }
+
+        @Override
+        public String toJson(Map<String, Map<String, Object>> map) {
+            return JsonUtils.toJsonString(map);
+        }
+    }
+
 }

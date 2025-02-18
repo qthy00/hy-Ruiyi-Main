@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.mysql.publishPipe;
 
 import java.util.*;
 
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
@@ -29,4 +30,11 @@ public interface CmsPublishPipeMapper extends BaseMapperX<CmsPublishPipeDO> {
                 .orderByDesc(CmsPublishPipeDO::getId));
     }
 
+
+    default List<CmsPublishPipeDO> selectList(Long siteId){
+        return selectList(new LambdaQueryWrapperX<CmsPublishPipeDO>()
+                .eq(CmsPublishPipeDO::getSiteId, siteId)
+                .eq(CmsPublishPipeDO::getStatus, CommonStatusEnum.ENABLE)
+                .orderByAsc(CmsPublishPipeDO::getSort));
+    }
 }

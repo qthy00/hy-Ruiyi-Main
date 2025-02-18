@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.site.vo;
 
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
@@ -52,13 +53,9 @@ public class CmsSiteRespVO {
     @ExcelProperty("网站路径")
     private String path;
 
-//    @Schema(description = "续费日期")
-//    @ExcelProperty("续费日期")
-//    private LocalDateTime overdueTime;
-
-//    @Schema(description = "icp信息", requiredMode = Schema.RequiredMode.REQUIRED)
-//    @ExcelProperty("icp信息")
-//    private String icp;
+    @Schema(description = "续费日期")
+    @ExcelProperty("续费日期")
+    private LocalDateTime overdueTime;
 
     @Schema(description = "icp信息")
     @ExcelProperty("icp信息")
@@ -76,5 +73,23 @@ public class CmsSiteRespVO {
     @Schema(description = "创建时间")
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
+
+    private String resourceUrl;
+
+    private String staticSuffix;
+
+    private String seoKeywords;
+
+    private String seoDescription;
+
+    private String seoTitle;
+
+    private Map<String, String> configProps;
+
+    private List<CmsPublishPipePropVO> publishPipeData;
+
+    private Map<String, Object> params;
+
+
 
 }

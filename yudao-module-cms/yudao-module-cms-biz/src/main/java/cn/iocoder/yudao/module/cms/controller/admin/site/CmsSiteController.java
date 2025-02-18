@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.cms.controller.admin.site;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import lombok.extern.java.Log;
 import org.checkerframework.checker.index.qual.IndexFor;
 import org.springframework.web.bind.annotation.*;
@@ -46,6 +49,9 @@ public class CmsSiteController {
 
     @Resource
     private CmsSiteService siteService;
+
+    @Resource
+    private CmsPublishPipeService publishPipeService;
 
     @PostMapping("/create")
     @Operation(summary = "创建网站管理")
@@ -106,7 +112,12 @@ public class CmsSiteController {
     @PreAuthorize("@ss.hasPermission('cms:site:query')")
     public CommonResult<CmsSiteRespVO> getSite(@RequestParam("id") Long id) {
         CmsSiteDO site = siteService.getSite(id);
-        return success(BeanUtils.toBean(site, CmsSiteRespVO.class));
+        CmsSiteRespVO respVO = BeanUtils.toBean(site, CmsSiteRespVO.class);
+        // 发布通道数据
+        List<CmsPublishPipePropVO> publishPipeProps = publishPipeService.getPublishPipeProps(site.getId(),
+                CmsPublishPipeProp.PublishPipePropUseType.Site, site.getPublishPipeProps());
+        respVO.setPublishPipeData(publishPipeProps);
+        return success(respVO);
     }
 
     @GetMapping("/page")

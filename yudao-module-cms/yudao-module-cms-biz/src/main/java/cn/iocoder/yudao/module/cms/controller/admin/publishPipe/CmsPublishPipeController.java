@@ -42,7 +42,7 @@ public class CmsPublishPipeController {
     @PostMapping("/create")
     @Operation(summary = "创建发布通道")
     @PreAuthorize("@ss.hasPermission('cms:publish-pipe:create')")
-    public CommonResult<Long> createPublishPipe(@Valid @RequestBody CmsPublishPipeSaveReqVO createReqVO) {
+    public CommonResult<Long> createPublishPipe(@Valid @RequestBody CmsPublishPipeSaveReqVO createReqVO) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
         createReqVO.setSiteId(siteId);
         return success(publishPipeService.createPublishPipe(createReqVO));
