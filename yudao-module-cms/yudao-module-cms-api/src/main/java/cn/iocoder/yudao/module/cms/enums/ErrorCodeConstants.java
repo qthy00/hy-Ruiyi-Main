@@ -16,7 +16,7 @@ public interface ErrorCodeConstants {
 
     // ========== 系统配置 3_001_001 ==========
     ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(3_001_001, "记录不存在");
-    ErrorCode SITE_NOT_EXISTS = new ErrorCode(3_001_002, "网站管理不存在");
+    ErrorCode SITE_NOT_EXISTS = new ErrorCode(3_001_002, "无站点数据");
     ErrorCode FRIEND_LINK_NOT_EXISTS = new ErrorCode(3_001_003, "网站友链配置不存在");
     ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(3_001_004, "网站基础设置不存在");
     ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(3_001_005, "数据表管理不存在");
@@ -92,4 +92,7 @@ public interface ErrorCodeConstants {
     // ========== 内部数据 3_013_000 ==========
     ErrorCode CMS_INTERNAL_INVALID_URL = new ErrorCode(3_013_001, "处理内部资源地址失败：{0}");
     ErrorCode CMS_INTERNAL_NOT_ALLOW_PARAM = new ErrorCode(3_013_001, "内部链接自定义参数不可使用固定参数(id)");
+
+    // ========== 文件管理 3_014_000 ==========
+    ErrorCode FILE_PATH_PARAM_ERROR = new ErrorCode(3_014_001, "目录参数错误：{0}");
 }

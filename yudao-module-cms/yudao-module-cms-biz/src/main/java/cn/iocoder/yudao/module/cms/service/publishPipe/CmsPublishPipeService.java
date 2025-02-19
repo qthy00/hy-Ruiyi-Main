@@ -53,7 +53,29 @@ public interface CmsPublishPipeService {
      */
     PageResult<CmsPublishPipeDO> getPublishPipePage(CmsPublishPipePageReqVO pageReqVO);
 
+    /**
+     * 获取指定站点可用发布通道
+     *
+     * @param siteId 站点ID
+     * @return 结果列表
+     */
     List<CmsPublishPipeDO> getPublishPipeList(Long siteId);
 
+    /**
+     * 获取站点下指定使用场景的发布通道数据列表
+     *
+     * @param siteId 站点ID
+     * @param useType 使用方式
+     * @param props 数据集合
+     * @return 结果列表
+     */
     List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId, CmsPublishPipeProp.PublishPipePropUseType useType, Map<String, Map<String, Object>> props);
+
+    /**
+     * 获取指定站点所有发布通道
+     *
+     * @param siteId 站点ID
+     * @return 结果列表
+     */
+    List<CmsPublishPipeDO> getAllPublishPipes(Long siteId);
 }

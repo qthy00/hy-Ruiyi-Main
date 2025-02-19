@@ -3,13 +3,13 @@ package cn.iocoder.yudao.module.cms.service.site;
 import cn.hutool.core.lang.Assert;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletRequest;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.*;
-import cn.iocoder.yudao.module.cms.CmsConstants;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -76,22 +76,15 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     }
 
     @Override
-    public CmsSiteDO getCurrentSite(HttpServletRequest request) {
-        CmsSiteDO site = null;
-        //从请求头中获取站点ID
-        String siteId = request.getHeader(CmsConstants.HEADER_CURRENT_SITE);
-        if (StringUtils.hasText(siteId)) {
-            try {
-                site = this.getSite(Long.valueOf(siteId));
-            } catch (Exception ignored) {
-
-            }
-        }
+    public CmsSiteDO getCurrentSite(Long siteId) {
+        CmsSiteDO site = getSite(siteId);
         // 无当前站点或当前站点无权限则取数据库查找一条有权限的站点数据作为当前站点
         if (Objects.isNull(site)) {
             site = siteMapper.selectOne(new LambdaQueryWrapper<CmsSiteDO>().last("limit 1"));
         }
-        Assert.notNull(site, "无站点数据");
+        if(Objects.isNull(site)){
+            throw exception(SITE_NOT_EXISTS);
+        }
         return site;
     }
 

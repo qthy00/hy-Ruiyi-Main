@@ -57,7 +57,7 @@ public interface CmsSiteService {
     /**
      * 获取当前站点，保存在token中
      */
-    CmsSiteDO getCurrentSite(HttpServletRequest request);
+    CmsSiteDO getCurrentSite(Long siteId);
 
     void updateById(CmsSiteDO site);
 }

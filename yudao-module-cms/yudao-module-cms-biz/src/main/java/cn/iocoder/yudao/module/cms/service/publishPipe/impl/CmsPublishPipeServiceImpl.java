@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.publishPipe.impl;
 
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
@@ -41,7 +42,6 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
-@RequiredArgsConstructor
 public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
 
     @Resource
@@ -53,8 +53,8 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
     @Resource
     private CmsSiteDAO siteDAO;
 
-
-    private final List<CmsPublishPipeProp> publishPipeProps;
+    @Resource
+    private List<CmsPublishPipeProp> publishPipeProps;
 
 
     /**
@@ -161,17 +161,19 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
 
     @Override
     public List<CmsPublishPipeDO> getPublishPipeList(Long siteId) {
-        return publishPipeMapper.selectList(siteId);
+        return publishPipeMapper.selectList(siteId, CommonStatusEnum.ENABLE.getStatus());
     }
 
     @Override
     public List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId,
                                                           CmsPublishPipeProp.PublishPipePropUseType useType,
                                                           Map<String, Map<String, Object>> props) {
-        List<CmsPublishPipeProp> list = this.publishPipeProps.stream()
+        List<CmsPublishPipeProp> list = publishPipeProps.stream()
                 .filter(p -> p.getUseTypes().contains(useType))
                 .toList();
-        return this.getPublishPipeList(siteId).stream().map(pp -> {
+
+
+        return getPublishPipeList(siteId).stream().map(pp -> {
             CmsPublishPipePropVO prop = CmsPublishPipePropVO.newInstance(pp.getCode(), pp.getName(),
                     Objects.isNull(props) ? null : props.get(pp.getCode()));
             list.forEach(p -> {
@@ -181,5 +183,10 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
             });
             return prop;
         }).toList();
+    }
+
+    @Override
+    public List<CmsPublishPipeDO> getAllPublishPipes(Long siteId) {
+        return publishPipeMapper.selectList(siteId, null);
     }
 }

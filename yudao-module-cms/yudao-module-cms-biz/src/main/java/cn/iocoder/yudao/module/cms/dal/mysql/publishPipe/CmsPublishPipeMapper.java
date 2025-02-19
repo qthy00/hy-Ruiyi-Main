@@ -31,10 +31,10 @@ public interface CmsPublishPipeMapper extends BaseMapperX<CmsPublishPipeDO> {
     }
 
 
-    default List<CmsPublishPipeDO> selectList(Long siteId){
+    default List<CmsPublishPipeDO> selectList(Long siteId, Integer status){
         return selectList(new LambdaQueryWrapperX<CmsPublishPipeDO>()
                 .eq(CmsPublishPipeDO::getSiteId, siteId)
-                .eq(CmsPublishPipeDO::getStatus, CommonStatusEnum.ENABLE)
+                .eqIfPresent(CmsPublishPipeDO::getStatus, status)
                 .orderByAsc(CmsPublishPipeDO::getSort));
     }
 }

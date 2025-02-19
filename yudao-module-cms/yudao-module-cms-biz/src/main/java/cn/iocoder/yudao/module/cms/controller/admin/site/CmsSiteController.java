@@ -24,6 +24,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
@@ -69,7 +71,7 @@ public class CmsSiteController {
     @Operation(summary = "获取当前站点数据")
     @PreAuthorize("@ss.hasPermission('cms:site:query')")
     public CommonResult<Map<String, Object>> getCurrentSite() {
-        CmsSiteDO site = siteService.getCurrentSite(ServletUtils.getRequest());
+        CmsSiteDO site = siteService.getCurrentSite(ServletUtils.getCurrentSite());
         return success(Map.of("siteId", site.getId(), "siteName", site.getName()));
     }
 
@@ -140,5 +142,23 @@ public class CmsSiteController {
         ExcelUtils.write(response, "网站管理.xls", "数据", CmsSiteRespVO.class,
                         BeanUtils.toBean(list, CmsSiteRespVO.class));
     }
+
+    @GetMapping("/default_template")
+    @Operation(summary = "获取站点默认模板配置")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('cms:site:query')")
+    public CommonResult<CmsSiteDefaultTemplateVO> getDefaultTemplates(@RequestParam("id") Long id) {
+        CmsSiteDO site = siteService.getSite(id);
+        if (site == null) {
+            return error(3_001_002, "无站点数据");
+        }
+        CmsSiteDefaultTemplateVO respVO = new CmsSiteDefaultTemplateVO();
+        // 发布通道数据
+        List<CmsPublishPipePropVO> publishPipeProps = publishPipeService.getPublishPipeProps(site.getId(),
+                CmsPublishPipeProp.PublishPipePropUseType.Site, site.getPublishPipeProps());
+        respVO.setPublishPipeProps(publishPipeProps);
+        return success(respVO);
+    }
+
 
 }
