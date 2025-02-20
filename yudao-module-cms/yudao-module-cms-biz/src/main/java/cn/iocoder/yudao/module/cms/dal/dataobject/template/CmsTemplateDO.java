@@ -42,14 +42,18 @@ public class CmsTemplateDO extends BaseDO {
     /**
      * 模板内容
      */
-    private byte[] content;
+    private String content;
     /**
      * 模板文件大小
      */
-    private Integer filesize;
+    private Long filesize;
     /**
      * 备注
      */
     private String remark;
+    /**
+     * 文件修改时间
+     */
+    private Long modifyTime;
 
 }

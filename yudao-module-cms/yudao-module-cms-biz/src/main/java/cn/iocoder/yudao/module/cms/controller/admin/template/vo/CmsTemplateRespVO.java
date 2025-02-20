@@ -3,6 +3,9 @@ package cn.iocoder.yudao.module.cms.controller.admin.template.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
+
+import org.apache.poi.ss.formula.functions.T;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
@@ -30,15 +33,19 @@ public class CmsTemplateRespVO {
 
     @Schema(description = "模板内容", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("模板内容")
-    private byte[] content;
+    private String content;
 
     @Schema(description = "模板文件大小", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("模板文件大小")
-    private Integer filesize;
+    private Long filesize;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
-    private LocalDateTime createTime;
+    @Schema(description = "模板文件大小", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("模板文件大小")
+    private String filesizeName;
+
+    @Schema(description = "更新时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("更新时间")
+    private Long modifyTime;
 
     @Schema(description = "备注", example = "你猜")
     @ExcelProperty("备注")

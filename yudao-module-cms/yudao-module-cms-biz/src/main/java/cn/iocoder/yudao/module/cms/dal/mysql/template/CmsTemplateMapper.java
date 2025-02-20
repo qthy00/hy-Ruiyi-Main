@@ -21,12 +21,19 @@ public interface CmsTemplateMapper extends BaseMapperX<CmsTemplateDO> {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsTemplateDO>()
                 .eqIfPresent(CmsTemplateDO::getSiteId, reqVO.getSiteId())
                 .eqIfPresent(CmsTemplateDO::getPublishPipeCode, reqVO.getPublishPipeCode())
-                .eqIfPresent(CmsTemplateDO::getPath, reqVO.getPath())
-                .eqIfPresent(CmsTemplateDO::getContent, reqVO.getContent())
-                .eqIfPresent(CmsTemplateDO::getFilesize, reqVO.getFilesize())
-                .betweenIfPresent(CmsTemplateDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(CmsTemplateDO::getRemark, reqVO.getRemark())
-                .orderByDesc(CmsTemplateDO::getId));
+                .likeIfPresent(CmsTemplateDO::getPath, reqVO.getPath())
+                .orderByAsc(CmsTemplateDO::getPath));
     }
 
+    default List<CmsTemplateDO> selectListByIds(List<Long> ids, Long siteId){
+        return selectList(new LambdaQueryWrapperX<CmsTemplateDO>()
+                .inIfPresent(CmsTemplateDO::getId, ids)
+                .eq(CmsTemplateDO::getSiteId, siteId));
+    }
+
+    default List<CmsTemplateDO> selectListByCode(Long siteId, String Code){
+        return selectList(new LambdaQueryWrapperX<CmsTemplateDO>()
+                .eq(CmsTemplateDO::getSiteId, siteId)
+                .eq(CmsTemplateDO::getPublishPipeCode, Code));
+    }
 }

@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.controller.admin.publishPipe;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import jodd.bean.BeanUtil;
+import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -99,6 +101,16 @@ public class CmsPublishPipeController {
         // 导出 Excel
         ExcelUtils.write(response, "发布通道.xls", "数据", CmsPublishPipeRespVO.class,
                         BeanUtils.toBean(list, CmsPublishPipeRespVO.class));
+    }
+
+
+    @GetMapping("/select-data")
+    @Operation(summary = "获取当前站点发布通道选择器数据")
+    @PreAuthorize("@ss.hasPermission('cms:publish-pipe:query')")
+    public CommonResult<List<CmsSimplePublishPipeRespVO>> getSelectData() {
+        Long siteId = ServletUtils.getCurrentSite();
+        List<CmsPublishPipeDO> respVO = publishPipeService.getPublishPipeList(siteId);
+        return success(BeanUtils.toBean(respVO, CmsSimplePublishPipeRespVO.class));
     }
 
 }

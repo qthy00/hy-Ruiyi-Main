@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.template;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.*;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.template.vo.*;
@@ -20,14 +22,14 @@ public interface CmsTemplateService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createTemplate(@Valid CmsTemplateSaveReqVO createReqVO);
+    Long createTemplate(@Valid CmsTemplateSaveReqVO createReqVO) throws IOException;
 
     /**
      * 更新模板管理
      *
      * @param updateReqVO 更新信息
      */
-    void updateTemplate(@Valid CmsTemplateSaveReqVO updateReqVO);
+    void updateTemplate(@Valid CmsTemplateSaveReqVO updateReqVO) throws IOException;
 
     /**
      * 删除模板管理
@@ -35,14 +37,20 @@ public interface CmsTemplateService {
      * @param id 编号
      */
     void deleteTemplate(Long id);
-
+    void deleteTemplates(List<Long> ids, Long siteId) throws IOException;
+    /**
+     * 清理区块缓存
+     *
+     * @param ids 编号组
+     */
+    void clearIncludeCache(List<Long> ids, Long siteId);
     /**
      * 获得模板管理
      *
      * @param id 编号
      * @return 模板管理
      */
-    CmsTemplateDO getTemplate(Long id);
+    CmsTemplateDO getTemplate(Long id, Long siteId);
 
     /**
      * 获得模板管理分页
@@ -51,5 +59,11 @@ public interface CmsTemplateService {
      * @return 模板管理分页
      */
     PageResult<CmsTemplateDO> getTemplatePage(CmsTemplatePageReqVO pageReqVO);
+
+    File getTemplateFile(CmsTemplateDO template);
+
+    void updateTemplateContent(@Valid CmsTemplateSaveReqVO updateReqVO) throws IOException;
+
+
 
 }

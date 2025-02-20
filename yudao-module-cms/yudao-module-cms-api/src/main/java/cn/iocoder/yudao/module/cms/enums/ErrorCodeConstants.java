@@ -27,6 +27,7 @@ public interface ErrorCodeConstants {
     ErrorCode DATA_TABLE_EXISTS = new ErrorCode(3_001_010, "表定义已经存在");
     ErrorCode SETTINGS_GROUP_NOT_EXISTS = new ErrorCode(3_001_011, "组合数据不存在");
     ErrorCode SETTINGS_GROUP_DATA_NOT_EXISTS = new ErrorCode(3_001_012, "组合数据详情不存在");
+    ErrorCode SITE_PROPERTY_NOT_EXISTS = new ErrorCode(3_001_013, "站点自定义属性不存在");
 
     //========== 栏目配置 3_002_000 ==========
     ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(3_002_001, "栏目管理不存在");
@@ -76,6 +77,7 @@ public interface ErrorCodeConstants {
 
     // ========== 模板  3_008_000 ==========
     ErrorCode TEMPLATE_NOT_EXISTS = new ErrorCode(3_008_001, "模板管理不存在");
+    ErrorCode TEMPLATE_PATH_EXISTS = new ErrorCode(3_008_002, "模板文件已存在或路径被占用");
     // ========== 模型  3_009_000 ==========
     ErrorCode MODEL_FIELD_NOT_EXISTS = new ErrorCode(3_009_001, "内容模型字段不存在");
     ErrorCode MODEL_NOT_EXISTS = new ErrorCode(3_009_002, "内容模型不存在");
