@@ -1,0 +1,61 @@
+package cn.iocoder.yudao.module.cms.service.dynamicPage;
+
+import java.io.IOException;
+import java.util.*;
+
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.dynamicPage.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.dynamicPage.CmsDynamicPageDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+
+/**
+ * 动态页面 Service 接口
+ *
+ * @author Lilia
+ */
+public interface CmsDynamicPageService {
+
+    /**
+     * 创建动态页面
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createDynamicPage(@Valid CmsDynamicPageSaveReqVO createReqVO);
+
+    /**
+     * 更新动态页面
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateDynamicPage(@Valid CmsDynamicPageSaveReqVO updateReqVO);
+
+    /**
+     * 删除动态页面
+     *
+     * @param ids 编号
+     */
+    void deleteDynamicPage(List<Long> ids);
+
+    /**
+     * 获得动态页面
+     *
+     * @param id 编号
+     * @return 动态页面
+     */
+    CmsDynamicPageDO getDynamicPage(Long id);
+
+    /**
+     * 获得动态页面分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 动态页面分页
+     */
+    PageResult<CmsDynamicPageDO> getDynamicPagePage(CmsDynamicPagePageReqVO pageReqVO);
+
+    void generateDynamicPage(String requestURI, Long siteId, String publishPipeCode, Boolean preview,
+                             Map<String, String> parameters, HttpServletResponse response)
+            throws IOException;
+}

@@ -1,14 +1,22 @@
 package cn.iocoder.yudao.module.staticize;
 
 import cn.hutool.core.lang.Assert;
+import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import cn.iocoder.yudao.module.staticize.func.IFunction;
 import cn.iocoder.yudao.module.staticize.tag.ITag;
+import freemarker.core.Environment;
 import freemarker.template.Configuration;
+import freemarker.template.Template;
+import freemarker.template.TemplateException;
 import freemarker.template.TemplateModelException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.Writer;
 import java.util.List;
 
 /**
@@ -66,4 +74,70 @@ public class StaticizeService {
         cfg.clearTemplateCache();
     }
 
+    /**
+     * 生成静态化文件，自动处理分页
+     *
+     * @param context
+     * @throws TemplateException
+     * @throws IOException
+     */
+    public void process(TemplateContext context) throws TemplateException, IOException {
+        // 设置模板
+        Template template = cfg.getTemplate(context.getTemplateId());
+        // 处理模板
+        long s = System.currentTimeMillis();
+        context.setTimeMillis(s);
+        Environment env = null;
+        String filePath = context.getStaticizeFilePath(context.getPageIndex());
+        try (FileWriter writer = new FileWriter(filePath)) {
+            env = template.createProcessingEnvironment(context.getVariables(), writer);
+            FreeMarkerUtils.addGlobalVariables(env, context);
+            // 生成静态化文件
+            env.process();
+        } catch (Exception e) {
+            throw new TemplateException(e, env);
+        }
+        log.debug("[{}], page：{}, cost: {}ms", filePath, context.getPageIndex(), System.currentTimeMillis() - s);
+
+        // 发布分页
+        while (context.hasNextPage()) {
+            s = System.currentTimeMillis();
+            context.setPageIndex(context.getPageIndex() + 1);
+            env.setGlobalVariable(StaticizeConstants.TemplateVariable_PageNo,
+                    env.getObjectWrapper().wrap(context.getPageIndex()));
+            filePath = context.getStaticizeFilePath(context.getPageIndex());
+            try (FileWriter writer = new FileWriter(filePath)) {
+                env.setOut(writer);
+                env.process();
+            } catch (Exception e) {
+                throw new TemplateException(e, env);
+            }
+            log.debug("[{}], page：{}, cost: {}ms", filePath, context.getPageIndex(), System.currentTimeMillis() - s);
+        }
+    }
+
+    /**
+     * 处理模板，静态化结果写入StringWriter
+     *
+     * <p>
+     * 此方法只返回TemplateContext中制定页码的静态化结果
+     * </p>
+     *
+     * @param context
+     * @param writer
+     * @throws TemplateException
+     * @throws IOException
+     */
+    public void process(TemplateContext context, Writer writer) throws TemplateException, IOException {
+        // 设置模板
+        Template template = cfg.getTemplate(context.getTemplateId());
+        // 处理模板
+        long s = System.currentTimeMillis();
+        context.setTimeMillis(s);
+        Environment env = template.createProcessingEnvironment(context.getVariables(), writer);
+        FreeMarkerUtils.addGlobalVariables(env, context);
+        env.process();
+        log.debug("[{}], page：{}, cost: {}ms", context.getTemplateId(), context.getPageIndex(),
+                System.currentTimeMillis() - s);
+    }
 }

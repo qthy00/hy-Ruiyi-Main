@@ -1,9 +1,11 @@
 package cn.iocoder.yudao.module.cms.utils;
 
 import cn.hutool.core.lang.Assert;
+import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -24,6 +26,10 @@ public class ContentCoreUtils {
      * 内部内容类型
      */
     private static final Map<String, IInternalDataType> InternalDataTypes = SpringUtil.getBeanMap(IInternalDataType.class);
+    /**
+     * 动态模板类型
+     */
+    private static final Map<String, CmsDynamicPageTypeService> DynamicPageTypes = SpringUtil.getBeanMap(CmsDynamicPageTypeService.class);
 
 
     public static List<CmsResourceType> getResourceTypes() {
@@ -35,5 +41,9 @@ public class ContentCoreUtils {
         IInternalDataType idt = InternalDataTypes.get(IInternalDataType.BEAN_NAME_PREFIX + typeId);
         Assert.notNull(idt, "不支持的内部数据类型：{}", idt);
         return idt;
+    }
+
+    public static Collection<CmsDynamicPageTypeService> getDynamicPageTypes() {
+        return DynamicPageTypes.values();
     }
 }

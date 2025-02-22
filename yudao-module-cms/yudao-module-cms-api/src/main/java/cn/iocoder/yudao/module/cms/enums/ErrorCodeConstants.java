@@ -7,94 +7,106 @@ import cn.iocoder.yudao.framework.common.exception.ErrorCode;
  *
  *  代码说明：
  *      1.异常处理，异常情况的合集
- *      2.
+ *      2. 范围 1_030_001_000    --------   1_030_300_999
  */
 
 
 
 public interface ErrorCodeConstants {
 
-    // ========== 系统配置 3_001_001 ==========
-    ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(3_001_001, "记录不存在");
-    ErrorCode SITE_NOT_EXISTS = new ErrorCode(3_001_002, "无站点数据");
-    ErrorCode FRIEND_LINK_NOT_EXISTS = new ErrorCode(3_001_003, "网站友链配置不存在");
-    ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(3_001_004, "网站基础设置不存在");
-    ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(3_001_005, "数据表管理不存在");
-    ErrorCode DATA_TABLE_IMPORT_NULL = new ErrorCode(3_001_006, "导入的表不存在");
-    ErrorCode DATA_TABLE_IMPORT_COLUMNS_NULL = new ErrorCode(3_001_007, "导入的字段不存在");
-    ErrorCode DATA_TABLE_INFO_COMMENT_IS_NULL = new ErrorCode(3_001_008, "数据表的表注释未填写");
-    ErrorCode DATA_TABLE_INFO_COLUMN_COMMENT_IS_NULL = new ErrorCode(3_001_009, "数据表中的字段({})注释未填写");
-    ErrorCode DATA_TABLE_EXISTS = new ErrorCode(3_001_010, "表定义已经存在");
-    ErrorCode SETTINGS_GROUP_NOT_EXISTS = new ErrorCode(3_001_011, "组合数据不存在");
-    ErrorCode SETTINGS_GROUP_DATA_NOT_EXISTS = new ErrorCode(3_001_012, "组合数据详情不存在");
-    ErrorCode SITE_PROPERTY_NOT_EXISTS = new ErrorCode(3_001_013, "站点自定义属性不存在");
+    // ========== 系统配置 1_030_001_000 ==========
+    ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(1_030_001_001, "记录不存在");
+    ErrorCode FRIEND_LINK_NOT_EXISTS = new ErrorCode(1_030_001_002, "网站友链配置不存在");
+    ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1_030_001_003, "网站基础设置不存在");
+    ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(1_030_001_004, "数据表管理不存在");
+    ErrorCode DATA_TABLE_IMPORT_NULL = new ErrorCode(1_030_001_005, "导入的表不存在");
+    ErrorCode DATA_TABLE_IMPORT_COLUMNS_NULL = new ErrorCode(1_030_001_006, "导入的字段不存在");
+    ErrorCode DATA_TABLE_INFO_COMMENT_IS_NULL = new ErrorCode(1_030_001_007, "数据表的表注释未填写");
+    ErrorCode DATA_TABLE_INFO_COLUMN_COMMENT_IS_NULL = new ErrorCode(1_030_001_008, "数据表中的字段({})注释未填写");
+    ErrorCode DATA_TABLE_EXISTS = new ErrorCode(1_030_001_009, "表定义已经存在");
+    ErrorCode SETTINGS_GROUP_NOT_EXISTS = new ErrorCode(1_030_001_010, "组合数据不存在");
+    ErrorCode SETTINGS_GROUP_DATA_NOT_EXISTS = new ErrorCode(1_030_001_011, "组合数据详情不存在");
+    ErrorCode SITE_PROPERTY_NOT_EXISTS = new ErrorCode(1_030_001_012, "站点自定义属性不存在");
+    ErrorCode INFO_HARDWARE_CPU_NOT_EXISTS = new ErrorCode(1_030_001_013, "CPU信息不存在");
 
-    //========== 栏目配置 3_002_000 ==========
-    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(3_002_001, "栏目管理不存在");
-    ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(3_002_002, "栏目存在子栏目管理，无法删除");
-    ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(3_002_003,"父级栏目不存在");
-    ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(3_002_004, "不能设置自己为父栏目管理");
-    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(3_002_005, "同级目录目下已经存在该栏目名称的栏目");
-    ErrorCode COLUMN_MANAGER_PARENT_IS_CHILD = new ErrorCode(3_002_006, "不能设置自己的子栏目为父级");
-    ErrorCode COLUMN_IMPORT_LIST_IS_EMPTY = new ErrorCode(3_002_007, "导入栏目数据不能为空！");
-    ErrorCode COLUMN_CREATE_NAME_NOT_NULL = new ErrorCode(3_002_008, "栏目名称不能为空！");
-    ErrorCode COLUMN_CREATE_PATH_NOT_NULL = new ErrorCode(3_002_009, "栏目路径不能为空！");
-    ErrorCode COLUMN_CREATE_TABLE_NAME_NOT_NULL = new ErrorCode(3_002_010, "栏目所属模型不能为空！");
-    ErrorCode COLUMN_NAME_EXISTS = new ErrorCode(3_002_011, "已存在名为【{}】的栏目！");
-    ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(3_002_012, "同级目录目下已经存在该栏目路径的栏目！");
-    ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(3_002_013, "不能在终极栏目下添加子栏目！");
-    ErrorCode COLUMN_IS_NOT_SELECTED = new ErrorCode(3_002_014, "请先选择栏目");
+    // ========== 站点管理 1_030_002_000 ==========
+    ErrorCode SITE_NOT_EXISTS = new ErrorCode(1_030_002_001, "无站点数据");
 
-    // ========== 科目 编号 3_003_000 ==========
-    ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(3_003_001, "科目不存在！");
-    ErrorCode CMS_SUBJECT_NAME_EXISTS = new ErrorCode(3_003_002, "已存在同名科目，请更换科目名后重试。");
-    ErrorCode CMS_SUBJECT_HAS_CHAPTER = new ErrorCode(3_003_003, "科目下还有章节，无法直接删除！");
-    ErrorCode CMS_SUBJECT_ASSOCIATION_EMPTY = new ErrorCode(3_002_004, "关联科目不能为空");
-    ErrorCode CMS_SUBJECT_HAS_CONTENT = new ErrorCode(3_002_005, "该科目下存在相关联的题目，无法直接删除。");
+    //========== 栏目配置 1_030_003_000 ==========
+    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "栏目管理不存在");
+    ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(1_030_003_002, "栏目存在子栏目管理，无法删除");
+    ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(1_030_003_003,"父级栏目不存在");
+    ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(1_030_003_004, "不能设置自己为父栏目管理");
+    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(1_030_003_005, "同级目录目下已经存在该栏目名称的栏目");
+    ErrorCode COLUMN_MANAGER_PARENT_IS_CHILD = new ErrorCode(1_030_003_006, "不能设置自己的子栏目为父级");
+    ErrorCode COLUMN_IMPORT_LIST_IS_EMPTY = new ErrorCode(1_030_003_007, "导入栏目数据不能为空！");
+    ErrorCode COLUMN_CREATE_NAME_NOT_NULL = new ErrorCode(1_030_003_008, "栏目名称不能为空！");
+    ErrorCode COLUMN_CREATE_PATH_NOT_NULL = new ErrorCode(1_030_003_009, "栏目路径不能为空！");
+    ErrorCode COLUMN_CREATE_TABLE_NAME_NOT_NULL = new ErrorCode(1_030_003_010, "栏目所属模型不能为空！");
+    ErrorCode COLUMN_NAME_EXISTS = new ErrorCode(1_030_003_011, "已存在名为【{}】的栏目！");
+    ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(1_030_003_012, "同级目录目下已经存在该栏目路径的栏目！");
+    ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(1_030_003_013, "不能在终极栏目下添加子栏目！");
+    ErrorCode COLUMN_IS_NOT_SELECTED = new ErrorCode(1_030_003_014, "请先选择栏目");
 
-    // ========== 章节 编号 3_004_000 ==========
-    ErrorCode CMS_CHAPTER_NOT_EXISTS = new ErrorCode(3_004_001, "章节不存在");
-    ErrorCode CMS_CHAPTER_HAS_SECTION = new ErrorCode(3_004_002, "章节下还有小节，无法直接删除！");
-    ErrorCode CMS_CHAPTER_HAS_CONTENT = new ErrorCode(3_004_002, "该章节下存在相关联的题目，无法直接删除！");
+    // ========== 科目 编号 1_030_003_200 ==========
+    ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(1_030_003_201, "科目不存在！");
+    ErrorCode CMS_SUBJECT_NAME_EXISTS = new ErrorCode(1_030_003_202, "已存在同名科目，请更换科目名后重试。");
+    ErrorCode CMS_SUBJECT_HAS_CHAPTER = new ErrorCode(1_030_003_203, "科目下还有章节，无法直接删除！");
+    ErrorCode CMS_SUBJECT_ASSOCIATION_EMPTY = new ErrorCode(1_030_003_204, "关联科目不能为空");
+    ErrorCode CMS_SUBJECT_HAS_CONTENT = new ErrorCode(1_030_003_205, "该科目下存在相关联的题目，无法直接删除。");
 
-    // ========== 章节下的小节 编号 3_005_000 ==========
-    ErrorCode CMS_SECTION_NOT_EXISTS = new ErrorCode(3_005_001, "章节下的小节不存在");
-    ErrorCode CMS_SECTION_EXISTS = new ErrorCode(3_005_001, "含有已存在的小节，请检查后重新提交");
-    ErrorCode CMS_SECTION_HAS_CONTENT = new ErrorCode(3_005_001, "该小节下存在相关联的题目，无法直接删除！");
+    // ========== 章节 编号 1_030_003_400 ==========
+    ErrorCode CMS_CHAPTER_NOT_EXISTS = new ErrorCode(1_030_003_401, "章节不存在");
+    ErrorCode CMS_CHAPTER_HAS_SECTION = new ErrorCode(1_030_003_402, "章节下还有小节，无法直接删除！");
+    ErrorCode CMS_CHAPTER_HAS_CONTENT = new ErrorCode(1_030_003_403, "该章节下存在相关联的题目，无法直接删除！");
+
+    // ========== 章节下的小节 编号 1_030_003_600 ==========
+    ErrorCode CMS_SECTION_NOT_EXISTS = new ErrorCode(1_030_003_601, "章节下的小节不存在");
+    ErrorCode CMS_SECTION_EXISTS = new ErrorCode(1_030_003_602, "含有已存在的小节，请检查后重新提交");
+    ErrorCode CMS_SECTION_HAS_CONTENT = new ErrorCode(1_030_003_603, "该小节下存在相关联的题目，无法直接删除！");
 
 
 
-    //========== 信息管理 3_006_000 ==========
-    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(3_006_001, "用户评论不存在");
-    ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(3_006_002, "用户反馈不存在");
-    ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(3_006_003, "专区管理不存在");
-    ErrorCode CONTENT_NOT_EXISTS = new ErrorCode(3_006_004, "所操作的信息不存在");
+    //========== 信息管理 1_030_004_000 ==========
+    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(1_030_004_001, "用户评论不存在");
+    ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(1_030_004_002, "用户反馈不存在");
+    ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(1_030_004_003, "专区管理不存在");
+    ErrorCode CONTENT_NOT_EXISTS = new ErrorCode(1_030_004_004, "所操作的信息不存在");
 
-    ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(3_006_005, "试题-待确认答案表（采集数据）不存在");
+    ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_005, "试题-待确认答案表（采集数据）不存在");
 
-    // ========== CPU信息  3_007_000 ==========
-    ErrorCode INFO_HARDWARE_CPU_NOT_EXISTS = new ErrorCode(3_007_001, "CPU信息不存在");
 
-    // ========== 模板  3_008_000 ==========
-    ErrorCode TEMPLATE_NOT_EXISTS = new ErrorCode(3_008_001, "模板管理不存在");
-    ErrorCode TEMPLATE_PATH_EXISTS = new ErrorCode(3_008_002, "模板文件已存在或路径被占用");
-    // ========== 模型  3_009_000 ==========
-    ErrorCode MODEL_FIELD_NOT_EXISTS = new ErrorCode(3_009_001, "内容模型字段不存在");
-    ErrorCode MODEL_NOT_EXISTS = new ErrorCode(3_009_002, "内容模型不存在");
-    // ========== 资源  3_010_000 ==========
-    ErrorCode RESOURCE_NOT_EXISTS = new ErrorCode(3_010_001, "CMS资源不存在");
+    // ========== 模板  1_030_005_000 ==========
+    ErrorCode TEMPLATE_NOT_EXISTS = new ErrorCode(1_030_005_001, "模板管理不存在");
+    ErrorCode TEMPLATE_PATH_EXISTS = new ErrorCode(1_030_005_002, "模板文件已存在或路径被占用");
 
-    // ========== 发布通道 3_011_000 ==========
-    ErrorCode PUBLISH_PIPE_NOT_EXISTS = new ErrorCode(3_011_001, "发布通道不存在");
-    ErrorCode PUBLISH_PIPE_CODE_EXISTS = new ErrorCode(3_011_002, "该发布通道编码已存在，请更换重试");
 
-    // ========== 扩展属性 3_012_000 ==========
-    ErrorCode CMS_INVALID_PROPERTY = new ErrorCode(3_012_001, "扩展属性[{0}={1}]校验失败");
+    // ========== 模型  1_030_006_000 ==========
+    ErrorCode MODEL_FIELD_NOT_EXISTS = new ErrorCode(1_030_006_001, "内容模型字段不存在");
+    ErrorCode MODEL_NOT_EXISTS = new ErrorCode(1_030_006_001, "内容模型不存在");
 
-    // ========== 内部数据 3_013_000 ==========
-    ErrorCode CMS_INTERNAL_INVALID_URL = new ErrorCode(3_013_001, "处理内部资源地址失败：{0}");
-    ErrorCode CMS_INTERNAL_NOT_ALLOW_PARAM = new ErrorCode(3_013_001, "内部链接自定义参数不可使用固定参数(id)");
 
-    // ========== 文件管理 3_014_000 ==========
-    ErrorCode FILE_PATH_PARAM_ERROR = new ErrorCode(3_014_001, "目录参数错误：{0}");
+    // ========== 资源  1_030_007_000 ==========
+    ErrorCode RESOURCE_NOT_EXISTS = new ErrorCode(1_030_007_001, "CMS资源不存在");
+    // ========== 文件管理 1_030_007_200 ==========
+    ErrorCode FILE_PATH_PARAM_ERROR = new ErrorCode(1_030_007_201, "目录参数错误：{}");
+
+
+    // ========== 发布通道 1_030_008_000 ==========
+    ErrorCode PUBLISH_PIPE_NOT_EXISTS = new ErrorCode(1_030_008_001, "发布通道不存在");
+    ErrorCode PUBLISH_PIPE_CODE_EXISTS = new ErrorCode(1_030_008_002, "该发布通道编码已存在，请更换重试");
+
+    // ========== 扩展属性 1_030_009_000 ==========
+    ErrorCode CMS_INVALID_PROPERTY = new ErrorCode(1_030_009_001, "扩展属性[{}={}]校验失败");
+
+    // ========== 内部数据 1_030_010_000 ==========
+    ErrorCode CMS_INTERNAL_INVALID_URL = new ErrorCode(1_030_010_001, "处理内部资源地址失败：{}");
+    ErrorCode CMS_INTERNAL_NOT_ALLOW_PARAM = new ErrorCode(1_030_010_002, "内部链接自定义参数不可使用固定参数(id)");
+
+
+    // ========== 动态页面 1_030_011_000 ==========
+    ErrorCode DYNAMIC_PAGE_NOT_EXISTS = new ErrorCode(1_030_011_001, "动态模板不存在");
+    ErrorCode DYNAMIC_PAGE_DATA_CONFLICT = new ErrorCode(1_030_011_002, "数据[{}]冲突");
+    ErrorCode DYNAMIC_PAGE_MAP_CONFLICT = new ErrorCode(1_030_011_003, "数据[{}]冲突");
+
 }

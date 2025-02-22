@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.cms.service.template;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.template.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.template.CmsTemplateDO;
@@ -65,5 +67,5 @@ public interface CmsTemplateService {
     void updateTemplateContent(@Valid CmsTemplateSaveReqVO updateReqVO) throws IOException;
 
 
-
+    File findTemplateFile(CmsSiteDO site, String template, String publishPipeCode);
 }

@@ -112,6 +112,8 @@ public class CmsTemplateServiceImpl implements CmsTemplateService {
         clearTemplateStaticContentCache(template);
     }
 
+
+
     private static void backupFile(File file) throws IOException {
         String backupFileName = file.getName() + ".bak." + System.currentTimeMillis();
         File backupFile = new File(file.getParent(), backupFileName);
@@ -267,6 +269,18 @@ public class CmsTemplateServiceImpl implements CmsTemplateService {
         return templateFile;
     }
 
+    @Override
+    public File findTemplateFile(CmsSiteDO site, String templatePath, String publishPipeCode) {
+        if (StringUtils.isEmpty(templatePath)) {
+            return null;
+        }
 
+        String siteRoot = SiteUtils.getSiteRoot(site, publishPipeCode);
+        File templateFile = new File(siteRoot + CmsCoreConstants.TEMPLATE_DIRECTORY + templatePath);
+        if (!templateFile.exists() || !templateFile.isFile()) {
+            return null;
+        }
+        return templateFile;
+    }
 
 }

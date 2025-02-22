@@ -7,6 +7,7 @@ import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Object 工具类
@@ -77,6 +78,52 @@ public class ObjectUtils {
             }
         }
         return false;
+    }
+
+    /**
+     * 字符串如果为null则返回默认值
+     */
+    public static String toStr(Object obj, String defaultValue) {
+        return Objects.isNull(obj) ? defaultValue : obj.toString();
+    }
+
+    public static String toStr(Object obj) {
+        return toStr(obj, null);
+    }
+
+    /**
+     * 对象Object转指定格式
+     *
+     * @param obj 对象
+     * @param nonNullSupplier 非空转换器
+     * @param nullSupplier 空值转换器
+     */
+    public static <T> T nonNullOrElse(Object obj, Supplier<T> nonNullSupplier, Supplier<T> nullSupplier) {
+        if (Objects.isNull(obj)) {
+            return nullSupplier.get();
+        }
+        return nonNullSupplier.get();
+    }
+
+
+    /**
+     * 转长整数类型，默认返回null
+     */
+    public static Long toLong(Object obj) {
+        return toLong(obj, null);
+    }
+
+    /**
+     * 转长整数类型
+     */
+    public static Long toLong(Object obj, Long defaultV) {
+        return nonNullOrElse(obj, () -> {
+            try {
+                return Long.parseLong(obj.toString());
+            } catch (final NumberFormatException nfe) {
+                return defaultV;
+            }
+        }, () -> defaultV);
     }
 
 }

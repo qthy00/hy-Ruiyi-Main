@@ -35,7 +35,12 @@ public interface RedisKeyConstants {
      */
     String CMS_TEMPLATE_MONITOR = "cms:template:%s";
 
-
+    /**
+     * 模板信息缓存
+     * KEY 格式：cms:template:{key}
+     * VALUE 数据格式
+     */
+    String CMS_DYNAMIC_PAGE_MONITOR = "cms:dynamic_page:%s";
 
 
 }
