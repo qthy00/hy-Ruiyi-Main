@@ -13,7 +13,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnSubjectMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
@@ -61,7 +61,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     private CmsSectionService cmsSectionService;
 
     @Resource
-    private CmsContentMapper cmsContentMapper;
+    private CmsExamMapper cmsExamMapper;
 
     @Resource
     private CmsQuestionAssignMapper cmsQuestionAssignMapper;
@@ -153,7 +153,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
 
         // 同步更新信息分配表中的章节名
-        cmsContentMapper.updateSubjectName(updateObj.getId(), updateObj.getName());
+        cmsExamMapper.updateSubjectName(updateObj.getId(), updateObj.getName());
 
     }
 

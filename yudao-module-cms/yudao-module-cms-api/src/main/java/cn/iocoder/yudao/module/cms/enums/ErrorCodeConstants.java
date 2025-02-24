@@ -83,7 +83,13 @@ public interface ErrorCodeConstants {
 
     // ========== 模型  1_030_006_000 ==========
     ErrorCode MODEL_FIELD_NOT_EXISTS = new ErrorCode(1_030_006_001, "内容模型字段不存在");
-    ErrorCode MODEL_NOT_EXISTS = new ErrorCode(1_030_006_001, "内容模型不存在");
+    ErrorCode MODEL_NOT_EXISTS = new ErrorCode(1_030_006_002, "内容模型不存在");
+    ErrorCode MODEL_UNSUPPORTED_META_TYPE = new ErrorCode(1_030_006_003, "不支持的元数据模型类型：｛｝");
+    ErrorCode MODEL_META_TABLE_NOT_EXISTS = new ErrorCode(1_030_006_004, "数据库表‘{}’不存在");
+    ErrorCode MODEL_FIELD_CODE_DUPLICATE = new ErrorCode(1_030_006_005, "数据‘{}’冲突");
+    ErrorCode MODEL_FIELD_TYPE_LIMIT = new ErrorCode(1_030_006_006, "可用字段数量不足");
+    ErrorCode MODEL_FIELD_NAME_DUPLICATE = new ErrorCode(1_030_006_007, "数据字段名‘{}’冲突");
+    ErrorCode MODEL_DB_FIELD_NOT_EXISTS = new ErrorCode(1_030_006_007, "指定字段[{}]不存在");
 
 
     // ========== 资源  1_030_007_000 ==========
@@ -108,5 +114,6 @@ public interface ErrorCodeConstants {
     ErrorCode DYNAMIC_PAGE_NOT_EXISTS = new ErrorCode(1_030_011_001, "动态模板不存在");
     ErrorCode DYNAMIC_PAGE_DATA_CONFLICT = new ErrorCode(1_030_011_002, "数据[{}]冲突");
     ErrorCode DYNAMIC_PAGE_MAP_CONFLICT = new ErrorCode(1_030_011_003, "数据[{}]冲突");
+
 
 }

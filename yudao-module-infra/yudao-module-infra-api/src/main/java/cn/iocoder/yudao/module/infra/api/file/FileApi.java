@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.infra.api.file;
 
-import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.api.file.dto.FilePropertiesVO;
 
 import java.io.IOException;
 import java.security.NoSuchAlgorithmException;

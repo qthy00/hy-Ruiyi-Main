@@ -17,7 +17,7 @@ import java.util.function.Function;
 @Component(FixedDictType.BEAN_PREFIX + StaticSuffix.TYPE)
 public class StaticSuffix extends FixedDictType {
 
-    public static final String TYPE = "CMSStaticSuffix";
+    public static final String TYPE = "cms_statics_suffix";
 
     public static final String SHTML = "shtml";
 

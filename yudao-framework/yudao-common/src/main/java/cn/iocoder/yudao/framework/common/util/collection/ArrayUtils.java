@@ -81,4 +81,8 @@ public class ArrayUtils {
         }
         return -1;
     }
+
+    public static boolean contains(String searchStr, String... arr) {
+        return indexOf(searchStr, arr) > -1;
+    }
 }

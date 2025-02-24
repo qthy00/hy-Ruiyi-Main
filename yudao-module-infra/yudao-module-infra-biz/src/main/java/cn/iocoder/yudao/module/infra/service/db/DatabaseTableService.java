@@ -30,4 +30,5 @@ public interface DatabaseTableService {
      */
     TableInfo getTable(Long dataSourceConfigId, String tableName);
 
+    List<TableInfo> getTableList0(Long dataSourceConfigId, String name);
 }

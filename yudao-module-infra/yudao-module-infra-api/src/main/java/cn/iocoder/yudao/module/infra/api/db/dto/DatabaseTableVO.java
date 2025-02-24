@@ -1,0 +1,41 @@
+package cn.iocoder.yudao.module.infra.api.db.dto;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import lombok.Data;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/2/23 01:21
+ **/
+@Data
+public class DatabaseTableVO {
+
+    /**
+     * 数据库名
+     */
+    private String catalog;
+
+    /**
+     * 类型（TABLE_TYPE）
+     */
+    private String type;
+
+    /**
+     * 表名（TABLE_NAME ）
+     */
+    private String name;
+
+    /**
+     * 备注（REMARKS）
+     */
+    private String comment;
+
+    /**
+     * 表字段
+     */
+    private List<DBTableColumnVO> fields = new ArrayList<>();
+}

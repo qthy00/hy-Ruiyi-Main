@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.infra.api.file.vo;
+package cn.iocoder.yudao.module.infra.api.file.dto;
 
 import lombok.Data;
 

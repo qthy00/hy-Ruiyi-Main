@@ -1,18 +1,26 @@
 package cn.iocoder.yudao.framework.common.util.date;
 
 import cn.hutool.core.date.LocalDateTimeUtil;
+import org.apache.commons.lang3.LocaleUtils;
+import org.apache.commons.lang3.time.FastDateParser;
 
+import java.text.ParseException;
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
 
 /**
  * 时间工具类
  *
  * @author 芋道源码
  */
-public class DateUtils {
+public class DateUtils{
 
     /**
      * 时区 - 默认
@@ -27,6 +35,23 @@ public class DateUtils {
     public static final String FORMAT_YEAR_MONTH_DAY = "yyyy-MM-dd";
 
     public static final String FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND = "yyyy-MM-dd HH:mm:ss";
+
+    public static String YYYY_MM_DD = "yyyy-MM-dd";
+
+    public static String YYYYMMDD = "yyyyMMdd";
+
+    public static String YYYYMMDDHH = "yyyyMMddHH";
+
+    private static String[] DATE_PATTERNS = { "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM",
+            "yyyy/MM/dd", "yyyy/MM/dd HH:mm:ss", "yyyy/MM/dd HH:mm", "yyyy/MM", "yyyy.MM.dd", "yyyy.MM.dd HH:mm:ss",
+            "yyyy.MM.dd HH:mm", "yyyy.MM" };
+
+
+    public static DateTimeFormatter FORMAT_YYYY_MM_DD = DateTimeFormatter.ofPattern(YYYY_MM_DD);
+
+    public static DateTimeFormatter FORMAT_YYYYMMDDHH = DateTimeFormatter.ofPattern(YYYYMMDDHH);
+
+    public static DateTimeFormatter FORMAT_YYYYMMDD = DateTimeFormatter.ofPattern(YYYYMMDD);
 
     /**
      * 将 LocalDateTime 转换成 Date
@@ -155,5 +180,29 @@ public class DateUtils {
     public static final String parseDateToStr(final String format, final Date date) {
         return new SimpleDateFormat(format).format(date);
     }
+
+    /**
+     * 日期型字符串转化为日期 格式
+     */
+    public static Date parseDate(Object str) {
+        if (str == null || str.toString().trim().isEmpty()) {
+            return null;
+        }
+        // 将输入转换为字符串并去除首尾空格
+        String dateStr = str.toString().trim();
+
+        // 尝试使用每种日期格式进行解析
+        for (String pattern : DATE_PATTERNS) {
+            SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+            try {
+                return sdf.parse(dateStr);
+            } catch (ParseException e) {
+                // 如果解析失败，继续尝试下一个格式
+            }
+        }
+        // 如果所有格式都无法解析，抛出异常
+        throw new IllegalArgumentException("无法解析的日期格式: " + dateStr);
+    }
+
 
 }

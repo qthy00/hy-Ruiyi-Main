@@ -4,6 +4,8 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.ReflectUtil;
 
 import java.lang.reflect.Field;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -121,6 +123,40 @@ public class ObjectUtils {
             try {
                 return Long.parseLong(obj.toString());
             } catch (final NumberFormatException nfe) {
+                return defaultV;
+            }
+        }, () -> defaultV);
+    }
+
+    /**
+     * 转双精度浮点类型，默认返回null
+     */
+    public static Double toDouble(Object obj) {
+        return toDouble(obj, null);
+    }
+
+    /**
+     * 转双精度浮点类型
+     */
+    public static Double toDouble(Object obj, Double defaultV) {
+        return nonNullOrElse(obj, () -> {
+            try {
+                return Double.parseDouble(obj.toString());
+            } catch (final NumberFormatException nfe) {
+                return defaultV;
+            }
+        }, () -> defaultV);
+    }
+
+    public static LocalDateTime toLocalDateTime(Object obj) {
+        return toLocalDateTime(obj, null);
+    }
+
+    public static LocalDateTime toLocalDateTime(Object obj, LocalDateTime defaultV) {
+        return nonNullOrElse(obj, () -> {
+            try {
+                return LocalDateTime.parse(obj.toString());
+            } catch (DateTimeParseException e) {
                 return defaultV;
             }
         }, () -> defaultV);

@@ -43,4 +43,11 @@ public interface RedisKeyConstants {
     String CMS_DYNAMIC_PAGE_MONITOR = "cms:dynamic_page:%s";
 
 
+    /**
+     * 内容模型缓存
+     * KEY 格式：cms:model:{modelId}
+     * VALUE 数据格式
+     */
+    String CMS_MODEL_MONITOR = "cms:model:%s";
+
 }

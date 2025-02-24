@@ -1,16 +1,13 @@
 package cn.iocoder.yudao.module.cms.service.infohardwarecpu;
 
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.infohardwarecpu.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.infohardwarecpu.InfoHardwareCpuDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.infohardwarecpu.InfoHardwareCpuMapper;

@@ -19,4 +19,12 @@ public interface DataSourceEnum {
      */
     String SLAVE = "slave";
 
+    String BACKUP_REMARK_DELETE = "DELETE";
+
+
+    String BACKUP_TABLE_PREFIX = "b_";
+
+    int DELETED_YES = 1;
+
+    int DELETED_NO = 0;
 }

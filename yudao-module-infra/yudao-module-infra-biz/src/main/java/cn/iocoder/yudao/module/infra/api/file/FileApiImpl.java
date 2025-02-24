@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.infra.api.file;
 
-import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.api.file.dto.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.service.file.FileService;
 import cn.iocoder.yudao.module.infra.tools.file.hyReadTextToList_;
 import org.springframework.stereotype.Service;

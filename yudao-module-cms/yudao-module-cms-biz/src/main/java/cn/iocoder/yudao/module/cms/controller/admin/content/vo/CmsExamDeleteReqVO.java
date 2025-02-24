@@ -12,7 +12,7 @@ import java.util.List;
  **/
 @Schema(description = "CMS - 信息删除 Request VO")
 @Data
-public class CmsContentDeleteReqVO {
+public class CmsExamDeleteReqVO {
     @Schema(description = "所属表名")
     private String tableName;
 

@@ -1,5 +1,7 @@
-package cn.iocoder.yudao.module.cms.dal.dataobject.modelfield;
+package cn.iocoder.yudao.module.cms.dal.dataobject.model;
 
+import cn.iocoder.yudao.module.cms.dal.dto.FieldOptions;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
@@ -12,7 +14,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *
  * @author Lilia
  */
-@TableName("cms_model_field")
+@TableName(value = "cms_model_field", autoResultMap = true)
 @KeySequence("cms_model_field_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -52,9 +54,17 @@ public class CmsModelFieldDO extends BaseDO {
      */
     private String fieldType;
     /**
-     * 可选项配置
+     * 可选项
+     * 格式：
+     * 	{ 'type':'dict','value': "dict_type"}
+     *  { 'type':'text','value': "v1=label1\nv2=label2\n..."}
+     *   type:
+     * 	 dict = 数据字典，例如：cms_content_status
+     *   text = 自定义格式：<名称=值>
+     *
      */
-    private String options;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private FieldOptions options;
     /**
      * 默认值
      */
@@ -70,6 +80,13 @@ public class CmsModelFieldDO extends BaseDO {
     /**
      * 校验规则
      */
-    private String validations;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private List<Map<String, Object>> validations;
+
+    /**
+     * 字段值
+     */
+    @TableField(exist = false)
+    private String value;
 
 }

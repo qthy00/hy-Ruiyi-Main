@@ -9,16 +9,11 @@ import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterRe
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
-import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
-import org.apache.velocity.runtime.directive.contrib.For;
-import org.checkerframework.checker.units.qual.A;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,7 +48,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     private CmsSectionMapper cmsSectionMapper;
 
     @Resource
-    private CmsContentMapper cmsContentMapper;
+    private CmsExamMapper cmsExamMapper;
 
     @Resource
     private CmsSectionService cmsSectionService;
@@ -102,7 +97,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
         CmsChapterDO updateObj = BeanUtils.toBean(updateReqVO, CmsChapterDO.class);
         cmsChapterMapper.updateById(updateObj);
         // 同步更新信息分配表中的章节名
-        cmsContentMapper.updateChapterName(updateReqVO.getId(), updateReqVO.getName());
+        cmsExamMapper.updateChapterName(updateReqVO.getId(), updateReqVO.getName());
     }
 
     @Override
@@ -167,8 +162,8 @@ public class CmsChapterServiceImpl implements CmsChapterService {
                 .toList();
 
         // 批量获取题目数量
-        Map<Long, Object> chapterIdToTotalMap = cmsContentMapper.selectTotalCountByChapterIds(chapterIds);
-        Map<Long, Object> sectionIdToTotalMap = cmsContentMapper.selectTotalCountBySectionIds(sectionIds);
+        Map<Long, Object> chapterIdToTotalMap = cmsExamMapper.selectTotalCountByChapterIds(chapterIds);
+        Map<Long, Object> sectionIdToTotalMap = cmsExamMapper.selectTotalCountBySectionIds(sectionIds);
 
         // 按章节分组的小节
         List<AppCmsSectionRespVO> sectionResp = allSections.stream().map(section -> {

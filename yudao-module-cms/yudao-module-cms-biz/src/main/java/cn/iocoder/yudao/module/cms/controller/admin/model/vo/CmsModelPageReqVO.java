@@ -15,26 +15,8 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @ToString(callSuper = true)
 public class CmsModelPageReqVO extends PageParam {
 
-    @Schema(description = "模型分类", example = "2")
-    private String ownerType;
-
-    @Schema(description = "模型分类关联ID", example = "3263")
-    private String ownerId;
 
     @Schema(description = "模型名称", example = "赵六")
     private String name;
-
-    @Schema(description = "唯一标识编码")
-    private String code;
-
-    @Schema(description = "模型数据保存表名", example = "张三")
-    private String tableName;
-
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
-
-    @Schema(description = "备注", example = "你说的对")
-    private String remark;
 
 }

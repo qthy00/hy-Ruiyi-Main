@@ -13,7 +13,7 @@ import java.util.List;
  **/
 @Schema(description = "管理后台 - 软件类资讯表 - 正常信息新增/修改 Request VO")
 @Data
-public class CmsContentNewsSaveReqVO {
+public class CmsNewsSaveReqVO {
 
     @Schema(description = "所属表名")
     private String tableName;

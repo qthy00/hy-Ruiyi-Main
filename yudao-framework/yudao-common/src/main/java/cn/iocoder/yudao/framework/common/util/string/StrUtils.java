@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.framework.common.util.string;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.StrPool;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
@@ -8,6 +7,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.text.MessageFormat;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -230,16 +230,7 @@ public class StrUtils{
         return sb.toString();
     }
 
-    /**
-     * * 判断一个对象数组是否为空
-     *
-     * @param objects
-     *            要判断的对象数组
-     ** @return true：为空 false：非空
-     */
-    public static boolean isEmpty(Object[] objects) {
-        return Objects.isNull(objects) || (objects.length == 0);
-    }
+
 
     /**
      * 格式化路径，去掉`../`、`./`等类似路径避免文件泄露
@@ -334,5 +325,116 @@ public class StrUtils{
         return map;
     }
 
+
+    public static String firstNotBlankStr(String... strArr) {
+        return filterFirst(StringUtils::isNotBlank, strArr);
+    }
+
+    /**
+     * 获取符合条件的第一个字符串
+     *
+     * @param predicate
+     * @param strArr
+     * @return
+     */
+    public static String filterFirst(Predicate<String> predicate, String... strArr) {
+        if (isEmpty(strArr)) {
+            return null;
+        }
+        for (int i = 0; i < strArr.length; i++) {
+            if (predicate.test(strArr[i])) {
+                return strArr[i];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * * 判断一个Collection是否为空， 包含List，Set，Queue
+     *
+     * @param coll
+     *            要判断的Collection
+     * @return true：为空 false：非空
+     */
+    public static boolean isEmpty(Collection<?> coll) {
+        return Objects.isNull(coll) || coll.isEmpty();
+    }
+
+    /**
+     * * 判断一个Collection是否非空，包含List，Set，Queue
+     *
+     * @param coll
+     *            要判断的Collection
+     * @return true：非空 false：空
+     */
+    public static boolean isNotEmpty(Collection<?> coll) {
+        return !isEmpty(coll);
+    }
+
+    /**
+     * * 判断一个对象数组是否为空
+     *
+     * @param objects
+     *            要判断的对象数组
+     ** @return true：为空 false：非空
+     */
+    public static boolean isEmpty(Object[] objects) {
+        return Objects.isNull(objects) || (objects.length == 0);
+    }
+
+    /**
+     * * 判断一个对象数组是否非空
+     *
+     * @param objects
+     *            要判断的对象数组
+     * @return true：非空 false：空
+     */
+    public static boolean isNotEmpty(Object[] objects) {
+        return !isEmpty(objects);
+    }
+
+    /**
+     * * 判断一个Map是否为空
+     *
+     * @param map
+     *            要判断的Map
+     * @return true：为空 false：非空
+     */
+    public static boolean isEmpty(Map<?, ?> map) {
+        return Objects.isNull(map) || map.isEmpty();
+    }
+
+    /**
+     * * 判断一个Map是否为空
+     *
+     * @param map
+     *            要判断的Map
+     * @return true：非空 false：空
+     */
+    public static boolean isNotEmpty(Map<?, ?> map) {
+        return !isEmpty(map);
+    }
+
+    /**
+     * * 判断一个字符串是否为空串
+     *
+     * @param str
+     *            String
+     * @return true：为空 false：非空
+     */
+    public static boolean isEmpty(String str) {
+        return Objects.isNull(str) || StringUtils.EMPTY.equals(str.trim());
+    }
+
+    /**
+     * * 判断一个字符串是否为非空串
+     *
+     * @param str
+     *            String
+     * @return true：非空串 false：空串
+     */
+    public static boolean isNotEmpty(String str) {
+        return !isEmpty(str);
+    }
 
 }

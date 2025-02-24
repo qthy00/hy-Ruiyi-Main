@@ -8,7 +8,7 @@ import lombok.Data;
  * @date 2025/1/6 21:26
  **/
 @Data
-public class CmsContentAssignReqVO {
+public class CmsExamAssignReqVO {
 
     private Long categoryId;
 

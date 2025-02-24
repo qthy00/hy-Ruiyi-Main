@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Mapper
 public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
@@ -34,4 +35,10 @@ public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
     @Update("UPDATE system_dict_type SET deleted = 1, deleted_time = #{deletedTime} WHERE id = #{id}")
     void updateToDelete(@Param("id") Long id, @Param("deletedTime") LocalDateTime deletedTime);
 
+    default List<DictTypeDO> selectListForCms(){
+        return selectList(new LambdaQueryWrapperX<DictTypeDO>()
+                .like(DictTypeDO::getType, "cms_")
+                .eq(DictTypeDO::getStatus, true)
+                .orderByAsc(DictTypeDO::getId));
+    }
 }

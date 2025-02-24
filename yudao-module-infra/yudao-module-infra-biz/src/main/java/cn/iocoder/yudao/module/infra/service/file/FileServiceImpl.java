@@ -12,7 +12,7 @@ import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO;
-import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.api.file.dto.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;

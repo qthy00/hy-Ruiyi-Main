@@ -1,12 +1,12 @@
-package cn.iocoder.yudao.module.cms.dal.mysql.modelfield;
+package cn.iocoder.yudao.module.cms.dal.mysql.model;
 
 import java.util.*;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.cms.dal.dataobject.modelfield.CmsModelFieldDO;
+import cn.iocoder.yudao.module.cms.controller.admin.model.vo.CmsModelFieldPageReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelFieldDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
@@ -18,11 +18,25 @@ import org.apache.ibatis.annotations.Mapper;
 public interface CmsModelFieldMapper extends BaseMapperX<CmsModelFieldDO> {
 
     default List<CmsModelFieldDO> selectListByModelId(Long modelId) {
-        return selectList(CmsModelFieldDO::getModelId, modelId);
+        return selectList(new LambdaQueryWrapperX<CmsModelFieldDO>()
+                .eq(CmsModelFieldDO::getModelId, modelId)
+                .orderByAsc(CmsModelFieldDO::getSortFlag)
+                .orderByAsc(CmsModelFieldDO::getId));
     }
+
+
+
 
     default int deleteByModelId(Long modelId) {
         return delete(CmsModelFieldDO::getModelId, modelId);
     }
 
-}
+    default PageResult<CmsModelFieldDO> selectPage(CmsModelFieldPageReqVO pageReqVO){
+        return selectPage(pageReqVO, new LambdaQueryWrapperX<CmsModelFieldDO>()
+                .eq(CmsModelFieldDO::getModelId, pageReqVO.getModelId())
+                .likeIfPresent(CmsModelFieldDO::getName, pageReqVO.getName())
+                .likeIfPresent(CmsModelFieldDO::getCode, pageReqVO.getCode())
+                .orderByAsc(CmsModelFieldDO::getSortFlag)
+                .orderByAsc(CmsModelFieldDO::getId));
+    }
+}

@@ -44,4 +44,7 @@ public class CmsModelRespVO {
     @ExcelProperty("备注")
     private String remark;
 
+    @Schema(description = "是否为默认表")
+    @ExcelProperty("是否为默认表")
+    private Boolean isDefaultTable;
 }

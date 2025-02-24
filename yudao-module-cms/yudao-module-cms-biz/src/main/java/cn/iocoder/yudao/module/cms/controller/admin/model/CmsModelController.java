@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.model;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.service.model.IMetaControlType;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -8,7 +10,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
 import java.util.*;
@@ -27,10 +28,9 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.cms.controller.admin.model.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.modelfield.CmsModelFieldDO;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 
-@Tag(name = "管理后台 - 内容模型")
+@Tag(name = "管理后台 - 元数据模型")
 @RestController
 @RequestMapping("/cms/model")
 @Validated
@@ -39,11 +39,45 @@ public class CmsModelController {
     @Resource
     private CmsModelService modelService;
 
+    @Resource
+    private List<IMetaControlType> controlTypes;
+
+    @GetMapping("/controls")
+    @Operation(summary = "元数据字段控件列表")
+    @PreAuthorize("@ss.hasPermission('cms:model:query')")
+    public CommonResult<List<Map<String, String>>> getControlTypeOptions() {
+        List<Map<String, String>> list = controlTypes.stream().map(t ->
+                Map.of("id", t.getType(), "name", t.getName())
+        ).toList();
+        return success(list);
+    }
+
+    @GetMapping("/tables")
+    @Operation(summary = "获得模型数据表")
+    @Parameter(name = "type", description = "类型", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:model:query')")
+    public CommonResult<List<String>> getModel(@RequestParam("type") String type) {
+        List<String> list = modelService.listModelDataTables(type);
+        return success(list);
+    }
+
+    @GetMapping("/table-fields")
+    @Operation(summary = "查询扩展模型数据保存表字段")
+    @Parameter(name = "modelId", description = "模型ID", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:model:query')")
+    public CommonResult<List<String>> getModelTableFields(@RequestParam("modelId") Long modelId) {
+        CmsModelRespVO model = modelService.getCmsModel(modelId);
+        List<String> list = modelService.listModelTableFields(model);
+        return success(list);
+    }
+
+
     @PostMapping("/create")
     @Operation(summary = "创建内容模型")
     @PreAuthorize("@ss.hasPermission('cms:model:create')")
     public CommonResult<Long> createModel(@Valid @RequestBody CmsModelSaveReqVO createReqVO) {
-        return success(modelService.createModel(createReqVO));
+        Long siteId = ServletUtils.getCurrentSite();
+        return success(modelService.createModel(createReqVO, siteId));
     }
 
     @PutMapping("/update")
@@ -68,8 +102,7 @@ public class CmsModelController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:model:query')")
     public CommonResult<CmsModelRespVO> getModel(@RequestParam("id") Long id) {
-        CmsModelDO model = modelService.getModel(id);
-        return success(BeanUtils.toBean(model, CmsModelRespVO.class));
+        return success(modelService.getCmsModel(id));
     }
 
     @GetMapping("/page")
@@ -91,16 +124,6 @@ public class CmsModelController {
         // 导出 Excel
         ExcelUtils.write(response, "内容模型.xls", "数据", CmsModelRespVO.class,
                         BeanUtils.toBean(list, CmsModelRespVO.class));
-    }
-
-    // ==================== 子表（内容模型字段） ====================
-
-    @GetMapping("/model-field/list-by-model-id")
-    @Operation(summary = "获得内容模型字段列表")
-    @Parameter(name = "modelId", description = "所属模型ID")
-    @PreAuthorize("@ss.hasPermission('cms:model:query')")
-    public CommonResult<List<CmsModelFieldDO>> getModelFieldListByModelId(@RequestParam("modelId") Long modelId) {
-        return success(modelService.getModelFieldListByModelId(modelId));
     }
 
 }

@@ -52,4 +52,6 @@ public class CmsModelDO extends BaseDO {
      */
     private String remark;
 
+    @TableField(exist = false)
+    private Boolean isDefaultTable;
 }

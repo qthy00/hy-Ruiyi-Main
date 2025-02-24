@@ -1,12 +1,13 @@
 package cn.iocoder.yudao.module.cms.service.model;
 
 import java.util.*;
+
+import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.model.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.modelfield.CmsModelFieldDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelFieldDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * 内容模型 Service 接口
@@ -15,13 +16,15 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
  */
 public interface CmsModelService {
 
+    MetaModel getMetaModel(Long modelId);
+
     /**
      * 创建内容模型
      *
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createModel(@Valid CmsModelSaveReqVO createReqVO);
+    Long createModel(@Valid CmsModelSaveReqVO createReqVO, Long siteId);
 
     /**
      * 更新内容模型
@@ -44,6 +47,7 @@ public interface CmsModelService {
      * @return 内容模型
      */
     CmsModelDO getModel(Long id);
+    CmsModelRespVO getCmsModel(Long id);
 
     /**
      * 获得内容模型分页
@@ -63,4 +67,15 @@ public interface CmsModelService {
      */
     List<CmsModelFieldDO> getModelFieldListByModelId(Long modelId);
 
+    /**
+     * 获得内容模型数据表名
+     *
+     * @param type 类型
+     * @return 内容模型数据表列表
+     */
+    List<String> listModelDataTables(String type);
+    /**
+     * 模型数据表字段
+     */
+    List<String> listModelTableFields(CmsModelRespVO model);
 }
