@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.*;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.template.ITemplateType;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.template.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.template.CmsTemplateDO;
@@ -68,4 +69,13 @@ public interface CmsTemplateService {
 
 
     File findTemplateFile(CmsSiteDO site, String template, String publishPipeCode);
+
+    ITemplateType getTemplateType(String typeId);
+    /**
+     * 清理站点所有模板静态化缓存
+     *
+     * @param siteId 站点ID
+     * @param sitePath 站点目录
+     */
+    void clearSiteAllTemplateStaticContentCache(Long siteId, String sitePath);
 }

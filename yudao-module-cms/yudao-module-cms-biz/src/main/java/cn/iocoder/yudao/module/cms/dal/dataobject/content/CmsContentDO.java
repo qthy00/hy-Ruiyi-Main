@@ -93,6 +93,18 @@ public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
      */
     private String titleStyle;
     /**
+     * 封面图
+     */
+    @TableField(exist = false)
+    private String logo;
+
+    /**
+     * 封面图字段
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private List<String> images;
+
+    /**
      * 来源
      */
     private String source;
@@ -249,11 +261,7 @@ public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
      * 属性4
      */
     private String prop4;
-    /**
-     * 封面图字段
-     */
-    @TableField(typeHandler = JacksonTypeHandler.class)
-    private List<String> images;
+
 
     public boolean isLock() {
         return YesOrNo.isYes(getIsLock());

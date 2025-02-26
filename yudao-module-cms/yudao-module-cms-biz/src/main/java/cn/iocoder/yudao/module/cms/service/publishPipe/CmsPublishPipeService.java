@@ -78,4 +78,15 @@ public interface CmsPublishPipeService {
      * @return 结果列表
      */
     List<CmsPublishPipeDO> getAllPublishPipes(Long siteId);
+
+    /**
+     * 获取发布通道属性值
+     *
+     * @param propKey 发布通道属性唯一标识
+     * @param publishPipeCode 发布通道编码
+     * @param props 数据集合
+     * @return 属性值
+     */
+    String getPublishPipePropValue(String propKey, String publishPipeCode, Map<String, Map<String, Object>> props);
+
 }

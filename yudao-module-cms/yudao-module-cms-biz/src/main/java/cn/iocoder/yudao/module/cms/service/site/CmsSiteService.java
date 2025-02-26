@@ -60,4 +60,6 @@ public interface CmsSiteService {
     CmsSiteDO getCurrentSite(Long siteId);
 
     void updateById(CmsSiteDO site);
+
+    void updateSiteExtends(@Valid CmsSiteExtendSaveReqVO reqVO);
 }

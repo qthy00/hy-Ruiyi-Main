@@ -31,6 +31,8 @@ public interface ErrorCodeConstants {
 
     // ========== 站点管理 1_030_002_000 ==========
     ErrorCode SITE_NOT_EXISTS = new ErrorCode(1_030_002_001, "无站点数据");
+    ErrorCode SITE_NAME_OR_PATH_EXISTS = new ErrorCode(1_030_002_002, "该站点名称或路径已存在");
+    ErrorCode SITE_PATH_EXISTS = new ErrorCode(1_030_002_003, "站点目录已存在");
 
     //========== 栏目配置 1_030_003_000 ==========
     ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "栏目管理不存在");
@@ -72,6 +74,8 @@ public interface ErrorCodeConstants {
     ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(1_030_004_002, "用户反馈不存在");
     ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(1_030_004_003, "专区管理不存在");
     ErrorCode CONTENT_NOT_EXISTS = new ErrorCode(1_030_004_004, "所操作的信息不存在");
+    ErrorCode DATA_NOT_FOUND_BY_ID = new ErrorCode(1_030_004_005, "指定ID[{}:{}]数据不存在");
+    ErrorCode UNSUPPORTED_CONTENT_TYPE = new ErrorCode(1_030_004_006, "不支持的内容类型：{}");
 
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_005, "试题-待确认答案表（采集数据）不存在");
 
@@ -79,6 +83,7 @@ public interface ErrorCodeConstants {
     // ========== 模板  1_030_005_000 ==========
     ErrorCode TEMPLATE_NOT_EXISTS = new ErrorCode(1_030_005_001, "模板管理不存在");
     ErrorCode TEMPLATE_PATH_EXISTS = new ErrorCode(1_030_005_002, "模板文件已存在或路径被占用");
+    ErrorCode TEMPLATE_EMPTY = new ErrorCode(1_030_005_003, "模板未配置或模板文件不存在：｛｝");
 
 
     // ========== 模型  1_030_006_000 ==========
@@ -94,6 +99,10 @@ public interface ErrorCodeConstants {
 
     // ========== 资源  1_030_007_000 ==========
     ErrorCode RESOURCE_NOT_EXISTS = new ErrorCode(1_030_007_001, "CMS资源不存在");
+    ErrorCode CMS_RESOURCE_UNSUPPORTED_TYPE = new ErrorCode(1_030_010_003, "不支持的资源类型：{}");
+
+
+
     // ========== 文件管理 1_030_007_200 ==========
     ErrorCode FILE_PATH_PARAM_ERROR = new ErrorCode(1_030_007_201, "目录参数错误：{}");
 
@@ -101,6 +110,7 @@ public interface ErrorCodeConstants {
     // ========== 发布通道 1_030_008_000 ==========
     ErrorCode PUBLISH_PIPE_NOT_EXISTS = new ErrorCode(1_030_008_001, "发布通道不存在");
     ErrorCode PUBLISH_PIPE_CODE_EXISTS = new ErrorCode(1_030_008_002, "该发布通道编码已存在，请更换重试");
+    ErrorCode PUBLISH_PIPE_NOT_AVAILABLE = new ErrorCode(1_030_008_002, "无可用发布通道");
 
     // ========== 扩展属性 1_030_009_000 ==========
     ErrorCode CMS_INVALID_PROPERTY = new ErrorCode(1_030_009_001, "扩展属性[{}={}]校验失败");
@@ -108,12 +118,26 @@ public interface ErrorCodeConstants {
     // ========== 内部数据 1_030_010_000 ==========
     ErrorCode CMS_INTERNAL_INVALID_URL = new ErrorCode(1_030_010_001, "处理内部资源地址失败：{}");
     ErrorCode CMS_INTERNAL_NOT_ALLOW_PARAM = new ErrorCode(1_030_010_002, "内部链接自定义参数不可使用固定参数(id)");
+    ErrorCode CMS_INTERNAL_UNSUPPORTED_TYPE = new ErrorCode(1_030_010_003, "不支持的内部数据类型：{}");
 
 
     // ========== 动态页面 1_030_011_000 ==========
     ErrorCode DYNAMIC_PAGE_NOT_EXISTS = new ErrorCode(1_030_011_001, "动态模板不存在");
     ErrorCode DYNAMIC_PAGE_DATA_CONFLICT = new ErrorCode(1_030_011_002, "数据[{}]冲突");
     ErrorCode DYNAMIC_PAGE_MAP_CONFLICT = new ErrorCode(1_030_011_003, "数据[{}]冲突");
+
+
+    // ========== 异步任务 1_030_012_000 ==========
+    ErrorCode ASYNC_TASK_RUNNING = new ErrorCode(1_030_012_001, "任务“{}”正在运行中");
+
+
+    // ========== 页面部件 1_030_013_000 ==========
+    ErrorCode PAGE_WIDGET_NOT_EXISTS = new ErrorCode(1_030_013_001, "页面部件不存在");
+    ErrorCode PAGE_WIDGET_DATA_CONFLICT = new ErrorCode(1_030_013_001, "数据[{}]冲突");
+
+
+    // ========== 广告 1_030_014_000 ==========
+    ErrorCode ADVERTISEMENT_NOT_EXISTS = new ErrorCode(1_030_014_001, "广告不存在");
 
 
 }

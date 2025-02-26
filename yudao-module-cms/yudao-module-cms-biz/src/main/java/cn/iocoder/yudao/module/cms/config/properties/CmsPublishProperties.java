@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * @author Lilia
- * @Description
+ * @Description CMS发布配置
  * @date 2025/2/17 20:58
  **/
 @Getter
@@ -30,7 +30,7 @@ public class CmsPublishProperties {
      */
     private String strategy;
 
-    //private final AsyncProperties.Pool pool = new AsyncProperties.Pool();
-    //
-    //private final AsyncProperties.Shutdown shutdown = new AsyncProperties.Shutdown();
+    private final AsyncProperties.Pool pool = new AsyncProperties.Pool();
+
+    private final AsyncProperties.Shutdown shutdown = new AsyncProperties.Shutdown();
 }

@@ -112,7 +112,7 @@ public class CmsContentPageReqVO extends PageParam {
     private String publishPipeProps;
 
     @Schema(description = "链接标志")
-    private String linkFlag;
+    private Boolean linkFlag;
 
     @Schema(description = "跳转链接", example = "https://www.qthy.cc")
     private String redirectUrl;

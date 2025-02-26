@@ -3,11 +3,16 @@ package cn.iocoder.yudao.module.cms.config;
 import cn.iocoder.yudao.module.cms.config.properties.CmsProperties;
 import cn.iocoder.yudao.module.cms.config.properties.CmsPublishProperties;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
+import cn.iocoder.yudao.module.cms.publish.CmsStaticizeService;
+import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
+import cn.iocoder.yudao.module.cms.publish.strategies.ThreadPoolPublishStrategy;
 import cn.iocoder.yudao.module.cms.utils.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SpringUtil;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.mapstruct.ap.shaded.freemarker.cache.FileTemplateLoader;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +21,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Collection;
 
 /**
  * @author Lilia
@@ -95,9 +101,9 @@ public class CmsConfig implements WebMvcConfigurer {
     //    }
     //}
 
-    //@Bean
-    //@ConditionalOnMissingBean(IPublishStrategy.class)
-    //public IPublishStrategy publishStrategy(CMSPublishProperties publishProperties, CmsStaticizeService cmsStaticizeService) {
-    //    return new ThreadPoolPublishStrategy(publishProperties, cmsStaticizeService);
-    //}
+    @Bean
+    @ConditionalOnMissingBean(IPublishStrategy.class)
+    public IPublishStrategy publishStrategy(CmsPublishProperties publishProperties, CmsStaticizeService cmsStaticizeService) {
+        return new ThreadPoolPublishStrategy(publishProperties, cmsStaticizeService);
+    }
 }

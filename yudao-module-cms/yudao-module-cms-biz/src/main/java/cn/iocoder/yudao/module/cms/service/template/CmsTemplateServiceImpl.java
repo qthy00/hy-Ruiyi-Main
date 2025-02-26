@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.cms.dal.redis.TemplateMonitoredDAO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.cms.template.ITemplateType;
 import cn.iocoder.yudao.module.cms.utils.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import cn.iocoder.yudao.module.cms.controller.admin.template.vo.*;
@@ -53,6 +55,9 @@ public class CmsTemplateServiceImpl implements CmsTemplateService {
 
     @Resource
     private CmsPublishPipeService publishPipeService;
+
+    @Resource
+    private  Map<String, ITemplateType> templateTypes;
 
     @Override
     public Long createTemplate(CmsTemplateSaveReqVO createReqVO) throws IOException {
@@ -122,7 +127,7 @@ public class CmsTemplateServiceImpl implements CmsTemplateService {
 
     private void clearTemplateStaticContentCache(CmsTemplateDO template) {
         CmsSiteDO site = siteService.getSite(template.getSiteId());
-        String templateKey = SiteUtils.getTemplateKey(site, template.getPublishPipeCode(), template.getPath());
+        String templateKey = SiteUtils.getTemplateKey(site.getPath(), template.getPublishPipeCode(), template.getPath());
         clearTemplateStaticContentCache(templateKey);
     }
 
@@ -159,7 +164,7 @@ public class CmsTemplateServiceImpl implements CmsTemplateService {
         CmsSiteDO site = siteService.getSite(siteId);
         List<CmsTemplateDO> templates = templateMapper.selectListByIds(ids, siteId);
         for (CmsTemplateDO template : templates) {
-            String templateKey = SiteUtils.getTemplateKey(site, template.getPublishPipeCode(), template.getPath());
+            String templateKey = SiteUtils.getTemplateKey(site.getPath(), template.getPublishPipeCode(), template.getPath());
             clearTemplateStaticContentCache(templateKey);
         }
     }
@@ -281,6 +286,20 @@ public class CmsTemplateServiceImpl implements CmsTemplateService {
             return null;
         }
         return templateFile;
+    }
+
+    @Override
+    public ITemplateType getTemplateType(String typeId) {
+        return templateTypes.get(ITemplateType.BEAN_NAME_PREFIX + typeId);
+    }
+
+    @Override
+    public void clearSiteAllTemplateStaticContentCache(Long siteId, String sitePath) {
+        List<CmsTemplateDO> dbTemplates = templateMapper.selectListByIds(null, siteId);
+        dbTemplates.forEach(template -> {
+            String templateKey = SiteUtils.getTemplateKey(sitePath, template.getPublishPipeCode(), template.getPath());
+            clearTemplateStaticContentCache(templateKey);
+        });
     }
 
 }

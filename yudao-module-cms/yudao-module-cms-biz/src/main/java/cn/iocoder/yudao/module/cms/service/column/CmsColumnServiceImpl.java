@@ -11,10 +11,14 @@ import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
+import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +52,8 @@ import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
 @Validated
 @Slf4j
 public class CmsColumnServiceImpl implements CmsColumnService {
+    @Resource
+    private CmsSiteService siteService;
 
     @Resource
     private CmsColumnMapper cmsColumnMapper;
@@ -203,6 +209,40 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         }
         return respVO;
     }
+
+
+    @Override
+    public CmsColumnDO getCatalog(Long id) {
+        CmsColumnDO columnDO = cmsColumnMapper.selectById(id);
+        if(columnDO == null){
+            throw exception(COLUMN_MANAGER_NOT_EXISTS);
+        }
+        return columnDO;
+    }
+
+    @Override
+    public List<CmsColumnDO> selectListBySiteId(Long siteId) {
+        return cmsColumnMapper.selectList(new LambdaQueryWrapperX<CmsColumnDO>()
+                .eq(CmsColumnDO::getSiteId, siteId));
+    }
+
+    @Override
+    public String getCatalogLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
+        CmsSiteDO site = siteService.getSite(catalog.getSiteId());
+        return CatalogUtils.getCatalogLink(site, catalog, pageIndex, publishPipeCode, isPreview);
+    }
+
+    @Override
+    public String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
+        CmsSiteDO site = siteService.getSite(catalog.getSiteId());
+        return CatalogUtils.getCatalogListLink(site, catalog, pageIndex, publishPipeCode, isPreview);
+    }
+
+    @Override
+    public List<CmsColumnDO> selectListByQuery(LambdaQueryWrapper<CmsColumnDO> query) {
+        return cmsColumnMapper.selectList(query);
+    }
+
 
     @Override
     public List<CmsColumnDO> getColumnManagerList(CmsColumnListReqVO listReqVO) {
@@ -453,6 +493,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     public Long getLastId(Long siteId) {
         return cmsColumnMapper.selectLastId(siteId);
     }
+
 
     private Long getParentIdByName(String parentName) {
         //如果parentName为空，则为顶级栏目

@@ -12,7 +12,10 @@ import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +34,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -40,6 +44,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  *
  * @author Lilia
  */
+@Slf4j
 @Service
 @Validated
 public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
@@ -95,9 +100,9 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
         FileExUtils.mkdirs(siteRoot + "html"); // 静态文件目录
         FileExUtils.mkdirs(siteRoot + CmsCoreConstants.TEMPLATE_DIRECTORY); // 模板文件目录
         // 默认首页模板
-        //site.getPublishPipeProps(publishPipe.getCode())
-        //        .put(PublishPipeProp_IndexTemplate.KEY, "index" + TemplateSuffix.getValue());
-        site.setPublishPipeProps(publishPipe.getCode(), PublishPipeProp_IndexTemplate.KEY, "index" + TemplateSuffix.getValue());
+        site.getPublishPipeProps(publishPipe.getCode())
+                .put(PublishPipeProp_IndexTemplate.KEY, "index" + TemplateSuffix.getValue());
+        //site.setPublishPipeProps(publishPipe.getCode(), PublishPipeProp_IndexTemplate.KEY, "index" + TemplateSuffix.getValue());
         siteService.updateById(site);
         siteDAO.delete(site.getId());
 
@@ -189,4 +194,24 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
     public List<CmsPublishPipeDO> getAllPublishPipes(Long siteId) {
         return publishPipeMapper.selectList(siteId, null);
     }
+
+    @Override
+    public String getPublishPipePropValue(String propKey, String publishPipeCode, Map<String, Map<String, Object>> props) {
+        String value;
+        if (props != null) {
+            value = MapUtils.getString(props.get(publishPipeCode), propKey);
+            if (StringUtils.isNotEmpty(value)) {
+                return value;
+            }
+        }
+        Optional<CmsPublishPipeProp> opt = this.publishPipeProps.stream()
+                .filter(p -> p.getKey().equals(propKey)).findFirst();
+        if (opt.isPresent()) {
+            return opt.get().getDefaultValue();
+        } else {
+            log.warn("Unknown publish pipe prop: {}", propKey);
+        }
+        return null;
+    }
+
 }

@@ -1,0 +1,194 @@
+package cn.iocoder.yudao.module.cms.job;
+
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.ASYNC_TASK_RUNNING;
+
+/**
+ * @author Lilia
+ * @Description 异步任务管理器
+ * @date 2025/2/25 20:52
+ **/
+@Component
+public class AsyncTaskManager {
+
+    private final long ExpireSeconds = 60;
+
+    private static final ThreadLocal<AsyncTask> CURRENT = new ThreadLocal<>();
+
+    private static final ConcurrentHashMap<String, AsyncTask> asyncTaskMap = new ConcurrentHashMap<>();
+
+    @Resource(name = CmsJobConfiguration.CMS_THREAD_POOL_TASK_EXECUTOR)
+    private ThreadPoolTaskExecutor taskExecutor;
+
+    AsyncTaskManager() {
+        Executors.newScheduledThreadPool(1).scheduleAtFixedRate(() -> {
+            asyncTaskMap.entrySet().removeIf(next -> next.getValue().isExpired(ExpireSeconds));
+        }, ExpireSeconds, ExpireSeconds, TimeUnit.SECONDS);
+    }
+
+    /**
+     * 提交异步任务，提供任务进度监控，中断操作
+     */
+    public synchronized void execute(AsyncTask asyncTask) {
+        if (StringUtils.isEmpty(asyncTask.getTaskId())) {
+            asyncTask.setTaskId(this.generateTaskId());
+        }
+        AsyncTask task = asyncTaskMap.get(asyncTask.getTaskId());
+        if (task != null && task.isAlive()) {
+            throw exception(ASYNC_TASK_RUNNING, asyncTask.getTaskId());
+        }
+        asyncTaskMap.put(asyncTask.getTaskId(), asyncTask);
+        asyncTask.ready();
+        this.taskExecutor.execute(asyncTask);
+    }
+
+    /**
+     * 提交异步任务
+     */
+    public void execute(Runnable runnable) {
+        this.taskExecutor.execute(runnable);
+    }
+
+    /**
+     * 获取任务信息
+     *
+     * @param taskId 任务ID
+     * @return AsyncTask
+     */
+    public AsyncTask getTask(String taskId) {
+        return asyncTaskMap.get(taskId);
+    }
+
+    /**
+     * 获取任务列表
+     *
+     * @return taskList
+     */
+    public List<AsyncTask> getTaskList() {
+        return new ArrayList<>(asyncTaskMap.values());
+    }
+
+    /**
+     * 生成任务ID
+     *
+     * @return taskId
+     */
+    private String generateTaskId() {
+        return IdUtils.randomUUID();
+    }
+
+    public synchronized void removeById(String taskId) {
+        AsyncTask task = this.getTask(taskId);
+        if (Objects.isNull(task)) {
+            return;
+        }
+        boolean isRunning = task.getStatus() == TaskStatus.RUNNING || task.getStatus() == TaskStatus.READY;
+        if(isRunning){
+            throw exception(ASYNC_TASK_RUNNING, taskId);
+        }
+        asyncTaskMap.remove(taskId);
+    }
+
+    public synchronized void cancel(String taskId) {
+        AsyncTask task = asyncTaskMap.get(taskId);
+        if (Objects.nonNull(task)) {
+            task.interrupt();
+        }
+    }
+
+    /**
+     * 获取线程池信息
+     */
+    public ThreadPoolTaskExecutor getThreadPool() {
+        return this.taskExecutor;
+    }
+
+    protected static void setCurrent(AsyncTask task) {
+        CURRENT.set(task);
+    }
+
+    protected static void removeCurrent() {
+        CURRENT.remove();
+    }
+
+    public static void checkInterrupt() throws InterruptedException {
+        AsyncTask task = CURRENT.get();
+        if (Objects.nonNull(task)) {
+            task.checkInterrupt();
+        }
+    }
+
+    public static String addErrMessage(String message) {
+        AsyncTask task = CURRENT.get();
+        if (Objects.nonNull(task)) {
+            task.addErrorMessage(message);
+        }
+        return message;
+    }
+
+    public static void setTaskPercent(int percent) {
+        AsyncTask task = CURRENT.get();
+        if (Objects.nonNull(task)) {
+            task.setPercent(percent);
+        }
+    }
+
+    public static void setTaskMessage(String msg) {
+        AsyncTask task = CURRENT.get();
+        if (Objects.nonNull(task)) {
+            task.setProgressMessage(msg);
+        }
+    }
+
+    public static void setTaskProgressInfo(int percent, String msg) {
+        AsyncTask task = CURRENT.get();
+        if (Objects.nonNull(task)) {
+            task.setProgressInfo(percent, msg);
+        }
+    }
+
+    public static void completed(String msg) {
+        AsyncTask task = CURRENT.get();
+        if (Objects.nonNull(task)) {
+            if (StringUtils.isEmpty(msg)) {
+                msg = "任务执行成功";
+            }
+            task.setProgressInfo(100, msg);
+        }
+    }
+
+    public static void completed() {
+        completed(null);
+    }
+
+    /**
+     * 设置进度条数据，进度增加剩余进度的十分之一
+     */
+    public static void setTaskTenPercentProgressInfo(String msg) {
+        AsyncTask task = CURRENT.get();
+        if (Objects.nonNull(task)) {
+            task.setProgressInfo(task.getPercent() + (100 - task.getPercent()) / 10, msg);
+        }
+    }
+
+    public static int getTaskProgressPercent() {
+        AsyncTask task = CURRENT.get();
+        if (Objects.nonNull(task)) {
+            return task.getPercent();
+        }
+        return 0;
+    }
+}

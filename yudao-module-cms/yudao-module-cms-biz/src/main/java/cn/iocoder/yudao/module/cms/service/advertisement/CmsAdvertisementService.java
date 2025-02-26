@@ -1,0 +1,56 @@
+package cn.iocoder.yudao.module.cms.service.advertisement;
+
+import java.util.*;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsAdvertisementDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+
+/**
+ * 广告 Service 接口
+ *
+ * @author Lilia
+ */
+public interface CmsAdvertisementService {
+
+    /**
+     * 创建广告
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createAdvertisement(@Valid CmsAdvertisementSaveReqVO createReqVO);
+
+    /**
+     * 更新广告
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateAdvertisement(@Valid CmsAdvertisementSaveReqVO updateReqVO);
+
+    /**
+     * 删除广告
+     *
+     * @param id 编号
+     */
+    void deleteAdvertisement(Long id);
+    void removeByAdSpaceId(Long adSpaceId);
+    /**
+     * 获得广告
+     *
+     * @param id 编号
+     * @return 广告
+     */
+    CmsAdvertisementDO getAdvertisement(Long id);
+
+    /**
+     * 获得广告分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 广告分页
+     */
+    PageResult<CmsAdvertisementDO> getAdvertisementPage(CmsAdvertisementPageReqVO pageReqVO);
+
+
+}

@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.mq;
+package cn.iocoder.yudao.module.cms.publish;
 
 /**
  * @author Lilia

@@ -1,10 +1,8 @@
 package cn.iocoder.yudao.module.cms.config;
 
-import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.utils.SpringUtil;
 import cn.iocoder.yudao.module.infra.api.config.ConfigApi;
 import cn.iocoder.yudao.module.system.fixed.FixedConfig;
-import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 import org.apache.commons.lang3.StringUtils;
 

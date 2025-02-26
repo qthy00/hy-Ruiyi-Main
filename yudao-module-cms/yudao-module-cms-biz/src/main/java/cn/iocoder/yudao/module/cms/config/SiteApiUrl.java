@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.config;
 
-import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.utils.SpringUtil;
 import cn.iocoder.yudao.module.infra.api.config.ConfigApi;
 import cn.iocoder.yudao.module.system.fixed.FixedConfig;
@@ -14,11 +13,11 @@ import org.springframework.stereotype.Component;
  **/
 @Component(FixedConfig.BEAN_PREFIX + SiteApiUrl.ID)
 public class SiteApiUrl extends FixedConfig{
-    public static final String ID = "SiteApiUrl";
+    public static final String ID = "cms.site.api.url";
 
     private static final ConfigApi configApi = SpringUtil.getBean(ConfigApi.class);
 
-    private static final String DEFAULT_VALUE = "http://localhost:38080/admin-api";
+    private static final String DEFAULT_VALUE = "http://localhost:38080/admin-api/";
 
     public SiteApiUrl() {
         super(ID, "站点API域名地址", DEFAULT_VALUE, null);

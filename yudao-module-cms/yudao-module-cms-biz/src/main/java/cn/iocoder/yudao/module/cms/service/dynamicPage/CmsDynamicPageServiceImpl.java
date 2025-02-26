@@ -2,8 +2,10 @@ package cn.iocoder.yudao.module.cms.service.dynamicPage;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.dynamicPage.DynamicPageFrontController;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.template.CmsTemplateService;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
@@ -170,7 +172,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
 
             // 生成静态页面
             // 模板ID = 通道:站点目录:模板文件名
-            String templateKey = SiteUtils.getTemplateKey(site, publishPipeCode, templatePath);
+            String templateKey = SiteUtils.getTemplateKey(site.getPath(), publishPipeCode, templatePath);
             TemplateContext templateContext = new TemplateContext(templateKey, preview, publishPipeCode);
             // init template datamode
             TemplateUtils.initGlobalVariables(site, templateContext);
@@ -192,6 +194,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
             this.catchException(SiteUtils.getSiteLink(site, publishPipeCode, preview), response, e);
         }
     }
+
 
 
     private void checkDynamicPage(CmsDynamicPageDO dynamicPage) {
@@ -238,5 +241,29 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
             // TODO 通过发布通道属性配置错误页面
         }
     }
+
+
+    @Override
+    public void beforeSiteDelete(Long siteId) {
+        int pageSize = 500;
+        try{
+            // 删除友链数据
+            long total = dynamicPageMapper.selectCount(new LambdaQueryWrapperX<CmsDynamicPageDO>()
+                    .eq(CmsDynamicPageDO::getSiteId, siteId));
+
+            for(long i = 0; i * pageSize < total; i++){
+                AsyncTaskManager.setTaskProgressInfo((int) (i * pageSize * 100 / total),
+                        "正在删除自定义动态模板页面数据：" + (i * pageSize) + "/" + total);
+
+                dynamicPageMapper.delete(new LambdaQueryWrapperX<CmsDynamicPageDO>()
+                        .eq(CmsDynamicPageDO::getSiteId, siteId)
+                        .last("limit " + pageSize));
+            }
+        }catch (Exception e) {
+            AsyncTaskManager.addErrMessage("删除自定义动态模板页面数据错误：" + e.getMessage());
+            log.error("Delete dynamic page failed on site[{}] delete.", siteId);
+        }
+    }
+
 
 }

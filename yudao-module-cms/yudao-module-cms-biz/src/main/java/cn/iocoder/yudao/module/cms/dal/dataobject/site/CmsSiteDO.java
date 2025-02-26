@@ -22,7 +22,7 @@ import org.apache.commons.lang3.StringUtils;
  *
  * @author 叶福东
  */
-@TableName("cms_website")
+@TableName(value = "cms_website", autoResultMap = true)
 @KeySequence("cms_website_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -63,10 +63,6 @@ public class CmsSiteDO extends BaseDO {
      */
     private String path;
 
-    /**
-     * 网站目录（唯一）
-     */
-    private String dir;
     /**
      * 续费日期
      */
@@ -110,17 +106,13 @@ public class CmsSiteDO extends BaseDO {
      */
     private String seoTitle;
 
+
     /**
      * 发布通道配置
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
-    private String publishPipeProps;
+    private Map<String, Map<String, Object>> publishPipeProps;
 
-    /**
-     * 扩展属性配置
-     */
-    @TableField(exist = false)
-    private Map<String, Map<String, Object>> props;
 
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, String> configProps;
@@ -132,60 +124,26 @@ public class CmsSiteDO extends BaseDO {
         return configProps;
     }
 
-    public Map<String, Map<String, Object>> getPublishPipeProps() {
-        PublishPipeMapTypeHandler typeHandler = new PublishPipeMapTypeHandler(PublishPipeMapTypeHandler.class);
-        Map<String, Map<String, Object>> parse = typeHandler.parse(this.publishPipeProps);
-
-        if(parse != null){
-            this.props = parse;
+    public Map<String, Object> getPublishPipeProps(String publishPipeCode) {
+        if (this.publishPipeProps == null) {
+            this.publishPipeProps = new HashMap<>();
         }
-        return this.props;
+        return this.publishPipeProps.computeIfAbsent(publishPipeCode, k -> new HashMap<>());
     }
 
-    public void setPublishPipeProps(String publishPipeCode, String key, String value){
-        PublishPipeMapTypeHandler typeHandler = new PublishPipeMapTypeHandler(PublishPipeMapTypeHandler.class);
-        Map<String, Map<String, Object>> parse = typeHandler.parse(this.publishPipeProps);
-
-        if(parse != null){
-            this.props = parse;
-        }
-        Map<String, Object> map = this.props.computeIfAbsent(publishPipeCode, k -> new HashMap<>());
-        map.put(key, value);
-        this.publishPipeProps = typeHandler.toJson(this.props);
-    }
 
     public String getIndexTemplate(String publishPipeCode) {
-        return PublishPipeProp_IndexTemplate.getValue(publishPipeCode, this.props);
+        return PublishPipeProp_IndexTemplate.getValue(publishPipeCode, this.publishPipeProps);
     }
 
     public String getStaticSuffix(String publishPipeCode) {
-        return PublishPipeProp_StaticSuffix.getValue(publishPipeCode, this.props);
+        return PublishPipeProp_StaticSuffix.getValue(publishPipeCode, this.publishPipeProps);
     }
 
     public String getUrl(String publishPipeCode) {
-        String ppUrl = PublishPipeProp_SiteUrl.getValue(publishPipeCode, this.props);
+        String ppUrl = PublishPipeProp_SiteUrl.getValue(publishPipeCode, this.publishPipeProps);
         ppUrl = StringUtils.appendIfMissing(ppUrl, "/");
         return Objects.requireNonNullElse(ppUrl, StringUtils.EMPTY);
-    }
-
-
-    public static class PublishPipeMapTypeHandler extends AbstractJsonTypeHandler<Map<String, Map<String, Object>>> {
-        public PublishPipeMapTypeHandler(Class<?> type) {
-            super(type);
-        }
-
-        public PublishPipeMapTypeHandler(Class<?> type, Field field) {
-            super(type, field);
-        }
-        @Override
-        public Map<String, Map<String, Object>> parse(String json) {
-            return JsonUtils.parseMap(json, new TypeReference<Map<String, Map<String, Object>>>() {});
-        }
-
-        @Override
-        public String toJson(Map<String, Map<String, Object>> map) {
-            return JsonUtils.toJsonString(map);
-        }
     }
 
 }

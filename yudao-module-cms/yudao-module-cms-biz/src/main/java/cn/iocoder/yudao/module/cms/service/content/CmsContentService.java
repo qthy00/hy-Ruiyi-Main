@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.content;
 import java.util.*;
 
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -56,4 +57,7 @@ public interface CmsContentService {
      */
     PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO);
 
+    String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview);
+
+    PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query);
 }

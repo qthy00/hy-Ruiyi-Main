@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 
@@ -63,12 +64,6 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
                 .eqIfPresent(CmsContentDO::getSeoTitle, reqVO.getSeoTitle())
                 .eqIfPresent(CmsContentDO::getSeoKeywords, reqVO.getSeoKeywords())
                 .eqIfPresent(CmsContentDO::getSeoDescription, reqVO.getSeoDescription())
-                .eqIfPresent(CmsContentDO::getProp1, reqVO.getProp1())
-                .eqIfPresent(CmsContentDO::getProp2, reqVO.getProp2())
-                .eqIfPresent(CmsContentDO::getProp3, reqVO.getProp3())
-                .eqIfPresent(CmsContentDO::getProp4, reqVO.getProp4())
-                .eqIfPresent(CmsContentDO::getImages, reqVO.getImages())
                 .orderByDesc(CmsContentDO::getId));
     }
-
 }

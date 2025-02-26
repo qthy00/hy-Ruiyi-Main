@@ -114,12 +114,12 @@ public class SiteUtils {
     /**
      * 获取模板相对项目资源根目录（ResourceRoot）的路径
      *
-     * @param site 站点
+     * @param sitePath 站点目录
      * @param publishPipeCode 发布通道编码
      * @param template 模板文件路径，相对于站点模板目录路径
      */
-    public static String getTemplateKey(CmsSiteDO site, String publishPipeCode, String template) {
-        return site.getPath() + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY + template;
+    public static String getTemplateKey(String sitePath, String publishPipeCode, String template) {
+        return sitePath + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY + template;
     }
 
     public static String getSiteTemplatePath(String sitePath, String publishPipeCode) {

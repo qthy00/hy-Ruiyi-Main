@@ -5,6 +5,7 @@ import java.util.*;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -101,4 +102,22 @@ public interface CmsColumnService {
     boolean removeGoods(CmsCateAddGoodsReqVO reqVO);
 
     Long getLastId(Long siteId);
+
+    CmsColumnDO getCatalog(Long id);
+
+    List<CmsColumnDO> selectListBySiteId(Long siteId);
+
+    /**
+     * 获取栏目链接
+     *
+     * @param catalog
+     * @param publishPipeCode
+     * @param isPreview
+     * @return
+     */
+    String getCatalogLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview);
+
+    String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview);
+
+    List<CmsColumnDO> selectListByQuery(LambdaQueryWrapper<CmsColumnDO> query);
 }

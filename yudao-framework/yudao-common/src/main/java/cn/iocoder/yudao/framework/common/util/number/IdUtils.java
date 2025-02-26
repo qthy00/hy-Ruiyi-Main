@@ -2,6 +2,7 @@ package cn.iocoder.yudao.framework.common.util.number;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * @author Lilia
@@ -41,4 +42,14 @@ public class IdUtils {
     public static boolean validate(Long id) {
         return id != null && id > 0;
     }
+
+    /**
+     * 获取随机UUID
+     *
+     * @return 随机UUID
+     */
+    public static String randomUUID() {
+        return UUID.randomUUID().toString();
+    }
+
 }

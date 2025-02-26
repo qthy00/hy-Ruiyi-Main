@@ -4,8 +4,6 @@ import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.module.infra.api.websocket.WebSocketSenderApi;
 import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
 import cn.iocoder.yudao.module.spider.mq.message.collection.CollectionMessage;
-//import cn.iocoder.yudao.module.spider.service.task.SpiderTaskService;
-//import cn.iocoder.yudao.module.spider.service.tasklist.TaskListService;
 import cn.iocoder.yudao.module.system.service.notify.NotifySendService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -29,12 +27,6 @@ public class CollectionConsumer {
 
     @Resource
     private NotifySendService notifySendService;
-
-    //@Resource
-    //private TaskListService taskListService;
-
-    //@Resource
-    //private SpiderTaskService taskService;
 
     @Resource
     private WebSocketSenderApi webSocketSenderApi;

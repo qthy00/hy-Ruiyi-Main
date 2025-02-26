@@ -5,7 +5,10 @@ package cn.iocoder.yudao.module.search.constant;
  * @Description
  * @date 2025/1/20 22:56
  **/
-public class CmsSearchConstant {
+public interface CmsSearchConstant {
+    // 索引库名前缀
+    public static final String SEARCH_SOURCE_PREFIX = "cms:";
+
     // 索引库名
     public static final String QUESTION_INDEX_NAME = "question";
 
@@ -20,5 +23,14 @@ public class CmsSearchConstant {
     public static final int SEGMENTS = 4;
     // 64 位指纹每段位数
     public static final int BITS_PER_SEGMENT = 16;
+
+
+    static String indexName(String uniqueId) {
+        return "cc_" + uniqueId;
+    }
+
+    static String generateSearchSource(Long siteId) {
+        return SEARCH_SOURCE_PREFIX + siteId;
+    }
 
 }

@@ -2,10 +2,11 @@ package cn.iocoder.yudao.module.cms.controller.admin.site;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
-import lombok.extern.java.Log;
-import org.checkerframework.checker.index.qual.IndexFor;
+import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
+import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -14,7 +15,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
 import java.util.*;
@@ -55,12 +55,6 @@ public class CmsSiteController {
     @Resource
     private CmsPublishPipeService publishPipeService;
 
-    @PostMapping("/create")
-    @Operation(summary = "创建网站管理")
-    @PreAuthorize("@ss.hasPermission('cms:site:create')")
-    public CommonResult<Long> createSite(@Valid @RequestBody CmsSiteSaveReqVO createReqVO) {
-        return success(siteService.createSite(createReqVO));
-    }
 
     /**
      * 获取当前站点数据
@@ -89,6 +83,24 @@ public class CmsSiteController {
         return success(Map.of("siteId", site.getId(), "siteName", site.getName()));
     }
 
+
+    @GetMapping("/page")
+    @Operation(summary = "查询站点数据列表")
+    @PreAuthorize("@ss.hasPermission('cms:site:query')")
+    public CommonResult<PageResult<CmsSiteRespVO>> getSitePage(@Valid CmsSitePageReqVO pageReqVO) {
+        PageResult<CmsSiteDO> pageResult = siteService.getSitePage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, CmsSiteRespVO.class));
+    }
+
+
+    @PostMapping("/create")
+    @Operation(summary = "创建网站管理")
+    @PreAuthorize("@ss.hasPermission('cms:site:create')")
+    public CommonResult<Long> createSite(@Valid @RequestBody CmsSiteSaveReqVO createReqVO) {
+        return success(siteService.createSite(createReqVO));
+    }
+
+
     @PutMapping("/update")
     @Operation(summary = "更新网站管理")
     @PreAuthorize("@ss.hasPermission('cms:site:update')")
@@ -109,7 +121,7 @@ public class CmsSiteController {
 
 
     @GetMapping("/get")
-    @Operation(summary = "获得网站管理")
+    @Operation(summary = "获取站点详情")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:site:query')")
     public CommonResult<CmsSiteRespVO> getSite(@RequestParam("id") Long id) {
@@ -122,13 +134,7 @@ public class CmsSiteController {
         return success(respVO);
     }
 
-    @GetMapping("/page")
-    @Operation(summary = "获得网站管理分页")
-    @PreAuthorize("@ss.hasPermission('cms:site:query')")
-    public CommonResult<PageResult<CmsSiteRespVO>> getSitePage(@Valid CmsSitePageReqVO pageReqVO) {
-        PageResult<CmsSiteDO> pageResult = siteService.getSitePage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CmsSiteRespVO.class));
-    }
+
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出网站管理 Excel")
@@ -161,4 +167,24 @@ public class CmsSiteController {
     }
 
 
+
+    @GetMapping("/get-extend")
+    @Operation(summary = "获取站点扩展配置数据")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('cms:site:query')")
+    public CommonResult<Map<String, Object>> getSiteExtends(@RequestParam("id") Long id) {
+        CmsSiteDO site = siteService.getSite(id);
+        Map<String, Object> respVO = ConfigPropertyUtils.parseConfigProps(site.getConfigProps(), CmsPropertyService.UseType.Site);
+        respVO.put("PreviewPrefix", SiteUtils.getResourcePreviewPrefix(site));
+        return success(respVO);
+    }
+
+
+    @PutMapping("/update-extend")
+    @Operation(summary = "保存站点扩展配置数据")
+    @PreAuthorize("@ss.hasPermission('cms:site:update')")
+    public CommonResult<Boolean> updateSiteExtends(@Valid @RequestBody CmsSiteExtendSaveReqVO reqVO) {
+        siteService.updateSiteExtends(reqVO);
+        return success(true);
+    }
 }

@@ -58,4 +58,6 @@ public interface CmsDynamicPageService {
     void generateDynamicPage(String requestURI, Long siteId, String publishPipeCode, Boolean preview,
                              Map<String, String> parameters, HttpServletResponse response)
             throws IOException;
+
+    void beforeSiteDelete(Long siteId);
 }

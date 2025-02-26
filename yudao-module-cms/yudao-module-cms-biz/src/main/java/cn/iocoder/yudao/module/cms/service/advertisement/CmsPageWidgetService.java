@@ -1,0 +1,55 @@
+package cn.iocoder.yudao.module.cms.service.advertisement;
+
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+
+/**
+ * 页面部件 Service 接口
+ *
+ * @author Lilia
+ */
+public interface CmsPageWidgetService {
+
+    /**
+     * 创建页面部件
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createPageWidget(@Valid CmsPageWidgetSaveReqVO createReqVO);
+    void savePageWidget(CmsPageWidgetDO pageWidgetEntity);
+    /**
+     * 更新页面部件
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updatePageWidget(@Valid CmsPageWidgetSaveReqVO updateReqVO);
+    void editPageWidget(CmsPageWidgetDO pageWidgetEntity);
+    /**
+     * 删除页面部件
+     *
+     * @param id 编号
+     */
+    void deletePageWidget(Long id);
+
+    /**
+     * 获得页面部件
+     *
+     * @param id 编号
+     * @return 页面部件
+     */
+    CmsPageWidgetDO getPageWidget(Long id);
+
+    /**
+     * 获得页面部件分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 页面部件分页
+     */
+    PageResult<CmsPageWidgetDO> getPageWidgetPage(CmsPageWidgetPageReqVO pageReqVO);
+
+
+
+}

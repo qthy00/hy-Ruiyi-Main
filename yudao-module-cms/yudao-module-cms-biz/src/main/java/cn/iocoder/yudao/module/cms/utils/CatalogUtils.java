@@ -1,8 +1,12 @@
 package cn.iocoder.yudao.module.cms.utils;
 
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.config.SiteApiUrl;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
+import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Catalog;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Objects;
@@ -38,8 +42,7 @@ public class CatalogUtils {
     }
 
     public static String getCatalogAncestors(CmsColumnDO parent, Long catalogId) {
-        //return getCatalogAncestors(Objects.isNull(parent) ? null : parent.getAncestors(), catalogId);
-        return "";
+        return getCatalogAncestors(Objects.isNull(parent) ? null : parent.getParentList(), catalogId);
     }
 
     /**
@@ -49,11 +52,10 @@ public class CatalogUtils {
      * @return
      */
     public static Long getTopCatalog(CmsColumnDO catalog) {
-        //if (catalog.getId().toString().equals(catalog.getAncestors())) {
-        //    return catalog.getCatalogId();
-        //}
-        //return Long.valueOf(catalog.getAncestors().substring(0, catalog.getAncestors().indexOf(ANCESTORS_SPLITTER)));
-        return 0L;
+        if (catalog.getId().toString().equals(catalog.getParentList())) {
+            return catalog.getId();
+        }
+        return Long.valueOf(catalog.getParentList().substring(0, catalog.getParentList().indexOf(ANCESTORS_SPLITTER)));
     }
 
     /**
@@ -67,44 +69,42 @@ public class CatalogUtils {
      * @return
      */
     public static String getCatalogLink(CmsSiteDO site, CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
-        //if (catalog.getCatalogType().equals(CatalogType_Link.ID)) {
-        //    return InternalUrlUtils.getActualUrl(catalog.getRedirectUrl(), publishPipeCode, isPreview);
-        //}
-        //if (isPreview) {
-        //    String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getCatalogId(),
-        //            publishPipeCode, pageIndex);
-        //    return BackendContext.getValue() + catalogPath;
-        //}
-        //if (catalog.isStaticize()) {
-        //    return site.getUrl(publishPipeCode) + catalog.getPath();
-        //} else {
-        //    String catalogPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getCatalogId(),
-        //            publishPipeCode, pageIndex);
-        //    return site.getUrl(publishPipeCode) + catalogPath;
-        //}
-        return "";
+        if (catalog.getCatalogType().equals(CatalogType_Link.ID)) {
+            return InternalUrlUtils.getActualUrl(catalog.getRedirectUrl(), publishPipeCode, isPreview);
+        }
+        if (isPreview) {
+            String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getId(),
+                    publishPipeCode, pageIndex);
+            return SiteApiUrl.getValue() + catalogPath;
+        }
+        if (catalog.isStaticize()) {
+            return site.getUrl(publishPipeCode) + catalog.getClassUrl();
+        } else {
+            String catalogPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getId(),
+                    publishPipeCode, pageIndex);
+            return site.getUrl(publishPipeCode) + catalogPath;
+        }
     }
 
     public static String getCatalogListLink(CmsSiteDO site, CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
-        //if (catalog.getCatalogType().equals(CatalogType_Link.ID)) {
-        //    return InternalUrlUtils.getActualUrl(catalog.getRedirectUrl(), publishPipeCode, isPreview);
-        //}
-        //if (isPreview) {
-        //    String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getCatalogId(),
-        //            publishPipeCode, pageIndex);
-        //    return BackendContext.getValue() + catalogPath + "&list=Y";
-        //}
-        //if (catalog.isStaticize()) {
-        //    String link = site.getUrl(publishPipeCode) + catalog.getPath();
-        //    if (StringUtils.isNotEmpty(catalog.getIndexTemplate(publishPipeCode))) {
-        //        link = link + (pageIndex > 1 ? "list_" + pageIndex : "list") + StringUtils.DOT + site.getStaticSuffix(publishPipeCode);
-        //    }
-        //    return link;
-        //} else {
-        //    String catalogPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getCatalogId(),
-        //            publishPipeCode, pageIndex);
-        //    return site.getUrl(publishPipeCode) + catalogPath + "&list=Y";
-        //}
-        return "";
+        if (catalog.getCatalogType().equals(CatalogType_Link.ID)) {
+            return InternalUrlUtils.getActualUrl(catalog.getRedirectUrl(), publishPipeCode, isPreview);
+        }
+        if (isPreview) {
+            String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getId(),
+                    publishPipeCode, pageIndex);
+            return SiteApiUrl.getValue() + catalogPath + "&list=Y";
+        }
+        if (catalog.isStaticize()) {
+            String link = site.getUrl(publishPipeCode) + catalog.getClassUrl();
+            if (StringUtils.isNotEmpty(catalog.getIndexTemplate(publishPipeCode))) {
+                link = link + (pageIndex > 1 ? "list_" + pageIndex : "list") + StrUtils.DOT + site.getStaticSuffix(publishPipeCode);
+            }
+            return link;
+        } else {
+            String catalogPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getId(),
+                    publishPipeCode, pageIndex);
+            return site.getUrl(publishPipeCode) + catalogPath + "&list=Y";
+        }
     }
 }
