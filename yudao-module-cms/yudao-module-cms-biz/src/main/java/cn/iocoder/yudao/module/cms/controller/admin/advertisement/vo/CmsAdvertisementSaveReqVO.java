@@ -14,10 +14,6 @@ public class CmsAdvertisementSaveReqVO {
     @Schema(description = "ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "19593")
     private Long id;
 
-    @Schema(description = "所属站点ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "23466")
-    @NotNull(message = "所属站点ID不能为空")
-    private Long siteId;
-
     @Schema(description = "所属广告位ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "29807")
     @NotNull(message = "所属广告位ID不能为空")
     private Long adSpaceId;
@@ -36,10 +32,6 @@ public class CmsAdvertisementSaveReqVO {
 
     @Schema(description = "关键词")
     private String keywords;
-
-    @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
-    private Boolean status;
 
     @Schema(description = "上线时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "上线时间不能为空")

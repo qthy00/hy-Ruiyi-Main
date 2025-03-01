@@ -1,0 +1,22 @@
+package cn.iocoder.yudao.module.cms.utils;
+
+import java.time.Instant;
+
+/**
+ * @author Lilia
+ * @Description 排序工具类
+ * @date 2025/2/28 18:03
+ **/
+public class SortUtils {
+
+    private static long currentOrder = Instant.now().getEpochSecond();
+
+    public static synchronized long getDefaultSortValue() {
+        if (Instant.now().getEpochSecond() <= currentOrder) {
+            currentOrder++;
+        } else {
+            currentOrder = Instant.now().getEpochSecond();
+        }
+        return currentOrder * 100;
+    }
+}

@@ -20,7 +20,6 @@ public class CmsPageWidgetSaveReqVO {
 
 
     @Schema(description = "页面部件类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotEmpty(message = "页面部件类型不能为空")
     private String type;
 
     @Schema(description = "名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.advertisement;
 
 import cn.iocoder.yudao.module.cms.fixed.PageWidgetStatus;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
+import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.impl.AdSpacePageWidgetType;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.advertisement.CmsPageWidgetMapper;
+
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -33,6 +36,9 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
 
     @Resource
     private AdSpacePageWidgetType pageWidgetType;
+
+    @Resource
+    private Map<String, IPageWidgetType> pageWidgetTypes;
 
     @Override
     public void savePageWidget(CmsPageWidgetDO pageWidgetEntity) {
@@ -96,12 +102,25 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
 
     @Override
     public CmsPageWidgetDO getPageWidget(Long id) {
-        return pageWidgetMapper.selectById(id);
+        CmsPageWidgetDO widgetDO = pageWidgetMapper.selectById(id);
+        if(widgetDO == null){
+            throw exception(PAGE_WIDGET_NOT_EXISTS);
+        }
+        return widgetDO;
     }
 
     @Override
     public PageResult<CmsPageWidgetDO> getPageWidgetPage(CmsPageWidgetPageReqVO pageReqVO) {
         return pageWidgetMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public IPageWidgetType getPageWidgetType(String type) {
+        IPageWidgetType pwt = pageWidgetTypes.get(IPageWidgetType.BEAN_NAME_PREFIX + type);
+        if(pwt == null){
+            throw exception(UNSUPPORTED_PAGE_WIDGET_TYPE, type);
+        }
+        return pwt;
     }
 
 

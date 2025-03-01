@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.advertisement;
 
+import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
@@ -50,6 +51,8 @@ public interface CmsPageWidgetService {
      */
     PageResult<CmsPageWidgetDO> getPageWidgetPage(CmsPageWidgetPageReqVO pageReqVO);
 
-
-
+    /**
+     * 获取指定页面部件类型
+     */
+    IPageWidgetType getPageWidgetType(String type);
 }

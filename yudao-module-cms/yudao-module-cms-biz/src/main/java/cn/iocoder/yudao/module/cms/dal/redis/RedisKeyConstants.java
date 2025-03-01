@@ -50,4 +50,25 @@ public interface RedisKeyConstants {
      */
     String CMS_MODEL_MONITOR = "cms:model:%s";
 
+    /**
+     * 广告信息缓存
+     * KEY 格式：cms:adv-ids
+     * VALUE 数据格式
+     */
+    String CMS_AD_MONITOR = "cms:adv-ids";
+
+    /**
+     * 敏感词缓存
+     * KEY 格式：cms:sensitive_word:{type}
+     * VALUE 数据格式
+     */
+    String CMS_SENSITIVE_WORD_MONITOR = "cms:sensitive_word:%s";
+
+    /**
+     * 易错词缓存
+     * KEY 格式：cms:err_prone_word
+     * VALUE 数据格式
+     */
+    String CMS_ERR_PRONE_WORD_MONITOR = "cms:err_prone_word";
+
 }

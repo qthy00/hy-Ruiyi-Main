@@ -134,10 +134,29 @@ public interface ErrorCodeConstants {
     // ========== 页面部件 1_030_013_000 ==========
     ErrorCode PAGE_WIDGET_NOT_EXISTS = new ErrorCode(1_030_013_001, "页面部件不存在");
     ErrorCode PAGE_WIDGET_DATA_CONFLICT = new ErrorCode(1_030_013_001, "数据[{}]冲突");
+    ErrorCode UNSUPPORTED_PAGE_WIDGET_TYPE = new ErrorCode(1_030_013_001, "不支持的页面部件类型：{}");
 
 
     // ========== 广告 1_030_014_000 ==========
     ErrorCode ADVERTISEMENT_NOT_EXISTS = new ErrorCode(1_030_014_001, "广告不存在");
+
+
+    // ========== 词汇管理 1_030_014_000 ==========
+    ErrorCode TAG_WORD_GROUP_NOT_EXISTS = new ErrorCode(1_030_015_001, "标签词组不存在");
+    ErrorCode TAG_WORD_NOT_EXISTS = new ErrorCode(1_030_015_002, "标签词不存在");
+    ErrorCode SENSITIVE_WORD_NOT_EXISTS = new ErrorCode(1_030_015_003, "敏感词不存在");
+    ErrorCode HOT_WORD_GROUP_NOT_EXISTS = new ErrorCode(1_030_015_004, "热词分组不存在");
+    ErrorCode HOT_WORD_NOT_EXISTS = new ErrorCode(1_030_015_005, "热词不存在");
+    ErrorCode ERROR_PRONE_WORD_NOT_EXISTS = new ErrorCode(1_030_015_006, "易错词不存在");
+    ErrorCode TAG_WORD_GROUP_CODE_EXISTS = new ErrorCode(1_030_015_007, "分组编码{}已存在");
+    ErrorCode ERROR_PRONE_WORD_WORD_EXISTS = new ErrorCode(1_030_015_008, "该易错词{}已存在");
+    ErrorCode SENSITIVE_WORD_WORD_EXISTS = new ErrorCode(1_030_015_009, "该敏感词{}已存在");
+    ErrorCode TAG_WORD_WORD_EXISTS = new ErrorCode(1_030_015_010, "TAG词{}已存在");
+    ErrorCode HOT_WORD_WORD_EXISTS = new ErrorCode(1_030_015_011, "热词{}已存在");
+
+
+
+
 
 
 }

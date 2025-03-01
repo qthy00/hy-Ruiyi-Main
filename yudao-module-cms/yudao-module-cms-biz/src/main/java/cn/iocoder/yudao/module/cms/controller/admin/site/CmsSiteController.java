@@ -168,7 +168,7 @@ public class CmsSiteController {
 
 
 
-    @GetMapping("/get-extend")
+    @GetMapping("/extends")
     @Operation(summary = "获取站点扩展配置数据")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:site:query')")
@@ -180,7 +180,7 @@ public class CmsSiteController {
     }
 
 
-    @PutMapping("/update-extend")
+    @PutMapping("/extends/{siteId}")
     @Operation(summary = "保存站点扩展配置数据")
     @PreAuthorize("@ss.hasPermission('cms:site:update')")
     public CommonResult<Boolean> updateSiteExtends(@Valid @RequestBody CmsSiteExtendSaveReqVO reqVO) {

@@ -19,4 +19,10 @@ public class CmsModelPageReqVO extends PageParam {
     @Schema(description = "模型名称", example = "赵六")
     private String name;
 
+    @Schema(description = "所属站点ID")
+    private Long ownerId;
+
+    @Schema(description = "所属站点ID")
+    private String ownerType;
+
 }

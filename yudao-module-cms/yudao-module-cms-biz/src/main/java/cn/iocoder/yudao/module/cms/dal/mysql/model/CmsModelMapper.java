@@ -21,10 +21,20 @@ public interface CmsModelMapper extends BaseMapperX<CmsModelDO> {
 
     default PageResult<CmsModelDO> selectPage(CmsModelPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsModelDO>()
+                .eqIfPresent(CmsModelDO::getOwnerId, reqVO.getOwnerId())
+                .eqIfPresent(CmsModelDO::getOwnerType, reqVO.getOwnerType())
                 .likeIfPresent(CmsModelDO::getName, reqVO.getName())
                 .orderByDesc(CmsModelDO::getId));
     }
 
     @Delete("DELETE FROM ${tableName} WHERE model_id = #{id}")
     void deleteMetaData(@Param("tableName") String tableName, @Param("id") Long id);
+
+
+    default List<CmsModelDO> selectList(CmsModelPageReqVO reqVO) {
+        return selectList(new LambdaQueryWrapperX<CmsModelDO>()
+                .eqIfPresent(CmsModelDO::getOwnerId, reqVO.getOwnerId())
+                .eqIfPresent(CmsModelDO::getOwnerType, reqVO.getOwnerType())
+                .orderByDesc(CmsModelDO::getId));
+    }
 }

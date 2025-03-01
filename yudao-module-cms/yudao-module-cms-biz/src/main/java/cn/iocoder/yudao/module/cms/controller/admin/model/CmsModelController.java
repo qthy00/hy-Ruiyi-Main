@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.cms.controller.admin.model;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.service.model.IMetaControlType;
+import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -35,6 +37,9 @@ import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 @RequestMapping("/cms/model")
 @Validated
 public class CmsModelController {
+
+    @Resource
+    private CmsSiteService siteService;
 
     @Resource
     private CmsModelService modelService;
@@ -124,6 +129,18 @@ public class CmsModelController {
         // 导出 Excel
         ExcelUtils.write(response, "内容模型.xls", "数据", CmsModelRespVO.class,
                         BeanUtils.toBean(list, CmsModelRespVO.class));
+    }
+
+    @GetMapping("/options")
+    @Operation(summary = "获得模型选项")
+    @PreAuthorize("@ss.hasPermission('cms:model:query')")
+    public CommonResult<List<CmsModelRespVO>> getModelOptions() {
+        Long siteId = ServletUtils.getCurrentSite();
+        CmsModelPageReqVO pageReqVO = new CmsModelPageReqVO()
+                .setOwnerId(siteId)
+                .setOwnerType(CmsExtendMetaModelType.TYPE);
+        List<CmsModelDO> pageResult = modelService.getModelOptions(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, CmsModelRespVO.class));
     }
 
 }

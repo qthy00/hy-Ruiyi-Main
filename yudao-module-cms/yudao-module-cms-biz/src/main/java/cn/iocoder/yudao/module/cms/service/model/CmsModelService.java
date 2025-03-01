@@ -78,4 +78,6 @@ public interface CmsModelService {
      * 模型数据表字段
      */
     List<String> listModelTableFields(CmsModelRespVO model);
+
+    List<CmsModelDO> getModelOptions(CmsModelPageReqVO pageReqVO);
 }

@@ -19,20 +19,10 @@ public interface CmsAdvertisementMapper extends BaseMapperX<CmsAdvertisementDO> 
 
     default PageResult<CmsAdvertisementDO> selectPage(CmsAdvertisementPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsAdvertisementDO>()
-                .eqIfPresent(CmsAdvertisementDO::getSiteId, reqVO.getSiteId())
-                .eqIfPresent(CmsAdvertisementDO::getAdSpaceId, reqVO.getAdSpaceId())
-                .eqIfPresent(CmsAdvertisementDO::getType, reqVO.getType())
+                .eq(CmsAdvertisementDO::getAdSpaceId, reqVO.getAdSpaceId())
                 .likeIfPresent(CmsAdvertisementDO::getName, reqVO.getName())
-                .eqIfPresent(CmsAdvertisementDO::getWeight, reqVO.getWeight())
-                .eqIfPresent(CmsAdvertisementDO::getKeywords, reqVO.getKeywords())
                 .eqIfPresent(CmsAdvertisementDO::getStatus, reqVO.getStatus())
-                .betweenIfPresent(CmsAdvertisementDO::getOnlineDate, reqVO.getOnlineDate())
-                .betweenIfPresent(CmsAdvertisementDO::getOfflineDate, reqVO.getOfflineDate())
-                .eqIfPresent(CmsAdvertisementDO::getRedirectUrl, reqVO.getRedirectUrl())
-                .eqIfPresent(CmsAdvertisementDO::getResourcePath, reqVO.getResourcePath())
-                .betweenIfPresent(CmsAdvertisementDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(CmsAdvertisementDO::getRemark, reqVO.getRemark())
-                .orderByDesc(CmsAdvertisementDO::getId));
+                .orderByDesc(CmsAdvertisementDO::getCreateTime));
     }
 
 }

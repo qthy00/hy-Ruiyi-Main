@@ -53,4 +53,20 @@ public interface CmsAdvertisementService {
     PageResult<CmsAdvertisementDO> getAdvertisementPage(CmsAdvertisementPageReqVO pageReqVO);
 
 
+    /**
+     * 广告类型列表
+     *
+     * @return 广告类型实例列表
+     */
+    List<IAdvertisementType> getAdvertisementTypeList();
+
+    void updateAdvertisementStatus(Long id, Integer status);
+
+    /**
+     * 获取广告类型
+     *
+     * @param typeId 广告类型唯一标识
+     * @return 广告类型实例
+     */
+    IAdvertisementType getAdvertisementType(String typeId);
 }

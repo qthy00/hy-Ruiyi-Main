@@ -218,6 +218,11 @@ public class CmsModelServiceImpl implements CmsModelService {
         return table.getFields().stream().map(DBTableColumnVO::getColumnName).toList();
     }
 
+    @Override
+    public List<CmsModelDO> getModelOptions(CmsModelPageReqVO pageReqVO) {
+        return modelMapper.selectList(pageReqVO);
+    }
+
     private void createModelFieldList(Long modelId, List<CmsModelFieldDO> list) {
         list.forEach(o -> o.setModelId(modelId));
         modelFieldMapper.insertBatch(list);

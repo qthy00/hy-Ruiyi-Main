@@ -1,0 +1,63 @@
+package cn.iocoder.yudao.module.cms.dal.dataobject.words;
+
+import lombok.*;
+import java.util.*;
+import java.time.LocalDateTime;
+import java.time.LocalDateTime;
+import com.baomidou.mybatisplus.annotation.*;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+
+/**
+ * 热词 DO
+ *
+ * @author Lilia
+ */
+@TableName("cms_hot_word")
+@KeySequence("cms_hot_word_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CmsHotWordDO extends BaseDO {
+
+    /**
+     * 主键ID
+     */
+    @TableId
+    private Long id;
+    /**
+     * 分组ID
+     */
+    private Long groupId;
+    /**
+     * 词汇
+     */
+    private String word;
+    /**
+     * 跳转链接
+     */
+    private String url;
+    /**
+     * 跳转方式
+     */
+    private String urlTarget;
+    /**
+     * 引用次数
+     */
+    private Integer useCount;
+    /**
+     * 点击次数
+     */
+    private Long hitCount;
+    /**
+     * 备注
+     */
+    private String remark;
+    /**
+     * 所属站点
+     */
+    private String owner;
+
+}

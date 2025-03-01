@@ -144,13 +144,13 @@ public class TemplateUtils {
     public static void addCatalogVariables(CmsSiteDO site, CmsColumnDO catalog, TemplateContext context) {
         Map<String, Object> mapCatalog = ReflectASMUtils.beanToMap(catalog);
         // 扩展属性
-        //Map<String, Object> configProps = ConfigPropertyUtils.parseConfigProps(catalog.getConfigProps(), CmsPropertyService.UseType.Catalog);
-        //configProps.forEach((key, value) -> mapCatalog.put(CmsCoreConstants.ConfigPropFieldPrefix + key, value));
-        //// 栏目logo
-        //String catalogLogo = InternalUrlUtils.getActualUrl(catalog.getLogo(), context.getPublishPipeCode(), context.isPreview());
-        //if (StringUtils.isNotEmpty(catalogLogo)) {
-        //    mapCatalog.put(TemplateVariable_OBJ_LogoSrc, catalogLogo);
-        //}
+        Map<String, Object> configProps = ConfigPropertyUtils.parseConfigProps(catalog.getConfigProps(), CmsPropertyService.UseType.Catalog);
+        configProps.forEach((key, value) -> mapCatalog.put(CmsCoreConstants.CONFIG_PROP_FIELD_PREFIX + key, value));
+        // 栏目logo
+        String catalogLogo = InternalUrlUtils.getActualUrl(catalog.getLogo(), context.getPublishPipeCode(), context.isPreview());
+        if (StringUtils.isNotEmpty(catalogLogo)) {
+            mapCatalog.put(TemplateVariable_OBJ_LogoSrc, catalogLogo);
+        }
         // 栏目链接
         String catalogLink = CatalogUtils.getCatalogLink(site, catalog, 1, context.getPublishPipeCode(), context.isPreview());
         mapCatalog.put(TemplateVariable_OBJ_Link, catalogLink);
@@ -178,15 +178,15 @@ public class TemplateUtils {
         context.getVariables().put(TemplateVariable_ApiPrefix, SiteApiUrlProperty.getValue(site, context.getPublishPipeCode()));
         // 添加站点数据
         addSiteVariables(site, context);
-        if (context.isPreview()) {
-            //SaTokenConfig config = StpAdminUtil.getStpLogic().getConfigOrGlobal();
-            //context.getVariables().put(TemplateVariable_TokenName, config.getTokenName());
-            //String token = StpAdminUtil.getTokenValue();
-            //if (StringUtils.isNotEmpty(config.getTokenPrefix())) {
-            //    token = config.getTokenPrefix() + " " + token;
-            //}
-            //context.getVariables().put(TemplateVariable_Token, token);
-        }
+        //if (context.isPreview()) {
+        //    SaTokenConfig config = StpAdminUtil.getStpLogic().getConfigOrGlobal();
+        //    context.getVariables().put(TemplateVariable_TokenName, config.getTokenName());
+        //    String token = StpAdminUtil.getTokenValue();
+        //    if (StringUtils.isNotEmpty(config.getTokenPrefix())) {
+        //        token = config.getTokenPrefix() + " " + token;
+        //    }
+        //    context.getVariables().put(TemplateVariable_Token, token);
+        //}
     }
 
     public static String appendTokenParameter(String url, Environment env) throws Exception {

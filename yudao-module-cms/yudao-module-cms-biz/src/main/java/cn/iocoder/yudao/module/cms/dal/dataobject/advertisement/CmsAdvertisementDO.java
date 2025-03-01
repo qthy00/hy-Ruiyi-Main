@@ -56,7 +56,7 @@ public class CmsAdvertisementDO extends BaseDO {
     /**
      * 状态
      */
-    private Boolean status;
+    private Integer status;
     /**
      * 上线时间
      */

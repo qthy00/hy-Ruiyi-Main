@@ -28,7 +28,7 @@ public class CmsSiteDAO {
         return JsonUtils.parseObject(json, new TypeReference<CmsSiteDO>(){});
     }
 
-    public void set(Long siteId, Map<String, Map<String, String>> lists) {
+    public void set(Long siteId, CmsSiteDO lists) {
         String redisKey = formatKey(siteId);
         String json = JsonUtils.toJsonString(lists);
         stringRedisTemplate.opsForValue().set(redisKey, json);
