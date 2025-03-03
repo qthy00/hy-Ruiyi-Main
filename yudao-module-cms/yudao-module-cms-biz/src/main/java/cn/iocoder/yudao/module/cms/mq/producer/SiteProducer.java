@@ -4,6 +4,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -31,6 +32,7 @@ public class SiteProducer {
     public void sendSiteSaved(CmsSiteDO site, Map<String, Object> params) {
         SiteSendMessage message = new SiteSendMessage()
                 .setSiteId(site.getId())
+                .setConfigProps(site.getConfigProps())
                 .setParams(params)
                 .setMessageType(SiteSendMessage.TYPE_UPDATE);
         rabbitTemplate.convertAndSend(SiteSendMessage.EXCHANGE, "", message);

@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.advertisement;
 
 import java.util.*;
+
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsAdvertisementDO;
@@ -69,4 +71,14 @@ public interface CmsAdvertisementService {
      * @return 广告类型实例
      */
     IAdvertisementType getAdvertisementType(String typeId);
+
+    PageResult<CmsAdvertisementDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapperX<CmsAdvertisementDO> query);
+    /**
+     * 获取广告点击统计地址
+     *
+     * @param ad 广告数据
+     * @param publishPipeCode 发布通道编码
+     * @return 广告点击统计地址
+     */
+    String getAdvertisementStatLink(CmsAdvertisementDO ad, String publishPipeCode);
 }

@@ -1,17 +1,23 @@
 package cn.iocoder.yudao.module.cms.service.advertisement;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.redis.AdMonitoredDAO;
 import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.impl.AdSpacePageWidgetType;
+import cn.iocoder.yudao.module.cms.service.property.impl.SiteApiUrlProperty;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsAdvertisementDO;
@@ -38,6 +44,9 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
 
     @Resource
     private CmsPageWidgetService pageWidgetService;
+
+    @Resource
+    private CmsSiteService siteService;
 
     @Resource
     private Map<String, IAdvertisementType> advertisementTypes;
@@ -135,6 +144,19 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
     @Override
     public IAdvertisementType getAdvertisementType(String typeId) {
         return advertisementTypes.get(IAdvertisementType.BEAN_NAME_PREFIX + typeId);
+    }
+
+    @Override
+    public PageResult<CmsAdvertisementDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapperX<CmsAdvertisementDO> query) {
+        return advertisementMapper.selectPage(pageParam, query);
+    }
+
+    @Override
+    public String getAdvertisementStatLink(CmsAdvertisementDO ad, String publishPipeCode) {
+        CmsSiteDO site = siteService.getSite(ad.getSiteId());
+        String apiUrl = SiteApiUrlProperty.getValue(site, publishPipeCode);
+        return apiUrl + "api/adv/redirect?sid=" + ad.getSiteId() + "&aid=" + ad.getId()
+                + "&url=" + URLEncoder.encode(ad.getRedirectUrl(), StandardCharsets.UTF_8);
     }
 
 }

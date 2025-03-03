@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.enums.DictTypeConstants;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
@@ -36,6 +38,10 @@ public class CmsColumnRespVO {
     @ExcelProperty("站点ID")
     private Long siteId;
 
+    @Schema(description = "祖级栏目IDs", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("祖级栏目IDs")
+    private String ancestors;
+
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目名称")
     private String name;
@@ -43,6 +49,10 @@ public class CmsColumnRespVO {
     @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目别名")
     private String aliasName;
+
+    @Schema(description = "栏目引导图", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("栏目引导图")
+    private String logo;
 
     @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("所属数据表")
@@ -55,6 +65,10 @@ public class CmsColumnRespVO {
     @Schema(description = "子栏目id合集【逗号分割】")
     @ExcelProperty("子栏目id合集【逗号分割】")
     private String sonList;
+
+    @Schema(description = "栏目类型")
+    @ExcelProperty("栏目类型")
+    private String catalogType;
 
     @Schema(description = "科目")
     @ExcelProperty("科目")
@@ -72,8 +86,8 @@ public class CmsColumnRespVO {
     @ExcelProperty("栏目点击数")
     private Long onclick;
 
-    @Schema(description = "栏目绑定域名")
-    @ExcelProperty("栏目绑定域名")
+    @Schema(description = "栏目目录")
+    @ExcelProperty("栏目目录")
     private String classUrl;
 
     @Schema(description = "显示总记录数", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -113,5 +127,45 @@ public class CmsColumnRespVO {
     @Schema(description = "创建时间")
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
+
+    @Schema(description = "标题栏目跳转地址")
+    @ExcelProperty("标题栏目跳转地址")
+    private String redirectUrl;
+
+    @Schema(description = "栏目层级")
+    @ExcelProperty("栏目层级")
+    private Integer level;
+
+    @Schema(description = "子栏目数")
+    @ExcelProperty("子栏目数")
+    private String childCount;
+
+    @Schema(description = "内容数量")
+    @ExcelProperty("内容数量")
+    private Integer contentCount;
+
+    @Schema(description = "SEO关键词")
+    @ExcelProperty("SEO关键词")
+    private String seoKeywords;
+
+    @Schema(description = "SEO描述")
+    @ExcelProperty("SEO描述")
+    private String seoDescription;
+
+    @Schema(description = "SEO标题")
+    @ExcelProperty("SEO标题")
+    private String seoTitle;
+
+    @Schema(description = "栏目链接")
+    @ExcelProperty("栏目链接")
+    private String link;
+
+    @Schema(description = "列表页链接（无首页模板时与link一致）")
+    @ExcelProperty("列表页链接（无首页模板时与link一致）")
+    private String listLink;
+
+    @Schema(description = "扩展配置")
+    @ExcelProperty("扩展配置")
+    private Map<String, String> configProps;
 
 }

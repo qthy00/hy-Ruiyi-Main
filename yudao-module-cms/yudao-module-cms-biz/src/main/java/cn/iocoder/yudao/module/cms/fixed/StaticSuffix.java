@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.fixed;
 
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
 import jakarta.annotation.Resource;
@@ -27,8 +28,8 @@ public class StaticSuffix extends FixedDictType {
 
     public static final String JSON = "json";
 
-    @Resource
-    private DictDataApi dictDataApi;
+    private static final DictDataApi dictDataApi = SpringUtils.getBean(DictDataApi.class);
+
 
     public StaticSuffix() {
         super(TYPE, "静态文件类型");
@@ -38,7 +39,7 @@ public class StaticSuffix extends FixedDictType {
         super.addDictData(JSON, JSON, 4);
     }
 
-    public <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
+    public static <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
         dictDataApi.decode(TYPE, list, getter, setter);
     }
 

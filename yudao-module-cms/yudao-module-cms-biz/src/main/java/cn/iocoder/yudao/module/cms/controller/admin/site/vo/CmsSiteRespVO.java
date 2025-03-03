@@ -29,9 +29,9 @@ public class CmsSiteRespVO {
     @ExcelProperty("站点ID")
     private Long id;
 
-//    @Schema(description = "父站点ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "23827")
-//    @ExcelProperty("父站点ID")
-//    private Long parentId;
+    @Schema(description = "父站点ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "23827")
+    @ExcelProperty("父站点ID")
+    private Long parentId;
 
     @Schema(description = "网站名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "好游科技")
     @ExcelProperty("网站名称")
@@ -74,21 +74,41 @@ public class CmsSiteRespVO {
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
+    @Schema(description = "站点资源访问域名")
+    @ExcelProperty("站点资源访问域名")
     private String resourceUrl;
 
+    @Schema(description = "静态文件后缀")
+    @ExcelProperty("静态文件后缀")
     private String staticSuffix;
 
+    @Schema(description = "SEO关键词")
+    @ExcelProperty("SEO关键词")
     private String seoKeywords;
 
+    @Schema(description = "SEO描述")
+    @ExcelProperty("SEO描述")
     private String seoDescription;
 
+    @Schema(description = "SEO标题")
+    @ExcelProperty("SEO标题")
     private String seoTitle;
 
+    @Schema(description = "扩展属性配置")
+    @ExcelProperty("扩展属性配置")
     private Map<String, String> configProps;
 
+    @Schema(description = "发布通道")
+    @ExcelProperty("发布通道")
     private List<CmsPublishPipePropVO> publishPipeData;
 
+    @Schema(description = "扩展属性")
+    @ExcelProperty("扩展属性")
     private Map<String, Object> params;
+
+    @Schema(description = "站点访问地址")
+    @ExcelProperty("站点访问地址")
+    private String link;
 
 
 

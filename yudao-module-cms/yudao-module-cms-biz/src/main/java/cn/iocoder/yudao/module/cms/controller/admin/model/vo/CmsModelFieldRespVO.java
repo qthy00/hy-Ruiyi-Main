@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.model.vo;
 
+import cn.iocoder.yudao.module.cms.dal.dto.FieldOptions;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
@@ -42,7 +43,7 @@ public class CmsModelFieldRespVO {
 
     @Schema(description = "可选项配置")
     @ExcelProperty("可选项配置")
-    private String options;
+    private FieldOptions options;
 
     @Schema(description = "默认值")
     @ExcelProperty("默认值")
@@ -58,10 +59,14 @@ public class CmsModelFieldRespVO {
 
     @Schema(description = "校验规则")
     @ExcelProperty("校验规则")
-    private String validations;
+    private List<Map<String, Object>> validations;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
+
+    @Schema(description = "属性值", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("属性值")
+    private String value;
 
 }

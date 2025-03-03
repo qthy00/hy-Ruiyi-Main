@@ -2,11 +2,14 @@ package cn.iocoder.yudao.module.cms.controller.admin.site;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.job.AsyncTask;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import freemarker.template.TemplateException;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -55,7 +58,8 @@ public class CmsSiteController {
     @Resource
     private CmsPublishPipeService publishPipeService;
 
-
+    @Resource
+    private CmsPublishService publishService;
     /**
      * 获取当前站点数据
      *
@@ -180,11 +184,28 @@ public class CmsSiteController {
     }
 
 
-    @PutMapping("/extends/{siteId}")
+    @PostMapping("/extends/{siteId}")
     @Operation(summary = "保存站点扩展配置数据")
     @PreAuthorize("@ss.hasPermission('cms:site:update')")
-    public CommonResult<Boolean> updateSiteExtends(@Valid @RequestBody CmsSiteExtendSaveReqVO reqVO) {
-        siteService.updateSiteExtends(reqVO);
+    @Parameter(name = "siteId", description = "编号", required = true)
+    @Parameter(name = "configs", description = "属性", required = true)
+    public CommonResult<Boolean> updateSiteExtends(@PathVariable("siteId") Long siteId,
+                                                   @RequestBody Map<String, String> configs) {
+        siteService.updateSiteExtend(siteId, configs);
         return success(true);
+    }
+
+
+    @PostMapping("/publish")
+    @Operation(summary = "发布站点")
+    @PreAuthorize("@ss.hasPermission('cms:site:publish')")
+    public CommonResult<String> publishSite(@Valid @RequestBody CmsPublishSiteReqVO reqVO) throws TemplateException, IOException {
+        CmsSiteDO site = siteService.getSite(reqVO.getId());
+        if(!reqVO.getPublishIndex()){
+            AsyncTask task = publishService.publishAll(site, reqVO.getContentStatus());
+            return success(task.getTaskId());
+        }
+        publishService.publishSiteIndex(site);
+        return success("");
     }
 }

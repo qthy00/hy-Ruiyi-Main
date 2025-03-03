@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.model;
 
+import cn.iocoder.yudao.module.cms.controller.admin.model.vo.CmsModelDataRespVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 
 import java.util.List;
@@ -54,6 +55,8 @@ public interface IModelDataService {
      * @param pkValues
      */
     void deleteModelDataByPkValue(Long modeId, List<Map<String, String>> pkValues);
+
+    List<CmsModelDataRespVO> getModelData(Long modelId, String dataType, Long dataId);
 
     //List<Map<String, Object>> selectModelDataList(Long modelId, Consumer<SqlBuilder> consumer);
     //

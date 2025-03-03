@@ -42,7 +42,6 @@ public class CmsSiteSaveReqVO {
 //    @Schema(description = "续费日期")
 //    private LocalDateTime overdueTime;
 
-
     @Schema(description = "icp信息")
     private String icp;
 
@@ -51,10 +50,23 @@ public class CmsSiteSaveReqVO {
     private Integer myOrder;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
     private Integer status;
 
-    private List<CmsPublishPipePropVO> publishPipeData;
+    @Schema(description = "站点资源访问域名", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String resourceUrl;
+    @Schema(description = "静态文件后缀名", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String staticSuffix;
+    @Schema(description = "SEO关键词", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String seoKeywords;
+    @Schema(description = "SEO描述", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String seoDescription;
+    @Schema(description = "SEO标题", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String seoTitle;
 
+    @Schema(description = "扩展属性配置", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Map<String, String> configProps;
+    @Schema(description = "发布通道配置", requiredMode = Schema.RequiredMode.REQUIRED)
+    private List<CmsPublishPipePropVO> publishPipeData;
+    @Schema(description = "扩展字段属性", requiredMode = Schema.RequiredMode.REQUIRED)
     private Map<String, Object> params;
 }

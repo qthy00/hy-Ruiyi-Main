@@ -4,6 +4,7 @@ import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.datasource.utils.SqlBuilder;
+import cn.iocoder.yudao.module.cms.controller.admin.model.vo.CmsModelDataRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
 import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
@@ -15,10 +16,7 @@ import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * @author Lilia
@@ -45,6 +43,41 @@ public class ModelDataServiceImpl implements IModelDataService {
 
     private IMetaFieldValidation getFieldValidation(String type) {
         return fieldValidationMap.get(IMetaFieldValidation.BEAN_PREFIX + type);
+    }
+
+    @Override
+    public List<CmsModelDataRespVO> getModelData(Long modelId, String dataType, Long dataId) {
+        MetaModel metaModel = modelService.getMetaModel(modelId);
+        if (Objects.isNull(metaModel)) {
+            return List.of();
+        }
+        Map<String, Object> data = getModelDataByPkValue(modelId,
+                Map.of(
+                        CmsExtendMetaModelType.FIELD_MODEL_ID.getCode(), modelId,
+                        CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), dataType,
+                        CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), dataId
+                ));
+        List<CmsModelDataRespVO> list = new ArrayList<>();
+        metaModel.getFields().forEach(f -> {
+            Object fv = data.get(f.getCode());
+            if(Objects.isNull(fv) || fv.toString().isEmpty()) {
+                fv = f.getDefaultValue();
+            }
+            CmsModelDataRespVO dto = new CmsModelDataRespVO();
+            dto.setLabel(f.getName());
+            dto.setFieldName(IMetaModelType.DATA_FIELD_PREFIX + f.getCode());
+            dto.setControlType(f.getControlType());
+            dto.setFieldType(f.getFieldType());
+            dto.setValidations(f.getValidations());
+            dto.setOptions(modelUtils.getOptions(f.getOptions()));
+            dto.setValue(fv);
+
+            IMetaControlType controlType = controlTypeMap.get(IMetaControlType.BEAN_PREFIX + f.getControlType());
+            Object objectV = controlType.stringAsValue(Objects.isNull(dto.getValue()) ? "" : dto.getValue().toString());
+            dto.setValue(objectV);
+            list.add(dto);
+        });
+        return list;
     }
 
     @Override
@@ -81,7 +114,7 @@ public class ModelDataServiceImpl implements IModelDataService {
     public void addModelData(Long modelId, Map<String, Object> data) {
         MetaModel model = this.modelService.getMetaModel(modelId);
 
-        final Map<String, String> fieldValues = this.parseFieldValues(model, data);
+        final Map<String, String> fieldValues = parseFieldValues(model, data);
         // 构建插入sql添加数据
         SqlBuilder sqlBuilder = new SqlBuilder().insertInto(model.getModel().getTableName(),
                 fieldValues.keySet(), fieldValues.values());
@@ -93,7 +126,7 @@ public class ModelDataServiceImpl implements IModelDataService {
         MetaModel model = this.modelService.getMetaModel(modelId);
 
         IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
-        final Map<String, String> fieldValues = this.parseFieldValues(model, data);
+        final Map<String, String> fieldValues = parseFieldValues(model, data);
 
         List<MetaModelField> primaryKeys = mmt.getFixedFields().stream()
                 .filter(MetaModelField::isPrimaryKey).toList();
@@ -180,9 +213,11 @@ public class ModelDataServiceImpl implements IModelDataService {
         });
     }
 
+
+
     @Override
     public Map<String, Object> getModelDataByPkValue(Long modelId, Map<String, Object> pkValues) {
-        MetaModel model = this.modelService.getMetaModel(modelId);
+        MetaModel model = modelService.getMetaModel(modelId);
 
         IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
 

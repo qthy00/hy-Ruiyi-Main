@@ -27,6 +27,14 @@ public interface RedisKeyConstants {
      */
     String CMS_SITE = "cms:site:%s";
 
+    /**
+     * 栏目信息缓存
+     * KEY 格式：cms:catalog:id:{cateId}
+     * VALUE 数据格式
+     */
+    String CMS_CATALOG_ID = "cms:catalog:id:%s";
+    String CMS_CATALOG_ALIAS = "cms:catalog:alias:%s:%s";
+
 
     /**
      * 模板信息缓存

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.fixed;
 
 import cn.hutool.core.util.NumberUtil;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
@@ -36,8 +37,8 @@ public class ContentAttribute extends FixedDictType {
 
     public static final String RECOMMEND = "recommend";
     // 推荐
-    @Resource
-    private DictDataApi dictDataApi;
+    private static final DictDataApi dictDataApi = SpringUtils.getBean(DictDataApi.class);
+
 
     public ContentAttribute() {
         super(TYPE, "内容属性");
@@ -48,7 +49,7 @@ public class ContentAttribute extends FixedDictType {
         super.addDictData("推荐", RECOMMEND, 5, "16");
     }
 
-    public <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
+    public static <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
         dictDataApi.decode(TYPE, list, getter, setter);
     }
 
@@ -59,7 +60,7 @@ public class ContentAttribute extends FixedDictType {
      * @param appcenAttr
      * @return
      */
-    public int append(int sourceAttr, int appcenAttr) {
+    public static int append(int sourceAttr, int appcenAttr) {
         if (sourceAttr == 0) {
             return appcenAttr;
         } else {
@@ -77,7 +78,7 @@ public class ContentAttribute extends FixedDictType {
      * @param removeAttr
      * @return
      */
-    public int remove(int sourceAttr, int removeAttr) {
+    public static int remove(int sourceAttr, int removeAttr) {
         if (sourceAttr != 0) {
             if ((sourceAttr & removeAttr) == 0) {
                 return sourceAttr; // 并不包含
@@ -93,7 +94,7 @@ public class ContentAttribute extends FixedDictType {
      * @param attributes
      * @return
      */
-    public int convertInt(String... attributes) {
+    public static int convertInt(String... attributes) {
         if (attributes == null || attributes.length == 0) {
             return 0;
         }
@@ -115,7 +116,7 @@ public class ContentAttribute extends FixedDictType {
      * @param attributes
      * @return
      */
-    public String[] convertStr(Integer attributes) {
+    public static String[] convertStr(Integer attributes) {
         if (attributes == null || attributes == 0) {
             return ArrayUtils.EMPTY_STRING_ARRAY;
         }
@@ -131,13 +132,13 @@ public class ContentAttribute extends FixedDictType {
      * @param attr
      * @return
      */
-    public int bit(String attr) {
+    public static int bit(String attr) {
         Map<String, Integer> map = dictDataApi.getDictDataList(TYPE).stream()
                 .collect(Collectors.toMap(DictDataRespDTO::getValue, d -> Integer.valueOf(d.getRemark())));
         return map.get(attr);
     }
 
-    public boolean hasAttribute(int attributes, String attrStr) {
+    public static boolean hasAttribute(int attributes, String attrStr) {
         int bit = bit(attrStr);
         return (attributes & bit) == bit;
     }

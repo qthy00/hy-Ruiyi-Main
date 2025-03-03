@@ -80,6 +80,11 @@ public interface ErrorCodeConstants {
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_005, "试题-待确认答案表（采集数据）不存在");
 
 
+    // ========== 相关内容 1_030_004_300 ==========
+    ErrorCode CONTENT_RELA_NOT_EXISTS = new ErrorCode(1_030_004_301, "相关内容不存在");
+
+
+
     // ========== 模板  1_030_005_000 ==========
     ErrorCode TEMPLATE_NOT_EXISTS = new ErrorCode(1_030_005_001, "模板管理不存在");
     ErrorCode TEMPLATE_PATH_EXISTS = new ErrorCode(1_030_005_002, "模板文件已存在或路径被占用");
@@ -153,6 +158,12 @@ public interface ErrorCodeConstants {
     ErrorCode SENSITIVE_WORD_WORD_EXISTS = new ErrorCode(1_030_015_009, "该敏感词{}已存在");
     ErrorCode TAG_WORD_WORD_EXISTS = new ErrorCode(1_030_015_010, "TAG词{}已存在");
     ErrorCode HOT_WORD_WORD_EXISTS = new ErrorCode(1_030_015_011, "热词{}已存在");
+
+
+
+    ErrorCode MISSION_TAG_ATTRIBUTE = new ErrorCode(1_030_016_01, "标签 <@{}> 缺少必填属性：{}");
+    ErrorCode MISSION_TAG_SITE = new ErrorCode(1_030_016_02, "标签 <@{}> 无站点数据【id:{}】");
+    ErrorCode MISSION_TAG_CATALOG = new ErrorCode(1_030_016_03, "标签 <@{}> 无栏目数据【id：{}，栏目别名：{}】");
 
 
 

@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
 import jakarta.annotation.Resource;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -28,8 +29,8 @@ public class PageWidgetStatus extends FixedDictType {
 
     public static final String EDITING = "60"; // 重新编辑
 
-    @Resource
-    private DictDataApi dictDataApi;
+    private static final DictDataApi dictDataApi = SpringUtils.getBean(DictDataApi.class);
+
 
     public PageWidgetStatus() {
         super(TYPE, "CMS内容状态");
@@ -43,7 +44,7 @@ public class PageWidgetStatus extends FixedDictType {
         return PUBLISHED.equals(v);
     }
 
-    public <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
+    public static <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
         dictDataApi.decode(TYPE, list, getter, setter);
     }
 

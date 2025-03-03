@@ -1,9 +1,13 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-import java.util.*;
-import org.springframework.format.annotation.DateTimeFormat;
+
+import org.springframework.beans.BeanUtils;
+
 import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
 
@@ -60,6 +64,10 @@ public class CmsContentRespVO {
     @ExcelProperty("标题样式")
     private String titleStyle;
 
+    @Schema(description = "封面图")
+    @ExcelProperty("封面图")
+    private String logo;
+
     @Schema(description = "来源")
     @ExcelProperty("来源")
     private String source;
@@ -80,21 +88,25 @@ public class CmsContentRespVO {
     @ExcelProperty("编辑")
     private String editor;
 
+    @Schema(description = "投稿用户ID")
+    @ExcelProperty("投稿用户ID")
+    private Long contributorId;
+
     @Schema(description = "摘要")
     @ExcelProperty("摘要")
     private String summary;
 
-    @Schema(description = "自定义内容静态化文件路径")
-    @ExcelProperty("自定义内容静态化文件路径")
-    private String staticPath;
+    //@Schema(description = "自定义内容静态化文件路径")
+    //@ExcelProperty("自定义内容静态化文件路径")
+    //private String staticPath;
+    //
+    //@Schema(description = "状态", example = "2")
+    //@ExcelProperty("状态")
+    //private String status;
 
-    @Schema(description = "状态", example = "2")
-    @ExcelProperty("状态")
-    private String status;
-
-    @Schema(description = "内容属性")
-    @ExcelProperty("内容属性")
-    private Integer attributes;
+    @Schema(description = "内容属性标识列表")
+    @ExcelProperty("内容属性标识列表")
+    private String[] attributes;
 
     @Schema(description = "置顶标识", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("置顶标识")
@@ -110,11 +122,11 @@ public class CmsContentRespVO {
 
     @Schema(description = "关键词")
     @ExcelProperty("关键词")
-    private String keywords;
+    private String[] keywords;
 
     @Schema(description = "TAGs")
     @ExcelProperty("TAGs")
-    private String tags;
+    private String[] tags;
 
     @Schema(description = "复制类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
     @ExcelProperty("复制类型")
@@ -184,10 +196,6 @@ public class CmsContentRespVO {
     @ExcelProperty("浏览量")
     private Long viewCount;
 
-    @Schema(description = "贡献ID", example = "23169")
-    @ExcelProperty("贡献ID")
-    private Long contributorId;
-
     @Schema(description = "SEO标题")
     @ExcelProperty("SEO标题")
     private String seoTitle;
@@ -200,24 +208,39 @@ public class CmsContentRespVO {
     @ExcelProperty("SEO描述")
     private String seoDescription;
 
-    @Schema(description = "属性1")
-    @ExcelProperty("属性1")
+    @Schema(description = "备用字段1")
+    @ExcelProperty("备用字段1")
     private String prop1;
 
-    @Schema(description = "属性2")
-    @ExcelProperty("属性2")
+    @Schema(description = "备用字段2")
+    @ExcelProperty("备用字段2")
     private String prop2;
 
-    @Schema(description = "属性3")
-    @ExcelProperty("属性3")
+    @Schema(description = "备用字段3")
+    @ExcelProperty("备用字段3")
     private String prop3;
 
-    @Schema(description = "属性4")
-    @ExcelProperty("属性4")
+    @Schema(description = "备用字段4")
+    @ExcelProperty("备用字段4")
     private String prop4;
 
-    @Schema(description = "图集")
-    @ExcelProperty("图集")
+    @Schema(description = "封面图列表")
+    @ExcelProperty("封面图列表")
     private String images;
+
+    @Schema(description = "内容链接")
+    @ExcelProperty("内容链接")
+    private String link;
+
+    public static CmsContentRespVO newInstance(CmsContentDO content, String publishPipeCode, boolean preview) {
+        CmsContentRespVO vo = new CmsContentRespVO();
+        BeanUtils.copyProperties(content, vo);
+        vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
+        if (StrUtils.isNotEmpty(content.getImages())) {
+            // 兼容历史版本
+            vo.setLogo(content.getImages().get(0));
+        }
+        return vo;
+    }
 
 }

@@ -5,13 +5,16 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.redis.CatalogMonitoredDAO;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
@@ -21,6 +24,7 @@ import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.starter.annotation.LogRecord;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -51,16 +55,18 @@ import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
 @Service
 @Validated
 @Slf4j
+@RequiredArgsConstructor
 public class CmsColumnServiceImpl implements CmsColumnService {
-    @Resource
-    private CmsSiteService siteService;
 
-    @Resource
-    private CmsColumnMapper cmsColumnMapper;
-    @Resource
-    private CmsSubjectService cmsSubjectService;
-    @Resource
-    private ProductSpuApi productSpuApi;
+    private final CmsSiteService siteService;
+
+    private final CmsColumnMapper cmsColumnMapper;
+
+    private final CmsSubjectService cmsSubjectService;
+
+    private final ProductSpuApi productSpuApi;
+
+    private final CatalogMonitoredDAO catalogCache;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -213,11 +219,23 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public CmsColumnDO getCatalog(Long id) {
-        CmsColumnDO columnDO = cmsColumnMapper.selectById(id);
-        if(columnDO == null){
-            throw exception(COLUMN_MANAGER_NOT_EXISTS);
+        if (!IdUtils.validate(id)) {
+            return null;
         }
-        return columnDO;
+        return this.catalogCache.get(id);
+    }
+
+    @Override
+    public CmsColumnDO getCatalogByAlias(Long siteId, String alias) {
+        if (!IdUtils.validate(siteId) || alias.isBlank()) {
+            return null;
+        }
+        return this.catalogCache.getByAlias(siteId, alias);
+    }
+
+    @Override
+    public PageResult<CmsColumnDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsColumnDO> query) {
+        return cmsColumnMapper.selectPage(pageParam, query);
     }
 
     @Override
@@ -242,6 +260,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     public List<CmsColumnDO> selectListByQuery(LambdaQueryWrapper<CmsColumnDO> query) {
         return cmsColumnMapper.selectList(query);
     }
+
 
 
     @Override

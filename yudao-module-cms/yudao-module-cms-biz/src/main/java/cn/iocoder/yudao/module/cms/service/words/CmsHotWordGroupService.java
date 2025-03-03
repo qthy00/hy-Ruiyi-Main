@@ -56,4 +56,6 @@ public interface CmsHotWordGroupService {
     PageResult<CmsHotWordGroupDO> getHotWordGroupPage(CmsHotWordGroupPageReqVO pageReqVO);
 
     List<CmsHotWordGroupDO> getHotWordGroupList(Long siteId);
+
+    List<CmsHotWordGroupDO> getHotWordList(Long siteId);
 }

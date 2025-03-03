@@ -36,7 +36,7 @@ public abstract class AbstractListTag extends AbstractTag{
         return tagAttrs;
     }
 
-    public abstract TagPageData prepareData(Environment env, Map<String, String> attrs, boolean page, int size, int pageIndex) throws TemplateException;
+    public abstract TagPageData prepareData(Environment env, Map<String, String> attrs, boolean page, int size, int pageIndex) throws Exception;
 
     @Override
     public Map<String, TemplateModel> execute0(Environment env, Map<String, String> attrs)

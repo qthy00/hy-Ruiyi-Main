@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.redis;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -16,9 +17,10 @@ import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.CMS_AD_MON
  * @date 2025/2/27 17:44
  **/
 @Repository
+@RequiredArgsConstructor
 public class AdMonitoredDAO {
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
+
+    private final StringRedisTemplate stringRedisTemplate;
 
     public Map<String, String> get() {
         String json = stringRedisTemplate.opsForValue().get(CMS_AD_MONITOR);

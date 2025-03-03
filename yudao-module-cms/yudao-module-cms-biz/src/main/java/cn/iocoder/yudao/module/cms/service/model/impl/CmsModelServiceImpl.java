@@ -6,7 +6,9 @@ import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsModelFieldMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.ModelDAO;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
+import cn.iocoder.yudao.module.cms.service.model.IMetaControlType;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
+import cn.iocoder.yudao.module.cms.service.model.IModelDataService;
 import cn.iocoder.yudao.module.infra.api.db.DatabaseApi;
 import cn.iocoder.yudao.module.infra.api.db.dto.DBTableColumnVO;
 import cn.iocoder.yudao.module.infra.api.db.dto.DatabaseTableVO;
@@ -42,6 +44,12 @@ public class CmsModelServiceImpl implements CmsModelService {
 
     @Resource
     private CmsModelFieldMapper modelFieldMapper;
+
+    //@Resource
+    //private IModelDataService modelDataService;
+    //
+    ////@Resource
+    ////private Map<String, IMetaControlType> controlTypeMap;
 
     @Resource
     private DatabaseApi databaseApi;
@@ -223,6 +231,7 @@ public class CmsModelServiceImpl implements CmsModelService {
         return modelMapper.selectList(pageReqVO);
     }
 
+
     private void createModelFieldList(Long modelId, List<CmsModelFieldDO> list) {
         list.forEach(o -> o.setModelId(modelId));
         modelFieldMapper.insertBatch(list);
@@ -236,6 +245,44 @@ public class CmsModelServiceImpl implements CmsModelService {
 
     private void deleteModelFieldByModelId(Long modelId) {
         modelFieldMapper.deleteByModelId(modelId);
+    }
+
+
+    @Override
+    public List<CmsModelDataRespVO> getModelData(Long modelId, String dataType, Long dataId) {
+        MetaModel metaModel = getMetaModel(modelId);
+        if (Objects.isNull(metaModel)) {
+            return List.of();
+        }
+
+        //Map<String, Object> data = modelDataService.getModelDataByPkValue(modelId,
+        //        Map.of(
+        //                CmsExtendMetaModelType.FIELD_MODEL_ID.getCode(), modelId,
+        //                CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), dataType,
+        //                CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), dataId
+        //        ));
+
+        List<CmsModelDataRespVO> list = new ArrayList<>();
+        //metaModel.getFields().forEach(f -> {
+        //    Object fv = data.get(f.getCode());
+        //    if(Objects.isNull(fv) || fv.toString().isEmpty()) {
+        //        fv = f.getDefaultValue();
+        //    }
+        //    CmsModelDataRespVO dto = new CmsModelDataRespVO();
+        //    dto.setLabel(f.getName());
+        //    dto.setFieldName(IMetaModelType.DATA_FIELD_PREFIX + f.getCode());
+        //    dto.setControlType(f.getControlType());
+        //    dto.setFieldType(f.getFieldType());
+        //    dto.setValidations(f.getValidations());
+        //    dto.setOptions(modelUtils.getOptions(f.getOptions()));
+        //    dto.setValue(fv);
+        //
+        //    IMetaControlType controlType = controlTypeMap.get(IMetaControlType.BEAN_PREFIX + f.getControlType());
+        //    Object objectV = controlType.stringAsValue(Objects.isNull(dto.getValue()) ? "" : dto.getValue().toString());
+        //    dto.setValue(objectV);
+        //    list.add(dto);
+        //});
+        return list;
     }
 
 }

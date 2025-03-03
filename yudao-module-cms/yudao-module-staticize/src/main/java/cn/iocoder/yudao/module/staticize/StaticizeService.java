@@ -28,6 +28,7 @@ import java.util.List;
 @Service
 public class StaticizeService {
 
+
     private final Configuration cfg;
 
     public StaticizeService(@Qualifier("staticizeConfiguration") Configuration cfg, List<ITag> tags,

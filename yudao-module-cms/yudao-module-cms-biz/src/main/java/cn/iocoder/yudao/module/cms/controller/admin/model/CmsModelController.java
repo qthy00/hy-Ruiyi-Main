@@ -2,8 +2,10 @@ package cn.iocoder.yudao.module.cms.controller.admin.model;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.service.model.IMetaControlType;
+import cn.iocoder.yudao.module.cms.service.model.IModelDataService;
 import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import io.swagger.v3.oas.annotations.Parameters;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -40,6 +42,9 @@ public class CmsModelController {
 
     @Resource
     private CmsSiteService siteService;
+
+    @Resource
+    private IModelDataService modelDataService;
 
     @Resource
     private CmsModelService modelService;
@@ -143,4 +148,17 @@ public class CmsModelController {
         return success(BeanUtils.toBean(pageResult, CmsModelRespVO.class));
     }
 
+    @GetMapping("/data")
+    @Operation(summary = "获得模型数据")
+    @Parameters({
+            @Parameter(name = "modelId", description = "模型编号", required = true, example = "1024"),
+            @Parameter(name = "dataType", description = "数据类型", required = true, example = "site"),
+            @Parameter(name = "dataId", description = "数据编号", required = false, example = "1024"),
+    })
+    @PreAuthorize("@ss.hasPermission('cms:model:query')")
+    public CommonResult<List<CmsModelDataRespVO>> getModel(@RequestParam("modelId") Long modelId,
+                                                 @RequestParam("dataType") String dataType,
+                                                 @RequestParam(value = "dataId", required = false) Long dataId) {
+        return success(modelDataService.getModelData(modelId, dataType, dataId));
+    }
 }

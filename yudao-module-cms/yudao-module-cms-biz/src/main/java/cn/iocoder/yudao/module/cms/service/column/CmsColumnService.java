@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.column;
 
 import java.util.*;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
@@ -120,4 +121,14 @@ public interface CmsColumnService {
     String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview);
 
     List<CmsColumnDO> selectListByQuery(LambdaQueryWrapper<CmsColumnDO> query);
+    /**
+     * 根据栏目别名查找栏目数据
+     *
+     * @param siteId
+     * @param alias
+     * @return
+     */
+    CmsColumnDO getCatalogByAlias(Long siteId, String alias);
+
+    PageResult<CmsColumnDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsColumnDO> query);
 }

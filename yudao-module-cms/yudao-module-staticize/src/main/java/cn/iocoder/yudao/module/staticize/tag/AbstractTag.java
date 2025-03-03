@@ -34,19 +34,23 @@ public abstract class AbstractTag implements ITag, TemplateDirectiveModel {
      * @throws IOException IO异常
      */
     public abstract Map<String, TemplateModel> execute0(Environment env, Map<String, String> attrs)
-            throws TemplateException, IOException;
+            throws Exception;
 
 
 
     @Override
-    public void execute(Environment env, Map attrs, TemplateModel[] loopVars, TemplateDirectiveBody body)
-            throws TemplateException, IOException {
+    public void execute(Environment env, Map attrs, TemplateModel[] loopVars, TemplateDirectiveBody body) throws TemplateException, IOException {
         // 校验标签属性
         Map<String, String> tagAttrs = this.validTagAttributes(env, attrs);
 
         // 执行标签逻辑
         this.onTagStart(env, tagAttrs, body);
-        Map<String, TemplateModel> tagVariables = this.execute0(env, tagAttrs);
+        Map<String, TemplateModel> tagVariables = null;
+        try {
+            tagVariables = this.execute0(env, tagAttrs);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         this.onTagEnd(env, tagAttrs, body, tagVariables);
     }
 

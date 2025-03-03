@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.siteProperty;
 
 import java.util.*;
+
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.siteProperty.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.siteProperty.CmsSitePropertyDO;
@@ -52,4 +54,5 @@ public interface CmsSitePropertyService {
      */
     PageResult<CmsSitePropertyDO> getSitePropertyPage(CmsSitePropertyPageReqVO pageReqVO);
 
+    PageResult<CmsSitePropertyDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapperX<CmsSitePropertyDO> query);
 }

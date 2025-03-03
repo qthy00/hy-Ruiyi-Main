@@ -42,7 +42,7 @@ public interface CmsPublishService {
      * @param contentStatus
      * @return
      */
-    AsyncTask publishAll(CmsSiteDO site, final String contentStatus, final LoginUser operator);
+    AsyncTask publishAll(CmsSiteDO site, final String contentStatus);
 
     /**
      * 站点首页页面内容

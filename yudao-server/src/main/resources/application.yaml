@@ -27,7 +27,7 @@ spring:
   cache:
     type: REDIS
     redis:
-      time-to-live: 1h # 设置过期时间为 1 小时
+      time-to-live: 24h # 设置过期时间为 1 小时
 
 server:
   servlet:
@@ -69,6 +69,7 @@ mybatis-plus:
     map-underscore-to-camel-case: true # 虽然默认为 true ，但是还是显示去指定下。
 #     default-enum-type-handler: com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler
   global-config:
+    enable-sql-runner: true
     db-config:
       id-type: NONE # “智能”模式，基于 IdTypeEnvironmentPostProcessor + 数据源的类型，自动适配成 AUTO、INPUT 模式。
 #      id-type: AUTO # 自增 ID，适合 MySQL 等直接自增的数据库

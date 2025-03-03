@@ -26,8 +26,8 @@ public class ModelDataType extends FixedDictType {
 
     public static final String CONTENT = "content"; // 内容
 
-    @Resource
-    private DictDataApi dictDataApi;
+    private static final DictDataApi dictDataApi = SpringUtils.getBean(DictDataApi.class);
+
 
     public ModelDataType() {
         super(TYPE, "扩展模型数据类型");
@@ -36,7 +36,7 @@ public class ModelDataType extends FixedDictType {
         super.addDictData("内容", CONTENT, 3);
     }
 
-    public <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
+    public static <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
         dictDataApi.decode(TYPE, list, getter, setter);
     }
 }

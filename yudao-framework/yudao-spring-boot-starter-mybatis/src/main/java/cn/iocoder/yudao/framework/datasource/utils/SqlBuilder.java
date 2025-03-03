@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.framework.datasource.utils;
 
-import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DBErrorCode;
 import com.baomidou.mybatisplus.core.metadata.IPage;

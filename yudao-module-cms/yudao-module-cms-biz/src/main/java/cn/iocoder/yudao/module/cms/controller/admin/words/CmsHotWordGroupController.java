@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.words;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordGroupDO;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -92,6 +93,20 @@ public class CmsHotWordGroupController {
         Long siteId = ServletUtils.getCurrentSite();
         List<CmsHotWordGroupDO> pageResult = hotWordGroupService.getHotWordGroupList(siteId);
         return success(BeanUtils.toBean(pageResult, CmsTagWordGroupSimpleRespVO.class));
+    }
+
+
+    @GetMapping("/options")
+    @Operation(summary = "获得热词分组选项")
+    @PreAuthorize("@ss.hasPermission('cms:hot-word-group:query')")
+    public CommonResult<List<Map<String, Object>>> getHotWordOptions() {
+        Long siteId = ServletUtils.getCurrentSite();
+        List<CmsHotWordGroupDO> list = hotWordGroupService.getHotWordList(siteId);
+        List<Map<String, Object>> options = new ArrayList<>();
+        list.forEach(g -> {
+            options.add(Map.of("code", g.getCode(), "name", g.getName()));
+        });
+        return success(options);
     }
 
 }

@@ -25,6 +25,9 @@ public class ModelDAO {
     public MetaModel get(Long modelId) {
         String redisKey = formatKey(modelId);
         String json = stringRedisTemplate.opsForValue().get(redisKey);
+        if(json == null){
+            return null;
+        }
         // 使用 Jackson 的 TypeReference 指定具体的泛型类型
         return JsonUtils.parseObject(json, new TypeReference<MetaModel>(){});
     }

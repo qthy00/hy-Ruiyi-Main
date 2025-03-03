@@ -79,7 +79,8 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
     @Resource
     private CmsTemplateService templateService;
-    
+
+    @Resource
     private CmsPublishPipeService publishPipeService;
 
     @Resource
@@ -133,7 +134,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     }
 
     @Override
-    public AsyncTask publishAll(CmsSiteDO site, final String contentStatus, final LoginUser operator) {
+    public AsyncTask publishAll(CmsSiteDO site, final String contentStatus) {
         AsyncTask asyncTask = new AsyncTask() {
 
             @Override

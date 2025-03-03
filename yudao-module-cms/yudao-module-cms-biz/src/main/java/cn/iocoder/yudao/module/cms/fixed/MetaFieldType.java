@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.fixed;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.dal.dto.BaseModelData;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
@@ -39,8 +40,8 @@ public class MetaFieldType extends FixedDictType {
 
     private static final String[] STRING_FIELD = { SHORT_TEXT, MEDIUM_TEXT, LARGE_TEXT, CLOB_TEXT };
 
-    @Resource
-    private DictDataApi dictDataApi;
+    private static final DictDataApi dictDataApi = SpringUtils.getBean(DictDataApi.class);
+
     /**
      * 字典项备注=可用字段数量
      *
@@ -63,7 +64,7 @@ public class MetaFieldType extends FixedDictType {
      * @param fieldType
      * @return
      */
-    public int getFieldTypeLimit(String fieldType) {
+    public static int getFieldTypeLimit(String fieldType) {
         Optional<DictDataRespDTO> findFirst = dictDataApi.getDictDataList(TYPE).stream().filter(d -> d.getValue().equals(fieldType)).findFirst();
         return findFirst.map(sysDictData -> NumberUtils.toInt(sysDictData.getRemark())).orElse(0);
     }
@@ -84,7 +85,7 @@ public class MetaFieldType extends FixedDictType {
         return ArrayUtils.contains(fieldType, STRING_FIELD);
     }
 
-    public <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
+    public static <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
         dictDataApi.decode(TYPE, list, getter, setter);
     }
 }

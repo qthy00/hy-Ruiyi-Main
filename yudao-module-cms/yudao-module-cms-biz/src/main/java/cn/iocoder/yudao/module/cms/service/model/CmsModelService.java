@@ -80,4 +80,6 @@ public interface CmsModelService {
     List<String> listModelTableFields(CmsModelRespVO model);
 
     List<CmsModelDO> getModelOptions(CmsModelPageReqVO pageReqVO);
+
+    List<CmsModelDataRespVO> getModelData(Long modelId, String dataType, Long dataId);
 }

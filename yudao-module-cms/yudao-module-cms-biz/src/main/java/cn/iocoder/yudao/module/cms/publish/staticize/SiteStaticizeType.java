@@ -87,7 +87,7 @@ public class SiteStaticizeType implements IStaticizeType {
             long s = System.currentTimeMillis();
             context.setDirectory(SiteUtils.getSiteRoot(site, publishPipeCode));
             context.setFirstFileName("index" + StrUtils.DOT + site.getStaticSuffix(publishPipeCode));
-            this.staticizeService.process(context);
+            staticizeService.process(context);
             logger.debug("[{}]首页模板解析：{}，耗时：{}ms", publishPipeCode, site.getName(), (System.currentTimeMillis() - s));
         } catch (Exception e) {
             logger.error(AsyncTaskManager.addErrMessage(StrUtils.messageFormat("[{0}][{1}]站点首页解析失败：{2}",

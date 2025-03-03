@@ -38,9 +38,9 @@ public class MetaControlType_CmsResource implements IMetaControlType {
         }
         String jsonStr = JsonUtils.toJsonString(obj);
         List<CmsResourceMetaValue> list = JsonUtils.parseArray(jsonStr, CmsResourceMetaValue.class);
-        if (Objects.nonNull(list)) {
-            list.forEach(v -> v.src = null);
-        }
+        //if (Objects.nonNull(list)) {
+        //    list.forEach(v -> v.src = null);
+        //}
         jsonStr = JsonUtils.toJsonString(list);
         return jsonStr;
     }
@@ -51,9 +51,9 @@ public class MetaControlType_CmsResource implements IMetaControlType {
             return List.of();
         }
         List<CmsResourceMetaValue> metaValue = JsonUtils.parseArray(valueStr, CmsResourceMetaValue.class);
-        if (Objects.nonNull(metaValue)) {
-            metaValue.forEach(item -> item.setSrc(InternalUrlUtils.getActualPreviewUrl(item.getPath())));
-        }
+        //if (Objects.nonNull(metaValue)) {
+        //    metaValue.forEach(item -> item.setSrc(InternalUrlUtils.getActualPreviewUrl(item.getPath())));
+        //}
         return metaValue;
     }
 

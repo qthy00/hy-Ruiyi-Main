@@ -12,16 +12,16 @@ import java.util.Objects;
  **/
 @Data
 public class CmsPublishPipePropVO {
-    private String pipeCode;
+    private String code;
 
-    private String pipeName;
+    private String name;
 
     private Map<String, Object> props;
 
     public static CmsPublishPipePropVO newInstance(String pipeCode, String pipeName, Map<String, Object> props) {
         CmsPublishPipePropVO ppp = new CmsPublishPipePropVO();
-        ppp.setPipeCode(pipeCode);
-        ppp.setPipeName(pipeName);
+        ppp.setCode(pipeCode);
+        ppp.setName(pipeName);
         ppp.setProps(Objects.requireNonNullElse(props, new HashMap<>()));
         return ppp;
     }

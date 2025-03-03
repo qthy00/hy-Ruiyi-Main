@@ -107,4 +107,9 @@ public class CmsHotWordGroupServiceImpl implements CmsHotWordGroupService {
         return hotWordGroupMapper.selectList(CmsHotWordGroupDO::getOwner, siteId);
     }
 
+    @Override
+    public List<CmsHotWordGroupDO> getHotWordList(Long siteId) {
+        return hotWordGroupMapper.selectList(CmsHotWordGroupDO::getOwner, siteId);
+    }
+
 }

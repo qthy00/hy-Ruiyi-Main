@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.site;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
@@ -99,6 +100,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void updateSite(CmsSiteSaveReqVO reqVO) {
         // 校验存在
         checkSiteUnique(reqVO.getName(), reqVO.getPath(), reqVO.getId());
@@ -109,21 +111,12 @@ public class CmsSiteServiceImpl implements CmsSiteService {
             prop.getProps().entrySet().removeIf(e -> !publishPipeProps.containsKey(CmsPublishPipeProp.BEAN_PREFIX + e.getKey()));
         });
         Map<String, Map<String, Object>> publishPipeProps = reqVO.getPublishPipeData().stream()
-                .collect(Collectors.toMap(CmsPublishPipePropVO::getPipeCode, CmsPublishPipePropVO::getProps));
+                .collect(Collectors.toMap(CmsPublishPipePropVO::getCode, CmsPublishPipePropVO::getProps));
         site.setPublishPipeProps(publishPipeProps);
         // 更新
         siteMapper.updateById(site);
         siteDAO.delete(site.getId());
         siteProducer.sendSiteSaved(site, reqVO.getParams());
-    }
-
-    @Override
-    public void updateSiteExtends(CmsSiteExtendSaveReqVO reqVO) {
-        CmsSiteDO site = getSite(reqVO.getId());
-        ConfigPropertyUtils.filterConfigProps(reqVO.getConfigs(), site.getConfigProps(), CmsPropertyService.UseType.Site);
-        site.setConfigProps(reqVO.getConfigs());
-        siteMapper.updateById(site);
-        siteDAO.delete(site.getId());
     }
 
     @Override
@@ -211,7 +204,19 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         siteMapper.updateById(site);
     }
 
+    @Override
+    public void updateSiteExtend(Long siteId, Map<String, String> configs) {
+        CmsSiteDO site = getSite(siteId);
+        ConfigPropertyUtils.filterConfigProps(configs, site.getConfigProps(), CmsPropertyService.UseType.Site);
+        site.setConfigProps(configs);
+        siteMapper.updateById(site);
+        siteDAO.delete(siteId);
+    }
 
+    @Override
+    public PageResult<CmsSiteDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsSiteDO> query) {
+        return siteMapper.selectPage(pageParam, query);
+    }
 
 
 }

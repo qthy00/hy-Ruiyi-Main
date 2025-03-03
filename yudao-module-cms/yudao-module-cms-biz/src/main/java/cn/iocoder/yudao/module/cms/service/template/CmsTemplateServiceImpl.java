@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.template.ITemplateType;
 import cn.iocoder.yudao.module.cms.utils.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -23,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 import cn.iocoder.yudao.module.cms.controller.admin.template.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.template.CmsTemplateDO;
@@ -42,22 +44,19 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @Slf4j
 @Service
 @Validated
+@RequiredArgsConstructor
 public class CmsTemplateServiceImpl implements CmsTemplateService {
 
-    @Resource
-    private CmsTemplateMapper templateMapper;
 
-    @Resource
-    private CmsSiteService siteService;
+    private final CmsTemplateMapper templateMapper;
 
-    @Resource
-    private TemplateMonitoredDAO templateMonitoredDAO;
+    private final CmsSiteService siteService;
 
-    @Resource
-    private CmsPublishPipeService publishPipeService;
+    private final TemplateMonitoredDAO templateMonitoredDAO;
 
-    @Resource
-    private  Map<String, ITemplateType> templateTypes;
+    private final CmsPublishPipeService publishPipeService;
+
+    private final  Map<String, ITemplateType> templateTypes;
 
     @Override
     public Long createTemplate(CmsTemplateSaveReqVO createReqVO) throws IOException {
@@ -300,6 +299,16 @@ public class CmsTemplateServiceImpl implements CmsTemplateService {
             String templateKey = SiteUtils.getTemplateKey(sitePath, template.getPublishPipeCode(), template.getPath());
             clearTemplateStaticContentCache(templateKey);
         });
+    }
+
+    @Override
+    public String getTemplateStaticContentCache(String templateKey) {
+        return this.templateMonitoredDAO.get(templateKey);
+    }
+
+    @Override
+    public void setTemplateStaticContentCache(String templateKey, String staticContent) {
+        this.templateMonitoredDAO.set(templateKey, staticContent, 24, TimeUnit.HOURS);
     }
 
 }

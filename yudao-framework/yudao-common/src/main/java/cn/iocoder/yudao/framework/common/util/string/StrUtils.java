@@ -437,4 +437,16 @@ public class StrUtils{
         return !isEmpty(str);
     }
 
+    /**
+     * 返回url路径后的参数集合
+     *
+     * @param path
+     * @return
+     */
+    public static Map<String, String> getPathParameterMap(String path) {
+        String str = StringUtils.substringAfter(path, "?");
+        return splitToMap(str, "&", "=");
+    }
+
+
 }

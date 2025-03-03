@@ -78,4 +78,17 @@ public interface CmsTemplateService {
      * @param sitePath 站点目录
      */
     void clearSiteAllTemplateStaticContentCache(Long siteId, String sitePath);
+
+    /**
+     * 获取模板静态化内容缓存，主要区块模板使用
+     *
+     * @param templateKey 相对resourceRoot路径
+     */
+    String getTemplateStaticContentCache(String templateKey);
+    /**
+     * 缓存模板静态化内容
+     *
+     * @param templateKey 相对resourceRoot路径
+     */
+    void setTemplateStaticContentCache(String templateKey, String staticContent);
 }

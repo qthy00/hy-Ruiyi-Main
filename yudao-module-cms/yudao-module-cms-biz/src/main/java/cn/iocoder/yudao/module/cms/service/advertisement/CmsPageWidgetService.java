@@ -55,4 +55,6 @@ public interface CmsPageWidgetService {
      * 获取指定页面部件类型
      */
     IPageWidgetType getPageWidgetType(String type);
+
+    CmsPageWidgetDO getOne(CmsPageWidgetPageReqVO cmsPageWidgetPageReqVO);
 }

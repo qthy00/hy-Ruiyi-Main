@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.siteProperty;
 
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -69,6 +70,11 @@ public class CmsSitePropertyServiceImpl implements CmsSitePropertyService {
     @Override
     public PageResult<CmsSitePropertyDO> getSitePropertyPage(CmsSitePropertyPageReqVO pageReqVO) {
         return sitePropertyMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public PageResult<CmsSitePropertyDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapperX<CmsSitePropertyDO> query) {
+        return sitePropertyMapper.selectPage(pageParam, query);
     }
 
 }
