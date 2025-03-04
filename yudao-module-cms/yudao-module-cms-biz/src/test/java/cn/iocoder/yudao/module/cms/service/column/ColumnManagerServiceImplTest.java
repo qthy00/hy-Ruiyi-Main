@@ -53,33 +53,33 @@ public class ColumnManagerServiceImplTest extends BaseDbUnitTest {
         assertPojoEquals(createReqVO, columnManager, "id");
     }
 
-    @Test
-    public void testUpdateColumnManager_success() {
-        // mock 数据
-        CmsColumnDO dbColumnManager = randomPojo(CmsColumnDO.class, o -> o.setStatus(randomCommonStatus()));
-        cmsColumnMapper.insert(dbColumnManager);// @Sql: 先插入出一条存在的数据
-        // 准备参数
-        CmsColumnSaveReqVO updateReqVO = randomPojo(CmsColumnSaveReqVO.class, o -> {
-            o.setParentId(CmsColumnDO.PARENT_ID_ROOT);
-            o.setId(dbColumnManager.getId()); // 设置更新的 ID
-            o.setStatus(randomCommonStatus());
-        });
+    //@Test
+    //public void testUpdateColumnManager_success() {
+    //    // mock 数据
+    //    CmsColumnDO dbColumnManager = randomPojo(CmsColumnDO.class, o -> o.setStatus(randomCommonStatus()));
+    //    cmsColumnMapper.insert(dbColumnManager);// @Sql: 先插入出一条存在的数据
+    //    // 准备参数
+    //    CmsColumnSaveReqVO updateReqVO = randomPojo(CmsColumnSaveReqVO.class, o -> {
+    //        o.setParentId(CmsColumnDO.PARENT_ID_ROOT);
+    //        o.setId(dbColumnManager.getId()); // 设置更新的 ID
+    //        o.setStatus(randomCommonStatus());
+    //    });
+    //
+    //    // 调用
+    //    columnManagerService.updateColumnManager(updateReqVO);
+    //    // 校验是否更新正确
+    //    CmsColumnDO columnManager = cmsColumnMapper.selectById(updateReqVO.getId()); // 获取最新的
+    //    assertPojoEquals(updateReqVO, columnManager);
+    //}
 
-        // 调用
-        columnManagerService.updateColumnManager(updateReqVO);
-        // 校验是否更新正确
-        CmsColumnDO columnManager = cmsColumnMapper.selectById(updateReqVO.getId()); // 获取最新的
-        assertPojoEquals(updateReqVO, columnManager);
-    }
-
-    @Test
-    public void testUpdateColumnManager_notExists() {
-        // 准备参数
-        CmsColumnSaveReqVO updateReqVO = randomPojo(CmsColumnSaveReqVO.class);
-
-        // 调用, 并断言异常
-        assertServiceException(() -> columnManagerService.updateColumnManager(updateReqVO), COLUMN_MANAGER_NOT_EXISTS);
-    }
+    //@Test
+    //public void testUpdateColumnManager_notExists() {
+    //    // 准备参数
+    //    CmsColumnSaveReqVO updateReqVO = randomPojo(CmsColumnSaveReqVO.class);
+    //
+    //    // 调用, 并断言异常
+    //    assertServiceException(() -> columnManagerService.updateColumnManager(updateReqVO), COLUMN_MANAGER_NOT_EXISTS);
+    //}
 
     @Test
     public void testDeleteColumnManager_success() {

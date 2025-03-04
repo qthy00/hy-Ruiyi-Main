@@ -9,6 +9,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.DefaultJackson2JavaTypeMapper;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
@@ -71,6 +72,16 @@ public class YudaoRabbitMQAutoConfiguration {
         return new Queue("qthy.cms.message.es", true);
     }
 
+    @Bean("q3")
+    public Queue queue3() {
+        return new Queue("qthy.cms.message.stat", true);
+    }
+
+    @Bean("q4")
+    public Queue queue4() {
+        return new Queue("qthy.cms.message.member", true);
+    }
+
     // 新增：将队列绑定到扇出交换机
     @Bean
     public Binding bindingQueue1(FanoutExchange fanoutExchange, Queue queue1) {
@@ -80,6 +91,16 @@ public class YudaoRabbitMQAutoConfiguration {
     @Bean
     public Binding bindingQueue2(FanoutExchange fanoutExchange, Queue queue2) {
         return BindingBuilder.bind(queue2).to(fanoutExchange);
+    }
+
+    @Bean
+    public Binding bindingQueue3(FanoutExchange fanoutExchange, @Qualifier("q3") Queue queue3) {
+        return BindingBuilder.bind(queue3).to(fanoutExchange);
+    }
+
+    @Bean
+    public Binding bindingQueue4(FanoutExchange fanoutExchange, @Qualifier("q4") Queue queue4) {
+        return BindingBuilder.bind(queue4).to(fanoutExchange);
     }
 
 }

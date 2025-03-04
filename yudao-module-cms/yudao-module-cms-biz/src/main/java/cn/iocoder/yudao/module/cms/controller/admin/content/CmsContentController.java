@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
+import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -37,6 +38,18 @@ public class CmsContentController {
 
     @Resource
     private CmsContentService contentService;
+    //@Resource
+    //private List<IContentType> contentTypes;
+
+    //@GetMapping("/types")
+    //@Operation(summary = "获得内容类型数据")
+    //@PreAuthorize("@ss.hasPermission('cms:content:query')")
+    //public CommonResult<List<Map<String, String>>> getCatalogTypes() {
+    //    List<Map<String, String>> list = this.contentTypes.stream()
+    //            .map(t -> Map.of("id", t.getId(), "name", t.getName()))
+    //            .toList();
+    //    return success(list);
+    //}
 
     @PostMapping("/create")
     @Operation(summary = "创建内容信息")

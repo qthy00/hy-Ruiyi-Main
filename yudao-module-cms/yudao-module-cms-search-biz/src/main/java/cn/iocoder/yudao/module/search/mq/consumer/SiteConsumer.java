@@ -26,6 +26,9 @@ public class SiteConsumer {
         log.info("[onMessage][消息内容({})]", message);
         switch (message.getMessageType()) {
             case SiteSendMessage.TYPE_CREATED:
+                if (contentIndexService.isElasticSearchUnavailable()) {
+                    return;
+                }
                 contentIndexService.createIndex(message.getSiteId());
                 break;
             default:

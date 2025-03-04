@@ -1,9 +1,8 @@
-package cn.iocoder.yudao.module.cms.service.content;
+package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.service.content.InitByContent;
 import lombok.Data;
-import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -17,8 +16,7 @@ import java.util.Map;
  * @date 2025/2/26 18:16
  **/
 @Data
-@Accessors(chain = true)
-public class CmsContentVO implements InitByContent {
+public class ContentVO implements InitByContent {
     /**
      * 内容ID
      */
@@ -72,12 +70,12 @@ public class CmsContentVO implements InitByContent {
     /**
      * 新多图封面字段
      */
-    private List<String> images;
+    private List<String> images = List.of();
 
     /**
      * 新多图封面预览路径
      */
-    private List<String> imagesSrc;
+    private List<String> imagesSrc = List.of();
 
 
     /**
@@ -160,7 +158,7 @@ public class CmsContentVO implements InitByContent {
     /**
      * 是否锁定
      */
-    private String isLock;
+    private Boolean isLock;
 
     /**
      * 锁定人
@@ -202,7 +200,7 @@ public class CmsContentVO implements InitByContent {
     /**
      * 发布通道配置
      */
-    private List<CmsPublishPipeProp> publishPipeProps;
+    private List<CmsPublishPipePropVO> publishPipeProps;
 
     /**
      * SEO标题
@@ -278,12 +276,12 @@ public class CmsContentVO implements InitByContent {
     public void setImagesSrc(List<String> imagesSrc) {
         this.imagesSrc = imagesSrc;
     }
-
-    public static CmsContentVO newInstance(CmsContentDO cmsContent) {
-        CmsContentVO vo = new CmsContentVO();
-        vo.initByContent(cmsContent, true);
-        return vo;
-    }
+    //
+    //public static CmsContentVO newInstance(CmsContentDO cmsContent) {
+    //    CmsContentVO vo = new CmsContentVO();
+    //    vo.initByContent(cmsContent, true);
+    //    return vo;
+    //}
 
 
 }

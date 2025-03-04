@@ -30,12 +30,12 @@ public interface FileService {
      * 保存文件，并返回文件的访问路径
      *
      * @param name    文件名称
-     * @param path    文件路径
+     * @param md5    文件路径
      * @param content 文件内容
      * @param category 文件类目
      * @return 文件路径
      */
-    String createFile(String name, String path, byte[] content, String category);
+    String createFile(String name, String md5, byte[] content, String category);
 
     /**
      * 创建文件

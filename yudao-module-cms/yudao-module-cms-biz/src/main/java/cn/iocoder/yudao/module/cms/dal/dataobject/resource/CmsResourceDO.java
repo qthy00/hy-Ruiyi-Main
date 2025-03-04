@@ -39,6 +39,13 @@ public class CmsResourceDO extends BaseDO {
      * 资源类型
      */
     private String resourceType;
+
+    /**
+     * 资源类型名称
+     */
+    @TableField(exist = false)
+    private String resourceTypeName;
+
     /**
      * 存储类型（本地=local，阿里SSO=sso）
      */
@@ -82,6 +89,15 @@ public class CmsResourceDO extends BaseDO {
     /**
      * 备注
      */
+    @TableField(exist = false)
+    private String fileSizeName;
+
     private String remark;
+
+    @TableField(exist = false)
+    private String src;
+
+    @TableField(exist = false)
+    private String internalUrl;
 
 }

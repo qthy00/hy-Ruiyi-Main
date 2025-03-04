@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.cms.service.advertisement;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.dal.redis.PageWidgetMonitoredDAO;
 import cn.iocoder.yudao.module.cms.fixed.PageWidgetStatus;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.impl.AdSpacePageWidgetType;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,17 +31,18 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  * @author Lilia
  */
 @Service
-@Validated
+@RequiredArgsConstructor
 public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
 
-    @Resource
-    private CmsPageWidgetMapper pageWidgetMapper;
+    private final CmsPageWidgetMapper pageWidgetMapper;
 
-    @Resource
-    private AdSpacePageWidgetType pageWidgetType;
+    private final AdSpacePageWidgetType pageWidgetType;
 
-    @Resource
-    private Map<String, IPageWidgetType> pageWidgetTypes;
+    private final Map<String, IPageWidgetType> pageWidgetTypes;
+
+    private final PageWidgetMonitoredDAO pageWidgetCache;
+
+
 
     @Override
     public void savePageWidget(CmsPageWidgetDO pageWidgetEntity) {
@@ -108,6 +111,11 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
             throw exception(PAGE_WIDGET_NOT_EXISTS);
         }
         return widgetDO;
+    }
+
+    @Override
+    public CmsPageWidgetDO getPageWidget(Long siteId, String code) {
+        return pageWidgetCache.get(siteId, code);
     }
 
     @Override

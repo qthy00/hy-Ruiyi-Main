@@ -44,6 +44,14 @@ public interface CmsPageWidgetService {
     CmsPageWidgetDO getPageWidget(Long id);
 
     /**
+     * 获取页面部件缓存数据
+     *
+     * @param code
+     * @return
+     */
+    CmsPageWidgetDO getPageWidget(Long siteId, String code);
+
+    /**
      * 获得页面部件分页
      *
      * @param pageReqVO 分页查询

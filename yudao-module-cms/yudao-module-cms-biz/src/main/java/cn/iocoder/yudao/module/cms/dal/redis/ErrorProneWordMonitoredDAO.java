@@ -1,12 +1,20 @@
 package cn.iocoder.yudao.module.cms.dal.redis;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsErrorProneWordDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsErrorProneWordMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.CMS_ERR_PRONE_WORD_MONITOR;
 
 /**
@@ -15,14 +23,30 @@ import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.CMS_ERR_PR
  * @date 2025/3/1 18:52
  **/
 @Repository
+@RequiredArgsConstructor
 public class ErrorProneWordMonitoredDAO {
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
+
+    private final StringRedisTemplate stringRedisTemplate;
+    private final CmsErrorProneWordMapper cmsErrorProneWordMapper;
 
     public Map<String, String> get() {
         String json = stringRedisTemplate.opsForValue().get(CMS_ERR_PRONE_WORD_MONITOR);
-        // 使用 Jackson 的 TypeReference 指定具体的泛型类型
-        return JsonUtils.parseObject(json, new TypeReference<Map<String, String>>(){});
+        if (json != null) {
+            return JsonUtils.parseObject(json, new TypeReference<Map<String, String>>() {
+            });
+        }
+        synchronized (CMS_ERR_PRONE_WORD_MONITOR) {
+            json = stringRedisTemplate.opsForValue().get(CMS_ERR_PRONE_WORD_MONITOR);
+            if (json != null) {
+                return JsonUtils.parseObject(json, new TypeReference<Map<String, String>>() {
+                });
+            }
+            List<CmsErrorProneWordDO> list = cmsErrorProneWordMapper.selectList(new LambdaQueryWrapperX<CmsErrorProneWordDO>()
+                    .select(List.of(CmsErrorProneWordDO::getWord, CmsErrorProneWordDO::getReplaceWord)));
+            Map<String, String> map = list.stream().collect(Collectors.toMap(CmsErrorProneWordDO::getWord, CmsErrorProneWordDO::getReplaceWord));
+            set(map);
+            return map;
+        }
     }
 
     public void set(Map<String, String> lists) {

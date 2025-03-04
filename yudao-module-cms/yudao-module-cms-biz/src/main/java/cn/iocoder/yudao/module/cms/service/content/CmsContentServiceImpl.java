@@ -1,19 +1,30 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.config.SiteApiUrl;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.publish.IContentPathRule;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Content;
+import cn.iocoder.yudao.module.cms.service.property.impl.RepeatTitleCheckProperty;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
+import org.checkerframework.checker.units.qual.C;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -25,6 +36,9 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -35,21 +49,25 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  *
  * @author Lilia
  */
+@Slf4j
 @Service
-@Validated
+@RequiredArgsConstructor
 public class CmsContentServiceImpl implements CmsContentService {
 
-    @Resource
-    private CmsContentMapper contentMapper;
 
-    @Resource
-    private CmsSiteService siteService;
+    private final CmsContentMapper contentMapper;
 
-    @Resource
-    private CmsColumnService catalogService;
 
-    @Resource
-    private CmsContentDAO dao;
+    private final CmsSiteService siteService;
+
+
+    private final CmsColumnService catalogService;
+
+
+    private final CmsPublishPipeService publishPipeService;
+
+
+    private final CmsContentDAO dao;
 
     @Override
     public CmsContentDAO dao() {
@@ -129,6 +147,61 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query) {
         return contentMapper.selectPage(page, query);
+    }
+
+    @Override
+    public boolean checkSameTitle(Long siteId, Long catalogId, Long contentId, String title) {
+        CmsSiteDO site = this.siteService.getSite(siteId);
+
+        String repeatTitleCheckType = RepeatTitleCheckProperty.getValue(site.getConfigProps());
+
+        LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
+                .eq(CmsContentDO::getTitle, title)
+                .ne(contentId != null && contentId > 0, CmsContentDO::getId, contentId);
+
+        if (StringUtils.isNotEmpty(repeatTitleCheckType)) {
+            if (RepeatTitleCheckProperty.CheckType_Site.equals(repeatTitleCheckType)) {
+                q.eq(CmsContentDO::getSiteId, siteId);
+                return this.dao().count(q) > 0;
+            } else if (RepeatTitleCheckProperty.CheckType_Catalog.equals(repeatTitleCheckType)) {
+                q.eq(CmsContentDO::getCatalogId, catalogId);
+                return this.dao().count(q) > 0;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public Long selectCount(LambdaQueryWrapper<CmsContentDO> queryWrapper) {
+        return contentMapper.selectCount(queryWrapper);
+
+    }
+
+    @Override
+    public void deleteStaticFiles(CmsContentDO content) {
+        if (content.isLinkContent()) {
+            return;
+        }
+        CmsColumnDO catalog = this.catalogService.getCatalog(content.getCatalogId());
+        String path = content.getStaticPath();
+        if (StringUtils.isEmpty(path)) {
+            path = catalog.getClassUrl() + content.getId() + StrUtils.DOT;
+        }
+
+        CmsSiteDO site = this.siteService.getSite(content.getSiteId());
+        List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(site.getId());
+        for (CmsPublishPipeDO publishPipe : publishPipes) {
+            String siteRoot = SiteUtils.getSiteRoot(site, publishPipe.getCode());
+            String filePath = siteRoot + path + site.getStaticSuffix(publishPipe.getCode());
+            File file = new File(filePath);
+            if (file.exists()) {
+                try {
+                    FileUtils.delete(file);
+                } catch (IOException e) {
+                    log.error("Delete file failed: {}", filePath, e);
+                }
+            }
+        }
     }
 
 }

@@ -25,13 +25,18 @@ public interface CmsColumnService {
      * @return 编号
      */
     Long createColumnManager(@Valid CmsColumnSaveReqVO createReqVO);
-
+    /**
+     * 批量添加栏目
+     *
+     * @param reqVO 创建信息
+     */
+    void batchAddCatalog(@Valid CmsColumnBatchSaveReqVO reqVO);
     /**
      * 更新栏目管理
      *
      * @param updateReqVO 更新信息
      */
-    void updateColumnManager(@Valid CmsColumnSaveReqVO updateReqVO);
+    void updateColumnManager(@Valid CmsColumnUpdateReqVO updateReqVO);
 
     /**
      * 删除栏目管理
@@ -131,4 +136,19 @@ public interface CmsColumnService {
     CmsColumnDO getCatalogByAlias(Long siteId, String alias);
 
     PageResult<CmsColumnDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsColumnDO> query);
+
+    /**
+     * 栏目排序
+     *
+     * @param reqVO 栏目信息
+     */
+    void sortCatalog(@Valid CmsCatalogSortReqVO reqVO);
+
+    /**
+     * 栏目内容数变更
+     *
+     * @param catalogId 栏目ID
+     * @param delta 变更数量
+     */
+    void changeContentCount(Long catalogId, int delta);
 }

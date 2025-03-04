@@ -112,4 +112,9 @@ public class CmsErrorProneWordServiceImpl implements CmsErrorProneWordService {
         return processor.listWords(text);
     }
 
+    @Override
+    public String replaceErrorProneWords(String text) {
+        return this.processor.replace(text, ErrorProneWordProcessor.MatchType.MAX);
+    }
+
 }

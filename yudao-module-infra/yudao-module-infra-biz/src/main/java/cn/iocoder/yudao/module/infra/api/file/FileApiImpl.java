@@ -29,8 +29,13 @@ public class FileApiImpl implements FileApi {
     private hyReadTextToList_ fileTools;
 
     @Override
-    public String createFile(String name, String path, byte[] content) {
-        return fileService.createFile(name, path, content, null);
+    public String createFile(String name, String md5, byte[] content, String category) {
+        return fileService.createFile(name, md5, content, category);
+    }
+
+    @Override
+    public String createFile(String name, String md5, byte[] content) {
+        return fileService.createFile(name, md5, content, null);
     }
 
     @Override

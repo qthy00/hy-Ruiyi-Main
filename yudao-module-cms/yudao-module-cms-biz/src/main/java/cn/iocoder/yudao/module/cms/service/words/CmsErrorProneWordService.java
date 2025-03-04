@@ -55,4 +55,11 @@ public interface CmsErrorProneWordService {
      * 查找指定文本内容中的易错词
      */
     Map<String, String> check(String text);
+
+    /**
+     * 易错词替换
+     *
+     * @param text 处理文本
+     */
+    String replaceErrorProneWords(String text);
 }

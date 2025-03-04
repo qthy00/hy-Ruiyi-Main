@@ -4,6 +4,8 @@ import cn.iocoder.yudao.framework.security.core.LoginUser;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.enums.SysConstants;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -20,7 +22,25 @@ public interface IContent<T> {
      * 获取站点ID
      */
     Long getSiteId();
+    /**
+     * 获取操作人信息
+     */
+    AdminUserRespDTO getOperator();
+    /**
+     * 设置操作人信息
+     */
+    void setOperator(AdminUserRespDTO operator);
 
+    /**
+     * 获取操作人用户名
+     */
+    default String getOperatorUName() {
+        if (Objects.nonNull(getOperator())) {
+            return getOperator().getUsername();
+        } else {
+            return SysConstants.SYS_OPERATOR;
+        }
+    }
     /**
      * 获取所属站点
      */

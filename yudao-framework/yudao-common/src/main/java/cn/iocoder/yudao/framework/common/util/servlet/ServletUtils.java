@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.MediaType;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -20,6 +21,42 @@ import java.util.Optional;
  * @author 芋道源码
  */
 public class ServletUtils {
+    /**
+     * www主域
+     */
+    public static final String WWW = "www.";
+
+    /**
+     * http请求
+     */
+    public static final String HTTP = "http://";
+
+    /**
+     * https请求
+     */
+    public static final String HTTPS = "https://";
+
+    /**
+     * Cookie.path默认值
+     */
+    private static final String COOKIE_PATH = "/";
+
+    /**
+     * RequestHeader[User-Agent]
+     */
+    public static final String HEADER_USER_AGENT = "User-Agent";
+
+    /**
+     * RequestHeader[Referer]
+     */
+    public static final String HEADER_REFERER = "Referer";
+
+    /**
+     * RequestHeader[Accept-Language]
+     */
+    public static final String HEADER_ACCEPT_LANGUAGE = "Accept-Language";
+
+    public static final String UNKNOWN = "unknown";
 
     /**
      * 返回 JSON 字符串
@@ -133,6 +170,10 @@ public class ServletUtils {
 
     public static Map<String, String> getParamMap(HttpServletRequest request) {
         return JakartaServletUtil.getParamMap(request);
+    }
+
+    public static boolean isHttpUrl(String url) {
+        return StringUtils.startsWithIgnoreCase(url, HTTP) || StringUtils.startsWithIgnoreCase(url, HTTPS);
     }
 
 }

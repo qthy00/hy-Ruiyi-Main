@@ -79,11 +79,8 @@ public interface CmsPublishService {
      * @param publishStatus 指定发布内容状态
      * @return
      */
-    //AsyncTask publishCatalog(CmsColumnDO catalog, boolean publishChild, boolean publishDetail,
-    //                         String publishStatus, final LoginUser operator);
-
     AsyncTask publishCatalog(CmsColumnDO catalog, boolean publishChild, boolean publishDetail,
-                             String publishStatus, LoginUser operator);
+                             String publishStatus);
 
     /**
      * 获取内容模板页面结果
@@ -112,7 +109,7 @@ public interface CmsPublishService {
      * @throws IOException
      * @throws TemplateException
      */
-    void publishContent(List<Long> contentIds, LoginUser operator) ;
+    void publishContent(List<Long> contentIds) ;
 
     /**
      * 获取内容扩展模板解析内容

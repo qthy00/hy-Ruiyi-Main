@@ -55,6 +55,10 @@ public class CmsColumnDO extends BaseDO {
     /**
      * 栏目别名
      */
+    private String alias;
+    /**
+     * 栏目简称
+     */
     private String aliasName;
     /**
      * 父栏目id合集【逗号分割】
@@ -99,7 +103,7 @@ public class CmsColumnDO extends BaseDO {
     /**
      * 排序
      */
-    private Integer myOrder;
+    private Long myOrder;
     /**
      * 是否为终极栏目
      */
@@ -157,17 +161,17 @@ public class CmsColumnDO extends BaseDO {
     /**
      * 是否生成静态页面
      */
-    private String staticFlag;
+    private Boolean staticFlag;
 
     /**
      * 栏目是否可见
      */
-    private String visibleFlag;
+    private Boolean visibleFlag;
 
     /**
      * 栏目是否在标签中忽略
      */
-    private String tagIgnore;
+    private Boolean tagIgnore;
 
     /**
      * 栏目首页命名

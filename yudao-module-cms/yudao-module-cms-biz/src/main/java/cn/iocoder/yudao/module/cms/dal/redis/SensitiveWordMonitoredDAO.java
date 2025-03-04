@@ -1,13 +1,19 @@
 package cn.iocoder.yudao.module.cms.dal.redis;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsSensitiveWordDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsSensitiveWordMapper;
 import cn.iocoder.yudao.module.cms.sensitive.SensitiveWordType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.CMS_SENSITIVE_WORD_MONITOR;
 
@@ -17,15 +23,34 @@ import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.CMS_SENSIT
  * @date 2025/3/1 18:17
  **/
 @Repository
+@RequiredArgsConstructor
 public class SensitiveWordMonitoredDAO {
-    @Resource
-    private StringRedisTemplate stringRedisTemplate;
+
+    private final StringRedisTemplate stringRedisTemplate;
+
+    private final CmsSensitiveWordMapper wordMapper;
 
     public Set<String> get(SensitiveWordType type) {
         String redisKey = formatKey(type);
         String json = stringRedisTemplate.opsForValue().get(redisKey);
-        // 使用 Jackson 的 TypeReference 指定具体的泛型类型
-        return JsonUtils.parseObject(json, new TypeReference<Set<String>>(){});
+        if (json != null) {
+            return JsonUtils.parseObject(json, new TypeReference<Set<String>>() {
+            });
+        }
+        synchronized (type.name()) {
+            json = stringRedisTemplate.opsForValue().get(redisKey);
+            if (json != null) {
+                return JsonUtils.parseObject(json, new TypeReference<Set<String>>() {
+                });
+            }
+            List<CmsSensitiveWordDO> list = wordMapper.selectList(new LambdaQueryWrapperX<CmsSensitiveWordDO>()
+                    .eq(CmsSensitiveWordDO::getType, type.name())
+            );
+            Set<String> words = list.stream().map(CmsSensitiveWordDO::getWord).collect(Collectors.toSet());
+
+            set(type, words);
+            return words;
+        }
     }
 
     public void set(SensitiveWordType type, Set<String> lists) {

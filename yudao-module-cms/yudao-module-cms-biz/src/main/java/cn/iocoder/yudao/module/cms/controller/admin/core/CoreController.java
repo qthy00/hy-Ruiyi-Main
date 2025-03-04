@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.core;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsDynamicPageTypeVO;
+import cn.iocoder.yudao.module.cms.controller.admin.core.vo.ContentPathRuleVO;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import freemarker.template.TemplateException;
@@ -31,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @Validated
 public class CoreController {
 
-    @GetMapping("/dynamicPageTypes")
+    @GetMapping("/dynamic-page-types")
     @Operation(summary = "获取系统动态模板")
     @PreAuthorize("@ss.hasPermission('cms:staticize:query')")
     public CommonResult<List<CmsDynamicPageTypeVO>> getDynamicPageTypes() {
@@ -66,5 +67,13 @@ public class CoreController {
                 true, ServletUtils.getParamMap(ServletUtils.getRequest()));
         String pageData = internalDataType.getPageData(data);
         response.getWriter().write(pageData);
+    }
+
+    @GetMapping("/content-path-rules")
+    @Operation(summary = "获取内容目录规则")
+    public CommonResult<List<ContentPathRuleVO>> getContentPathRules() {
+        List<ContentPathRuleVO> list = ContentCoreUtils.getContentPathRules().stream()
+                .map(ContentPathRuleVO::newInstance).toList();
+        return success(list);
     }
 }

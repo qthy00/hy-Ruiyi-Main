@@ -1,0 +1,92 @@
+package cn.iocoder.yudao.module.cms.service.content;
+
+import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import jakarta.annotation.Resource;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsArticleMapper;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
+
+/**
+ * 文章详情 Service 实现类
+ *
+ * @author Lilia
+ */
+@Service
+@Validated
+@RequiredArgsConstructor
+public class CmsArticleServiceImpl implements CmsArticleService {
+
+
+    private final CmsArticleMapper articleMapper;
+
+    private final CmsArticleDAO dao;
+
+    private final Map<String, IArticleBodyFormat> articleBodyFormatMap;
+
+    @Override
+    public CmsArticleDAO dao() {
+        return this.dao;
+    }
+
+    @Override
+    public IArticleBodyFormat getArticleBodyFormat(String format) {
+        return articleBodyFormatMap.get(IArticleBodyFormat.BEAN_PREFIX + format);
+    }
+
+
+    @Override
+    public Long createArticle(CmsArticleSaveReqVO createReqVO) {
+        // 插入
+        CmsArticleDO article = BeanUtils.toBean(createReqVO, CmsArticleDO.class);
+        articleMapper.insert(article);
+        // 返回
+        return article.getContentId();
+    }
+
+    @Override
+    public void updateArticle(CmsArticleSaveReqVO updateReqVO) {
+        // 校验存在
+        validateArticleExists(updateReqVO.getContentId());
+        // 更新
+        CmsArticleDO updateObj = BeanUtils.toBean(updateReqVO, CmsArticleDO.class);
+        articleMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void deleteArticle(Long id) {
+        // 校验存在
+        validateArticleExists(id);
+        // 删除
+        articleMapper.deleteById(id);
+    }
+
+    private void validateArticleExists(Long id) {
+        if (articleMapper.selectById(id) == null) {
+            throw exception(ARTICLE_NOT_EXISTS);
+        }
+    }
+
+    @Override
+    public CmsArticleDO getArticle(Long id) {
+        return articleMapper.selectById(id);
+    }
+
+    @Override
+    public PageResult<CmsArticleDO> getArticlePage(CmsArticlePageReqVO pageReqVO) {
+        return articleMapper.selectPage(pageReqVO);
+    }
+
+}

@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
 import java.util.*;
+
+import cn.iocoder.yudao.module.cms.dal.redis.HotWordMonitoredDAO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordDO;
@@ -51,5 +53,23 @@ public interface CmsHotWordService {
      * @return 热词分页
      */
     PageResult<CmsHotWordDO> getHotWordPage(CmsHotWordPageReqVO pageReqVO);
+
+    /**
+     * 获取指定分组热词集合
+     *
+     * @param groupCode 热词分组编码
+     */
+    Map<String, HotWordMonitoredDAO.HotWordCache> getHotWords(String owner, String groupCode);
+
+    /**
+     * 按指定热词分组处理内容中的热词
+     *
+     * @param text 待处理文本
+     * @param owner 热词分组所有者
+     * @param groupCodes 热词分组编码列表
+     * @param target 热词链接跳转方式
+     * @param replacementTemplate 自定义替换模板
+     */
+    String replaceHotWords(String text, String owner, String[] groupCodes, String target, String replacementTemplate);
 
 }

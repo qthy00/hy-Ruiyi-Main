@@ -260,7 +260,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
     @Override
     public AsyncTask publishCatalog(CmsColumnDO catalog, boolean publishChild, boolean publishDetail,
-                                    final String publishStatus, final LoginUser operator) {
+                                    final String publishStatus) {
         List<CmsPublishPipeDO> publishPipes = publishPipeService.getPublishPipeList(catalog.getSiteId());
         if(publishPipes.isEmpty()){
             throw exception(PUBLISH_PIPE_NOT_AVAILABLE);
@@ -410,7 +410,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
      * 内容发布
      */
     @Override
-    public void publishContent(List<Long> contentIds, LoginUser operator) {
+    public void publishContent(List<Long> contentIds) {
         List<CmsContentDO> list = contentService.dao().listByIds(contentIds);
         if (list.isEmpty()) {
             return;

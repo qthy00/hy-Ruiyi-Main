@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 
@@ -72,7 +73,7 @@ public interface IContentType extends Comparable<IContentType> {
      * @param catalogId 栏目ID
      * @param contentId 内容ID
      */
-    CmsContentVO initEditor(Long catalogId, Long contentId);
+    ContentVO initEditor(Long catalogId, Long contentId);
 
     /**
      * 恢复内容扩展实体备份表数据

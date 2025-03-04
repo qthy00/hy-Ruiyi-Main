@@ -51,7 +51,7 @@ public class CmsColumnImportExcelVO {
     private String introduction;
 
     @ExcelProperty("排序")
-    private Integer myOrder;
+    private Long myOrder;
 
     @ExcelProperty(value = "是否为终极栏目", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.BOOLEAN_STRING)

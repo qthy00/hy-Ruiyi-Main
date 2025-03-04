@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.enums.DictTypeConstants;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -38,17 +39,17 @@ public class CmsColumnRespVO {
     @ExcelProperty("站点ID")
     private Long siteId;
 
-    @Schema(description = "祖级栏目IDs", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("祖级栏目IDs")
-    private String ancestors;
-
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目名称")
     private String name;
 
+    @Schema(description = "栏目简称", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("栏目简称")
+    private String aliasName;
+
     @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目别名")
-    private String aliasName;
+    private String alias;
 
     @Schema(description = "栏目引导图", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目引导图")
@@ -96,7 +97,7 @@ public class CmsColumnRespVO {
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("排序")
-    private Integer myOrder;
+    private Long myOrder;
 
 
     @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -167,5 +168,26 @@ public class CmsColumnRespVO {
     @Schema(description = "扩展配置")
     @ExcelProperty("扩展配置")
     private Map<String, String> configProps;
+
+    @Schema(description = "是否可见")
+    private Boolean visibleFlag;
+
+    @Schema(description = "是否静态化")
+    private Boolean staticFlag;
+
+    @Schema(description = "栏目是否在标签中忽略")
+    private Boolean tagIgnore;
+
+    @Schema(description = "自定义首页文件名")
+    private String indexFileName;
+
+    @Schema(description = "列表页文件名规则")
+    private String listNameRule;
+
+    @Schema(description = "详情页文件名规则")
+    private String detailNameRule;
+
+    @Schema(description = "栏目发布通道数据")
+    private List<CmsPublishPipePropVO> publishPipeData;
 
 }

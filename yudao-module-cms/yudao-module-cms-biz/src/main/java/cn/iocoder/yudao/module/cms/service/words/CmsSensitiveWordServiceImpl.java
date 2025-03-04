@@ -3,8 +3,10 @@ package cn.iocoder.yudao.module.cms.service.words;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.redis.SensitiveWordMonitoredDAO;
+import cn.iocoder.yudao.module.cms.enums.WordConstants;
 import cn.iocoder.yudao.module.cms.sensitive.SensitiveWordProcessor;
 import cn.iocoder.yudao.module.cms.sensitive.SensitiveWordType;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -111,6 +113,17 @@ public class CmsSensitiveWordServiceImpl implements CmsSensitiveWordService {
     @Override
     public Set<String> check(String text) {
         return processor.listWords(text);
+    }
+
+    @Override
+    public String replaceSensitiveWords(String text, String replacement) {
+        if (StringUtils.isBlank(text)) {
+            return text;
+        }
+        if (StringUtils.isBlank(replacement)) {
+            replacement = WordConstants.SENSITIVE_WORD_REPLACEMENT;
+        }
+        return this.processor.replace(text, SensitiveWordProcessor.MatchType.MAX, SensitiveWordProcessor.ReplaceType.WORD, replacement);
     }
 
 }

@@ -35,7 +35,7 @@ public interface ErrorCodeConstants {
     ErrorCode SITE_PATH_EXISTS = new ErrorCode(1_030_002_003, "站点目录已存在");
 
     //========== 栏目配置 1_030_003_000 ==========
-    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "栏目管理不存在");
+    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "该栏目不存在");
     ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(1_030_003_002, "栏目存在子栏目管理，无法删除");
     ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(1_030_003_003,"父级栏目不存在");
     ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(1_030_003_004, "不能设置自己为父栏目管理");
@@ -49,6 +49,11 @@ public interface ErrorCodeConstants {
     ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(1_030_003_012, "同级目录目下已经存在该栏目路径的栏目！");
     ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(1_030_003_013, "不能在终极栏目下添加子栏目！");
     ErrorCode COLUMN_IS_NOT_SELECTED = new ErrorCode(1_030_003_014, "请先选择栏目");
+    ErrorCode CATALOG_PATH_ROOT_ERROR = new ErrorCode(1_030_003_014, "栏目路径不能为空或为‘/’");
+    ErrorCode COLUMN_MANAGER_ALIAS_OR_PATH_DUPLICATE = new ErrorCode(1_030_003_014, "栏目名称/别名/目录重复");
+    ErrorCode CATALOG_MAX_TREE_LEVEL_ERROR = new ErrorCode(1_030_003_014, "栏目层级超出上限");
+    ErrorCode COLUMN_MANAGER_SORT_ERROR = new ErrorCode(1_030_003_014, "排序数值不能为0");
+    ErrorCode CATALOG_CANNOT_PUBLISH = new ErrorCode(1_030_003_014, "栏目发布失败：栏目不可见/不可静态化/标题栏目。");
 
     // ========== 科目 编号 1_030_003_200 ==========
     ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(1_030_003_201, "科目不存在！");
@@ -76,12 +81,28 @@ public interface ErrorCodeConstants {
     ErrorCode CONTENT_NOT_EXISTS = new ErrorCode(1_030_004_004, "所操作的信息不存在");
     ErrorCode DATA_NOT_FOUND_BY_ID = new ErrorCode(1_030_004_005, "指定ID[{}:{}]数据不存在");
     ErrorCode UNSUPPORTED_CONTENT_TYPE = new ErrorCode(1_030_004_006, "不支持的内容类型：{}");
+    ErrorCode CONTENT_TITLE_REPEATED = new ErrorCode(1_030_004_007, "标题重复");
+    ErrorCode CONTENT_LOCKED = new ErrorCode(1_030_004_008, "内容已被'{}'锁定");
+    ErrorCode CANNOT_EDIT_PUBLISHED_CONTENT = new ErrorCode(1_030_004_009, "已发布内容不允许编辑，请先下线内容！");
+    ErrorCode PARAMS_NOT_EXISTS = new ErrorCode(1_030_004_009, "参数【{}】不能为空");
 
-    ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_005, "试题-待确认答案表（采集数据）不存在");
+    ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_051, "试题-待确认答案表（采集数据）不存在");
 
+    ErrorCode ARTICLE_NOT_EXISTS = new ErrorCode(1_030_004_101, "文章详情不存在");
+
+    ErrorCode AUDIO_NOT_EXISTS = new ErrorCode(1_030_004_201, "音频不存在");
+
+    ErrorCode VIDEO_NOT_EXISTS = new ErrorCode(1_030_004_301, "视频不存在");
+
+    ErrorCode IMAGE_NOT_EXISTS = new ErrorCode(1_030_004_401, "图片不存在");
 
     // ========== 相关内容 1_030_004_300 ==========
-    ErrorCode CONTENT_RELA_NOT_EXISTS = new ErrorCode(1_030_004_301, "相关内容不存在");
+    ErrorCode CONTENT_RELA_NOT_EXISTS = new ErrorCode(1_030_004_801, "相关内容不存在");
+
+
+    ErrorCode CONTENT_OP_LOG_NOT_EXISTS = new ErrorCode(1_030_004_901, "内容操作记录不存在");
+
+
 
 
 
@@ -105,6 +126,8 @@ public interface ErrorCodeConstants {
     // ========== 资源  1_030_007_000 ==========
     ErrorCode RESOURCE_NOT_EXISTS = new ErrorCode(1_030_007_001, "CMS资源不存在");
     ErrorCode CMS_RESOURCE_UNSUPPORTED_TYPE = new ErrorCode(1_030_010_003, "不支持的资源类型：{}");
+    ErrorCode CMS_RESOURCE_INVALID_REQUEST_ARG = new ErrorCode(1_030_010_003, "资源地址【{}】不符合校验规则");
+    ErrorCode CMS_RESOURCE_REQUEST_FAILED = new ErrorCode(1_030_010_003, "Http(s)请求失败：{}");
 
 
 
@@ -124,6 +147,7 @@ public interface ErrorCodeConstants {
     ErrorCode CMS_INTERNAL_INVALID_URL = new ErrorCode(1_030_010_001, "处理内部资源地址失败：{}");
     ErrorCode CMS_INTERNAL_NOT_ALLOW_PARAM = new ErrorCode(1_030_010_002, "内部链接自定义参数不可使用固定参数(id)");
     ErrorCode CMS_INTERNAL_UNSUPPORTED_TYPE = new ErrorCode(1_030_010_003, "不支持的内部数据类型：{}");
+    ErrorCode DENY_LINK_TO_LINK_INTERNAL_DATA = new ErrorCode(1_030_010_003, "不能链接到链接内容或栏目");
 
 
     // ========== 动态页面 1_030_011_000 ==========

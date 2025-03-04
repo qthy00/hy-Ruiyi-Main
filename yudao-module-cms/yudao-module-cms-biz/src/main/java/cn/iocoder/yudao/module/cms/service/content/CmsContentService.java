@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.content;
 
 import java.util.*;
 
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
@@ -9,6 +10,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import org.apache.poi.ss.formula.functions.T;
 
 /**
  * 内容信息 Service 接口
@@ -60,4 +62,23 @@ public interface CmsContentService {
     String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview);
 
     PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query);
+
+
+    /**
+     * 校验重复标题，存在重复标题返回true
+     *
+     * @param siteId 站点ID
+     * @param catalogId 栏目ID
+     * @param contentId 内容ID
+     * @param title 标题
+     * @return 结构
+     */
+    boolean checkSameTitle(Long siteId, Long catalogId, Long contentId, String title);
+
+    Long selectCount(LambdaQueryWrapper<CmsContentDO> queryWrapper);
+
+    /**
+     * 删除指定内容静态文件
+     */
+    void deleteStaticFiles(CmsContentDO content);
 }

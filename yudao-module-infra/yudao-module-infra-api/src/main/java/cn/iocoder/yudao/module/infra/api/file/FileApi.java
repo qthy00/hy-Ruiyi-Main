@@ -13,36 +13,25 @@ import java.util.List;
  */
 public interface FileApi {
 
-    /**
-     * 保存文件，并返回文件的访问路径
-     *
-     * @param content 文件内容
-     * @return 文件路径
-     */
-    default String createFile(byte[] content) {
-        return createFile(null, null, content);
-    }
-
-    /**
-     * 保存文件，并返回文件的访问路径
-     *
-     * @param path 文件路径
-     * @param content 文件内容
-     * @return 文件路径
-     */
-    default String createFile(String path, byte[] content) {
-        return createFile(null, path, content);
-    }
 
     /**
      * 保存文件，并返回文件的访问路径
      *
      * @param name 文件名称
-     * @param path 文件路径
+     * @param md5 文件路径
      * @param content 文件内容
+     * @param category 分类
      * @return 文件路径
      */
+    String createFile(String name, String md5, byte[] content, String category);
     String createFile(String name, String path, byte[] content);
+    default String createFile(String path, byte[] content) {
+        return createFile(null, path, content);
+    }
+    default String createFile(byte[] content) {
+        return createFile(null, null, content);
+    }
+
 
     void upload(Long configId, byte[] content, String path, String type, String category) throws Exception;
 

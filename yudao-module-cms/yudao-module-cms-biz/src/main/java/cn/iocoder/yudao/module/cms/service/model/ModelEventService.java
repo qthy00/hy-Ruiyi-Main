@@ -1,15 +1,26 @@
 package cn.iocoder.yudao.module.cms.service.model;
 
 import cn.hutool.core.util.NumberUtil;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
+import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
+import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
+import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
+import cn.iocoder.yudao.module.cms.service.property.impl.CatalogExtendModelProperty;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
 import cn.iocoder.yudao.module.cms.service.property.impl.SiteExtendModelProperty;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 
@@ -23,6 +34,9 @@ public class ModelEventService {
 
     @Resource
     private IModelDataService modelDataService;
+
+    @Resource
+    private CmsColumnService catalogService;
 
 
     public void afterSiteSave(SiteSendMessage message) {
@@ -47,5 +61,58 @@ public class ModelEventService {
         dataMap.put(CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), dataType);
         dataMap.put(CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), dataId);
         modelDataService.saveModelData(modelId, dataMap);
+    }
+
+    public void afterCatalogSave(CatalogSendMessage message) {
+        String modelId = CatalogExtendModelProperty.getValue(message.getConfigProps());
+        if (NumberUtils.isDigits(modelId)) {
+            String dataId = message.getCatalogId().toString();
+            this.saveModelData(Long.valueOf(modelId), ModelDataType.CATALOG, dataId, message.getParams());
+        }
+    }
+
+    public void afterContentSave(ContentSendMessage message) {
+        MqContentDTO content = message.getContent();
+        String modelId = ContentExtendModelProperty.getValue(message.getCatalog().getConfigProps());
+        if (NumberUtils.isDigits(modelId)) {
+            String dataId = String.valueOf(content.getId());
+            this.saveModelData(Long.valueOf(modelId), ModelDataType.CONTENT, dataId, message.getParams());
+        }
+    }
+
+    public void afterContentDelete(ContentSendMessage message) {
+        MqContentDTO content = message.getContent();
+        String modelId = ContentExtendModelProperty.getValue(message.getCatalog().getConfigProps());
+        if (NumberUtils.isDigits(modelId)) {
+            String dataId = String.valueOf(content.getId());
+            this.modelDataService.deleteModelDataByPkValue(Long.valueOf(modelId),
+                    List.of(Map.of(
+                            CmsExtendMetaModelType.FIELD_MODEL_ID.getCode(), modelId,
+                            CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), ModelDataType.CONTENT,
+                            CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), dataId
+                    )));
+        }
+    }
+
+    public void afterContentCopy(ContentSendMessage message) {
+        MqContentDTO sourceContent = message.getContent();
+        CmsColumnDO sourceCatalog = catalogService.getCatalog(sourceContent.getCatalogId());
+        String sourceModelId = ContentExtendModelProperty.getValue(sourceCatalog.getConfigProps());
+
+        MqContentDTO copyContent = message.getCopyContent();
+        CmsColumnDO copyCatalog = catalogService.getCatalog(copyContent.getCatalogId());
+        String copyModelId = ContentExtendModelProperty.getValue(copyCatalog.getConfigProps());
+
+        if (NumberUtils.isDigits(sourceModelId) && IdUtils.validate(Long.valueOf(sourceModelId))
+                && sourceModelId.equals(copyModelId)) {
+            Map<String, Object> data = this.modelDataService.getModelDataByPkValue(Long.valueOf(sourceModelId), Map.of(
+                    CmsExtendMetaModelType.FIELD_MODEL_ID.getCode(), sourceModelId,
+                    CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), ModelDataType.CONTENT,
+                    CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), sourceContent.getId()
+            ));
+            if (!data.isEmpty()) {
+                this.saveModelData(Long.valueOf(sourceModelId), ModelDataType.CONTENT, copyContent.getId().toString(), data);
+            }
+        }
     }
 }

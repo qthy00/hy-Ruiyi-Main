@@ -1,16 +1,23 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordGroupDO;
+import cn.iocoder.yudao.module.cms.dal.redis.HotWordMonitoredDAO;
+import cn.iocoder.yudao.module.cms.enums.WordConstants;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
+import java.util.stream.Collectors;
+
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -37,6 +44,9 @@ public class CmsHotWordServiceImpl implements CmsHotWordService {
 
     @Resource
     private CmsHotWordGroupService hotWordGroupService;
+
+    @Resource
+    private HotWordMonitoredDAO hotWordCache;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -109,6 +119,33 @@ public class CmsHotWordServiceImpl implements CmsHotWordService {
     @Override
     public PageResult<CmsHotWordDO> getHotWordPage(CmsHotWordPageReqVO pageReqVO) {
         return hotWordMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public String replaceHotWords(String text, String owner, String[] groupCodes, String target, String replacementTemplate) {
+        if (Objects.isNull(groupCodes) || groupCodes.length == 0) {
+            return text;
+        }
+        if (StringUtils.isEmpty(replacementTemplate)) {
+            replacementTemplate = WordConstants.HOT_WORD_REPLACEMENT;
+        }
+        for (String groupCode : groupCodes) {
+            Map<String, HotWordMonitoredDAO.HotWordCache> hotWords = this.getHotWords(owner, groupCode);
+            for (Map.Entry<String, HotWordMonitoredDAO.HotWordCache> e : hotWords.entrySet()) {
+                if (StringUtils.isEmpty(target)) {
+                    target = e.getValue().getTarget();
+                }
+                String replacement = StrUtils.messageFormat(replacementTemplate, e.getValue().getUrl(),
+                        e.getValue().getWord(), target);
+                text = StrUtils.replaceEx(text, e.getKey(), replacement);
+            }
+        }
+        return text;
+    }
+
+    @Override
+    public Map<String, HotWordMonitoredDAO.HotWordCache> getHotWords(String owner, String groupCode) {
+        return this.hotWordCache.get(groupCode, owner);
     }
 
     private void checkUnique(Long groupId, Long wordId, String word) {

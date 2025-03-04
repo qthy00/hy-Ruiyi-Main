@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.K;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -241,4 +242,23 @@ public class JsonUtils {
             return (T) new HashMap<>();
         }
     }
+
+    public static <T> T parseInputStream (InputStream is, Class<T> clazz) {
+        try {
+            return objectMapper.readValue(is, clazz);
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", is, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static <T> T parseInputStream(InputStream is, TypeReference<T> typeReference){
+        try {
+            return objectMapper.readValue(is, typeReference);
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", is, e);
+            throw new RuntimeException(e);
+        }
+    }
+
 }

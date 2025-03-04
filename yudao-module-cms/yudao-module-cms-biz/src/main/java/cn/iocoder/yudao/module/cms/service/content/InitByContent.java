@@ -16,8 +16,6 @@ import java.util.List;
 public interface InitByContent {
 
 
-    ContentAttribute contentAttribute = new ContentAttribute();
-
     void setAttributes(String[] attributes);
 
     void setLogo(String logo);
@@ -28,7 +26,7 @@ public interface InitByContent {
 
     default void initByContent(CmsContentDO content, boolean preview) {
         BeanUtils.copyProperties(content, this);
-        this.setAttributes(contentAttribute.convertStr(content.getAttributes()));
+        this.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
         if (StrUtils.isNotEmpty(content.getImages())) {
             this.setLogo(content.getImages().get(0));
             if (preview) {

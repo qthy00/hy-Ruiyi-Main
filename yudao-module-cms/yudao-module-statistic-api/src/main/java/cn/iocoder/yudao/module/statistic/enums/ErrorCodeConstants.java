@@ -14,4 +14,8 @@ public interface ErrorCodeConstants {
     ErrorCode CMS_ANSWER_RECORDS_NOT_EXISTS = new ErrorCode(6_001_002, "用户答题记录不存在");
 
     ErrorCode CMS_EXAM_STATISTIC_NOT_EXISTS = new ErrorCode(6_001_003, "用户答题统计不存在");
+    ErrorCode CMS_CATALOG_CONTENT_STAT_NOT_EXISTS = new ErrorCode(6_001_004, "栏目内容统计数据不存在");
+
+    ErrorCode CMS_USER_CONTENT_STAT_NOT_EXISTS = new ErrorCode(6_001_005, "后台用户内容统计数据不存在");
+
 }

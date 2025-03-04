@@ -58,4 +58,12 @@ public interface CmsSensitiveWordService {
      * @return
      */
     Set<String> check(String text);
+    /**
+     * 替换敏感词
+     *
+     * @param text
+     * @param replaceStr
+     * @return
+     */
+    String replaceSensitiveWords(String text, String replacement);
 }

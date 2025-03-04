@@ -1,11 +1,9 @@
 package cn.iocoder.yudao.module.cms.mq.dto;
 
-import com.baomidou.mybatisplus.annotation.TableField;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
 
 /**
  * @author Lilia
@@ -81,5 +79,17 @@ public class MqContentDTO {
 
 
     private String fullText;
+
+    private Integer copyType;
+
+    private Boolean linkFlag;
+
+    private Long contributorId;
+
+    private String creator;
+
+    public boolean isLinkContent() {
+        return YesOrNo.isYes(getLinkFlag());
+    }
 
 }

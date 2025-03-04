@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.cms.service.resource;
 
+import java.io.IOException;
 import java.util.*;
+
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
@@ -51,5 +54,21 @@ public interface CmsResourceService {
      * @return CMS资源分页
      */
     PageResult<CmsResourceDO> getResourcePage(CmsResourcePageReqVO pageReqVO);
+    /**
+     * 下载远程图片
+     *
+     * @param url 远程图片地址
+     * @param siteId 站点ID
+     */
+    CmsResourceDO downloadImageFromUrl(String url, long siteId) throws Exception;
 
+    /**
+     * 解析html中的图片标签，如果是远程地址图片则下载到资源库中并将图片标签的src替换为资源内部链接
+     *
+     * @param html HTML文本
+     * @param site 所属站点
+     */
+    String downloadRemoteImages(String html, CmsSiteDO site);
+
+    CmsResourceDO addBase64Image(CmsSiteDO site, String base64Data) throws IOException;
 }
