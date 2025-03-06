@@ -21,4 +21,6 @@ public class CmsHotWordPageReqVO extends PageParam {
     @Schema(description = "词汇")
     private String word;
 
+    @Schema(description = "所有者", example = "0")
+    private String owner;
 }

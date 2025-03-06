@@ -4,7 +4,7 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Resource;
 import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageTypeProperty;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;

@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
+import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
 import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
 import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -115,7 +116,7 @@ public class ModelEventService {
         }
     }
 
-    public void afterCatalogDelete(CatalogSendMessage message) {
+    public void removeModelDataByCatalog(CatalogSendMessage message) {
         String modelId = CatalogExtendModelProperty.getValue(message.getConfigProps());
         if (NumberUtils.isDigits(modelId)) {
             String dataId = message.getCatalogId().toString();
@@ -127,4 +128,5 @@ public class ModelEventService {
                     )));
         }
     }
+
 }

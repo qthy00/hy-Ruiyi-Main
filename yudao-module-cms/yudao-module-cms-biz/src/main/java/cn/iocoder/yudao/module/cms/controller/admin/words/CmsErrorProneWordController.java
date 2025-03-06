@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.words;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -76,6 +77,10 @@ public class CmsErrorProneWordController {
     @Operation(summary = "获得易错词分页")
     @PreAuthorize("@ss.hasPermission('cms:error-prone-word:query')")
     public CommonResult<PageResult<CmsErrorProneWordRespVO>> getErrorProneWordPage(@Valid CmsErrorProneWordPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        if (siteId != null) {
+            pageReqVO.setOwner(siteId.toString());
+        }
         PageResult<CmsErrorProneWordDO> pageResult = errorProneWordService.getErrorProneWordPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsErrorProneWordRespVO.class));
     }

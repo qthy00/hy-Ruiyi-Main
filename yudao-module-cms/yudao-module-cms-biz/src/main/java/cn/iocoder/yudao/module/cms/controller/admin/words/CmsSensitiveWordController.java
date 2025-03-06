@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.words;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -75,6 +76,10 @@ public class CmsSensitiveWordController {
     @Operation(summary = "获得敏感词分页")
     @PreAuthorize("@ss.hasPermission('cms:sensitive-word:query')")
     public CommonResult<PageResult<CmsSensitiveWordRespVO>> getSensitiveWordPage(@Valid CmsSensitiveWordPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        if (siteId != null) {
+            pageReqVO.setOwner(siteId.toString());
+        }
         PageResult<CmsSensitiveWordDO> pageResult = sensitiveWordService.getSensitiveWordPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsSensitiveWordRespVO.class));
     }

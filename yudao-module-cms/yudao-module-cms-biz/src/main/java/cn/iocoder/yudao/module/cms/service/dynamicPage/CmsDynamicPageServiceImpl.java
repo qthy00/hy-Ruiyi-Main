@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.dynamicPage.DynamicPageFrontController;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.template.CmsTemplateService;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;

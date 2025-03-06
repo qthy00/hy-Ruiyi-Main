@@ -1,6 +1,5 @@
-package cn.iocoder.yudao.module.cms.job;
+package cn.iocoder.yudao.module.system.async;
 
-import cn.iocoder.yudao.module.cms.properties.AsyncProperties;
 import jakarta.annotation.Resource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -20,7 +19,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 @EnableConfigurationProperties(AsyncProperties.class)
 public class CmsJobConfiguration {
 
-    public static final String CMS_THREAD_POOL_TASK_EXECUTOR = "CMS_TASK_EXECUTOR";
+    public static final String CMS_THREAD_POOL_TASK_EXECUTOR = "QTHY_TASK_EXECUTOR";
 
     @Resource
     private AsyncProperties properties;

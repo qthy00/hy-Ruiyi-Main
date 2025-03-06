@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.property.impl.AutoArticleLogo;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;

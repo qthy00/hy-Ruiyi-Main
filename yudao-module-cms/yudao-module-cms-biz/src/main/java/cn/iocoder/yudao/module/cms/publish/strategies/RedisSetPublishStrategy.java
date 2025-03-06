@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.publish.strategies;
 
 import cn.iocoder.yudao.module.cms.config.properties.CmsPublishProperties;
-import cn.iocoder.yudao.module.cms.job.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.cms.publish.CmsStaticizeService;
 import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
 import cn.iocoder.yudao.module.cms.publish.IStaticizeType;

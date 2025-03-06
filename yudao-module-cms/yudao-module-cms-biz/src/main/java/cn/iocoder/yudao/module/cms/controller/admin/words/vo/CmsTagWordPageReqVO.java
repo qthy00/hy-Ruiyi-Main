@@ -21,4 +21,7 @@ public class CmsTagWordPageReqVO extends PageParam {
     @Schema(description = "词汇")
     private String word;
 
+    @Schema(description = "所有者")
+    private String owner;
+
 }

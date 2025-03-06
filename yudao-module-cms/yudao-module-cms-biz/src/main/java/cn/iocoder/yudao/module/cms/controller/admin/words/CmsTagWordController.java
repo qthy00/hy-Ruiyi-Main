@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.words;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
@@ -84,6 +85,10 @@ public class CmsTagWordController {
     @Operation(summary = "获得标签词分页")
     @PreAuthorize("@ss.hasPermission('cms:tag-word:query')")
     public CommonResult<PageResult<CmsTagWordRespVO>> getTagWordPage(@Valid CmsTagWordPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        if (siteId != null) {
+            pageReqVO.setOwner(siteId.toString());
+        }
         PageResult<CmsTagWordDO> pageResult = tagWordService.getTagWordPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsTagWordRespVO.class));
     }

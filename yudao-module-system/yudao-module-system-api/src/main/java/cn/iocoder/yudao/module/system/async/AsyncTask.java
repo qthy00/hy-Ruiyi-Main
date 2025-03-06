@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.job;
+package cn.iocoder.yudao.module.system.async;
 
 import cn.hutool.core.lang.Assert;
 import lombok.Getter;

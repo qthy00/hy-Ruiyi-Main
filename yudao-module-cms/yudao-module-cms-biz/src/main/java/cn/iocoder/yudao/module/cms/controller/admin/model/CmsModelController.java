@@ -119,6 +119,8 @@ public class CmsModelController {
     @Operation(summary = "获得内容模型分页")
     @PreAuthorize("@ss.hasPermission('cms:model:query')")
     public CommonResult<PageResult<CmsModelRespVO>> getModelPage(@Valid CmsModelPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setOwnerId(siteId);
         PageResult<CmsModelDO> pageResult = modelService.getModelPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsModelRespVO.class));
     }
@@ -141,11 +143,11 @@ public class CmsModelController {
     @PreAuthorize("@ss.hasPermission('cms:model:query')")
     public CommonResult<List<CmsModelRespVO>> getModelOptions() {
         Long siteId = ServletUtils.getCurrentSite();
-        CmsModelPageReqVO pageReqVO = new CmsModelPageReqVO()
+        CmsModelPageReqVO reqVO = new CmsModelPageReqVO()
                 .setOwnerId(siteId)
                 .setOwnerType(CmsExtendMetaModelType.TYPE);
-        List<CmsModelDO> pageResult = modelService.getModelOptions(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CmsModelRespVO.class));
+        List<CmsModelDO> list = modelService.getModelOptions(reqVO);
+        return success(BeanUtils.toBean(list, CmsModelRespVO.class));
     }
 
     @GetMapping("/data")

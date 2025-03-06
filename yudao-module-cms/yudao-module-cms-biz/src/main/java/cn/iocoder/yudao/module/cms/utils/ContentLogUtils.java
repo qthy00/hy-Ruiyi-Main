@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.utils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentOpLogSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentOpLogService;
 
 import java.time.LocalDateTime;

@@ -6,8 +6,14 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
-import cn.iocoder.yudao.module.cms.job.AsyncTask;
-import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
+import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
+import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.column.ICatalogType;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Catalog;
@@ -66,6 +72,8 @@ public class CmsColumnController {
 
     private final CmsColumnService cmsColumnService;
 
+    private final CmsSiteService siteService;
+
     private final List<ICatalogType> catalogTypes;
 
     private final CmsPublishService publishService;
@@ -73,6 +81,10 @@ public class CmsColumnController {
     private final CmsPublishPipeService publishPipeService;
 
     private final AsyncTaskManager asyncTaskManager;
+
+    private final AdminUserApi adminUserApi;
+
+
 
 
     @GetMapping("/types")
@@ -379,6 +391,69 @@ public class CmsColumnController {
 
         AsyncTask task = cmsColumnService.moveCatalog(fromCatalog, toCatalog);
         return success(task.getTaskId());
+    }
+
+
+    @GetMapping("/tree")
+    @Operation(summary = "获得栏目树结构")
+    @Parameter(name = "id", description = "栏目编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
+    public CommonResult<String> getCatalogTree(@RequestParam("id") Long catalogId) {
+        Long siteId = ServletUtils.getCurrentSite();
+        String tree = cmsColumnService.getCatalogTree(siteId, catalogId);
+        return success(tree);
+    }
+
+
+    @PostMapping("/clear")
+    @Operation(summary = "清空栏目")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:delete')")
+    public CommonResult<String> clearCatalog(@RequestBody ClearCatalogReqVO reqVO) {
+        AdminUserRespDTO user = adminUserApi.getUser(getLoginUserId());
+        reqVO.setOperator(user);
+        AsyncTask task = cmsColumnService.clearCatalog(reqVO);
+        return success(task.getTaskId());
+    }
+
+    @GetMapping("/extends")
+    @Operation(summary = "获取栏目扩展配置")
+    @Parameter(name = "id", description = "栏目编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
+    public CommonResult<Map<String, Object>> getCatalogExtends(@RequestParam("id") Long catalogId) {
+        CmsColumnDO catalog = cmsColumnService.getCatalog(catalogId);
+
+        Map<String, Object> configProps = ConfigPropertyUtils.parseConfigProps(catalog.getConfigProps(),
+                CmsPropertyService.UseType.Catalog);
+        configProps.put("siteId", catalog.getSiteId());
+        configProps.put("PreviewPrefix", SiteUtils.getResourcePreviewPrefix(this.siteService.getSite(catalog.getSiteId())));
+
+        return success(configProps);
+    }
+
+    @PutMapping("/extends/{catalogId}")
+    @Operation(summary = "保存栏目扩展配置")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
+    public CommonResult<Boolean> saveCatalogExtends(@PathVariable("catalogId") Long catalogId,
+                                                   @RequestBody @NotNull Map<String, String> configs) {
+        cmsColumnService.saveCatalogExtends(catalogId, configs);
+        return success(true);
+    }
+
+
+    @PutMapping("/apply_children/config_props")
+    @Operation(summary = "扩展配置应用到子栏目")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
+    public CommonResult<Boolean> applyConfigPropsToChildren(@RequestBody @Validated CatalogApplyConfigPropsReqVO reqVO) {
+        cmsColumnService.applyConfigPropsToChildren(reqVO);
+        return success(true);
+    }
+
+    @PutMapping("/apply_children/publish_pipe")
+    @Operation(summary = "发布通道配置应用到子栏目")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
+    public CommonResult<Boolean> applyPublishPipePropsToChildren(@RequestBody @Validated CatalogApplyConfigPropsReqVO reqVO) {
+        cmsColumnService.applyPublishPipePropsToChildren(reqVO);
+        return success(true);
     }
 
 }

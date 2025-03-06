@@ -18,11 +18,9 @@ public class CmsPublishCatalogReqVO {
     private Long id;
 
     @Schema(description = "是否发布子栏目")
-    @NotNull
     private Boolean publishChild;
 
     @Schema(description = "是否发布栏目内容")
-    @NotNull
     private Boolean publishDetail;
 
     @Schema(description = "发布内容状态")

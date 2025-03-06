@@ -1,5 +1,7 @@
-package cn.iocoder.yudao.module.cms.job;
+package cn.iocoder.yudao.module.system.async;
 
+import cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants;
+import cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
@@ -12,9 +14,6 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-
-import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.ASYNC_TASK_RUNNING;
 
 /**
  * @author Lilia
@@ -48,7 +47,7 @@ public class AsyncTaskManager {
         }
         AsyncTask task = asyncTaskMap.get(asyncTask.getTaskId());
         if (task != null && task.isAlive()) {
-            throw exception(ASYNC_TASK_RUNNING, asyncTask.getTaskId());
+            throw ServiceExceptionUtil.exception(GlobalErrorCodeConstants.ASYNC_TASK_RUNNING, asyncTask.getTaskId());
         }
         asyncTaskMap.put(asyncTask.getTaskId(), asyncTask);
         asyncTask.ready();
@@ -97,7 +96,7 @@ public class AsyncTaskManager {
         }
         boolean isRunning = task.getStatus() == TaskStatus.RUNNING || task.getStatus() == TaskStatus.READY;
         if(isRunning){
-            throw exception(ASYNC_TASK_RUNNING, taskId);
+            throw ServiceExceptionUtil.exception(GlobalErrorCodeConstants.ASYNC_TASK_RUNNING, taskId);
         }
         asyncTaskMap.remove(taskId);
     }

@@ -23,6 +23,7 @@ public class CatalogSendMessage {
     public static final String TYPE_AFTER_DELETE = "CATALOG_AFTER_DELETE";
     public static final String TYPE_MERGE = "CATALOG_MERGE";
     public static final String TYPE_MOVED = "CATALOG_MOVED";
+    public static final String TYPE_CLEARED = "CATALOG_CLEARED";
 
     private Long siteId;
 

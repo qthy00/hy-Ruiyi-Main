@@ -12,7 +12,6 @@ import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
-import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
@@ -22,20 +21,17 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.CatalogMonitoredDAO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
-import cn.iocoder.yudao.module.cms.job.AsyncTask;
-import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
+import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.utils.*;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.mq.producer.CatalogProducer;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
-import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
-import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
-import cn.iocoder.yudao.module.cms.utils.SortUtils;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
@@ -44,6 +40,7 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.starter.annotation.LogRecord;
@@ -559,7 +556,98 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         return task;
     }
 
-   
+    @Override
+    public String getCatalogTree(Long siteId, Long catalogId) {
+
+        CmsColumnDO parent = null;
+        if (IdUtils.validate(catalogId)) {
+            parent = getCatalog(catalogId);
+        }
+
+        LambdaQueryWrapper<CmsColumnDO> wrapper = new LambdaQueryWrapperX<CmsColumnDO>()
+                .select(CmsColumnDO::getName, CmsColumnDO::getParentList, CmsColumnDO::getLevel)
+                .eq(CmsColumnDO::getSiteId, siteId);
+
+        if (Objects.nonNull(parent)) {
+            wrapper.likeRight(CmsColumnDO::getParentList, parent.getParentList());
+        }
+        List<CmsColumnDO> list = cmsColumnMapper.selectList(wrapper);
+        list.sort(Comparator.comparing(CmsColumnDO::getParentList));
+
+        StringBuilder tree = new StringBuilder();
+        list.forEach(catalog -> {
+            String prefix = StringUtils.leftPad("", (catalog.getLevel() -1) * 2);
+            tree.append(prefix).append(catalog.getName()).append(StringUtils.LF);
+        });
+
+        return tree.toString();
+    }
+
+    @Override
+    public AsyncTask clearCatalog(ClearCatalogReqVO reqVO) {
+        CmsColumnDO catalog = getCatalog(reqVO.getId());
+        AsyncTask task = new AsyncTask("Catalog-" + catalog.getId()) {
+
+            @Override
+            public void run0() {
+                catalogProducer.sendCatalogCleared(catalog, reqVO.getOperator());
+            }
+        };
+        this.asyncTaskManager.execute(task);
+        return task;
+    }
+
+    @Override
+    public void saveCatalogExtends(Long catalogId, Map<String, String> configs) {
+        CmsColumnDO catalog = getCatalog(catalogId);
+        ConfigPropertyUtils.filterConfigProps(configs, catalog.getConfigProps(), CmsPropertyService.UseType.Catalog);
+        catalog.setConfigProps(configs);
+        cmsColumnMapper.updateById(catalog);
+        catalogCache.delete(catalog);
+    }
+
+    @Override
+    public void applyConfigPropsToChildren(CatalogApplyConfigPropsReqVO reqVO) {
+        CmsColumnDO catalog = this.getCatalog(reqVO.getId());
+
+        LambdaQueryWrapper<CmsColumnDO> q = new LambdaQueryWrapper<>();
+        if (StrUtils.isEmpty(reqVO.getToCatalogIds())) {
+            q.likeRight(CmsColumnDO::getParentList, catalog.getParentList() + CatalogUtils.ANCESTORS_SPLITTER);
+        } else {
+            q.in(CmsColumnDO::getId, reqVO.getToCatalogIds());
+        }
+        List<CmsColumnDO> toCatalogs = cmsColumnMapper.selectList(q);
+        for (CmsColumnDO toCatalog : toCatalogs) {
+            if (reqVO.isAllExtends()) {
+                toCatalog.setConfigProps(catalog.getConfigProps());
+            } else if (StrUtils.isNotEmpty(reqVO.getConfigPropKeys())) {
+                reqVO.getConfigPropKeys().forEach(propKey -> {
+                    toCatalog.getConfigProps().put(propKey, catalog.getConfigProps().get(propKey));
+                });
+            }
+        }
+        cmsColumnMapper.updateBatch(toCatalogs);
+        toCatalogs.forEach(catalogCache::delete);
+    }
+
+    @Override
+    public void applyPublishPipePropsToChildren(CatalogApplyConfigPropsReqVO reqVO) {
+        CmsColumnDO catalog = this.getCatalog(reqVO.getId());
+
+        LambdaQueryWrapper<CmsColumnDO> q = new LambdaQueryWrapper<>();
+        q.likeRight(CmsColumnDO::getParentList, catalog.getParentList() + CatalogUtils.ANCESTORS_SPLITTER);
+        List<CmsColumnDO> toCatalogs = cmsColumnMapper.selectList(q);
+        for (CmsColumnDO toCatalog : toCatalogs) {
+            Map<String, Object> publishPipeProps = toCatalog.getPublishPipeProps(reqVO.getPublishPipeCode());
+            for (String propKey : reqVO.getPublishPipePropKeys()) {
+                publishPipeProps.put(propKey, catalog.getPublishPipeProps(reqVO.getPublishPipeCode()).get(propKey));
+            }
+        }
+        cmsColumnMapper.updateBatch(toCatalogs);
+        toCatalogs.forEach(catalogCache::delete);
+    }
+
+
     private void moveCatalog0(CmsColumnDO fromCatalog, CmsColumnDO toCatalog, List<CmsColumnDO> children) {
         Map<Long, CmsColumnDO> invokedCatalogs = new HashMap<>();
         AsyncTaskManager.setTaskPercent(10);

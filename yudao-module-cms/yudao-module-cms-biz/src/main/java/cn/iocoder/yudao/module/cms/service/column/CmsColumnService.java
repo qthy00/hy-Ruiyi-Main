@@ -5,12 +5,13 @@ import java.util.*;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
-import cn.iocoder.yudao.module.cms.job.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 栏目管理 Service 接口
@@ -172,4 +173,31 @@ public interface CmsColumnService {
      * @return
      */
     AsyncTask moveCatalog(CmsColumnDO fromCatalog, CmsColumnDO toCatalog);
+
+    String getCatalogTree(Long siteId, Long catalogId);
+    /**
+     * 清空栏目
+     */
+    AsyncTask clearCatalog(ClearCatalogReqVO reqVO);
+    /**
+     * 保存栏目扩展配置
+     *
+     * @param catalogId 栏目ID
+     * @param configs 配置信息
+     */
+    void saveCatalogExtends(Long catalogId, Map<String, String> configs);
+    /**
+     * 栏目扩展配置应用到指定栏目或子栏目
+     *
+     * @param reqVO
+     * @return
+     */
+    void applyConfigPropsToChildren(CatalogApplyConfigPropsReqVO reqVO);
+    /**
+     * 栏目发布通道配置应用到子栏目
+     *
+     * @param reqVO
+     * @return
+     */
+    void applyPublishPipePropsToChildren(CatalogApplyConfigPropsReqVO reqVO);
 }

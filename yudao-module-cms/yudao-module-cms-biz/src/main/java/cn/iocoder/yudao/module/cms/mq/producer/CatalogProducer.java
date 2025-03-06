@@ -74,4 +74,15 @@ public class CatalogProducer {
         message.setMessageType(CatalogSendMessage.TYPE_MOVED);
         rabbitTemplate.convertAndSend(CatalogSendMessage.EXCHANGE, "", message);
     }
+
+    public void sendCatalogCleared(CmsColumnDO catalog, AdminUserRespDTO operator) {
+        log.info("[sendCatalogUpdated][发送 Catalog 清空消息]");
+        CatalogSendMessage message = new CatalogSendMessage();
+        message.setCatalogId(catalog.getId());
+        message.setAncestors(catalog.getParentList());
+        message.setConfigProps(catalog.getConfigProps());
+        message.setOperator(operator);
+        message.setMessageType(CatalogSendMessage.TYPE_CLEARED);
+        rabbitTemplate.convertAndSend(CatalogSendMessage.EXCHANGE, "", message);
+    }
 }

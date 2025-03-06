@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.words;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -75,6 +76,10 @@ public class CmsHotWordController {
     @Operation(summary = "获得热词分页")
     @PreAuthorize("@ss.hasPermission('cms:hot-word:query')")
     public CommonResult<PageResult<CmsHotWordRespVO>> getHotWordPage(@Valid CmsHotWordPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        if (siteId != null) {
+            pageReqVO.setOwner(siteId.toString());
+        }
         PageResult<CmsHotWordDO> pageResult = hotWordService.getHotWordPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsHotWordRespVO.class));
     }

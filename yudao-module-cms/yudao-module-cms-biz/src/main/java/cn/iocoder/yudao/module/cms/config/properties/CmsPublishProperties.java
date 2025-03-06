@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.config.properties;
 
-import cn.iocoder.yudao.module.cms.properties.AsyncProperties;
+import cn.iocoder.yudao.module.system.async.AsyncProperties;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;

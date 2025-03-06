@@ -19,6 +19,7 @@ public interface CmsTagWordMapper extends BaseMapperX<CmsTagWordDO> {
 
     default PageResult<CmsTagWordDO> selectPage(CmsTagWordPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsTagWordDO>()
+                .eqIfPresent(CmsTagWordDO::getOwner, reqVO.getOwner())
                 .eqIfPresent(CmsTagWordDO::getGroupId, reqVO.getGroupId())
                 .likeIfPresent(CmsTagWordDO::getWord, reqVO.getWord())
                 .orderByAsc(CmsTagWordDO::getSortFlag));
