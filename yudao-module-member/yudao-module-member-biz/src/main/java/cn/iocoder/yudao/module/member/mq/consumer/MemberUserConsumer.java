@@ -1,9 +1,12 @@
 package cn.iocoder.yudao.module.member.mq.consumer;
 
+import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
+import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
 import cn.iocoder.yudao.module.member.service.user.MemberEventService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.annotation.RabbitHandler;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
@@ -20,8 +23,12 @@ public class MemberUserConsumer {
     @Resource
     private MemberEventService memberEventService;
 
-    @RabbitListener(queues = ContentSendMessage.QUEUE_MEMBER)
+    @RabbitHandler
     public void onMessage(ContentSendMessage message) {
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： ContentSendMessage({})]", message);
+            return;
+        }
         log.info("[onMessage][收到 ContentSendMessage({})]", message);
         switch (message.getMessageType()) {
             case ContentSendMessage.TYPE_AFTER_UPDATE:
@@ -35,4 +42,19 @@ public class MemberUserConsumer {
                 break;
         }
     }
+
+    @RabbitHandler
+    public void onMessage(CatalogSendMessage message){
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： CatalogSendMessage({})]", message);
+        }
+    }
+
+    @RabbitHandler
+    public void onMessage(SiteSendMessage message){
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： SiteSendMessage({})]", message);
+        }
+    }
+
 }

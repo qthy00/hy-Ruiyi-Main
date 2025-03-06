@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Primary;
 
 /**
  * 内容信息 Mapper
@@ -14,6 +16,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
  * @author Lilia
  */
 @Mapper
+@Primary
+@Qualifier("cmsContentMapper")
 public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
     default PageResult<CmsContentDO> selectPage(CmsContentPageReqVO reqVO) {

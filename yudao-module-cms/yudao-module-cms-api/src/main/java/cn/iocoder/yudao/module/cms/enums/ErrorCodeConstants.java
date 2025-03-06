@@ -49,11 +49,14 @@ public interface ErrorCodeConstants {
     ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(1_030_003_012, "同级目录目下已经存在该栏目路径的栏目！");
     ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(1_030_003_013, "不能在终极栏目下添加子栏目！");
     ErrorCode COLUMN_IS_NOT_SELECTED = new ErrorCode(1_030_003_014, "请先选择栏目");
-    ErrorCode CATALOG_PATH_ROOT_ERROR = new ErrorCode(1_030_003_014, "栏目路径不能为空或为‘/’");
-    ErrorCode COLUMN_MANAGER_ALIAS_OR_PATH_DUPLICATE = new ErrorCode(1_030_003_014, "栏目名称/别名/目录重复");
-    ErrorCode CATALOG_MAX_TREE_LEVEL_ERROR = new ErrorCode(1_030_003_014, "栏目层级超出上限");
-    ErrorCode COLUMN_MANAGER_SORT_ERROR = new ErrorCode(1_030_003_014, "排序数值不能为0");
-    ErrorCode CATALOG_CANNOT_PUBLISH = new ErrorCode(1_030_003_014, "栏目发布失败：栏目不可见/不可静态化/标题栏目。");
+    ErrorCode CATALOG_PATH_ROOT_ERROR = new ErrorCode(1_030_003_015, "栏目路径不能为空或为‘/’");
+    ErrorCode COLUMN_MANAGER_ALIAS_OR_PATH_DUPLICATE = new ErrorCode(1_030_003_016, "栏目名称/别名/目录重复");
+    ErrorCode CATALOG_MAX_TREE_LEVEL_ERROR = new ErrorCode(1_030_003_017, "栏目层级超出上限");
+    ErrorCode COLUMN_MANAGER_SORT_ERROR = new ErrorCode(1_030_003_018, "排序数值不能为0");
+    ErrorCode CATALOG_CANNOT_PUBLISH = new ErrorCode(1_030_003_019, "栏目发布失败：栏目不可见/不可静态化/标题栏目。");
+    ErrorCode CATALOG_MERGE_IS_EMPTY = new ErrorCode(1_030_003_020, "被合并栏目不能为空。");
+    ErrorCode CATALOG_MERGE_CHILD_EXISTS = new ErrorCode(1_030_003_021, "不能合并包含子栏目的栏目。");
+    ErrorCode CATALOG_MOVE_TO_SELF_OR_CHILD = new ErrorCode(1_030_003_022, "栏目不能转移到自身或子栏目。");
 
     // ========== 科目 编号 1_030_003_200 ==========
     ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(1_030_003_201, "科目不存在！");

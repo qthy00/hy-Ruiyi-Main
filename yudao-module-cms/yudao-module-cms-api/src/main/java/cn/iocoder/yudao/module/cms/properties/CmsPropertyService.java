@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.service.property;
+package cn.iocoder.yudao.module.cms.properties;
 
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.ArrayUtils;

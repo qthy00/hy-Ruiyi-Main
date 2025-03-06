@@ -65,4 +65,10 @@ public interface CmsPageWidgetService {
     IPageWidgetType getPageWidgetType(String type);
 
     CmsPageWidgetDO getOne(CmsPageWidgetPageReqVO cmsPageWidgetPageReqVO);
+    /**
+     * 删除栏目相关页面部件数据
+     *
+     * @param ancestors
+     */
+    void deletePageWidgetsByCatalog(String ancestors);
 }

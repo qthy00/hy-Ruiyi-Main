@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.resource;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
@@ -71,4 +72,23 @@ public interface CmsResourceService {
     String downloadRemoteImages(String html, CmsSiteDO site);
 
     CmsResourceDO addBase64Image(CmsSiteDO site, String base64Data) throws IOException;
+
+    /**
+     * 添加本地文件到资源库
+     *
+     * @param site 所属站点
+     * @param imageFile 图片文件
+     */
+    CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException;
+
+    /**
+     * 获取资源访问路径
+     *
+     * @param resource 素材信息
+     * @param publishPipeCode 发布通道编码
+     * @param preview 是否预览模式
+     */
+    String getResourceLink(CmsResourceDO resource, String publishPipeCode, boolean preview);
+
+
 }

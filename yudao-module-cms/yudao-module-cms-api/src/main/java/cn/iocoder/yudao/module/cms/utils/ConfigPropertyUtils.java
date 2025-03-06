@@ -1,8 +1,7 @@
 package cn.iocoder.yudao.module.cms.utils;
 
 import cn.hutool.core.util.StrUtil;
-import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
-import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 

@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.config.properties;
+package cn.iocoder.yudao.module.cms.properties;
 
 import lombok.Getter;
 import lombok.Setter;

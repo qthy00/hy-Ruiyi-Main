@@ -36,7 +36,6 @@ public interface CmsColumnMapper extends BaseMapperX<CmsColumnDO> {
                 .eqIfPresent(CmsColumnDO::getIsOpenContribute, reqVO.getIsOpenContribute())
                 .eqIfPresent(CmsColumnDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(CmsColumnDO::getCreateTime, reqVO.getCreateTime())
-                .orderByAsc(CmsColumnDO::getParentId)
                 .orderByAsc(CmsColumnDO::getMyOrder));
 
     }

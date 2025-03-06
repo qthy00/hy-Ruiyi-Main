@@ -2,6 +2,7 @@ package cn.iocoder.yudao.framework.mybatis.core.service;
 
 import cn.iocoder.yudao.framework.datasource.domain.IBackupEntity;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
+import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -23,12 +24,20 @@ import java.util.Objects;
  * @date 2025/2/24 15:45
  **/
 @Getter
-@Service
-public class BackupServiceImpl<M extends BaseMapper<T>, T extends IBackupable<B>,
-        MB extends BaseMapper<B>, B extends IBackupEntity<T>> extends ServiceImpl<M, T> implements IBackupService<T, B> {
+public class BackupServiceImpl<M extends BaseMapper<T>,
+        T extends IBackupable<B>,
+        MB extends BaseMapper<B>,
+        B extends IBackupEntity<T>>
+        extends ServiceImpl<M, T> implements IBackupService<T, B> {
 
     @Resource
     private MB backupMapper;
+
+    public BackupServiceImpl(M mainMapper, MB backupMapper) {
+        this.backupMapper = backupMapper;
+        this.baseMapper = mainMapper;
+    }
+
 
     @Override
     public MB getBackupMapper() {
@@ -42,7 +51,7 @@ public class BackupServiceImpl<M extends BaseMapper<T>, T extends IBackupable<B>
 
     @Override
     public List<B> getBackupByIds(Collection<Long> backupIds) {
-        return backupMapper.selectBatchIds(backupIds);
+        return backupMapper.selectByIds(backupIds);
     }
 
     @Override
@@ -103,7 +112,7 @@ public class BackupServiceImpl<M extends BaseMapper<T>, T extends IBackupable<B>
 
     @Override
     public void deleteBackupByIds(Collection<Serializable> backupIds) {
-        this.backupMapper.deleteBatchIds(backupIds);
+        this.backupMapper.selectByIds(backupIds);
     }
 
     @Override

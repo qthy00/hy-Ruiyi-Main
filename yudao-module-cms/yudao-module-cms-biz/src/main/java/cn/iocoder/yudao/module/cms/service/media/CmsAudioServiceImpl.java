@@ -1,18 +1,21 @@
 package cn.iocoder.yudao.module.cms.service.media;
 
+import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
+import cn.iocoder.yudao.module.cms.dal.dao.CmsAudioDAO;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.cms.utils.MediaUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.media.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.media.CmsAudioMapper;
+import ws.schild.jave.info.MultimediaInfo;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -24,10 +27,48 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@RequiredArgsConstructor
 public class CmsAudioServiceImpl implements CmsAudioService {
 
-    @Resource
-    private CmsAudioMapper audioMapper;
+
+    private final CmsAudioMapper audioMapper;
+
+    private final CmsAudioDAO dao;
+
+    @Override
+    public CmsAudioDAO dao() {
+        return dao;
+    }
+
+    /**
+     * 处理音频信息
+     *
+     * @param audio 音频数据
+     */
+    @Override
+    public void progressAudioInfo(CmsAudioDO audio) {
+        audio.setDuration(-1L);
+        audio.setChannels(-1);
+        audio.setBitRate(-1);
+        audio.setSamplingRate(-1);
+        String url = InternalUrlUtils.getActualPreviewUrl(audio.getPath());
+        MultimediaInfo multimediaInfo = MediaUtils.getMultimediaInfo(url);
+        if (Objects.nonNull(multimediaInfo)) {
+            audio.setFormat(multimediaInfo.getFormat());
+            audio.setDuration(multimediaInfo.getDuration());
+            audio.setDecoder(multimediaInfo.getAudio().getDecoder());
+            audio.setChannels(multimediaInfo.getAudio().getChannels());
+            audio.setBitRate(multimediaInfo.getAudio().getBitRate());
+            audio.setSamplingRate(multimediaInfo.getAudio().getSamplingRate());
+        }
+    }
+
+
+    @Override
+    public List<CmsAudioDO> getAlbumAudioList(Long contentId) {
+        return this.dao().lambdaQuery().eq(CmsAudioDO::getContentId, contentId).list();
+    }
+
 
     @Override
     public Long createAudio(CmsAudioSaveReqVO createReqVO) {

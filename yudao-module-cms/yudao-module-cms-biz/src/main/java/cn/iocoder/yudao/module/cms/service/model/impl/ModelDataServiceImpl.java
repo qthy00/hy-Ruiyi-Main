@@ -5,15 +5,21 @@ import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.datasource.utils.SqlBuilder;
 import cn.iocoder.yudao.module.cms.controller.admin.model.vo.CmsModelDataRespVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
 import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
+import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.model.*;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -33,6 +39,8 @@ public class ModelDataServiceImpl implements IModelDataService {
     private final Map<String, IMetaFieldValidation> fieldValidationMap;
 
     private final CmsModelService modelService;
+
+    private final CmsColumnService catalogService;
 
     @Resource
     private ModelUtils modelUtils;
@@ -78,6 +86,16 @@ public class ModelDataServiceImpl implements IModelDataService {
             list.add(dto);
         });
         return list;
+    }
+
+    @Override
+    public List<CmsModelDataRespVO> getModelData(CmsContentDO content) {
+        CmsColumnDO catalog = this.catalogService.getCatalog(content.getCatalogId());
+        String modelId = ContentExtendModelProperty.getValue(catalog.getConfigProps());
+        if (!NumberUtils.isCreatable(modelId)) {
+            return List.of();
+        }
+        return this.getModelData(Long.valueOf(modelId), ModelDataType.CONTENT, content.getId());
     }
 
     @Override

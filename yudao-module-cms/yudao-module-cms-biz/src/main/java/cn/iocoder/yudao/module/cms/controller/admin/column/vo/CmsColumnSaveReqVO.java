@@ -28,7 +28,6 @@ public class CmsColumnSaveReqVO {
     private Long siteId;
 
     @Schema(description = "绑定数据表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "所属数据表不能为空")
     private String tableName;
 
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -37,7 +36,6 @@ public class CmsColumnSaveReqVO {
 
     @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "栏目别名不能为空")
-    @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "栏目别名只能使用大小写字母、数字、下划线组合")
     private String alias;
 
     @Schema(description = "栏目简称", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -51,7 +49,6 @@ public class CmsColumnSaveReqVO {
 
     @Schema(description = "栏目目录")
     @NotEmpty(message = "栏目目录不能为空")
-    @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "栏目别名只能使用大小写字母、数字、下划线组合")
     private String classUrl;
 
     @Schema(description = "栏目类型")

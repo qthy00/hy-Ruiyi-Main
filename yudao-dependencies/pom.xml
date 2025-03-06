@@ -86,7 +86,8 @@
         <!-- 文章分词 -->
         <jieba.version>1.0.2</jieba.version>
         <ik-analyzer.version>9.0.0</ik-analyzer.version>
-
+        <jave.version>3.4.0</jave.version>
+        <yitter.version>1.0.6</yitter.version>
 
     </properties>
 
@@ -677,6 +678,25 @@
                 <groupId>cn.shenyanchao.ik-analyzer</groupId>
                 <artifactId>ik-analyzer</artifactId>
                 <version>${ik-analyzer.version}</version>
+            </dependency>
+
+
+            <!-- 音视频处理工具库 -->
+            <dependency>
+                <groupId>ws.schild</groupId>
+                <artifactId>jave-core</artifactId>
+                <version>${jave.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ws.schild</groupId>
+                <artifactId>jave-nativebin-linux64</artifactId>
+                <version>${jave.version}</version>
+            </dependency>
+            <!-- 雪花ID -->
+            <dependency>
+                <groupId>com.github.yitter</groupId>
+                <artifactId>yitter-idgenerator</artifactId>
+                <version>${yitter.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

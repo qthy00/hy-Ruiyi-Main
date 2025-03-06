@@ -5,7 +5,6 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
-import cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -13,16 +12,22 @@ import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.CatalogMonitoredDAO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
+import cn.iocoder.yudao.module.cms.job.AsyncTask;
+import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.mq.producer.CatalogProducer;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -34,21 +39,20 @@ import cn.iocoder.yudao.module.cms.utils.SortUtils;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
+import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.formula.functions.T;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
@@ -65,6 +69,7 @@ import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
 
@@ -81,6 +86,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     private final CmsSiteService siteService;
 
+    private final CmsContentMapper contentMapper;
+
     private final RedissonClient redissonClient;
 
     private final CmsColumnMapper cmsColumnMapper;
@@ -93,6 +100,10 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     private final CatalogProducer catalogProducer;
 
+    private final AdminUserApi adminUserApi;
+
+    private final AsyncTaskManager asyncTaskManager;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createColumnManager(CmsColumnSaveReqVO createReqVO) {
@@ -103,13 +114,13 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         validateParentColumnManager(null, createReqVO.getParentId());
         // 校验栏目名称和路径的唯一性
         validateColumnNamePathUnique(null, createReqVO.getSiteId(), createReqVO.getAlias(), createReqVO.getClassUrl());
+        if (createReqVO.getParentId() == null) {
+            createReqVO.setParentId(CmsColumnDO.PARENT_ID_ROOT);
+        }
         // 校验父栏目是否为终极栏目
         validateParentIsFinal(createReqVO.getParentId());
         CmsColumnDO columnManager = BeanUtils.toBean(createReqVO, CmsColumnDO.class);
-
-        if (createReqVO.getParentId() == null) {
-            columnManager.setParentId(CmsColumnDO.PARENT_ID_ROOT);
-        }
+        columnManager.setId(IdUtils.getSnowflakeId());
         columnManager.setLevel(1);
         columnManager.setParentList(StringUtils.EMPTY);
         columnManager.setSonList(StringUtils.EMPTY);
@@ -177,15 +188,16 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         String[] arr = reqVO.getCatalogs().split("\n");
         Map<Integer, CmsColumnDO> lastTreeLevelCatalogs = new HashMap<>();
         for (String item : arr) {
+            int treeLevel = StringUtils.countMatches(item, "##")/2 + 1;
             CmsColumnDO catalog = new CmsColumnDO();
-            catalog.setName(item.trim());
+            catalog.setId(IdUtils.getSnowflakeId());
+            catalog.setName(item.replace("##", ""));
+            catalog.setAliasName(catalog.getName());
             catalog.setParentId(0L);
             catalog.setLevel(1);
             catalog.setAlias(ChineseSpelling.getCapitalizedSpelling(catalog.getName()).toLowerCase());
             catalog.setClassUrl(catalog.getAlias() + StrUtils.SLASH);
             catalog.setChildCount(0);
-
-            int treeLevel = StringUtils.countMatches(item, "  ") + 1;
             CmsColumnDO parent = rootParent;
             if (treeLevel > 1) {
                 parent = lastTreeLevelCatalogs.get(treeLevel - 1);
@@ -193,10 +205,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             if (Objects.nonNull(parent)) {
                 catalog.setParentId(parent.getId());
                 catalog.setLevel(parent.getLevel() + 1) ;
-
                 catalog.setAlias(parent.getAlias() + StrUtils.Underline + catalog.getAlias());
                 catalog.setClassUrl(parent.getClassUrl() + catalog.getClassUrl());
-
                 parent.setChildCount(parent.getChildCount() + 1);
             }
             int index = 1;
@@ -224,7 +234,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             aliasSet.add(catalog.getAlias());
             pathSet.add(catalog.getClassUrl());
         }
-
         cmsColumnMapper.insertBatch(catalogs);
     }
 
@@ -272,14 +281,16 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         String path = validatePath(updateReqVO.getClassUrl());
         updateReqVO.setClassUrl(path);
         // 校验存在
-        CmsColumnDO catalog = getCatalog(updateReqVO.getId());
+        CmsColumnDO catalog = validateColumnManagerExists(updateReqVO.getId());
         // 校验栏目名称和栏目路径的唯一性
         validateColumnNamePathUnique(catalog.getId(), catalog.getSiteId(), updateReqVO.getName(), updateReqVO.getClassUrl());
         // 校验内链
         checkRedirectUrl(updateReqVO.getCatalogType(), updateReqVO.getRedirectUrl());
         // 更新
         CmsColumnDO updateObj = BeanUtils.toBean(updateReqVO, CmsColumnDO.class);
-
+        if(updateObj.getAliasName().isBlank()){
+            updateObj.setAliasName(updateObj.getName());
+        }
         String oldPath = catalog.getClassUrl();
         Map<String, Map<String, Object>> publishPipeProps = updateReqVO.getPublishPipeData().stream()
                 .collect(Collectors.toMap(CmsPublishPipePropVO::getCode, CmsPublishPipePropVO::getProps));
@@ -338,21 +349,34 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void deleteColumnManager(Long id) {
+    public void deleteColumnManager(Long id, Long userId) {
         // 校验存在
-        validateColumnManagerExists(id);
+        CmsColumnDO deleteObj = validateColumnManagerExists(id);
         // 校验是否有子栏目管理
         if (cmsColumnMapper.selectCountByParentId(id) > 0) {
             throw exception(COLUMN_MANAGER_EXITS_CHILDREN);
         }
-        CmsColumnDO deleteObj = cmsColumnMapper.selectById(id);
+        // 删除前事件发布
+        AdminUserRespDTO user = adminUserApi.getUser(userId);
+        catalogProducer.sendCatalogBeforeDelete(deleteObj, user);
+
+        AsyncTaskManager.setTaskMessage("正在删除栏目数据");
+        if (deleteObj.getParentId() > 0) {
+            CmsColumnDO parentCatalog = cmsColumnMapper.selectById(deleteObj.getParentId());
+            parentCatalog.setChildCount(parentCatalog.getChildCount() - 1);
+            cmsColumnMapper.updateById(parentCatalog);
+        }
         // 删除相关标签
         cmsSubjectService.deleteAssociationByCateId(id);
         // 删除
-        cmsColumnMapper.deleteById(id);
+        deleteObj.setUpdater(userId.toString());
+        cmsColumnMapper.deleteById(deleteObj);
+        catalogCache.delete(deleteObj);
         // 更新父级栏目的子栏目ID合集
-        String parentList = deleteObj.getParentList();
-        updateColumnManagerSonList(extractIdsFromString(parentList));
+        //String parentList = deleteObj.getParentList();
+        //updateColumnManagerSonList(extractIdsFromString(parentList));
+        // 删除后事件发布
+        catalogProducer.sendCatalogAfterDelete(deleteObj);
     }
 
     @Override
@@ -451,6 +475,143 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             lock.unlock();
         }
     }
+
+    @Override
+    public void changeVisible(Long id, Boolean visible) {
+        CmsColumnDO catalog = getCatalog(id);
+        if (visible.equals(catalog.getVisibleFlag())) {
+            return;
+        }
+        catalog.setVisibleFlag(YesOrNo.isYes(visible) ? YesOrNo.YES : YesOrNo.NO);
+        cmsColumnMapper.updateById(catalog);
+        catalogCache.delete(catalog);
+    }
+
+    @Override
+    public AsyncTask mergeCatalogs(Long id, List<Long> mergeIds) {
+        CmsColumnDO catalog = getCatalog(id);
+        List<CmsColumnDO> list = mergeIds.stream()
+                .filter(cid -> !Objects.equals(cid, id)) // 过滤掉自己
+                .map(this::getCatalog)
+                .filter(Objects::nonNull)
+                .toList();
+        if(list.isEmpty()){
+            throw exception(CATALOG_MERGE_IS_EMPTY);
+        }
+        Long count = cmsColumnMapper.selectCount(new LambdaQueryWrapperX<CmsColumnDO>()
+                .in(CmsColumnDO::getParentId, mergeIds));
+        if(count > 0){
+            throw exception(CATALOG_MERGE_CHILD_EXISTS);
+        }
+
+        AsyncTask task = new AsyncTask("MergeCatalog") {
+
+            @Override
+            public void run0() throws Exception {
+                catalogProducer.sendCatalogMerged(catalog, list);
+                // 删除被合并栏目
+                for (CmsColumnDO mergeCatalog: list) {
+                    if (mergeCatalog.getParentId() > 0) {
+                        CmsColumnDO parentCatalog = cmsColumnMapper.selectById(mergeCatalog.getParentId());
+                        parentCatalog.setChildCount(parentCatalog.getChildCount() - 1);
+                        cmsColumnMapper.updateById(parentCatalog);
+                    }
+                    cmsColumnMapper.deleteById(mergeCatalog);
+                    catalogCache.delete(mergeCatalog);
+                }
+                AsyncTaskManager.completed();
+            }
+        };
+
+        this.asyncTaskManager.execute(task);
+        return task;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Throwable.class)
+    public AsyncTask moveCatalog(CmsColumnDO fromCatalog, CmsColumnDO toCatalog) {
+        // 所有需要迁移的子栏目，按Ancestors排序依次处理
+        List<CmsColumnDO> children = cmsColumnMapper.selectList(new LambdaQueryWrapperX<CmsColumnDO>()
+                .ne(CmsColumnDO::getId, fromCatalog.getId())
+                .likeRight(CmsColumnDO::getParentList, fromCatalog.getParentList())
+                .orderByAsc(CmsColumnDO::getParentList));
+
+        // 判断栏目ancestors长度是否会超过限制
+        int baseTreeLevel = Objects.isNull(toCatalog) ? 1 : toCatalog.getLevel() + 1;
+        int maxTreeLevel = baseTreeLevel;
+        for (CmsColumnDO catalog : children) {
+            maxTreeLevel = Math.max(maxTreeLevel, catalog.getLevel() - fromCatalog.getLevel() + baseTreeLevel);
+        }
+        if(CmsCoreConstants.CATALOG_MAX_TREE_LEVEL < maxTreeLevel){
+            throw exception(CATALOG_MAX_TREE_LEVEL_ERROR);
+        }
+        
+        AsyncTask task = new AsyncTask() {
+
+            @Override
+            public void run0() {
+                moveCatalog0(fromCatalog, toCatalog, children);
+            }
+        };
+        // 设置唯一任务ID避免同步执行，可能会导致数据错乱。
+        task.setTaskId("CatalogMove");
+        this.asyncTaskManager.execute(task);
+        return task;
+    }
+
+   
+    private void moveCatalog0(CmsColumnDO fromCatalog, CmsColumnDO toCatalog, List<CmsColumnDO> children) {
+        Map<Long, CmsColumnDO> invokedCatalogs = new HashMap<>();
+        AsyncTaskManager.setTaskPercent(10);
+        // 1、原父级栏目子节点数-1
+        if (fromCatalog.getParentId() > 0) {
+            AsyncTaskManager.setTaskMessage("更新转移栏目原父级栏目数据");
+            CmsColumnDO parent = cmsColumnMapper.selectById(fromCatalog.getParentId());
+            parent.setChildCount(parent.getChildCount() - 1);
+            invokedCatalogs.put(parent.getId(), parent);
+        }
+        // 2、来源栏目修改相关属性
+        AsyncTaskManager.setTaskMessage("更新转移栏目数据");
+        fromCatalog.setParentId(Objects.isNull(toCatalog) ? 0 : toCatalog.getId());
+        String fromCatalogAncestors = CatalogUtils.getCatalogAncestors(toCatalog, fromCatalog.getId());
+        fromCatalog.setParentList(fromCatalogAncestors);
+        fromCatalog.setLevel(Objects.isNull(toCatalog) ? 1 : toCatalog.getLevel() + 1);
+        fromCatalog.setMyOrder(SortUtils.getDefaultSortValue());
+        invokedCatalogs.put(fromCatalog.getId(), fromCatalog);
+        // 3、依次处理所有栏目
+        for (CmsColumnDO child : children) {
+            AsyncTaskManager.setTaskMessage("更新转移栏目子栏目数据");
+            CmsColumnDO parent = invokedCatalogs.get(child.getParentId());
+            child.setParentList(CatalogUtils.getCatalogAncestors(parent.getParentList(), child.getId()));
+            child.setLevel(parent.getLevel() + 1);
+            invokedCatalogs.put(child.getId(), child);
+        }
+        // 4、目标栏目子栏目数+1
+        if (Objects.nonNull(toCatalog)) {
+            AsyncTaskManager.setTaskMessage("更新转移目标栏目数据");
+            toCatalog.setChildCount(toCatalog.getChildCount() + 1);
+            invokedCatalogs.put(toCatalog.getId(), toCatalog);
+        }
+        AsyncTaskManager.setTaskPercent(20);
+        // 5、批量更新数据库
+        invokedCatalogs.values().forEach(cmsColumnMapper::updateById);
+        AsyncTaskManager.setTaskPercent(30);
+        // 6、更新缓存
+        invokedCatalogs.values().forEach(catalogCache::delete);
+        // 7、更新除目标栏目外的所有栏目内容数据
+        AsyncTaskManager.setTaskProgressInfo(40, "更新转移栏目及其子栏目内容");
+        invokedCatalogs.values().forEach(catalog -> {
+            if (toCatalog == null || !Objects.equals(catalog.getId(), toCatalog.getId())) {
+                new LambdaUpdateChainWrapper<>(contentMapper)
+                        .set(CmsContentDO::getCatalogAncestors, catalog.getParentList())
+                        .eq(CmsContentDO::getCatalogId, catalog.getId())
+                        .update();
+            }
+        });
+        // 8、其他扩展，例如：重建栏目内容索引
+        catalogProducer.sendCatalogMoved(fromCatalog);
+    }
+
 
     /**
      * 排序标识范围内[startSort, endSort)的所有栏目排序值+1
@@ -919,10 +1080,12 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         //}
     }
 
-    private void validateColumnManagerExists(Long id) {
-        if (cmsColumnMapper.selectById(id) == null) {
+    private CmsColumnDO validateColumnManagerExists(Long id) {
+        CmsColumnDO columnDO = cmsColumnMapper.selectById(id);
+        if (columnDO == null) {
             throw exception(COLUMN_MANAGER_NOT_EXISTS);
         }
+        return columnDO;
     }
 
     private String validatePath(String path){

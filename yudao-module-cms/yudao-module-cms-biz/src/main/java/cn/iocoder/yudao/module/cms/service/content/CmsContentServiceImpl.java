@@ -2,14 +2,15 @@ package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.config.SiteApiUrl;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.publish.IContentPathRule;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Content;
 import cn.iocoder.yudao.module.cms.service.property.impl.RepeatTitleCheckProperty;
@@ -18,16 +19,16 @@ import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import jakarta.servlet.ServletConfig;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.formula.functions.T;
-import org.checkerframework.checker.units.qual.C;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -68,6 +69,8 @@ public class CmsContentServiceImpl implements CmsContentService {
 
 
     private final CmsContentDAO dao;
+    private final ServletConfig servletConfig;
+
 
     @Override
     public CmsContentDAO dao() {
@@ -174,7 +177,6 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public Long selectCount(LambdaQueryWrapper<CmsContentDO> queryWrapper) {
         return contentMapper.selectCount(queryWrapper);
-
     }
 
     @Override
@@ -202,6 +204,49 @@ public class CmsContentServiceImpl implements CmsContentService {
                 }
             }
         }
+    }
+
+    @Override
+    public void deleteContentsByCatalog(Long catalogId, String ancestors, boolean includeChild, AdminUserRespDTO operator) {
+        long pageSize = 100;
+        long total = this.dao().lambdaQuery()
+                .eq(!includeChild, CmsContentDO::getCatalogId, catalogId)
+                .likeRight(includeChild, CmsContentDO::getCatalogAncestors, ancestors)
+                .count();
+
+        for (int i = 0; i * pageSize < total; i++) {
+            AsyncTaskManager.setTaskProgressInfo((int) (i * pageSize / total),
+                    "正在删除栏目下的内容：" + (i * pageSize) + " / " + total);
+            this.dao().lambdaQuery()
+                    .eq(!includeChild, CmsContentDO::getCatalogId, catalogId)
+                    .likeRight(includeChild, CmsContentDO::getCatalogAncestors, ancestors)
+                    .page(new Page<>(i, pageSize, false)).getRecords().forEach(content -> {
+                        IContentType contentType = ContentCoreUtils.getContentType(content.getContentType());
+                        IContent<?> icontent = contentType.loadContent(content);
+                        icontent.setOperator(operator);
+                        icontent.delete();
+                    });
+        }
+    }
+
+    @Override
+    public void moveContent(CmsContentDO cmsContent, CmsColumnDO toCatalog) {
+        if (cmsContent.getCatalogId().equals(toCatalog.getId())) {
+            log.warn("Cannot move content to source catalog!");
+            return;
+        }
+        if (!toCatalog.getCatalogType().equals(CatalogType_Common.ID)) {
+            log.warn("Cannot move content to catalog which type is not common!");
+            return;
+        }
+        IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
+        IContent<?> content = ct.loadContent(cmsContent);
+        content.moveTo(toCatalog);
+    }
+
+    @Override
+    public PageResult<CmsContentDO> selectPage(PageParam pageParam, LambdaQueryWrapper<CmsContentDO> query) {
+        return contentMapper.selectPage(pageParam, query);
     }
 
 }

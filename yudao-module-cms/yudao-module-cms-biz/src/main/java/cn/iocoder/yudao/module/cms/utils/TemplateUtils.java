@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.utils;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.property.impl.SiteApiUrlProperty;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;

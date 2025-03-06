@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 /**
  * 文章详情 Mapper
@@ -15,6 +16,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
  * @author Lilia
  */
 @Mapper
+@Qualifier("cmsAudioMapper")
 public interface CmsArticleMapper extends BaseMapperX<CmsArticleDO> {
 
     default PageResult<CmsArticleDO> selectPage(CmsArticlePageReqVO reqVO) {

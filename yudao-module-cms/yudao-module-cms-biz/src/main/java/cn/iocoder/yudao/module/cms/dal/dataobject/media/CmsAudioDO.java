@@ -1,11 +1,14 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.media;
 
+import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsArticle;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import org.springframework.beans.BeanUtils;
 
 /**
  * 音频 DO
@@ -20,7 +23,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsAudioDO extends BaseDO {
+public class CmsAudioDO extends BaseDO implements IBackupable<BCmsAudio> {
 
     public static final String TABLE_NAME = "cms_audio";
 
@@ -103,5 +106,12 @@ public class CmsAudioDO extends BaseDO {
      * 备注
      */
     private String remark;
+
+    @Override
+    public BCmsAudio toBackupEntity() {
+        BCmsAudio backupEntity = new BCmsAudio();
+        BeanUtils.copyProperties(this, backupEntity);
+        return backupEntity;
+    }
 
 }

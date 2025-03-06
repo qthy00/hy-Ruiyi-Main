@@ -8,7 +8,7 @@ import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
 import cn.iocoder.yudao.module.cms.job.AsyncTask;
 import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.mq.producer.SiteProducer;
-import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.property.impl.EnableSiteDeleteBackupProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;

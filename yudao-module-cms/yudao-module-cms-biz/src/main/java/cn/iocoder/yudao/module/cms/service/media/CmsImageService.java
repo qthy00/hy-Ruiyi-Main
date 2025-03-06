@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.cms.service.media;
 
 import java.util.*;
+
+import cn.iocoder.yudao.framework.mybatis.core.service.HasDAO;
+import cn.iocoder.yudao.module.cms.dal.dao.CmsImageDAO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.media.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
@@ -12,7 +15,14 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
  *
  * @author Lilia
  */
-public interface CmsImageService {
+public interface CmsImageService extends HasDAO<CmsImageDAO> {
+
+    /**
+     * 获取图集中的图片列表
+     *
+     * @param contentId 内容ID
+     */
+    List<CmsImageDO> getAlbumImages(Long contentId);
 
     /**
      * 创建图片

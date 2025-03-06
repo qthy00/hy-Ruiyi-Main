@@ -23,7 +23,7 @@ public class ContentPathRule_Year implements IContentPathRule {
 
     @Override
     public String getName() {
-        return "{CONTENT_PATH_RULE." + ID + "}";
+        return "按/年/划分";
     }
 
     @Override

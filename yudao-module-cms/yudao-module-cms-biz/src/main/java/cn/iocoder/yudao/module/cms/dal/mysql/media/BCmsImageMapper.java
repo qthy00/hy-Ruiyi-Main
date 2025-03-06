@@ -6,7 +6,10 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.media.vo.CmsImagePageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.BCmsImage;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
 
 /**
  * 图片 Mapper
@@ -14,6 +17,7 @@ import org.apache.ibatis.annotations.Mapper;
  * @author Lilia
  */
 @Mapper
-public interface BCmsImageMapper extends BaseMapperX<BCmsImage> {
+@Component("bCmsImageMapper")
+public interface BCmsImageMapper extends BaseMapper<BCmsImage> {
 
 }

@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.media;
 
+import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import org.springframework.beans.BeanUtils;
 
 /**
  * 图片 DO
@@ -20,7 +22,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsImageDO extends BaseDO {
+public class CmsImageDO extends BaseDO implements IBackupable<BCmsImage> {
 
     public static final String TABLE_NAME = "cms_image";
 
@@ -92,5 +94,12 @@ public class CmsImageDO extends BaseDO {
      * 备注
      */
     private String remark;
+
+    @Override
+    public BCmsImage toBackupEntity() {
+        BCmsImage backupEntity = new BCmsImage();
+        BeanUtils.copyProperties(this, backupEntity);
+        return backupEntity;
+    }
 
 }

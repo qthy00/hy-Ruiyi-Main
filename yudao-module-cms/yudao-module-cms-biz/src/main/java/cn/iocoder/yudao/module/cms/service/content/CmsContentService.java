@@ -3,7 +3,11 @@ package cn.iocoder.yudao.module.cms.service.content;
 import java.util.*;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
@@ -81,4 +85,14 @@ public interface CmsContentService {
      * 删除指定内容静态文件
      */
     void deleteStaticFiles(CmsContentDO content);
+    /**
+     * 删除指定栏目内容
+     */
+    void deleteContentsByCatalog(Long catalogId, String ancestors, boolean includeChild, AdminUserRespDTO operator);
+    /**
+     * 转移内容
+     */
+    void moveContent(CmsContentDO content, CmsColumnDO targetCatalog);
+
+    PageResult<CmsContentDO> selectPage(PageParam pageParam, LambdaQueryWrapper<CmsContentDO> query);
 }

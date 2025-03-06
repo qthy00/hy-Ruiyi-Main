@@ -7,9 +7,13 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsArticle;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsArticleMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsArticleMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.media.BCmsAudioMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.media.CmsAudioMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -22,6 +26,13 @@ import java.util.List;
 @Component
 public class CmsArticleDAO extends BackupServiceImpl<CmsArticleMapper, CmsArticleDO,
         BCmsArticleMapper, BCmsArticle> {
+
+    @Autowired
+    public CmsArticleDAO(@Qualifier("cmsArticleMapper") CmsArticleMapper cmsArticleMapper,
+                       @Qualifier("bCmsArticleMapper") BCmsArticleMapper bCmsArticleMapper) {
+        super(cmsArticleMapper, bCmsArticleMapper);
+    }
+
     public long countBySiteId(Long siteId) {
         if (!IdUtils.validate(siteId)) {
             return 0;
@@ -63,4 +74,5 @@ public class CmsArticleDAO extends BackupServiceImpl<CmsArticleMapper, CmsArticl
         }
         this.getBackupMapper().deleteBatchIds(backupIds);
     }
+
 }

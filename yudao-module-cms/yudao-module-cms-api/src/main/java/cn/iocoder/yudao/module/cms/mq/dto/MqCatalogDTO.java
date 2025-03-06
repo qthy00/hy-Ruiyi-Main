@@ -11,7 +11,20 @@ import java.util.Map;
  **/
 @Data
 public class MqCatalogDTO {
+
     private Long id;
+
+    private Long siteId;
+
+    private String name;
+
+    private String alias;
+
+    private String ancestors;
+
+    private String catalogType;
+
+    private String deptCode;
 
     private Map<String, String> configProps;
 }

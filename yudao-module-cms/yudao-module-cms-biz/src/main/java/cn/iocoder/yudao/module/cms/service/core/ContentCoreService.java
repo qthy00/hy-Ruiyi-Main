@@ -1,11 +1,19 @@
 package cn.iocoder.yudao.module.cms.service.core;
 
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
+import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,6 +36,8 @@ public class ContentCoreService {
 
     private final CmsSiteService siteService;
 
+    private final CmsContentService contentService;
+
     private final CmsPublishPipeService publishPipeService;
     public void afterCatalogSave(CatalogSendMessage message) {
         // 栏目路径变更，各发布通道路径变更
@@ -44,6 +54,40 @@ public class ContentCoreService {
                     } catch (IOException e) {
                         log.error("Move {} to {} failed!", from, to);
                     }
+                }
+            }
+        }
+    }
+
+    public void onCatalogMergeEvent(CatalogSendMessage message) {
+        MqCatalogDTO targetCatalog = message.getTargetCatalog();
+        int pageSize = 200;
+        for (MqCatalogDTO mergeCatalog : message.getMergeCatalogs()) {
+            long lastContentId = 0;
+            long count = 0;
+            long total = contentService.dao().lambdaQuery()
+                    .eq(CmsContentDO::getCatalogId, mergeCatalog.getId())
+                    .count();
+            if (total == 0) {
+                continue;
+            }
+            while (true) {
+                LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
+                        .eq(CmsContentDO::getCatalogId, mergeCatalog.getId())
+                        .gt(CmsContentDO::getId, lastContentId)
+                        .orderByAsc(CmsContentDO::getId);
+                Page<CmsContentDO> page = contentService.dao().page(new Page<>(0, pageSize, false), q);
+                if (!page.getRecords().isEmpty()) {
+                    for (CmsContentDO content : page.getRecords()) {
+                        AsyncTaskManager.setTaskProgressInfo((int) (count * 100 / total),
+                                "正在合并内容：" + mergeCatalog.getName() + "[" + count + " / " + total + "]");
+                        this.contentService.moveContent(content, BeanUtils.toBean(targetCatalog, CmsColumnDO.class));
+                        count++;
+                    }
+                    lastContentId = page.getRecords().get(page.getRecords().size() - 1).getId();
+                }
+                if (page.getRecords().size() < pageSize) {
+                    break;
                 }
             }
         }

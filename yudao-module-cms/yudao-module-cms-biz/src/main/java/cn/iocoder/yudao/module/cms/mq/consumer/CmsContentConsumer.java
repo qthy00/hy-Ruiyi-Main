@@ -1,7 +1,10 @@
 package cn.iocoder.yudao.module.cms.mq.consumer;
 
+import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
-import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
+import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.core.ContentCoreService;
 import cn.iocoder.yudao.module.cms.service.model.ModelEventService;
 import cn.iocoder.yudao.module.cms.service.words.WordEventService;
@@ -29,9 +32,19 @@ public class CmsContentConsumer {
     @Resource
     private WordEventService wordEventService;
 
+    @Resource
+    private CmsContentService contentService;
+
+    @Resource
+    private CmsPageWidgetService pageWidgetService;
+
     @RabbitHandler
-    public void onMessage(ContentSendMessage message){
-        log.info("[onMessage][收到消息栏目]");
+    public void onMessage(ContentSendMessage message) {
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： ContentSendMessage({})]", message);
+            return;
+        }
+        log.info("[onMessage][收到内容消息]");
         switch (message.getMessageType()) {
             case ContentSendMessage.TYPE_BEFORE_UPDATE:
                 wordEventService.beforeContentSave(message);
@@ -48,6 +61,20 @@ public class CmsContentConsumer {
             default:
                 log.error("[onMessage][消息内容({})]", message);
                 break;
+        }
+    }
+
+    @RabbitHandler
+    public void onMessage(CatalogSendMessage message){
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： CatalogSendMessage({})]", message);
+        }
+    }
+
+    @RabbitHandler
+    public void onMessage(SiteSendMessage message){
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： SiteSendMessage({})]", message);
         }
     }
 }

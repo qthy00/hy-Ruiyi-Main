@@ -143,7 +143,7 @@ public class ArticleContentType implements IContentType {
             vo.setPublishPipeProps(publishPipeProps);
         } else {
             vo = new ArticleVO();
-            vo.setId(99L);
+            vo.setId(IdUtils.getSnowflakeId());
             vo.setCatalogId(catalog.getId());
             vo.setContentType(ID);
             CmsSiteDO site = siteService.getSite(catalog.getSiteId());

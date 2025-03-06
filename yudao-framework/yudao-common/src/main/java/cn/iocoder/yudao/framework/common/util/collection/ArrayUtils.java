@@ -3,6 +3,8 @@ package cn.iocoder.yudao.framework.common.util.collection;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.collection.IterUtil;
 import cn.hutool.core.util.ArrayUtil;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collection;
 import java.util.Objects;
@@ -84,5 +86,13 @@ public class ArrayUtils {
 
     public static boolean contains(String searchStr, String... arr) {
         return indexOf(searchStr, arr) > -1;
+    }
+
+
+    public static <T> T firstOrElse(Collection<T> list, T defaultV) {
+        if (StrUtils.isNotEmpty(list)) {
+            return list.iterator().next();
+        }
+        return defaultV;
     }
 }

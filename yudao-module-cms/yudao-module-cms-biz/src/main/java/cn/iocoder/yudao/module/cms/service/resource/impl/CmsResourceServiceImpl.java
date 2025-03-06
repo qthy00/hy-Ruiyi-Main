@@ -14,6 +14,7 @@ import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -26,6 +27,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
 
+import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -232,6 +234,44 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         resource.setInternalUrl(InternalDataType_Resource.getInternalUrl(resource));
         // 默认缩略图处理
         resourceType.afterProcess(resource);
+    }
+
+    @Override
+    public CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException {
+        if (Objects.isNull(imageFile) || !imageFile.exists()) {
+            return null;
+        }
+        String suffix = FileExUtils.getExtension(imageFile.getName());
+        CmsResourceType resourceType = ResourceUtils.getResourceTypeBySuffix(suffix);
+        if(resourceType == null){
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
+        }
+        CmsResourceDO resource = new CmsResourceDO();
+        resource.setSiteId(site.getId());
+        resource.setResourceType(resourceType.getId());
+        resource.setName(resource.getId().toString() + "." + suffix);
+        resource.setSuffix(suffix);
+
+        String siteResourceRoot = SiteUtils.getSiteResourceRoot(site);
+        String fileName = resource.getId() + StrUtils.DOT + suffix;
+        String dir = resourceType.getUploadPath()
+                + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")) + StrUtils.SLASH;
+        FileExUtils.mkdirs(siteResourceRoot + dir);
+
+        resource.setPath(dir + fileName);
+        resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
+
+        byte[] bytes = FileUtils.readFileToByteArray(imageFile);
+        this.processResource(resource, resourceType, site, bytes);
+        this.resourceMapper.insert(resource);
+        return resource;
+    }
+
+    @Override
+    public String getResourceLink(CmsResourceDO resource, String publishPipeCode, boolean isPreview) {
+        CmsSiteDO site = this.siteService.getSite(resource.getSiteId());
+        String prefix = ResourceUtils.getResourcePrefix(resource.getStorageType(), site, publishPipeCode, isPreview);
+        return prefix + resource.getPath();
     }
 
 }

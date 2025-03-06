@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
+import cn.iocoder.yudao.module.cms.dal.mysql.media.BCmsAudioMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -29,12 +30,12 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @RequiredArgsConstructor
 public class CmsArticleServiceImpl implements CmsArticleService {
 
-
     private final CmsArticleMapper articleMapper;
 
     private final CmsArticleDAO dao;
 
     private final Map<String, IArticleBodyFormat> articleBodyFormatMap;
+
 
     @Override
     public CmsArticleDAO dao() {

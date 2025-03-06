@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.search.mq.consumer;
 
+import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
+import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
 import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
 import cn.iocoder.yudao.module.search.service.ContentIndexService;
 import jakarta.annotation.Resource;
@@ -27,6 +29,10 @@ public class ContentConsumer {
 
     @RabbitHandler
     public void onMessage(ContentSendMessage message){
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： ContentSendMessage({})]", message);
+            return;
+        }
         switch (message.getMessageType()) {
             case ContentSendMessage.TYPE_AFTER_DELETED:
             case ContentSendMessage.TYPE_AFTER_OFFLINE:
@@ -44,6 +50,49 @@ public class ContentConsumer {
                 log.info("[onMessage][收到消息栏目]");
                 break;
             case ContentSendMessage.TYPE_AFTER_UPDATE:
+        }
+    }
+
+
+    @RabbitHandler
+    public void onMessage(CatalogSendMessage message){
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： CatalogSendMessage({})]", message);
+        }
+        switch (message.getMessageType()) {
+            case CatalogSendMessage.TYPE_MOVED:
+                if (contentIndexService.isElasticSearchUnavailable()) {
+                    return;
+                }
+                try{
+                    contentIndexService.rebuildCatalog(message.getTargetCatalog(), true);
+                }catch (InterruptedException e){
+                    throw new RuntimeException(e);
+                }
+                break;
+            default:
+                log.error("[onMessage][栏目消息内容({})]", message);
+                break;
+        }
+    }
+
+    @RabbitHandler
+    public void onMessage(SiteSendMessage message){
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： SiteSendMessage({})]", message);
+            return;
+        }
+        log.info("[onMessage][消息内容({})]", message);
+        switch (message.getMessageType()) {
+            case SiteSendMessage.TYPE_CREATED:
+                if (contentIndexService.isElasticSearchUnavailable()) {
+                    return;
+                }
+                contentIndexService.createIndex(message.getSiteId());
+                break;
+            default:
+                log.error("[onMessage][消息内容({})]", message);
+                break;
         }
     }
 

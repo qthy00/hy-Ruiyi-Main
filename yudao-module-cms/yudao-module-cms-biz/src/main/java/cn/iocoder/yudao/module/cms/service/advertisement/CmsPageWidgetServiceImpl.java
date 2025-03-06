@@ -3,15 +3,14 @@ package cn.iocoder.yudao.module.cms.service.advertisement;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.redis.PageWidgetMonitoredDAO;
 import cn.iocoder.yudao.module.cms.fixed.PageWidgetStatus;
+import cn.iocoder.yudao.module.cms.job.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.impl.AdSpacePageWidgetType;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
@@ -20,6 +19,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.advertisement.CmsPageWidgetMapper;
 
+import java.util.List;
 import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -137,6 +137,20 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
         return pageWidgetMapper.selectOne(new LambdaQueryWrapperX<CmsPageWidgetDO>()
                 .eqIfPresent(CmsPageWidgetDO::getSiteId, cmsPageWidgetPageReqVO.getSiteId())
                 .eqIfPresent(CmsPageWidgetDO::getCode, cmsPageWidgetPageReqVO.getCode()));
+    }
+
+    @Override
+    public void deletePageWidgetsByCatalog(String ancestors) {
+        List<CmsPageWidgetDO> list = pageWidgetMapper.selectList(new LambdaQueryWrapperX<CmsPageWidgetDO>()
+                .likeRight(CmsPageWidgetDO::getCatalogAncestors, ancestors));
+        for (int i = 0; i < list.size(); i++) {
+            CmsPageWidgetDO pageWidget = list.get(i);
+            AsyncTaskManager.setTaskProgressInfo((i * 100) / list.size(), "正在删除页面部件：" + i + " / " + list.size());
+            IPageWidgetType pwt = this.getPageWidgetType(pageWidget.getType());
+            IPageWidget pw = pwt.loadPageWidget(pageWidget);
+            pw.delete();
+            this.pageWidgetCache.delete(pageWidget.getSiteId(), pageWidget.getCode());
+        }
     }
 
 

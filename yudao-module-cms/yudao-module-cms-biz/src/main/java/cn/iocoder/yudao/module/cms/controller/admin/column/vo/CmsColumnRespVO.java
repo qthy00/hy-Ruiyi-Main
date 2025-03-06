@@ -55,6 +55,10 @@ public class CmsColumnRespVO {
     @ExcelProperty("栏目引导图")
     private String logo;
 
+    @Schema(description = "栏目引导图显示地址", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("栏目引导图显示地址")
+    private String logoSrc;
+
     @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("所属数据表")
     private String tableName;

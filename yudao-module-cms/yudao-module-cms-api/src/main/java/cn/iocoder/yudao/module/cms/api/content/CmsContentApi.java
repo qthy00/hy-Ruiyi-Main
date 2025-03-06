@@ -11,4 +11,6 @@ public interface CmsContentApi {
     Long selectCountByCatalogIdAndStatus(Long catalogId, String status);
 
     Long selectCountBySiteId(Integer contributorId, Long siteId, String userName, String status);
+
+
 }

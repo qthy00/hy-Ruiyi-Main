@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.media;
 
+import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
 import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import org.springframework.beans.BeanUtils;
 
 /**
  * 视频 DO
@@ -20,7 +22,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsVideoDO extends BaseDO {
+public class CmsVideoDO extends BaseDO implements IBackupable<BCmsVideo> {
     public static final String TABLE_NAME = "cms_video";
 
     /**
@@ -112,5 +114,12 @@ public class CmsVideoDO extends BaseDO {
      */
     @TableField(exist = false)
     private String coverSrc;
+
+    @Override
+    public BCmsVideo toBackupEntity() {
+        BCmsVideo backupEntity = new BCmsVideo();
+        BeanUtils.copyProperties(this, backupEntity);
+        return backupEntity;
+    }
 
 }

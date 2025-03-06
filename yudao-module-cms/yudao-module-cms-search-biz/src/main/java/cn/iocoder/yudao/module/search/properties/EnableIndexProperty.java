@@ -1,16 +1,17 @@
-package cn.iocoder.yudao.module.cms.service.property.impl;
+package cn.iocoder.yudao.module.search.properties;
 
-import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
-import org.springframework.stereotype.Component;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Component;
+
 import java.util.Map;
 
 /**
  * @author Lilia
  * @Description 是否开启索引
- * @date 2025/3/1 20:21
+ * @date 2025/3/6 22:18
  **/
 @Component(CmsPropertyService.BEAN_NAME_PREFIX + EnableIndexProperty.ID)
 public class EnableIndexProperty implements CmsPropertyService {
@@ -46,6 +47,6 @@ public class EnableIndexProperty implements CmsPropertyService {
         if (StringUtils.isEmpty(v)) {
             value = DEFAULT_VALUE;
         }
-        return value;
+        return YesOrNo.isYes(value) ? value : YesOrNo.NO;
     }
 }

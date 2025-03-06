@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.media;
 
+import cn.iocoder.yudao.module.cms.dal.dao.CmsImageDAO;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -24,10 +26,23 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@RequiredArgsConstructor
 public class CmsImageServiceImpl implements CmsImageService {
 
     @Resource
     private CmsImageMapper imageMapper;
+
+    private final CmsImageDAO dao;
+
+    @Override
+    public CmsImageDAO dao() {
+        return null;
+    }
+
+    @Override
+    public List<CmsImageDO> getAlbumImages(Long contentId) {
+        return this.dao().lambdaQuery().eq(CmsImageDO::getContentId, contentId).list();
+    }
 
     @Override
     public Long createImage(CmsImageSaveReqVO createReqVO) {

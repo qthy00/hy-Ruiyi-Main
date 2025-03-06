@@ -10,6 +10,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import java.util.Collection;
@@ -22,6 +24,11 @@ import java.util.List;
  **/
 @Component
 public class CmsContentDAO extends BackupServiceImpl<CmsContentMapper, CmsContentDO, BCmsContentMapper, BCmsContent> {
+    @Autowired
+    public CmsContentDAO(@Qualifier("cmsContentMapper") CmsContentMapper mainMapper,
+                         @Qualifier("bCmsContentMapper") BCmsContentMapper backupMapper) {
+        super(mainMapper, backupMapper);
+    }
 
     public final List<BCmsContent> listBackupContentByIds(@NotNull Collection<Long> backupIds,
                                                           List<SFunction<BCmsContent, ?>> columns) {

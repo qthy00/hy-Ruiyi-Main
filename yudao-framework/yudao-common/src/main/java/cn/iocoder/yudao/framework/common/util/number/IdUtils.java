@@ -3,6 +3,7 @@ package cn.iocoder.yudao.framework.common.util.number;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
+import com.github.yitter.idgen.YitIdHelper;
 
 /**
  * @author Lilia
@@ -51,5 +52,20 @@ public class IdUtils {
     public static String randomUUID() {
         return UUID.randomUUID().toString();
     }
+
+    public static long getSnowflakeId() {
+        return YitIdHelper.nextId();
+    }
+
+
+    /**
+     * 简化的UUID，去掉了横线
+     *
+     * @return 简化的UUID，去掉了横线
+     */
+    public static String simpleUUID() {
+        return UUID.randomUUID().toString().replaceAll("-", "");
+    }
+
 
 }

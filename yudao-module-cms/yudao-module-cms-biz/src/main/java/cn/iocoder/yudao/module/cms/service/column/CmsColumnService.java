@@ -5,6 +5,7 @@ import java.util.*;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
+import cn.iocoder.yudao.module.cms.job.AsyncTask;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
@@ -43,7 +44,7 @@ public interface CmsColumnService {
      *
      * @param id 编号
      */
-    void deleteColumnManager(Long id);
+    void deleteColumnManager(Long id, Long userId);
 
     /**
      * 获得栏目管理
@@ -151,4 +152,24 @@ public interface CmsColumnService {
      * @param delta 变更数量
      */
     void changeContentCount(Long catalogId, int delta);
+    /**
+     * 改变栏目显示状态
+     *
+     * @param id
+     * @param visible
+     */
+    void changeVisible(Long id, Boolean visible);
+
+    /**
+     * 合并栏目
+     */
+    AsyncTask mergeCatalogs(Long id, List<Long> mergeIds);
+    /**
+     * 转移栏目
+     *
+     * @param fromCatalog
+     * @param toCatalog
+     * @return
+     */
+    AsyncTask moveCatalog(CmsColumnDO fromCatalog, CmsColumnDO toCatalog);
 }

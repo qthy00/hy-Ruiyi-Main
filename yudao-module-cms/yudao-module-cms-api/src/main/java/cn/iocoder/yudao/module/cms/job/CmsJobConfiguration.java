@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.job;
 
-import cn.iocoder.yudao.module.cms.config.properties.AsyncProperties;
+import cn.iocoder.yudao.module.cms.properties.AsyncProperties;
 import jakarta.annotation.Resource;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;

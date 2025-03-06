@@ -1,7 +1,10 @@
-package cn.iocoder.yudao.module.cms.mq.message;
+package cn.iocoder.yudao.module.cms.mq;
 
+import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import lombok.Data;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -16,6 +19,10 @@ public class CatalogSendMessage {
     public static final String QUEUE_CMS = "qthy.cms.message.site";
 
     public static final String TYPE_UPDATE = "CATALOG_UPDATE";
+    public static final String TYPE_BEFORE_DELETE = "CATALOG_BEFORE_DELETE";
+    public static final String TYPE_AFTER_DELETE = "CATALOG_AFTER_DELETE";
+    public static final String TYPE_MERGE = "CATALOG_MERGE";
+    public static final String TYPE_MOVED = "CATALOG_MOVED";
 
     private Long siteId;
 
@@ -29,6 +36,14 @@ public class CatalogSendMessage {
 
     private String messageType;
 
+    private String ancestors;
+
+    private AdminUserRespDTO operator;
+
     private Map<String, Object> params;
+
+    private MqCatalogDTO targetCatalog;
+
+    private List<MqCatalogDTO> mergeCatalogs;
 
 }

@@ -11,7 +11,7 @@ import lombok.Data;
  **/
 @Schema(description = "CMS- 发布栏目 Request VO")
 @Data
-public class CmsPublishCatalogRrqVO {
+public class CmsPublishCatalogReqVO {
 
     @Schema(description = "排序栏目ID")
     @NotNull

@@ -29,7 +29,6 @@ public class CmsColumnUpdateReqVO {
 
     @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "栏目别名不能为空")
-    @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "栏目别名只能使用大小写字母、数字、下划线组合")
     private String alias;
 
     @Schema(description = "栏目简称", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -37,14 +36,12 @@ public class CmsColumnUpdateReqVO {
 
     @Schema(description = "栏目目录")
     @NotEmpty(message = "栏目目录不能为空")
-    @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "栏目别名只能使用大小写字母、数字、下划线组合")
     private String classUrl;
 
     @Schema(description = "栏目简介")
     private String introduction;
 
     @Schema(description = "是否静态化")
-    @NotEmpty
     private Boolean staticFlag;
 
     @Schema(description = "栏目是否在标签中忽略")

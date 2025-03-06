@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.property.impl;
 
-import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import org.springframework.stereotype.Component;

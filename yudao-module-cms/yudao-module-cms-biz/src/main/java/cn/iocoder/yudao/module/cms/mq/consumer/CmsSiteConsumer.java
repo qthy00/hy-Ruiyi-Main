@@ -28,6 +28,10 @@ public class CmsSiteConsumer {
 
     @RabbitHandler
     public void onMessage(SiteSendMessage message) {
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： SiteSendMessage({})]", message);
+            return;
+        }
         log.info("[onMessage][消息内容({})]", message);
         switch (message.getMessageType()) {
             case SiteSendMessage.TYPE_UPDATE:

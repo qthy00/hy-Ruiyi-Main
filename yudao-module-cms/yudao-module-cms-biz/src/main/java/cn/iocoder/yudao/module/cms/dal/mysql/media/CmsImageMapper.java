@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.media.vo.*;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 /**
  * 图片 Mapper
@@ -15,6 +16,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.media.vo.*;
  * @author Lilia
  */
 @Mapper
+@Qualifier("cmsImageMapper")
 public interface CmsImageMapper extends BaseMapperX<CmsImageDO> {
 
     default PageResult<CmsImageDO> selectPage(CmsImagePageReqVO reqVO) {

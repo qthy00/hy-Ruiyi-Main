@@ -7,9 +7,8 @@ import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
 import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
-import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
-import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
 import cn.iocoder.yudao.module.cms.service.property.impl.CatalogExtendModelProperty;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
@@ -113,6 +112,19 @@ public class ModelEventService {
             if (!data.isEmpty()) {
                 this.saveModelData(Long.valueOf(sourceModelId), ModelDataType.CONTENT, copyContent.getId().toString(), data);
             }
+        }
+    }
+
+    public void afterCatalogDelete(CatalogSendMessage message) {
+        String modelId = CatalogExtendModelProperty.getValue(message.getConfigProps());
+        if (NumberUtils.isDigits(modelId)) {
+            String dataId = message.getCatalogId().toString();
+            this.modelDataService.deleteModelDataByPkValue(Long.valueOf(modelId),
+                    List.of(Map.of(
+                            CmsExtendMetaModelType.FIELD_MODEL_ID.getCode(), modelId,
+                            CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), ModelDataType.CATALOG,
+                            CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), dataId
+                    )));
         }
     }
 }
