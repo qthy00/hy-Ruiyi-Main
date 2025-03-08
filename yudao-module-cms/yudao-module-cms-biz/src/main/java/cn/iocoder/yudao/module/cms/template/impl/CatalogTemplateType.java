@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.property.impl.CatalogPageSizeProperty;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.template.ITemplateType;
+
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import jakarta.annotation.Resource;

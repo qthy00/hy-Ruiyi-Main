@@ -12,7 +12,9 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -174,6 +176,20 @@ public class ServletUtils {
 
     public static boolean isHttpUrl(String url) {
         return StringUtils.startsWithIgnoreCase(url, HTTP) || StringUtils.startsWithIgnoreCase(url, HTTPS);
+    }
+
+    public static Map<String, String> getParameters() {
+        return getParameters(Objects.requireNonNull(getRequest()));
+    }
+
+    public static Map<String, String> getParameters(HttpServletRequest request) {
+        Map<String, String> params = new HashMap<>();
+        request.getParameterMap().forEach((k, y) -> {
+            if (y.length > 0) {
+                params.put(k, StringUtils.join(y));
+            }
+        });
+        return params;
     }
 
 }

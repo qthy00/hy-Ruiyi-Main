@@ -1,7 +1,8 @@
 package cn.iocoder.yudao.module.cms.utils;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.config.SiteApiUrl;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;

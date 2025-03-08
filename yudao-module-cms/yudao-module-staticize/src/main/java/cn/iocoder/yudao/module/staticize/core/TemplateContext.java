@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.staticize.core;
 
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.utils.FileExUtils;
 import io.micrometer.common.util.StringUtils;
 import lombok.Getter;
 import lombok.Setter;

@@ -1,17 +1,12 @@
 package cn.iocoder.yudao.framework.common.util.spring;
 
 import cn.hutool.extra.spring.SpringUtil;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.BeanFactory;
-import org.springframework.beans.factory.BeanFactoryAware;
-import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationContextAware;
-import org.springframework.context.ApplicationEvent;
-import org.springframework.stereotype.Component;
+import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.boot.system.ApplicationHome;
 
-import java.util.Map;
+import java.io.File;
 import java.util.Objects;
 
 /**
@@ -33,5 +28,18 @@ public class SpringUtils extends SpringUtil  {
     }
 
 
-
+    public static String getAppParentDirectory() {
+        ApplicationHome applicationHome = new ApplicationHome(SpringUtils.class);
+        File applicationDir = applicationHome.getSource();
+        String[] activeProfiles = getActiveProfiles();
+        if (ArrayUtils.indexOf("dev", activeProfiles) > -1) {
+            String dirPath = FileExUtils.normalizePath(applicationHome.getSource().getAbsolutePath());
+            applicationDir = new File(StringUtils.substringBefore(dirPath, "/qthy-common/"));
+        }
+        String dir = FileExUtils.normalizePath(applicationDir.getParentFile().getAbsolutePath());
+        if (dir.contains("/BOOT-INF/lib")) {
+            dir = StringUtils.substringBefore(dir, "/BOOT-INF/lib");
+        }
+        return dir;
+    }
 }

@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.cms.service.model.impl;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.module.cms.service.model.IMetaControlType;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;

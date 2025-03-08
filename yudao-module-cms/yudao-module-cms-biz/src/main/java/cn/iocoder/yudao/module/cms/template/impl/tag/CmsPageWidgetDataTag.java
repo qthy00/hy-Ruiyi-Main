@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsPageWidg
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
+
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.StaticizeConstants;
@@ -15,7 +16,6 @@ import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import cn.iocoder.yudao.module.staticize.enums.TagAttrDataType;
 import cn.iocoder.yudao.module.staticize.tag.AbstractTag;
 import cn.iocoder.yudao.module.staticize.tag.TagAttr;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import freemarker.core.Environment;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateModel;

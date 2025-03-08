@@ -2,9 +2,7 @@ package cn.iocoder.yudao.module.cms.config;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
-import cn.iocoder.yudao.module.cms.utils.SpringUtil;
 import cn.iocoder.yudao.module.infra.api.config.ConfigApi;
-import jakarta.annotation.Resource;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -21,7 +19,7 @@ import java.util.List;
 @Component(AllowUploadFileType.BEAN_PREFIX + AllowUploadFileType.ID)
 public class AllowUploadFileType {
 
-    private static final ConfigApi configApi = SpringUtil.getBean(ConfigApi.class);
+    private static final ConfigApi configApi = SpringUtils.getBean(ConfigApi.class);
 
     public static final String ID = "allow.upload.filetype";
 

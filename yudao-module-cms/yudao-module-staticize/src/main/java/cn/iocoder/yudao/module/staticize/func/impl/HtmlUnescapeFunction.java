@@ -1,12 +1,12 @@
 package cn.iocoder.yudao.module.staticize.func.impl;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.utils.HtmlUtils;
 import cn.iocoder.yudao.module.staticize.func.AbstractFunc;
 import freemarker.template.TemplateModelException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.HtmlUtils;
 
 import java.util.List;
 

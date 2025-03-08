@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsAdvertisement
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsAdvertisementService;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
+
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;

@@ -5,14 +5,16 @@ import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.dynamicPage.DynamicPageFrontController;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.template.CmsTemplateService;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
-import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
+
 import cn.iocoder.yudao.module.staticize.StaticizeService;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -44,29 +46,23 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @Service
 @Validated
 @Slf4j
+@RequiredArgsConstructor
 public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
 
-    @Resource
-    private CmsSiteService siteService;
+    
+    private final CmsSiteService siteService;
 
-    @Resource
-    private CmsTemplateService templateService;
+    private final CmsTemplateService templateService;
 
-    @Resource
-    private CmsDynamicPageMapper dynamicPageMapper;
+    private final CmsDynamicPageMapper dynamicPageMapper;
 
-    @Resource
-    private List<RequestMappingHandlerMapping> allRequestMapping;
+    private final List<RequestMappingHandlerMapping> allRequestMapping;
 
-    @Resource
-    private DynamicPageRequestMappingHandlerMapping dynamicPageRequestMapping;
+    private final DynamicPageRequestMappingHandlerMapping dynamicPageRequestMapping;
 
-    @Resource
-    private DynamicPageHelper dynamicPageHelper;
+    private final DynamicPageHelper dynamicPageHelper;
 
-
-    @Resource
-    private StaticizeService staticizeService;
+    private final StaticizeService staticizeService;
 
     @Override
     public Long createDynamicPage(CmsDynamicPageSaveReqVO createReqVO) {
@@ -106,7 +102,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
 
     }
 
-    private void unregisterDynamicPageMapping(CmsDynamicPageDO dynamicPage) {
+    private final void unregisterDynamicPageMapping(CmsDynamicPageDO dynamicPage) {
         try {
             RequestMappingInfo.Builder builder = RequestMappingInfo
                     .paths(dynamicPage.getPath())
@@ -120,13 +116,13 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
         }
     }
 
-    private void validateDynamicPageExists(Long id) {
+    private final void validateDynamicPageExists(Long id) {
         if (dynamicPageMapper.selectById(id) == null) {
             throw exception(DYNAMIC_PAGE_NOT_EXISTS);
         }
     }
 
-    private CmsDynamicPageDO validateDynamicPage(Long id) {
+    private final CmsDynamicPageDO validateDynamicPage(Long id) {
         CmsDynamicPageDO pageDO = dynamicPageMapper.selectById(id);
         if (pageDO == null) {
             throw exception(DYNAMIC_PAGE_NOT_EXISTS);
@@ -195,7 +191,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
 
 
 
-    private void checkDynamicPage(CmsDynamicPageDO dynamicPage) {
+    private final void checkDynamicPage(CmsDynamicPageDO dynamicPage) {
         Long count = dynamicPageMapper.selectCount(dynamicPage);
         if(count > 0){
             throw exception(DYNAMIC_PAGE_DATA_CONFLICT,dynamicPage.getPath() + "||" + dynamicPage.getPath());
@@ -213,7 +209,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
         }
     }
 
-    private void registerDynamicPageMapping(CmsDynamicPageDO dynamicPage) {
+    private final void registerDynamicPageMapping(CmsDynamicPageDO dynamicPage) {
         try {
             RequestMappingInfo.Builder builder = RequestMappingInfo
                     .paths(dynamicPage.getPath())
@@ -231,7 +227,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
     }
 
 
-    private void catchException(String redirectLink, HttpServletResponse response, Exception e) throws IOException {
+    private final void catchException(String redirectLink, HttpServletResponse response, Exception e) throws IOException {
         if (log.isDebugEnabled()) {
             e.printStackTrace(response.getWriter());
         } else {

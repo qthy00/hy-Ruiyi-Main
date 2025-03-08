@@ -33,6 +33,7 @@
         <module>yudao-module-cms-search-api</module>
         <module>yudao-module-cms-search-biz</module>
         <module>yudao-module-staticize</module>
+        <module>yudao-module-cms-member</module>
     </modules>
 
 

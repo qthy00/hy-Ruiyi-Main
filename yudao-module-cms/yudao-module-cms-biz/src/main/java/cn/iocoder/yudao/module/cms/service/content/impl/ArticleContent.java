@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.iocoder.yudao.framework.common.util.html.HtmlUtil;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
@@ -9,7 +10,6 @@ import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.property.impl.AutoArticleLogo;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import cn.iocoder.yudao.module.cms.utils.HtmlUtils;
 import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import org.apache.commons.lang3.StringUtils;
@@ -146,6 +146,6 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
         if (this.getContentEntity().isLinkContent()) {
             return super.getFullText();
         }
-        return super.getFullText() + StringUtils.SPACE + HtmlUtils.clean(this.getExtendEntity().getContentHtml());
+        return super.getFullText() + StringUtils.SPACE + HtmlUtil.clean(this.getExtendEntity().getContentHtml());
     }
 }

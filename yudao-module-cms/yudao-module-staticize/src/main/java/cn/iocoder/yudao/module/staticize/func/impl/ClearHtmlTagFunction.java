@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.staticize.func.impl;
 
-import cn.iocoder.yudao.module.cms.utils.HtmlUtils;
+
+import cn.iocoder.yudao.framework.common.util.html.HtmlUtil;
 import cn.iocoder.yudao.module.staticize.func.AbstractFunc;
 import freemarker.template.SimpleScalar;
 import freemarker.template.TemplateModelException;
@@ -42,7 +43,7 @@ public class ClearHtmlTagFunction extends AbstractFunc {
             return StringUtils.EMPTY;
         }
         SimpleScalar simpleScalar = (SimpleScalar) args[0];
-        return HtmlUtils.clean(simpleScalar.getAsString());
+        return HtmlUtil.clean(simpleScalar.getAsString());
     }
 
     @Override

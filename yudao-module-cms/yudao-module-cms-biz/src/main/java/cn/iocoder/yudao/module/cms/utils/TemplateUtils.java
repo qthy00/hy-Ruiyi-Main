@@ -1,18 +1,18 @@
 package cn.iocoder.yudao.module.cms.utils;
 
+import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
 import cn.iocoder.yudao.module.cms.service.property.impl.SiteApiUrlProperty;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
+import freemarker.core.Environment;
+import freemarker.template.TemplateModelException;
 import io.micrometer.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import freemarker.core.Environment;
-import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
-import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
-//import cn.dev33.satoken.config.SaTokenConfig;
 
 import java.util.Map;
 
@@ -24,90 +24,93 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 public class TemplateUtils {
+
     /**
      * 模板变量：请求参数
      */
-    public final static String TemplateVariable_Request = "Request";
+   public static final String TemplateVariable_Request = "Request";
 
     /**
      * 模板变量：<@cms_include>标签file属性请求参数
      */
-    public final static String TemplateVariable_IncludeRequest = "IncludeRequest";
+    public static final String TemplateVariable_IncludeRequest = "IncludeRequest";
 
     /**
      * 模板变量：预览模式登录用户token键名
      */
-    public final static String TemplateVariable_TokenName = "TokenName";
+    public static final String TemplateVariable_TokenName = "TokenName";
 
     /**
      * 模板变量：预览模式登录用户token
      */
-    public final static String TemplateVariable_Token = "Token";
+    public static final String TemplateVariable_Token = "Token";
 
     /**
      * 模板变量：是否预览模式
      */
-    public final static String TemplateVariable_IsPreview = "IsPreview";
+    public static final String TemplateVariable_IsPreview = "IsPreview";
 
     /**
      * 模板变量：发布通道编码
      */
-    public final static String TemplateVariable_PublishPipeCode = "PublishPipeCode";
+    public static final String TemplateVariable_PublishPipeCode = "PublishPipeCode";
 
     /**
      * 模板变量：发布通道静态化文件访问前缀
      */
-    public final static String TemplateVariable_Prefix = "Prefix";
+    public static final String TemplateVariable_Prefix = "Prefix";
 
     /**
      * 模板变量：资源文件访问前缀
      */
-    public final static String TemplateVariable_ResourcePrefix = "ResourcePrefix";
+    public static final String TemplateVariable_ResourcePrefix = "ResourcePrefix";
 
     /**
      * 模板变量：站点API访问前缀
      */
-    public final static String TemplateVariable_ApiPrefix = "ApiPrefix";
+    public static final String TemplateVariable_ApiPrefix = "ApiPrefix";
 
     /**
      * 模板变量：站点信息
      */
-    public final static String TemplateVariable_Site = "Site";
+    public static final String TemplateVariable_Site = "Site";
 
     /**
      * 模板变量：栏目信息
      */
-    public final static String TemplateVariable_Catalog = "Catalog";
+    public static final String TemplateVariable_Catalog = "Catalog";
 
     /**
      * 模板变量：内容信息
      */
-    public final static String TemplateVariable_Content = "Content";
+    public static final String TemplateVariable_Content = "Content";
 
     /**
      * 模板变量：页面组件信息
      */
-    public final static String TemplateVariable_PageWidget = "PageWidget";
+    public static final String TemplateVariable_PageWidget = "PageWidget";
 
     /**
      * 模板变量：logo链接
      */
-    public final static String TemplateVariable_OBJ_LogoSrc = "logoSrc";
+    public static final String TemplateVariable_OBJ_LogoSrc = "logoSrc";
 
     /**
      * 模板变量：访问地址
      */
-    public final static String TemplateVariable_OBJ_Link = "link";
+    public static final String TemplateVariable_OBJ_Link = "link";
 
-    public static Long evalSiteId(Environment env) throws Exception {
+
+
+    public static Long evalSiteId(Environment env) throws TemplateModelException {
         return FreeMarkerUtils.evalLongVariable(env, "Site.siteId");
     }
 
-    public static Long evalCatalogId(Environment env) throws Exception {
+    public static Long evalCatalogId(Environment env) throws TemplateModelException {
         return FreeMarkerUtils.evalLongVariable(env, "Catalog.catalogId");
     }
 
-    public static Long evalContentId(Environment env) throws Exception {
+    public static Long evalContentId(Environment env) throws TemplateModelException {
         return FreeMarkerUtils.evalLongVariable(env, "Content.contentId");
     }
 
@@ -193,8 +196,8 @@ public class TemplateUtils {
         if (StringUtils.isEmpty(url)) {
             return url;
         }
-        String tokenName = FreeMarkerUtils.getStringVariable(env, TemplateUtils.TemplateVariable_TokenName);
-        String token = FreeMarkerUtils.getStringVariable(env, TemplateUtils.TemplateVariable_Token);
+        String tokenName = FreeMarkerUtils.getStringVariable(env, TemplateVariable_TokenName);
+        String token = FreeMarkerUtils.getStringVariable(env, TemplateVariable_Token);
         if (url.contains("?")) {
             return url + "&" + tokenName + "=" + token;
         }

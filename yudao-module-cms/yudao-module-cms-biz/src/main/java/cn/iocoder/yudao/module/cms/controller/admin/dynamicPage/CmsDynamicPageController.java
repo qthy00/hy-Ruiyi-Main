@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.dynamicPage;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.IDynamicPageInitData;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -35,13 +36,14 @@ import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageService;
 @RestController
 @RequestMapping("/cms/dynamic-page")
 @Validated
+@RequiredArgsConstructor
 public class CmsDynamicPageController {
 
-    @Resource
-    private CmsDynamicPageService dynamicPageService;
 
-    @Resource
-    private List<IDynamicPageInitData> initDataTypes;
+    private final CmsDynamicPageService dynamicPageService;
+
+
+    private final List<IDynamicPageInitData> initDataTypes;
 
     @PostMapping("/create")
     @Operation(summary = "创建自定动态模板页面")

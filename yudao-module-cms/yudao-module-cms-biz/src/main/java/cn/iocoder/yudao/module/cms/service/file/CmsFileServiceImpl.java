@@ -2,14 +2,13 @@ package cn.iocoder.yudao.module.cms.service.file;
 
 import cn.hutool.core.lang.tree.TreeNode;
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
-import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.controller.admin.file.vo.CmsFileAddDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.file.vo.CmsFileRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
-import cn.iocoder.yudao.module.cms.utils.FileExUtils;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;

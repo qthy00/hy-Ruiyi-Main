@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.search.config;
 
-import cn.iocoder.yudao.module.cms.utils.SpringUtil;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.infra.api.config.ConfigApi;
 import cn.iocoder.yudao.module.search.fixed.WordAnalyzeType;
 import cn.iocoder.yudao.module.system.fixed.FixedConfig;
@@ -18,7 +18,7 @@ import java.util.List;
 public class SearchAnalyzeType extends FixedConfig {
     public static final String ID = "cms.word.analyze.type";
 
-    private static final ConfigApi configApi = SpringUtil.getBean(ConfigApi.class);
+    private static final ConfigApi configApi = SpringUtils.getBean(ConfigApi.class);
 
     public static final List<String> ALLOWED_LIST = List.of(
             WordAnalyzeType.IKMaxWord,

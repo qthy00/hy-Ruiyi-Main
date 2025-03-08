@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.staticize.config;
 
-import cn.iocoder.yudao.module.cms.utils.FileExUtils;
-import cn.iocoder.yudao.module.cms.utils.SpringUtil;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.staticize.config.properties.FreeMarkerProperties;
 import freemarker.cache.FileTemplateLoader;
 import freemarker.cache.MruCacheStorage;
@@ -73,7 +73,7 @@ public class FreeMarkerConfig {
         String templateLoaderPath = properties.getTemplateLoaderPath();
         if (StringUtils.isEmpty(templateLoaderPath)) {
             // 默认取当前项目部署路径同级目录statics作为模板目录
-            templateLoaderPath = SpringUtil.getAppParentDirectory() + "/statics/";
+            templateLoaderPath = SpringUtils.getAppParentDirectory() + "/statics/";
         }
         templateLoaderPath = FileExUtils.normalizePath(templateLoaderPath);
         templateLoaderPath = StringUtils.appendIfMissing(templateLoaderPath, "/");

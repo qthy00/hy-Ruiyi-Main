@@ -18,9 +18,6 @@ import cn.iocoder.yudao.module.infra.enums.FileStorageTypeConstants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,7 +26,6 @@ import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.media.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsVideoDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.media.CmsVideoMapper;

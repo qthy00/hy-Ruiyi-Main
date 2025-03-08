@@ -6,9 +6,8 @@ import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
 import cn.iocoder.yudao.module.cms.publish.CmsStaticizeService;
 import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
 import cn.iocoder.yudao.module.cms.publish.strategies.ThreadPoolPublishStrategy;
-import cn.iocoder.yudao.module.cms.utils.FileExUtils;
-import cn.iocoder.yudao.module.cms.utils.SpringUtil;
-import jakarta.annotation.PostConstruct;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.mapstruct.ap.shaded.freemarker.cache.FileTemplateLoader;
@@ -21,7 +20,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Collection;
 
 /**
  * @author Lilia
@@ -50,7 +48,7 @@ public class CmsConfig implements WebMvcConfigurer {
         // 站点资源存放根目录
         RESOURCE_ROOT = properties.getResourceRoot();
         if (StringUtils.isEmpty(RESOURCE_ROOT)) {
-            RESOURCE_ROOT = SpringUtil.getAppParentDirectory() + "/wwwroot_release/";
+            RESOURCE_ROOT = SpringUtils.getAppParentDirectory() + "/wwwroot_release/";
         }
         RESOURCE_ROOT = StringUtils.appendIfMissing(FileExUtils.normalizePath(RESOURCE_ROOT), "/");
         FileExUtils.mkdirs(RESOURCE_ROOT);

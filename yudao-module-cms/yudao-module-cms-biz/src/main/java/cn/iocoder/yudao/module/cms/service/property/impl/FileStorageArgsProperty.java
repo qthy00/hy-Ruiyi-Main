@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.property.impl;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
-import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.collections4.MapUtils;

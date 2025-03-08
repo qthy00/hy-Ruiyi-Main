@@ -2,11 +2,12 @@ package cn.iocoder.yudao.module.cms.service.publishPipe;
 
 import java.io.IOException;
 import java.util.*;
+
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp.PublishPipePropUseType;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * 发布通道 Service 接口
@@ -69,7 +70,7 @@ public interface CmsPublishPipeService {
      * @param props 数据集合
      * @return 结果列表
      */
-    List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId, CmsPublishPipeProp.PublishPipePropUseType useType, Map<String, Map<String, Object>> props);
+    List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId, PublishPipePropUseType useType, Map<String, Map<String, Object>> props);
 
     /**
      * 获取指定站点所有发布通道

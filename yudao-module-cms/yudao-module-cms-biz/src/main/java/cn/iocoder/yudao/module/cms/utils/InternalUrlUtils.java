@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.utils;
 
+import cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
@@ -11,7 +12,6 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_INTERNAL_INVALID_URL;
 
 /**
@@ -69,7 +69,7 @@ public class InternalUrlUtils {
             IInternalDataType internalDataType = ContentCoreUtils.getInternalDataType(internalUrl.getType());
             return internalDataType.getLink(internalUrl, 1, publishPipeCode, isPreview);
         } catch (Exception e) {
-            throw exception(CMS_INTERNAL_INVALID_URL,e.getMessage());
+            throw ServiceExceptionUtil.exception(CMS_INTERNAL_INVALID_URL,e.getMessage());
         }
     }
 

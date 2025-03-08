@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.search.properties;
 
-import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import org.apache.commons.lang3.StringUtils;

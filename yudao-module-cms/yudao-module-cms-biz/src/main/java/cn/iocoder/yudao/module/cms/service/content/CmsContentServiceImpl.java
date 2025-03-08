@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.config.SiteApiUrl;
+import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;

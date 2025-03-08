@@ -6,7 +6,6 @@ import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsDynamicPageTypeVO
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.ContentPathRuleVO;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
-import freemarker.template.TemplateException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
@@ -15,7 +14,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.List;
 

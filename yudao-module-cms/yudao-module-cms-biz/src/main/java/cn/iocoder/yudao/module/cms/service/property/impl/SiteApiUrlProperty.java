@@ -1,8 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.property.impl;
 
-import cn.iocoder.yudao.module.cms.config.SiteApiUrl;
+import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.properties.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;

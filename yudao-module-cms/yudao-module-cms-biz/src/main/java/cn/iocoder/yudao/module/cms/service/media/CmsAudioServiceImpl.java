@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.service.media;
 
-import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsAudioDAO;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.utils.MediaUtils;

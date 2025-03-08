@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.utils;
 
 import cn.hutool.core.lang.Assert;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.config.CmsDataTableDO;
 import cn.iocoder.yudao.module.cms.dal.dto.FieldOptions;
 import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
@@ -57,7 +58,7 @@ public class ModelUtils {
             long now = System.currentTimeMillis();
             models = new HashMap<>();
             // 进行其他初始化逻辑
-            CmsDataTableService cmsDataTableService = SpringUtil.getBean(CmsDataTableService.class);
+            CmsDataTableService cmsDataTableService = SpringUtils.getBean(CmsDataTableService.class);
             List<CmsDataTableDO> list = cmsDataTableService.getTableList();
             for (CmsDataTableDO model : list) {
                 // 缓存

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.internal;
 
+import cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,7 +11,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_INTERNAL_INVALID_URL;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_INTERNAL_NOT_ALLOW_PARAM;
 
@@ -84,7 +84,7 @@ public class InternalURL {
             this.params = new HashMap<>();
         }
         if (key.equals("id")) {
-            throw exception(CMS_INTERNAL_NOT_ALLOW_PARAM);
+            throw ServiceExceptionUtil.exception(CMS_INTERNAL_NOT_ALLOW_PARAM);
         }
         this.params.put(key, value);
         return this.params;
@@ -96,7 +96,7 @@ public class InternalURL {
         String content = url.substring(IURLProtocol.length());
         int i = content.lastIndexOf("?");
         if (i < 0) {
-            throw exception(CMS_INTERNAL_INVALID_URL,"缺少参数，地址校验失败");
+            throw ServiceExceptionUtil.exception(CMS_INTERNAL_INVALID_URL,"缺少参数，地址校验失败");
         }
         // 默认iurl的路径部分就是内部数据类型，如果参数中含有type则使用参数type，路径部分作为path
         String type = content.substring(0, i);

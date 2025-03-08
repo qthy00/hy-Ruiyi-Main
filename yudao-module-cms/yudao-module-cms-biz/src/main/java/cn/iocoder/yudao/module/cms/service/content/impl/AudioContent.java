@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.service.media.CmsAudioService;
-import cn.iocoder.yudao.module.cms.utils.FileExUtils;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 

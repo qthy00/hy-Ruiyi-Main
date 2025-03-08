@@ -1,5 +1,16 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
+import cn.iocoder.yudao.module.cms.config.CmsConfig;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.content.IArticleBodyFormat;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_EditorCss;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -11,6 +22,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
+
 import java.util.*;
 import java.io.IOException;
 
@@ -18,78 +30,70 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
 
-@Tag(name = "管理后台 - 文章详情")
+@Tag(name = "管理后台 - 文章控制器")
 @RestController
 @RequestMapping("/cms/article")
-@Validated
+@RequiredArgsConstructor
 public class CmsArticleController {
 
-    @Resource
-    private CmsArticleService articleService;
+    private final CmsSiteService siteService;
 
-    @PostMapping("/create")
-    @Operation(summary = "创建文章详情")
-    @PreAuthorize("@ss.hasPermission('cms:article:create')")
-    public CommonResult<Long> createArticle(@Valid @RequestBody CmsArticleSaveReqVO createReqVO) {
-        return success(articleService.createArticle(createReqVO));
+    private final CmsColumnService catalogService;
+
+    private final CmsPublishPipeService publishPipeService;
+
+    private final List<IArticleBodyFormat> articleBodyFormatList;
+
+
+    @GetMapping("/editor_css")
+    @Operation(summary = "获得文章编辑器Css")
+    @Parameter(name = "catalogId", description = "栏目编号")
+    public CommonResult<Map<String, String>> getEditorCss(@RequestParam("catalogId") Long catalogId) {
+        CmsColumnDO catalog = catalogService.getCatalog(catalogId);
+        CmsSiteDO site = siteService.getSite(catalog.getSiteId());
+        Map<String, String> data = new HashMap<>();
+
+        publishPipeService.getPublishPipeList(site.getId()).forEach(pp -> {
+            String value = PublishPipeProp_EditorCss.getValue(pp.getCode(),
+                    catalog.getPublishPipeProps(), site.getPublishPipeProps());
+            if (StringUtils.isNotEmpty(value)) {
+                value = CmsConfig.getResourcePreviewPrefix() + value;
+            }
+            data.put(pp.getCode(), value);
+        });
+        return success(data);
     }
 
-    @PutMapping("/update")
-    @Operation(summary = "更新文章详情")
-    @PreAuthorize("@ss.hasPermission('cms:article:update')")
-    public CommonResult<Boolean> updateArticle(@Valid @RequestBody CmsArticleSaveReqVO updateReqVO) {
-        articleService.updateArticle(updateReqVO);
-        return success(true);
+
+    @GetMapping("/formats")
+    @Operation(summary = "获得文章格式类型")
+    public CommonResult<List<ArticleBodyFormat>> getArticleBodyFormats() {
+
+        List<ArticleBodyFormat> list = this.articleBodyFormatList.stream()
+                .map(item -> new ArticleBodyFormat()
+                        .setId(item.getId())
+                        .setName(item.getName()))
+                .toList();
+        return success(list);
     }
 
-    @DeleteMapping("/delete")
-    @Operation(summary = "删除文章详情")
-    @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('cms:article:delete')")
-    public CommonResult<Boolean> deleteArticle(@RequestParam("id") Long id) {
-        articleService.deleteArticle(id);
-        return success(true);
-    }
-
-    @GetMapping("/get")
-    @Operation(summary = "获得文章详情")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('cms:article:query')")
-    public CommonResult<CmsArticleRespVO> getArticle(@RequestParam("id") Long id) {
-        CmsArticleDO article = articleService.getArticle(id);
-        return success(BeanUtils.toBean(article, CmsArticleRespVO.class));
-    }
-
-    @GetMapping("/page")
-    @Operation(summary = "获得文章详情分页")
-    @PreAuthorize("@ss.hasPermission('cms:article:query')")
-    public CommonResult<PageResult<CmsArticleRespVO>> getArticlePage(@Valid CmsArticlePageReqVO pageReqVO) {
-        PageResult<CmsArticleDO> pageResult = articleService.getArticlePage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CmsArticleRespVO.class));
-    }
-
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出文章详情 Excel")
-    @PreAuthorize("@ss.hasPermission('cms:article:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportArticleExcel(@Valid CmsArticlePageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CmsArticleDO> list = articleService.getArticlePage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "文章详情.xls", "数据", CmsArticleRespVO.class,
-                        BeanUtils.toBean(list, CmsArticleRespVO.class));
+    @Data
+    public static class ArticleBodyFormat {
+        private String id;
+        private String name;
     }
 
 }

@@ -144,11 +144,14 @@ public interface ErrorCodeConstants {
     ErrorCode PUBLISH_PIPE_NOT_AVAILABLE = new ErrorCode(1_030_008_002, "无可用发布通道");
 
     // ========== 扩展属性 1_030_009_000 ==========
-    ErrorCode CMS_INVALID_PROPERTY = new ErrorCode(1_030_009_001, "扩展属性[{}={}]校验失败");
+    ErrorCode CMS_INVALID_PROPERTY = new ErrorCode(1_031_001_001, "扩展属性[{}={}]校验失败");
 
-    // ========== 内部数据 1_030_010_000 ==========
     ErrorCode CMS_INTERNAL_INVALID_URL = new ErrorCode(1_030_010_001, "处理内部资源地址失败：{}");
     ErrorCode CMS_INTERNAL_NOT_ALLOW_PARAM = new ErrorCode(1_030_010_002, "内部链接自定义参数不可使用固定参数(id)");
+
+
+    // ========== 内部数据 1_030_010_000 ==========
+
     ErrorCode CMS_INTERNAL_UNSUPPORTED_TYPE = new ErrorCode(1_030_010_003, "不支持的内部数据类型：{}");
     ErrorCode DENY_LINK_TO_LINK_INTERNAL_DATA = new ErrorCode(1_030_010_003, "不能链接到链接内容或栏目");
 
