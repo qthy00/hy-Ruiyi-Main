@@ -111,9 +111,9 @@ public class ContentStaticizeType implements IStaticizeType {
             // 自定义模板上下文
             String templateKey = SiteUtils.getTemplateKey(site.getPath(), publishPipeCode, detailTemplate);
             TemplateContext templateContext = new TemplateContext(templateKey, false, publishPipeCode);
-            // init template datamode
+            // init template data mode
             TemplateUtils.initGlobalVariables(site, templateContext);
-            // init templateType data to datamode
+            // init templateType data to data mode
             ITemplateType templateType = templateService.getTemplateType(ContentTemplateType.TypeId);
             templateType.initTemplateData(content.getId(), templateContext);
             // 静态化文件地址

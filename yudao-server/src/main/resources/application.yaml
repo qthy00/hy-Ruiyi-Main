@@ -305,6 +305,8 @@ yudao:
       - rep_demo_jianpiao
       - tmp_report_data_1
       - tmp_report_data_income
+      - cms_catalog_content_stat
+      - cms_user_content_stat
     ignore-caches:
       - user_role_ids
       - permission_menu_ids

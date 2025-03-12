@@ -92,7 +92,7 @@ public class ContentApiVO implements InitByContent {
     /**
      * 是否原创
      */
-    private String original;
+    private Boolean original;
 
     /**
      * 作者

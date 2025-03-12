@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.cms.service.model;
 
 import cn.hutool.core.util.NumberUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
@@ -129,4 +131,11 @@ public class ModelEventService {
         }
     }
 
+    public void afterContentEditorInit(ContentVO content) {
+        CmsColumnDO catalog = this.catalogService.getCatalog(content.getCatalogId());
+        String modelId = ContentExtendModelProperty.getValue(catalog.getConfigProps());
+        if (NumberUtils.isDigits(modelId)) {
+            content.getCatalogConfigProps().put(ContentExtendModelProperty.ID, modelId);
+        }
+    }
 }

@@ -30,12 +30,10 @@ public class CmsContentOpLogServiceImpl implements CmsContentOpLogService {
     private CmsContentOpLogMapper contentOpLogMapper;
 
     @Override
-    public Long createContentOpLog(CmsContentOpLogSaveReqVO createReqVO) {
+    public void createContentOpLog(CmsContentOpLogSaveReqVO createReqVO) {
         // 插入
         CmsContentOpLogDO contentOpLog = BeanUtils.toBean(createReqVO, CmsContentOpLogDO.class);
         contentOpLogMapper.insert(contentOpLog);
-        // 返回
-        return contentOpLog.getId();
     }
 
     @Override

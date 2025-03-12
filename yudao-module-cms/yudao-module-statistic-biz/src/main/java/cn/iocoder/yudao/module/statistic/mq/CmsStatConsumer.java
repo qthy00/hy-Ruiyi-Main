@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.statistic.mq;
 
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
@@ -29,6 +30,7 @@ public class CmsStatConsumer {
             log.info("[onMessage][没有收到相关消息： ContentSendMessage({})]", message);
             return;
         }
+        TenantContextHolder.setTenantId(message.getTenantId());
         log.info("[onMessage][收到消息栏目]");
         switch (message.getMessageType()) {
             case ContentSendMessage.TYPE_AFTER_UPDATE:

@@ -114,7 +114,7 @@ public class MemberContentVO implements InitByContent {
     /**
      * 是否原创
      */
-    private String original;
+    private Boolean original;
 
     /**
      * 作者
@@ -139,7 +139,7 @@ public class MemberContentVO implements InitByContent {
     /**
      * 是否链接内容
      */
-    private String linkFlag;
+    private Boolean linkFlag;
 
     /**
      * 链接
@@ -270,6 +270,26 @@ public class MemberContentVO implements InitByContent {
 	 * 自定义参数
 	 */
 	private Map<String, Object> params;
+
+    @Override
+    public void setImages(List<String> images) {
+        this.images = images;
+    }
+
+    @Override
+    public void setAttributes(String[] attributes) {
+        this.attributes = attributes;
+    }
+
+    @Override
+    public void setLogo(String logo) {
+        this.logo = logo;
+    }
+
+    @Override
+    public void setImagesSrc(List<String> imagesSrc) {
+        this.imagesSrc = imagesSrc;
+    }
 	
 	public static MemberContentVO newInstance(CmsContentDO cmsContent) {
 		MemberContentVO vo = new MemberContentVO();

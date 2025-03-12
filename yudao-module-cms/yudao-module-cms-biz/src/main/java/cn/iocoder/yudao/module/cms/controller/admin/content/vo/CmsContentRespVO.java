@@ -78,7 +78,7 @@ public class CmsContentRespVO {
 
     @Schema(description = "是否原创")
     @ExcelProperty("是否原创")
-    private String original;
+    private Boolean original;
 
     @Schema(description = "作者")
     @ExcelProperty("作者")
@@ -100,9 +100,9 @@ public class CmsContentRespVO {
     //@ExcelProperty("自定义内容静态化文件路径")
     //private String staticPath;
     //
-    //@Schema(description = "状态", example = "2")
-    //@ExcelProperty("状态")
-    //private String status;
+    @Schema(description = "状态", example = "2")
+    @ExcelProperty("状态")
+    private String status;
 
     @Schema(description = "内容属性标识列表")
     @ExcelProperty("内容属性标识列表")
@@ -154,7 +154,7 @@ public class CmsContentRespVO {
 
     @Schema(description = "链接标志")
     @ExcelProperty("链接标志")
-    private String linkFlag;
+    private Boolean linkFlag;
 
     @Schema(description = "跳转链接", example = "https://www.qthy.cc")
     @ExcelProperty("跳转链接")

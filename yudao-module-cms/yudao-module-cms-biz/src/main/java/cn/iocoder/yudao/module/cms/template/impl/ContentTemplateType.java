@@ -40,8 +40,6 @@ public class ContentTemplateType implements ITemplateType {
     @Resource
     private CmsColumnService catalogService;
 
-    @Resource
-    private ContentAttribute contentAttribute;
 
     @Override
     public String getId() {
@@ -58,7 +56,7 @@ public class ContentTemplateType implements ITemplateType {
         String link = contentService.getContentLink(content, 1,
                 context.getPublishPipeCode(), context.isPreview());
         contentMap.put(TemplateUtils.TemplateVariable_OBJ_Link, link);
-        contentMap.put("attributes", contentAttribute.convertStr(content.getAttributes()));
+        contentMap.put("attributes", ContentAttribute.convertStr(content.getAttributes()));
         context.getVariables().put(TemplateUtils.TemplateVariable_Content, contentMap);
 
         CmsSiteDO site = this.siteService.getSite(content.getSiteId());

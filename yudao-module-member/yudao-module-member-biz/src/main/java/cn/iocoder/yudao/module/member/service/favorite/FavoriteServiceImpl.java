@@ -1,7 +1,9 @@
 package cn.iocoder.yudao.module.member.service.favorite;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoritePageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoriteSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
@@ -76,6 +78,11 @@ public class FavoriteServiceImpl implements FavoriteService {
     public Boolean getCollectStatus(Long dataId, Long type, Long loginUserId) {
         FavoriteDO favoriteDO = favoriteMapper.selectOne(FavoriteDO::getDataId, dataId, FavoriteDO::getType, type, FavoriteDO::getUserId, loginUserId);
         return favoriteDO != null;
+    }
+
+    @Override
+    public PageResult<FavoriteDO> selectPageByQuery(PageParam pageParam, LambdaQueryWrapperX<FavoriteDO> wrapper) {
+        return favoriteMapper.selectPage(pageParam, wrapper);
     }
 
 }

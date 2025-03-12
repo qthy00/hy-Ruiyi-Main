@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
+import cn.iocoder.yudao.module.cms.mq.dto.MqExtendEntityDTO;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContentType;
 import cn.iocoder.yudao.module.cms.service.property.impl.HotWordGroupsProperty;
@@ -40,10 +41,11 @@ public class WordEventService {
     private final CmsSiteService siteService;
 
     public void beforeContentSave(ContentSendMessage message) {
+        MqExtendEntityDTO entity = message.getExtendEntity();
         MqContentDTO content = message.getContent();
         if (ArticleContentType.ID.equals(content.getContentType()) && !content.isLinkContent()
                 && !ContentCopyType.isMapping(content.getCopyType())) {
-            CmsArticleDO articleDetail = BeanUtils.toBean(content, CmsArticleDO.class);
+            CmsArticleDO articleDetail = BeanUtils.toBean(entity, CmsArticleDO.class);
             String contentHtml = articleDetail.getContentHtml();
             // 敏感词处理
             contentHtml = sensitiveWordService.replaceSensitiveWords(contentHtml, null);

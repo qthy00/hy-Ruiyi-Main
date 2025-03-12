@@ -462,30 +462,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         }
     }
 
-    // 内部类：并查集（Union-Find）
-    //private static class UnionFind {
-    //    private int[] parent;
-    //    public UnionFind(int n) {
-    //        parent = new int[n];
-    //        for (int i = 0; i < n; i++) {
-    //            parent[i] = i;
-    //        }
-    //    }
-    //    public int find(int x) {
-    //        if (parent[x] != x) {
-    //            parent[x] = find(parent[x]);
-    //        }
-    //        return parent[x];
-    //    }
-    //    public void union(int x, int y) {
-    //        int rootX = find(x);
-    //        int rootY = find(y);
-    //        if (rootX != rootY) {
-    //            parent[rootY] = rootX;
-    //        }
-    //    }
-    //}
-
     private static class UnionFind {
         private final int[] parent;
         private final int[] rank;
@@ -512,34 +488,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         }
     }
 
-
-
-
-
-
-
-
-    // 查询索引是否存在
-    //public boolean indexExists(String indexName) throws IOException {
-    //    return esClient.indices().exists(i -> i.index(indexName)).value();
-    //}
-    //
-    //// 示例方法：索引文档
-    //public void indexDocument(String indexName, String documentId, Object document) throws IOException {
-    //    esClient.index(i -> i
-    //            .index(indexName)
-    //            .id(documentId)
-    //            .document(document)
-    //    );
-    //}
-    //
-    //// 示例方法：查询文档
-    //public <T> T getDocument(String indexName, String documentId, Class<T> documentClass) throws IOException {
-    //    return esClient.get(g -> g
-    //                    .index(indexName)
-    //                    .id(documentId),
-    //            documentClass).source();
-    //}
 
 
 }

@@ -21,7 +21,7 @@ public class CmsArticlePageReqVO extends PageParam {
     private String pageTitles;
 
     @Schema(description = "是否下载远程图片")
-    private String downloadRemoteImage;
+    private Boolean downloadRemoteImage;
 
     @Schema(description = "控件类型")
     private String format;

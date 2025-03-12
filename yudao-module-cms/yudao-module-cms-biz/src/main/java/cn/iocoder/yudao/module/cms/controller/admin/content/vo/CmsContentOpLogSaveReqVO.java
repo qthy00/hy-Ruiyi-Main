@@ -23,22 +23,18 @@ public class CmsContentOpLogSaveReqVO {
     private Long contentId;
 
     @Schema(description = "操作方式", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotEmpty(message = "操作方式不能为空")
     private String type;
 
     @Schema(description = "操作明细")
     private String details;
 
     @Schema(description = "操作人类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotEmpty(message = "操作人类型不能为空")
     private String operatorType;
 
     @Schema(description = "操作人", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "操作人不能为空")
     private String operator;
 
     @Schema(description = "日志时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "日志时间不能为空")
     private LocalDateTime logTime;
 
 }

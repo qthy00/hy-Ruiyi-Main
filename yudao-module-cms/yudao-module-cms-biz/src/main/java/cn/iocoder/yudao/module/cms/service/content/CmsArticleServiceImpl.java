@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.article.ArticleVO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
 import cn.iocoder.yudao.module.cms.dal.mysql.media.BCmsAudioMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -25,6 +27,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  *
  * @author Lilia
  */
+@Slf4j
 @Service
 @Validated
 @RequiredArgsConstructor
@@ -88,6 +91,18 @@ public class CmsArticleServiceImpl implements CmsArticleService {
     @Override
     public PageResult<CmsArticleDO> getArticlePage(CmsArticlePageReqVO pageReqVO) {
         return articleMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public void afterContentEditorInit(ContentVO content) {
+        if (content instanceof ArticleVO vo) {
+            IArticleBodyFormat articleBodyFormat = this.getArticleBodyFormat(vo.getFormat());
+            if (Objects.nonNull(articleBodyFormat)) {
+                vo.setContentHtml(articleBodyFormat.initEditor(vo.getContentHtml()));
+            } else {
+                log.warn("Unsupported article body format: {}", vo.getFormat());
+            }
+        }
     }
 
 }

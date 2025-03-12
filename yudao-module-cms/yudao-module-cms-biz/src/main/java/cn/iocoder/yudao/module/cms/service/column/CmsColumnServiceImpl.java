@@ -487,7 +487,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
     @Override
-    public AsyncTask mergeCatalogs(Long id, List<Long> mergeIds) {
+    public AsyncTask mergeCatalogs(Long id, List<Long> mergeIds, AdminUserRespDTO operator) {
         CmsColumnDO catalog = getCatalog(id);
         List<CmsColumnDO> list = mergeIds.stream()
                 .filter(cid -> !Objects.equals(cid, id)) // 过滤掉自己
@@ -507,7 +507,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
             @Override
             public void run0() throws Exception {
-                catalogProducer.sendCatalogMerged(catalog, list);
+                catalogProducer.sendCatalogMerged(catalog, list, operator);
                 // 删除被合并栏目
                 for (CmsColumnDO mergeCatalog: list) {
                     if (mergeCatalog.getParentId() > 0) {

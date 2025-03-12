@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
 import cn.iocoder.yudao.module.cms.template.ITemplateType;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -111,6 +112,9 @@ public class ContentCoreUtils {
 
 
     public static Collection<CmsDynamicPageTypeService> getDynamicPageTypes() {
-        return DynamicPageTypes.values();
+
+
+        Collection<CmsDynamicPageTypeService> values = DynamicPageTypes.values();
+        return values;
     }
 }

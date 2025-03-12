@@ -4,11 +4,13 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import freemarker.template.TemplateException;
+import jakarta.validation.constraints.NotEmpty;
 
 import java.io.IOException;
 import java.util.List;
@@ -108,7 +110,7 @@ public interface CmsPublishService {
      * @throws IOException
      * @throws TemplateException
      */
-    void publishContent(List<Long> contentIds) ;
+    void publishContent(List<Long> contentIds, AdminUserRespDTO operator) ;
 
     /**
      * 获取内容扩展模板解析内容

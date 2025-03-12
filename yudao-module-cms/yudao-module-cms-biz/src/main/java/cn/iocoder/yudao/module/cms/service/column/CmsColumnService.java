@@ -5,6 +5,7 @@ import java.util.*;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -164,7 +165,7 @@ public interface CmsColumnService {
     /**
      * 合并栏目
      */
-    AsyncTask mergeCatalogs(Long id, List<Long> mergeIds);
+    AsyncTask mergeCatalogs(Long id, List<Long> mergeIds, AdminUserRespDTO operator);
     /**
      * 转移栏目
      *

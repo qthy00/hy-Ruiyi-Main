@@ -60,7 +60,7 @@ public class CmsContentSaveReqVO {
     private String sourceUrl;
 
     @Schema(description = "是否原创")
-    private String original;
+    private Boolean original;
 
     @Schema(description = "作者")
     private String author;
@@ -117,7 +117,7 @@ public class CmsContentSaveReqVO {
     private String publishPipeProps;
 
     @Schema(description = "链接标志")
-    private String linkFlag;
+    private Boolean linkFlag;
 
     @Schema(description = "跳转链接", example = "https://www.qthy.cc")
     private String redirectUrl;

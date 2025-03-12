@@ -54,22 +54,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
         CmsArticleDO articleDetail = this.getExtendEntity();
         articleDetail.setContentId(this.getContentEntity().getId());
         articleDetail.setSiteId(this.getContentEntity().getSiteId());
-        // 处理内部链接
-        String contentHtml = ResourceUtils.dealHtmlInternalUrl(articleDetail.getContentHtml());
-        // 处理文章正文远程图片
-        if (YesOrNo.isYes(articleDetail.getDownloadRemoteImage())) {
-            AsyncTaskManager.setTaskPercent(90);
-            contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
-        }
-        articleDetail.setContentHtml(contentHtml);
-        // 正文首图作为logo
-        if (StrUtils.isEmpty(this.getContentEntity().getImages())
-                && AutoArticleLogo.getValue(this.getSite().getConfigProps())) {
-            String firstImage = this.getFirstImage(articleDetail.getContentHtml());
-            if (Objects.nonNull(firstImage)) {
-                this.getContentEntity().setImages(List.of(firstImage));
-            }
-        }
+        processArticleContent(articleDetail);
         this.getArticleService().dao().save(articleDetail);
     }
 
@@ -81,14 +66,24 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
             return;
         }
         CmsArticleDO articleDetail = this.getExtendEntity();
+        processArticleContent(articleDetail);
+        this.getArticleService().dao().saveOrUpdate(articleDetail);
+    }
+
+    /**
+     * 处理文章内容，包括内部链接、远程图片下载和封面图片设置
+     */
+    private void processArticleContent(CmsArticleDO articleDetail) {
         // 处理内部链接
         String contentHtml = ResourceUtils.dealHtmlInternalUrl(articleDetail.getContentHtml());
+
         // 处理文章正文远程图片
         if (YesOrNo.isYes(articleDetail.getDownloadRemoteImage())) {
             AsyncTaskManager.setTaskPercent(90);
             contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
         }
         articleDetail.setContentHtml(contentHtml);
+
         // 正文首图作为logo
         if (StrUtils.isEmpty(this.getContentEntity().getImages())
                 && AutoArticleLogo.getValue(this.getSite().getConfigProps())) {
@@ -97,7 +92,6 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
                 this.getContentEntity().setImages(List.of(firstImage));
             }
         }
-        this.getArticleService().dao().saveOrUpdate(articleDetail);
     }
 
     /**

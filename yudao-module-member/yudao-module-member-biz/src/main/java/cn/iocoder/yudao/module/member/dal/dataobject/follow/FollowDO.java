@@ -37,7 +37,7 @@ public class FollowDO extends BaseDO {
     /**
      * 关注用户id
      */
-    private String memberId;
+    private Long memberId;
     /**
      * 类型：0 用户 1 话题
      */

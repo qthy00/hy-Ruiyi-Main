@@ -115,7 +115,7 @@ public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
     /**
      * 是否原创
      */
-    private String original;
+    private Boolean original;
     /**
      * 作者
      */

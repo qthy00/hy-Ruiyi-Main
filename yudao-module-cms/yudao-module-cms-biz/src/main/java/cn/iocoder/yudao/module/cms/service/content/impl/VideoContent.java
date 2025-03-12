@@ -42,9 +42,9 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
         if (StrUtils.isNotEmpty(videoList)) {
             for (int i = 0; i < videoList.size(); i++) {
                 CmsVideoDO video = videoList.get(i);
+                video.setId(IdUtils.getSnowflakeId());
                 video.setContentId(this.getContentEntity().getId());
                 video.setSiteId(this.getContentEntity().getSiteId());
-                video.setSiteId(this.getSiteId());
                 video.setSortFlag(i);
                 if (!TYPE_SHARE.equals(video.getType())) {
                     video.setType(FileExUtils.getExtension(video.getPath()).toUpperCase());

@@ -98,7 +98,7 @@ public class BCmsContent extends BackupBaseEntity<CmsContentDO> {
     /**
      * 是否原创
      */
-    private String original;
+    private Boolean original;
 
     /**
      * 作者

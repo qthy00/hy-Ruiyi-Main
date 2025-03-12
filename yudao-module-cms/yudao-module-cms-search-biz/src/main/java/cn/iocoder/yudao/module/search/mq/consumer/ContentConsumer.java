@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.search.mq.consumer;
 
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
@@ -9,6 +10,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitHandler;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -33,6 +35,7 @@ public class ContentConsumer {
             log.info("[onMessage][没有收到相关消息： ContentSendMessage({})]", message);
             return;
         }
+        TenantContextHolder.setTenantId(message.getTenantId());
         switch (message.getMessageType()) {
             case ContentSendMessage.TYPE_AFTER_DELETED:
             case ContentSendMessage.TYPE_AFTER_OFFLINE:
@@ -50,6 +53,8 @@ public class ContentConsumer {
                 log.info("[onMessage][收到消息栏目]");
                 break;
             case ContentSendMessage.TYPE_AFTER_UPDATE:
+            default:
+                break;
         }
     }
 

@@ -2,19 +2,17 @@ package cn.iocoder.yudao.module.cms.service.content;
 
 import java.util.*;
 
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
-import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import org.apache.poi.ss.formula.functions.T;
+import jakarta.validation.constraints.NotEmpty;
 
 /**
  * 内容信息 Service 接口
@@ -28,24 +26,20 @@ public interface CmsContentService {
     /**
      * 创建内容信息
      *
-     * @param createReqVO 创建信息
-     * @return 编号
      */
-    Long createContent(@Valid CmsContentSaveReqVO createReqVO);
-
+    AsyncTask addContent(IContent<?> content);
+    void addContent0(IContent<?> content);
     /**
      * 更新内容信息
      *
-     * @param updateReqVO 更新信息
      */
-    void updateContent(@Valid CmsContentSaveReqVO updateReqVO);
-
+    AsyncTask saveContent(IContent<?> content);
     /**
      * 删除内容信息
      *
-     * @param id 编号
+     * @param ids 编号
      */
-    void deleteContent(Long id);
+    void deleteContent(List<Long> ids, AdminUserRespDTO operator);
 
     /**
      * 获得内容信息
@@ -92,7 +86,48 @@ public interface CmsContentService {
     /**
      * 转移内容
      */
-    void moveContent(CmsContentDO content, CmsColumnDO targetCatalog);
+    void move(@Valid OpContentReqVO reqVO);
+    void moveContent(CmsContentDO content, CmsColumnDO targetCatalog, AdminUserRespDTO operator);
 
     PageResult<CmsContentDO> selectPage(PageParam pageParam, LambdaQueryWrapper<CmsContentDO> query);
+    /**
+     * 复制内容
+     */
+    void copy(@Valid OpContentReqVO reqVO);
+    /**
+     * 置顶
+     */
+    void setTop(@Valid OpContentReqVO reqVO);
+    /**
+     * 取消置顶
+     */
+    void cancelTop(@Valid OpContentReqVO reqVO);
+    /**
+     * 排序，将指定内容排到目标内容之前
+     */
+    void sort(@Valid SortContentReqVO reqVO);
+
+    /**
+     * 下线内容
+     */
+    void offline(List<Long> ids, AdminUserRespDTO operator);
+    /**
+     * 待发布指定内容
+     */
+    void toPublish(List<Long> ids, AdminUserRespDTO operator);
+
+    /**
+     * 锁定内容
+     *
+     * @param contentId 内容ID
+     * @param operator 操作人
+     */
+    void lock(Long contentId, String operator);
+    /**
+     * 解锁内容
+     *
+     * @param contentId 内容ID
+     * @param operator 操作人
+     */
+    void unLock(Long contentId, String operator);
 }

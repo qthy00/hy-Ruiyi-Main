@@ -1,8 +1,26 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.dal.SortOrder;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
+import cn.iocoder.yudao.module.cms.mq.producer.ContentProducer;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
+import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
+import cn.iocoder.yudao.module.cms.service.userPreference.IncludeChildContentPreference;
+import cn.iocoder.yudao.module.cms.service.userPreference.ShowContentSubTitlePreference;
+import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.java.Log;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,6 +30,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
+
 import java.util.*;
 import java.io.IOException;
 
@@ -19,12 +38,15 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -34,12 +56,39 @@ import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 @RestController
 @RequestMapping("/cms/content")
 @Validated
+@RequiredArgsConstructor
 public class CmsContentController {
 
-    @Resource
-    private CmsContentService contentService;
-    @Resource
-    private List<IContentType> contentTypes;
+
+    private final CmsContentService contentService;
+
+    private final CmsColumnService catalogService;
+
+    private final AdminUserApi adminUserApi;
+
+    private final List<IContentType> contentTypes;
+
+    private final CmsPublishService publishService;
+
+    private final ContentProducer contentProducer;
+
+
+    @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
+    @Operation(summary = "内容编辑数据初始化")
+    @PreAuthorize("@ss.hasPermission('cms:content:create')")
+    public CommonResult<ContentVO> initContentEditor(@PathVariable("catalogId") Long catalogId,
+                                                     @PathVariable("contentType") String contentType,
+                                                     @PathVariable("contentId") Long contentId) {
+        Long userId = getLoginUserId();
+        IContentType ct = ContentCoreUtils.getContentType(contentType);
+        // 获取初始化数据
+        ContentVO vo = ct.initEditor(catalogId, contentId);
+        vo.setShowSubTitle(ShowContentSubTitlePreference.getValue(userId));
+        // 事件扩展
+        contentProducer.sendContentEditorInit(vo);
+        return success(vo);
+    }
+
 
     @GetMapping("/types")
     @Operation(summary = "获得内容类型数据")
@@ -51,27 +100,44 @@ public class CmsContentController {
         return success(list);
     }
 
-    @PostMapping("/create")
-    @Operation(summary = "创建内容信息")
+    @PostMapping
+    @Operation(summary = "新增内容")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
-    public CommonResult<Long> createContent(@Valid @RequestBody CmsContentSaveReqVO createReqVO) {
-        return success(contentService.createContent(createReqVO));
+    @Parameter(name = "contentType", description = "内容类型", required = true)
+    public CommonResult<String> createContent(@RequestParam("contentType") String contentType,
+                                            HttpServletRequest request) throws IOException {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO user = adminUserApi.getUser(userId);
+        IContentType ct = ContentCoreUtils.getContentType(contentType);
+        IContent<?> content = ct.readFrom(request.getInputStream());
+        content.setOperator(user);
+        AsyncTask task = this.contentService.addContent(content);
+        return success(task.getTaskId());
     }
 
-    @PutMapping("/update")
-    @Operation(summary = "更新内容信息")
+    @PutMapping
+    @Operation(summary = "编辑内容")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
-    public CommonResult<Boolean> updateContent(@Valid @RequestBody CmsContentSaveReqVO updateReqVO) {
-        contentService.updateContent(updateReqVO);
-        return success(true);
+    @Parameter(name = "contentType", description = "内容类型", required = true)
+    public CommonResult<String> updateContent(@RequestParam("contentType") String contentType,
+                                               HttpServletRequest request) throws IOException {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO user = adminUserApi.getUser(userId);
+        IContentType ct = ContentCoreUtils.getContentType(contentType);
+        IContent<?> content = ct.readFrom(request.getInputStream());
+        content.setOperator(user);
+        AsyncTask task = this.contentService.saveContent(content);
+        return success(task.getTaskId());
     }
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除内容信息")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:content:delete')")
-    public CommonResult<Boolean> deleteContent(@RequestParam("id") Long id) {
-        contentService.deleteContent(id);
+    public CommonResult<Boolean> deleteContent(@RequestParam("ids") @NotEmpty List<Long> ids) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        contentService.deleteContent(ids, operator);
         return success(true);
     }
 
@@ -85,10 +151,39 @@ public class CmsContentController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得内容信息分页")
+    @Operation(summary = "获得内容信息列表分页")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
     public CommonResult<PageResult<CmsContentRespVO>> getContentPage(@Valid CmsContentPageReqVO pageReqVO) {
-        PageResult<CmsContentDO> pageResult = contentService.getContentPage(pageReqVO);
+        Long siteId = ServletUtils.getCurrentSite();
+        Long userId = getLoginUserId();
+
+        LambdaQueryWrapperX<CmsContentDO> wrapper = new LambdaQueryWrapperX<CmsContentDO>()
+                .eq(CmsContentDO::getSiteId, siteId)
+                .eqIfPresent(CmsContentDO::getContentType, pageReqVO.getContentType())
+                .likeIfPresent(CmsContentDO::getTitle, pageReqVO.getTitle())
+                .eqIfPresent(CmsContentDO::getStatus, pageReqVO.getStatus())
+                .betweenIfPresent(CmsContentDO::getCreateTime, pageReqVO.getCreateTime());
+
+        boolean includeChild = IncludeChildContentPreference.getValue(userId);
+        if (includeChild) {
+            CmsColumnDO catalog = catalogService.getCatalog(pageReqVO.getCatalogId());
+            wrapper.like(CmsContentDO::getCatalogAncestors, catalog.getParentList());
+        } else {
+            wrapper.eq(CmsContentDO::getCatalogId, pageReqVO.getCatalogId());
+        }
+
+        List<SortOrder> orders = SortOrder.build(pageReqVO.getSorts());
+        if (orders != null && !orders.isEmpty()) {
+            for (SortOrder order : orders) {
+                SFunction<CmsContentDO, ?> func = CmsContentDO.getSFunction(order.getColumn());
+                wrapper.orderBy(true, order.getDirection() == Sort.Direction.ASC, func);
+            }
+        } else {
+            wrapper.orderByDesc(CmsContentDO::getTopFlag).orderByDesc(CmsContentDO::getSortFlag);
+        }
+        PageParam param = new PageParam().setPageNo(pageReqVO.getPageNo()).setPageSize(pageReqVO.getPageSize());
+        PageResult<CmsContentDO> pageResult = contentService.getContentPageByQuery(param, wrapper);
+
         return success(BeanUtils.toBean(pageResult, CmsContentRespVO.class));
     }
 
@@ -97,12 +192,152 @@ public class CmsContentController {
     @PreAuthorize("@ss.hasPermission('cms:content:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportContentExcel(@Valid CmsContentPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
+                                   HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<CmsContentDO> list = contentService.getContentPage(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "内容信息.xls", "数据", CmsContentRespVO.class,
-                        BeanUtils.toBean(list, CmsContentRespVO.class));
+                BeanUtils.toBean(list, CmsContentRespVO.class));
     }
 
+
+    @GetMapping("/publish")
+    @Operation(summary = "发布内容")
+    @Parameter(name = "ids", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> publish(@RequestParam("ids") @NotEmpty List<Long> ids) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        publishService.publishContent(ids, operator);
+        return success(true);
+    }
+
+    @PostMapping("/copy")
+    @Operation(summary = "复制内容")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> copy(@Valid @RequestBody OpContentReqVO reqVO) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        reqVO.setOperator(operator);
+        contentService.copy(reqVO);
+        return success(true);
+    }
+
+    @PostMapping("/move")
+    @Operation(summary = "转移内容")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> move(@Valid @RequestBody OpContentReqVO reqVO) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        reqVO.setOperator(operator);
+        contentService.move(reqVO);
+        return success(true);
+    }
+
+    @PostMapping("/set_top")
+    @Operation(summary = "置顶")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> setTop(@Valid @RequestBody OpContentReqVO reqVO) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        reqVO.setOperator(operator);
+        contentService.setTop(reqVO);
+        return success(true);
+    }
+
+    @PostMapping("/cancel_top")
+    @Operation(summary = "置顶")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> cancelTop(@Valid @RequestBody OpContentReqVO reqVO) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        reqVO.setOperator(operator);
+        contentService.cancelTop(reqVO);
+        return success(true);
+    }
+
+    @PostMapping("/sort")
+    @Operation(summary = "内容排序")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> cancelTop(@Valid @RequestBody SortContentReqVO reqVO) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        reqVO.setOperator(operator);
+        contentService.sort(reqVO);
+        return success(true);
+    }
+
+    @GetMapping("/offline")
+    @Operation(summary = "下线内容")
+    @Parameter(name = "ids", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> offline(@RequestParam("ids") @NotEmpty List<Long> ids) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        contentService.offline(ids, operator);
+        return success(true);
+    }
+
+    @GetMapping("/to_publish")
+    @Operation(summary = "待发布内容")
+    @Parameter(name = "ids", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> toPublish(@RequestParam("ids") @NotEmpty List<Long> ids) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        contentService.toPublish(ids, operator);
+        return success(true);
+    }
+
+    @PostMapping("/attr")
+    @Operation(summary = "添加内容属性")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> addContentsAttribute(@Valid @RequestBody OpContentReqVO reqVO) {
+        this.contentService.dao().listByIds(reqVO.getIds()).forEach(content -> {
+            int attributes = ContentAttribute.append(content.getAttributes(), ContentAttribute.bit(reqVO.getAttr()));
+            this.contentService.dao()
+                    .lambdaUpdate()
+                    .set(CmsContentDO::getAttributes, attributes)
+                    .eq(CmsContentDO::getId, content.getId())
+                    .update();
+        });
+        return success(true);
+    }
+
+    @DeleteMapping("/attr")
+    @Operation(summary = "移除内容属性")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> removeContentsAttribute(@Valid @RequestBody OpContentReqVO reqVO) {
+        this.contentService.dao().listByIds(reqVO.getIds()).forEach(content -> {
+            int attributes = ContentAttribute.remove(content.getAttributes(), ContentAttribute.bit(reqVO.getAttr()));
+            this.contentService.dao()
+                    .lambdaUpdate()
+                    .set(CmsContentDO::getAttributes, attributes)
+                    .eq(CmsContentDO::getId, content.getId())
+                    .update();
+        });
+        return success(true);
+    }
+
+    @PostMapping("/lock/{contentId}")
+    @Operation(summary = "锁定内容")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    @Parameter(name = "contentId", description = "编号", required = true)
+    public CommonResult<String> lock(@PathVariable("contentId") Long contentId) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        this.contentService.lock(contentId, operator.getUsername());
+        return success(operator.getUsername());
+    }
+
+    @PostMapping("/unlock/{contentId}")
+    @Operation(summary = "锁定内容")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    @Parameter(name = "contentId", description = "编号", required = true)
+    public CommonResult<Boolean> unLock(@PathVariable("contentId") Long contentId) {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        this.contentService.unLock(contentId, operator.getUsername());
+        return success(true);
+    }
 }

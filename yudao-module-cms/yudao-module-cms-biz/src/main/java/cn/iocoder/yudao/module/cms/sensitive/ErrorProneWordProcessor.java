@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.sensitive;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -9,6 +11,8 @@ import java.util.*;
  * @Description 易错词处理器
  * @date 2025/3/1 18:51
  **/
+@Setter
+@Getter
 @Component
 public class ErrorProneWordProcessor {
 
@@ -124,6 +128,7 @@ public class ErrorProneWordProcessor {
      * @param matchType
      */
     public String replace(final String text, MatchType matchType) {
+        if(text == null) return null;
         StringBuilder sb = new StringBuilder();
         int index = 0;
         char[] charText = text.toCharArray();
@@ -261,12 +266,5 @@ public class ErrorProneWordProcessor {
         return list;
     }
 
-    public void setWordDFAModel(DFAModel<String> wordDFAModel) {
-        this.wordDFAModel = wordDFAModel;
-    }
-
-    public DFAModel<String> getWordDFAModel() {
-        return this.wordDFAModel;
-    }
 }
 

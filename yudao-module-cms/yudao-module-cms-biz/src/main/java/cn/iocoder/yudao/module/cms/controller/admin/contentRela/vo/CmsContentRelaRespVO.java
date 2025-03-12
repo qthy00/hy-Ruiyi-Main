@@ -9,31 +9,22 @@ import com.alibaba.excel.annotation.*;
 
 @Schema(description = "管理后台 - 相关内容 Response VO")
 @Data
-@ExcelIgnoreUnannotated
 public class CmsContentRelaRespVO {
 
     @Schema(description = "ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "20515")
-    @ExcelProperty("ID")
     private Long id;
 
-    @Schema(description = "内容ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "18980")
-    @ExcelProperty("内容ID")
-    private Long contentId;
+    @Schema(description = "标题", example = "你说的对")
+    private String title;
 
-    @Schema(description = "关联内容ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "20159")
-    @ExcelProperty("关联内容ID")
-    private Long relaContentId;
+    @Schema(description = "是否置顶")
+    private Long topFlag;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
-    private LocalDateTime createTime;
+    @Schema(description = "状态")
+    private String status;
 
-    @Schema(description = "备注", example = "你说的对")
-    @ExcelProperty("备注")
-    private String remark;
+    @Schema(description = "发布时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    private LocalDateTime publishDate;
 
-    @Schema(description = "所属站点ID", example = "14228")
-    @ExcelProperty("所属站点ID")
-    private Long siteId;
 
 }

@@ -38,12 +38,6 @@ public class CmsContentOpLogController {
     @Resource
     private CmsContentOpLogService contentOpLogService;
 
-    @PostMapping("/create")
-    @Operation(summary = "创建内容操作记录")
-    @PreAuthorize("@ss.hasPermission('cms:content-op-log:create')")
-    public CommonResult<Long> createContentOpLog(@Valid @RequestBody CmsContentOpLogSaveReqVO createReqVO) {
-        return success(contentOpLogService.createContentOpLog(createReqVO));
-    }
 
     @PutMapping("/update")
     @Operation(summary = "更新内容操作记录")

@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.utils.MemberUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,11 @@ public class AccountCentreDynamicPageType implements CmsDynamicPageTypeService {
     public static final String TYPE = "AccountCentre";
 
     public static final String REQUEST_PATH = "account/{memberId}";
+
+    @PostConstruct
+    public void init() {
+        System.out.println("✅ AccountCentreDynamicPageType 已成功被 Spring 容器管理！");
+    }
 
     public static final List<RequestArg> REQUEST_ARGS =  List.of(
             REQUEST_ARG_SITE_ID,

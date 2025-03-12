@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.system.api.user.dto;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -48,5 +50,10 @@ public class AdminUserRespDTO {
      * 用户头像
      */
     private String avatar;
+
+    /**
+     * 用户偏好设置
+     */
+    private Map<String, Object> preferences;
 
 }

@@ -1,5 +1,11 @@
 package cn.iocoder.yudao.module.cms.service.contentRela;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import com.baomidou.mybatisplus.extension.conditions.AbstractChainWrapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -24,51 +30,58 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@RequiredArgsConstructor
 public class CmsContentRelaServiceImpl implements CmsContentRelaService {
 
-    @Resource
-    private CmsContentRelaMapper contentRelaMapper;
+
+    private final CmsContentRelaMapper contentRelaMapper;
+
+    private final CmsContentService contentService;
 
     @Override
-    public Long createContentRela(CmsContentRelaSaveReqVO createReqVO) {
-        // 插入
-        CmsContentRelaDO contentRela = BeanUtils.toBean(createReqVO, CmsContentRelaDO.class);
-        contentRelaMapper.insert(contentRela);
-        // 返回
-        return contentRela.getId();
-    }
-
-    @Override
-    public void updateContentRela(CmsContentRelaSaveReqVO updateReqVO) {
-        // 校验存在
-        validateContentRelaExists(updateReqVO.getId());
-        // 更新
-        CmsContentRelaDO updateObj = BeanUtils.toBean(updateReqVO, CmsContentRelaDO.class);
-        contentRelaMapper.updateById(updateObj);
-    }
-
-    @Override
-    public void deleteContentRela(Long id) {
-        // 校验存在
-        validateContentRelaExists(id);
-        // 删除
-        contentRelaMapper.deleteById(id);
-    }
-
-    private void validateContentRelaExists(Long id) {
-        if (contentRelaMapper.selectById(id) == null) {
-            throw exception(CONTENT_RELA_NOT_EXISTS);
+    public void createContentRela(CmsContentRelaSaveReqVO reqVO) {
+        CmsContentDO content = this.contentService.dao().getById(reqVO.getContentId());
+        if(Objects.isNull(content)){
+            throw exception(DATA_NOT_FOUND_BY_ID, "contentId", reqVO.getContentId());
         }
+        List<Long> contentIds = this.getRelaList(reqVO).stream()
+                .map(CmsContentRelaDO::getRelaContentId).toList();
+
+        List<CmsContentRelaDO> relaContents = reqVO.getRelaContentIds().stream()
+                .filter(id -> !contentIds.contains(id))
+                .map(relaContentId -> {
+                    CmsContentRelaDO rela = new CmsContentRelaDO();
+                    rela.setId(IdUtils.getSnowflakeId());
+                    rela.setSiteId(content.getSiteId());
+                    rela.setContentId(content.getId());
+                    rela.setRelaContentId(relaContentId);
+                    return rela;
+                }).toList();
+
+        contentRelaMapper.insertBatch(relaContents);
     }
 
+
     @Override
-    public CmsContentRelaDO getContentRela(Long id) {
-        return contentRelaMapper.selectById(id);
+    public void deleteContentRela(Long contentId, List<Long> relaContentIds) {
+        // 删除
+        contentRelaMapper.delete(new LambdaQueryWrapperX<CmsContentRelaDO>()
+                .eq(CmsContentRelaDO::getContentId, contentId)
+                .in(CmsContentRelaDO::getRelaContentId, relaContentIds));
     }
+
 
     @Override
     public PageResult<CmsContentRelaDO> getContentRelaPage(CmsContentRelaPageReqVO pageReqVO) {
         return contentRelaMapper.selectPage(pageReqVO);
     }
+
+    @Override
+    public List<CmsContentRelaDO> getRelaList(CmsContentRelaSaveReqVO reqVO) {
+        return contentRelaMapper.selectList(
+                new LambdaQueryWrapperX<CmsContentRelaDO>()
+                        .eq(CmsContentRelaDO::getContentId, reqVO.getContentId()));
+    }
+
 
 }

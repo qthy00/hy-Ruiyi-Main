@@ -21,7 +21,7 @@ public class ArticleDTO extends ContentDTO {
     /**
      * 是否下载远程图片
      */
-    private String downloadRemoteImage;
+    private Boolean downloadRemoteImage;
 
     /**
      * 分页标题

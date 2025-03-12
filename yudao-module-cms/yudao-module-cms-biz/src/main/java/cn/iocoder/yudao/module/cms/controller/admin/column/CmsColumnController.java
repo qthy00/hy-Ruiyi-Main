@@ -367,7 +367,9 @@ public class CmsColumnController {
     @Operation(summary = "合并栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:publish')")
     public CommonResult<String> mergeCatalog(@Valid @RequestBody CmsCatalogSortReqVO reqVO) {
-        AsyncTask task = cmsColumnService.mergeCatalogs(reqVO.getId(), reqVO.getMergeIds());
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        AsyncTask task = cmsColumnService.mergeCatalogs(reqVO.getId(), reqVO.getMergeIds(), operator);
         return success(task.getTaskId());
     }
 

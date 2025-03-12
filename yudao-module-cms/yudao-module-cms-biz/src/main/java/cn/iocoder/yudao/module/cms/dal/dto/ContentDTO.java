@@ -34,7 +34,7 @@ public class ContentDTO implements InitByContent {
     /**
      * 内容ID
      */
-    private Long contentId;
+    private Long id;
 
     /**
      * 栏目ID
@@ -100,7 +100,7 @@ public class ContentDTO implements InitByContent {
     /**
      * 是否原创
      */
-    private String original;
+    private Boolean original;
 
     /**
      * 作者
@@ -280,9 +280,9 @@ public class ContentDTO implements InitByContent {
     public CmsContentDO convertToContentEntity(CmsColumnService catalogService, CmsContentService contentService) {
         CmsContentDO contentEntity;
         if (ContentOpType.UPDATE.equals(this.getOpType())) {
-            contentEntity = contentService.dao().getById(this.getContentId());
+            contentEntity = contentService.dao().getById(this.getId());
             if(contentEntity == null){
-                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", this.getContentId());
+                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", this.getId());
             }
         } else {
             contentEntity = new CmsContentDO();

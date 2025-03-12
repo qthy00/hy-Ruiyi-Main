@@ -88,6 +88,7 @@ public interface ErrorCodeConstants {
     ErrorCode CONTENT_LOCKED = new ErrorCode(1_030_004_008, "内容已被'{}'锁定");
     ErrorCode CANNOT_EDIT_PUBLISHED_CONTENT = new ErrorCode(1_030_004_009, "已发布内容不允许编辑，请先下线内容！");
     ErrorCode PARAMS_NOT_EXISTS = new ErrorCode(1_030_004_009, "参数【{}】不能为空");
+    ErrorCode CONTENT_CANNOT_DELETE = new ErrorCode(1_030_004_009, "只能删除初稿或已下线内容");
 
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_051, "试题-待确认答案表（采集数据）不存在");
 

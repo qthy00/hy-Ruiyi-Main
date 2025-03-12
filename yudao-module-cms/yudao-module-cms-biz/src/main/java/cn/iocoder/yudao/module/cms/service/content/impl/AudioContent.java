@@ -38,9 +38,9 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
         if (StrUtils.isNotEmpty(audioList)) {
             for (int i = 0; i < audioList.size(); i++) {
                 CmsAudioDO audio = audioList.get(i);
+                audio.setId(IdUtils.getSnowflakeId());
                 audio.setContentId(this.getContentEntity().getId());
                 audio.setSiteId(this.getContentEntity().getSiteId());
-                audio.setSiteId(this.getSiteId());
                 audio.setType(FileExUtils.getExtension(audio.getPath()).toUpperCase());
                 audio.setSortFlag(i);
                 this.getAudioService().progressAudioInfo(audio);
@@ -87,6 +87,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
                 }
                 this.getAudioService().dao().updateById(dbAudio);
             } else {
+                audio.setId(IdUtils.getSnowflakeId());
                 audio.setContentId(this.getContentEntity().getId());
                 audio.setSiteId(this.getContentEntity().getSiteId());
                 audio.setSiteId(this.getSiteId());

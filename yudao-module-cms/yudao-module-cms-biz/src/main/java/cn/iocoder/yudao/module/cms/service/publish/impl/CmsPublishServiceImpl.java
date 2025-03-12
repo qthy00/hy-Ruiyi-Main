@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
@@ -412,7 +413,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
      * 内容发布
      */
     @Override
-    public void publishContent(List<Long> contentIds) {
+    public void publishContent(List<Long> contentIds,  AdminUserRespDTO operator) {
         List<CmsContentDO> list = contentService.dao().listByIds(contentIds);
         if (list.isEmpty()) {
             return;
@@ -577,6 +578,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
                     pw.getPublishPipeCode(), pw.getName(), pw.getCode())), e);
         }
     }
+
 
     @Override
     public void setApplicationContext(@NotNull ApplicationContext applicationContext) throws BeansException {

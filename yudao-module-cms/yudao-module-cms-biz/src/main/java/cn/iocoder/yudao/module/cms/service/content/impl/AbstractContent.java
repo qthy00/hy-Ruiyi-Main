@@ -145,7 +145,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         }
         checkRedirectUrl();
 
-        this.getProducer().sendContentSave(this, true);
+        this.getProducer().sendContentSave(this, true, "before");
 
         content.setSiteId(catalog.getSiteId());
         content.setCatalogAncestors(catalog.getParentList());
@@ -167,7 +167,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         // 栏目内容数+1
         this.getCatalogService().changeContentCount(catalog.getId(), 1);
         ContentLogUtils.addLog(ContentOpType.ADD, this.getContentEntity());
-        this.getProducer().sendContentSave(this, true);
+        this.getProducer().sendContentSave(this, true, "after");
         return this.getContentEntity().getId();
     }
 
@@ -209,14 +209,14 @@ public abstract class AbstractContent<T> implements IContent<T> {
             }
         }
         checkRedirectUrl();
-        this.getProducer().sendContentSave(this, false);
+        this.getProducer().sendContentSave(this, false, "before");
         if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
             content.setStatus(ContentStatus.EDITING);
         }
         contentService.dao().updateById(this.getContentEntity());
         this.save0();
         ContentLogUtils.addLog(ContentOpType.UPDATE, this.getContentEntity());
-        this.getProducer().sendContentSave(this, false);
+        this.getProducer().sendContentSave(this, false, "after");
         return this.getContentEntity().getId();
     }
 
@@ -335,7 +335,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         this.getContentService().dao().updateById(content);
         // 重新发布内容
         if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {
-            this.getPublishService().publishContent(List.of(content.getId()));
+            this.getPublishService().publishContent(List.of(content.getId()), getOperator() );
         }
         ContentLogUtils.addLog(ContentOpType.TOP, this.getContentEntity());
     }
@@ -348,7 +348,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         this.getContentService().dao().updateById(content);
         // 重新发布内容
         if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {
-            this.getPublishService().publishContent(List.of(content.getId()));
+            this.getPublishService().publishContent(List.of(content.getId()), getOperator());
         }
         ContentLogUtils.addLog(ContentOpType.CANCEL_TOP, this.getContentEntity());
     }

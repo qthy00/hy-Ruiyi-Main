@@ -18,9 +18,8 @@ public interface CmsContentOpLogService {
      * 创建内容操作记录
      *
      * @param createReqVO 创建信息
-     * @return 编号
      */
-    Long createContentOpLog(@Valid CmsContentOpLogSaveReqVO createReqVO);
+    void createContentOpLog(@Valid CmsContentOpLogSaveReqVO createReqVO);
 
     /**
      * 更新内容操作记录

@@ -9,21 +9,12 @@ import jakarta.validation.constraints.*;
 @Data
 public class CmsContentRelaSaveReqVO {
 
-    @Schema(description = "ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "20515")
-    private Long id;
-
     @Schema(description = "内容ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "18980")
     @NotNull(message = "内容ID不能为空")
     private Long contentId;
 
-    @Schema(description = "关联内容ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "20159")
+    @Schema(description = "关联内容ID集合", requiredMode = Schema.RequiredMode.REQUIRED, example = "20159")
     @NotNull(message = "关联内容ID不能为空")
-    private Long relaContentId;
-
-    @Schema(description = "备注", example = "你说的对")
-    private String remark;
-
-    @Schema(description = "所属站点ID", example = "14228")
-    private Long siteId;
+    private List<Long> relaContentIds;
 
 }

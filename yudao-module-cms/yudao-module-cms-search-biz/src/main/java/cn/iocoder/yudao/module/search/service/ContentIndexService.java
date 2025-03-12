@@ -6,8 +6,11 @@ import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.module.cms.api.site.CmsSiteApi;
 import cn.iocoder.yudao.module.cms.api.site.dto.CmsSiteDTO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.search.vo.ESContent;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -59,7 +62,7 @@ public class ContentIndexService implements CommandLineRunner {
 
     private final  ElasticsearchClient esClient;
 
-    private final  CmsSiteApi siteService;
+    private final CmsSiteService siteService;
 
     private final  CmsContentService contentService;
 
@@ -68,6 +71,14 @@ public class ContentIndexService implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
+    }
+
+    public boolean isElasticSearchUnavailable() {
+        try {
+            return !esClient.ping().value();
+        } catch (Exception e) {
+            return true;
+        }
     }
 
     public void createIndex(Long siteId) {
@@ -121,8 +132,6 @@ public class ContentIndexService implements CommandLineRunner {
 
     }
 
-
-
     /**
      * 删除内容索引
      */
@@ -136,16 +145,10 @@ public class ContentIndexService implements CommandLineRunner {
         this.esClient.bulk(bulk -> bulk.operations(bulkOperationList));
     }
 
-    public boolean isElasticSearchUnavailable() {
-        try {
-            return !esClient.ping().value();
-        } catch (Exception e) {
-            return true;
-        }
-    }
+
 
     public void rebuildCatalog(MqCatalogDTO catalog, boolean includeChild) throws InterruptedException {
-        CmsSiteDTO site = this.siteService.getSite(catalog.getSiteId());
+        CmsSiteDO site = this.siteService.getSite(catalog.getSiteId());
         Boolean enableIndex = EnableIndexProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
         if (YesOrNo.isYes(enableIndex)) {
 
@@ -175,7 +178,7 @@ public class ContentIndexService implements CommandLineRunner {
         }
     }
 
-    private void batchContentDoc(CmsSiteDTO site, MqCatalogDTO catalog, List<CmsContentDO> contents) throws IOException {
+    private void batchContentDoc(CmsSiteDO site, MqCatalogDTO catalog, List<CmsContentDO> contents) throws IOException {
         if (contents.isEmpty()) {
             return;
         }
@@ -235,5 +238,29 @@ public class ContentIndexService implements CommandLineRunner {
             }
         });
         return data;
+    }
+
+    /**
+     * 创建/更新内容索引Document
+     */
+    public void createContentDoc(IContent<?> content) {
+        CmsSiteDO site = siteService.getSite(content.getSiteId());
+        createIndex(content.getSiteId());
+        // 判断栏目/站点配置是否生成索引
+        Boolean enableIndex = EnableIndexProperty.getValue(content.getCatalog().getConfigProps(),
+                content.getSite().getConfigProps());
+        if (YesOrNo.isNo(enableIndex)) {
+            return;
+        }
+        try {
+            esClient.update(fn -> fn
+                    .index(CmsSearchConstant.indexName(content.getSiteId().toString()))
+                    .id(content.getContentEntity().getId().toString())
+                    .doc(newESContentDoc(content))
+                    .docAsUpsert(true), ESContent.class);
+        } catch (ElasticsearchException | IOException e) {
+            AsyncTaskManager.addErrMessage(e.getMessage());
+            log.error("Update es index document failed", e);
+        }
     }
 }

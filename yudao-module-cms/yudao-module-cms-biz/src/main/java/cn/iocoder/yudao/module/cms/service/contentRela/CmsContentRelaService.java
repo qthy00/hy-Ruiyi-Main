@@ -18,31 +18,16 @@ public interface CmsContentRelaService {
      * 创建相关内容
      *
      * @param createReqVO 创建信息
-     * @return 编号
      */
-    Long createContentRela(@Valid CmsContentRelaSaveReqVO createReqVO);
-
-    /**
-     * 更新相关内容
-     *
-     * @param updateReqVO 更新信息
-     */
-    void updateContentRela(@Valid CmsContentRelaSaveReqVO updateReqVO);
+    void createContentRela(@Valid CmsContentRelaSaveReqVO createReqVO);
 
     /**
      * 删除相关内容
      *
-     * @param id 编号
+     * @param contentId 编号
      */
-    void deleteContentRela(Long id);
+    void deleteContentRela(Long contentId, List<Long> relaContentIds);
 
-    /**
-     * 获得相关内容
-     *
-     * @param id 编号
-     * @return 相关内容
-     */
-    CmsContentRelaDO getContentRela(Long id);
 
     /**
      * 获得相关内容分页
@@ -51,5 +36,7 @@ public interface CmsContentRelaService {
      * @return 相关内容分页
      */
     PageResult<CmsContentRelaDO> getContentRelaPage(CmsContentRelaPageReqVO pageReqVO);
+
+    List<CmsContentRelaDO> getRelaList(CmsContentRelaSaveReqVO reqVO);
 
 }

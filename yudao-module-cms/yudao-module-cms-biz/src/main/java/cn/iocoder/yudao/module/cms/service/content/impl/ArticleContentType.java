@@ -110,7 +110,7 @@ public class ArticleContentType implements IContentType {
             }
         }
         BeanUtils.copyProperties(dto, extendEntity);
-
+        extendEntity.setContentId(contentEntity.getId());
         ArticleContent content = new ArticleContent();
         content.setContentEntity(contentEntity);
         content.setExtendEntity(extendEntity);

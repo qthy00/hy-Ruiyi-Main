@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_ListTemplate;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;
@@ -30,6 +31,7 @@ import java.util.Map;
 public class CmsColumnDO extends BaseDO {
 
     public static final Long PARENT_ID_ROOT = 0L;
+
 
     /**
      * 栏目id

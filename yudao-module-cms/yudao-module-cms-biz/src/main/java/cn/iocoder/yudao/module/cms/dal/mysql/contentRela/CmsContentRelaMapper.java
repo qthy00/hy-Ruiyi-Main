@@ -20,11 +20,8 @@ public interface CmsContentRelaMapper extends BaseMapperX<CmsContentRelaDO> {
     default PageResult<CmsContentRelaDO> selectPage(CmsContentRelaPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsContentRelaDO>()
                 .eqIfPresent(CmsContentRelaDO::getContentId, reqVO.getContentId())
-                .eqIfPresent(CmsContentRelaDO::getRelaContentId, reqVO.getRelaContentId())
-                .betweenIfPresent(CmsContentRelaDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(CmsContentRelaDO::getRemark, reqVO.getRemark())
-                .eqIfPresent(CmsContentRelaDO::getSiteId, reqVO.getSiteId())
                 .orderByDesc(CmsContentRelaDO::getId));
     }
+
 
 }

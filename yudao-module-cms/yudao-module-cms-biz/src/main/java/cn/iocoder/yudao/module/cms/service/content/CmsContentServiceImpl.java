@@ -1,7 +1,12 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.fixed.ContentOpType;
+import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
+import cn.iocoder.yudao.module.cms.utils.ContentLogUtils;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -20,6 +25,7 @@ import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.ServletConfig;
@@ -35,11 +41,11 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -66,6 +72,8 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     private final CmsPublishPipeService publishPipeService;
 
+    private final AsyncTaskManager asyncTaskManager;
+
 
     private final CmsContentDAO dao;
     private final ServletConfig servletConfig;
@@ -76,35 +84,65 @@ public class CmsContentServiceImpl implements CmsContentService {
         return dao;
     }
 
+
     @Override
-    public Long createContent(CmsContentSaveReqVO createReqVO) {
-        // 插入
-        CmsContentDO content = BeanUtils.toBean(createReqVO, CmsContentDO.class);
-        contentMapper.insert(content);
-        // 返回
-        return content.getId();
+    @Transactional(rollbackFor = Exception.class)
+    public AsyncTask addContent(IContent<?> content) {
+        AsyncTask task = new AsyncTask() {
+
+            @Override
+            public void run0() {
+                addContent0(content);
+            }
+        };
+        task.setType("SaveContent-" + content.getContentEntity().getId());
+        asyncTaskManager.execute(task);
+        return task;
+    }
+
+
+    public void addContent0(IContent<?> content) {
+        content.add();
+        AsyncTaskManager.setTaskPercent(100);
+    }
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public AsyncTask saveContent(IContent<?> content) {
+        AsyncTask task = new AsyncTask() {
+
+            @Override
+            public void run0() {
+                saveContent0(content);
+            }
+        };
+        task.setType("SaveContent-" + content.getContentEntity().getId());
+        asyncTaskManager.execute(task);
+        return task;
+    }
+
+    public void saveContent0(IContent<?> content) {
+        content.save();
+        AsyncTaskManager.setTaskPercent(100);
     }
 
     @Override
-    public void updateContent(CmsContentSaveReqVO updateReqVO) {
-        // 校验存在
-        validateContentExists(updateReqVO.getId());
-        // 更新
-        CmsContentDO updateObj = BeanUtils.toBean(updateReqVO, CmsContentDO.class);
-        contentMapper.updateById(updateObj);
-    }
-
-    @Override
-    public void deleteContent(Long id) {
-        // 校验存在
-        validateContentExists(id);
-        // 删除
-        contentMapper.deleteById(id);
-    }
-
-    private void validateContentExists(Long id) {
-        if (contentMapper.selectById(id) == null) {
-            throw exception(CONTENT_NOT_EXISTS);
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteContent(List<Long> ids, AdminUserRespDTO operator) {
+        for (Long id : ids) {
+            CmsContentDO xContent = this.dao().getById(id);
+            if(Objects.isNull(xContent)){
+                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", id);
+            }
+            boolean canDelete = ContentStatus.isDraft(xContent.getStatus()) || ContentStatus.isOffline(xContent.getStatus());
+            if(!canDelete){
+                throw exception(CONTENT_CANNOT_DELETE);
+            }
+            IContentType contentType = ContentCoreUtils.getContentType(xContent.getContentType());
+            IContent<?> content = contentType.loadContent(xContent);
+            content.setOperator(operator);
+            content.delete();
         }
     }
 
@@ -229,7 +267,24 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     @Override
-    public void moveContent(CmsContentDO cmsContent, CmsColumnDO toCatalog) {
+    @Transactional(rollbackFor = Exception.class)
+    public void move(OpContentReqVO reqVO) {
+        List<Long> contentIds = reqVO.getIds();
+        for (Long contentId : contentIds) {
+            CmsContentDO cmsContent = this.dao().getById(contentId);
+            if(Objects.isNull(cmsContent)){
+                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
+            }
+            CmsColumnDO catalog = this.catalogService.getCatalog(reqVO.getCatalogId());
+            if(Objects.isNull(catalog)){
+                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
+            }
+            moveContent(cmsContent, catalog, reqVO.getOperator());
+        }
+    }
+
+    @Override
+    public void moveContent(CmsContentDO cmsContent, CmsColumnDO toCatalog, AdminUserRespDTO operator) {
         if (cmsContent.getCatalogId().equals(toCatalog.getId())) {
             log.warn("Cannot move content to source catalog!");
             return;
@@ -240,6 +295,7 @@ public class CmsContentServiceImpl implements CmsContentService {
         }
         IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
         IContent<?> content = ct.loadContent(cmsContent);
+        content.setOperator(operator);
         content.moveTo(toCatalog);
     }
 
@@ -247,5 +303,129 @@ public class CmsContentServiceImpl implements CmsContentService {
     public PageResult<CmsContentDO> selectPage(PageParam pageParam, LambdaQueryWrapper<CmsContentDO> query) {
         return contentMapper.selectPage(pageParam, query);
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void copy(OpContentReqVO reqVO) {
+        List<Long> contentIds = reqVO.getIds();
+        for (Long contentId : contentIds) {
+            CmsContentDO cmsContent = this.dao().getById(contentId);
+            if(Objects.isNull(cmsContent)){
+                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
+            }
+            Long[] catalogIds = reqVO.getCatalogIds().stream().filter(id -> !Objects.equals(id, cmsContent.getCatalogId()))
+                    .toArray(Long[]::new);
+            for (Long catalogId : catalogIds) {
+                CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
+                if (catalog == null) {
+                    continue; // 目标栏目错误直接跳过
+                }
+                if (!catalog.getCatalogType().equals(CatalogType_Common.ID)) {
+                    continue; // 非普通栏目不能复制
+                }
+                IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
+                IContent<?> content = ct.loadContent(cmsContent);
+                content.setOperator(reqVO.getOperator());
+                content.copyTo(catalog, reqVO.getCopyType());
+            }
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void setTop(OpContentReqVO reqVO) {
+        List<CmsContentDO> contents = this.dao().listByIds(reqVO.getIds());
+        for (CmsContentDO c : contents) {
+            IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
+            IContent<?> content = ct.loadContent(c);
+            content.setOperator(reqVO.getOperator());
+            content.setTop(reqVO.getTopEndTime());
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelTop(OpContentReqVO reqVO) {
+        List<CmsContentDO> contents = this.dao().listByIds(reqVO.getIds());
+        for (CmsContentDO c : contents) {
+            IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
+            IContent<?> content = ct.loadContent(c);
+            content.setOperator(reqVO.getOperator());
+            content.cancelTop();
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void sort(SortContentReqVO reqVO) {
+        CmsContentDO c = this.dao().getById(reqVO.getContentId());
+        IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
+        IContent<?> content = ct.loadContent(c);
+        content.setOperator(reqVO.getOperator());
+        content.sort(reqVO.getTargetContentId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void offline(List<Long> ids, AdminUserRespDTO operator) {
+        List<CmsContentDO> contents = this.dao().listByIds(ids);
+        for (CmsContentDO c : contents) {
+            IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
+            IContent<?> content = ct.loadContent(c);
+            content.setOperator(operator);
+            content.offline();
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void toPublish(List<Long> ids, AdminUserRespDTO operator) {
+        List<CmsContentDO> contents = this.dao().listByIds(ids);
+        for (CmsContentDO c : contents) {
+            IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
+            IContent<?> content = ct.loadContent(c);
+            content.setOperator(operator);
+            content.toPublish();
+        }
+    }
+
+    @Override
+    public void lock(Long contentId, String operator) {
+        CmsContentDO content = this.dao().getById(contentId);
+        if(Objects.isNull(content)){
+            throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
+        }
+        boolean checkLock = content.isLock() && StringUtils.isNotEmpty(content.getLockUser())
+                && !StringUtils.equals(content.getLockUser(), operator);
+        if(checkLock){
+            throw exception(CONTENT_LOCKED, content.getLockUser());
+        }
+
+        content.setIsLock(YesOrNo.YES);
+        content.setLockUser(operator);
+        this.dao().updateById(content);
+        ContentLogUtils.addLog(ContentOpType.LOCK, content);
+    }
+
+    @Override
+    public void unLock(Long contentId, String operator) {
+        CmsContentDO content = this.dao().getById(contentId);
+        if(Objects.isNull(content)){
+            throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
+        }
+        if (!content.isLock()) {
+            return;
+        }
+        boolean checkOp = StringUtils.isNotEmpty(content.getLockUser())
+                && !StringUtils.equals(content.getLockUser(), operator);
+        if(checkOp){
+            throw exception(CONTENT_LOCKED, content.getLockUser());
+        }
+        content.setIsLock(YesOrNo.NO);
+        content.setLockUser(StringUtils.EMPTY);
+        this.dao().updateById(content);
+        ContentLogUtils.addLog(ContentOpType.UNLOCK, content);
+    }
+
 
 }

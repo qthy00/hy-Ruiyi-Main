@@ -12,6 +12,7 @@ import lombok.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -92,5 +93,10 @@ public class AdminUserDO extends TenantBaseDO {
      * 最后登录时间
      */
     private LocalDateTime loginDate;
+    /**
+     * 用户偏好设置
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Object> preferences;
 
 }

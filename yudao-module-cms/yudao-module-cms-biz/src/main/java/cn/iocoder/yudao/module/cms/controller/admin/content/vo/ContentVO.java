@@ -58,9 +58,9 @@ public class ContentVO implements InitByContent {
     private String titleStyle;
 
     /**
-     * 是否显示副标题，用户偏好设置(Y/N)
+     * 是否显示副标题，用户偏好设置
      */
-    private String showSubTitle;
+    private Boolean showSubTitle;
 
     /**
      * 封面图
@@ -96,7 +96,7 @@ public class ContentVO implements InitByContent {
     /**
      * 是否原创
      */
-    private String original;
+    private Boolean original;
 
     /**
      * 作者
@@ -121,7 +121,7 @@ public class ContentVO implements InitByContent {
     /**
      * 是否链接内容
      */
-    private String linkFlag;
+    private Boolean linkFlag;
 
     /**
      * 链接

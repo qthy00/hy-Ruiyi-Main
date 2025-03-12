@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.member.service.favorite;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoritePageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoriteSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
@@ -54,4 +56,6 @@ public interface FavoriteService {
     void deleteFavoriteByDataId(Long dataId, Integer type, Long loginUserId);
 
     Boolean getCollectStatus(Long dataId, Long type, Long loginUserId);
+
+    PageResult<FavoriteDO> selectPageByQuery(PageParam pageParam, LambdaQueryWrapperX<FavoriteDO> wrapper);
 }

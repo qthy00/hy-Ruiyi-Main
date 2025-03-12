@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.mq;
 
 import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
 import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
+import cn.iocoder.yudao.module.cms.mq.dto.MqExtendEntityDTO;
 import lombok.Data;
 
 import java.util.Map;
@@ -29,6 +30,7 @@ public class ContentSendMessage {
     public static final String TYPE_TO_PUBLISH = "CONTENT_TO_PUBLISH";
     public static final String TYPE_AFTER_OFFLINE = "CONTENT_TO_OFFLINE";
     public static final String TYPE_COPY = "CONTENT_COPY";
+    public static final String TYPE_EDITOR_INIT = "CONTENT_EDITOR_INIT";
 
     private MqContentDTO content;
 
@@ -41,5 +43,9 @@ public class ContentSendMessage {
     private Map<String, Object> params;
 
     private MqContentDTO copyContent;
+
+    private MqExtendEntityDTO extendEntity;
+
+    private Long tenantId;
 
 }

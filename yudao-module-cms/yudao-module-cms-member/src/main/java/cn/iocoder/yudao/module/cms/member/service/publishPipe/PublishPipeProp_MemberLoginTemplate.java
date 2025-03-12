@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.member.service.publishPipe;
 
-import cn.iocoder.yudao.module.cms.common.core.CmsPublishPipeProp;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Component;
 

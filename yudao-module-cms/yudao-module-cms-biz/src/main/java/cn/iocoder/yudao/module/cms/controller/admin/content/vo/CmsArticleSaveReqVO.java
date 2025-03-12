@@ -24,7 +24,7 @@ public class CmsArticleSaveReqVO {
 
     @Schema(description = "是否下载远程图片", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "是否下载远程图片不能为空")
-    private String downloadRemoteImage;
+    private Boolean downloadRemoteImage;
 
     @Schema(description = "控件类型")
     private String format;

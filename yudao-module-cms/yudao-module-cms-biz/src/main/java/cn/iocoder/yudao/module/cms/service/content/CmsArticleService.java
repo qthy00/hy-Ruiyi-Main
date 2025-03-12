@@ -59,4 +59,5 @@ public interface CmsArticleService extends HasDAO<CmsArticleDAO> {
      */
     PageResult<CmsArticleDO> getArticlePage(CmsArticlePageReqVO pageReqVO);
 
+    void afterContentEditorInit(ContentVO vo);
 }

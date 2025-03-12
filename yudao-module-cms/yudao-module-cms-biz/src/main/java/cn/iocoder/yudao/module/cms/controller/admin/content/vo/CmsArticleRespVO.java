@@ -28,7 +28,7 @@ public class CmsArticleRespVO {
 
     @Schema(description = "是否下载远程图片", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("是否下载远程图片")
-    private String downloadRemoteImage;
+    private Boolean downloadRemoteImage;
 
     @Schema(description = "控件类型")
     @ExcelProperty("控件类型")

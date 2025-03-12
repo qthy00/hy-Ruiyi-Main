@@ -35,6 +35,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
         if (StrUtils.isNotEmpty(images)) {
             for (long i = 0; i < images.size(); i++) {
                 CmsImageDO image = images.get((int) i);
+                image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(this.getContentEntity().getId());
                 image.setSiteId(this.getContentEntity().getSiteId());
                 image.setImageType(FileExUtils.getExtension(image.getPath()));
@@ -66,6 +67,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
                 image.setSortFlag(i);
                 this.getImageService().dao().updateById(image);
             } else {
+                image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(this.getContentEntity().getId());
                 image.setSiteId(this.getContentEntity().getSiteId());
                 image.setImageType(FileExUtils.getExtension(image.getPath()));
