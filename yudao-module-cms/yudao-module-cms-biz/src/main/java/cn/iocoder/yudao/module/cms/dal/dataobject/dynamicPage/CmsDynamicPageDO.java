@@ -13,7 +13,7 @@ import org.apache.ibatis.type.JdbcType;
  *
  * @author Lilia
  */
-@TableName(value = "cms_dynamic_page", autoResultMap=true)
+@TableName(value = CmsDynamicPageDO.TABLE_NAME, autoResultMap=true)
 @KeySequence("cms_dynamic_page_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -21,6 +21,8 @@ import org.apache.ibatis.type.JdbcType;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CmsDynamicPageDO extends BaseDO {
+
+    public static final String TABLE_NAME = "cms_dynamic_page";
 
     /**
      * ID

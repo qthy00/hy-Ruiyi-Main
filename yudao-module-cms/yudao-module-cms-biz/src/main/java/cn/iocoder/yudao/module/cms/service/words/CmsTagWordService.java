@@ -21,7 +21,7 @@ public interface CmsTagWordService {
      * @return 编号
      */
     Long createTagWord(@Valid CmsTagWordSaveReqVO createReqVO);
-
+    void createTagWord(CmsTagWordDO createReqVO);
     void batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO);
 
     /**
@@ -54,4 +54,5 @@ public interface CmsTagWordService {
      */
     PageResult<CmsTagWordDO> getTagWordPage(CmsTagWordPageReqVO pageReqVO);
 
+    List<CmsTagWordDO> selectListBySiteId(Long siteId);
 }

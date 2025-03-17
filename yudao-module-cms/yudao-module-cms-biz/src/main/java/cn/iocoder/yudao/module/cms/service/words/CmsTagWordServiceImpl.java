@@ -65,6 +65,11 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
         return tagWord.getId();
     }
 
+    @Override
+    public void createTagWord(CmsTagWordDO createReqVO) {
+        tagWordMapper.insert(createReqVO);
+    }
+
 
     @Override
     public void batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO) {
@@ -145,6 +150,11 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
     @Override
     public PageResult<CmsTagWordDO> getTagWordPage(CmsTagWordPageReqVO pageReqVO) {
         return tagWordMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<CmsTagWordDO> selectListBySiteId(Long siteId) {
+        return tagWordMapper.selectList(CmsTagWordDO::getOwner, siteId);
     }
 
 

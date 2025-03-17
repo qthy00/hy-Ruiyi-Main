@@ -16,7 +16,6 @@ public interface ErrorCodeConstants {
 
     // ========== 系统配置 1_030_001_000 ==========
     ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(1_030_001_001, "记录不存在");
-    ErrorCode FRIEND_LINK_NOT_EXISTS = new ErrorCode(1_030_001_002, "网站友链配置不存在");
     ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1_030_001_003, "网站基础设置不存在");
     ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(1_030_001_004, "数据表管理不存在");
     ErrorCode DATA_TABLE_IMPORT_NULL = new ErrorCode(1_030_001_005, "导入的表不存在");
@@ -33,6 +32,7 @@ public interface ErrorCodeConstants {
     ErrorCode SITE_NOT_EXISTS = new ErrorCode(1_030_002_001, "无站点数据");
     ErrorCode SITE_NAME_OR_PATH_EXISTS = new ErrorCode(1_030_002_002, "该站点名称或路径已存在");
     ErrorCode SITE_PATH_EXISTS = new ErrorCode(1_030_002_003, "站点目录已存在");
+    ErrorCode INVALID_REQUEST_ARG = new ErrorCode(1_030_002_003, "请求参数【{}】不符合校验规则");
 
     //========== 栏目配置 1_030_003_000 ==========
     ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "该栏目不存在");
@@ -198,7 +198,13 @@ public interface ErrorCodeConstants {
 
 
 
+    // ========== 友链管理 1_030_015_000 ==========
+    ErrorCode LINK_GROUP_NOT_EXISTS = new ErrorCode(1_030_015_001, "友链分组不存在");
+    ErrorCode LINK_GROUP_CODE_EXISTS = new ErrorCode(1_030_015_002, "友链编码【{}】已存在");
 
+    ErrorCode LINK_NOT_EXISTS = new ErrorCode(1_030_015_003, "网站友链配置不存在");
 
+    // ========== 自定义表单 1_030_016_000 ==========
+    ErrorCode CUSTOM_FORM_NOT_EXISTS = new ErrorCode(1_030_016_001, "自定义表单不存在");
 
 }

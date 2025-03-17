@@ -12,7 +12,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *
  * @author Lilia
  */
-@TableName("cms_resource")
+@TableName(CmsResourceDO.TABLE_NAME)
 @KeySequence("cms_resource_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -21,6 +21,9 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CmsResourceDO extends BaseDO {
+
+
+    public static final String TABLE_NAME = "cms_resource";
 
     /**
      * id

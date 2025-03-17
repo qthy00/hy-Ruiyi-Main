@@ -20,8 +20,8 @@ public class CmsCustomFormData extends BaseModelData {
 
     public static final String TABLE_NAME = "cms_cfd_default";
 
-    @TableId
-    private Long id;
+    @TableId(value = "data_id", type = IdType.INPUT)
+    private Long dataId;
 
     /**
      * 关联表单ID（元数据模型ID）
@@ -51,7 +51,7 @@ public class CmsCustomFormData extends BaseModelData {
     @Override
     public void setFieldValue(String fieldName, Object fieldValue) {
         switch(fieldName) {
-            case "data_id" -> this.setId(ObjectUtils.toLong(fieldValue));
+            case "data_id" -> this.setDataId(ObjectUtils.toLong(fieldValue));
             case "model_id" -> this.setModelId(ObjectUtils.toLong(fieldValue));
             case "site_id" -> this.setSiteId(ObjectUtils.toLong(fieldValue));
             case "client_ip" -> this.setClientIp(ObjectUtils.toStr(fieldValue));

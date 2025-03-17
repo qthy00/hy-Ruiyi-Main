@@ -80,6 +80,11 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
     }
 
     @Override
+    public void createDynamicPage(CmsDynamicPageDO createReqVO) {
+        dynamicPageMapper.insert(createReqVO);
+    }
+
+    @Override
     public void updateDynamicPage(CmsDynamicPageSaveReqVO updateReqVO) {
         // 校验存在
         validateDynamicPageExists(updateReqVO.getId());
@@ -257,6 +262,16 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
             AsyncTaskManager.addErrMessage("删除自定义动态模板页面数据错误：" + e.getMessage());
             log.error("Delete dynamic page failed on site[{}] delete.", siteId);
         }
+    }
+
+    @Override
+    public List<CmsDynamicPageDO> selectListBySiteId(Long siteId) {
+        return dynamicPageMapper.selectList(CmsDynamicPageDO::getSiteId,siteId);
+    }
+
+    @Override
+    public Long selectCountByPath(String path) {
+        return dynamicPageMapper.selectCount(CmsDynamicPageDO::getPath,path);
     }
 
 

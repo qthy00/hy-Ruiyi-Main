@@ -21,7 +21,7 @@ public interface CmsTagWordGroupService {
      * @return 编号
      */
     Long createTagWordGroup(@Valid CmsTagWordGroupSaveReqVO createReqVO);
-
+    void createTagWordGroup(CmsTagWordGroupDO createReqVO);
     /**
      * 更新标签词组
      *
@@ -36,6 +36,8 @@ public interface CmsTagWordGroupService {
      * @param ids 编号
      */
     void deleteTagWordGroup(List<Long> ids);
+
+    void validateTagWordGroupUnique(String owner, Long id, String code);
 
     /**
      * 获得标签词组
@@ -54,4 +56,7 @@ public interface CmsTagWordGroupService {
     PageResult<CmsTagWordGroupDO> getTagWordGroupPage(CmsTagWordGroupPageReqVO pageReqVO);
 
     List<CmsTagWordGroupDO> getTagWordGroupList(Long siteId);
+
+    List<CmsTagWordGroupDO> selectListBySiteId(Long siteId);
+
 }

@@ -23,6 +23,9 @@ public interface CmsHotWordGroupService {
      * @return 编号
      */
     Long createHotWordGroup(@Valid CmsHotWordGroupSaveReqVO createReqVO);
+    void createHotWordGroup(CmsHotWordGroupDO createReqVO);
+
+    void validateHotWordGroupUnique(String owner, Long id, String code);
 
     /**
      * 更新热词分组
@@ -57,5 +60,5 @@ public interface CmsHotWordGroupService {
 
     List<CmsHotWordGroupDO> getHotWordGroupList(Long siteId);
 
-    List<CmsHotWordGroupDO> getHotWordList(Long siteId);
+
 }

@@ -71,6 +71,11 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
     }
 
     @Override
+    public void createAdvertisement(CmsAdvertisementDO createReqVO) {
+        advertisementMapper.insert(createReqVO);
+    }
+
+    @Override
     public void updateAdvertisement(CmsAdvertisementSaveReqVO updateReqVO) {
         // 校验存在
         validateAdvertisementExists(updateReqVO.getId());
@@ -156,6 +161,11 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
         String apiUrl = SiteApiUrlProperty.getValue(site, publishPipeCode);
         return apiUrl + "api/adv/redirect?sid=" + ad.getSiteId() + "&aid=" + ad.getId()
                 + "&url=" + URLEncoder.encode(ad.getRedirectUrl(), StandardCharsets.UTF_8);
+    }
+
+    @Override
+    public List<CmsAdvertisementDO> selectListBySiteId(Long siteId) {
+        return advertisementMapper.selectList(CmsAdvertisementDO::getSiteId, siteId);
     }
 
 }

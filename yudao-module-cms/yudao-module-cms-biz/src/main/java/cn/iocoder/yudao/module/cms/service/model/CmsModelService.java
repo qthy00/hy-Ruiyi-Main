@@ -25,13 +25,14 @@ public interface CmsModelService {
      * @return 编号
      */
     Long createModel(@Valid CmsModelSaveReqVO createReqVO, Long siteId);
-
+    void createModel(CmsModelDO createReqVO);
     /**
      * 更新内容模型
      *
      * @param updateReqVO 更新信息
      */
     void updateModel(@Valid CmsModelSaveReqVO updateReqVO);
+    void updateModel(CmsModelDO updateReqVO);
 
     /**
      * 删除内容模型
@@ -82,4 +83,10 @@ public interface CmsModelService {
     List<CmsModelDO> getModelOptions(CmsModelPageReqVO pageReqVO);
 
     List<CmsModelDataRespVO> getModelData(Long modelId, String dataType, Long dataId);
+
+    List<CmsModelDO> selectListInModelIds(Set<String> modelIdStrings);
+
+    Long selectCountByCode(String code);
+
+    void clearCache(Long id);
 }

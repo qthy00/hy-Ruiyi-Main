@@ -40,8 +40,6 @@ import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 @Validated
 public class CmsModelController {
 
-    @Resource
-    private CmsSiteService siteService;
 
     @Resource
     private IModelDataService modelDataService;

@@ -43,11 +43,9 @@ public class ModelUtils {
      */
     public final static String OPTIONS_TYPE_DICT = "dict";
 
-    @Resource
-    private Map<String, IMetaModelType> metaModelTypeMap;
+    private static final Map<String, IMetaModelType> metaModelTypeMap = SpringUtils.getBeansOfType(IMetaModelType.class);
 
-    @Resource
-    private DictDataApi dictDataApi;
+    private static final DictDataApi dictDataApi = SpringUtils.getBean(DictDataApi.class);
 
     /**
      * 私有构造方法，避免外部直接实例化
@@ -116,7 +114,7 @@ public class ModelUtils {
 
 
 
-    public IMetaModelType getMetaModelType(String type) {
+    public static IMetaModelType getMetaModelType(String type) {
         IMetaModelType iMetaModelType = metaModelTypeMap.get(IMetaModelType.BEAN_PREFIX + type);
         if(Objects.isNull(iMetaModelType)) {
             throw exception(MODEL_UNSUPPORTED_META_TYPE, type);
@@ -124,7 +122,7 @@ public class ModelUtils {
         return iMetaModelType;
     }
 
-    public void validateMetaModelTypes() {
+    public static void validateMetaModelTypes() {
         for (IMetaModelType mmt : metaModelTypeMap.values()) {
             Optional<MetaModelField> opt = mmt.getFixedFields().stream()
                     .filter(f -> f.getFieldName().equals(IMetaModelType.MODEL_ID_FIELD_NAME))
@@ -133,7 +131,7 @@ public class ModelUtils {
         }
     }
 
-    public List<Map<String, String>> getOptions(FieldOptions options) {
+    public static List<Map<String, String>> getOptions(FieldOptions options) {
         List<Map<String, String>> list = new ArrayList<>();
         if (options != null && StringUtils.isNotEmpty(options.getValue())) {
             if (ModelUtils.OPTIONS_TYPE_DICT.equals(options.getType())) {

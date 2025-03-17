@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.dal.dataobject.friendLink;
+package cn.iocoder.yudao.module.cms.dal.dataobject.link;
 
 import lombok.*;
 import java.util.*;
@@ -12,23 +12,31 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 /**
  * 网站友链配置 DO
  *
- * @author 叶福东
+ * @author Lilia
  */
-@TableName("cms_settings_friend_link")
-@KeySequence("cms_friend_link_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName("cms_link")
+@KeySequence("cms_link_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class FriendLinkDO extends BaseDO {
+public class CmsLinkDO extends BaseDO {
 
     /**
      * 索引
      */
     @TableId
     private Long id;
+    /**
+     * 归属网站id
+     */
+    private Long siteId;
+    /**
+     * 分组ID
+     */
+    private Long groupId;
     /**
      * 名称
      */
@@ -56,20 +64,14 @@ public class FriendLinkDO extends BaseDO {
     /**
      * 排序
      */
-    private Integer myOrder;
+    private Long sortFlag;
     /**
      * 状态
-     *
-     * 枚举 {@link CommonStatusEnum}
      */
-    private Integer status;
+    private Boolean status;
     /**
      * 删除时间
      */
     private LocalDateTime deletedTime;
-    /**
-     * 归属网站id
-     */
-    private Long webId;
 
 }

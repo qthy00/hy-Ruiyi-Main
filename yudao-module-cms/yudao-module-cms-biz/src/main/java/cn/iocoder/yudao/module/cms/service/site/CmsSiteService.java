@@ -70,5 +70,15 @@ public interface CmsSiteService {
     void updateSiteExtend(Long siteId, Map<String, String> configs);
 
     PageResult<CmsSiteDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsSiteDO> query);
+    /**
+     * 保存站点默认模板配置
+     *
+     * @param reqVO
+     * @return
+     */
+    void saveSiteDefaultTemplate(SiteDefaultTemplateDTO reqVO);
 
+    List<CmsSiteDO> getSiteList();
+
+    void clearCache(Long id);
 }

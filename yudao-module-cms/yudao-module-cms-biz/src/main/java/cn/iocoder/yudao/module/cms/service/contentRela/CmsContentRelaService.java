@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.cms.service.contentRela;
 
 import java.util.*;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.contentRela.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.contentRela.CmsContentRelaDO;
@@ -20,6 +23,7 @@ public interface CmsContentRelaService {
      * @param createReqVO 创建信息
      */
     void createContentRela(@Valid CmsContentRelaSaveReqVO createReqVO);
+    void createContentRela(CmsContentRelaDO createReqVO);
 
     /**
      * 删除相关内容
@@ -39,4 +43,5 @@ public interface CmsContentRelaService {
 
     List<CmsContentRelaDO> getRelaList(CmsContentRelaSaveReqVO reqVO);
 
+    PageResult<CmsContentRelaDO> selectPageByQuery(PageParam param, LambdaQueryWrapper<CmsContentRelaDO> q);
 }

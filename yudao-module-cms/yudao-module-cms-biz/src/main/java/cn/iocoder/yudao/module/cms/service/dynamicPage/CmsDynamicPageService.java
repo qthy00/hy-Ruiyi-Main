@@ -24,7 +24,7 @@ public interface CmsDynamicPageService {
      * @return 编号
      */
     Long createDynamicPage(@Valid CmsDynamicPageSaveReqVO createReqVO);
-
+    void createDynamicPage(CmsDynamicPageDO createReqVO);
     /**
      * 更新动态页面
      *
@@ -60,4 +60,8 @@ public interface CmsDynamicPageService {
             throws IOException;
 
     void beforeSiteDelete(Long siteId);
+
+    List<CmsDynamicPageDO> selectListBySiteId(Long siteId);
+
+    Long selectCountByPath(String path);
 }

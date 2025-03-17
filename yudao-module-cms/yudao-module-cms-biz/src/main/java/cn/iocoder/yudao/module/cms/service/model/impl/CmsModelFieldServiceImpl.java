@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.model.impl;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsModelFieldMapper;
@@ -24,6 +25,7 @@ import cn.iocoder.yudao.module.cms.fixed.MetaFieldType;
 
 
 import java.util.List;
+import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -42,9 +44,6 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
 
     @Resource
     private CmsModelService cmsModelService;
-
-    @Resource
-    private ModelUtils modelUtils;
 
     @Resource
     private MetaFieldType metaFieldType;
@@ -66,7 +65,7 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
             throw exception(MODEL_FIELD_CODE_DUPLICATE, model.getCode());
         }
 
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getOwnerType());
         String tableName = model.getTableName();
         String defaultTable = mmt.getDefaultTable();
         boolean isDefaultTable = defaultTable.equals(tableName);
@@ -96,6 +95,11 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
     }
 
     @Override
+    public void createModelField(CmsModelFieldDO createReqVO) {
+        modelFieldMapper.insert(createReqVO);
+    }
+
+    @Override
     public void updateModelField(CmsModelFieldSaveReqVO updateReqVO) {
         // 校验存在
         CmsModelFieldDO modelField = getModelField(updateReqVO.getId());
@@ -112,7 +116,7 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
         String oldFieldName = modelField.getFieldName();
         String oldFieldType = modelField.getFieldType();
 
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getOwnerType());
         String tableName = model.getTableName();
         String defaultTable = mmt.getDefaultTable();
         boolean isDefaultTable = defaultTable.equals(tableName);
@@ -227,6 +231,12 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
     @Override
     public PageResult<CmsModelFieldDO> getModelFieldPage(CmsModelFieldPageReqVO pageReqVO) {
         return modelFieldMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<CmsModelFieldDO> selectListInModelIds(Set<String> modelIdStrings) {
+        return modelFieldMapper.selectList(new LambdaQueryWrapperX<CmsModelFieldDO>()
+                .in(CmsModelFieldDO::getModelId, modelIdStrings));
     }
 
 }

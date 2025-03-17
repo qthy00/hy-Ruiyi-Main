@@ -1,10 +1,13 @@
 package cn.iocoder.yudao.module.cms.service.advertisement;
 
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+
+import java.util.List;
 
 /**
  * 页面部件 Service 接口
@@ -28,6 +31,7 @@ public interface CmsPageWidgetService {
      */
     void updatePageWidget(@Valid CmsPageWidgetSaveReqVO updateReqVO);
     void editPageWidget(CmsPageWidgetDO pageWidgetEntity);
+    void updatePageWidgetBatch(List<CmsPageWidgetDO> pageWidgets);
     /**
      * 删除页面部件
      *
@@ -71,4 +75,8 @@ public interface CmsPageWidgetService {
      * @param ancestors
      */
     void deletePageWidgetsByCatalog(String ancestors);
+
+    List<CmsPageWidgetDO> selectListByQuery(LambdaQueryWrapperX<CmsPageWidgetDO> query);
+
+
 }

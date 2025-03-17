@@ -14,7 +14,6 @@ import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordGroupDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsTagWordGroupMapper;
@@ -47,6 +46,11 @@ public class CmsTagWordGroupServiceImpl implements CmsTagWordGroupService {
         tagWordGroupMapper.insert(tagWordGroup);
         // 返回
         return tagWordGroup.getId();
+    }
+
+    @Override
+    public void createTagWordGroup(CmsTagWordGroupDO createReqVO) {
+        tagWordGroupMapper.insert(createReqVO);
     }
 
     @Override
@@ -83,7 +87,8 @@ public class CmsTagWordGroupServiceImpl implements CmsTagWordGroupService {
         }
     }
 
-    private void validateTagWordGroupUnique(String owner, Long id, String code){
+    @Override
+    public void validateTagWordGroupUnique(String owner, Long id, String code){
         Long count = tagWordGroupMapper.selectCount(new LambdaQueryWrapperX<CmsTagWordGroupDO>()
                 .eqIfPresent(CmsTagWordGroupDO::getOwner, owner)
                 .ne(IdUtils.validate(id), CmsTagWordGroupDO::getId, id)
@@ -109,6 +114,11 @@ public class CmsTagWordGroupServiceImpl implements CmsTagWordGroupService {
 
     @Override
     public List<CmsTagWordGroupDO> getTagWordGroupList(Long siteId) {
+        return tagWordGroupMapper.selectList(CmsTagWordGroupDO::getOwner, siteId);
+    }
+
+    @Override
+    public List<CmsTagWordGroupDO> selectListBySiteId(Long siteId) {
         return tagWordGroupMapper.selectList(CmsTagWordGroupDO::getOwner, siteId);
     }
 

@@ -115,6 +115,14 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
         return publishPipe.getId();
     }
 
+    @Override
+    public void createPublishPipe(CmsPublishPipeDO createReqVO) {
+        try {
+            createPublishPipe(BeanUtils.toBean(createReqVO, CmsPublishPipeSaveReqVO.class));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
 
     @Override
@@ -210,6 +218,11 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
             log.warn("Unknown publish pipe prop: {}", propKey);
         }
         return null;
+    }
+
+    @Override
+    public List<CmsPublishPipeDO> selectListBySiteId(Long siteId) {
+        return publishPipeMapper.selectList(CmsPublishPipeDO::getSiteId,siteId);
     }
 
 }

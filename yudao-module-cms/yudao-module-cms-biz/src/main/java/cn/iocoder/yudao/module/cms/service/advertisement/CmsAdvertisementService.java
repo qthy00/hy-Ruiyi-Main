@@ -23,6 +23,7 @@ public interface CmsAdvertisementService {
      * @return 编号
      */
     Long createAdvertisement(@Valid CmsAdvertisementSaveReqVO createReqVO);
+    void createAdvertisement(@Valid CmsAdvertisementDO createReqVO);
 
     /**
      * 更新广告
@@ -81,4 +82,6 @@ public interface CmsAdvertisementService {
      * @return 广告点击统计地址
      */
     String getAdvertisementStatLink(CmsAdvertisementDO ad, String publishPipeCode);
+
+    List<CmsAdvertisementDO> selectListBySiteId(Long siteId);
 }

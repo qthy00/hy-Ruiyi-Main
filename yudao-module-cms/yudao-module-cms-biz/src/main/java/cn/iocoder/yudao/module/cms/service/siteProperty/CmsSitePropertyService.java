@@ -23,6 +23,7 @@ public interface CmsSitePropertyService {
      * @return 编号
      */
     Long createSiteProperty(@Valid CmsSitePropertySaveReqVO createReqVO);
+    void createSiteProperty(@Valid CmsSitePropertyDO createReqVO);
 
     /**
      * 更新站点自定义属性
@@ -55,4 +56,6 @@ public interface CmsSitePropertyService {
     PageResult<CmsSitePropertyDO> getSitePropertyPage(CmsSitePropertyPageReqVO pageReqVO);
 
     PageResult<CmsSitePropertyDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapperX<CmsSitePropertyDO> query);
+
+    List<CmsSitePropertyDO> selectListBySiteId(Long siteId);
 }

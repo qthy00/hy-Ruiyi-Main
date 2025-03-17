@@ -5,6 +5,9 @@ import cn.iocoder.yudao.module.cms.controller.admin.model.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelFieldDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
+import java.util.List;
+import java.util.Set;
+
 /**
  * 内容模型字段 Service 接口
  *
@@ -19,7 +22,7 @@ public interface CmsModelFieldService {
      * @return 编号
      */
     Long createModelField(@Valid CmsModelFieldSaveReqVO createReqVO);
-
+    void createModelField(CmsModelFieldDO createReqVO);
     /**
      * 更新内容模型字段
      *
@@ -50,4 +53,5 @@ public interface CmsModelFieldService {
      */
     PageResult<CmsModelFieldDO> getModelFieldPage(CmsModelFieldPageReqVO pageReqVO);
 
+    List<CmsModelFieldDO> selectListInModelIds(Set<String> modelIdStrings);
 }

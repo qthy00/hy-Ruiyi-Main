@@ -4,6 +4,7 @@ import java.util.*;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
@@ -28,6 +29,7 @@ public interface CmsColumnService {
      * @return 编号
      */
     Long createColumnManager(@Valid CmsColumnSaveReqVO createReqVO);
+    void createCatalog(@Valid CmsColumnDO createReqVO);
     /**
      * 批量添加栏目
      *
@@ -40,6 +42,7 @@ public interface CmsColumnService {
      * @param updateReqVO 更新信息
      */
     void updateColumnManager(@Valid CmsColumnUpdateReqVO updateReqVO);
+    void updateColumnManager(CmsColumnDO updateReqVO);
 
     /**
      * 删除栏目管理
@@ -201,4 +204,13 @@ public interface CmsColumnService {
      * @return
      */
     void applyPublishPipePropsToChildren(CatalogApplyConfigPropsReqVO reqVO);
+    /**
+     * 应用站点指定默认模板配置到指定的栏目
+     *
+     * @param reqVO
+     * @return
+     */
+    void applyDefaultTemplateToCatalog(@Valid SiteDefaultTemplateDTO reqVO);
+
+    void clearCache(CmsColumnDO catalog);
 }

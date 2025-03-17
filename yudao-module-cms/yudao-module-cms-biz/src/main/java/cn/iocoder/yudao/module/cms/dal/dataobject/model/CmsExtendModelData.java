@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.model;
 
 import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
 import cn.iocoder.yudao.module.cms.dal.dto.BaseModelData;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -19,6 +21,7 @@ public class CmsExtendModelData extends BaseModelData {
     /**
      * 关联数据ID（联合主键）
      */
+    @TableId(value = "data_id", type = IdType.INPUT)
     private Long dataId;
 
     /**

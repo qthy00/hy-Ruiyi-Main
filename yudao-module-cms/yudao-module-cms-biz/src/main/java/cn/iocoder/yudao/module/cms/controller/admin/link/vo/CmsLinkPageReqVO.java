@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.controller.admin.friendLink.vo;
+package cn.iocoder.yudao.module.cms.controller.admin.link.vo;
 
 import lombok.*;
 import java.util.*;
@@ -13,19 +13,12 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class FriendLinkPageReqVO extends PageParam {
+public class CmsLinkPageReqVO extends PageParam {
+
+    @Schema(description = "分组ID", example = "8996")
+    private Long groupId;
 
     @Schema(description = "名称", example = "王五")
     private String name;
-
-    @Schema(description = "介绍")
-    private String introduce;
-
-    @Schema(description = "到期时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] expirationTime;
-
-    @Schema(description = "状态", example = "1")
-    private Integer status;
 
 }

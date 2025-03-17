@@ -2,19 +2,15 @@ package cn.iocoder.yudao.module.cms.service.words;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
-import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordGroupDO;
 import cn.iocoder.yudao.module.cms.utils.SortUtils;
-import jakarta.validation.constraints.NotEmpty;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordGroupDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsHotWordGroupMapper;
@@ -47,7 +43,13 @@ public class CmsHotWordGroupServiceImpl implements CmsHotWordGroupService {
         return hotWordGroup.getId();
     }
 
-    private void validateHotWordGroupUnique(String owner, Long id, String code){
+    @Override
+    public void createHotWordGroup(CmsHotWordGroupDO createReqVO) {
+        hotWordGroupMapper.insert(createReqVO);
+    }
+
+    @Override
+    public void validateHotWordGroupUnique(String owner, Long id, String code){
         Long count = hotWordGroupMapper.selectCount(new LambdaQueryWrapperX<CmsHotWordGroupDO>()
                 .eqIfPresent(CmsHotWordGroupDO::getOwner, owner)
                 .ne(IdUtils.validate(id), CmsHotWordGroupDO::getId, id)
@@ -107,9 +109,5 @@ public class CmsHotWordGroupServiceImpl implements CmsHotWordGroupService {
         return hotWordGroupMapper.selectList(CmsHotWordGroupDO::getOwner, siteId);
     }
 
-    @Override
-    public List<CmsHotWordGroupDO> getHotWordList(Long siteId) {
-        return hotWordGroupMapper.selectList(CmsHotWordGroupDO::getOwner, siteId);
-    }
 
 }

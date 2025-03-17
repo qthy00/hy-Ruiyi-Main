@@ -53,6 +53,14 @@ public class DateUtils{
 
     public static DateTimeFormatter FORMAT_YYYYMMDD = DateTimeFormatter.ofPattern(YYYYMMDD);
 
+
+    public static final String getDateTime() {
+        return dateTimeNow(FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
+    }
+
+    public static final String dateTimeNow(final String format) {
+        return parseDateToStr(format, new Date());
+    }
     /**
      * 将 LocalDateTime 转换成 Date
      *

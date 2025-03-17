@@ -15,6 +15,7 @@ import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.model.*;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
@@ -23,6 +24,8 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * @author Lilia
@@ -288,26 +291,26 @@ public class ModelDataServiceImpl implements IModelDataService {
     //    }).toList();
     //}
     //
-    //@Override
-    //public IPage<Map<String, Object>> selectModelDataPage(Long modelId, IPage<Map<String, Object>> page,
-    //                                                      Consumer<SqlBuilder> consumer) {
-    //    MetaModel model = this.modelService.getMetaModel(modelId);
-    //    Map<String, String> fieldNameToCode = model.getFields().stream()
-    //            .collect(Collectors.toMap(MetaModelField::getFieldName, MetaModelField::getCode));
-    //    IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
-    //    mmt.getFixedFields().forEach(f -> fieldNameToCode.put(f.getFieldName(), f.getCode()));
-    //
-    //    SqlBuilder sqlBuilder = new SqlBuilder().selectAll().from(model.getModel().getTableName())
-    //            .where().eq(IMetaModelType.MODEL_ID_FIELD_NAME, model.getModel().getModelId());
-    //    consumer.accept(sqlBuilder);
-    //
-    //    IPage<Map<String, Object>> pageData = sqlBuilder.selectPage(page);
-    //    List<Map<String, Object>> list = pageData.getRecords().stream().map(data -> {
-    //        Map<String, Object> map = new HashMap<>();
-    //        data.forEach((key, value) -> map.put(fieldNameToCode.get(key), value));
-    //        return map;
-    //    }).toList();
-    //    pageData.setRecords(list);
-    //    return pageData;
-    //}
+    @Override
+    public IPage<Map<String, Object>> selectModelDataPage(Long modelId, IPage<Map<String, Object>> page,
+                                                          Consumer<SqlBuilder> consumer) {
+        MetaModel model = this.modelService.getMetaModel(modelId);
+        Map<String, String> fieldNameToCode = model.getFields().stream()
+                .collect(Collectors.toMap(MetaModelField::getFieldName, MetaModelField::getCode));
+        IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
+        mmt.getFixedFields().forEach(f -> fieldNameToCode.put(f.getFieldName(), f.getCode()));
+
+        SqlBuilder sqlBuilder = new SqlBuilder().selectAll().from(model.getModel().getTableName())
+                .where().eq(IMetaModelType.MODEL_ID_FIELD_NAME, model.getModel().getId());
+        consumer.accept(sqlBuilder);
+
+        IPage<Map<String, Object>> pageData = sqlBuilder.selectPage(page);
+        List<Map<String, Object>> list = pageData.getRecords().stream().map(data -> {
+            Map<String, Object> map = new HashMap<>();
+            data.forEach((key, value) -> map.put(fieldNameToCode.get(key), value));
+            return map;
+        }).toList();
+        pageData.setRecords(list);
+        return pageData;
+    }
 }

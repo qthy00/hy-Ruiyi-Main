@@ -40,6 +40,11 @@ public class CmsSitePropertyServiceImpl implements CmsSitePropertyService {
     }
 
     @Override
+    public void createSiteProperty(CmsSitePropertyDO createReqVO) {
+        sitePropertyMapper.insert(createReqVO);
+    }
+
+    @Override
     public void updateSiteProperty(CmsSitePropertySaveReqVO updateReqVO) {
         // 校验存在
         validateSitePropertyExists(updateReqVO.getId());
@@ -75,6 +80,11 @@ public class CmsSitePropertyServiceImpl implements CmsSitePropertyService {
     @Override
     public PageResult<CmsSitePropertyDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapperX<CmsSitePropertyDO> query) {
         return sitePropertyMapper.selectPage(pageParam, query);
+    }
+
+    @Override
+    public List<CmsSitePropertyDO> selectListBySiteId(Long siteId) {
+        return sitePropertyMapper.selectList(CmsSitePropertyDO::getSiteId,siteId);
     }
 
 }

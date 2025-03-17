@@ -12,8 +12,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *
  * @author Lilia
  */
-@TableName("cms_website_property")
-@KeySequence("cms_website_property_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName(CmsSitePropertyDO.TABLE_NAME)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -21,6 +20,10 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CmsSitePropertyDO extends BaseDO {
+
+
+
+    public static final String TABLE_NAME = "cms_website_property";
 
     /**
      * 属性ID

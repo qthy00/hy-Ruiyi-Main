@@ -23,6 +23,7 @@ public interface CmsPublishPipeService {
      * @return 编号
      */
     Long createPublishPipe(@Valid CmsPublishPipeSaveReqVO createReqVO) throws IOException;
+    void createPublishPipe(@Valid CmsPublishPipeDO createReqVO);
 
     /**
      * 更新发布通道
@@ -90,4 +91,5 @@ public interface CmsPublishPipeService {
      */
     String getPublishPipePropValue(String propKey, String publishPipeCode, Map<String, Map<String, Object>> props);
 
+    List<CmsPublishPipeDO> selectListBySiteId(Long siteId);
 }

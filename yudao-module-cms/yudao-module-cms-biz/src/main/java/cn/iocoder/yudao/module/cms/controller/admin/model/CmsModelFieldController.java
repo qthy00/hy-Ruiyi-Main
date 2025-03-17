@@ -1,5 +1,9 @@
 package cn.iocoder.yudao.module.cms.controller.admin.model;
 
+import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
+import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
+import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
+import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -33,6 +37,9 @@ import cn.iocoder.yudao.module.cms.service.model.CmsModelFieldService;
 @RequestMapping("/cms/model-field")
 @Validated
 public class CmsModelFieldController {
+
+    @Resource
+    private CmsModelService modelService;
 
     @Resource
     private CmsModelFieldService modelFieldService;
@@ -90,5 +97,20 @@ public class CmsModelFieldController {
         ExcelUtils.write(response, "内容模型字段.xls", "数据", CmsModelFieldRespVO.class,
                         BeanUtils.toBean(list, CmsModelFieldRespVO.class));
     }
+
+
+    @GetMapping("/all")
+    @Operation(summary = "获得所有模型字段")
+    @PreAuthorize("@ss.hasPermission('cms:model-field:query')")
+    public CommonResult<List<MetaModelField>> listAllModelFields(@RequestParam Long modelId,
+                                                                 @RequestParam(required = false, defaultValue = "true") Boolean ignoreFixedField) {
+        MetaModel model = this.modelService.getMetaModel(modelId);
+        List<MetaModelField> fields = new ArrayList<>(model.getFields());
+        if (!ignoreFixedField) {
+            fields.addAll(ModelUtils.getMetaModelType(model.getModel().getOwnerType()).getFixedFields());
+        }
+        return success(fields);
+    }
+
 
 }

@@ -101,7 +101,7 @@ public class CmsHotWordGroupController {
     @PreAuthorize("@ss.hasPermission('cms:hot-word-group:query')")
     public CommonResult<List<Map<String, Object>>> getHotWordOptions() {
         Long siteId = ServletUtils.getCurrentSite();
-        List<CmsHotWordGroupDO> list = hotWordGroupService.getHotWordList(siteId);
+        List<CmsHotWordGroupDO> list = hotWordGroupService.getHotWordGroupList(siteId);
         List<Map<String, Object>> options = new ArrayList<>();
         list.forEach(g -> {
             options.add(Map.of("code", g.getCode(), "name", g.getName()));

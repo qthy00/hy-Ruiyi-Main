@@ -7,6 +7,8 @@ package cn.iocoder.yudao.framework.quartz.core.handler;
  */
 public interface JobHandler {
 
+    String BEAN_PREFIX = "ScheduledHandler_";
+
     /**
      * 执行任务
      *

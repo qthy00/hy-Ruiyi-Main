@@ -69,6 +69,11 @@ public class CmsHotWordServiceImpl implements CmsHotWordService {
     }
 
     @Override
+    public void createHotWord(CmsHotWordDO createReqVO) {
+        hotWordMapper.insert(createReqVO);
+    }
+
+    @Override
     public void updateHotWord(CmsHotWordSaveReqVO updateReqVO) {
         // 校验存在
         validateHotWordExists(updateReqVO.getId());
@@ -141,6 +146,11 @@ public class CmsHotWordServiceImpl implements CmsHotWordService {
             }
         }
         return text;
+    }
+
+    @Override
+    public List<CmsHotWordDO> selectListBySiteId(Long siteId) {
+        return hotWordMapper.selectList(CmsHotWordDO::getOwner, siteId);
     }
 
     @Override

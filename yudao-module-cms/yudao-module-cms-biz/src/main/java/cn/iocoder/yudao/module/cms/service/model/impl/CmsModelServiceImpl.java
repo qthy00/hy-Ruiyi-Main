@@ -1,14 +1,14 @@
 package cn.iocoder.yudao.module.cms.service.model.impl;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
 import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsModelFieldMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.ModelDAO;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
-import cn.iocoder.yudao.module.cms.service.model.IMetaControlType;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
-import cn.iocoder.yudao.module.cms.service.model.IModelDataService;
+import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import cn.iocoder.yudao.module.infra.api.db.DatabaseApi;
 import cn.iocoder.yudao.module.infra.api.db.dto.DBTableColumnVO;
 import cn.iocoder.yudao.module.infra.api.db.dto.DatabaseTableVO;
@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
-import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 
 import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.model.vo.*;
@@ -55,9 +54,6 @@ public class CmsModelServiceImpl implements CmsModelService {
     private DatabaseApi databaseApi;
 
     @Resource
-    private ModelUtils modelUtils;
-
-    @Resource
     private ModelDAO modelDAO;
 
 
@@ -88,7 +84,7 @@ public class CmsModelServiceImpl implements CmsModelService {
         CmsModelDO model = BeanUtils.toBean(createReqVO, CmsModelDO.class);
         model.setOwnerType(type);
         model.setOwnerId(String.valueOf(siteId));
-        IMetaModelType mmt = modelUtils.getMetaModelType(type);
+        IMetaModelType mmt = ModelUtils.getMetaModelType(type);
         // 设置表名，优先使用模型中的表名，若为空则使用默认表名
         if(model.getTableName().isEmpty()){
             model.setTableName(mmt.getDefaultTable());
@@ -136,12 +132,22 @@ public class CmsModelServiceImpl implements CmsModelService {
     }
 
     @Override
+    public void createModel(CmsModelDO createReqVO) {
+        modelMapper.insert(createReqVO);
+    }
+
+    @Override
     public void updateModel(CmsModelSaveReqVO updateReqVO) {
         // 校验存在
         validateModelExists(updateReqVO.getId());
         // 更新
         CmsModelDO updateObj = BeanUtils.toBean(updateReqVO, CmsModelDO.class);
         modelMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void updateModel(CmsModelDO updateReqVO) {
+        modelMapper.updateById(updateReqVO);
     }
 
     @Override
@@ -179,7 +185,7 @@ public class CmsModelServiceImpl implements CmsModelService {
     public CmsModelRespVO getCmsModel(Long id) {
         CmsModelDO model = getModel(id);
         if(model != null){
-            IMetaModelType mmt = modelUtils.getMetaModelType(model.getOwnerType());
+            IMetaModelType mmt = ModelUtils.getMetaModelType(model.getOwnerType());
             model.setIsDefaultTable(mmt.getDefaultTable().equals(model.getTableName()));
         }
         return BeanUtils.toBean(model, CmsModelRespVO.class);
@@ -199,7 +205,7 @@ public class CmsModelServiceImpl implements CmsModelService {
 
     @Override
     public List<String> listModelDataTables(String type) {
-        IMetaModelType mmt = modelUtils.getMetaModelType(type);
+        IMetaModelType mmt = ModelUtils.getMetaModelType(type);
         List<String> list = new ArrayList<>();
         // 数据表
         Long configId = databaseApi.getMasterDataSourceConfigId();
@@ -213,7 +219,7 @@ public class CmsModelServiceImpl implements CmsModelService {
 
     @Override
     public List<String> listModelTableFields(CmsModelRespVO model) {
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getOwnerType());
         String tableName = model.getTableName();
         if (tableName.equals(mmt.getDefaultTable())) {
             return new ArrayList<>();
@@ -274,7 +280,7 @@ public class CmsModelServiceImpl implements CmsModelService {
         //    dto.setControlType(f.getControlType());
         //    dto.setFieldType(f.getFieldType());
         //    dto.setValidations(f.getValidations());
-        //    dto.setOptions(modelUtils.getOptions(f.getOptions()));
+        //    dto.setOptions(ModelUtils.getOptions(f.getOptions()));
         //    dto.setValue(fv);
         //
         //    IMetaControlType controlType = controlTypeMap.get(IMetaControlType.BEAN_PREFIX + f.getControlType());
@@ -283,6 +289,22 @@ public class CmsModelServiceImpl implements CmsModelService {
         //    list.add(dto);
         //});
         return list;
+    }
+
+    @Override
+    public List<CmsModelDO> selectListInModelIds(Set<String> modelIdStrings) {
+        return modelMapper.selectList(new LambdaQueryWrapperX<CmsModelDO>()
+                .in(CmsModelDO::getId, modelIdStrings));
+    }
+
+    @Override
+    public Long selectCountByCode(String code) {
+        return modelMapper.selectCount(CmsModelDO::getCode ,code);
+    }
+
+    @Override
+    public void clearCache(Long id) {
+        modelDAO.delete(id);
     }
 
 }

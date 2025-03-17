@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.resource.impl;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
@@ -17,6 +18,7 @@ import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -71,6 +73,11 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         resourceMapper.insert(resource);
         // 返回
         return resource.getId();
+    }
+
+    @Override
+    public void createResource(CmsResourceDO createReqVO) {
+        resourceMapper.insert(createReqVO);
     }
 
     @Override
@@ -276,6 +283,11 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         CmsSiteDO site = this.siteService.getSite(resource.getSiteId());
         String prefix = ResourceUtils.getResourcePrefix(resource.getStorageType(), site, publishPipeCode, isPreview);
         return prefix + resource.getPath();
+    }
+
+    @Override
+    public PageResult<CmsResourceDO> selectPageByQuery(PageParam param, LambdaQueryWrapper<CmsResourceDO> q) {
+        return resourceMapper.selectPage(param, q);
     }
 
 }

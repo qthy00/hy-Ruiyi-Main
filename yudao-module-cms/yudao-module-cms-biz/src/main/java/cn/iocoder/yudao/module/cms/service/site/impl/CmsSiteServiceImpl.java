@@ -1,10 +1,11 @@
-package cn.iocoder.yudao.module.cms.service.site;
+package cn.iocoder.yudao.module.cms.service.site.impl;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.mq.producer.SiteProducer;
@@ -34,6 +35,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -216,6 +218,29 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     @Override
     public PageResult<CmsSiteDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsSiteDO> query) {
         return siteMapper.selectPage(pageParam, query);
+    }
+
+    @Override
+    public void saveSiteDefaultTemplate(SiteDefaultTemplateDTO reqVO) {
+        CmsSiteDO site = this.getSite(reqVO.getSiteId());
+        List<CmsPublishPipePropVO> publishPipeProps = reqVO.getPublishPipeProps();
+        for (CmsPublishPipePropVO ppp : publishPipeProps) {
+            Map<String, Object> sitePublishPipeProps = site.getPublishPipeProps(ppp.getCode());
+            sitePublishPipeProps.putAll(ppp.getProps());
+        }
+        this.updateById(site);
+
+        siteDAO.delete(site.getId());
+    }
+
+    @Override
+    public List<CmsSiteDO> getSiteList() {
+        return siteMapper.selectList();
+    }
+
+    @Override
+    public void clearCache(Long id) {
+        siteDAO.delete(id);
     }
 
 

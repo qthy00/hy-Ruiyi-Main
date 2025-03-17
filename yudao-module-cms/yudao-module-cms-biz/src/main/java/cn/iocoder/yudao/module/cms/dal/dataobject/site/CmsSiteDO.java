@@ -22,7 +22,7 @@ import org.apache.commons.lang3.StringUtils;
  *
  * @author 叶福东
  */
-@TableName(value = "cms_website", autoResultMap = true)
+@TableName(value = CmsSiteDO.TABLE_NAME, autoResultMap = true)
 @KeySequence("cms_website_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -31,6 +31,8 @@ import org.apache.commons.lang3.StringUtils;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CmsSiteDO extends BaseDO {
+
+    public static final String TABLE_NAME = "cms_website";
 
     /**
      * 站点ID

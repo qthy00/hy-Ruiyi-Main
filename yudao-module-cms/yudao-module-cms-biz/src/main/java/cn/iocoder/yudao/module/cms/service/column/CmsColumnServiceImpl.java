@@ -12,6 +12,7 @@ import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -163,6 +164,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         }
         // 返回
         return id;
+    }
+
+    @Override
+    public void createCatalog(CmsColumnDO createReqVO) {
+        cmsColumnMapper.insert(createReqVO);
     }
 
     @Override
@@ -322,6 +328,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         //    List<CmsSubjectSimpleRespVO> subjects = updateReqVO.getSubjects();
         //    associatedCateSubject(subjects, updateObj.getId());
         //}
+    }
+
+    @Override
+    public void updateColumnManager(CmsColumnDO updateReqVO) {
+        cmsColumnMapper.updateById(updateReqVO);
     }
 
     void checkRedirectUrl(String catalogType, String redirectUrl) {
@@ -651,6 +662,35 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             cmsColumnMapper.updateBatch(toCatalogs);
             toCatalogs.forEach(catalogCache::delete);
         }
+    }
+
+    @Override
+    public void applyDefaultTemplateToCatalog(SiteDefaultTemplateDTO reqVO) {
+        CmsSiteDO site = this.siteService.getSite(reqVO.getSiteId());
+
+        LambdaQueryWrapper<CmsColumnDO> q = new LambdaQueryWrapper<CmsColumnDO>()
+                .in(CmsColumnDO::getId, reqVO.getToCatalogIds());
+        List<CmsColumnDO> toCatalogs = cmsColumnMapper.selectList(q);
+        if (CollUtil.isNotEmpty(toCatalogs)) {
+            for (CmsColumnDO toCatalog : toCatalogs) {
+                List<CmsPublishPipePropVO> publishPipeProps = reqVO.getPublishPipeProps();
+                for (CmsPublishPipePropVO publishPipeProp : publishPipeProps) {
+                    Map<String, Object> sitePublishPipeProp = site.getPublishPipeProps()
+                            .get(publishPipeProp.getCode());
+                    Map<String, Object> catalogPublishPipeProp = toCatalog
+                            .getPublishPipeProps(publishPipeProp.getCode());
+                    publishPipeProp.getProps().keySet().forEach(key -> {
+                        catalogPublishPipeProp.put(key, sitePublishPipeProp.get(key));
+                    });
+                }
+            }
+            cmsColumnMapper.updateBatch(toCatalogs);
+        }
+    }
+
+    @Override
+    public void clearCache(CmsColumnDO catalog) {
+        catalogCache.delete(catalog);
     }
 
 

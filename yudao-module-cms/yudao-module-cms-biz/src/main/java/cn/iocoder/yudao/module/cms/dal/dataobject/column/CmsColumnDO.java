@@ -21,7 +21,7 @@ import java.util.Map;
  *      1.数据表实体类
  *      2.
  */
-@TableName(value = "cms_column_category", autoResultMap = true)
+@TableName(value = CmsColumnDO.TABLE_NAME, autoResultMap = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -32,6 +32,7 @@ public class CmsColumnDO extends BaseDO {
 
     public static final Long PARENT_ID_ROOT = 0L;
 
+    public static final String TABLE_NAME = "cms_column_category";
 
     /**
      * 栏目id

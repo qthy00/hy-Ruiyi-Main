@@ -23,7 +23,7 @@ public interface CmsHotWordService {
      * @return 编号
      */
     Long createHotWord(@Valid CmsHotWordSaveReqVO createReqVO);
-
+    void createHotWord(CmsHotWordDO createReqVO);
     /**
      * 更新热词
      *
@@ -72,4 +72,5 @@ public interface CmsHotWordService {
      */
     String replaceHotWords(String text, String owner, String[] groupCodes, String target, String replacementTemplate);
 
+    List<CmsHotWordDO> selectListBySiteId(Long siteId);
 }

@@ -79,6 +79,11 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
     }
 
     @Override
+    public void updatePageWidgetBatch(List<CmsPageWidgetDO> pageWidgets) {
+        pageWidgetMapper.updateBatch(pageWidgets);
+    }
+
+    @Override
     public void deletePageWidget(Long id) {
         // 校验存在
         validatePageWidgetExists(id);
@@ -151,6 +156,11 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
             pw.delete();
             this.pageWidgetCache.delete(pageWidget.getSiteId(), pageWidget.getCode());
         }
+    }
+
+    @Override
+    public List<CmsPageWidgetDO> selectListByQuery(LambdaQueryWrapperX<CmsPageWidgetDO> query) {
+        return pageWidgetMapper.selectList(query);
     }
 
 

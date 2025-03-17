@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.*;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
@@ -25,7 +26,7 @@ public interface CmsResourceService {
      * @return 编号
      */
     Long createResource(@Valid CmsResourceSaveReqVO createReqVO);
-
+    void createResource(@Valid CmsResourceDO createReqVO);
     /**
      * 更新CMS资源
      *
@@ -91,4 +92,5 @@ public interface CmsResourceService {
     String getResourceLink(CmsResourceDO resource, String publishPipeCode, boolean preview);
 
 
+    PageResult<CmsResourceDO> selectPageByQuery(PageParam param, LambdaQueryWrapper<CmsResourceDO> q);
 }

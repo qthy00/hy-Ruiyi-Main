@@ -4,7 +4,9 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.conditions.AbstractChainWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -61,6 +63,11 @@ public class CmsContentRelaServiceImpl implements CmsContentRelaService {
         contentRelaMapper.insertBatch(relaContents);
     }
 
+    @Override
+    public void createContentRela(CmsContentRelaDO createReqVO) {
+        contentRelaMapper.insert(createReqVO);
+    }
+
 
     @Override
     public void deleteContentRela(Long contentId, List<Long> relaContentIds) {
@@ -81,6 +88,11 @@ public class CmsContentRelaServiceImpl implements CmsContentRelaService {
         return contentRelaMapper.selectList(
                 new LambdaQueryWrapperX<CmsContentRelaDO>()
                         .eq(CmsContentRelaDO::getContentId, reqVO.getContentId()));
+    }
+
+    @Override
+    public PageResult<CmsContentRelaDO> selectPageByQuery(PageParam param, LambdaQueryWrapper<CmsContentRelaDO> q) {
+        return contentRelaMapper.selectPage(param, q);
     }
 
 

@@ -10,11 +10,13 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.K;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Type;
@@ -132,6 +134,18 @@ public class JsonUtils {
         }
     }
 
+    public static <T> T parseObject(File file, Class<T> clazz) {
+        if (ArrayUtil.isEmpty(file)) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(file, clazz);
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", file, e);
+            throw new RuntimeException(e);
+        }
+    }
+
     public static <T> T parseObject(String text, TypeReference<T> typeReference) {
         try {
             return objectMapper.readValue(text, typeReference);
@@ -178,6 +192,18 @@ public class JsonUtils {
             return objectMapper.readValue(pathNode.toString(), objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
         } catch (IOException e) {
             log.error("json parse err,json:{}", text, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static <T> List<T> parseArray(File file, Class<T> clazz) {
+        if (!file.canRead()) {
+            return new ArrayList<>();
+        }
+        try {
+            return objectMapper.readValue(file, objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", file, e);
             throw new RuntimeException(e);
         }
     }
