@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.template.impl.tag;
+package cn.iocoder.yudao.module.search.template;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;

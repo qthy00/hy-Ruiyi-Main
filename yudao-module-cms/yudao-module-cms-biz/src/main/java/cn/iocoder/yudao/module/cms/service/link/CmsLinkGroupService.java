@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.link;
 
 import java.util.*;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.link.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.link.CmsLinkGroupDO;
@@ -52,4 +54,5 @@ public interface CmsLinkGroupService {
      */
     PageResult<CmsLinkGroupDO> getLinkGroupPage(CmsLinkGroupPageReqVO pageReqVO);
 
+    PageResult<CmsLinkGroupDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsLinkGroupDO> query);
 }

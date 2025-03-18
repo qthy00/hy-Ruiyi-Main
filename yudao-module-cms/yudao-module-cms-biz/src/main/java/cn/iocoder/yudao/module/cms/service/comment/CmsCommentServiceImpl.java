@@ -1,55 +1,57 @@
 package cn.iocoder.yudao.module.cms.service.comment;
 
+import cn.iocoder.yudao.module.cms.fixed.CommentAuditStatus;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
-import cn.iocoder.yudao.module.cms.dal.mysql.comment.CmsCommentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.comment.CommentMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 
 /**
- * 用户评论 Service 实现类
+ * CMS回复 Service 实现类
  *
- * @author 叶福东
+ * @author Lilia
  */
 @Service
 @Validated
 public class CmsCommentServiceImpl implements CmsCommentService {
 
     @Resource
-    private CmsCommentMapper commentMapper;
+    private CommentMapper commentMapper;
 
     @Override
-    public Long createComment(CmsCommentSaveReqVO createReqVO) {
+    public Long createComment(CommentSaveReqVO createReqVO) {
         // 插入
-        CmsCommentDO comment = BeanUtils.toBean(createReqVO, CmsCommentDO.class);
+        CommentDO comment = BeanUtils.toBean(createReqVO, CommentDO.class);
         commentMapper.insert(comment);
         // 返回
         return comment.getId();
     }
 
     @Override
-    public void updateComment(CmsCommentSaveReqVO updateReqVO) {
+    public void updateComment(CommentSaveReqVO updateReqVO) {
         // 校验存在
         validateCommentExists(updateReqVO.getId());
         // 更新
-        CmsCommentDO updateObj = BeanUtils.toBean(updateReqVO, CmsCommentDO.class);
+        CommentDO updateObj = BeanUtils.toBean(updateReqVO, CommentDO.class);
         commentMapper.updateById(updateObj);
     }
 
     @Override
-    public void deleteComment(Long id) {
-        // 校验存在
-        validateCommentExists(id);
+    public void deleteComment(List<Long> ids) {
         // 删除
-        commentMapper.deleteById(id);
+        commentMapper.deleteByIds(ids);
     }
 
     private void validateCommentExists(Long id) {
@@ -59,13 +61,25 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     }
 
     @Override
-    public CmsCommentDO getComment(Long id) {
+    public CommentDO getComment(Long id) {
         return commentMapper.selectById(id);
     }
 
     @Override
-    public PageResult<CmsCommentDO> getCommentPage(CmsCommentPageReqVO pageReqVO) {
+    public PageResult<CommentDO> getCommentPage(CommentPageReqVO pageReqVO) {
         return commentMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void auditComment(AuditCommentReqVO reqVO) {
+        int auditStatus = YesOrNo.isYes(reqVO.getAuditFlag()) ? CommentAuditStatus.PASSED : CommentAuditStatus.NOT_PASSED;
+        List<CommentDO> list = new ArrayList<>();
+        for (Long commentId : reqVO.getCommentIds()){
+            CommentDO comment = new CommentDO().setId(commentId).setAuditStatus(auditStatus);
+            list.add(comment);
+        }
+        commentMapper.updateById(list);
     }
 
 }

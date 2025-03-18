@@ -34,8 +34,7 @@ public class SensitiveWordMonitoredDAO {
         String redisKey = formatKey(type);
         String json = stringRedisTemplate.opsForValue().get(redisKey);
         if (json != null) {
-            return JsonUtils.parseObject(json, new TypeReference<Set<String>>() {
-            });
+            return JsonUtils.parseObject(json, new TypeReference<Set<String>>() {});
         }
         synchronized (type.name()) {
             json = stringRedisTemplate.opsForValue().get(redisKey);

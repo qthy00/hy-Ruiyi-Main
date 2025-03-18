@@ -3,14 +3,12 @@ package cn.iocoder.yudao.module.search.service;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
-import cn.iocoder.yudao.module.cms.api.site.CmsSiteApi;
-import cn.iocoder.yudao.module.cms.api.site.dto.CmsSiteDTO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
-import cn.iocoder.yudao.module.search.vo.ESContent;
+import cn.iocoder.yudao.module.search.vo.ESContentVO;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -257,7 +255,7 @@ public class ContentIndexService implements CommandLineRunner {
                     .index(CmsSearchConstant.indexName(content.getSiteId().toString()))
                     .id(content.getContentEntity().getId().toString())
                     .doc(newESContentDoc(content))
-                    .docAsUpsert(true), ESContent.class);
+                    .docAsUpsert(true), ESContentVO.class);
         } catch (ElasticsearchException | IOException e) {
             AsyncTaskManager.addErrMessage(e.getMessage());
             log.error("Update es index document failed", e);

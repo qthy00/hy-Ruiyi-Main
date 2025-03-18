@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.link.CmsLinkDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.link.CmsLinkMapper;
 import cn.iocoder.yudao.module.cms.utils.SortUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.aspectj.apache.bcel.classfile.Code;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -92,6 +93,11 @@ public class CmsLinkGroupServiceImpl implements CmsLinkGroupService {
     @Override
     public PageResult<CmsLinkGroupDO> getLinkGroupPage(CmsLinkGroupPageReqVO pageReqVO) {
         return linkGroupMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public PageResult<CmsLinkGroupDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsLinkGroupDO> query) {
+        return linkGroupMapper.selectPage(pageParam, query);
     }
 
 }

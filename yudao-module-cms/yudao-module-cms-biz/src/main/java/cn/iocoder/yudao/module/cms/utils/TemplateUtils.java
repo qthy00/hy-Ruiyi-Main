@@ -103,15 +103,15 @@ public class TemplateUtils {
 
 
     public static Long evalSiteId(Environment env) throws TemplateModelException {
-        return FreeMarkerUtils.evalLongVariable(env, "Site.siteId");
+        return FreeMarkerUtils.evalLongVariable(env, "Site.id");
     }
 
     public static Long evalCatalogId(Environment env) throws TemplateModelException {
-        return FreeMarkerUtils.evalLongVariable(env, "Catalog.catalogId");
+        return FreeMarkerUtils.evalLongVariable(env, "Catalog.id");
     }
 
     public static Long evalContentId(Environment env) throws TemplateModelException {
-        return FreeMarkerUtils.evalLongVariable(env, "Content.contentId");
+        return FreeMarkerUtils.evalLongVariable(env, "Content.id");
     }
 
     /**

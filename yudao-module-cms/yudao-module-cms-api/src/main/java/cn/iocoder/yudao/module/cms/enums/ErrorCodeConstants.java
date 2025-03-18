@@ -78,7 +78,6 @@ public interface ErrorCodeConstants {
 
 
     //========== 信息管理 1_030_004_000 ==========
-    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(1_030_004_001, "用户评论不存在");
     ErrorCode FEEDBACK_NOT_EXISTS = new ErrorCode(1_030_004_002, "用户反馈不存在");
     ErrorCode INFO_ZONE_NOT_EXISTS = new ErrorCode(1_030_004_003, "专区管理不存在");
     ErrorCode CONTENT_NOT_EXISTS = new ErrorCode(1_030_004_004, "所操作的信息不存在");
@@ -93,12 +92,17 @@ public interface ErrorCodeConstants {
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_051, "试题-待确认答案表（采集数据）不存在");
 
     ErrorCode ARTICLE_NOT_EXISTS = new ErrorCode(1_030_004_101, "文章详情不存在");
+    ErrorCode DUPLICATE_PAGE_FLAG = new ErrorCode(1_030_004_101, "标签分页属性`page`不能被多次设置为true。");
+    ErrorCode PAGE_INDEX_OUT_OF_BOUNDS = new ErrorCode(1_030_004_101, "分页页码`{}`超出最大页码`{}`。");
 
     ErrorCode AUDIO_NOT_EXISTS = new ErrorCode(1_030_004_201, "音频不存在");
 
     ErrorCode VIDEO_NOT_EXISTS = new ErrorCode(1_030_004_301, "视频不存在");
 
     ErrorCode IMAGE_NOT_EXISTS = new ErrorCode(1_030_004_401, "图片不存在");
+
+
+    ErrorCode INVALID_ATTR_VALUE = new ErrorCode(1_030_004_201, "标签 <@{}> 属性值 `{}` = `{}` 数据错误。");
 
     // ========== 相关内容 1_030_004_300 ==========
     ErrorCode CONTENT_RELA_NOT_EXISTS = new ErrorCode(1_030_004_801, "相关内容不存在");
@@ -161,6 +165,7 @@ public interface ErrorCodeConstants {
     ErrorCode DYNAMIC_PAGE_NOT_EXISTS = new ErrorCode(1_030_011_001, "动态模板不存在");
     ErrorCode DYNAMIC_PAGE_DATA_CONFLICT = new ErrorCode(1_030_011_002, "数据[{}]冲突");
     ErrorCode DYNAMIC_PAGE_MAP_CONFLICT = new ErrorCode(1_030_011_003, "数据[{}]冲突");
+    ErrorCode UNSUPPORTED_DYNAMIC_PAGE_TYPE = new ErrorCode(1_030_011_004, "不支持的动态模板类型：{}");
 
 
     // ========== 异步任务 1_030_012_000 ==========
@@ -206,5 +211,10 @@ public interface ErrorCodeConstants {
 
     // ========== 自定义表单 1_030_016_000 ==========
     ErrorCode CUSTOM_FORM_NOT_EXISTS = new ErrorCode(1_030_016_001, "自定义表单不存在");
+
+
+    // ========== 评论 1_030_017_000 ==========
+    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(1_030_017_001, "评论不存在");
+    ErrorCode COMMENT_LIKE_NOT_EXISTS = new ErrorCode(1_030_017_002, "要点赞的评论不存在");
 
 }

@@ -10,10 +10,15 @@ import java.util.List;
  * @Description
  * @date 2025/2/20 17:49
  **/
-public abstract class AbstractFunc implements IFunction, TemplateMethodModelEx {@Override
-public Object exec(List args) throws TemplateModelException {
-    return exec0(args.toArray());
-}
+public abstract class AbstractFunc implements IFunction, TemplateMethodModelEx {
+    @Override
+    public Object exec(List args) throws TemplateModelException {
+        try {
+            return exec0(args.toArray());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
-    public abstract Object exec0(Object... args) throws TemplateModelException;
+    public abstract Object exec0(Object... args) throws Exception;
 }

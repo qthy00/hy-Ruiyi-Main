@@ -66,7 +66,7 @@ public class CatalogMonitoredDAO {
             }
             // 5. 缓存未命中，查询数据库
             CmsColumnDO column = cmsColumnMapper.selectOne(
-                    CmsColumnDO::getAliasName,alias,
+                    CmsColumnDO::getAlias, alias,
                     CmsColumnDO::getSiteId, siteId);
             if (column == null) {
                 throw exception(COLUMN_MANAGER_NOT_EXISTS);
@@ -84,7 +84,7 @@ public class CatalogMonitoredDAO {
     }
 
     public void setByAlias(CmsColumnDO cmsColumnDO) {
-        String redisKey = formatKey("alias", cmsColumnDO.getSiteId(), cmsColumnDO.getAliasName());
+        String redisKey = formatKey("alias", cmsColumnDO.getSiteId(), cmsColumnDO.getAlias());
         String json = JsonUtils.toJsonString(cmsColumnDO);
         stringRedisTemplate.opsForValue().set(redisKey, json);
     }
@@ -92,7 +92,7 @@ public class CatalogMonitoredDAO {
 
     public void delete(CmsColumnDO cmsColumnDO) {
         String redisKey1 = formatKey("id", cmsColumnDO.getId(), null);
-        String redisKey2 = formatKey("alias",cmsColumnDO.getSiteId(), cmsColumnDO.getAliasName());
+        String redisKey2 = formatKey("alias",cmsColumnDO.getSiteId(), cmsColumnDO.getAlias());
         stringRedisTemplate.delete(redisKey1);
         stringRedisTemplate.delete(redisKey2);
     }

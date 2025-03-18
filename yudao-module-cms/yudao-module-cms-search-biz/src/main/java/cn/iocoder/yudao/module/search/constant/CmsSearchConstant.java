@@ -24,6 +24,7 @@ public interface CmsSearchConstant {
     // 64 位指纹每段位数
     public static final int BITS_PER_SEGMENT = 16;
 
+    String IKAnalyzeType_Smart = "ik_smart";
 
     static String indexName(String uniqueId) {
         return "cc_" + uniqueId;
