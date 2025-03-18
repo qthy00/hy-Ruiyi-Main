@@ -28,6 +28,7 @@
         <module>yudao-module-cms</module>
         <module>yudao-module-hycms</module>
         <module>yudao-module-spider</module>
+        <module>yudao-module-search</module>
     </modules>
 
     <name>${project.artifactId}</name>

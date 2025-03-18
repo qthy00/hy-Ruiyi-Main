@@ -115,6 +115,13 @@
             <version>${revision}</version>
         </dependency>
 
+        <!--        Search模块。默认注释，保证编译速度-->
+        <dependency>
+            <groupId>cn.iocoder.boot</groupId>
+            <artifactId>yudao-module-search-biz</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
 <!--         内容管理系统。默认注释，保证编译速度-->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
