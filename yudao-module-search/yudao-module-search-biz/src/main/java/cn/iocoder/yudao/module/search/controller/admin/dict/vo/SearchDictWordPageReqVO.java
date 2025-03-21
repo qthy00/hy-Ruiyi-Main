@@ -15,17 +15,7 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @ToString(callSuper = true)
 public class SearchDictWordPageReqVO extends PageParam {
 
-    @Schema(description = "类型（WORD,STOP）", example = "1")
-    private String wordType;
-
     @Schema(description = "自定义词")
     private String word;
-
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
-
-    @Schema(description = "备注", example = "你说的对")
-    private String remark;
 
 }

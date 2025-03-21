@@ -5,6 +5,8 @@ import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
 import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
+import cn.iocoder.yudao.module.cms.mq.message.ContentPrivateMessage;
+import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.search.service.ContentIndexService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -60,6 +62,26 @@ public class ContentConsumer {
 
 
     @RabbitHandler
+    public void onMessage(ContentPrivateMessage message){
+        if(message == null || message.getMessageType() == null){
+            log.info("[onMessage][没有收到相关消息： ContentPrivateMessage({})]", message);
+            return;
+        }
+        switch (message.getMessageType()) {
+            case ContentPrivateMessage.TYPE_AFTER_PUBLISH:
+                if (contentIndexService.isElasticSearchUnavailable()) {
+                    return;
+                }
+                contentIndexService.createContentDoc(message.getContent());
+                break;
+            default:
+               break;
+        }
+
+    }
+
+
+    @RabbitHandler
     public void onMessage(CatalogSendMessage message){
         if(message == null || message.getMessageType() == null){
             log.info("[onMessage][没有收到相关消息： CatalogSendMessage({})]", message);
@@ -95,6 +117,11 @@ public class ContentConsumer {
                 }
                 contentIndexService.createIndex(message.getSiteId());
                 break;
+            case SiteSendMessage.TYPE_AFTER_DELETED:
+                if (contentIndexService.isElasticSearchUnavailable()) {
+                    return;
+                }
+                contentIndexService.deleteIndex(message.getSiteId());
             default:
                 log.error("[onMessage][消息内容({})]", message);
                 break;

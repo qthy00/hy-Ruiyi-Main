@@ -73,31 +73,25 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.TEMPLATE_EMPT
 @RequiredArgsConstructor
 public class CmsPublishServiceImpl implements CmsPublishService, ApplicationContextAware {
 
-    @Resource
-    private CmsSiteService siteService;
-    @Resource
-    private CmsColumnService catalogService;
-    @Resource
-    private CmsContentService contentService;
 
-    @Resource
-    private CmsTemplateService templateService;
+    private final CmsSiteService siteService;
 
-    @Resource
-    private CmsPublishPipeService publishPipeService;
+    private final CmsColumnService catalogService;
 
-    @Resource
-    private StaticizeService staticizeService;
+    private final CmsContentService contentService;
 
-    @Resource
-    private  AsyncTaskManager asyncTaskManager;
+    private final CmsTemplateService templateService;
+
+    private final CmsPublishPipeService publishPipeService;
+
+    private final StaticizeService staticizeService;
+
+    private final AsyncTaskManager asyncTaskManager;
 
     private final IPublishStrategy publishStrategy;
 
-    @Resource
-    private ContentProducer contentProducer;
+    private final ContentProducer contentProducer;
 
-    private ApplicationContext applicationContext;
 
     @Override
     public String getSitePageData(CmsSiteDO site, IInternalDataType.RequestData requestData)
@@ -427,7 +421,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
                 catalogIds.add(cmsContent.getCatalogId());
                 if (content.publish()) {
-                    contentProducer.sendContentCreated(contentType, content);
+                    contentProducer.sendContentPublish(content);
                 }
             }
             // 发布关联栏目：内容所属栏目及其所有父级栏目

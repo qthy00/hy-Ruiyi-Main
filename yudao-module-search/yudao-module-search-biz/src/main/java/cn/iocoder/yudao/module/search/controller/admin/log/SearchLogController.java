@@ -38,38 +38,15 @@ public class SearchLogController {
     @Resource
     private SearchLogService logService;
 
-    @PostMapping("/create")
-    @Operation(summary = "创建搜索日志")
-    @PreAuthorize("@ss.hasPermission('search:log:create')")
-    public CommonResult<Long> createLog(@Valid @RequestBody SearchLogSaveReqVO createReqVO) {
-        return success(logService.createLog(createReqVO));
-    }
-
-    @PutMapping("/update")
-    @Operation(summary = "更新搜索日志")
-    @PreAuthorize("@ss.hasPermission('search:log:update')")
-    public CommonResult<Boolean> updateLog(@Valid @RequestBody SearchLogSaveReqVO updateReqVO) {
-        logService.updateLog(updateReqVO);
-        return success(true);
-    }
-
     @DeleteMapping("/delete")
     @Operation(summary = "删除搜索日志")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('search:log:delete')")
-    public CommonResult<Boolean> deleteLog(@RequestParam("id") Long id) {
-        logService.deleteLog(id);
+    public CommonResult<Boolean> deleteLog(@RequestParam("ids") List<Long> ids) {
+        logService.deleteLog(ids);
         return success(true);
     }
 
-    @GetMapping("/get")
-    @Operation(summary = "获得搜索日志")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('search:log:query')")
-    public CommonResult<SearchLogRespVO> getLog(@RequestParam("id") Long id) {
-        SearchLogDO log = logService.getLog(id);
-        return success(BeanUtils.toBean(log, SearchLogRespVO.class));
-    }
 
     @GetMapping("/page")
     @Operation(summary = "获得搜索日志分页")
@@ -79,17 +56,5 @@ public class SearchLogController {
         return success(BeanUtils.toBean(pageResult, SearchLogRespVO.class));
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出搜索日志 Excel")
-    @PreAuthorize("@ss.hasPermission('search:log:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportLogExcel(@Valid SearchLogPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<SearchLogDO> list = logService.getLogPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "搜索日志.xls", "数据", SearchLogRespVO.class,
-                        BeanUtils.toBean(list, SearchLogRespVO.class));
-    }
 
 }

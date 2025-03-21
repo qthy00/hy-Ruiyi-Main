@@ -19,14 +19,8 @@ public interface SearchWordMapper extends BaseMapperX<SearchWordDO> {
 
     default PageResult<SearchWordDO> selectPage(SearchWordPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SearchWordDO>()
-                .eqIfPresent(SearchWordDO::getWord, reqVO.getWord())
-                .eqIfPresent(SearchWordDO::getSearchTotal, reqVO.getSearchTotal())
-                .eqIfPresent(SearchWordDO::getTopFlag, reqVO.getTopFlag())
-                .betweenIfPresent(SearchWordDO::getTopDate, reqVO.getTopDate())
-                .eqIfPresent(SearchWordDO::getSource, reqVO.getSource())
-                .betweenIfPresent(SearchWordDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(SearchWordDO::getRemark, reqVO.getRemark())
-                .orderByDesc(SearchWordDO::getId));
+                .likeIfPresent(SearchWordDO::getWord, reqVO.getWord())
+                .orderByDesc(SearchWordDO::getTopFlag, SearchWordDO::getSearchTotal));
     }
 
 }

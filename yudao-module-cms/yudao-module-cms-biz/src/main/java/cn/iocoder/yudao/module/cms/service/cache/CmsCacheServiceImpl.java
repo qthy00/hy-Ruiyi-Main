@@ -1,9 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.cache;
 
-import cn.iocoder.yudao.framework.redis.config.YudaoRedisAutoConfiguration;
 import jakarta.annotation.Resource;
-import org.apache.poi.ss.formula.functions.T;
-import org.springframework.data.redis.core.ListOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;

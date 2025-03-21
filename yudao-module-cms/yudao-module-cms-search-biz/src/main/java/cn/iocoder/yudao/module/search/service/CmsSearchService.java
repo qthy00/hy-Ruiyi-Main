@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.search.service;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO;
-import cn.iocoder.yudao.module.search.vo.CmsQuestionDoc;
+import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
 import jakarta.validation.Valid;
 
 import java.io.IOException;

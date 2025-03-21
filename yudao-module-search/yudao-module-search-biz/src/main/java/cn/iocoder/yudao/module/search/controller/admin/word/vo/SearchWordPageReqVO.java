@@ -18,24 +18,4 @@ public class SearchWordPageReqVO extends PageParam {
     @Schema(description = "搜索词")
     private String word;
 
-    @Schema(description = "历史总搜索次数")
-    private Long searchTotal;
-
-    @Schema(description = "置顶标识")
-    private Long topFlag;
-
-    @Schema(description = "置顶结束时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] topDate;
-
-    @Schema(description = "来源标识，例如：cms:siteId")
-    private String source;
-
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
-
-    @Schema(description = "备注", example = "你猜")
-    private String remark;
-
 }

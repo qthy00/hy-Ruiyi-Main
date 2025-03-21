@@ -19,10 +19,7 @@ public interface SearchDictWordMapper extends BaseMapperX<SearchDictWordDO> {
 
     default PageResult<SearchDictWordDO> selectPage(SearchDictWordPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SearchDictWordDO>()
-                .eqIfPresent(SearchDictWordDO::getWordType, reqVO.getWordType())
-                .eqIfPresent(SearchDictWordDO::getWord, reqVO.getWord())
-                .betweenIfPresent(SearchDictWordDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(SearchDictWordDO::getRemark, reqVO.getRemark())
+                .likeIfPresent(SearchDictWordDO::getWord, reqVO.getWord())
                 .orderByDesc(SearchDictWordDO::getId));
     }
 

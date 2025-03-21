@@ -13,8 +13,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *
  * @author Lilia
  */
-@TableName("cms_catalog_content_stat")
-@KeySequence("cms_catalog_content_stat_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName(CmsCatalogContentStatDO.TABLE_NAME)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -23,15 +22,24 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @AllArgsConstructor
 public class CmsCatalogContentStatDO extends BaseDO {
 
+    public final static String TABLE_NAME = "cms_catalog_content_stat";
+
+
     /**
      * 栏目ID
      */
-    @TableId
+    @TableId(value = "catalog_id", type = IdType.INPUT)
     private Long catalogId;
     /**
      * 站点ID
      */
     private Long siteId;
+
+    @TableField(exist = false)
+    private Long parentId;
+
+    @TableField(exist = false)
+    private String name;
     /**
      * 初稿内容数
      */

@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
 import java.util.*;
@@ -41,35 +40,19 @@ public class SearchIndexModelController {
     @PostMapping("/create")
     @Operation(summary = "创建索引模型")
     @PreAuthorize("@ss.hasPermission('search:index-model:create')")
-    public CommonResult<Long> createIndexModel(@Valid @RequestBody SearchIndexModelSaveReqVO createReqVO) {
+    public CommonResult<Long> createIndexModel(@Valid @RequestBody SearchModelReqVO createReqVO) {
         return success(indexModelService.createIndexModel(createReqVO));
-    }
-
-    @PutMapping("/update")
-    @Operation(summary = "更新索引模型")
-    @PreAuthorize("@ss.hasPermission('search:index-model:update')")
-    public CommonResult<Boolean> updateIndexModel(@Valid @RequestBody SearchIndexModelSaveReqVO updateReqVO) {
-        indexModelService.updateIndexModel(updateReqVO);
-        return success(true);
     }
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除索引模型")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('search:index-model:delete')")
-    public CommonResult<Boolean> deleteIndexModel(@RequestParam("id") Long id) {
-        indexModelService.deleteIndexModel(id);
+    public CommonResult<Boolean> deleteIndexModel(@RequestParam("ids") List<Long> ids) {
+        indexModelService.deleteIndexModel(ids);
         return success(true);
     }
 
-    @GetMapping("/get")
-    @Operation(summary = "获得索引模型")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('search:index-model:query')")
-    public CommonResult<SearchIndexModelRespVO> getIndexModel(@RequestParam("id") Long id) {
-        SearchIndexModelDO indexModel = indexModelService.getIndexModel(id);
-        return success(BeanUtils.toBean(indexModel, SearchIndexModelRespVO.class));
-    }
 
     @GetMapping("/page")
     @Operation(summary = "获得索引模型分页")
@@ -79,17 +62,5 @@ public class SearchIndexModelController {
         return success(BeanUtils.toBean(pageResult, SearchIndexModelRespVO.class));
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出索引模型 Excel")
-    @PreAuthorize("@ss.hasPermission('search:index-model:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportIndexModelExcel(@Valid SearchIndexModelPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<SearchIndexModelDO> list = indexModelService.getIndexModelPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "索引模型.xls", "数据", SearchIndexModelRespVO.class,
-                        BeanUtils.toBean(list, SearchIndexModelRespVO.class));
-    }
 
 }

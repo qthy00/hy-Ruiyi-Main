@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.search.controller.admin.dict.vo.*;
 import cn.iocoder.yudao.module.search.dal.dataobject.dict.SearchDictWordDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import jakarta.validation.constraints.NotEmpty;
 
 /**
  * 自定义词词库 Service 接口
@@ -20,21 +21,14 @@ public interface SearchDictWordService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createDictWord(@Valid SearchDictWordSaveReqVO createReqVO);
-
-    /**
-     * 更新自定义词词库
-     *
-     * @param updateReqVO 更新信息
-     */
-    void updateDictWord(@Valid SearchDictWordSaveReqVO updateReqVO);
+    void batchAddDictWords(@Valid SearchDictWordSaveReqVO createReqVO);
 
     /**
      * 删除自定义词词库
      *
-     * @param id 编号
+     * @param ids 编号
      */
-    void deleteDictWord(Long id);
+    void deleteDictWord(List<Long> ids);
 
     /**
      * 获得自定义词词库
@@ -51,5 +45,10 @@ public interface SearchDictWordService {
      * @return 自定义词词库分页
      */
     PageResult<SearchDictWordDO> getDictWordPage(SearchDictWordPageReqVO pageReqVO);
+    /**
+     * 词库变更标识
+     */
+    String getLastModified(String wordType);
 
+    List<SearchDictWordDO> selectListByType(@NotEmpty String type);
 }

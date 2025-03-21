@@ -1,21 +1,18 @@
 package cn.iocoder.yudao.module.search.service.stat;
 
-import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import cn.iocoder.yudao.module.search.controller.admin.stat.vo.*;
+import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.module.search.dal.dataobject.stat.SearchWordHourStatDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
+import cn.iocoder.yudao.module.search.dal.dataobject.word.SearchWordDO;
 import cn.iocoder.yudao.module.search.dal.mysql.stat.SearchWordHourStatMapper;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
-import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.search.enums.ErrorCodeConstants.*;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 搜索词小时统计数据 Service 实现类
@@ -24,51 +21,40 @@ import static cn.iocoder.yudao.module.search.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@RequiredArgsConstructor
 public class SearchWordHourStatServiceImpl implements SearchWordHourStatService {
 
-    @Resource
-    private SearchWordHourStatMapper wordHourStatMapper;
+    private final SearchWordHourStatMapper searchWordHourStatMapper;
+
+    private final StringRedisTemplate stringRedisTemplate;
+
+    private final AsyncTaskManager asyncTaskManager;
+
+    private static final String CACHE_PREFIX = "search:word:hour:";
+
 
     @Override
-    public Long createWordHourStat(SearchWordHourStatSaveReqVO createReqVO) {
-        // 插入
-        SearchWordHourStatDO wordHourStat = BeanUtils.toBean(createReqVO, SearchWordHourStatDO.class);
-        wordHourStatMapper.insert(wordHourStat);
-        // 返回
-        return wordHourStat.getId();
+    public void handleSearchLog(SearchWordDO wordStat, LocalDateTime evtTime) {
+        this.asyncTaskManager.execute(() -> {
+            // redis 小时检索数+1
+            // 构造 Redis Key (基于小时)
+            String cacheKey = CACHE_PREFIX + evtTime.format(DateUtils.FORMAT_YYYYMMDDHH);
+            // 获取单词 ID
+            String wordId = wordStat.getId().toString();
+            // Redis Hash 结构中，该 wordId 的计数 +1
+            stringRedisTemplate.opsForHash().increment(cacheKey, wordId, 1);
+        });
     }
 
     @Override
-    public void updateWordHourStat(SearchWordHourStatSaveReqVO updateReqVO) {
-        // 校验存在
-        validateWordHourStatExists(updateReqVO.getId());
-        // 更新
-        SearchWordHourStatDO updateObj = BeanUtils.toBean(updateReqVO, SearchWordHourStatDO.class);
-        wordHourStatMapper.updateById(updateObj);
+    public List<SearchWordHourStatDO> getListByQuery(LambdaQueryWrapper<SearchWordHourStatDO> wrapper) {
+        return searchWordHourStatMapper.selectList(wrapper);
     }
 
     @Override
-    public void deleteWordHourStat(Long id) {
-        // 校验存在
-        validateWordHourStatExists(id);
-        // 删除
-        wordHourStatMapper.deleteById(id);
-    }
-
-    private void validateWordHourStatExists(Long id) {
-        if (wordHourStatMapper.selectById(id) == null) {
-            throw exception(WORD_HOUR_STAT_NOT_EXISTS);
-        }
-    }
-
-    @Override
-    public SearchWordHourStatDO getWordHourStat(Long id) {
-        return wordHourStatMapper.selectById(id);
-    }
-
-    @Override
-    public PageResult<SearchWordHourStatDO> getWordHourStatPage(SearchWordHourStatPageReqVO pageReqVO) {
-        return wordHourStatMapper.selectPage(pageReqVO);
+    public void deleteWordHourStat(List<Long> ids) {
+        searchWordHourStatMapper.delete(new LambdaQueryWrapper<SearchWordHourStatDO>()
+                .in(SearchWordHourStatDO::getWordId, ids));
     }
 
 }

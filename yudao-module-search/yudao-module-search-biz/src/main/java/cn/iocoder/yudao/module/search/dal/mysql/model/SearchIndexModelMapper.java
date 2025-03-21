@@ -20,9 +20,7 @@ public interface SearchIndexModelMapper extends BaseMapperX<SearchIndexModelDO> 
     default PageResult<SearchIndexModelDO> selectPage(SearchIndexModelPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SearchIndexModelDO>()
                 .likeIfPresent(SearchIndexModelDO::getName, reqVO.getName())
-                .eqIfPresent(SearchIndexModelDO::getCode, reqVO.getCode())
-                .betweenIfPresent(SearchIndexModelDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(SearchIndexModelDO::getRemark, reqVO.getRemark())
+                .likeIfPresent(SearchIndexModelDO::getCode, reqVO.getCode())
                 .orderByDesc(SearchIndexModelDO::getId));
     }
 

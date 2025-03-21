@@ -35,9 +35,19 @@ public class SearchIndexModelDO extends BaseDO {
      * 模型唯一标识编码，索引名
      */
     private String code;
+    /*
+     * 搜索类型
+     */
+    private String type;
     /**
      * 备注
      */
     private String remark;
+
+    /*
+     * 模型字段列表
+     */
+    @TableField(exist = false)
+    private List<SearchIndexModelFieldDO> fields;
 
 }

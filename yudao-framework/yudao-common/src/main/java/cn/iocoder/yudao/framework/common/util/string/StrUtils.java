@@ -449,4 +449,11 @@ public class StrUtils{
     }
 
 
+    public static String appendIfNotEmpty(String str, String value, String appendStr) {
+        if (isNotEmpty(value)) {
+            str += appendStr;
+        }
+        return str;
+    }
+
 }

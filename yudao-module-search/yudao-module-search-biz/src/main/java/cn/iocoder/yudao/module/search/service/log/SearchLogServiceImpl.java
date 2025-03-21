@@ -1,10 +1,20 @@
 package cn.iocoder.yudao.module.search.service.log;
 
+import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.search.dal.dataobject.word.SearchWordDO;
+import cn.iocoder.yudao.module.search.service.stat.SearchWordHourStatService;
+import cn.iocoder.yudao.module.search.service.word.SearchWordService;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import cn.iocoder.yudao.module.search.controller.admin.log.vo.*;
 import cn.iocoder.yudao.module.search.dal.dataobject.log.SearchLogDO;
@@ -24,47 +34,48 @@ import static cn.iocoder.yudao.module.search.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@RequiredArgsConstructor
 public class SearchLogServiceImpl implements SearchLogService {
 
-    @Resource
-    private SearchLogMapper logMapper;
+
+    private final SearchLogMapper logMapper;
+
+    private final AsyncTaskManager asyncTaskManager;
+
+    private final SearchWordService searchWordStatService;
+
+    private final SearchWordHourStatService searchWordHourStatService;
 
     @Override
-    public Long createLog(SearchLogSaveReqVO createReqVO) {
-        // 插入
-        SearchLogDO log = BeanUtils.toBean(createReqVO, SearchLogDO.class);
-        logMapper.insert(log);
-        // 返回
-        return log.getId();
+    public void addSearchLog(String source, String query, HttpServletRequest request) {
+        final String userAgent = ServletUtils.getUserAgent(request);
+        final String ip = ServletUtils.getClientIP();
+        final String referer = ServletUtils.getReferer(request);
+        final LocalDateTime logTime = LocalDateTime.now();
+        asyncTaskManager.execute(() -> {
+            SearchLogDO sLog = new SearchLogDO();
+            sLog.setId(IdUtils.getSnowflakeId());
+            sLog.setWord(query);
+            sLog.setIp(ip);
+            sLog.setLocation(IP2RegionUtils.ip2Region(ip));
+            sLog.setUserAgent(userAgent);
+            sLog.setReferer(referer);
+            sLog.setClientType(ServletUtils.getDeviceType(userAgent));
+            sLog.setSource(source);
+            logMapper.insert(sLog);
+
+            SearchWordDO searchWord = searchWordStatService.getSearchWord(sLog.getWord(), sLog.getSource());
+            searchWordStatService.increaseSearchCount(searchWord);
+            searchWordHourStatService.handleSearchLog(searchWord, sLog.getCreateTime());
+        });
     }
 
     @Override
-    public void updateLog(SearchLogSaveReqVO updateReqVO) {
-        // 校验存在
-        validateLogExists(updateReqVO.getId());
-        // 更新
-        SearchLogDO updateObj = BeanUtils.toBean(updateReqVO, SearchLogDO.class);
-        logMapper.updateById(updateObj);
-    }
-
-    @Override
-    public void deleteLog(Long id) {
-        // 校验存在
-        validateLogExists(id);
+    public void deleteLog(List<Long> ids) {
         // 删除
-        logMapper.deleteById(id);
+        logMapper.deleteByIds(ids);
     }
 
-    private void validateLogExists(Long id) {
-        if (logMapper.selectById(id) == null) {
-            throw exception(LOG_NOT_EXISTS);
-        }
-    }
-
-    @Override
-    public SearchLogDO getLog(Long id) {
-        return logMapper.selectById(id);
-    }
 
     @Override
     public PageResult<SearchLogDO> getLogPage(SearchLogPageReqVO pageReqVO) {

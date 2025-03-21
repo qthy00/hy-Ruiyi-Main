@@ -18,26 +18,4 @@ public class SearchLogPageReqVO extends PageParam {
     @Schema(description = "搜索词")
     private String word;
 
-    @Schema(description = "Header:UserAgent")
-    private String userAgent;
-
-    @Schema(description = "IP地址")
-    private String ip;
-
-    @Schema(description = "Header:Referer")
-    private String referer;
-
-    @Schema(description = "搜索客户端类型", example = "2")
-    private String clientType;
-
-    @Schema(description = "来源")
-    private String source;
-
-    @Schema(description = "属地")
-    private String location;
-
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
-
 }

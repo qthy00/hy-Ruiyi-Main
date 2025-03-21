@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
 import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
 import cn.iocoder.yudao.module.cms.mq.dto.MqExtendEntityDTO;
+import cn.iocoder.yudao.module.cms.mq.message.ContentPrivateMessage;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.content.impl.AbstractContent;
@@ -110,4 +111,19 @@ public class ContentProducer {
         rabbitTemplate.convertAndSend(ContentSendMessage.EXCHANGE, "", message);
     }
 
+    public void sendContentPublish(IContent<?> content) {
+        Long tenantId = TenantContextHolder.getTenantId();
+        ContentPrivateMessage message = new ContentPrivateMessage();
+        message.setContent(content);
+        message.setTenantId(tenantId);
+        message.setMessageType(ContentPrivateMessage.TYPE_AFTER_PUBLISH);
+
+        ContentSendMessage message2 = new ContentSendMessage();
+        MqContentDTO dto = BeanUtils.toBean(content.getContentEntity(), MqContentDTO.class);
+        message2.setContent(dto);
+        message2.setMessageType(ContentSendMessage.TYPE_AFTER_PUBLISH);
+        message2.setTenantId(tenantId);
+        rabbitTemplate.convertAndSend(ContentSendMessage.EXCHANGE, "", message);
+        rabbitTemplate.convertAndSend(ContentSendMessage.EXCHANGE, "", message2);
+    }
 }

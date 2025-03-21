@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.Getter;
@@ -53,6 +54,11 @@ public class JsonUtils {
      */
     public static void init(ObjectMapper objectMapper) {
         JsonUtils.objectMapper = objectMapper;
+    }
+
+
+    public static ObjectNode objectNode() {
+        return objectMapper.createObjectNode();
     }
 
     @SneakyThrows
@@ -288,5 +294,7 @@ public class JsonUtils {
             throw new RuntimeException(e);
         }
     }
+
+
 
 }

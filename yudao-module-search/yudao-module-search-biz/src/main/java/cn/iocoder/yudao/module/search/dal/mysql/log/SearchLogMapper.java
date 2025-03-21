@@ -19,14 +19,7 @@ public interface SearchLogMapper extends BaseMapperX<SearchLogDO> {
 
     default PageResult<SearchLogDO> selectPage(SearchLogPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SearchLogDO>()
-                .eqIfPresent(SearchLogDO::getWord, reqVO.getWord())
-                .eqIfPresent(SearchLogDO::getUserAgent, reqVO.getUserAgent())
-                .eqIfPresent(SearchLogDO::getIp, reqVO.getIp())
-                .eqIfPresent(SearchLogDO::getReferer, reqVO.getReferer())
-                .eqIfPresent(SearchLogDO::getClientType, reqVO.getClientType())
-                .eqIfPresent(SearchLogDO::getSource, reqVO.getSource())
-                .eqIfPresent(SearchLogDO::getLocation, reqVO.getLocation())
-                .betweenIfPresent(SearchLogDO::getCreateTime, reqVO.getCreateTime())
+                .likeIfPresent(SearchLogDO::getWord, reqVO.getWord())
                 .orderByDesc(SearchLogDO::getId));
     }
 

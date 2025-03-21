@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.cms.api.question.dto.QuestionDto;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO;
 import cn.iocoder.yudao.module.search.dal.redis.dto.CmsQuestionRedisDAO;
 import cn.iocoder.yudao.module.infra.tools.string.SimHashUtil;
-import cn.iocoder.yudao.module.search.vo.CmsQuestionDoc;
+import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;

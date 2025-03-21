@@ -10,15 +10,13 @@ import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO;
 import cn.iocoder.yudao.module.search.service.CmsSearchService;
 import cn.iocoder.yudao.module.search.service.ContentIndexService;
-import cn.iocoder.yudao.module.search.vo.CmsQuestionDoc;
+import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

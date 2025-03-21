@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.search.constant.CmsSearchConstant;
+import cn.iocoder.yudao.module.search.enums.SearchConstants;
 import cn.iocoder.yudao.module.search.vo.ESContentVO;
 import cn.iocoder.yudao.module.staticize.enums.TagAttrDataType;
 import cn.iocoder.yudao.module.staticize.tag.AbstractListTag;
@@ -97,7 +98,7 @@ public class CmsSearchContentTag extends AbstractListTag {
                                                 if (SearchMode.isFullText(mode)) {
                                                     b.must(must -> must
                                                             .multiMatch(match -> match
-                                                                    .analyzer(CmsSearchConstant.IKAnalyzeType_Smart)
+                                                                    .analyzer(SearchConstants.IKAnalyzeType_Smart)
                                                                     .fields("title^10", "fullText^1")
                                                                     .query(query)
                                                             )

@@ -130,18 +130,6 @@ public class ContentIndexService implements CommandLineRunner {
 
     }
 
-    /**
-     * 删除内容索引
-     */
-    public void deleteContentDoc(Long siteId, List<Long> contentIds) throws ElasticsearchException, IOException{
-        createIndex(siteId);
-        List<BulkOperation> bulkOperationList = contentIds.stream().map(contentId -> BulkOperation
-                .of(b -> b.delete(dq -> dq
-                        .index(CmsSearchConstant.indexName(siteId.toString()))
-                        .id(contentId.toString())
-                ))).toList();
-        this.esClient.bulk(bulk -> bulk.operations(bulkOperationList));
-    }
 
 
 
@@ -259,6 +247,33 @@ public class ContentIndexService implements CommandLineRunner {
         } catch (ElasticsearchException | IOException e) {
             AsyncTaskManager.addErrMessage(e.getMessage());
             log.error("Update es index document failed", e);
+        }
+    }
+
+    /**
+     * 删除内容索引
+     */
+    public void deleteContentDoc(Long siteId, List<Long> contentIds) throws ElasticsearchException, IOException{
+        createIndex(siteId);
+        List<BulkOperation> bulkOperationList = contentIds.stream().map(contentId -> BulkOperation
+                .of(b -> b.delete(dq -> dq
+                        .index(CmsSearchConstant.indexName(siteId.toString()))
+                        .id(contentId.toString())
+                ))).toList();
+        this.esClient.bulk(bulk -> bulk.operations(bulkOperationList));
+    }
+
+
+    public void deleteIndex(Long siteId) {
+        String indexName = CmsSearchConstant.indexName(siteId.toString());
+        try {
+            boolean exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+            if (exists) {
+                return;
+            }
+            esClient.indices().delete(fn -> fn.index(indexName));
+        } catch (IOException e) {
+            log.error("Delete elasticsearch index failed: {}", indexName, e);
         }
     }
 }
