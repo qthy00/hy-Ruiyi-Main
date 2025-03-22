@@ -1,12 +1,13 @@
 package cn.iocoder.yudao.module.member.dal.redis;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
-import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberCacheVO;
+
 import cn.iocoder.yudao.module.member.dal.dataobject.stat.MemberStatDataDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import cn.iocoder.yudao.module.member.dal.mysql.stat.MemberStatDataMapper;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
-import cn.iocoder.yudao.module.member.service.stat.IMemberStatData;
+import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.stat.IMemberStatData;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;

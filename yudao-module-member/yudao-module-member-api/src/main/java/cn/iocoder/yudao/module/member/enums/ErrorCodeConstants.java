@@ -71,6 +71,7 @@ public interface ErrorCodeConstants {
 
 
     ErrorCode MEMBER_STAT_DATA_NOT_EXISTS = new ErrorCode(1_004_015_003, "用户统计数据不存在");
+    ErrorCode UNSUPPORTED_LEVEL_TYPE = new ErrorCode(1_004_015_004, "不支持的等级类型：{}");
 
 
 

@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.member.controller.admin.user.vo;
+package cn.iocoder.yudao.module.member.dto;
 
 /**
  * @author Lilia

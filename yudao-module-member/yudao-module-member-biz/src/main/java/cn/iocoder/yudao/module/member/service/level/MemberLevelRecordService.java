@@ -34,4 +34,5 @@ public interface MemberLevelRecordService {
      */
     void createLevelRecord(MemberLevelRecordDO levelRecord);
 
+    MemberLevelRecordDO getLevelByType(Long memberId, String levelType);
 }

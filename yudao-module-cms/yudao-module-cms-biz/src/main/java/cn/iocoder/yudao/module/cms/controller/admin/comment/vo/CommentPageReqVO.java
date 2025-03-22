@@ -15,6 +15,9 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @ToString(callSuper = true)
 public class CommentPageReqVO extends PageParam {
 
+    @Schema(description = "评论ID")
+    private String commentId;
+
     @Schema(description = "评论用户ID", example = "2191")
     private Long uid;
 
@@ -27,7 +30,6 @@ public class CommentPageReqVO extends PageParam {
     @Schema(description = "评论审核状态", example = "2")
     private Integer auditStatus;
 
-    @Schema(description = "评论ID")
-    private String commentId;
+
 
 }

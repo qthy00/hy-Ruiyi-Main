@@ -20,7 +20,7 @@ public interface CommentMapper extends BaseMapperX<CommentDO> {
     default PageResult<CommentDO> selectPage(CommentPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CommentDO>()
                 .eqIfPresent(CommentDO::getUid, reqVO.getUid())
-                .eqIfPresent(CommentDO::getParentId, reqVO.getCommentId())
+                .eqIfPresent(CommentDO::getParentId, 0L)
                 .eqIfPresent(CommentDO::getSourceType, reqVO.getSourceType())
                 .eqIfPresent(CommentDO::getSourceId, reqVO.getSourceId())
                 .eqIfPresent(CommentDO::getAuditStatus, reqVO.getAuditStatus())

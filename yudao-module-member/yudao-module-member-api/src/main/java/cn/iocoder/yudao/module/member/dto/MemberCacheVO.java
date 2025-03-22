@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.member.controller.admin.user.vo;
+package cn.iocoder.yudao.module.member.dto;
 
 import lombok.Data;
 
@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * @author Lilia
  * @Description
- * @date 2025/3/4 18:23
+ * @date 2025/3/22 09:52
  **/
 @Data
 public class MemberCacheVO {

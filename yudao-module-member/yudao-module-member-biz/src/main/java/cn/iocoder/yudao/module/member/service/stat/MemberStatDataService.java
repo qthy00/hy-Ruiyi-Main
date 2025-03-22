@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.member.service.stat;
 
-import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberCacheVO;
+
+import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 
 /**
  * @author Lilia

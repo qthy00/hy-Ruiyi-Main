@@ -17,7 +17,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
 @Mapper
 public interface CommentLikeMapper extends BaseMapperX<CommentLikeDO> {
 
-    default PageResult<CommentLikeDO> selectPage(CommentLikePageReqVO reqVO) {
+    default PageResult<CommentLikeDO> selectPage(CommentPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CommentLikeDO>()
                 .eqIfPresent(CommentLikeDO::getCommentId, reqVO.getCommentId())
                 .eqIfPresent(CommentLikeDO::getUid, reqVO.getUid())

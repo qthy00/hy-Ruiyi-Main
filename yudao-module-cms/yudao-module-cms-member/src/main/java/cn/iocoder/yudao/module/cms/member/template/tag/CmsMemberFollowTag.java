@@ -18,8 +18,9 @@ package cn.iocoder.yudao.module.cms.member.template.tag;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
-import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberCacheVO;
+
 import cn.iocoder.yudao.module.member.dal.dataobject.follow.FollowDO;
+import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.follow.FollowService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.staticize.enums.TagAttrDataType;

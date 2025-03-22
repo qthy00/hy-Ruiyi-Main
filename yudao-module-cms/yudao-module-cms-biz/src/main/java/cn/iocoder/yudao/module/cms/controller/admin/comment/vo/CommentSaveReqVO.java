@@ -21,7 +21,6 @@ public class CommentSaveReqVO {
     private Long parentId;
 
     @Schema(description = "回复用户ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "8642")
-    @NotNull(message = "回复用户ID不能为空")
     private Long replyUid;
 
     @Schema(description = "回复数", requiredMode = Schema.RequiredMode.REQUIRED, example = "16313")
@@ -49,7 +48,6 @@ public class CommentSaveReqVO {
     private Integer auditStatus;
 
     @Schema(description = "IP地址", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "IP地址不能为空")
     private String ip;
 
     @Schema(description = "属地")

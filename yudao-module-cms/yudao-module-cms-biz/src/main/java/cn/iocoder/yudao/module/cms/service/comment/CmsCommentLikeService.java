@@ -48,6 +48,6 @@ public interface CmsCommentLikeService {
      * @param pageReqVO 分页查询
      * @return CMS回复点赞分页
      */
-    PageResult<CommentLikeDO> getCommentLikePage(CommentLikePageReqVO pageReqVO);
+    PageResult<CommentLikeDO> getCommentLikePage(CommentPageReqVO pageReqVO);
 
 }

@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.member.dal.dataobject.level;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
@@ -40,7 +41,7 @@ public class MemberLevelDO extends BaseDO {
     /**
      * 升级经验
      */
-    private Integer experience;
+    private Long experience;
     /**
      * 享受折扣
      */
@@ -60,5 +61,16 @@ public class MemberLevelDO extends BaseDO {
      * 枚举 {@link CommonStatusEnum}
      */
     private Integer status;
+
+    /**
+     * 等级类型
+     */
+    private String levelType;
+
+    /**
+     * 积分类型名称
+     */
+    @TableField(exist = false)
+    private String levelTypeName;
 
 }

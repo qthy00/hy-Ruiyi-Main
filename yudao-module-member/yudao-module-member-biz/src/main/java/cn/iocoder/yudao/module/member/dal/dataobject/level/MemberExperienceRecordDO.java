@@ -59,6 +59,16 @@ public class MemberExperienceRecordDO extends BaseDO {
     /**
      * 变更后的经验
      */
-    private Integer totalExperience;
+    private Long totalExperience;
+
+    /**
+     * 操作项关联等级类型
+     */
+    private String levelType;
+
+    /**
+     * 变更后等级
+     */
+    private Integer level;
 
 }

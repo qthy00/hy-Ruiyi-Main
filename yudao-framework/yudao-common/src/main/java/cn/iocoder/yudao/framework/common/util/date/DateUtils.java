@@ -212,5 +212,23 @@ public class DateUtils{
         throw new IllegalArgumentException("无法解析的日期格式: " + dateStr);
     }
 
+    /**
+     * 获取今日起始0点
+     *
+     * @return
+     */
+    public static LocalDateTime getTodayStart() {
+        return getDayStart(LocalDateTime.now());
+    }
+
+    /**
+     * 获取指定时间当天的0点
+     *
+     * @param time
+     * @return
+     */
+    public static LocalDateTime getDayStart(LocalDateTime time) {
+        return LocalDateTime.of(time.getYear(), time.getMonthValue(), time.getDayOfMonth(), 0, 0, 0);
+    }
 
 }

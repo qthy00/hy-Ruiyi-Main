@@ -165,7 +165,7 @@ public interface MemberUserService {
      * @param levelId    用户等级
      * @param experience 用户经验
      */
-    void updateUserLevel(Long id, Long levelId, Integer experience);
+    void updateUserLevel(Long id, Long levelId, Long experience);
 
     /**
      * 获得指定用户分组下的用户数量

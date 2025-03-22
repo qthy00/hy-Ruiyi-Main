@@ -45,7 +45,7 @@ public class TradeMemberPointOrderHandler implements TradeOrderHandler {
                 order.getId());
 
         // 增加用户经验
-        memberLevelApi.addExperience(order.getUserId(), order.getPayPrice(),
+        memberLevelApi.addExperience(order.getUserId(), Long.valueOf(order.getPayPrice()),
                 MemberExperienceBizTypeEnum.ORDER_GIVE.getType(), String.valueOf(order.getId()));
     }
 
@@ -72,7 +72,7 @@ public class TradeMemberPointOrderHandler implements TradeOrderHandler {
                 order.getId());
         // 扣减（回滚）用户经验
         int payPrice = order.getPayPrice() - order.getRefundPrice();
-        memberLevelApi.addExperience(order.getUserId(), payPrice,
+        memberLevelApi.addExperience(order.getUserId(), (long) payPrice,
                 MemberExperienceBizTypeEnum.ORDER_GIVE_CANCEL.getType(), String.valueOf(order.getId()));
     }
 
@@ -85,7 +85,7 @@ public class TradeMemberPointOrderHandler implements TradeOrderHandler {
 
         // 扣减（回滚）用户经验
         AfterSaleDO afterSale = afterSaleService.getAfterSale(orderItem.getAfterSaleId());
-        memberLevelApi.reduceExperience(order.getUserId(), afterSale.getRefundPrice(),
+        memberLevelApi.reduceExperience(order.getUserId(), Long.valueOf(afterSale.getRefundPrice()),
                 MemberExperienceBizTypeEnum.ORDER_GIVE_CANCEL_ITEM.getType(), String.valueOf(orderItem.getId()));
     }
 

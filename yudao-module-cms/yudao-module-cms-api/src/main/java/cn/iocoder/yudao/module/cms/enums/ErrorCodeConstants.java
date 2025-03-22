@@ -216,5 +216,6 @@ public interface ErrorCodeConstants {
     // ========== 评论 1_030_017_000 ==========
     ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(1_030_017_001, "评论不存在");
     ErrorCode COMMENT_LIKE_NOT_EXISTS = new ErrorCode(1_030_017_002, "要点赞的评论不存在");
+    ErrorCode API_ACCESS_DENY = new ErrorCode(1_030_017_002, "越权操作");
 
 }

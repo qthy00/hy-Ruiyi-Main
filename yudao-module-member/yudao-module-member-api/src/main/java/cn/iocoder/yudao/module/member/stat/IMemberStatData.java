@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.member.service.stat;
+package cn.iocoder.yudao.module.member.stat;
 
 /**
  * @author Lilia

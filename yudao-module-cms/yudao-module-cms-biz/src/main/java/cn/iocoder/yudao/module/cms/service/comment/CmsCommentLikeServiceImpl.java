@@ -64,7 +64,7 @@ public class CmsCommentLikeServiceImpl implements CmsCommentLikeService {
     }
 
     @Override
-    public PageResult<CommentLikeDO> getCommentLikePage(CommentLikePageReqVO pageReqVO) {
+    public PageResult<CommentLikeDO> getCommentLikePage(CommentPageReqVO pageReqVO) {
         return commentLikeMapper.selectPage(pageReqVO);
     }
 

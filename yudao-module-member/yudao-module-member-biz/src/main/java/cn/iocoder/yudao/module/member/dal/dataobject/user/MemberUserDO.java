@@ -178,7 +178,7 @@ public class MemberUserDO extends TenantBaseDO {
     /**
      * 会员经验
      */
-    private Integer experience;
+    private Long experience;
     /**
      * 用户分组编号
      *

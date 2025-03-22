@@ -31,7 +31,7 @@ public class MemberLevelApiImpl implements MemberLevelApi {
     }
 
     @Override
-    public void addExperience(Long userId, Integer experience, Integer bizType, String bizId) {
+    public void addExperience(Long userId, Long experience, Integer bizType, String bizId) {
         MemberExperienceBizTypeEnum bizTypeEnum = MemberExperienceBizTypeEnum.getByType(bizType);
         if (bizTypeEnum == null) {
             throw exception(EXPERIENCE_BIZ_NOT_SUPPORT);
@@ -40,7 +40,7 @@ public class MemberLevelApiImpl implements MemberLevelApi {
     }
 
     @Override
-    public void reduceExperience(Long userId, Integer experience, Integer bizType, String bizId) {
+    public void reduceExperience(Long userId, Long experience, Integer bizType, String bizId) {
         addExperience(userId, -experience, bizType, bizId);
     }
 

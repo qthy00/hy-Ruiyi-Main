@@ -24,7 +24,11 @@ public interface DataSourceEnum {
 
     String BACKUP_TABLE_PREFIX = "b_";
 
-    int DELETED_YES = 1;
+    boolean DELETED_YES = true;
 
-    int DELETED_NO = 0;
+    boolean DELETED_NO = false;
+
+    public static boolean isDeleted(Boolean deleted) {
+        return deleted != null && deleted == DELETED_YES;
+    }
 }

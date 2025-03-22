@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.comment;
 
+import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentLikeDO;
+import cn.iocoder.yudao.module.cms.service.comment.CmsCommentLikeService;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -32,6 +34,10 @@ public class CmsCommentController {
     @Resource
     private CmsCommentService cmsCommentService;
 
+    @Resource
+    private CmsCommentLikeService cmsCommentLikeService;
+
+
     @PostMapping("/create")
     @Operation(summary = "创建评论")
     @PreAuthorize("@ss.hasPermission('cms:comment:create')")
@@ -39,15 +45,6 @@ public class CmsCommentController {
         return success(cmsCommentService.createComment(createReqVO));
     }
 
-
-    @DeleteMapping("/delete")
-    @Operation(summary = "删除评论")
-    @Parameter(name = "ids", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('cms:comment:delete')")
-    public CommonResult<Boolean> deleteComment(@RequestParam("ids") List<Long> ids) {
-        cmsCommentService.deleteComment(ids);
-        return success(true);
-    }
 
     @GetMapping("/get")
     @Operation(summary = "获得评论")
@@ -58,13 +55,33 @@ public class CmsCommentController {
         return success(BeanUtils.toBean(comment, CommentRespVO.class));
     }
 
+
     @GetMapping("/page")
-    @Operation(summary = "获得评论分页")
+    @Operation(summary = "获得评论列表")
     @PreAuthorize("@ss.hasPermission('cms:comment:query')")
     public CommonResult<PageResult<CommentRespVO>> getCommentPage(@Valid CommentPageReqVO pageReqVO) {
         PageResult<CommentDO> pageResult = cmsCommentService.getCommentPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CommentRespVO.class));
     }
+
+
+    @GetMapping("/reply/page")
+    @Operation(summary = "评论回复列表")
+    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
+    public CommonResult<PageResult<CommentRespVO>> getCommentReplyList(@Valid CommentPageReqVO reqVO) {
+        PageResult<CommentDO> pageResult = cmsCommentService.getCommentReplyPage(reqVO);
+        return success(BeanUtils.toBean(pageResult, CommentRespVO.class));
+    }
+
+
+    @GetMapping("/like/page")
+    @Operation(summary = "点赞评论列表")
+    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
+    public CommonResult<PageResult<CommentLikeRespVO>> getCommentLikeList(@Valid CommentPageReqVO reqVO) {
+        PageResult<CommentLikeDO> pageResult = cmsCommentLikeService.getCommentLikePage(reqVO);
+        return success(BeanUtils.toBean(pageResult, CommentLikeRespVO.class));
+    }
+
 
     @PutMapping("/audit")
     @Operation(summary = "审核评论")
@@ -73,6 +90,15 @@ public class CmsCommentController {
         Long userId = getLoginUserId();
         reqVO.setUserId(userId);
         cmsCommentService.auditComment(reqVO);
+        return success(true);
+    }
+
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除评论")
+    @Parameter(name = "ids", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:comment:delete')")
+    public CommonResult<Boolean> deleteComment(@RequestParam("ids") List<Long> ids) {
+        cmsCommentService.deleteComment(ids);
         return success(true);
     }
 }

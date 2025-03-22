@@ -13,9 +13,10 @@ import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
-import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberCacheVO;
+
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 
+import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.member.utils.MemberUtils;

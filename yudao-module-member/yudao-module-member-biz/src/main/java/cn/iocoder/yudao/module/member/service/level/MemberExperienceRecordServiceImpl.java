@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.member.convert.level.MemberExperienceRecordConver
 import cn.iocoder.yudao.module.member.dal.dataobject.level.MemberExperienceRecordDO;
 import cn.iocoder.yudao.module.member.dal.mysql.level.MemberExperienceRecordMapper;
 import cn.iocoder.yudao.module.member.enums.MemberExperienceBizTypeEnum;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -43,13 +44,23 @@ public class MemberExperienceRecordServiceImpl implements MemberExperienceRecord
     }
 
     @Override
-    public void createExperienceRecord(Long userId, Integer experience, Integer totalExperience,
+    public void createExperienceRecord(MemberExperienceRecordDO record) {
+        experienceLogMapper.insert(record);
+    }
+
+    @Override
+    public void createExperienceRecord(Long userId, Long experience, Long totalExperience,
                                        MemberExperienceBizTypeEnum bizType, String bizId) {
         String description = StrUtil.format(bizType.getDescription(), experience);
         MemberExperienceRecordDO record = MemberExperienceRecordConvert.INSTANCE.convert(
                 userId, experience, totalExperience,
                 bizId, bizType.getType(), bizType.getTitle(), description);
         experienceLogMapper.insert(record);
+    }
+
+    @Override
+    public Long selectCountByQuery(LambdaQueryWrapper<MemberExperienceRecordDO> wrapper) {
+        return experienceLogMapper.selectCount(wrapper);
     }
 
 }

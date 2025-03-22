@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.member.service.stat.impl;
 
-import cn.iocoder.yudao.module.member.service.stat.IMemberStatData;
+import cn.iocoder.yudao.module.member.stat.IMemberStatData;
 import org.springframework.stereotype.Component;
 
 /**

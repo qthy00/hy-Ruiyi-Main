@@ -26,7 +26,7 @@ public interface MemberLevelApi {
      * @param bizType    业务类型 {@link MemberExperienceBizTypeEnum}
      * @param bizId      业务编号
      */
-    void addExperience(Long userId, Integer experience, Integer bizType, String bizId);
+    void addExperience(Long userId, Long experience, Integer bizType, String bizId);
 
     /**
      * 扣减会员经验
@@ -36,6 +36,6 @@ public interface MemberLevelApi {
      * @param bizType    业务类型 {@link MemberExperienceBizTypeEnum}
      * @param bizId      业务编号
      */
-    void reduceExperience(Long userId, Integer experience, Integer bizType, String bizId);
+    void reduceExperience(Long userId, Long experience, Integer bizType, String bizId);
 
 }

@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.member.service.stat;
 
-import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberCacheVO;
+
 import cn.iocoder.yudao.module.member.dal.dataobject.stat.MemberStatDataDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import cn.iocoder.yudao.module.member.dal.mysql.stat.MemberStatDataMapper;
 import cn.iocoder.yudao.module.member.dal.redis.MemberUserDAO;
+import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
+import cn.iocoder.yudao.module.member.stat.IMemberStatData;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +18,6 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.MEMBER_STAT_DATA_NOT_EXISTS;
 
 /**
  * @author Lilia
