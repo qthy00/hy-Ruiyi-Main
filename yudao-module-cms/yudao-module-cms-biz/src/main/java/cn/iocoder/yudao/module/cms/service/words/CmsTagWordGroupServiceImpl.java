@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsTagWordMapper;
 import cn.iocoder.yudao.module.cms.utils.SortUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -120,6 +121,16 @@ public class CmsTagWordGroupServiceImpl implements CmsTagWordGroupService {
     @Override
     public List<CmsTagWordGroupDO> selectListBySiteId(Long siteId) {
         return tagWordGroupMapper.selectList(CmsTagWordGroupDO::getOwner, siteId);
+    }
+
+    @Override
+    public long selectCountByOwner(Long siteId) {
+        return tagWordGroupMapper.selectCount(CmsTagWordGroupDO::getOwner, siteId);
+    }
+
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsTagWordGroupDO> wrapper) {
+        tagWordGroupMapper.delete(wrapper);
     }
 
 }

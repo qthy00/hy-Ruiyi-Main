@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.siteProperty;
 import java.util.*;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.siteProperty.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.siteProperty.CmsSitePropertyDO;
@@ -58,4 +59,8 @@ public interface CmsSitePropertyService {
     PageResult<CmsSitePropertyDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapperX<CmsSitePropertyDO> query);
 
     List<CmsSitePropertyDO> selectListBySiteId(Long siteId);
+
+    Long selectCountBySiteId(Long siteId);
+
+    void deleteByQuery(LambdaQueryWrapper<CmsSitePropertyDO> query);
 }

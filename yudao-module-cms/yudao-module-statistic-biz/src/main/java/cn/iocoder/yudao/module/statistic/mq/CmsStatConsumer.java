@@ -1,10 +1,10 @@
 package cn.iocoder.yudao.module.statistic.mq;
 
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
-import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
-import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
-import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
-import cn.iocoder.yudao.module.statistic.service.statistic.CmsStatEventService;
+import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.ContentSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.SiteSendMessage;
+import cn.iocoder.yudao.module.statistic.service.impl.CmsStatEventService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitHandler;
@@ -34,25 +34,18 @@ public class CmsStatConsumer {
         log.info("[onMessage][收到消息栏目]");
         switch (message.getMessageType()) {
             case ContentSendMessage.TYPE_AFTER_UPDATE:
-                cmsStatEventService.afterContentSave(message);
-                break;
             case ContentSendMessage.TYPE_AFTER_DELETED:
-                cmsStatEventService.afterContentDelete(message);
-                break;
-            case ContentSendMessage.TYPE_TO_PUBLISH:
-                cmsStatEventService.afterContentToPublish(message);
-                break;
             case ContentSendMessage.TYPE_AFTER_PUBLISH:
-                cmsStatEventService.afterContentPublish(message);
-                break;
+            case ContentSendMessage.TYPE_TO_PUBLISH:
             case ContentSendMessage.TYPE_AFTER_OFFLINE:
-                cmsStatEventService.afterContentOffline(message);
+                cmsStatEventService.afterContentOperate(message);
                 break;
             default:
                 log.error("[onMessage][消息内容({})]", message);
                 break;
         }
     }
+
 
     @RabbitHandler
     public void onMessage(CatalogSendMessage message){

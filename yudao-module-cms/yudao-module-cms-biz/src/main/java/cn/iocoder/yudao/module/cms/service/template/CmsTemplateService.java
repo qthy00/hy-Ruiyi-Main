@@ -6,6 +6,7 @@ import java.util.*;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.template.ITemplateType;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.template.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.template.CmsTemplateDO;
@@ -91,4 +92,8 @@ public interface CmsTemplateService {
      * @param templateKey 相对resourceRoot路径
      */
     void setTemplateStaticContentCache(String templateKey, String staticContent);
+
+    Long selectCountBySiteId(Long siteId);
+
+    void deleteByQuery(LambdaQueryWrapper<CmsTemplateDO> wrapper);
 }

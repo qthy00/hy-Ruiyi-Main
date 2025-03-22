@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.search.service;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
@@ -10,7 +11,6 @@ import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.search.vo.ESContentVO;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
@@ -133,7 +133,7 @@ public class ContentIndexService implements CommandLineRunner {
 
 
 
-    public void rebuildCatalog(MqCatalogDTO catalog, boolean includeChild) throws InterruptedException {
+    public void rebuildCatalog(CmsColumnDO catalog, boolean includeChild) throws InterruptedException {
         CmsSiteDO site = this.siteService.getSite(catalog.getSiteId());
         Boolean enableIndex = EnableIndexProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
         if (YesOrNo.isYes(enableIndex)) {
@@ -143,7 +143,7 @@ public class ContentIndexService implements CommandLineRunner {
                     .eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED)
                     .ne(CmsContentDO::getLinkFlag, YesOrNo.YES)
                     .eq(!includeChild, CmsContentDO::getCatalogId, catalog.getId())
-                    .likeRight(includeChild, CmsContentDO::getCatalogAncestors, catalog.getAncestors());
+                    .likeRight(includeChild, CmsContentDO::getCatalogAncestors, catalog.getParentList());
 
             Long total = contentService.selectCount(queryWrapper);
             long pageSize = 200;
@@ -164,7 +164,7 @@ public class ContentIndexService implements CommandLineRunner {
         }
     }
 
-    private void batchContentDoc(CmsSiteDO site, MqCatalogDTO catalog, List<CmsContentDO> contents) throws IOException {
+    private void batchContentDoc(CmsSiteDO site, CmsColumnDO catalog, List<CmsContentDO> contents) throws IOException {
         if (contents.isEmpty()) {
             return;
         }

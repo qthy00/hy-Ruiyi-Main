@@ -95,5 +95,15 @@ public class CmsContentRelaServiceImpl implements CmsContentRelaService {
         return contentRelaMapper.selectPage(param, q);
     }
 
+    @Override
+    public Long selectCountBySiteId(Long siteId) {
+        return contentRelaMapper.selectCount(CmsContentRelaDO::getSiteId, siteId);
+    }
+
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsContentRelaDO> wrapper) {
+        contentRelaMapper.delete(wrapper);
+    }
+
 
 }

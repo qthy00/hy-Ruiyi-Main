@@ -1,6 +1,6 @@
-package cn.iocoder.yudao.module.cms.mq;
+package cn.iocoder.yudao.module.cms.mq.message;
 
-import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import lombok.Data;
 
@@ -35,16 +35,18 @@ public class CatalogSendMessage {
 
     private String path;
 
-    private String messageType;
-
     private String ancestors;
 
     private AdminUserRespDTO operator;
 
     private Map<String, Object> params;
 
-    private MqCatalogDTO targetCatalog;
+    private CmsColumnDO targetCatalog;
 
-    private List<MqCatalogDTO> mergeCatalogs;
+    private List<CmsColumnDO> mergeCatalogs;
+
+    private String messageType;
+
+    private Long tenantId;
 
 }

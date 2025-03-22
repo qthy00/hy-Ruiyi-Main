@@ -1,9 +1,8 @@
 package cn.iocoder.yudao.module.cms.mq.producer;
 
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
-import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
+import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +35,8 @@ public class CatalogProducer {
         message.setParams(params);
         message.setMessageType(CatalogSendMessage.TYPE_UPDATE);
 
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(CatalogSendMessage.EXCHANGE, "", message);
     }
 
@@ -46,6 +47,9 @@ public class CatalogProducer {
         message.setAncestors(catalog.getParentList());
         message.setOperator(operator);
         message.setMessageType(CatalogSendMessage.TYPE_BEFORE_DELETE);
+
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(CatalogSendMessage.EXCHANGE, "", message);
     }
 
@@ -55,24 +59,31 @@ public class CatalogProducer {
         message.setCatalogId(catalog.getId());
         message.setConfigProps(catalog.getConfigProps());
         message.setMessageType(CatalogSendMessage.TYPE_AFTER_DELETE);
+
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(CatalogSendMessage.EXCHANGE, "", message);
     }
 
     public void sendCatalogMerged(CmsColumnDO catalog, List<CmsColumnDO> list, AdminUserRespDTO operator) {
         log.info("[sendCatalogUpdated][发送 Catalog 合并消息]");
         CatalogSendMessage message = new CatalogSendMessage();
-        message.setTargetCatalog(BeanUtils.toBean(catalog, MqCatalogDTO.class));
-        message.setMergeCatalogs(BeanUtils.toBean(list, MqCatalogDTO.class));
+        message.setTargetCatalog(catalog);
+        message.setMergeCatalogs(list);
         message.setOperator(operator);
         message.setMessageType(CatalogSendMessage.TYPE_MERGE);
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(CatalogSendMessage.EXCHANGE, "", message);
     }
 
     public void sendCatalogMoved(CmsColumnDO fromCatalog) {
         log.info("[sendCatalogUpdated][发送 Catalog 移动消息]");
         CatalogSendMessage message = new CatalogSendMessage();
-        message.setTargetCatalog(BeanUtils.toBean(fromCatalog, MqCatalogDTO.class));
+        message.setTargetCatalog(fromCatalog);
         message.setMessageType(CatalogSendMessage.TYPE_MOVED);
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(CatalogSendMessage.EXCHANGE, "", message);
     }
 
@@ -84,6 +95,8 @@ public class CatalogProducer {
         message.setConfigProps(catalog.getConfigProps());
         message.setOperator(operator);
         message.setMessageType(CatalogSendMessage.TYPE_CLEARED);
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(CatalogSendMessage.EXCHANGE, "", message);
     }
 }

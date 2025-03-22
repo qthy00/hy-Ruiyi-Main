@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.advertisement;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
@@ -75,8 +76,11 @@ public interface CmsPageWidgetService {
      * @param ancestors
      */
     void deletePageWidgetsByCatalog(String ancestors);
+    void deletePageWidgetBySiteId(Long siteId);
+
 
     List<CmsPageWidgetDO> selectListByQuery(LambdaQueryWrapperX<CmsPageWidgetDO> query);
+
 
 
 }

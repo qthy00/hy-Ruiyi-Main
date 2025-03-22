@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.words;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.utils.SortUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -107,6 +108,16 @@ public class CmsHotWordGroupServiceImpl implements CmsHotWordGroupService {
     @Override
     public List<CmsHotWordGroupDO> getHotWordGroupList(Long siteId) {
         return hotWordGroupMapper.selectList(CmsHotWordGroupDO::getOwner, siteId);
+    }
+
+    @Override
+    public long selectCountByOwner(Long siteId) {
+        return hotWordGroupMapper.selectCount(CmsHotWordGroupDO::getOwner, siteId);
+    }
+
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsHotWordGroupDO> wrapper) {
+        hotWordGroupMapper.delete(wrapper);
     }
 
 

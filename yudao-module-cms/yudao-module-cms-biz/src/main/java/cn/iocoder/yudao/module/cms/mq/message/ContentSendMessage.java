@@ -1,8 +1,9 @@
-package cn.iocoder.yudao.module.cms.mq;
+package cn.iocoder.yudao.module.cms.mq.message;
 
-import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
-import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
-import cn.iocoder.yudao.module.cms.mq.dto.MqExtendEntityDTO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.service.content.IContent;
 import lombok.Data;
 
 import java.util.Map;
@@ -32,19 +33,21 @@ public class ContentSendMessage {
     public static final String TYPE_COPY = "CONTENT_COPY";
     public static final String TYPE_EDITOR_INIT = "CONTENT_EDITOR_INIT";
 
-    private MqContentDTO content;
+    private IContent<?> content;
 
-    private MqCatalogDTO Catalog;
+    private ContentVO contentVO;
+
+    private CmsColumnDO Catalog;
 
     private Boolean add;
 
-    private String messageType;
-
     private Map<String, Object> params;
 
-    private MqContentDTO copyContent;
+    private CmsContentDO oldContent;
 
-    private MqExtendEntityDTO extendEntity;
+    private CmsContentDO copyContent;
+
+    private String messageType;
 
     private Long tenantId;
 

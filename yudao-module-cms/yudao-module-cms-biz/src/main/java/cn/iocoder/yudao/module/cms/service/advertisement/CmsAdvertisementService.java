@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.advertisement;
 import java.util.*;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsAdvertisementDO;
@@ -84,4 +85,6 @@ public interface CmsAdvertisementService {
     String getAdvertisementStatLink(CmsAdvertisementDO ad, String publishPipeCode);
 
     List<CmsAdvertisementDO> selectListBySiteId(Long siteId);
+
+    void beforeSiteDelete(CmsSiteDO site);
 }

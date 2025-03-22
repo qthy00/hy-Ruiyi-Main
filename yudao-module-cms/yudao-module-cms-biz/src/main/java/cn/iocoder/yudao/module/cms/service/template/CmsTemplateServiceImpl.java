@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.template.ITemplateType;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -308,6 +309,16 @@ public class CmsTemplateServiceImpl implements CmsTemplateService {
     @Override
     public void setTemplateStaticContentCache(String templateKey, String staticContent) {
         this.templateMonitoredDAO.set(templateKey, staticContent, 24, TimeUnit.HOURS);
+    }
+
+    @Override
+    public Long selectCountBySiteId(Long siteId) {
+        return templateMapper.selectCount(CmsTemplateDO::getSiteId, siteId);
+    }
+
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsTemplateDO> wrapper) {
+        templateMapper.delete(wrapper);
     }
 
 }

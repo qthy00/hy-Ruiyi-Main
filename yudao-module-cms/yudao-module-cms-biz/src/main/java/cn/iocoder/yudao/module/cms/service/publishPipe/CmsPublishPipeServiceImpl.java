@@ -2,14 +2,17 @@ package cn.iocoder.yudao.module.cms.service.publishPipe;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
+import cn.iocoder.yudao.module.cms.service.property.impl.EnableSiteDeleteBackupProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.io.FileUtils;
@@ -29,6 +32,8 @@ import cn.iocoder.yudao.module.cms.dal.mysql.publishPipe.CmsPublishPipeMapper;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -224,5 +229,33 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
     public List<CmsPublishPipeDO> selectListBySiteId(Long siteId) {
         return publishPipeMapper.selectList(CmsPublishPipeDO::getSiteId,siteId);
     }
+
+    @Override
+    public void deletePublishPipeBySite(CmsSiteDO site) {
+        List<CmsPublishPipeDO> publishPipes = publishPipeMapper.selectList(CmsPublishPipeDO::getSiteId, site.getId());
+        for (CmsPublishPipeDO pipe : publishPipes) {
+            publishPipeMapper.deleteById(pipe.getId());
+            this.onPublishPipeDelete(pipe, site);
+        }
+    }
+
+    private void onPublishPipeDelete(CmsPublishPipeDO pipe, CmsSiteDO site) {
+        if (!EnableSiteDeleteBackupProperty.getValue(site.getConfigProps())) {
+            return;
+        }
+        // 删除发布通道目录，实际备份目录
+        String siteRoot = SiteUtils.getSiteRoot(site, pipe.getCode());
+        String bakDir = CmsConfig.getResourceRoot() + site.getPath() + "_" + pipe.getCode() + "_bak_"
+                + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        File siteRootFile = new File(siteRoot);
+        if (siteRootFile.exists()) {
+            try {
+                FileUtils.moveDirectory(siteRootFile, new File(bakDir));
+            } catch (IOException e) {
+                log.error("Move directory {} to {} failed.", siteRootFile, bakDir);
+            }
+        }
+    }
+
 
 }

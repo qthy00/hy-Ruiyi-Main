@@ -4,6 +4,7 @@ import java.util.*;
 
 import cn.iocoder.yudao.framework.mybatis.core.service.HasDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsImageDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.media.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
@@ -62,4 +63,5 @@ public interface CmsImageService extends HasDAO<CmsImageDAO> {
      */
     PageResult<CmsImageDO> getImagePage(CmsImagePageReqVO pageReqVO);
 
+    void beforeSiteDelete(CmsSiteDO site);
 }

@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.*;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.sensitive.ErrorProneWordProcessor;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
@@ -93,4 +94,8 @@ public interface CmsResourceService {
 
 
     PageResult<CmsResourceDO> selectPageByQuery(PageParam param, LambdaQueryWrapper<CmsResourceDO> q);
+
+    Long selectCountBySiteId(Long siteId);
+
+    void deleteByQuery(LambdaQueryWrapper<CmsResourceDO> wrapper);
 }

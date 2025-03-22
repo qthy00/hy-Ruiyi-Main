@@ -118,6 +118,7 @@ public interface CmsColumnService {
     CmsColumnDO getCatalog(Long id);
 
     List<CmsColumnDO> selectListBySiteId(Long siteId);
+    Long selectCountBySiteId(Long siteId);
 
     /**
      * 获取栏目链接
@@ -213,4 +214,7 @@ public interface CmsColumnService {
     void applyDefaultTemplateToCatalog(@Valid SiteDefaultTemplateDTO reqVO);
 
     void clearCache(CmsColumnDO catalog);
+
+
+    void deleteByQuery(LambdaQueryWrapper<CmsColumnDO> query);
 }

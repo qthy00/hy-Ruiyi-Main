@@ -1,10 +1,10 @@
 package cn.iocoder.yudao.module.cms.mq.producer;
 
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.SiteSendMessage;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +26,8 @@ public class SiteProducer {
         SiteSendMessage message = new SiteSendMessage()
                 .setSiteId(siteDO.getId())
                 .setMessageType(SiteSendMessage.TYPE_CREATED);
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(SiteSendMessage.EXCHANGE, "", message);
     }
 
@@ -35,20 +37,26 @@ public class SiteProducer {
                 .setConfigProps(site.getConfigProps())
                 .setParams(params)
                 .setMessageType(SiteSendMessage.TYPE_UPDATE);
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(SiteSendMessage.EXCHANGE, "", message);
     }
 
-    public void sendSiteDeletedBefore(Long siteId) {
+    public void sendSiteDeletedBefore(CmsSiteDO site) {
         SiteSendMessage message = new SiteSendMessage()
-                .setSiteId(siteId)
+                .setSite(site)
                 .setMessageType(SiteSendMessage.TYPE_BEFORE_DELETED);
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(SiteSendMessage.EXCHANGE, "", message);
     }
 
-    public void sendSiteDeletedAfter(Long siteId) {
+    public void sendSiteDeletedAfter(CmsSiteDO site) {
         SiteSendMessage message = new SiteSendMessage()
-                .setSiteId(siteId)
+                .setSite(site)
                 .setMessageType(SiteSendMessage.TYPE_AFTER_DELETED);
+        Long tenantId = TenantContextHolder.getTenantId();
+        message.setTenantId(tenantId);
         rabbitTemplate.convertAndSend(SiteSendMessage.EXCHANGE, "", message);
     }
 }

@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.publishPipe;
 import java.io.IOException;
 import java.util.*;
 
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp.PublishPipePropUseType;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.*;
@@ -92,4 +93,10 @@ public interface CmsPublishPipeService {
     String getPublishPipePropValue(String propKey, String publishPipeCode, Map<String, Map<String, Object>> props);
 
     List<CmsPublishPipeDO> selectListBySiteId(Long siteId);
+    /**
+     * 删除指定站点发布通道
+     *
+     * @param site 站点信息
+     */
+    void deletePublishPipeBySite(CmsSiteDO site);
 }

@@ -2,16 +2,16 @@ package cn.iocoder.yudao.module.cms.service.model;
 
 import cn.hutool.core.util.NumberUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
-import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
-import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
-import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
-import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
-import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.ContentSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.SiteSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
 import cn.iocoder.yudao.module.cms.service.property.impl.CatalogExtendModelProperty;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
@@ -49,6 +49,18 @@ public class ModelEventService {
         }
     }
 
+    public void afterSiteDelete(CmsSiteDO site) {
+        String modelId = SiteExtendModelProperty.getValue(site.getConfigProps());
+        if (NumberUtils.isDigits(modelId)) {
+            String dataId = site.getId().toString();
+            this.modelDataService.deleteModelDataByPkValue(Long.valueOf(modelId),
+                    List.of(Map.of(
+                            CmsExtendMetaModelType.FIELD_MODEL_ID.getCode(), modelId,
+                            CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), ModelDataType.SITE,
+                            CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), dataId
+                    )));
+        }
+    }
 
 
     private void saveModelData(Long modelId, String dataType, String dataId, Map<String, Object> params) {
@@ -74,19 +86,19 @@ public class ModelEventService {
     }
 
     public void afterContentSave(ContentSendMessage message) {
-        MqContentDTO content = message.getContent();
-        String modelId = ContentExtendModelProperty.getValue(message.getCatalog().getConfigProps());
+        IContent<?> content = message.getContent();
+        String modelId = ContentExtendModelProperty.getValue(content.getCatalog().getConfigProps());
         if (NumberUtils.isDigits(modelId)) {
-            String dataId = String.valueOf(content.getId());
+            String dataId = String.valueOf(content.getContentEntity().getId());
             this.saveModelData(Long.valueOf(modelId), ModelDataType.CONTENT, dataId, message.getParams());
         }
     }
 
     public void afterContentDelete(ContentSendMessage message) {
-        MqContentDTO content = message.getContent();
+        IContent<?> content = message.getContent();
         String modelId = ContentExtendModelProperty.getValue(message.getCatalog().getConfigProps());
         if (NumberUtils.isDigits(modelId)) {
-            String dataId = String.valueOf(content.getId());
+            String dataId = String.valueOf(content.getContentEntity().getId());
             this.modelDataService.deleteModelDataByPkValue(Long.valueOf(modelId),
                     List.of(Map.of(
                             CmsExtendMetaModelType.FIELD_MODEL_ID.getCode(), modelId,
@@ -97,11 +109,11 @@ public class ModelEventService {
     }
 
     public void afterContentCopy(ContentSendMessage message) {
-        MqContentDTO sourceContent = message.getContent();
+        CmsContentDO sourceContent = message.getOldContent();
         CmsColumnDO sourceCatalog = catalogService.getCatalog(sourceContent.getCatalogId());
         String sourceModelId = ContentExtendModelProperty.getValue(sourceCatalog.getConfigProps());
 
-        MqContentDTO copyContent = message.getCopyContent();
+        CmsContentDO copyContent = message.getCopyContent();
         CmsColumnDO copyCatalog = catalogService.getCatalog(copyContent.getCatalogId());
         String copyModelId = ContentExtendModelProperty.getValue(copyCatalog.getConfigProps());
 
@@ -138,4 +150,6 @@ public class ModelEventService {
             content.getCatalogConfigProps().put(ContentExtendModelProperty.ID, modelId);
         }
     }
+
+
 }

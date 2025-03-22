@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.words;
 import java.util.*;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordGroupDO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordGroupDO;
@@ -61,4 +62,7 @@ public interface CmsHotWordGroupService {
     List<CmsHotWordGroupDO> getHotWordGroupList(Long siteId);
 
 
+    long selectCountByOwner(Long siteId);
+
+    void deleteByQuery(LambdaQueryWrapper<CmsHotWordGroupDO> wrapper);
 }

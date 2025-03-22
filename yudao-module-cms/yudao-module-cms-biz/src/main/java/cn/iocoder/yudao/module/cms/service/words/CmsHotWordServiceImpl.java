@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordGroupDO;
 import cn.iocoder.yudao.module.cms.dal.redis.HotWordMonitoredDAO;
 import cn.iocoder.yudao.module.cms.enums.WordConstants;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -151,6 +152,16 @@ public class CmsHotWordServiceImpl implements CmsHotWordService {
     @Override
     public List<CmsHotWordDO> selectListBySiteId(Long siteId) {
         return hotWordMapper.selectList(CmsHotWordDO::getOwner, siteId);
+    }
+
+    @Override
+    public long selectCountByOwner(Long siteId) {
+        return hotWordMapper.selectCount(CmsHotWordDO::getOwner, siteId);
+    }
+
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsHotWordDO> wrapper) {
+        hotWordMapper.delete(wrapper);
     }
 
     @Override

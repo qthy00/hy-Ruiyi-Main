@@ -3,26 +3,25 @@ package cn.iocoder.yudao.module.cms.mq.consumer;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
-import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
-import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
-import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
-import cn.iocoder.yudao.module.cms.mq.dto.MqCatalogDTO;
-import cn.iocoder.yudao.module.cms.mq.dto.MqContentDTO;
+import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.ContentSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.SiteSendMessage;
+import cn.iocoder.yudao.module.cms.service.advertisement.CmsAdvertisementService;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.core.ContentCoreService;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageService;
+import cn.iocoder.yudao.module.cms.service.link.LinkEventService;
+import cn.iocoder.yudao.module.cms.service.media.CmsImageService;
+import cn.iocoder.yudao.module.cms.service.media.MediaEventService;
 import cn.iocoder.yudao.module.cms.service.model.ModelEventService;
 import cn.iocoder.yudao.module.cms.service.words.WordEventService;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitHandler;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
-
-import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 
 /**
  * @author Lilia
@@ -33,7 +32,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.HEADER_
 @RabbitListener(queues = ContentSendMessage.QUEUE_CMS)
 @Slf4j
 @RequiredArgsConstructor
-public class CmsContentConsumer {
+public class CmsCoreConsumer {
 
     private final ModelEventService modelEventService;
 
@@ -41,13 +40,19 @@ public class CmsContentConsumer {
 
     private final WordEventService wordEventService;
 
+    private final LinkEventService linkEventService;
+
+    private final MediaEventService mediaEventService;
+
     private final CmsContentService contentService;
 
     private final CmsPageWidgetService pageWidgetService;
 
-    private final CmsDynamicPageService dynamicPageService;
-
     private final CmsArticleService articleService;
+
+    private final CmsAdvertisementService advertisementService;
+
+    private final CmsDynamicPageService dynamicPageService;
 
     @RabbitHandler
     public void onMessage(ContentSendMessage message) {
@@ -71,10 +76,8 @@ public class CmsContentConsumer {
                 modelEventService.afterContentCopy(message);
                 break;
             case ContentSendMessage.TYPE_EDITOR_INIT:
-                MqContentDTO content = message.getContent();
-                ContentVO vo = BeanUtils.toBean(content, ContentVO.class);
-                modelEventService.afterContentEditorInit(vo);
-                articleService.afterContentEditorInit(vo);
+                modelEventService.afterContentEditorInit(message.getContentVO());
+                articleService.afterContentEditorInit(message.getContentVO());
                 break;
             case ContentSendMessage.TYPE_AFTER_OFFLINE:
                 coreService.afterContentOffline(message);
@@ -91,6 +94,7 @@ public class CmsContentConsumer {
             log.info("[onMessage][没有收到相关消息： CatalogSendMessage({})]", message);
             return;
         }
+        TenantContextHolder.setTenantId(message.getTenantId());
         log.info("[onMessage][收到栏目消息]");
         switch (message.getMessageType()) {
             case CatalogSendMessage.TYPE_UPDATE:
@@ -98,7 +102,9 @@ public class CmsContentConsumer {
                 modelEventService.afterCatalogSave(message);
                 break;
             case CatalogSendMessage.TYPE_BEFORE_DELETE:
+                // 删除栏目内容
                 contentService.deleteContentsByCatalog(message.getCatalogId(), message.getAncestors(), true, message.getOperator());
+                // 删除页面部件
                 pageWidgetService.deletePageWidgetsByCatalog(message.getAncestors());
                 break;
             case CatalogSendMessage.TYPE_AFTER_DELETE:
@@ -108,7 +114,9 @@ public class CmsContentConsumer {
                 coreService.onCatalogMergeEvent(message);
                 break;
             case CatalogSendMessage.TYPE_CLEARED:
+                // 删除栏目内容
                 contentService.deleteContentsByCatalog(message.getCatalogId(), message.getAncestors(),false, message.getOperator());
+                // 删除页面部件
                 pageWidgetService.deletePageWidgetsByCatalog(message.getAncestors());
                 modelEventService.removeModelDataByCatalog(message);
                 break;
@@ -124,17 +132,24 @@ public class CmsContentConsumer {
             log.info("[onMessage][没有收到相关消息： SiteSendMessage({})]", message);
             return;
         }
+        TenantContextHolder.setTenantId(message.getTenantId());
         log.info("[onMessage][消息内容({})]", message);
         switch (message.getMessageType()) {
             case SiteSendMessage.TYPE_UPDATE:
                 modelEventService.afterSiteSave(message);
                 break;
             case SiteSendMessage.TYPE_BEFORE_DELETED:
-                dynamicPageService.beforeSiteDelete(message.getSiteId());
-
+                coreService.beforeSiteDelete(message.getSite());
+                wordEventService.beforeSiteDelete(message.getSite());
+                linkEventService.beforeSiteDelete(message.getSite());
+                mediaEventService.beforeSiteDelete(message.getSite());
+                articleService.beforeSiteDelete(message.getSite());
+                advertisementService.beforeSiteDelete(message.getSite());
+                dynamicPageService.beforeSiteDelete(message.getSite().getId());
                 break;
             case SiteSendMessage.TYPE_AFTER_DELETED:
-                dynamicPageService.beforeSiteDelete(message.getSiteId());
+                coreService.afterSiteDelete(message.getSite());
+                modelEventService.afterSiteDelete(message.getSite());
                 break;
             default:
                 log.error("[onMessage][消息内容({})]", message);

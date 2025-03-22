@@ -159,6 +159,11 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
     }
 
     @Override
+    public void deletePageWidgetBySiteId(Long siteId) {
+        pageWidgetMapper.delete(CmsPageWidgetDO::getSiteId, siteId);
+    }
+
+    @Override
     public List<CmsPageWidgetDO> selectListByQuery(LambdaQueryWrapperX<CmsPageWidgetDO> query) {
         return pageWidgetMapper.selectList(query);
     }

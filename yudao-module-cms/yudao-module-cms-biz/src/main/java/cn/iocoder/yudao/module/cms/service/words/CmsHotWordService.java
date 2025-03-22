@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.words;
 import java.util.*;
 
 import cn.iocoder.yudao.module.cms.dal.redis.HotWordMonitoredDAO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordDO;
@@ -73,4 +74,8 @@ public interface CmsHotWordService {
     String replaceHotWords(String text, String owner, String[] groupCodes, String target, String replacementTemplate);
 
     List<CmsHotWordDO> selectListBySiteId(Long siteId);
+
+    long selectCountByOwner(Long siteId);
+
+    void deleteByQuery(LambdaQueryWrapper<CmsHotWordDO> wrapper);
 }

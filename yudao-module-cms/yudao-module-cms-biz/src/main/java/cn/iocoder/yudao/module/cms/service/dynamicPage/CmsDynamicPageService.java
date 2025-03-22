@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.dynamicPage;
 import java.io.IOException;
 import java.util.*;
 
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.dynamicPage.vo.*;
@@ -64,4 +65,5 @@ public interface CmsDynamicPageService {
     List<CmsDynamicPageDO> selectListBySiteId(Long siteId);
 
     Long selectCountByPath(String path);
+
 }

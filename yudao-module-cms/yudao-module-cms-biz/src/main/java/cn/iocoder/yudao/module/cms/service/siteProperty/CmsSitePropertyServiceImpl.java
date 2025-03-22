@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.siteProperty;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -85,6 +86,16 @@ public class CmsSitePropertyServiceImpl implements CmsSitePropertyService {
     @Override
     public List<CmsSitePropertyDO> selectListBySiteId(Long siteId) {
         return sitePropertyMapper.selectList(CmsSitePropertyDO::getSiteId,siteId);
+    }
+
+    @Override
+    public Long selectCountBySiteId(Long siteId) {
+        return sitePropertyMapper.selectCount(CmsSitePropertyDO::getSiteId,siteId);
+    }
+
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsSitePropertyDO> query) {
+        sitePropertyMapper.delete(query);
     }
 
 }

@@ -693,6 +693,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         catalogCache.delete(catalog);
     }
 
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsColumnDO> query) {
+        cmsColumnMapper.delete(query);
+    }
+
 
     private void moveCatalog0(CmsColumnDO fromCatalog, CmsColumnDO toCatalog, List<CmsColumnDO> children) {
         Map<Long, CmsColumnDO> invokedCatalogs = new HashMap<>();
@@ -785,8 +790,12 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public List<CmsColumnDO> selectListBySiteId(Long siteId) {
-        return cmsColumnMapper.selectList(new LambdaQueryWrapperX<CmsColumnDO>()
-                .eq(CmsColumnDO::getSiteId, siteId));
+        return cmsColumnMapper.selectList(CmsColumnDO::getSiteId,siteId);
+    }
+
+    @Override
+    public Long selectCountBySiteId(Long siteId) {
+        return cmsColumnMapper.selectCount(CmsColumnDO::getSiteId,siteId);
     }
 
     @Override

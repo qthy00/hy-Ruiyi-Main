@@ -1,10 +1,10 @@
-package cn.iocoder.yudao.module.member.mq.consumer;
+package cn.iocoder.yudao.module.cms.member.mq.consumer;
 
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
-import cn.iocoder.yudao.module.cms.mq.CatalogSendMessage;
-import cn.iocoder.yudao.module.cms.mq.ContentSendMessage;
-import cn.iocoder.yudao.module.cms.mq.SiteSendMessage;
-import cn.iocoder.yudao.module.member.service.user.MemberEventService;
+import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.ContentSendMessage;
+import cn.iocoder.yudao.module.cms.mq.message.SiteSendMessage;
+import cn.iocoder.yudao.module.cms.member.service.MemberEventService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitHandler;
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RabbitListener(queues = ContentSendMessage.QUEUE_MEMBER)
 @Slf4j
-public class MemberUserConsumer {
+public class CmsMemberConsumer {
 
     @Resource
     private MemberEventService memberEventService;

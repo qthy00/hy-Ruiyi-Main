@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
 import java.util.*;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
@@ -55,4 +57,8 @@ public interface CmsTagWordService {
     PageResult<CmsTagWordDO> getTagWordPage(CmsTagWordPageReqVO pageReqVO);
 
     List<CmsTagWordDO> selectListBySiteId(Long siteId);
+
+    long selectCountByOwner(Long siteId);
+
+    void deleteByQuery(LambdaQueryWrapper<CmsTagWordDO> wrapper);
 }

@@ -290,4 +290,14 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         return resourceMapper.selectPage(param, q);
     }
 
+    @Override
+    public Long selectCountBySiteId(Long siteId) {
+        return resourceMapper.selectCount(CmsResourceDO::getSiteId, siteId);
+    }
+
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsResourceDO> wrapper) {
+        resourceMapper.delete(wrapper);
+    }
+
 }

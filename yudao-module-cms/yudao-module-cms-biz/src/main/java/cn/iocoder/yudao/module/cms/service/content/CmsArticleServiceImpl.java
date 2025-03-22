@@ -2,7 +2,11 @@ package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.article.ArticleVO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsArticle;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.media.BCmsAudioMapper;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -102,6 +106,45 @@ public class CmsArticleServiceImpl implements CmsArticleService {
             } else {
                 log.warn("Unsupported article body format: {}", vo.getFormat());
             }
+        }
+    }
+
+    @Override
+    public void beforeSiteDelete(CmsSiteDO site) {
+        Long siteId = site.getId();
+        int pageSize = 1000;
+        // 删除文章数据
+        try {
+            long total = this.dao().countBySiteId(siteId);
+            for (long i = 0; i * pageSize < total; i++) {
+                AsyncTaskManager.setTaskProgressInfo((int)  (i * pageSize * 100 / total), "正在删除文章数据：" + (i * pageSize) + "/" + total);
+
+                List<Long> contentIds = this.dao().pageBySiteId(
+                        new Page<>(0, pageSize, false),
+                        siteId,
+                        List.of(CmsArticleDO::getContentId)
+                ).getRecords().stream().map(CmsArticleDO::getContentId).toList();
+                this.dao().removeBatchByIds(contentIds);
+            }
+        } catch (Exception e) {
+            AsyncTaskManager.addErrMessage("删除文章数据错误：" + e.getMessage());
+            log.error("Delete article failed on site[{}] delete.", siteId, e);
+        }
+        // 删除文章备份数据
+        try {
+            long total = this.dao().countBackupBySiteId(siteId);
+            for (long i = 0; i * pageSize < total; i++) {
+                AsyncTaskManager.setTaskProgressInfo((int)  (i * pageSize * 100 / total), "正在删除文章备份数据：" + (i * pageSize) + "/" + total);
+                List<Long> backupIds = this.dao().pageBackupBySiteId(
+                        new Page<>(0, pageSize, false),
+                        siteId,
+                        List.of(BCmsArticle::getBackupId)
+                ).getRecords().stream().map(BCmsArticle::getBackupId).toList();
+                this.dao().removeBackupBatchByIds(backupIds);
+            }
+        } catch (Exception e) {
+            AsyncTaskManager.addErrMessage("删除文章备份数据错误：" + e.getMessage());
+            log.error("Delete backup article failed on site[{}] delete.", site.getId(), e);
         }
     }
 

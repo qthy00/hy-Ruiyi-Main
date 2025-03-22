@@ -139,7 +139,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     public void removeSite(Long siteId) {
         CmsSiteDO site = getSite(siteId);
 
-        siteProducer.sendSiteDeletedBefore(siteId);
+        siteProducer.sendSiteDeletedBefore(site);
 
         AsyncTaskManager.setTaskMessage("正在删除站点数据");
 
@@ -161,7 +161,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
             }
         }
 
-        siteProducer.sendSiteDeletedAfter(siteId);
+        siteProducer.sendSiteDeletedAfter(site);
     }
 
 

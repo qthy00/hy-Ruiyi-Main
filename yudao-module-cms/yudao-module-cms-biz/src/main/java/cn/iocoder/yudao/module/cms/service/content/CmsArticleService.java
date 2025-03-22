@@ -5,6 +5,7 @@ import java.util.*;
 import cn.iocoder.yudao.framework.mybatis.core.service.HasDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
@@ -60,4 +61,6 @@ public interface CmsArticleService extends HasDAO<CmsArticleDAO> {
     PageResult<CmsArticleDO> getArticlePage(CmsArticlePageReqVO pageReqVO);
 
     void afterContentEditorInit(ContentVO vo);
+
+    void beforeSiteDelete(CmsSiteDO site);
 }

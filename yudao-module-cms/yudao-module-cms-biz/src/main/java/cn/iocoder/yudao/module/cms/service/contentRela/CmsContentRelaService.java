@@ -44,4 +44,8 @@ public interface CmsContentRelaService {
     List<CmsContentRelaDO> getRelaList(CmsContentRelaSaveReqVO reqVO);
 
     PageResult<CmsContentRelaDO> selectPageByQuery(PageParam param, LambdaQueryWrapper<CmsContentRelaDO> q);
+
+    Long selectCountBySiteId(Long siteId);
+
+    void deleteByQuery(LambdaQueryWrapper<CmsContentRelaDO> wrapper);
 }

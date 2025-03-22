@@ -11,6 +11,8 @@ import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.impl.AdSpacePageWidgetType;
 import cn.iocoder.yudao.module.cms.service.property.impl.SiteApiUrlProperty;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -34,6 +36,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  *
  * @author Lilia
  */
+@Slf4j
 @Service
 @Validated
 public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
@@ -166,6 +169,25 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
     @Override
     public List<CmsAdvertisementDO> selectListBySiteId(Long siteId) {
         return advertisementMapper.selectList(CmsAdvertisementDO::getSiteId, siteId);
+    }
+
+    @Override
+    public void beforeSiteDelete(CmsSiteDO site) {
+        Long siteId = site.getId();
+        int pageSize = 500;
+        // 删除广告数据
+        try {
+            long total = this.advertisementMapper.selectCount(CmsAdvertisementDO::getSiteId, siteId);
+            for (long i = 0; i * pageSize < total; i++) {
+                AsyncTaskManager.setTaskProgressInfo((int)  (i * pageSize * 100 / total), "正在删除广告数据：" + (i * pageSize) + "/" + total);
+                this.advertisementMapper.delete(new LambdaQueryWrapper<CmsAdvertisementDO>()
+                        .eq(CmsAdvertisementDO::getSiteId, siteId)
+                        .last("limit " + pageSize));
+            }
+        } catch (Exception e) {
+            AsyncTaskManager.addErrMessage("删除广告数据错误：" + e.getMessage());
+            log.error("Delete advertisements failed on site[{}] delete.", site.getId(), e);
+        }
     }
 
 }

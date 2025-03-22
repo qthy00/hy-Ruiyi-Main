@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordGroupDO;
 import cn.iocoder.yudao.module.cms.utils.SortUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -155,6 +156,16 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
     @Override
     public List<CmsTagWordDO> selectListBySiteId(Long siteId) {
         return tagWordMapper.selectList(CmsTagWordDO::getOwner, siteId);
+    }
+
+    @Override
+    public long selectCountByOwner(Long siteId) {
+        return tagWordMapper.selectCount(CmsTagWordDO::getOwner, siteId);
+    }
+
+    @Override
+    public void deleteByQuery(LambdaQueryWrapper<CmsTagWordDO> wrapper) {
+        tagWordMapper.delete(wrapper);
     }
 
 
