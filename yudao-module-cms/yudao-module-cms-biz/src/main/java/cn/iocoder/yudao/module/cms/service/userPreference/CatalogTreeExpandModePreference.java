@@ -35,7 +35,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class CatalogTreeExpandModePreference implements IUserPreference {
 	
-	public static final String ID = "CatalogTreeExpandMode";
+	public static final String ID = "CmsCatalogTreeExpandMode";
 
 	private static final AdminUserApi adminUserApi = SpringUtil.getBean(AdminUserApi.class);
 

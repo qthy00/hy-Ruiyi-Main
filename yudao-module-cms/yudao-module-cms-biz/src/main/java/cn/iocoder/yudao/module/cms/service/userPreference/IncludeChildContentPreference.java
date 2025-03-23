@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class IncludeChildContentPreference implements IUserPreference {
 	
-	public static final String ID = "IncludeChildContent";
+	public static final String ID = "CmsIncludeChildContent";
 
 	private static final AdminUserApi adminUserApi = SpringUtil.getBean(AdminUserApi.class);
 

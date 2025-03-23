@@ -33,7 +33,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class ShortcutUserPreference implements IUserPreference {
 	
-	public static final String ID = "Shortcut";
+	public static final String ID = "CmsShortcut";
 	
 	@Override
 	public String getId() {

@@ -6,11 +6,16 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.contentRela.vo.CmsContentRelaPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.service.site.impl.SiteStatServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;
+
+import java.util.List;
 
 /**
  * 内容信息 Mapper
@@ -40,4 +45,19 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
         );
     }
+
+    /**
+     * 按内容类型分组统计内容数量
+     *
+     * @param siteId 站点ID
+     * @return 数据列表
+     */
+    @Select("""
+			<script>
+			SELECT content_type dataKey, COUNT(*) dataValue FROM cms_content
+			<if test=' siteId != null and siteId != 0 '> WHERE site_id = #{siteId}  </if>
+			GROUP BY content_type
+			</script>
+			""")
+    List<SiteStatServiceImpl.SiteStatData> countContentGroupByType(@Param("siteId") Long siteId);
 }

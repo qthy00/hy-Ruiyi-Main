@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class OpenContentEditorWPreference implements IUserPreference {
 	
-	public static final String ID = "OpenContentEditorW";
+	public static final String ID = "CmsOpenContentEditorW";
 
 	private static final AdminUserApi adminUserApi = SpringUtil.getBean(AdminUserApi.class);
 

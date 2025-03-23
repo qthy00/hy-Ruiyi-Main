@@ -24,24 +24,23 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
-import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUser;
-import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.*;
 
 @Tag(name = "管理后台 - 用户")
 @RestController
@@ -181,6 +180,18 @@ public class UserController {
     }
 
 
+    @GetMapping("/getPreferences")
+    @Operation(summary = "获得全部用户偏好设置")
+    public CommonResult<?> getPreferences() {
+        Long userId = getLoginUserId();
+        if (!IdUtils.validate(userId)) {
+            return success(null);
+        }
+        AdminUserDO user = userService.getUser(userId);
+        return success(Objects.isNull(user.getPreferences()) ? Map.of() : user.getPreferences());
+    }
+
+
     @GetMapping("/preference")
     @Operation(summary = "获得用户偏好设置")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
@@ -202,5 +213,23 @@ public class UserController {
         }
         return success(value);
     }
+
+
+    @PutMapping("/save-cms-preferences")
+    @Operation(summary = "保存用户偏好设置")
+    public CommonResult<Boolean> saveUserCmsPreferences(@RequestBody @NotNull Map<String, Object> userPreferences) {
+        Long userId = getLoginUserId();
+        if (!IdUtils.validate(userId)) {
+            return success(null);
+        }
+        AdminUserDO user = userService.getUser(userId);
+        Map<String, Object> map = this.userPreferenceList.stream()
+                .collect(Collectors.toMap(IUserPreference::getId,
+                up -> userPreferences.getOrDefault(up.getId(), up.getDefaultValue())));
+        user.setPreferences(map);
+        this.userService.updateById(user);
+        return success(true);
+    }
+
 
 }

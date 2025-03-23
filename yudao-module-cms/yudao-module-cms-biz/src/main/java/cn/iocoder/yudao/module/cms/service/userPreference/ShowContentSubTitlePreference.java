@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ShowContentSubTitlePreference implements IUserPreference {
 	
-	public static final String ID = "ShowContentSubTitle";
+	public static final String ID = "CmsShowContentSubTitle";
 
 	private static final AdminUserApi adminUserApi = SpringUtil.getBean(AdminUserApi.class);
 

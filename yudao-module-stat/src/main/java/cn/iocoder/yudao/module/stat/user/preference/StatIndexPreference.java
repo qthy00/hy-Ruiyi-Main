@@ -19,7 +19,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class StatIndexPreference implements IUserPreference {
 	
-	public static final String ID = "StatIndex";
+	public static final String ID = "CmsStatIndex";
 	
 	static final String DEFAULT_VALUE = "BdSiteTrendOverview";
 	
