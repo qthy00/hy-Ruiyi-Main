@@ -60,7 +60,8 @@ public class CmsResourceController {
     @Operation(summary = "创建CMS资源")
     @PreAuthorize("@ss.hasPermission('cms:resource:create')")
     public CommonResult<Long> createResource(@Valid @RequestBody CmsResourceSaveReqVO createReqVO) {
-        return success(resourceService.createResource(createReqVO));
+        CmsResourceDO resource = resourceService.createResource(createReqVO);
+        return success(resource.getId());
     }
 
     @PutMapping("/update")

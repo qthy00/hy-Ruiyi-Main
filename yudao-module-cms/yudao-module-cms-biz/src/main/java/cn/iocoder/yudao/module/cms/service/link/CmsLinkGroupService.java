@@ -23,7 +23,7 @@ public interface CmsLinkGroupService {
      * @return 编号
      */
     Long createLinkGroup(@Valid CmsLinkGroupSaveReqVO createReqVO);
-
+    void createLinkGroup(CmsLinkGroupDO createReqVO);
     /**
      * 更新友链分组
      *
@@ -55,4 +55,6 @@ public interface CmsLinkGroupService {
     PageResult<CmsLinkGroupDO> getLinkGroupPage(CmsLinkGroupPageReqVO pageReqVO);
 
     PageResult<CmsLinkGroupDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsLinkGroupDO> query);
+
+    List<CmsLinkGroupDO> getListBySiteId(Long siteId);
 }

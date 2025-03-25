@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.service.model;
 
 import java.util.*;
 
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModel;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.model.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
@@ -15,8 +15,6 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
  * @author Lilia
  */
 public interface CmsModelService {
-
-    MetaModel getMetaModel(Long modelId);
 
     /**
      * 创建内容模型
@@ -58,15 +56,6 @@ public interface CmsModelService {
      */
     PageResult<CmsModelDO> getModelPage(CmsModelPageReqVO pageReqVO);
 
-    // ==================== 子表（内容模型字段） ====================
-
-    /**
-     * 获得内容模型字段列表
-     *
-     * @param modelId 所属模型ID
-     * @return 内容模型字段列表
-     */
-    List<CmsModelFieldDO> getModelFieldListByModelId(Long modelId);
 
     /**
      * 获得内容模型数据表名
@@ -82,11 +71,12 @@ public interface CmsModelService {
 
     List<CmsModelDO> getModelOptions(CmsModelPageReqVO pageReqVO);
 
-    List<CmsModelDataRespVO> getModelData(Long modelId, String dataType, Long dataId);
-
     List<CmsModelDO> selectListInModelIds(Set<String> modelIdStrings);
 
     Long selectCountByCode(String code);
+
+
+    MetaModel getMetaModel(Long modelId);
 
     void clearCache(Long id);
 }

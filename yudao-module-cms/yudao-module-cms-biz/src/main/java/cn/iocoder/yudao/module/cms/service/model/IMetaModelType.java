@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.model;
 
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
 
 import java.util.List;
 
@@ -10,6 +10,7 @@ import java.util.List;
  * @date 2025/2/22 23:04
  **/
 public interface IMetaModelType {
+
     String BEAN_PREFIX = "MetaModelType_";
 
     /**

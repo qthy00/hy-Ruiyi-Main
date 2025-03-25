@@ -9,7 +9,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.datasource.utils.SqlBuilder;
 import cn.iocoder.yudao.module.cms.controller.admin.customForm.vo.CmsCustomFormDataPageReqVO;
 import cn.iocoder.yudao.module.cms.service.model.IModelDataService;
-import cn.iocoder.yudao.module.cms.service.model.impl.CmsCustomFormMetaModelType;
+import cn.iocoder.yudao.module.cms.service.customForm.CmsCustomFormMetaModelType;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

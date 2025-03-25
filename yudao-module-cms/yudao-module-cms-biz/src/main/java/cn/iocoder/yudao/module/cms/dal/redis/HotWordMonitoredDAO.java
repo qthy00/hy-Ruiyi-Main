@@ -10,12 +10,15 @@ import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapp
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.Resource;
 import lombok.*;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.*;
@@ -34,6 +37,8 @@ public class HotWordMonitoredDAO {
     private final CmsHotWordGroupMapper hotWordGroupMapper;
     private final CmsHotWordMapper hotWordMapper;
 
+    private final RedissonClient redissonClient;
+
     public Map<String, HotWordCache> get(String code, String owner) {
         String redisKey = formatKey(code);
         String json = stringRedisTemplate.opsForValue().get(redisKey);
@@ -41,7 +46,9 @@ public class HotWordMonitoredDAO {
             return JsonUtils.parseObject(json, new TypeReference<Map<String, HotWordCache>>() {
             });
         }
-        synchronized (code.intern()) {
+        RLock lock = redissonClient.getLock("lock:" + redisKey);
+        try {
+            lock.lock(5, TimeUnit.SECONDS); // 最多持有 5s，避免死锁
             json = stringRedisTemplate.opsForValue().get(redisKey);
             if (json != null) {
                 return JsonUtils.parseObject(json, new TypeReference<Map<String, HotWordCache>>() {
@@ -60,6 +67,8 @@ public class HotWordMonitoredDAO {
             ).orElseGet(Map::of);
             set(code, map);
             return map;
+        }finally {
+            lock.unlock();
         }
     }
 

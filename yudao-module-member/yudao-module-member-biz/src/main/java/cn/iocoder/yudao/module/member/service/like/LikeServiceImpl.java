@@ -1,7 +1,9 @@
 package cn.iocoder.yudao.module.member.service.like;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikePageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikeSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
@@ -86,6 +88,17 @@ public class LikeServiceImpl implements LikeService {
     @Override
     public List<LikeDO> getLikeStatusByUserId(List<Integer> type, Long userId) {
         return likeMapper.selectListByUserId(type, userId);
+    }
+
+    @Override
+    public List<LikeDO> getMemberLikes(Long memberId, String dataType, Integer limit, Long offset) {
+        return likeMapper.selectList(new LambdaQueryWrapperX<LikeDO>()
+                .eq(LikeDO::getUserId, memberId)
+                .eq(LikeDO::getType, dataType)
+                .lt(IdUtils.validate(offset), LikeDO::getId, offset)
+                .orderByDesc(LikeDO::getId)
+                .last("limit " + limit)
+        );
     }
 
 }

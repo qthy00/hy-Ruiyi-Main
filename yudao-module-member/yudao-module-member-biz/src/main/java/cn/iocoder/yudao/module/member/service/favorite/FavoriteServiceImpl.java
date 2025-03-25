@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.member.service.favorite;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoritePageReqVO;
@@ -11,6 +12,8 @@ import cn.iocoder.yudao.module.member.dal.mysql.favorite.FavoriteMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.FAVORITE_NOT_EXISTS;
@@ -83,6 +86,18 @@ public class FavoriteServiceImpl implements FavoriteService {
     @Override
     public PageResult<FavoriteDO> selectPageByQuery(PageParam pageParam, LambdaQueryWrapperX<FavoriteDO> wrapper) {
         return favoriteMapper.selectPage(pageParam, wrapper);
+    }
+
+    @Override
+    public List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Integer limit, Long offset) {
+        return favoriteMapper.selectList(
+                new LambdaQueryWrapperX<FavoriteDO>()
+                        .eq(FavoriteDO::getType, dataType)
+                        .eq(FavoriteDO::getUserId, memberId)
+                        .lt(IdUtils.validate(offset), FavoriteDO::getId, offset)
+                        .orderByDesc(FavoriteDO::getId)
+                        .last("limit " + limit)
+        );
     }
 
 }

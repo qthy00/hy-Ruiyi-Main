@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.service.pageWidget;
 
-import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;

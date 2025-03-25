@@ -23,7 +23,7 @@ public interface CmsPageWidgetService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createPageWidget(@Valid CmsPageWidgetSaveReqVO createReqVO);
+    void createPageWidget(@Valid CmsPageWidgetSaveReqVO createReqVO);
     void savePageWidget(CmsPageWidgetDO pageWidgetEntity);
     /**
      * 更新页面部件
@@ -82,5 +82,5 @@ public interface CmsPageWidgetService {
     List<CmsPageWidgetDO> selectListByQuery(LambdaQueryWrapperX<CmsPageWidgetDO> query);
 
 
-
+    void publishPageWidgets(List<Long> adSpaceIds);
 }

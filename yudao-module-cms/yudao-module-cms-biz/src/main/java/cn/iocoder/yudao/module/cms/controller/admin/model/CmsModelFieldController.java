@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.model;
 
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModel;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import org.springframework.web.bind.annotation.*;

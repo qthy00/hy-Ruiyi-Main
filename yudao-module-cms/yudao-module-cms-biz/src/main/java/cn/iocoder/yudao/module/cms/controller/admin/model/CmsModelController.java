@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.cms.service.model.IModelDataService;
 import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import io.swagger.v3.oas.annotations.Parameters;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -38,17 +39,14 @@ import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 @RestController
 @RequestMapping("/cms/model")
 @Validated
+@RequiredArgsConstructor
 public class CmsModelController {
 
+    private final IModelDataService modelDataService;
 
-    @Resource
-    private IModelDataService modelDataService;
+    private final CmsModelService modelService;
 
-    @Resource
-    private CmsModelService modelService;
-
-    @Resource
-    private List<IMetaControlType> controlTypes;
+    private final List<IMetaControlType> controlTypes;
 
     @GetMapping("/controls")
     @Operation(summary = "元数据字段控件列表")

@@ -2,12 +2,21 @@ package cn.iocoder.yudao.module.search.service;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.api.question.CmsQuestionApi;
 import cn.iocoder.yudao.module.cms.api.question.dto.QuestionDto;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
+import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
+import cn.iocoder.yudao.module.search.constant.CmsSearchConstant;
+import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchPageReqVO;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO;
 import cn.iocoder.yudao.module.search.dal.redis.dto.CmsQuestionRedisDAO;
 import cn.iocoder.yudao.module.infra.tools.string.SimHashUtil;
 import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
+import cn.iocoder.yudao.module.search.vo.ESContentVO;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;
@@ -18,16 +27,23 @@ import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.elasticsearch.core.search.TotalHits;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.search.constant.CmsSearchConstant.*;
@@ -39,16 +55,19 @@ import static cn.iocoder.yudao.module.search.constant.CmsSearchConstant.*;
  **/
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CmsSearchServiceImpl implements CmsSearchService {
 
-    @Resource
-    private ElasticsearchClient esClient;
 
-    @Resource
-    private CmsQuestionApi cmsQuestionApi;
+    private final ElasticsearchClient esClient;
 
-    @Resource
-    private CmsQuestionRedisDAO questionRedisDAO;
+    private final CmsColumnService catalogService;
+
+    private final CmsQuestionApi cmsQuestionApi;
+
+    private final CmsQuestionRedisDAO questionRedisDAO;
+
+
 
 
     @Override
@@ -426,6 +445,87 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         return new PageResult<>(lists, total);
     }
 
+    @Override
+    public PageResult<ESContentVO> selectDocumentList(CmsSearchPageReqVO reqVO, Long siteId) throws IOException {
+        String indexName = CmsSearchConstant.indexName(siteId.toString());
+        SearchResponse<ObjectNode> sr = esClient.search(s -> {
+            s.index(indexName)
+                    .query(q ->
+                            q.bool(b -> {
+                                if (StrUtils.isNotEmpty(reqVO.getContentType())) {
+                                    b.must(must -> must.term(tq ->
+                                            tq.field("contentType").value(reqVO.getContentType())));
+                                }
+                                if (StrUtils.isNotEmpty(reqVO.getQuery())) {
+                                    if (reqVO.getOnlyTitle()) {
+                                        b.must(must -> must
+                                                .match(match -> match
+                                                        .analyzer(CmsSearchConstant.IKAnalyzeType_Smart)
+                                                        .field("title")
+                                                        .query(reqVO.getQuery())
+                                                )
+                                        );
+                                    } else {
+                                        b.must(must -> must
+                                                .multiMatch(match -> match
+                                                        .analyzer(CmsSearchConstant.IKAnalyzeType_Smart)
+                                                        .fields("title^10", "fullText^1")
+                                                        .query(reqVO.getQuery())
+                                                )
+                                        );
+                                    }
+                                }
+                                return b;
+                            })
+                    );
+            if (StrUtils.isNotEmpty(reqVO.getQuery())) {
+                s.highlight(h ->
+                        h.fields("title", f -> f.preTags("<font color='red'>").postTags("</font>"))
+                                .fields("fullText", f ->
+                                        f.preTags("<font color='red'>").postTags("</font>")));
+            }
+            s.sort(sort -> sort.field(f -> f.field("_score").order(SortOrder.Desc)));
+            s.sort(sort -> sort.field(f -> f.field("publishDate").order(SortOrder.Desc))); // 排序: _score:desc + publishDate:desc
+//			s.source(source -> source.filter(f -> f.excludes("fullText"))); // 过滤字段
+            s.from((reqVO.getPageNo() - 1) * reqVO.getPageSize()).size(reqVO.getPageSize());  // 分页
+            return s;
+        }, ObjectNode.class);
+        List<ESContentVO> list = sr.hits().hits().stream().map(hit -> {
+            ObjectNode source = hit.source();
+            ESContentVO vo = JsonUtils.getObjectMapper().convertValue(source, ESContentVO.class);
+            if (source != null) {
+                source.fieldNames().forEachRemaining(fieldName -> {
+                    if (fieldName.startsWith(IMetaModelType.DATA_FIELD_PREFIX)) {
+                        vo.getExtendData().put(fieldName, source.get(fieldName).asText());
+                    }
+                });
+            }
+            vo.setHitScore(hit.score());
+            vo.setPublishDateInstance(LocalDateTime.ofEpochSecond(vo.getPublishDate(), 0, ZoneOffset.UTC));
+            vo.setCreateTimeInstance(LocalDateTime.ofEpochSecond(vo.getCreateTime(), 0, ZoneOffset.UTC));
+            CmsColumnDO catalog = this.catalogService.getCatalog(vo.getCatalogId());
+            if (Objects.nonNull(catalog)) {
+                String catalogName = Stream.of(catalog.getParentList()
+                                .split(CatalogUtils.ANCESTORS_SPLITTER))
+                                .map(cid -> {
+                                CmsColumnDO parent = this.catalogService.getCatalog(Long.valueOf(cid));
+                                return Objects.nonNull(parent) ? parent.getName() : "[Unknown]";
+                            })
+                        .collect(Collectors.joining(" > "));
+                vo.setCatalogName(catalogName);
+            }
+            hit.highlight().forEach((key, value) -> {
+                if (key.equals("fullText")) {
+                    vo.setFullText(StringUtils.join(value.toArray(String[]::new)));
+                } else if (key.equals("title")) {
+                    vo.setTitle(StringUtils.join(value.toArray(String[]::new)));
+                }
+            });
+            return vo;
+        }).toList();
+
+        return new PageResult<>(list, sr.hits().total().value());
+    }
 
 
     // 计算两个 64 位指纹的 Hamming 距离

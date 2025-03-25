@@ -84,7 +84,7 @@ public class CmsVideoServiceImpl implements CmsVideoService {
     }
 
     @Override
-    public CmsResourceDO videoScreenshot(CmsSiteDO site, String videoPath, Long timestamp, LoginUser operator)
+    public CmsResourceDO videoScreenshot(CmsSiteDO site, String videoPath, Long timestamp)
             throws EncoderException, IOException {
         InternalURL internalURL = InternalUrlUtils.parseInternalUrl(videoPath);
         if (Objects.isNull(internalURL)) {

@@ -190,4 +190,9 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
         }
     }
 
+    @Override
+    public Map<String, String> getAdvertisementMap() {
+        return adMonitoredDAO.get();
+    }
+
 }

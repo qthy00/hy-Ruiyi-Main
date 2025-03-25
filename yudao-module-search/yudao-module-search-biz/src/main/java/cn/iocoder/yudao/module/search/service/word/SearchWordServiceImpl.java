@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.search.service.word;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.search.service.stat.SearchWordHourStatService;
@@ -165,6 +166,11 @@ public class SearchWordServiceImpl implements SearchWordService {
             wordStat.setTopFlag(0L);
         }
         this.wordMapper.updateBatch(wordStats);
+    }
+
+    @Override
+    public PageResult<SearchWordDO> getWordPageByQuery(PageParam pageParam, LambdaQueryWrapper<SearchWordDO> wrapper) {
+        return wordMapper.selectPage(pageParam, wrapper);
     }
 
 }

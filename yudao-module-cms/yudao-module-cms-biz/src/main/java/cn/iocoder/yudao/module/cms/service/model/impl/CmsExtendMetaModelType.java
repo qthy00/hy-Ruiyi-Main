@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.model.impl;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsExtendModelData;
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
 import cn.iocoder.yudao.module.cms.fixed.MetaFieldType;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
 import org.springframework.stereotype.Component;

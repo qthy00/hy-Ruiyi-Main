@@ -2,11 +2,10 @@ package cn.iocoder.yudao.module.cms.fixed;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
-import cn.iocoder.yudao.module.cms.dal.dto.BaseModelData;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.BaseModelData;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
-import jakarta.annotation.Resource;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Component;
 
@@ -22,6 +21,7 @@ import java.util.function.Function;
  **/
 @Component(FixedDictType.BEAN_PREFIX + MetaFieldType.TYPE)
 public class MetaFieldType extends FixedDictType {
+
     public static final String TYPE = "cms_meta_field_type";
 
     public static final String SHORT_TEXT = "short_text";

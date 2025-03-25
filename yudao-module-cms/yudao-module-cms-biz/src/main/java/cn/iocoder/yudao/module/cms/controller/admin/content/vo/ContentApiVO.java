@@ -63,6 +63,10 @@ public class ContentApiVO implements InitByContent {
      */
     private String logo;
 
+    /**
+     * 封面图预览路径
+     */
+    private String logoSrc;
 
     /**
      * 其他图片

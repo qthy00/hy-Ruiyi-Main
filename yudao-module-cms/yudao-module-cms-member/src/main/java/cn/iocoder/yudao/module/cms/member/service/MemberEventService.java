@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.cms.member.service;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.mq.message.ContentSendMessage;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
-import cn.iocoder.yudao.module.member.service.stat.impl.ContributeMemberStatData;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

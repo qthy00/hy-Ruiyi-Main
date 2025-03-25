@@ -23,8 +23,8 @@ import java.util.List;
 public interface CmsPublishService {
 
     /**
-     * 发布站点首页<br/>
-     * <p>
+     * 发布站点首页
+     *
      * 此方法供API发布站点首页调用，做基础校验
      *
      * @param site

@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.customform;
 
 import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
-import cn.iocoder.yudao.module.cms.dal.dto.BaseModelData;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.BaseModelData;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;

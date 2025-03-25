@@ -87,4 +87,10 @@ public interface CmsAdvertisementService {
     List<CmsAdvertisementDO> selectListBySiteId(Long siteId);
 
     void beforeSiteDelete(CmsSiteDO site);
+    /**
+     * 广告<ID, NAME>缓存集合
+     *
+     * @return Map
+     */
+    Map<String, String> getAdvertisementMap();
 }

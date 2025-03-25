@@ -19,17 +19,9 @@ public interface CmsPageWidgetMapper extends BaseMapperX<CmsPageWidgetDO> {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsPageWidgetDO>()
                 .eqIfPresent(CmsPageWidgetDO::getSiteId, reqVO.getSiteId())
                 .eqIfPresent(CmsPageWidgetDO::getCatalogId, reqVO.getCatalogId())
-                .eqIfPresent(CmsPageWidgetDO::getCatalogAncestors, reqVO.getCatalogAncestors())
-                .eqIfPresent(CmsPageWidgetDO::getType, reqVO.getType())
                 .likeIfPresent(CmsPageWidgetDO::getName, reqVO.getName())
-                .eqIfPresent(CmsPageWidgetDO::getCode, reqVO.getCode())
+                .eqIfPresent(CmsPageWidgetDO::getType, reqVO.getType())
                 .eqIfPresent(CmsPageWidgetDO::getStatus, reqVO.getStatus())
-                .eqIfPresent(CmsPageWidgetDO::getPublishPipeCode, reqVO.getPublishPipeCode())
-                .eqIfPresent(CmsPageWidgetDO::getTemplate, reqVO.getTemplate())
-                .eqIfPresent(CmsPageWidgetDO::getPath, reqVO.getPath())
-                .eqIfPresent(CmsPageWidgetDO::getContent, reqVO.getContent())
-                .betweenIfPresent(CmsPageWidgetDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(CmsPageWidgetDO::getRemark, reqVO.getRemark())
                 .orderByDesc(CmsPageWidgetDO::getId));
     }
 

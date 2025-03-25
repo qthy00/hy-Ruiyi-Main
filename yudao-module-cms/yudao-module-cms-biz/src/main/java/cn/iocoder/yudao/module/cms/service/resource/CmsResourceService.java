@@ -26,7 +26,7 @@ public interface CmsResourceService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createResource(@Valid CmsResourceSaveReqVO createReqVO);
+    CmsResourceDO createResource(@Valid CmsResourceSaveReqVO createReqVO);
     void createResource(@Valid CmsResourceDO createReqVO);
     /**
      * 更新CMS资源

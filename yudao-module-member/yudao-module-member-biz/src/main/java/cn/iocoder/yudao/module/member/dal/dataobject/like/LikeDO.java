@@ -33,7 +33,7 @@ public class LikeDO extends BaseDO {
     /**
      * 点赞信息类型: 0 论坛帖子
      */
-    private Integer type;
+    private String type;
     /**
      * 点赞信息ID
      */

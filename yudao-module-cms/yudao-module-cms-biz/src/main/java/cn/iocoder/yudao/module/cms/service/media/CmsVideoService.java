@@ -45,9 +45,8 @@ public interface CmsVideoService extends HasDAO<CmsVideoDAO> {
      * @param site 站点
      * @param videoPath 视频路径
      * @param timestamp 时间戳
-     * @param operator 操作人
      */
-    CmsResourceDO videoScreenshot(CmsSiteDO site, String videoPath, Long timestamp, LoginUser operator)
+    CmsResourceDO videoScreenshot(CmsSiteDO site, String videoPath, Long timestamp)
             throws EncoderException, IOException;
 
 

@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikePageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikeSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 
 import java.util.List;
 
@@ -58,4 +59,6 @@ public interface LikeService {
     Boolean getLikeStatus(Long dataId, Long type, Long loginUserId);
 
     List<LikeDO> getLikeStatusByUserId(List<Integer> type, Long userId);
+
+    List<LikeDO> getMemberLikes(Long memberId, String dataType, Integer limit, Long offset);
 }

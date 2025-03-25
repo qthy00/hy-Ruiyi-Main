@@ -3,8 +3,6 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.customform;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
@@ -13,7 +11,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *
  * @author Lilia
  */
-@TableName(value = "cms_custom_form", autoResultMap = true)
+@TableName(value = CmsCustomFormDO.TABLE_NAME, autoResultMap = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -21,6 +19,8 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CmsCustomFormDO extends BaseDO {
+
+    public static final String TABLE_NAME = "cms_custom_form";
 
     /**
      * ID

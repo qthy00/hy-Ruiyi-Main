@@ -43,6 +43,11 @@ public class CmsLinkServiceImpl implements CmsLinkService {
     }
 
     @Override
+    public void createLink(CmsLinkDO createReqVO) {
+        linkMapper.insert(createReqVO);
+    }
+
+    @Override
     public void updateLink(CmsLinkSaveReqVO updateReqVO) {
         // 校验存在
         validateLinkExists(updateReqVO.getId());
@@ -71,6 +76,11 @@ public class CmsLinkServiceImpl implements CmsLinkService {
     @Override
     public PageResult<CmsLinkDO> getLinkPage(CmsLinkPageReqVO pageReqVO) {
         return linkMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<CmsLinkDO> getListBySiteId(Long siteId) {
+        return linkMapper.selectList(CmsLinkDO::getSiteId, siteId);
     }
 
 }

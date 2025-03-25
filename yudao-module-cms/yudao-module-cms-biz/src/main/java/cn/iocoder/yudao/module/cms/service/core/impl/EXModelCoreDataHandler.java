@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsExtendModelData;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelFieldDO;
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModel;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsExtendModelDataMapper;
 import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;

@@ -1,8 +1,6 @@
 package cn.iocoder.yudao.module.cms.mq.consumer;
 
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
 import cn.iocoder.yudao.module.cms.mq.message.ContentSendMessage;
 import cn.iocoder.yudao.module.cms.mq.message.SiteSendMessage;
@@ -11,9 +9,7 @@ import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.core.ContentCoreService;
-import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageService;
 import cn.iocoder.yudao.module.cms.service.link.LinkEventService;
-import cn.iocoder.yudao.module.cms.service.media.CmsImageService;
 import cn.iocoder.yudao.module.cms.service.media.MediaEventService;
 import cn.iocoder.yudao.module.cms.service.model.ModelEventService;
 import cn.iocoder.yudao.module.cms.service.words.WordEventService;
@@ -52,7 +48,6 @@ public class CmsCoreConsumer {
 
     private final CmsAdvertisementService advertisementService;
 
-    private final CmsDynamicPageService dynamicPageService;
 
     @RabbitHandler
     public void onMessage(ContentSendMessage message) {
@@ -145,7 +140,6 @@ public class CmsCoreConsumer {
                 mediaEventService.beforeSiteDelete(message.getSite());
                 articleService.beforeSiteDelete(message.getSite());
                 advertisementService.beforeSiteDelete(message.getSite());
-                dynamicPageService.beforeSiteDelete(message.getSite().getId());
                 break;
             case SiteSendMessage.TYPE_AFTER_DELETED:
                 coreService.afterSiteDelete(message.getSite());

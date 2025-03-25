@@ -67,12 +67,12 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     private HyMd5Api hyMd5Api;
 
     @Override
-    public Long createResource(CmsResourceSaveReqVO createReqVO) {
+    public CmsResourceDO createResource(CmsResourceSaveReqVO createReqVO) {
         // 插入
         CmsResourceDO resource = BeanUtils.toBean(createReqVO, CmsResourceDO.class);
         resourceMapper.insert(resource);
         // 返回
-        return resource.getId();
+        return resource;
     }
 
     @Override

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.search.service.log;
 
 import java.util.*;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.search.controller.admin.log.vo.*;
@@ -38,4 +39,5 @@ public interface SearchLogService {
      */
     PageResult<SearchLogDO> getLogPage(SearchLogPageReqVO pageReqVO);
 
+    PageResult<SearchLogDO> getLogPageByQuery(PageParam pageParam, LambdaQueryWrapper<SearchLogDO> wrapper);
 }

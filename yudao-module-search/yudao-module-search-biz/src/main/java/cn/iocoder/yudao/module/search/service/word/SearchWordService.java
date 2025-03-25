@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.search.service.word;
 import java.util.*;
 
 import cn.iocoder.yudao.module.search.dal.dataobject.log.SearchLogDO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.search.controller.admin.word.vo.*;
 import cn.iocoder.yudao.module.search.dal.dataobject.word.SearchWordDO;
@@ -67,4 +68,6 @@ public interface SearchWordService {
      * 搜索词取消置顶
      */
     void cancelTop(@Valid SearchWordToppingReqVO reqVO);
+
+    PageResult<SearchWordDO> getWordPageByQuery(PageParam pageParam, LambdaQueryWrapper<SearchWordDO> wrapper);
 }

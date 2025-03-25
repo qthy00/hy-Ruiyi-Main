@@ -1,5 +1,11 @@
 package cn.iocoder.yudao.module.cms.controller.admin.media;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.VideoScreenshotReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -28,15 +34,19 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import cn.iocoder.yudao.module.cms.controller.admin.media.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsVideoDO;
 import cn.iocoder.yudao.module.cms.service.media.CmsVideoService;
+import ws.schild.jave.EncoderException;
 
 @Tag(name = "管理后台 - 视频")
 @RestController
 @RequestMapping("/cms/video")
 @Validated
+@RequiredArgsConstructor
 public class CmsVideoController {
 
-    @Resource
-    private CmsVideoService videoService;
+
+    private final CmsVideoService videoService;
+
+    private final CmsSiteService siteService;
 
     @PostMapping("/create")
     @Operation(summary = "创建视频")
@@ -92,4 +102,13 @@ public class CmsVideoController {
                         BeanUtils.toBean(list, CmsVideoRespVO.class));
     }
 
+    @Operation(summary = "视频截图")
+    @PostMapping("/screenshot")
+    public CommonResult<CmsResourceDO> screenshot(@RequestBody @Validated VideoScreenshotReqVO dto)
+            throws EncoderException, IOException {
+        Long siteId = ServletUtils.getCurrentSite();
+        CmsSiteDO site = this.siteService.getSite(siteId);
+        CmsResourceDO cmsResource = this.videoService.videoScreenshot(site, dto.getPath(), dto.getTimestamp());
+        return success(cmsResource);
+    }
 }

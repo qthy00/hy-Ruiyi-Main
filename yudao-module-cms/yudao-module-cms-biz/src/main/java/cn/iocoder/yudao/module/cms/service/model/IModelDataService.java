@@ -63,9 +63,6 @@ public interface IModelDataService {
 
     List<CmsModelDataRespVO> getModelData(CmsContentDO content);
 
-
-    //List<Map<String, Object>> selectModelDataList(Long modelId, Consumer<SqlBuilder> consumer);
-
     IPage<Map<String, Object>> selectModelDataPage(Long modelId, IPage<Map<String, Object>> page,
                                                    Consumer<SqlBuilder> consumer);
 }

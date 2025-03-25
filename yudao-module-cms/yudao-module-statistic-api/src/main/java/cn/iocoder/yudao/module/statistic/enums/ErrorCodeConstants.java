@@ -21,4 +21,10 @@ public interface ErrorCodeConstants {
 
     ErrorCode CMS_SITE_VISIT_LOG_NOT_EXISTS = new ErrorCode(6_001_007, "站点浏览日志不存在");
 
+    ErrorCode AD_CLICK_LOG_NOT_EXISTS = new ErrorCode(6_001_008, "广告点击日志不存在");
+
+    ErrorCode AD_HOUR_STAT_NOT_EXISTS = new ErrorCode(6_001_009, "广告小时点击不存在");
+
+    ErrorCode AD_VIEW_LOG_NOT_EXISTS = new ErrorCode(6_001_010, "广告浏览日志不存在");
+
 }

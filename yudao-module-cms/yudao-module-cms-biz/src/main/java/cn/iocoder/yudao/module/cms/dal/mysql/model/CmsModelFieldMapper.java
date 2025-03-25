@@ -27,8 +27,8 @@ public interface CmsModelFieldMapper extends BaseMapperX<CmsModelFieldDO> {
 
 
 
-    default int deleteByModelId(Long modelId) {
-        return delete(CmsModelFieldDO::getModelId, modelId);
+    default void deleteByModelId(Long modelId) {
+        delete(CmsModelFieldDO::getModelId, modelId);
     }
 
     default PageResult<CmsModelFieldDO> selectPage(CmsModelFieldPageReqVO pageReqVO){

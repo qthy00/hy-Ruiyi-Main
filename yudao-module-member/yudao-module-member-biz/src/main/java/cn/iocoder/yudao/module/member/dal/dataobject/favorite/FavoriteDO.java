@@ -33,7 +33,7 @@ public class FavoriteDO extends BaseDO {
     /**
      * 收藏类型: 0 论坛帖子
      */
-    private Integer type;
+    private String type;
     /**
      * 收藏信息ID
      */

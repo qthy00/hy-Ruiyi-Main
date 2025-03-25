@@ -8,8 +8,11 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.search.dal.doc.ESContent;
 import cn.iocoder.yudao.module.search.vo.ESContentVO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
@@ -24,9 +27,11 @@ import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import co.elastic.clients.elasticsearch._types.mapping.TypeMapping;
+import co.elastic.clients.elasticsearch.core.GetResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import co.elastic.clients.elasticsearch.indices.CreateIndexResponse;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -62,7 +67,11 @@ public class ContentIndexService implements CommandLineRunner {
 
     private final CmsSiteService siteService;
 
+    private final CmsColumnService catalogService;
+
     private final  CmsContentService contentService;
+
+    private final AsyncTaskManager asyncTaskManager;
 
     private final IModelDataService extendModelService;
 
@@ -274,6 +283,78 @@ public class ContentIndexService implements CommandLineRunner {
             esClient.indices().delete(fn -> fn.index(indexName));
         } catch (IOException e) {
             log.error("Delete elasticsearch index failed: {}", indexName, e);
+        }
+    }
+
+    /**
+     * 获取指定内容索引详情
+     *
+     * @param contentId 内容ID
+     * @return 索引Document详情
+     */
+    public ESContent getContentDocDetail(Long siteId, Long contentId) throws IOException {
+        createIndex(siteId);
+        GetResponse<ESContent> res = this.esClient.get(qb -> qb
+                        .index(CmsSearchConstant.indexName(siteId.toString()))
+                        .id(contentId.toString()),
+                ESContent.class);
+        return res.source();
+    }
+    /**
+     * 重建指定站点所有内容索引
+     */
+    public AsyncTask rebuildAll(Long siteId) {
+        AsyncTask asyncTask = new AsyncTask() {
+
+            @Override
+            public void run0() {
+                try {
+                    String indexName = CmsSearchConstant.indexName(siteId.toString());
+                    boolean exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+                    if (exists) {
+                        // 先删除内容索引文档
+                        deleteContentIndices(siteId);
+
+                        esClient.indices().delete(fn ->fn.index(indexName));
+                        while(exists) {
+                            exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+                            if (exists) {
+                                Thread.sleep(2000);
+                            }
+                        }
+                    }
+                    createIndex(siteId);
+
+                    List<CmsColumnDO> catalogs = catalogService.selectListBySiteId(siteId);
+                    for (CmsColumnDO catalog : catalogs) {
+                        rebuildCatalog(catalog, false);
+                    }
+                    this.setProgressInfo(100, "重建全站索引完成");
+                } catch (Exception e) {
+                    log.error("RebuildAllContentIndex failed.", e);
+                    addErrorMessage(e.getMessage());
+                }
+            }
+        };
+        asyncTask.setTaskId("RebuildAllContentIndex");
+        asyncTask.setType("ContentCore");
+        asyncTask.setInterruptible(true);
+        this.asyncTaskManager.execute(asyncTask);
+        return asyncTask;
+    }
+
+    private void deleteContentIndices(Long siteId) throws IOException {
+        createIndex(siteId);
+        // 删除站点索引文档数据
+        long total = this.contentService.dao().lambdaQuery().eq(CmsContentDO::getSiteId, siteId).count();
+        long pageSize = 1000;
+        for (int i = 0; i * pageSize < total; i++) {
+            List<Long> contentIds = this.contentService.dao().lambdaQuery()
+                    .select(List.of(CmsContentDO::getId))
+                    .eq(CmsContentDO::getSiteId, siteId)
+                    .page(new Page<>(i, pageSize, false))
+                    .getRecords().stream().map(CmsContentDO::getId).toList();
+            deleteContentDoc(siteId, contentIds);
         }
     }
 }

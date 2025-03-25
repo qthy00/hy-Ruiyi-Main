@@ -3,14 +3,16 @@ package cn.iocoder.yudao.module.search.service.log;
 import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.search.dal.dataobject.word.SearchWordDO;
 import cn.iocoder.yudao.module.search.service.stat.SearchWordHourStatService;
 import cn.iocoder.yudao.module.search.service.word.SearchWordService;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,5 +83,11 @@ public class SearchLogServiceImpl implements SearchLogService {
     public PageResult<SearchLogDO> getLogPage(SearchLogPageReqVO pageReqVO) {
         return logMapper.selectPage(pageReqVO);
     }
+
+    @Override
+    public PageResult<SearchLogDO> getLogPageByQuery(PageParam pageParam, LambdaQueryWrapper<SearchLogDO> wrapper) {
+        return logMapper.selectPage(pageParam, wrapper);
+    }
+
 
 }

@@ -21,7 +21,7 @@ public interface CmsLinkService {
      * @return 编号
      */
     Long createLink(@Valid CmsLinkSaveReqVO createReqVO);
-
+    void createLink(CmsLinkDO createReqVO);
     /**
      * 更新网站友链配置
      *
@@ -52,4 +52,5 @@ public interface CmsLinkService {
      */
     PageResult<CmsLinkDO> getLinkPage(CmsLinkPageReqVO pageReqVO);
 
+    List<CmsLinkDO> getListBySiteId(Long siteId);
 }

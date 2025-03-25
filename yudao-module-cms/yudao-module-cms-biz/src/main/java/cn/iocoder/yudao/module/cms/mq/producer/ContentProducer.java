@@ -106,4 +106,13 @@ public class ContentProducer {
         message.setMessageType(ContentSendMessage.TYPE_AFTER_PUBLISH);
         rabbitTemplate.convertAndSend(ContentSendMessage.EXCHANGE, "", message);
     }
+
+    public void sendContentDelete(IContent<?> content) {
+        Long tenantId = TenantContextHolder.getTenantId();
+        ContentSendMessage message = new ContentSendMessage();
+        message.setContent(content);
+        message.setTenantId(tenantId);
+        message.setMessageType(ContentSendMessage.TYPE_AFTER_DELETED);
+        rabbitTemplate.convertAndSend(ContentSendMessage.EXCHANGE, "", message);
+    }
 }

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.framework.common.util.object;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.ReflectUtil;
+import org.apache.commons.lang3.StringUtils;
 
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
@@ -160,6 +161,16 @@ public class ObjectUtils {
                 return defaultV;
             }
         }, () -> defaultV);
+    }
+
+    /**
+     * 指定对象是否为null或者转成string后为空字符串
+     *
+     * @param obj
+     * @return
+     */
+    public static boolean isNullOrEmptyStr(Object obj) {
+        return Objects.isNull(obj) || StringUtils.isEmpty(obj.toString());
     }
 
 }

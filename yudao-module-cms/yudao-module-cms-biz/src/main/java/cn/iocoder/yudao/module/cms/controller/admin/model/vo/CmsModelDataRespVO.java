@@ -1,11 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.model.vo;
 
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
-import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
-import cn.iocoder.yudao.module.cms.utils.ModelUtils;
-import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.annotation.Resource;
 import lombok.Data;
 
 import java.util.List;

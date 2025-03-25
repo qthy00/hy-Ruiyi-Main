@@ -7,6 +7,9 @@ import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoritePageR
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoriteSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+
+import java.util.List;
 
 /**
  * 用户收藏表 Service 接口
@@ -58,4 +61,16 @@ public interface FavoriteService {
     Boolean getCollectStatus(Long dataId, Long type, Long loginUserId);
 
     PageResult<FavoriteDO> selectPageByQuery(PageParam pageParam, LambdaQueryWrapperX<FavoriteDO> wrapper);
+
+    /**
+     * 获取指定用户收藏内容列表
+     *
+     * @param memberId
+     * @param dataType
+     * @param limit
+     * @param offset
+     * @return
+     */
+    List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Integer limit, Long offset);
+
 }

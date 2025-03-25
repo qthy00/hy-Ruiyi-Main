@@ -8,11 +8,14 @@ import cn.iocoder.yudao.module.cms.sensitive.SensitiveWordType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.CMS_SENSITIVE_WORD_MONITOR;
@@ -30,13 +33,18 @@ public class SensitiveWordMonitoredDAO {
 
     private final CmsSensitiveWordMapper wordMapper;
 
+    private final RedissonClient redissonClient;
+
     public Set<String> get(SensitiveWordType type) {
         String redisKey = formatKey(type);
         String json = stringRedisTemplate.opsForValue().get(redisKey);
         if (json != null) {
             return JsonUtils.parseObject(json, new TypeReference<Set<String>>() {});
         }
-        synchronized (type.name()) {
+        RLock lock = redissonClient.getLock("lock:" + redisKey);
+        try {
+            lock.lock(5, TimeUnit.SECONDS); // 最多持有 5s，避免死锁
+
             json = stringRedisTemplate.opsForValue().get(redisKey);
             if (json != null) {
                 return JsonUtils.parseObject(json, new TypeReference<Set<String>>() {
@@ -49,6 +57,8 @@ public class SensitiveWordMonitoredDAO {
 
             set(type, words);
             return words;
+        }finally {
+            lock.unlock();
         }
     }
 

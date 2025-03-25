@@ -2,8 +2,8 @@ package cn.iocoder.yudao.module.cms.service.model.impl;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModel;
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModel;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsModelFieldMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.ModelDAO;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import cn.iocoder.yudao.module.infra.api.db.DatabaseApi;
 import cn.iocoder.yudao.module.infra.api.db.dto.DBTableColumnVO;
 import cn.iocoder.yudao.module.infra.api.db.dto.DatabaseTableVO;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -36,19 +37,13 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
-public class CmsModelServiceImpl implements CmsModelService {
+public class CmsModelServiceImpl implements CmsModelService, CommandLineRunner {
 
     @Resource
     private CmsModelMapper modelMapper;
 
     @Resource
     private CmsModelFieldMapper modelFieldMapper;
-
-    //@Resource
-    //private IModelDataService modelDataService;
-    //
-    ////@Resource
-    ////private Map<String, IMetaControlType> controlTypeMap;
 
     @Resource
     private DatabaseApi databaseApi;
@@ -59,20 +54,7 @@ public class CmsModelServiceImpl implements CmsModelService {
 
     @Override
     public MetaModel getMetaModel(Long modelId) {
-        MetaModel model = modelDAO.get(modelId);
-        if(model == null){
-            CmsModelDO cmsModel = getModel(modelId);
-            if (cmsModel != null) {
-                List<CmsModelFieldDO> fields = modelFieldMapper.selectListByModelId(modelId);
-                List<MetaModelField> fieldList = BeanUtils.toBean(fields, MetaModelField.class);
-                model = new MetaModel();
-                model.setModel(cmsModel);
-                model.setFields(fieldList);
-            }else{
-                throw exception(MODEL_NOT_EXISTS);
-            }
-        }
-        return model;
+        return modelDAO.get(modelId);
     }
 
 
@@ -143,6 +125,7 @@ public class CmsModelServiceImpl implements CmsModelService {
         // 更新
         CmsModelDO updateObj = BeanUtils.toBean(updateReqVO, CmsModelDO.class);
         modelMapper.updateById(updateObj);
+        modelDAO.delete(updateObj.getId());
     }
 
     @Override
@@ -196,12 +179,6 @@ public class CmsModelServiceImpl implements CmsModelService {
         return modelMapper.selectPage(pageReqVO);
     }
 
-    // ==================== 子表（内容模型字段） ====================
-
-    @Override
-    public List<CmsModelFieldDO> getModelFieldListByModelId(Long modelId) {
-        return modelFieldMapper.selectListByModelId(modelId);
-    }
 
     @Override
     public List<String> listModelDataTables(String type) {
@@ -243,53 +220,12 @@ public class CmsModelServiceImpl implements CmsModelService {
         modelFieldMapper.insertBatch(list);
     }
 
-    private void updateModelFieldList(Long modelId, List<CmsModelFieldDO> list) {
-        deleteModelFieldByModelId(modelId);
-		list.forEach(o -> o.setId(null).setUpdater(null).setUpdateTime(null)); // 解决更新情况下：1）id 冲突；2）updateTime 不更新
-        createModelFieldList(modelId, list);
-    }
 
     private void deleteModelFieldByModelId(Long modelId) {
         modelFieldMapper.deleteByModelId(modelId);
     }
 
 
-    @Override
-    public List<CmsModelDataRespVO> getModelData(Long modelId, String dataType, Long dataId) {
-        MetaModel metaModel = getMetaModel(modelId);
-        if (Objects.isNull(metaModel)) {
-            return List.of();
-        }
-
-        //Map<String, Object> data = modelDataService.getModelDataByPkValue(modelId,
-        //        Map.of(
-        //                CmsExtendMetaModelType.FIELD_MODEL_ID.getCode(), modelId,
-        //                CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), dataType,
-        //                CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), dataId
-        //        ));
-
-        List<CmsModelDataRespVO> list = new ArrayList<>();
-        //metaModel.getFields().forEach(f -> {
-        //    Object fv = data.get(f.getCode());
-        //    if(Objects.isNull(fv) || fv.toString().isEmpty()) {
-        //        fv = f.getDefaultValue();
-        //    }
-        //    CmsModelDataRespVO dto = new CmsModelDataRespVO();
-        //    dto.setLabel(f.getName());
-        //    dto.setFieldName(IMetaModelType.DATA_FIELD_PREFIX + f.getCode());
-        //    dto.setControlType(f.getControlType());
-        //    dto.setFieldType(f.getFieldType());
-        //    dto.setValidations(f.getValidations());
-        //    dto.setOptions(ModelUtils.getOptions(f.getOptions()));
-        //    dto.setValue(fv);
-        //
-        //    IMetaControlType controlType = controlTypeMap.get(IMetaControlType.BEAN_PREFIX + f.getControlType());
-        //    Object objectV = controlType.stringAsValue(Objects.isNull(dto.getValue()) ? "" : dto.getValue().toString());
-        //    dto.setValue(objectV);
-        //    list.add(dto);
-        //});
-        return list;
-    }
 
     @Override
     public List<CmsModelDO> selectListInModelIds(Set<String> modelIdStrings) {
@@ -305,6 +241,11 @@ public class CmsModelServiceImpl implements CmsModelService {
     @Override
     public void clearCache(Long id) {
         modelDAO.delete(id);
+    }
+
+    @Override
+    public void run(String... args) {
+        ModelUtils.validateMetaModelTypes();
     }
 
 }

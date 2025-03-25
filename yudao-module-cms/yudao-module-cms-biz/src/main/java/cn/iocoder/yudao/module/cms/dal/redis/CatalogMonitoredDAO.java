@@ -5,6 +5,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.RequiredArgsConstructor;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -27,15 +29,18 @@ public class CatalogMonitoredDAO {
 
     private final CmsColumnMapper cmsColumnMapper;
 
+    private final RedissonClient redissonClient;
+
     public CmsColumnDO get(Long cateId){
         String redisKey = formatKey("id", cateId, null);
         String json = stringRedisTemplate.opsForValue().get(redisKey);
         if (json != null) {
             return JsonUtils.parseObject(json, new TypeReference<CmsColumnDO>(){});
         }
-        // 3. 使用细粒度锁（基于cateId）
-        synchronized (cateId.toString().intern()) {
-            // 4. 第二次检查缓存，避免其他线程已写入
+        RLock lock = redissonClient.getLock("lock:" + redisKey);
+        try {
+            lock.lock(5, TimeUnit.SECONDS); // 最多持有 5s，避免死锁
+
             json = stringRedisTemplate.opsForValue().get(redisKey);
             if (json != null) {
                 return JsonUtils.parseObject(json, new TypeReference<CmsColumnDO>(){});
@@ -48,6 +53,8 @@ public class CatalogMonitoredDAO {
             // 6. 序列化并写入缓存
             set(column);
             return column;
+        } finally {
+            lock.unlock();
         }
     }
 

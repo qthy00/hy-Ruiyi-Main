@@ -1,8 +1,11 @@
 package cn.iocoder.yudao.module.cms.controller.admin.advertisement;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.impl.AdSpacePageWidgetType;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -35,20 +38,24 @@ import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 @RestController
 @RequestMapping("/cms/page-widget")
 @Validated
+@RequiredArgsConstructor
 public class CmsPageWidgetController {
 
-    @Resource
-    private CmsPageWidgetService pageWidgetService;
 
-    @Resource
-    private AdSpacePageWidgetType pageWidgetType;
+    private final CmsPageWidgetService pageWidgetService;
+
+    private final AdSpacePageWidgetType pageWidgetType;
+
+    private final CmsColumnService catalogService;
 
     @PostMapping("/create")
     @Operation(summary = "创建页面部件")
     @PreAuthorize("@ss.hasPermission('cms:page-widget:create')")
-    public CommonResult<Long> createPageWidget(@Valid @RequestBody CmsPageWidgetSaveReqVO createReqVO) {
+    public CommonResult<Boolean> createPageWidget(@Valid @RequestBody CmsPageWidgetSaveReqVO createReqVO) {
         createReqVO.setSiteId(ServletUtils.getCurrentSite());
-        return success(pageWidgetService.createPageWidget(createReqVO));
+        createReqVO.setType(pageWidgetType.getId());
+        pageWidgetService.createPageWidget(createReqVO);
+        return success(true);
     }
 
     @PutMapping("/update")
@@ -72,17 +79,32 @@ public class CmsPageWidgetController {
     @Operation(summary = "获得页面部件")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:page-widget:query')")
-    public CommonResult<CmsPageWidgetRespVO> getPageWidget(@RequestParam("id") Long id) {
+    public CommonResult<AdSpaceVO> getPageWidget(@RequestParam("id") Long id) {
         CmsPageWidgetDO pageWidget = pageWidgetService.getPageWidget(id);
-        return success(BeanUtils.toBean(pageWidget, CmsPageWidgetRespVO.class));
+        AdSpaceVO vo = (AdSpaceVO) pageWidgetType.getPageWidgetVO(pageWidget);
+        CmsColumnDO catalog = catalogService.getCatalog(pageWidget.getCatalogId());
+        vo.setCatalogName(catalog != null ? catalog.getName() : "未知");
+        return success(vo);
     }
 
     @GetMapping("/page")
     @Operation(summary = "获得页面部件分页")
     @PreAuthorize("@ss.hasPermission('cms:page-widget:query')")
-    public CommonResult<PageResult<CmsPageWidgetRespVO>> getPageWidgetPage(@Valid CmsPageWidgetPageReqVO pageReqVO) {
+    public CommonResult<PageResult<AdSpaceVO>> getPageWidgetPage(@Valid CmsPageWidgetPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
+        pageReqVO.setType(AdSpacePageWidgetType.ID);
         PageResult<CmsPageWidgetDO> pageResult = pageWidgetService.getPageWidgetPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CmsPageWidgetRespVO.class));
+        List<AdSpaceVO> list = new ArrayList<>();
+        pageResult.getList().forEach(pw -> {
+            AdSpaceVO vo = (AdSpaceVO) pageWidgetType.getPageWidgetVO(pw);
+            if (pw.getCatalogId() > 0) {
+                CmsColumnDO catalog = catalogService.getCatalog(pw.getCatalogId());
+                vo.setCatalogName(catalog != null ? catalog.getName() : "未知");
+            }
+            list.add(vo);
+        });
+        return success(new PageResult<>(list, pageResult.getTotal()));
     }
 
     @GetMapping("/export-excel")
@@ -98,4 +120,12 @@ public class CmsPageWidgetController {
                         BeanUtils.toBean(list, CmsPageWidgetRespVO.class));
     }
 
+
+    @PostMapping("/publish")
+    @Operation(summary = "发布页面部件")
+    @PreAuthorize("@ss.hasPermission('cms:page-widget:publish')")
+    public CommonResult<Boolean> publishPageWidgets(@RequestBody List<Long> adSpaceIds) {
+        pageWidgetService.publishPageWidgets(adSpaceIds);
+        return success(true);
+    }
 }

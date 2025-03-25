@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.service.model.impl;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
-import cn.iocoder.yudao.module.cms.dal.dto.MetaModelField;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsModelFieldMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.ModelDAO;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelFieldService;

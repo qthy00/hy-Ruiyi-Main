@@ -9,6 +9,7 @@ import org.apache.commons.lang3.StringUtils;
  * @date 2025/2/22 23:27
  **/
 public interface IMetaControlType {
+
     String BEAN_PREFIX = "MetaControlType_";
 
     /**

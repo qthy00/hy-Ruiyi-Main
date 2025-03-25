@@ -20,14 +20,11 @@ public class CmsPageWidgetPageReqVO extends PageParam {
     @Schema(description = "所属栏目ID", example = "21196")
     private Long catalogId;
 
-    @Schema(description = "栏目父ID合集")
-    private String catalogAncestors;
-
-    @Schema(description = "类型ID", example = "1")
-    private String type;
-
     @Schema(description = "名称", example = "王五")
     private String name;
+
+    @Schema(description = "类型")
+    private String type;
 
     @Schema(description = "编码")
     private String code;
@@ -35,23 +32,5 @@ public class CmsPageWidgetPageReqVO extends PageParam {
     @Schema(description = "状态", example = "1")
     private Integer status;
 
-    @Schema(description = "发布通道编码")
-    private String publishPipeCode;
-
-    @Schema(description = "模板")
-    private String template;
-
-    @Schema(description = "发布目录")
-    private String path;
-
-    @Schema(description = "页面部件内容")
-    private String content;
-
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
-
-    @Schema(description = "备注", example = "你猜")
-    private String remark;
 
 }

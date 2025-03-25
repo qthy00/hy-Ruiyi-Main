@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.controller.admin.model.vo;
 
-import cn.iocoder.yudao.module.cms.dal.dto.FieldOptions;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;

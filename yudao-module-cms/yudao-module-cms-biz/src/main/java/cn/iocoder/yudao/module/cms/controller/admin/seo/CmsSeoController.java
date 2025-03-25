@@ -1,17 +1,19 @@
 package cn.iocoder.yudao.module.cms.controller.admin.seo;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.baidu.BaiduPushService;
 import cn.iocoder.yudao.module.cms.service.baidu.BaiduSitemapService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
@@ -30,6 +32,8 @@ public class CmsSeoController {
 
     private final BaiduSitemapService sitemapService;
 
+    private final BaiduPushService baiduPushService;
+
     /**
      * 站点地图前端控制器
      *
@@ -42,5 +46,14 @@ public class CmsSeoController {
         CmsSiteDO site = siteService.getSite(siteId);
         AsyncTask asyncTask = this.sitemapService.asyncGenerateSitemapXml(site);
         return success(asyncTask.getTaskId());
+    }
+
+    @PostMapping("/baidu_push")
+    @Operation(summary = "百度推送")
+    public CommonResult<?> pushToBaidu(@RequestBody @NotEmpty List<Long> contentIds) {
+        Long siteId = ServletUtils.getCurrentSite();
+        CmsSiteDO site = siteService.getSite(siteId);
+        List<BaiduPushService.BaiduPushResult> results = this.baiduPushService.pushContents(site, contentIds);
+        return success(results);
     }
 }

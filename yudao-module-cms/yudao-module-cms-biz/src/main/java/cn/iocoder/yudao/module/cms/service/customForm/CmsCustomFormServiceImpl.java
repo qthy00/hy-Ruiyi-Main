@@ -8,7 +8,6 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CustomFormConsts;
 import cn.iocoder.yudao.module.cms.fixed.CustomFormStatus;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
-import cn.iocoder.yudao.module.cms.service.model.impl.CmsCustomFormMetaModelType;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_CustomFormTemplate;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -86,6 +85,11 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
         modelService.createModel(model);
         // 返回
         return customForm.getId();
+    }
+
+    @Override
+    public void createCustomForm(CmsCustomFormDO createReqVO) {
+        customFormMapper.insert(createReqVO);
     }
 
     @Override
@@ -175,6 +179,11 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
                 }
             }
         }
+    }
+
+    @Override
+    public List<CmsCustomFormDO> getCustomFormListBySiteId(Long siteId) {
+        return customFormMapper.selectList(CmsCustomFormDO::getSiteId, siteId);
     }
 
     private void customFormStaticize(CmsCustomFormDO form, String publishPipeCode) {

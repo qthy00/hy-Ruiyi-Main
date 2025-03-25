@@ -6,10 +6,13 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.advertisement.CmsPageWidgetMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.RequiredArgsConstructor;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.CMS_SENSITIVE_WORD_MONITOR;
 import static cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants.PAGE_WIDGET_MONITOR;
@@ -26,6 +29,8 @@ public class PageWidgetMonitoredDAO {
 
     private final CmsPageWidgetMapper pageWidgetMapper;
 
+    private final RedissonClient redissonClient;
+
     private static String formatKey(Long siteId, String code) {
         return String.format(PAGE_WIDGET_MONITOR, siteId, code);
     }
@@ -37,7 +42,10 @@ public class PageWidgetMonitoredDAO {
             return JsonUtils.parseObject(json, new TypeReference<CmsPageWidgetDO>() {
             });
         }
-        synchronized(redisKey){
+        RLock lock = redissonClient.getLock("lock:" + redisKey);
+        try {
+            lock.lock(5, TimeUnit.SECONDS); // 最多持有 5s，避免死锁
+
             json = stringRedisTemplate.opsForValue().get(redisKey);
             if (json != null) {
                 return JsonUtils.parseObject(json, new TypeReference<CmsPageWidgetDO>() {
@@ -51,6 +59,8 @@ public class PageWidgetMonitoredDAO {
                set(siteId, code, pageWidgetDO);
             }
             return pageWidgetDO;
+        }finally {
+            lock.unlock();
         }
     }
 

@@ -14,6 +14,7 @@ import java.util.Objects;
  **/
 @Data
 public class ArticleApiVO extends ContentApiVO {
+
     private String contentHtml;
 
     public static ArticleApiVO newInstance(CmsContentDO cmsContent, CmsArticleDO articleDetail) {

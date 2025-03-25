@@ -52,6 +52,11 @@ public class CmsLinkGroupServiceImpl implements CmsLinkGroupService {
     }
 
     @Override
+    public void createLinkGroup(CmsLinkGroupDO createReqVO) {
+        linkGroupMapper.insert(createReqVO);
+    }
+
+    @Override
     public void updateLinkGroup(CmsLinkGroupSaveReqVO updateReqVO) {
         validateLinkGroupCodeExists(updateReqVO.getSiteId(), updateReqVO.getCode(), updateReqVO.getId());
         // 更新
@@ -98,6 +103,11 @@ public class CmsLinkGroupServiceImpl implements CmsLinkGroupService {
     @Override
     public PageResult<CmsLinkGroupDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsLinkGroupDO> query) {
         return linkGroupMapper.selectPage(pageParam, query);
+    }
+
+    @Override
+    public List<CmsLinkGroupDO> getListBySiteId(Long siteId) {
+        return linkGroupMapper.selectList(CmsLinkGroupDO::getSiteId, siteId);
     }
 
 }

@@ -22,7 +22,7 @@ public interface CmsCustomFormService {
      * @return 编号
      */
     Long createCustomForm(@Valid CmsCustomFormSaveReqVO createReqVO);
-
+    void createCustomForm(CmsCustomFormDO createReqVO);
     /**
      * 更新自定义表单
      *
@@ -64,4 +64,6 @@ public interface CmsCustomFormService {
      * @param ids 编号
      */
     void offlineCustomForms(@Valid List<Long> ids) throws IOException;
+
+    List<CmsCustomFormDO> getCustomFormListBySiteId(Long siteId);
 }
