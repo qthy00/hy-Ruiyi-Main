@@ -11,6 +11,8 @@ import cn.iocoder.yudao.module.trade.controller.app.brokerage.vo.withdraw.AppBro
 import cn.iocoder.yudao.module.trade.dal.dataobject.brokerage.BrokerageWithdrawDO;
 import cn.iocoder.yudao.module.trade.enums.DictTypeConstants;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -29,6 +31,7 @@ public interface BrokerageWithdrawConvert {
 
     BrokerageWithdrawDO convert(AppBrokerageWithdrawCreateReqVO createReqVO, Long userId, Integer feePrice);
 
+    @Mapping(target = "userNickname", ignore = true)
     BrokerageWithdrawRespVO convert(BrokerageWithdrawDO bean);
 
     List<BrokerageWithdrawRespVO> convertList(List<BrokerageWithdrawDO> list);
@@ -53,5 +56,11 @@ public interface BrokerageWithdrawConvert {
         return result;
     }
 
+    @Mappings({
+            @Mapping(target = "name", ignore = true),
+            @Mapping(target = "accountNo", ignore = true),
+            @Mapping(target = "bankName", ignore = true),
+            @Mapping(target = "createTime", ignore = true),
+    })
     BrokerageWithdrawPageReqVO convert(AppBrokerageWithdrawPageReqVO pageReqVO, Long userId);
 }

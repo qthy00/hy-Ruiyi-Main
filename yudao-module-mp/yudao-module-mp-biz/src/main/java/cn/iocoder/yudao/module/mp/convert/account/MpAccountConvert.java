@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.mp.controller.admin.account.vo.MpAccountSimpleRes
 import cn.iocoder.yudao.module.mp.controller.admin.account.vo.MpAccountUpdateReqVO;
 import cn.iocoder.yudao.module.mp.dal.dataobject.account.MpAccountDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -16,8 +17,11 @@ public interface MpAccountConvert {
 
     MpAccountConvert INSTANCE = Mappers.getMapper(MpAccountConvert.class);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "qrCodeUrl", ignore = true)
     MpAccountDO convert(MpAccountCreateReqVO bean);
 
+    @Mapping(target = "qrCodeUrl", ignore = true)
     MpAccountDO convert(MpAccountUpdateReqVO bean);
 
     MpAccountRespVO convert(MpAccountDO bean);

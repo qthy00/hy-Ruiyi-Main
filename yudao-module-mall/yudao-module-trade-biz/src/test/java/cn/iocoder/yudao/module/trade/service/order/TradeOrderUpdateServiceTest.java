@@ -35,7 +35,7 @@ import jakarta.annotation.Resource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 
 import java.time.Duration;
@@ -67,34 +67,34 @@ public class TradeOrderUpdateServiceTest extends BaseDbUnitTest {
     @Resource
     private TradeOrderItemMapper tradeOrderItemMapper;
 
-    @MockBean
+    @Mock
     private MemberUserApi memberUserApi;
-    @MockBean
+    @Mock
     private ProductSpuApi productSpuApi;
-    @MockBean
+    @Mock
     private ProductSkuApi productSkuApi;
-    @MockBean
+    @Mock
     private ProductCommentApi productCommentApi;
-    //    @MockBean
+    //    @Mock
 //    private PriceApi priceApi;
-    @MockBean
+    @Mock
     private PayOrderApi payOrderApi;
-    @MockBean
+    @Mock
     private MemberAddressApi addressApi;
-    @MockBean
+    @Mock
     private CouponApi couponApi;
 
-    @MockBean
+    @Mock
     private TradeOrderProperties tradeOrderProperties;
-    @MockBean
+    @Mock
     private TradeNoRedisDAO tradeNoRedisDAO;
-    @MockBean
+    @Mock
     private TradeOrderHandler tradeOrderHandler;
-    @MockBean
+    @Mock
     private TradePriceCalculator tradePriceCalculator;
-    @MockBean
+    @Mock
     private NotifyMessageSendApi notifyMessageSendApi;
-    @MockBean
+    @Mock
     private DeliveryExpressService deliveryExpressService;
 
     @BeforeEach

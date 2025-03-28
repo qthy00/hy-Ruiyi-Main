@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.member.controller.admin.group.vo.MemberGroupSimpl
 import cn.iocoder.yudao.module.member.controller.admin.group.vo.MemberGroupUpdateReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.group.MemberGroupDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public interface MemberGroupConvert {
 
     MemberGroupConvert INSTANCE = Mappers.getMapper(MemberGroupConvert.class);
 
+    @Mapping(target = "id", ignore = true)
     MemberGroupDO convert(MemberGroupCreateReqVO bean);
 
     MemberGroupDO convert(MemberGroupUpdateReqVO bean);

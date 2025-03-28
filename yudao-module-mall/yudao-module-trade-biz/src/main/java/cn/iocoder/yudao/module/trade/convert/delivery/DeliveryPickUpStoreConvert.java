@@ -26,6 +26,7 @@ public interface DeliveryPickUpStoreConvert {
 
     DeliveryPickUpStoreDO convert(DeliveryPickUpStoreUpdateReqVO bean);
 
+    @Mapping(target = "verifyUsers", ignore = true)
     List<DeliveryPickUpStoreRespVO> convertList(List<DeliveryPickUpStoreDO> list);
 
     PageResult<DeliveryPickUpStoreRespVO> convertPage(PageResult<DeliveryPickUpStoreDO> page);
@@ -49,6 +50,8 @@ public interface DeliveryPickUpStoreConvert {
             return storeVO;
         });
     }
+
+    @Mapping(target = "distance", ignore = true)
     @Mapping(source = "areaId", target = "areaName", qualifiedByName = "convertAreaIdToAreaName")
     AppDeliveryPickUpStoreRespVO convert03(DeliveryPickUpStoreDO bean);
 

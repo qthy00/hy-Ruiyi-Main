@@ -38,6 +38,7 @@ public interface MpMenuConvert {
     List<WxMenuButton> convert(List<MpMenuSaveReqVO.Menu> list);
 
     @Mappings({
+            @Mapping(target = "mediaId", ignore = true),
             @Mapping(source = "menuKey", target = "key"),
             @Mapping(source = "children", target = "subButtons"),
             @Mapping(source = "miniProgramAppId", target = "appId"),

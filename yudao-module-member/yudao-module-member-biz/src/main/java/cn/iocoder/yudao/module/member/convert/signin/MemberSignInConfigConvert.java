@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.member.controller.admin.signin.vo.config.MemberSi
 import cn.iocoder.yudao.module.member.controller.app.signin.vo.config.AppMemberSignInConfigRespVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.signin.MemberSignInConfigDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public interface MemberSignInConfigConvert {
 
     MemberSignInConfigConvert INSTANCE = Mappers.getMapper(MemberSignInConfigConvert.class);
 
+    @Mapping(target = "id", ignore = true)
     MemberSignInConfigDO convert(MemberSignInConfigCreateReqVO bean);
 
     MemberSignInConfigDO convert(MemberSignInConfigUpdateReqVO bean);

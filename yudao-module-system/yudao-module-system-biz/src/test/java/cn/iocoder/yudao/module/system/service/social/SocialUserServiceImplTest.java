@@ -13,7 +13,8 @@ import cn.iocoder.yudao.module.system.dal.mysql.social.SocialUserMapper;
 import cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum;
 import com.xingyuv.jushauth.model.AuthUser;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 
 import jakarta.annotation.Resource;
@@ -50,7 +51,7 @@ public class SocialUserServiceImplTest extends BaseDbUnitTest {
     @Resource
     private SocialUserBindMapper socialUserBindMapper;
 
-    @MockBean
+    @Mock
     private SocialClientService socialClientService;
 
     @Test

@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.product.controller.admin.brand.vo.ProductBrandSim
 import cn.iocoder.yudao.module.product.controller.admin.brand.vo.ProductBrandUpdateReqVO;
 import cn.iocoder.yudao.module.product.dal.dataobject.brand.ProductBrandDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public interface ProductBrandConvert {
 
     ProductBrandConvert INSTANCE = Mappers.getMapper(ProductBrandConvert.class);
 
+    @Mapping(target = "id", ignore = true)
     ProductBrandDO convert(ProductBrandCreateReqVO bean);
 
     ProductBrandDO convert(ProductBrandUpdateReqVO bean);

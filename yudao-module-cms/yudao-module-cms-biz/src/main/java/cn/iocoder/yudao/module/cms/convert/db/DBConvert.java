@@ -29,6 +29,11 @@ public interface DBConvert {
     // ========== TableInfo 相关 ==========
 
     @Mappings({
+            @Mapping(target = "id", ignore = true),
+            @Mapping(target = "dataSourceConfigId", ignore = true),
+            @Mapping(target = "modId", ignore = true),
+            @Mapping(target = "siteId", ignore = true),
+            @Mapping(target = "isDefault", ignore = true),
             @Mapping(source = "name", target = "tableName", qualifiedByName = "removePrefix"),
             @Mapping(source = "comment", target = "description"),
     })
@@ -37,6 +42,8 @@ public interface DBConvert {
     List<CmsDataColumnDO> convertList(List<TableField> list);
 
     @Mappings({
+            @Mapping(target = "id", ignore = true),
+            @Mapping(target = "tableId", ignore = true),
             @Mapping(source = "name", target = "columnName"),
             @Mapping(source = "metaInfo.jdbcType", target = "dataType", qualifiedByName = "getDataType"),
             @Mapping(source = "comment", target = "columnComment"),

@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.pay.controller.admin.app.vo.PayAppUpdateReqVO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.app.PayAppDO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.channel.PayChannelDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -26,8 +27,10 @@ public interface PayAppConvert {
 
     PayAppConvert INSTANCE = Mappers.getMapper(PayAppConvert.class);
 
+    @Mapping(target = "channelCodes", ignore = true)
     PayAppPageItemRespVO pageConvert (PayAppDO bean);
 
+    @Mapping(target = "id", ignore = true)
     PayAppDO convert(PayAppCreateReqVO bean);
 
     PayAppDO convert(PayAppUpdateReqVO bean);

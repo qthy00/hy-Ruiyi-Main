@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.infra.controller.admin.config.vo.ConfigSaveReqVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.config.ConfigDO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -22,7 +23,16 @@ public interface ConfigConvert {
     @Mapping(source = "configKey", target = "key")
     ConfigRespVO convert(ConfigDO bean);
 
-    @Mapping(source = "key", target = "configKey")
+    @Mappings({
+            @Mapping(target = "createTime", ignore = true),
+            @Mapping(target = "updateTime", ignore = true),
+            @Mapping(target = "creator", ignore = true),
+            @Mapping(target = "updater", ignore = true),
+            @Mapping(target = "deleted", ignore = true),
+            @Mapping(target = "type", ignore = true),
+            @Mapping(target = "transMap", ignore = true),
+            @Mapping(source = "key", target = "configKey"),
+    })
     ConfigDO convert(ConfigSaveReqVO bean);
 
 }

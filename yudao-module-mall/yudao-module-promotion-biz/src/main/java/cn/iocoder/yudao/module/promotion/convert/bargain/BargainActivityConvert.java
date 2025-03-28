@@ -11,6 +11,8 @@ import cn.iocoder.yudao.module.promotion.controller.app.bargain.vo.activity.AppB
 import cn.iocoder.yudao.module.promotion.controller.app.bargain.vo.activity.AppBargainActivityRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.bargain.BargainActivityDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -29,8 +31,13 @@ public interface BargainActivityConvert {
 
     BargainActivityConvert INSTANCE = Mappers.getMapper(BargainActivityConvert.class);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "totalStock", ignore = true)
     BargainActivityDO convert(BargainActivityBaseVO bean);
 
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "totalStock", ignore = true)
     BargainActivityDO convert(BargainActivityUpdateReqVO bean);
 
     BargainActivityRespVO convert(BargainActivityDO bean);
@@ -57,6 +64,13 @@ public interface BargainActivityConvert {
         return result;
     }
 
+    @Mappings({
+            @Mapping(target = "price", ignore = true),
+            @Mapping(target = "description", ignore = true),
+            @Mapping(target = "picUrl", ignore = true),
+            @Mapping(target = "marketPrice", ignore = true),
+            @Mapping(target = "successUserCount", ignore = true),
+    })
     AppBargainActivityDetailRespVO convert1(BargainActivityDO bean);
 
     default AppBargainActivityDetailRespVO convert(BargainActivityDO bean, Integer successUserCount, ProductSpuRespDTO spu) {

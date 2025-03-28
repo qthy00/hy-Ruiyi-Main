@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.promotion.controller.admin.banner.vo.BannerUpdate
 import cn.iocoder.yudao.module.promotion.controller.app.banner.vo.AppBannerRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.banner.BannerDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -22,8 +23,11 @@ public interface BannerConvert {
 
     BannerRespVO convert(BannerDO banner);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "browseCount", ignore = true)
     BannerDO convert(BannerCreateReqVO createReqVO);
 
+    @Mapping(target = "browseCount", ignore = true)
     BannerDO convert(BannerUpdateReqVO updateReqVO);
 
     List<AppBannerRespVO> convertList01(List<BannerDO> bannerList);

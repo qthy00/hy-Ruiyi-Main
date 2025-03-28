@@ -26,7 +26,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 
 import static cn.hutool.core.util.RandomUtil.randomEle;
@@ -45,21 +45,21 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     @Resource
     private AdminAuthServiceImpl authService;
 
-    @MockBean
+    @Mock
     private AdminUserService userService;
-    @MockBean
+    @Mock
     private CaptchaService captchaService;
-    @MockBean
+    @Mock
     private LoginLogService loginLogService;
-    @MockBean
+    @Mock
     private SocialUserService socialUserService;
-    @MockBean
+    @Mock
     private SmsCodeApi smsCodeApi;
-    @MockBean
+    @Mock
     private OAuth2TokenService oauth2TokenService;
-    @MockBean
+    @Mock
     private MemberService memberService;
-    @MockBean
+    @Mock
     private Validator validator;
 
     @BeforeEach

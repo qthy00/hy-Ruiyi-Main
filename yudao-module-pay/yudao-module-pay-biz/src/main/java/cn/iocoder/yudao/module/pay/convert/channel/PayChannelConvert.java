@@ -14,9 +14,11 @@ public interface PayChannelConvert {
 
     PayChannelConvert INSTANCE = Mappers.getMapper(PayChannelConvert.class);
 
+    @Mapping(target = "id",ignore = true)
     @Mapping(target = "config",ignore = true)
     PayChannelDO convert(PayChannelCreateReqVO bean);
 
+    @Mapping(target = "code",ignore = true)
     @Mapping(target = "config",ignore = true)
     PayChannelDO convert(PayChannelUpdateReqVO bean);
 

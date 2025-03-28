@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.pay.dal.dataobject.app.PayAppDO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.order.PayOrderDO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.refund.PayRefundDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -30,6 +31,9 @@ public interface PayRefundConvert {
         }
         return respVO;
     }
+
+    @Mapping(target = "appName", ignore = true)
+    @Mapping(target = "order", ignore = true)
     PayRefundDetailsRespVO convert(PayRefundDO bean);
     PayRefundDetailsRespVO.Order convert(PayOrderDO bean);
 
@@ -38,6 +42,7 @@ public interface PayRefundConvert {
         result.getList().forEach(order -> MapUtils.findAndThen(appMap, order.getAppId(), app -> order.setAppName(app.getName())));
         return result;
     }
+
     PageResult<PayRefundPageItemRespVO> convertPage(PageResult<PayRefundDO> page);
 
     PayRefundDO convert(PayRefundCreateReqDTO bean);
@@ -51,6 +56,8 @@ public interface PayRefundConvert {
             return excelVO;
         });
     }
+
+    @Mapping(target = "appName", ignore = true)
     PayRefundExcelVO convertExcel(PayRefundDO bean);
 
 }

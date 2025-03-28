@@ -21,6 +21,7 @@ public interface ProductFavoriteConvert {
 
     ProductFavoriteConvert INSTANCE = Mappers.getMapper(ProductFavoriteConvert.class);
 
+    @Mapping(target = "id", ignore = true)
     ProductFavoriteDO convert(Long userId, Long spuId);
 
     @Mapping(target = "id", source = "favorite.id")
@@ -45,6 +46,8 @@ public interface ProductFavoriteConvert {
         });
         return new PageResult<>(voList, pageResult.getTotal());
     }
+
+    @Mapping(target = "skus", ignore = true)
     @Mapping(target = "id", source = "favorite.id")
     @Mapping(target = "userId", source = "favorite.userId")
     @Mapping(target = "spuId", source = "favorite.spuId")

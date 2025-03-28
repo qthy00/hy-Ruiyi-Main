@@ -11,7 +11,7 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 
 import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.buildBetweenTime;
@@ -36,14 +36,14 @@ public class BrokerageWithdrawServiceImplTest extends BaseDbUnitTest {
     @Resource
     private BrokerageWithdrawMapper brokerageWithdrawMapper;
 
-    @MockBean
+    @Mock
     private BrokerageRecordService brokerageRecordService;
-    @MockBean
+    @Mock
     private BrokerageUserService brokerageUserService;
-    @MockBean
+    @Mock
     private TradeConfigService tradeConfigService;
 
-    @MockBean
+    @Mock
     private NotifyMessageSendApi notifyMessageSendApi;
 
     @Resource

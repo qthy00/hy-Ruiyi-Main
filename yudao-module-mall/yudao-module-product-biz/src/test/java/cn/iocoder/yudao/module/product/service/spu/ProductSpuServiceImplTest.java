@@ -22,7 +22,7 @@ import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 
 import java.math.RoundingMode;
@@ -58,15 +58,15 @@ public class ProductSpuServiceImplTest extends BaseDbUnitTest {
     @Resource
     private ProductSpuMapper productSpuMapper;
 
-    @MockBean
+    @Mock
     private ProductSkuServiceImpl productSkuService;
-    @MockBean
+    @Mock
     private ProductCategoryServiceImpl categoryService;
-    @MockBean
+    @Mock
     private ProductBrandServiceImpl brandService;
-    @MockBean
+    @Mock
     private ProductPropertyService productPropertyService;
-    @MockBean
+    @Mock
     private ProductPropertyValueService productPropertyValueService;
 
     public String generateNo() {

@@ -29,8 +29,8 @@ import cn.iocoder.yudao.module.pay.service.notify.PayNotifyService;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.mockito.MockedStatic;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 
 import java.time.Duration;
@@ -66,13 +66,13 @@ public class PayOrderServiceTest extends BaseDbAndRedisUnitTest {
     @Resource
     private PayOrderExtensionMapper orderExtensionMapper;
 
-    @MockBean
+    @Mock
     private PayProperties properties;
-    @MockBean
+    @Mock
     private PayAppService appService;
-    @MockBean
+    @Mock
     private PayChannelService channelService;
-    @MockBean
+    @Mock
     private PayNotifyService notifyService;
 
     @BeforeEach

@@ -13,6 +13,7 @@ import cn.iocoder.yudao.module.pay.dal.dataobject.order.PayOrderDO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.order.PayOrderExtensionDO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -40,6 +41,9 @@ public interface PayOrderConvert {
         }
         return respVO;
     }
+
+    @Mapping(target = "appName", ignore = true)
+    @Mapping(target = "extension", ignore = true)
     PayOrderDetailsRespVO convertDetail(PayOrderDO bean);
     PayOrderDetailsRespVO.PayOrderExtension convert(PayOrderExtensionDO bean);
 
@@ -48,6 +52,7 @@ public interface PayOrderConvert {
         result.getList().forEach(order -> MapUtils.findAndThen(appMap, order.getAppId(), app -> order.setAppName(app.getName())));
         return result;
     }
+
     PageResult<PayOrderPageItemRespVO> convertPage(PageResult<PayOrderDO> page);
 
     default List<PayOrderExcelVO> convertList(List<PayOrderDO> list, Map<Long, PayAppDO> appMap) {
@@ -57,13 +62,31 @@ public interface PayOrderConvert {
             return excelVO;
         });
     }
+
+    @Mapping(target = "appName", ignore = true)
     PayOrderExcelVO convertExcel(PayOrderDO bean);
 
     PayOrderDO convert(PayOrderCreateReqDTO bean);
 
-    @Mapping(target = "id", ignore = true)
+    @Mappings({
+            @Mapping(target = "no", ignore = true),
+            @Mapping(target = "orderId", ignore = true),
+            @Mapping(target = "channelId", ignore = true),
+            @Mapping(target = "status", ignore = true),
+            @Mapping(target = "channelErrorCode", ignore = true),
+            @Mapping(target = "channelErrorMsg", ignore = true),
+            @Mapping(target = "channelNotifyData", ignore = true),
+    })
     PayOrderExtensionDO convert(PayOrderSubmitReqVO bean, String userIp);
 
+    @Mappings({
+            @Mapping(target = "outTradeNo", ignore = true),
+            @Mapping(target = "subject", ignore = true),
+            @Mapping(target = "body", ignore = true),
+            @Mapping(target = "notifyUrl", ignore = true),
+            @Mapping(target = "price", ignore = true),
+            @Mapping(target = "expireTime", ignore = true),
+    })
     PayOrderUnifiedReqDTO convert2(PayOrderSubmitReqVO reqVO, String userIp);
 
     @Mapping(source = "order.status", target = "status")

@@ -26,10 +26,13 @@ public interface MemberUserConvert {
 
     MemberUserConvert INSTANCE = Mappers.getMapper(MemberUserConvert.class);
 
+    @Mapping(target = "level", ignore = true)
+    @Mapping(target = "brokerageEnabled", ignore = true)
     AppMemberUserInfoRespVO convert(MemberUserDO bean);
 
 
     @Mappings({
+            @Mapping(target = "brokerageEnabled", ignore = true),
             @Mapping(source = "level", target = "level"),
             @Mapping(source = "bean.id", target = "id"),
             @Mapping(source = "bean.experience", target = "experience")
@@ -44,7 +47,13 @@ public interface MemberUserConvert {
 
     PageResult<MemberUserRespVO> convertPage(PageResult<MemberUserDO> page);
 
-    @Mapping(source = "areaId", target = "areaName", qualifiedByName = "convertAreaIdToAreaName")
+    @Mappings({
+            @Mapping(target = "totalPoint", ignore = true),
+            @Mapping(target = "tagNames", ignore = true),
+            @Mapping(target = "levelName", ignore = true),
+            @Mapping(target = "groupName", ignore = true),
+            @Mapping(source = "areaId", target = "areaName", qualifiedByName = "convertAreaIdToAreaName")
+    })
     MemberUserRespVO convert03(MemberUserDO bean);
 
     default PageResult<MemberUserRespVO> convertPage(PageResult<MemberUserDO> pageResult,

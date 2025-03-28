@@ -12,7 +12,7 @@ import cn.iocoder.yudao.module.system.framework.sms.config.SmsCodeProperties;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 
 import java.time.Duration;
@@ -38,9 +38,9 @@ public class SmsCodeServiceImplTest extends BaseDbUnitTest {
     @Resource
     private SmsCodeMapper smsCodeMapper;
 
-    @MockBean
+    @Mock
     private SmsCodeProperties smsCodeProperties;
-    @MockBean
+    @Mock
     private SmsSendService smsSendService;
 
     @BeforeEach

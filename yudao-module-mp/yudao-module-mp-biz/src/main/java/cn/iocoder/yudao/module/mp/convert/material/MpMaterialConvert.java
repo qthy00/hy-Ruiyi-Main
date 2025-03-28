@@ -20,6 +20,10 @@ public interface MpMaterialConvert {
 
     @Mappings({
             @Mapping(target = "id", ignore = true),
+            @Mapping(target = "permanent", ignore = true),
+            @Mapping(target = "mpUrl", ignore = true),
+            @Mapping(target = "title", ignore = true),
+            @Mapping(target = "introduction", ignore = true),
             @Mapping(source = "account.id", target = "accountId"),
             @Mapping(source = "account.appId", target = "appId"),
             @Mapping(source = "name", target = "name")
@@ -29,6 +33,7 @@ public interface MpMaterialConvert {
 
     @Mappings({
             @Mapping(target = "id", ignore = true),
+            @Mapping(target = "permanent", ignore = true),
             @Mapping(source = "account.id", target = "accountId"),
             @Mapping(source = "account.appId", target = "appId"),
             @Mapping(source = "name", target = "name")

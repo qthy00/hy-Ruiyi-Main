@@ -188,6 +188,12 @@ public interface TradeOrderConvert {
         return orderVO;
     }
 
+    @Mappings({
+            @Mapping(target = "payExpireTime", ignore = true),
+            @Mapping(target = "payChannelName", ignore = true),
+            @Mapping(target = "logisticsName", ignore = true),
+            @Mapping(target = "receiverAreaName", ignore = true),
+    })
     AppTradeOrderDetailRespVO convert3(TradeOrderDO order, List<TradeOrderItemDO> items);
 
     AppTradeOrderItemRespVO convert03(TradeOrderItemDO bean);
@@ -205,6 +211,7 @@ public interface TradeOrderConvert {
     })
     ProductCommentCreateReqDTO convert04(AppTradeOrderItemCommentCreateReqVO createReqVO, TradeOrderItemDO tradeOrderItemDO);
 
+    @Mapping(target = "userId", ignore = true)
     TradePriceCalculateReqBO convert(AppTradeOrderSettlementReqVO settlementReqVO);
 
     default TradePriceCalculateReqBO convert(Long userId, AppTradeOrderSettlementReqVO settlementReqVO,

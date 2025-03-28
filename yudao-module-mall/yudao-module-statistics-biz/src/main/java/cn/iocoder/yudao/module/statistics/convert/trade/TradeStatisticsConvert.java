@@ -10,9 +10,7 @@ import cn.iocoder.yudao.module.statistics.service.trade.bo.AfterSaleSummaryRespB
 import cn.iocoder.yudao.module.statistics.service.trade.bo.TradeOrderSummaryRespBO;
 import cn.iocoder.yudao.module.statistics.service.trade.bo.TradeSummaryRespBO;
 import cn.iocoder.yudao.module.statistics.service.trade.bo.WalletSummaryRespBO;
-import org.mapstruct.IterableMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
 
 import java.time.LocalDateTime;
@@ -49,6 +47,7 @@ public interface TradeStatisticsConvert {
 
     List<TradeTrendSummaryExcelVO> convertList02(List<TradeTrendSummaryRespVO> list);
 
+    @Mapping(target = "id", ignore = true)
     TradeStatisticsDO convert(LocalDateTime time, TradeOrderSummaryRespBO orderSummary,
                               AfterSaleSummaryRespBO afterSaleSummary, Integer brokerageSettlementPrice,
                               WalletSummaryRespBO walletSummary);
@@ -56,6 +55,14 @@ public interface TradeStatisticsConvert {
     @IterableMapping(qualifiedByName = "convert")
     List<TradeTrendSummaryRespVO> convertList(List<TradeStatisticsDO> list);
 
+
+
+    @Mappings({
+            @Mapping(target = "date", ignore = true),
+            @Mapping(target = "turnoverPrice", ignore = true),
+            @Mapping(target = "rechargePrice", ignore = true),
+            @Mapping(target = "expensePrice", ignore = true),
+    })
     TradeTrendSummaryRespVO convertA(TradeStatisticsDO tradeStatistics);
 
     @Named("convert")

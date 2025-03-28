@@ -26,6 +26,7 @@ public interface ExpressQueryConvert {
     @Mapping(source = "context", target = "content")
     ExpressTrackRespDTO convert(Kd100ExpressQueryRespDTO.ExpressTrack track);
 
+    @Mapping(target = "orderNo", ignore = true)
     KdNiaoExpressQueryReqDTO convert(ExpressTrackQueryReqDTO dto);
 
     Kd100ExpressQueryReqDTO convert2(ExpressTrackQueryReqDTO dto);

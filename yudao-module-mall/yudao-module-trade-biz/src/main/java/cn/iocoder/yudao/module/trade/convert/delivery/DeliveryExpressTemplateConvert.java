@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.trade.dal.dataobject.delivery.DeliveryExpressTemp
 import cn.iocoder.yudao.module.trade.service.delivery.bo.DeliveryExpressTemplateRespBO;
 import com.google.common.collect.Maps;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -30,6 +31,8 @@ public interface DeliveryExpressTemplateConvert {
 
     DeliveryExpressTemplateRespVO convert(DeliveryExpressTemplateDO bean);
 
+    @Mapping(target = "charges", ignore = true)
+    @Mapping(target = "frees", ignore = true)
     DeliveryExpressTemplateDetailRespVO convert2(DeliveryExpressTemplateDO bean);
 
     List<DeliveryExpressTemplateRespVO> convertList(List<DeliveryExpressTemplateDO> list);

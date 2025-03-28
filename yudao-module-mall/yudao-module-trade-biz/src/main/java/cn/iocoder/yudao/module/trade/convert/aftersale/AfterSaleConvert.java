@@ -81,8 +81,21 @@ public interface AfterSaleConvert {
     }
 
     List<AfterSaleLogRespVO> convertList1(List<AfterSaleLogDO> list);
+
+    @Mappings({
+            @Mapping(target = "order", ignore = true),
+            @Mapping(target = "orderItem", ignore = true),
+            @Mapping(target = "user", ignore = true),
+            @Mapping(target = "logs", ignore = true),
+    })
     AfterSaleDetailRespVO convert02(AfterSaleDO bean);
+
+    @Mapping(target = "orderPartPrice", ignore = true)
+    @Mapping(target = "orderDividePrice", ignore = true)
     AfterSaleDetailRespVO.OrderItem convert02(TradeOrderItemDO bean);
+
+    @Mapping(target = "deliveryTemplateId", ignore = true)
+    @Mapping(target = "afterSaleStatus", ignore = true)
     TradeOrderBaseVO convert(TradeOrderDO bean);
 
 }

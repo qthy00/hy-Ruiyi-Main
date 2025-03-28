@@ -26,8 +26,8 @@ import cn.iocoder.yudao.module.system.service.permission.PermissionService;
 import cn.iocoder.yudao.module.system.service.tenant.TenantService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.mockito.stubbing.Answer;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -67,19 +67,19 @@ public class AdminUserServiceImplTest extends BaseDbUnitTest {
     @Resource
     private UserPostMapper userPostMapper;
 
-    @MockBean
+    @Mock
     private DeptService deptService;
-    @MockBean
+    @Mock
     private PostService postService;
-    @MockBean
+    @Mock
     private PermissionService permissionService;
-    @MockBean
+    @Mock
     private PasswordEncoder passwordEncoder;
-    @MockBean
+    @Mock
     private TenantService tenantService;
-    @MockBean
+    @Mock
     private FileApi fileApi;
-    @MockBean
+    @Mock
     private ConfigApi configApi;
 
     @BeforeEach

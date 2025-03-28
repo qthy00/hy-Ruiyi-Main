@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.pay.dal.dataobject.app.PayAppDO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.notify.PayNotifyLogDO;
 import cn.iocoder.yudao.module.pay.dal.dataobject.notify.PayNotifyTaskDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public interface PayNotifyTaskConvert {
 
     PayNotifyTaskConvert INSTANCE = Mappers.getMapper(PayNotifyTaskConvert.class);
 
+    @Mapping(target = "appName", ignore = true)
     PayNotifyTaskRespVO convert(PayNotifyTaskDO bean);
 
     default PageResult<PayNotifyTaskRespVO> convertPage(PageResult<PayNotifyTaskDO> page, Map<Long, PayAppDO> appMap){
@@ -39,5 +41,7 @@ public interface PayNotifyTaskConvert {
         }
         return respVO;
     }
+
+    @Mapping(target = "appName", ignore = true)
     PayNotifyTaskDetailRespVO convert(PayNotifyTaskDO task, List<PayNotifyLogDO> logs);
 }

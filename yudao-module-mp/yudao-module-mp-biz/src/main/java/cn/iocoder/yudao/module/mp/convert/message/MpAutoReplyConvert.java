@@ -17,6 +17,9 @@ public interface MpAutoReplyConvert {
     MpAutoReplyConvert INSTANCE = Mappers.getMapper(MpAutoReplyConvert.class);
 
     @Mappings({
+            @Mapping(target = "thumbMediaId", ignore = true),
+            @Mapping(target = "musicUrl", ignore = true),
+            @Mapping(target = "hqMusicUrl", ignore = true),
             @Mapping(source = "reply.appId", target = "appId"),
             @Mapping(source = "reply.responseMessageType", target = "type"),
             @Mapping(source = "reply.responseContent", target = "content"),

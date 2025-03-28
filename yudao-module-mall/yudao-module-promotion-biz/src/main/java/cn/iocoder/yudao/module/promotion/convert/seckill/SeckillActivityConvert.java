@@ -65,6 +65,7 @@ public interface SeckillActivityConvert {
         return pageResult;
     }
 
+    @Mapping(target = "products", ignore = true)
     SeckillActivityDetailRespVO convert1(SeckillActivityDO activity);
 
     default SeckillActivityDetailRespVO convert(SeckillActivityDO activity, List<SeckillProductDO> products) {
@@ -73,6 +74,7 @@ public interface SeckillActivityConvert {
 
     @Mappings({
             @Mapping(target = "id", ignore = true),
+            @Mapping(target = "activityStatus", ignore = true),
             @Mapping(target = "activityId", source = "activity.id"),
             @Mapping(target = "configIds", source = "activity.configIds"),
             @Mapping(target = "spuId", source = "activity.spuId"),
@@ -158,6 +160,7 @@ public interface SeckillActivityConvert {
         return result;
     }
 
+    @Mapping(target = "products", ignore = true)
     AppSeckillActivityDetailRespVO convert2(SeckillActivityDO seckillActivity);
 
     List<AppSeckillActivityDetailRespVO.Product> convertList1(List<SeckillProductDO> products);

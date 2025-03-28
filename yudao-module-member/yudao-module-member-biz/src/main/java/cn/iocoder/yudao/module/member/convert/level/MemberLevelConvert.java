@@ -8,6 +8,8 @@ import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLeve
 import cn.iocoder.yudao.module.member.controller.app.level.vo.level.AppMemberLevelRespVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.level.MemberLevelDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -22,8 +24,17 @@ public interface MemberLevelConvert {
 
     MemberLevelConvert INSTANCE = Mappers.getMapper(MemberLevelConvert.class);
 
+    @Mappings({
+            @Mapping(target = "id", ignore = true),
+            @Mapping(target = "levelType", ignore = true),
+            @Mapping(target = "levelTypeName", ignore = true),
+    })
     MemberLevelDO convert(MemberLevelCreateReqVO bean);
 
+    @Mappings({
+            @Mapping(target = "levelType", ignore = true),
+            @Mapping(target = "levelTypeName", ignore = true),
+    })
     MemberLevelDO convert(MemberLevelUpdateReqVO bean);
 
     MemberLevelRespVO convert(MemberLevelDO bean);

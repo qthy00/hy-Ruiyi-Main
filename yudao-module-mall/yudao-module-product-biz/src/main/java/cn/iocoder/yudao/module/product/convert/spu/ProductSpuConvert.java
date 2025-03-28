@@ -9,6 +9,8 @@ import cn.iocoder.yudao.module.product.controller.app.spu.vo.AppProductSpuPageRe
 import cn.iocoder.yudao.module.product.dal.dataobject.sku.ProductSkuDO;
 import cn.iocoder.yudao.module.product.dal.dataobject.spu.ProductSpuDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -26,6 +28,12 @@ public interface ProductSpuConvert {
 
     ProductSpuConvert INSTANCE = Mappers.getMapper(ProductSpuConvert.class);
 
+    @Mappings({
+            @Mapping(target = "name", ignore = true),
+            @Mapping(target = "tabType", ignore = true),
+            @Mapping(target = "createTime", ignore = true),
+            @Mapping(target = "status", ignore = true),
+    })
     ProductSpuPageReqVO convert(AppProductSpuPageReqVO bean);
 
     default ProductSpuRespVO convert(ProductSpuDO spu, List<ProductSkuDO> skus) {

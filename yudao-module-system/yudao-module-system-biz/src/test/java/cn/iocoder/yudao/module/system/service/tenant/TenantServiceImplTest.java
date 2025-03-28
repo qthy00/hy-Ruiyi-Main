@@ -22,7 +22,7 @@ import cn.iocoder.yudao.module.system.service.tenant.handler.TenantMenuHandler;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 
 import jakarta.annotation.Resource;
@@ -60,17 +60,17 @@ public class TenantServiceImplTest extends BaseDbUnitTest {
     @Resource
     private TenantMapper tenantMapper;
 
-    @MockBean
+    @Mock
     private TenantProperties tenantProperties;
-    @MockBean
+    @Mock
     private TenantPackageService tenantPackageService;
-    @MockBean
+    @Mock
     private AdminUserService userService;
-    @MockBean
+    @Mock
     private RoleService roleService;
-    @MockBean
+    @Mock
     private MenuService menuService;
-    @MockBean
+    @Mock
     private PermissionService permissionService;
 
     @BeforeEach

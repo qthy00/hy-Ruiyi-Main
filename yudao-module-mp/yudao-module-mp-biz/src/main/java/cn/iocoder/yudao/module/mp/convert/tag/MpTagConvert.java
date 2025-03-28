@@ -19,8 +19,10 @@ public interface MpTagConvert {
 
     MpTagConvert INSTANCE = Mappers.getMapper(MpTagConvert.class);
 
+    @Mapping(target = "count", ignore = true)
     WxUserTag convert(MpTagUpdateReqVO bean);
 
+    @Mapping(target = "createTime", ignore = true)
     MpTagRespVO convert(WxUserTag bean);
 
     List<MpTagRespVO> convertList(List<WxUserTag> list);

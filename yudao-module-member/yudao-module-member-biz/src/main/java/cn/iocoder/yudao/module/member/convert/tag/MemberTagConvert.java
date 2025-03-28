@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.member.controller.admin.tag.vo.MemberTagRespVO;
 import cn.iocoder.yudao.module.member.controller.admin.tag.vo.MemberTagUpdateReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.tag.MemberTagDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public interface MemberTagConvert {
 
     MemberTagConvert INSTANCE = Mappers.getMapper(MemberTagConvert.class);
 
+    @Mapping(target = "id", ignore = true)
     MemberTagDO convert(MemberTagCreateReqVO bean);
 
     MemberTagDO convert(MemberTagUpdateReqVO bean);

@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.promotion.controller.admin.article.vo.category.*;
 import cn.iocoder.yudao.module.promotion.controller.app.article.vo.category.AppArticleCategoryRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.article.ArticleCategoryDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public interface ArticleCategoryConvert {
 
     ArticleCategoryConvert INSTANCE = Mappers.getMapper(ArticleCategoryConvert.class);
 
+    @Mapping(target = "id", ignore = true)
     ArticleCategoryDO convert(ArticleCategoryCreateReqVO bean);
 
     ArticleCategoryDO convert(ArticleCategoryUpdateReqVO bean);

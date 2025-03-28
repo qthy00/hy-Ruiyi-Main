@@ -26,7 +26,7 @@ import com.baomidou.mybatisplus.generator.config.po.TableField;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 
 import java.util.Arrays;
@@ -62,18 +62,18 @@ public class CodegenServiceImplTest extends BaseDbUnitTest {
     @Resource
     private CodegenColumnMapper codegenColumnMapper;
 
-    @MockBean
+    @Mock
     private DatabaseTableService databaseTableService;
 
-    @MockBean
+    @Mock
     private AdminUserApi userApi;
 
-    @MockBean
+    @Mock
     private CodegenBuilder codegenBuilder;
-    @MockBean
+    @Mock
     private CodegenEngine codegenEngine;
 
-    @MockBean
+    @Mock
     private CodegenProperties codegenProperties;
 
     @Test

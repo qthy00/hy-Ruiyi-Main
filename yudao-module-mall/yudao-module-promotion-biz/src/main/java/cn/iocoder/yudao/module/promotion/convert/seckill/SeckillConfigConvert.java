@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.promotion.controller.admin.seckill.vo.config.Seck
 import cn.iocoder.yudao.module.promotion.controller.app.seckill.vo.config.AppSeckillConfigRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.seckill.SeckillConfigDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -22,10 +23,12 @@ public interface SeckillConfigConvert {
 
     SeckillConfigConvert INSTANCE = Mappers.getMapper(SeckillConfigConvert.class);
 
+    @Mapping(target = "id", ignore = true)
     SeckillConfigDO convert(SeckillConfigCreateReqVO bean);
 
     SeckillConfigDO convert(SeckillConfigUpdateReqVO bean);
 
+    @Mapping(target = "seckillActivityCount", ignore = true)
     SeckillConfigRespVO convert(SeckillConfigDO bean);
 
     List<SeckillConfigRespVO> convertList(List<SeckillConfigDO> list);

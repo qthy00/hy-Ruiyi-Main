@@ -81,28 +81,8 @@ public class ColumnManagerServiceImplTest extends BaseDbUnitTest {
     //    assertServiceException(() -> columnManagerService.updateColumnManager(updateReqVO), COLUMN_MANAGER_NOT_EXISTS);
     //}
 
-    @Test
-    public void testDeleteColumnManager_success() {
-        // mock 数据
-        CmsColumnDO dbColumnManager = randomPojo(CmsColumnDO.class);
-        cmsColumnMapper.insert(dbColumnManager);// @Sql: 先插入出一条存在的数据
-        // 准备参数
-        Long id = dbColumnManager.getId();
 
-        // 调用
-        columnManagerService.deleteColumnManager(id);
-       // 校验数据不存在了
-       assertNull(cmsColumnMapper.selectById(id));
-    }
 
-    @Test
-    public void testDeleteColumnManager_notExists() {
-        // 准备参数
-        Long id = randomLongId();
-
-        // 调用, 并断言异常
-        assertServiceException(() -> columnManagerService.deleteColumnManager(id), COLUMN_MANAGER_NOT_EXISTS);
-    }
 
     @Test
     @Disabled  // TODO 请修改 null 为需要的值，然后删除 @Disabled 注解

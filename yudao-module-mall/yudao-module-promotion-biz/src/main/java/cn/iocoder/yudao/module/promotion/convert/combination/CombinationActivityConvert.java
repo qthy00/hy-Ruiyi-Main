@@ -47,10 +47,20 @@ public interface CombinationActivityConvert {
 
     CombinationActivityConvert INSTANCE = Mappers.getMapper(CombinationActivityConvert.class);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "status", ignore = true)
     CombinationActivityDO convert(CombinationActivityCreateReqVO bean);
 
+    @Mapping(target = "status", ignore = true)
     CombinationActivityDO convert(CombinationActivityUpdateReqVO bean);
 
+    @Mappings({
+            @Mapping(target = "products", ignore = true),
+            @Mapping(target = "spuName", ignore = true),
+            @Mapping(target = "picUrl", ignore = true),
+            @Mapping(target = "marketPrice", ignore = true),
+            @Mapping(target = "combinationPrice", ignore = true),
+    })
     CombinationActivityRespVO convert(CombinationActivityDO bean);
 
     CombinationProductRespVO convert(CombinationProductDO bean);
@@ -88,6 +98,7 @@ public interface CombinationActivityConvert {
 
     @Mappings({
             @Mapping(target = "id", ignore = true),
+            @Mapping(target = "activityStatus", ignore = true),
             @Mapping(target = "activityId", source = "activity.id"),
             @Mapping(target = "spuId", source = "activity.spuId"),
             @Mapping(target = "skuId", source = "product.skuId"),
@@ -166,6 +177,10 @@ public interface CombinationActivityConvert {
         return new PageResult<>(convertAppList(result.getList(), productList, spuList), result.getTotal());
     }
 
+    @Mappings({
+            @Mapping(target = "successCount", ignore = true),
+            @Mapping(target = "products", ignore = true)
+    })
     AppCombinationActivityDetailRespVO convert2(CombinationActivityDO combinationActivity);
 
     List<AppCombinationActivityDetailRespVO.Product> convertList1(List<CombinationProductDO> products);

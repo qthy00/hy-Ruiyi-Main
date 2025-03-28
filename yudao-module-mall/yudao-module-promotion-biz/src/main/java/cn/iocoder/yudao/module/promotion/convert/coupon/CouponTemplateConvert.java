@@ -10,6 +10,8 @@ import cn.iocoder.yudao.module.promotion.controller.app.coupon.vo.template.AppCo
 import cn.iocoder.yudao.module.promotion.controller.app.coupon.vo.template.AppCouponTemplateRespVO;
 import cn.iocoder.yudao.module.promotion.dal.dataobject.coupon.CouponTemplateDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -33,6 +35,12 @@ public interface CouponTemplateConvert {
 
     PageResult<CouponTemplateRespVO> convertPage(PageResult<CouponTemplateDO> page);
 
+    @Mappings({
+            @Mapping(target = "name", ignore = true),
+            @Mapping(target = "status", ignore = true),
+            @Mapping(target = "discountType", ignore = true),
+            @Mapping(target = "createTime", ignore = true),
+    })
     CouponTemplatePageReqVO convert(AppCouponTemplatePageReqVO pageReqVO, List<Integer> canTakeTypes, Integer productScope, Long productScopeValue);
 
     PageResult<AppCouponTemplateRespVO> convertAppPage(PageResult<CouponTemplateDO> pageResult);

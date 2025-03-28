@@ -8,9 +8,7 @@ import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLeve
 import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLevelUpdateReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.level.MemberLevelDO;
 import cn.iocoder.yudao.module.member.dal.mysql.level.MemberLevelMapper;
-import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 
 import jakarta.annotation.Resource;
@@ -40,12 +38,6 @@ public class MemberLevelServiceImplTest extends BaseDbUnitTest {
     @Resource
     private MemberLevelMapper memberlevelMapper;
 
-    @MockBean
-    private MemberLevelRecordService memberLevelRecordService;
-    @MockBean
-    private MemberExperienceRecordService memberExperienceRecordService;
-    @MockBean
-    private MemberUserService memberUserService;
 
     @Test
     public void testCreateLevel_success() {
@@ -77,7 +69,6 @@ public class MemberLevelServiceImplTest extends BaseDbUnitTest {
             //以下要保持一致
             o.setName(dbLevel.getName());
             o.setLevel(dbLevel.getLevel());
-            o.setExperience(dbLevel.getExperience());
             //以下是要修改的字段
             o.setDiscountPercent(randomInt());
             o.setIcon(randomURL());
@@ -220,7 +211,6 @@ public class MemberLevelServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         memberlevelMapper.insert(randomLevelDO(o -> {
             o.setLevel(level);
-            o.setExperience(experience);
             o.setName(name);
         }));
         List<MemberLevelDO> list = memberlevelMapper.selectList();
@@ -242,7 +232,6 @@ public class MemberLevelServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         memberlevelMapper.insert(randomLevelDO(o -> {
             o.setLevel(level);
-            o.setExperience(experience);
             o.setName(name);
         }));
         List<MemberLevelDO> list = memberlevelMapper.selectList();

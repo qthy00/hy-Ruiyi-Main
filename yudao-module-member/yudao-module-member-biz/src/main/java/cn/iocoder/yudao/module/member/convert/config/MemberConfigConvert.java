@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.member.controller.admin.config.vo.MemberConfigRes
 import cn.iocoder.yudao.module.member.controller.admin.config.vo.MemberConfigSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.config.MemberConfigDO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 /**
@@ -19,6 +20,7 @@ public interface MemberConfigConvert {
 
     MemberConfigRespVO convert(MemberConfigDO bean);
 
+    @Mapping(target = "id", ignore = true)
     MemberConfigDO convert(MemberConfigSaveReqVO bean);
 
     MemberConfigRespDTO convert01(MemberConfigDO config);

@@ -26,8 +26,8 @@ import me.chanjar.weixin.common.bean.WxJsapiSignature;
 import me.chanjar.weixin.common.error.WxErrorException;
 import me.chanjar.weixin.mp.api.WxMpService;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.mockito.MockedStatic;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
@@ -56,18 +56,18 @@ public class SocialClientServiceImplTest extends BaseDbUnitTest {
     @Resource
     private SocialClientMapper socialClientMapper;
 
-    @MockBean
+    @Mock
     private AuthRequestFactory authRequestFactory;
 
-    @MockBean
+    @Mock
     private WxMpService wxMpService;
-    @MockBean
+    @Mock
     private WxMpProperties wxMpProperties;
-    @MockBean
+    @Mock
     private StringRedisTemplate stringRedisTemplate;
-    @MockBean
+    @Mock
     private WxMaService wxMaService;
-    @MockBean
+    @Mock
     private WxMaProperties wxMaProperties;
 
     @Test

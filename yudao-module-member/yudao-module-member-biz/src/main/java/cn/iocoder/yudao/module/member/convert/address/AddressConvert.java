@@ -24,8 +24,11 @@ public interface AddressConvert {
 
     AddressConvert INSTANCE = Mappers.getMapper(AddressConvert.class);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "userId", ignore = true)
     MemberAddressDO convert(AppAddressCreateReqVO bean);
 
+    @Mapping(target = "userId", ignore = true)
     MemberAddressDO convert(AppAddressUpdateReqVO bean);
 
     @Mapping(source = "areaId", target = "areaName",  qualifiedByName = "convertAreaIdToAreaName")

@@ -11,7 +11,7 @@ import cn.iocoder.yudao.module.system.api.logger.LoginLogApi;
 import cn.iocoder.yudao.module.system.api.oauth2.OAuth2TokenApi;
 import cn.iocoder.yudao.module.system.api.sms.SmsCodeApi;
 import cn.iocoder.yudao.module.system.api.social.SocialUserApi;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Mock;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -36,17 +36,17 @@ public class MemberAuthServiceTest extends BaseDbAndRedisUnitTest {
     @Resource
     private MemberAuthServiceImpl authService;
 
-    @MockBean
+    @Mock
     private MemberUserService userService;
-    @MockBean
+    @Mock
     private SmsCodeApi smsCodeApi;
-    @MockBean
+    @Mock
     private LoginLogApi loginLogApi;
-    @MockBean
+    @Mock
     private OAuth2TokenApi oauth2TokenApi;
-    @MockBean
+    @Mock
     private SocialUserApi socialUserApi;
-    @MockBean
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Resource

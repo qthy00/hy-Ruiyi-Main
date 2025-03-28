@@ -10,6 +10,8 @@ import cn.iocoder.yudao.module.promotion.dal.dataobject.coupon.CouponTemplateDO;
 import cn.iocoder.yudao.module.promotion.enums.coupon.CouponStatusEnum;
 import cn.iocoder.yudao.module.promotion.enums.coupon.CouponTemplateValidityTypeEnum;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
 import org.mapstruct.factory.Mappers;
 
 import java.time.LocalDateTime;
@@ -53,6 +55,11 @@ public interface CouponConvert {
         return couponDO;
     }
 
+    @Mappings({
+            @Mapping(target = "templateId", ignore = true),
+            @Mapping(target = "createTime", ignore = true),
+            @Mapping(target = "nickname", ignore = true)
+    })
     CouponPageReqVO convert(AppCouponPageReqVO pageReqVO, Collection<Long> userIds);
 
 }

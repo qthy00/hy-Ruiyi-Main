@@ -1,7 +1,5 @@
 package cn.iocoder.yudao.module.cms.service.model;
 
-import org.mapstruct.ap.internal.util.Message;
-
 import java.util.Map;
 
 /**
