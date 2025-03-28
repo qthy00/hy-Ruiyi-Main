@@ -31,13 +31,11 @@ import java.io.IOException;
 @EnableConfigurationProperties({ CmsProperties.class, CmsPublishProperties.class })
 public class CmsConfig implements WebMvcConfigurer {
 
-    private static String CACHE_PREFIX;
+    private static String CACHE_PREFIX = "cms:";
 
     private static String RESOURCE_ROOT;
 
     private static String BACKEND_URL;
-
-    //private final RedisCache redisCache;
 
     private final CmsProperties properties;
 
@@ -101,7 +99,7 @@ public class CmsConfig implements WebMvcConfigurer {
 
     @Bean
     @ConditionalOnMissingBean(IPublishStrategy.class)
-    public IPublishStrategy publishStrategy(CmsPublishProperties publishProperties, CmsStaticizeService cmsStaticizeService) {
-        return new ThreadPoolPublishStrategy(publishProperties, cmsStaticizeService);
+    public IPublishStrategy publishStrategy(CmsPublishProperties publishProperties, CmsStaticizeService staticizeService) {
+        return new ThreadPoolPublishStrategy(publishProperties, staticizeService);
     }
 }
