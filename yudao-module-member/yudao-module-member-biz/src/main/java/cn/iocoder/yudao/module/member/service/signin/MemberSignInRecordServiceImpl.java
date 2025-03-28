@@ -128,7 +128,7 @@ public class MemberSignInRecordServiceImpl implements MemberSignInRecordService 
         }
         // 5. 增加经验
         if (!ObjectUtils.equalsAny(record.getExperience(), null, 0)) {
-            memberLevelService.addExperience(userId, record.getExperience(), MemberExperienceBizTypeEnum.SIGN_IN, String.valueOf(record.getId()));
+            memberLevelService.addExperience(userId, Long.valueOf(record.getExperience()), MemberExperienceBizTypeEnum.SIGN_IN, String.valueOf(record.getId()));
         }
         return record;
     }

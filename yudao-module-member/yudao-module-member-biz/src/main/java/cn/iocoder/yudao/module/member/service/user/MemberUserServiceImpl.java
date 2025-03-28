@@ -318,7 +318,7 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     @Override
-    public void updateUserLevel(Long id, Long levelId, Integer experience) {
+    public void updateUserLevel(Long id, Long levelId, Long experience) {
         // 0 代表无等级：防止UpdateById时，会被过滤掉的问题
         levelId = ObjectUtil.defaultIfNull(levelId, 0L);
         memberUserMapper.updateById(new MemberUserDO()

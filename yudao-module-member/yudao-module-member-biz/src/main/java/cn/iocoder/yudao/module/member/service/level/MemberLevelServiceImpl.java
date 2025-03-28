@@ -17,16 +17,15 @@ import cn.iocoder.yudao.module.member.dal.mysql.level.MemberLevelMapper;
 import cn.iocoder.yudao.module.member.enums.MemberExperienceBizTypeEnum;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import com.google.common.annotations.VisibleForTesting;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+
+import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
@@ -39,17 +38,21 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 @Slf4j
 @Service
 @Validated
+@RequiredArgsConstructor
 public class MemberLevelServiceImpl implements MemberLevelService {
 
-    @Resource
-    private MemberLevelMapper memberLevelMapper;
 
-    @Resource
-    private MemberLevelRecordService memberLevelRecordService;
-    @Resource
-    private MemberExperienceRecordService memberExperienceRecordService;
-    @Resource
-    private MemberUserService memberUserService;
+    private final MemberLevelMapper memberLevelMapper;
+
+    private final MemberLevelRecordService memberLevelRecordService;
+
+    private final MemberExperienceRecordService memberExperienceRecordService;
+
+    private final MemberUserService memberUserService;
+
+    private final Map<String, ILevelType> levelTypes;
+
+    private final Map<String, LevelManager> levelManagerMap = new HashMap<>();
 
     @Override
     public Long createLevel(MemberLevelCreateReqVO createReqVO) {
@@ -201,7 +204,7 @@ public class MemberLevelServiceImpl implements MemberLevelService {
         if (updateReqVO.getLevelId() == null) {
             // 取消用户等级时，需要扣减经验
             levelRecord.setExperience(-user.getExperience());
-            levelRecord.setUserExperience(0);
+            levelRecord.setUserExperience(0L);
             levelRecord.setDescription("管理员取消了等级");
         } else {
             // 复制等级配置
@@ -229,7 +232,7 @@ public class MemberLevelServiceImpl implements MemberLevelService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void addExperience(Long userId, Integer experience, MemberExperienceBizTypeEnum bizType, String bizId) {
+    public void addExperience(Long userId, Long experience, MemberExperienceBizTypeEnum bizType, String bizId) {
         if (experience == 0) {
             return;
         }
@@ -239,7 +242,7 @@ public class MemberLevelServiceImpl implements MemberLevelService {
 
         // 1. 创建经验记录
         MemberUserDO user = memberUserService.getUser(userId);
-        Integer userExperience = ObjUtil.defaultIfNull(user.getExperience(), 0);
+        Long userExperience = (Long) ObjUtil.defaultIfNull(user.getExperience(), 0L);
         userExperience = NumberUtil.max(userExperience + experience, 0); // 防止扣出负数
         MemberLevelRecordDO levelRecord = new MemberLevelRecordDO().setUserId(user.getId())
                 .setExperience(experience).setUserExperience(userExperience).setLevelId(user.getLevelId());
@@ -260,6 +263,36 @@ public class MemberLevelServiceImpl implements MemberLevelService {
         memberUserService.updateUserLevel(user.getId(), levelRecord.getLevelId(), userExperience);
     }
 
+    @Override
+    public MemberLevelDO getLevelByType(Long memberId, String levelType) {
+        return memberLevelMapper.selectOne(MemberLevelDO::getId, memberId, MemberLevelDO::getLevelType, levelType);
+    }
+
+    @Override
+    public LevelManager getLevelManager(String levelType) {
+        ILevelType lt = this.getLevelType(levelType);
+        return this.getLevelManager(lt);
+    }
+
+    private LevelManager getLevelManager(ILevelType levelType) {
+        LevelManager levelManager = this.levelManagerMap.get(levelType.getId());
+        if (levelManager == null) {
+            levelManager = new LevelManager();
+            levelManager.setLevelType(levelType);
+            this.levelManagerMap.put(levelType.getId(), levelManager);
+        }
+        return levelManager;
+    }
+
+    @Override
+    public ILevelType getLevelType(String levelTypeId) {
+        ILevelType lt = this.levelTypes.get(ILevelType.BEAN_PREFIX + levelTypeId);
+        if(lt == null){
+            throw exception(UNSUPPORTED_LEVEL_TYPE, levelTypeId);
+        }
+        return lt;
+    }
+
     /**
      * 计算会员等级
      *
@@ -267,7 +300,7 @@ public class MemberLevelServiceImpl implements MemberLevelService {
      * @param userExperience 会员当前的经验值
      * @return 会员新的等级，null表示无变化
      */
-    private MemberLevelDO calculateNewLevel(MemberUserDO user, int userExperience) {
+    private MemberLevelDO calculateNewLevel(MemberUserDO user, long userExperience) {
         List<MemberLevelDO> list = getEnableLevelList();
         if (CollUtil.isEmpty(list)) {
             log.warn("计算会员等级失败：会员等级配置不存在");

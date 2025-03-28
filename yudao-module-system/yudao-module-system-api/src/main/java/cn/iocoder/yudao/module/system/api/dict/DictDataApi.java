@@ -6,6 +6,8 @@ import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
@@ -77,5 +79,17 @@ public interface DictDataApi {
         List<DictDataRespDTO> list = getDictDataList(dictType);
         return convertList(list, DictDataRespDTO::getLabel);
     }
+
+    /**
+     * 格式化列表指定字段字典数据
+     *
+     * @param <T>
+     * @param type
+     * @param list
+     * @param getter
+     * @param setter
+     */
+    <T> void decode(String type, List<T> list, Function<T, String> getter, BiConsumer<T, String> setter);
+
 
 }

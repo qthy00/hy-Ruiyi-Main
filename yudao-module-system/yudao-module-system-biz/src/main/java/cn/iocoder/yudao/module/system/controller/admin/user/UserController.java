@@ -6,7 +6,9 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
+import cn.iocoder.yudao.framework.security.core.LoginUser;
 import cn.iocoder.yudao.module.system.controller.admin.user.vo.user.*;
 import cn.iocoder.yudao.module.system.convert.user.UserConvert;
 import cn.iocoder.yudao.module.system.dal.dataobject.dept.DeptDO;
@@ -14,37 +16,45 @@ import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import cn.iocoder.yudao.module.system.enums.common.SexEnum;
 import cn.iocoder.yudao.module.system.service.dept.DeptService;
 import cn.iocoder.yudao.module.system.service.user.AdminUserService;
+import cn.iocoder.yudao.module.system.preference.IUserPreference;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.*;
 
 @Tag(name = "管理后台 - 用户")
 @RestController
 @RequestMapping("/system/user")
 @Validated
+@RequiredArgsConstructor
 public class UserController {
 
-    @Resource
-    private AdminUserService userService;
-    @Resource
-    private DeptService deptService;
+
+    private final AdminUserService userService;
+
+    private final DeptService deptService;
+
+    private final List<IUserPreference> userPreferenceList;
 
     @PostMapping("/create")
     @Operation(summary = "新增用户")
@@ -168,5 +178,58 @@ public class UserController {
         List<UserImportExcelVO> list = ExcelUtils.read(file, UserImportExcelVO.class);
         return success(userService.importUserList(list, updateSupport));
     }
+
+
+    @GetMapping("/getPreferences")
+    @Operation(summary = "获得全部用户偏好设置")
+    public CommonResult<?> getPreferences() {
+        Long userId = getLoginUserId();
+        if (!IdUtils.validate(userId)) {
+            return success(null);
+        }
+        AdminUserDO user = userService.getUser(userId);
+        return success(Objects.isNull(user.getPreferences()) ? Map.of() : user.getPreferences());
+    }
+
+
+    @GetMapping("/preference")
+    @Operation(summary = "获得用户偏好设置")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    public CommonResult<Object> getUserPreference(@RequestParam("id") @NotEmpty String id) {
+        Long userId = getLoginUserId();
+        if (!IdUtils.validate(userId)) {
+            return success(null);
+        }
+        AdminUserDO user = userService.getUser(userId);
+        Optional<IUserPreference> findFirst = this.userPreferenceList.stream()
+                .filter(up -> up.getId().equals(id))
+                .findFirst();
+        if (findFirst.isEmpty()) {
+            return error(404, "用户偏好设置不存在");
+        }
+        Object value = findFirst.get().getDefaultValue();
+        if (user.getPreferences() != null) {
+            value = user.getPreferences().getOrDefault(id, findFirst.get().getDefaultValue());
+        }
+        return success(value);
+    }
+
+
+    @PutMapping("/save-cms-preferences")
+    @Operation(summary = "保存用户偏好设置")
+    public CommonResult<Boolean> saveUserCmsPreferences(@RequestBody @NotNull Map<String, Object> userPreferences) {
+        Long userId = getLoginUserId();
+        if (!IdUtils.validate(userId)) {
+            return success(null);
+        }
+        AdminUserDO user = userService.getUser(userId);
+        Map<String, Object> map = this.userPreferenceList.stream()
+                .collect(Collectors.toMap(IUserPreference::getId,
+                up -> userPreferences.getOrDefault(up.getId(), up.getDefaultValue())));
+        user.setPreferences(map);
+        this.userService.updateById(user);
+        return success(true);
+    }
+
 
 }

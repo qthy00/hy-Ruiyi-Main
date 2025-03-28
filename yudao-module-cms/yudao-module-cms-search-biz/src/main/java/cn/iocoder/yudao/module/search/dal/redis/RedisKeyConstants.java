@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.search.dal.redis;
 
-import cn.iocoder.yudao.module.search.vo.CmsQuestionDoc;
+import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
 
 /**
  * @author Lilia

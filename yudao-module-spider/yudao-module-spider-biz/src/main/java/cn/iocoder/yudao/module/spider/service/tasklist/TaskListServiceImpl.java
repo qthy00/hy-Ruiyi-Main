@@ -1,0 +1,245 @@
+package cn.iocoder.yudao.module.spider.service.tasklist;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.module.spider.dal.dataobject.tasklist.*;
+import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
+import org.springframework.stereotype.Service;
+import jakarta.annotation.Resource;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+import cn.iocoder.yudao.module.spider.controller.admin.tasklist.vo.*;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskListMapper;
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskUrlMapper;
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskRuleMapper;
+import cn.iocoder.yudao.module.spider.dal.mysql.tasklist.TaskOtherMapper;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.diffList;
+import static cn.iocoder.yudao.module.spider.enums.ErrorCodeConstants.*;
+
+/**
+ * 任务列表 Service 实现类
+ *
+ * @author 叶福东
+ */
+@Service
+@Validated
+public class TaskListServiceImpl implements TaskListService {
+
+    @Resource
+    private TaskListMapper taskListMapper;
+    @Resource
+    private TaskUrlMapper taskUrlMapper;
+    @Resource
+    private TaskRuleMapper taskRuleMapper;
+    @Resource
+    private TaskOtherMapper taskOtherMapper;
+
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Integer createTaskList(TaskListSaveReqVO createReqVO) {
+        // 插入
+        TaskListDO taskList = BeanUtils.toBean(createReqVO, TaskListDO.class);
+        taskListMapper.insert(taskList);
+        // 插入子表
+        insertSubTables(taskList.getId(), createReqVO);
+        // 返回
+        return taskList.getId();
+    }
+
+    private void insertSubTables(Integer taskId, TaskListSaveReqVO createReqVO) {
+        // 插入子表，使用通用方法
+        insertTaskSubTable(taskId, createReqVO.getTaskUrls(), taskUrlMapper::insertBatch, TaskUrlDO::setTaskId);
+        insertTaskSubTable(taskId, createReqVO.getTaskRules(), taskRuleMapper::insertBatch, TaskRuleDO::setTaskId);
+        insertTaskSubTable(taskId, createReqVO.getTaskOthers(), taskOtherMapper::insertBatch, TaskOtherDO::setTaskId);
+    }
+
+    private <T> void insertTaskSubTable(Integer taskId, List<T> list, Consumer<List<T>> insertFunction, BiConsumer<T, Integer> setTaskIdFunction) {
+        if (CollectionUtils.isEmpty(list)) {
+            return;
+        }
+        // 设置 taskId
+        list.forEach(o -> setTaskIdFunction.accept(o, taskId));
+        // 执行批量插入
+        insertFunction.accept(list);
+    }
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateTaskList(TaskListSaveReqVO updateReqVO) {
+        updateTaskListOnly(updateReqVO);
+        // 更新子表
+        updateSubTables(updateReqVO);
+    }
+
+    @Override
+    public void updateTaskListOnly(TaskListSaveReqVO updateReqVO) {
+        // 校验存在
+        validateTaskListExists(updateReqVO.getId());
+        // 更新主表
+        TaskListDO updateObj = BeanUtils.toBean(updateReqVO, TaskListDO.class);
+        taskListMapper.updateById(updateObj);
+    }
+
+
+    private void updateSubTables(TaskListSaveReqVO updateReqVO) {
+        // 更新子表，使用通用方法
+        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskUrls(), taskUrlMapper::selectListByTaskId, taskUrlMapper::insertBatch, taskUrlMapper::updateBatch, taskUrlMapper::deleteBatchIds, TaskUrlDO::setTaskId, TaskUrlDO.class);
+        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskRules(), taskRuleMapper::selectListByTaskId, taskRuleMapper::insertBatch, taskRuleMapper::updateBatch, taskRuleMapper::deleteBatchIds, TaskRuleDO::setTaskId, TaskRuleDO.class);
+        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskOthers(), taskOtherMapper::selectListByTaskId, taskOtherMapper::insertBatch, taskOtherMapper::updateBatch, taskOtherMapper::deleteBatchIds, TaskOtherDO::setTaskId, TaskOtherDO.class);
+    }
+
+    private <T extends Identifiable, V> void updateTaskSubTable(Integer taskId,
+                                                                List<V> newList,
+                                                                Function<Integer, List<T>> selectOldList,
+                                                                Consumer<List<T>> insertBatch,
+                                                                Consumer<List<T>> updateBatch,
+                                                                Consumer<List<Integer>> deleteBatchIds,
+                                                                BiConsumer<T, Integer> setTaskIdFunction,
+                                                                Class<T> clazz) {
+
+        // 查询旧数据
+        List<T> oldList = selectOldList.apply(taskId);
+
+        // 对比新旧数据，获得添加、更新、删除列表
+        List<T> newDataList = BeanUtils.toBean(newList, clazz);
+        newDataList.forEach(o -> setTaskIdFunction.accept(o, taskId));
+
+        // 通过 diffList 得到增删改的列表
+        List<List<T>> diffList = diffList(oldList, newDataList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
+
+        // 插入新数据
+        if (CollUtil.isNotEmpty(diffList.getFirst())) {
+            insertBatch.accept(diffList.getFirst());
+        }
+
+        // 更新已有数据
+        if (CollUtil.isNotEmpty(diffList.get(1))) {
+            updateBatch.accept(diffList.get(1));
+        }
+
+        // 删除旧数据
+        if (CollUtil.isNotEmpty(diffList.get(2))) {
+            List<Integer> deleteIds = convertList(diffList.get(2), T::getId);
+            deleteBatchIds.accept(deleteIds);
+        }
+    }
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteTaskList(Integer id) {
+        // 校验存在
+        validateTaskListExists(id);
+        // 删除
+        taskListMapper.deleteById(id);
+        // 删除子表
+        deleteSubTables(id);
+    }
+
+    private void deleteSubTables(Integer taskId) {
+        deleteTaskSubTable(taskId, taskUrlMapper::deleteByTaskId);
+        deleteTaskSubTable(taskId, taskRuleMapper::deleteByTaskId);
+        deleteTaskSubTable(taskId, taskOtherMapper::deleteByTaskId);
+    }
+
+    private void deleteTaskSubTable(Integer taskId, Consumer<Integer> deleteFunction) {
+        deleteFunction.accept(taskId);
+    }
+
+    private void validateTaskListExists(Integer id) {
+        if (taskListMapper.selectById(id) == null) {
+            throw exception(TASK_LIST_NOT_EXISTS);
+        }
+    }
+
+    @Override
+    public TaskListRespVO getTaskList(Integer id) {
+        TaskListDO taskListDO = taskListMapper.selectById(id);
+        TaskListRespVO respVO = BeanUtils.toBean(taskListDO, TaskListRespVO.class);
+        if (taskListDO != null) {
+            respVO.setTaskUrls(taskUrlMapper.selectListByTaskId(respVO.getId()));
+            respVO.setTaskRules(taskRuleMapper.selectListByTaskId(respVO.getId()));
+            respVO.setTaskOthers(taskOtherMapper.selectListByTaskId(respVO.getId()));
+        }
+        return respVO;
+    }
+
+    @Override
+    public PageResult<TaskListDO> getTaskListPage(TaskListPageReqVO pageReqVO) {
+        return taskListMapper.selectPage(pageReqVO);
+    }
+
+    // ==================== 子表（链接规则） ====================
+
+    @Override
+    public List<TaskUrlDO> getTaskUrlListByTaskId(Integer taskId) {
+        return taskUrlMapper.selectListByTaskId(taskId);
+    }
+
+    // ==================== 子表（任务规则） ====================
+
+    @Override
+    public List<TaskRuleDO> getTaskRuleListByTaskId(Integer taskId) {
+        return taskRuleMapper.selectListByTaskId(taskId);
+    }
+
+    // ==================== 子表（其他设置） ====================
+
+    @Override
+    public List<TaskOtherDO> getTaskOtherListByTaskId(Integer taskId) {
+        return taskOtherMapper.selectListByTaskId(taskId);
+    }
+
+    @Override
+    public void updateTaskCollectionStatus(Integer taskId, CollectionStatus collectionStatus, Long userId) {
+        validateTaskListExists(taskId);
+
+        TaskListDO updateObj = new TaskListDO()
+                .setId(taskId)
+                .setCollectionStatus(collectionStatus.getValue());
+
+        if(userId != null){
+            updateObj.setCreator(userId.toString())
+                    .setUpdater(userId.toString());
+        }
+
+        taskListMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void updateTaskFailedUrlsAndProgress(Integer taskId, List<String> failedUrls, String progressIndex, Long userId) {
+        validateTaskListExists(taskId);
+
+        TaskListDO updateObj = new TaskListDO()
+                .setId(taskId)
+                .setFailedUrls(String.join( ",", failedUrls))
+                .setProgressIndex(progressIndex);
+
+        updateObj.setCreator(userId.toString())
+                .setUpdater(userId.toString());
+
+        taskListMapper.updateById(updateObj);
+    }
+
+    @Override
+    public List<TaskListDO> getTaskSimpleList(TaskListPageReqVO reqVO) {
+        return taskListMapper.selectList(reqVO);
+    }
+
+
+}

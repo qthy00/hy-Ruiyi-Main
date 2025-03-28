@@ -1,18 +1,11 @@
 package cn.iocoder.yudao.module.cms.service.section;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.log.Log;
-import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -44,7 +37,7 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     private CmsSectionMapper cmsSectionMapper;
 
     @Resource
-    private CmsContentMapper cmsContentMapper;
+    private CmsExamMapper cmsExamMapper;
 
     @Resource
     private CmsQuestionAssignMapper cmsQuestionAssignMapper;
@@ -94,7 +87,7 @@ public class CmsSectionServiceImpl implements CmsSectionService {
         CmsSectionDO updateObj = BeanUtils.toBean(updateReqVO, CmsSectionDO.class);
         cmsSectionMapper.updateById(updateObj);
         // 同步更新信息分配表中的小节名
-        cmsContentMapper.updateSectionName(updateReqVO.getId(), updateReqVO.getName());
+        cmsExamMapper.updateSectionName(updateReqVO.getId(), updateReqVO.getName());
 
     }
 

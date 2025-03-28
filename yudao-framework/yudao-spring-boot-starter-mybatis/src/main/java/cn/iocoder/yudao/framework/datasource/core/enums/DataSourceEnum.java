@@ -19,4 +19,16 @@ public interface DataSourceEnum {
      */
     String SLAVE = "slave";
 
+    String BACKUP_REMARK_DELETE = "DELETE";
+
+
+    String BACKUP_TABLE_PREFIX = "b_";
+
+    boolean DELETED_YES = true;
+
+    boolean DELETED_NO = false;
+
+    public static boolean isDeleted(Boolean deleted) {
+        return deleted != null && deleted == DELETED_YES;
+    }
 }

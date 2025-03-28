@@ -54,11 +54,11 @@ public class MemberLevelRecordDO extends BaseDO {
     /**
      * 升级经验
      */
-    private Integer experience;
+    private Long experience;
     /**
      * 会员此时的经验
      */
-    private Integer userExperience;
+    private Long userExperience;
     /**
      * 备注
      */
@@ -68,4 +68,8 @@ public class MemberLevelRecordDO extends BaseDO {
      */
     private String description;
 
+    /**
+     * 等级类型
+     */
+    private String levelType;
 }

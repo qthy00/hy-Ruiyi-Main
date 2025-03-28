@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.redis;
 
 /**
  * @author Lilia
- * @Description 题库中使用的 Redis Key 枚举类
+ * @Description CMS中使用的 Redis Key 枚举类
  * @date 2024-09-17 5:41
  **/
 public interface RedisKeyConstants {
@@ -20,5 +20,70 @@ public interface RedisKeyConstants {
      */
     String EXERCISE_CATEGORY = "exercise_category";
 
+    /**
+     * 站点信息缓存
+     * KEY 格式：cms:site:{siteId}
+     * VALUE 数据格式
+     */
+    String CMS_SITE = "cms:site:%s";
+
+    /**
+     * 栏目信息缓存
+     * KEY 格式：cms:catalog:id:{cateId}
+     * VALUE 数据格式
+     */
+    String CMS_CATALOG_ID = "cms:catalog:id:%s";
+    String CMS_CATALOG_ALIAS = "cms:catalog:alias:%s:%s";
+
+
+    /**
+     * 模板信息缓存
+     * KEY 格式：cms:template:{key}
+     * VALUE 数据格式
+     */
+    String CMS_TEMPLATE_MONITOR = "cms:template:%s";
+
+    /**
+     * 模板信息缓存
+     * KEY 格式：cms:template:{key}
+     * VALUE 数据格式
+     */
+    String CMS_DYNAMIC_PAGE_MONITOR = "cms:dynamic_page:%s";
+
+
+    /**
+     * 内容模型缓存
+     * KEY 格式：cms:model:{modelId}
+     * VALUE 数据格式
+     */
+    String CMS_MODEL_MONITOR = "cms:model:%s";
+
+    /**
+     * 广告信息缓存
+     * KEY 格式：cms:adv-ids
+     * VALUE 数据格式
+     */
+    String CMS_AD_MONITOR = "cms:adv-ids";
+
+    /**
+     * 敏感词缓存
+     * KEY 格式：cms:sensitive_word:{type}
+     * VALUE 数据格式
+     */
+    String CMS_SENSITIVE_WORD_MONITOR = "cms:sensitive_word:%s";
+
+    /**
+     * 易错词缓存
+     * KEY 格式：cms:err_prone_word
+     * VALUE 数据格式
+     */
+    String CMS_ERR_PRONE_WORD_MONITOR = "cms:err_prone_word";
+
+    /**
+     * 易错词缓存
+     * KEY 格式：cms:page_widget:{siteId}:{code}
+     * VALUE 数据格式
+     */
+    String PAGE_WIDGET_MONITOR = "cms:page_widget:%s:%s";
 
 }

@@ -1,8 +1,11 @@
 package cn.iocoder.yudao.module.member.service.follow;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.follow.FollowDO;
 import jakarta.validation.Valid;
 
@@ -55,4 +58,6 @@ public interface FollowService {
     PageResult<FollowDO> getFollowPage(FollowPageReqVO pageReqVO);
 
     Map<String, List<?>> getFollowByUerId(Long loginUserId);
+
+    PageResult<FollowDO> selectPageByQuery(PageParam pageParam, LambdaQueryWrapperX<FollowDO> wrapper);
 }

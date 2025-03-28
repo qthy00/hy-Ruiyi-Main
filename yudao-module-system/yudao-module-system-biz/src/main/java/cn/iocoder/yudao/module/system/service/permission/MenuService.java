@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.system.service.permission;
 
+import cn.iocoder.yudao.framework.common.pojo.TreeNode;
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuSaveVO;
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuListReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.permission.MenuDO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 import java.util.Collection;
 import java.util.List;
@@ -92,4 +94,15 @@ public interface MenuService {
      */
     List<MenuDO> getMenuList(Collection<Long> ids);
 
+    List<MenuDO> getMenuListByQuery(LambdaQueryWrapper<MenuDO> wrapper);
+    /**
+     * 构建前端所需要下拉树结构
+     *
+     * @param menus
+     *            菜单列表
+     * @return 下拉树结构列表
+     */
+    List<TreeNode<Long>> buildMenuTreeSelect(List<MenuDO> menus);
+
+    List<MenuDO> buildMenuTree(List<MenuDO> menus);
 }

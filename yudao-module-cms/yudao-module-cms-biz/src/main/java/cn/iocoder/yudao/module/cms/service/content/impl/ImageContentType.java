@@ -1,0 +1,174 @@
+package cn.iocoder.yudao.module.cms.service.content.impl;
+
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.ImageAlbumVO;
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.media.BCmsImage;
+import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
+import cn.iocoder.yudao.module.cms.dal.dto.ImageAlbumDTO;
+import cn.iocoder.yudao.module.cms.dal.mysql.media.BCmsImageMapper;
+import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.IContent;
+import cn.iocoder.yudao.module.cms.service.content.IContentType;
+import cn.iocoder.yudao.module.cms.service.media.CmsImageService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.io.FileUtils;
+import org.springframework.stereotype.Component;
+
+import java.io.InputStream;
+import java.util.List;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/3/5 11:17
+ **/
+@Component(IContentType.BEAN_NAME_PREFIX + ImageContentType.ID)
+@RequiredArgsConstructor
+public class ImageContentType implements IContentType {
+
+    public final static String ID = "image";
+
+    private final static String NAME = "图片";
+
+    private final CmsContentService contentService;
+
+    private final CmsImageService imageService;
+
+    private final CmsColumnService catalogService;
+
+    private final CmsPublishPipeService publishPipeService;
+
+    @Override
+    public String getId() {
+        return ID;
+    }
+
+    @Override
+    public String getName() {
+        return NAME;
+    }
+
+    @Override
+    public int getOrder() {
+        return 2;
+    }
+
+    @Override
+    public String getComponent() {
+        return "cms/imageAlbum/editor";
+    }
+
+    @Override
+    public IContent<?> newContent() {
+        return new ImageContent();
+    }
+
+    @Override
+    public IContent<?> loadContent(CmsContentDO xContent) {
+        ImageContent imageContent = new ImageContent();
+        imageContent.setContentEntity(xContent);
+        return imageContent;
+    }
+
+    @Override
+    public IContent<?> readFrom(InputStream is) {
+        ImageAlbumDTO dto = JsonUtils.parseInputStream(is, ImageAlbumDTO.class);
+        return readFrom0(dto);
+    }
+
+    private ImageContent readFrom0(ImageAlbumDTO dto) {
+        // 内容基础信息
+        CmsContentDO contentEntity = dto.convertToContentEntity(this.catalogService, this.contentService);
+        // 图集扩展信息
+        List<CmsImageDO> imageList = dto.getImageList();
+
+        ImageContent content = new ImageContent();
+        content.setContentEntity(contentEntity);
+        content.setExtendEntity(imageList);
+        content.setParams(dto.getParams());
+        return content;
+    }
+
+    @Override
+    public ContentVO initEditor(Long catalogId, Long contentId) {
+        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
+        if(catalog == null){
+            throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
+        }
+        List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(catalog.getSiteId());
+        ImageAlbumVO vo;
+        if (IdUtils.validate(contentId)) {
+            CmsContentDO contentEntity = this.contentService.dao().getById(contentId);
+            if(contentEntity == null){
+                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
+            }
+            LambdaQueryWrapper<CmsImageDO> q = new LambdaQueryWrapper<CmsImageDO>().eq(CmsImageDO::getContentId, contentId)
+                    .orderByAsc(CmsImageDO::getSortFlag);
+            List<CmsImageDO> list = this.imageService.dao().list(q);
+            list.forEach(img -> {
+                img.setSrc(InternalUrlUtils.getActualPreviewUrl(img.getPath()));
+                img.setFileSizeName(FileUtils.byteCountToDisplaySize(img.getFileSize()));
+            });
+            vo = ImageAlbumVO.newInstance(contentEntity, list);
+            // 发布通道模板数据
+            List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
+                    CmsPublishPipeProp.PublishPipePropUseType.Content, contentEntity.getPublishPipeProps());
+            vo.setPublishPipeProps(publishPipeProps);
+        } else {
+            vo = new ImageAlbumVO();
+            vo.setId(IdUtils.getSnowflakeId());
+            vo.setCatalogId(catalog.getId());
+            vo.setContentType(ID);
+            // 发布通道初始数据
+            vo.setPublishPipe(publishPipes.stream().map(CmsPublishPipeDO::getCode).toArray(String[]::new));
+            // 发布通道模板数据
+            List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
+                    CmsPublishPipeProp.PublishPipePropUseType.Content, null);
+            vo.setPublishPipeProps(publishPipeProps);
+        }
+        vo.setCatalogName(catalog.getName());
+        return vo;
+    }
+
+    @Override
+    public void recover(BCmsContent backupContent) {
+        this.contentService.dao().recover(backupContent);
+
+        if (!YesOrNo.isYes(backupContent.getLinkFlag()) && !ContentCopyType.isMapping(backupContent.getCopyType())) {
+            BCmsImageMapper backupMapper = this.imageService.dao().getBackupMapper();
+            List<BCmsImage> backupImages = backupMapper.selectList(new LambdaQueryWrapper<BCmsImage>()
+                    .eq(BCmsImage::getContentId, backupContent.getContentId())
+                    .eq(BCmsImage::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
+
+            backupImages.forEach(backupImage -> this.imageService.dao().recover(backupImage));
+        }
+    }
+
+    @Override
+    public void deleteBackups(Long contentId) {
+        this.contentService.dao().deleteBackups(new LambdaQueryWrapper<BCmsContent>()
+                .eq(BCmsContent::getContentId, contentId)
+                .eq(BCmsContent::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
+        this.imageService.dao().deleteBackups(new LambdaQueryWrapper<BCmsImage>()
+                .eq(BCmsImage::getContentId, contentId)
+                .eq(BCmsImage::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
+    }
+}

@@ -1,0 +1,19 @@
+package cn.iocoder.yudao.framework.common.util.image;
+
+import cn.iocoder.yudao.framework.common.util.image.op.ImageOp;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+
+/**
+ * @author Lilia
+ * @Description 图片处理器接口
+ * @date 2025/2/16 20:42
+ **/
+public interface ImageProcessor {
+
+    boolean check(String imageFormat);
+
+    void process(ImageHelper.ImageInputWrap<?> inputWrap, ArrayList<ImageOp> imageOps, OutputStream os) throws IOException;
+}

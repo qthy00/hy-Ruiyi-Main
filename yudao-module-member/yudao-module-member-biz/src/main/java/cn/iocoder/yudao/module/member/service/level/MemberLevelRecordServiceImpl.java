@@ -36,4 +36,9 @@ public class MemberLevelRecordServiceImpl implements MemberLevelRecordService {
         levelLogMapper.insert(levelRecord);
     }
 
+    @Override
+    public MemberLevelRecordDO getLevelByType(Long memberId, String levelType) {
+        return levelLogMapper.selectOne(MemberLevelRecordDO::getUserId, memberId, MemberLevelRecordDO::getLevelType, levelType);
+    }
+
 }

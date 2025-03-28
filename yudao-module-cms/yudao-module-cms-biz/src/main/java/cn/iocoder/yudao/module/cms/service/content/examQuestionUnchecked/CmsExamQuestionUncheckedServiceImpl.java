@@ -7,12 +7,10 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecke
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsQuestionSaveReqVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 import cn.iocoder.yudao.module.cms.enums.CmsQuestionPatternEnum;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.CmsExamService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,10 +22,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.content.examQuestionUnchecked.CmsExamQuestionUncheckedMapper;
 
-import java.time.LocalDateTime;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -57,7 +52,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
     @Resource
     private CmsExamQuestionUncheckedMapper examQuestionUncheckedMapper;
     @Resource
-    private CmsContentService cmsContentService;
+    private CmsExamService cmsExamService;
 
     @Override
     public Long createExamQuestionUnchecked(CmsExamQuestionUncheckedSaveReqVO createReqVO) {
@@ -78,7 +73,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         examQuestionUncheckedMapper.updateById(updateObj);
         // 相应栏目下创建数据
         CmsExamQuestionUncheckedDO obj = examQuestionUncheckedMapper.selectById(updateReqVO.getId());
-        CmsContentDO content = BeanUtils.toBean(obj, CmsContentDO.class);
+        CmsExamDO content = BeanUtils.toBean(obj, CmsExamDO.class);
         Long userId = WebFrameworkUtils.getLoginUserId();
         if (userId != null) {
             content.setCreator(userId.toString());
@@ -99,10 +94,10 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
                 break;
             }
         }
-        Long id = cmsContentService.insertContent(content, updateReqVO.getTableName());
+        Long id = cmsExamService.insertContent(content, updateReqVO.getTableName());
         // 关联栏目和标签
         List<CmsClassificationsReqVO> classifications = updateReqVO.getClassifications();
-        cmsContentService.insertClassifications(classifications, id, getTenantId());
+        cmsExamService.insertClassifications(classifications, id, getTenantId());
         // 归档
         examQuestionUncheckedMapper.archive(updateReqVO.getId(), updateReqVO.getTableName());
         //删除原记录

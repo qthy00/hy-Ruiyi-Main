@@ -1,11 +1,10 @@
 package cn.iocoder.yudao.module.infra.service.file;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.api.file.dto.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO;
-import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
 
 import java.io.IOException;
@@ -31,12 +30,12 @@ public interface FileService {
      * 保存文件，并返回文件的访问路径
      *
      * @param name    文件名称
-     * @param path    文件路径
+     * @param md5    文件路径
      * @param content 文件内容
      * @param category 文件类目
      * @return 文件路径
      */
-    String createFile(String name, String path, byte[] content, String category);
+    String createFile(String name, String md5, byte[] content, String category);
 
     /**
      * 创建文件
@@ -45,6 +44,8 @@ public interface FileService {
      * @return 编号
      */
     Long createFile(FileCreateReqVO createReqVO);
+
+    void upload(Long configId, byte[] content, String path, String type, String category) throws Exception;
 
     /**
      * 删除文件

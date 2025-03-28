@@ -25,7 +25,7 @@ public interface MemberExperienceRecordConvert {
 
     PageResult<MemberExperienceRecordRespVO> convertPage(PageResult<MemberExperienceRecordDO> page);
 
-    MemberExperienceRecordDO convert(Long userId, Integer experience, Integer totalExperience,
+    MemberExperienceRecordDO convert(Long userId, Long experience, Long totalExperience,
                                      String bizId, Integer bizType,
                                      String title, String description);
 

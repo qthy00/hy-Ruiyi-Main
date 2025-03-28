@@ -1,10 +1,15 @@
 package cn.iocoder.yudao.module.member.service.favorite;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoritePageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoriteSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+
+import java.util.List;
 
 /**
  * 用户收藏表 Service 接口
@@ -54,4 +59,18 @@ public interface FavoriteService {
     void deleteFavoriteByDataId(Long dataId, Integer type, Long loginUserId);
 
     Boolean getCollectStatus(Long dataId, Long type, Long loginUserId);
+
+    PageResult<FavoriteDO> selectPageByQuery(PageParam pageParam, LambdaQueryWrapperX<FavoriteDO> wrapper);
+
+    /**
+     * 获取指定用户收藏内容列表
+     *
+     * @param memberId
+     * @param dataType
+     * @param limit
+     * @param offset
+     * @return
+     */
+    List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Integer limit, Long offset);
+
 }

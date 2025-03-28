@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.infra.convert.codegen;
 
 import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.infra.api.db.dto.DBTableColumnVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenDetailRespVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenPreviewRespVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.column.CodegenColumnRespVO;
@@ -34,6 +35,7 @@ public interface CodegenConvert {
     CodegenTableDO convert(TableInfo bean);
 
     List<CodegenColumnDO> convertList(List<TableField> list);
+    List<DBTableColumnVO> convertList2(List<TableField> list);
 
     @Mappings({
             @Mapping(source = "name", target = "columnName"),
@@ -45,6 +47,20 @@ public interface CodegenConvert {
             @Mapping(source = "propertyName", target = "javaField"),
     })
     CodegenColumnDO convert(TableField bean);
+
+
+    @Mappings({
+            @Mapping(source = "name", target = "columnName"),
+            @Mapping(source = "metaInfo.jdbcType", target = "dataType", qualifiedByName = "getDataType"),
+            @Mapping(source = "comment", target = "columnComment"),
+            @Mapping(source = "metaInfo.nullable", target = "nullable"),
+            @Mapping(source = "keyFlag", target = "primaryKey"),
+            @Mapping(source = "columnType.type", target = "javaType"),
+            @Mapping(source = "propertyName", target = "javaField"),
+            @Mapping(source = "metaInfo.defaultValue", target = "defaultValue"),
+            @Mapping(source = "keyIdentityFlag", target = "autoIncrement")
+    })
+    DBTableColumnVO convert2(TableField bean);
 
     @Named("getDataType")
     default String getDataType(JdbcType jdbcType) {

@@ -3,11 +3,11 @@ package cn.iocoder.yudao.framework.common.util.string;
 import cn.hutool.core.text.StrPool;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
+import org.apache.commons.lang3.StringUtils;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.text.MessageFormat;
+import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -15,7 +15,44 @@ import java.util.stream.Collectors;
  *
  * @author 芋道源码
  */
-public class StrUtils {
+public class StrUtils{
+
+    public static final String DOT = ".";
+
+    /** 下划线 */
+    public static final char C_Underline = '_';
+
+    public static final String Underline = "" + C_Underline;
+
+    /**
+     * 字符常量：反斜杠 {@code "/"}
+     */
+    public static final char C_BACKSLASH = '\\';
+
+    /**
+     * 字符串常量：反斜杠 {@code "\"}
+     */
+    public static final String BACKSLASH = "" + C_BACKSLASH;
+
+    /**
+     * 字符常量：斜杠 {@code "/"}
+     */
+    public static final char C_SLASH = '/';
+
+    /**
+     * 字符串常量：斜杠 {@code "/"}
+     */
+    public static final String SLASH = "" + C_SLASH;
+
+    /**
+     * 字符常量：逗号 {@code ','}
+     */
+    public static final char C_COMMA = ',';
+
+    /**
+     * 字符串常量：逗号 {@code ','}
+     */
+    public static final String COMMA = "" + C_COMMA;
 
     public static String maxLength(CharSequence str, int maxLength) {
         return StrUtil.maxLength(str, maxLength - 3); // -3 的原因，是该方法会补充 ... 恰好
@@ -75,6 +112,348 @@ public class StrUtils {
         return Arrays.stream(content.split("\n"))
                 .filter(line -> !line.contains(sequence))
                 .collect(Collectors.joining("\n"));
+    }
+
+
+    public static String leftPad(String str, int size, char padChar) {
+        if (str == null) {
+            return null;
+        } else {
+            int pads = size - str.length();
+            if (pads <= 0) {
+                return str;
+            } else {
+                return pads > 8192 ? leftPad(str, size, String.valueOf(padChar)) : repeat(padChar, pads).concat(str);
+            }
+        }
+    }
+
+    public static String leftPad(String str, int size, String padStr) {
+        if (str == null) {
+            return null;
+        } else {
+            if (StrUtil.isEmpty(padStr)) {
+                padStr = " ";
+            }
+
+            int padLen = padStr.length();
+            int strLen = str.length();
+            int pads = size - strLen;
+            if (pads <= 0) {
+                return str;
+            } else if (padLen == 1 && pads <= 8192) {
+                return leftPad(str, size, padStr.charAt(0));
+            } else if (pads == padLen) {
+                return padStr.concat(str);
+            } else if (pads < padLen) {
+                return padStr.substring(0, pads).concat(str);
+            } else {
+                char[] padding = new char[pads];
+                char[] padChars = padStr.toCharArray();
+
+                for(int i = 0; i < pads; ++i) {
+                    padding[i] = padChars[i % padLen];
+                }
+
+                return (new String(padding)).concat(str);
+            }
+        }
+    }
+
+    public static String repeat(char ch, int repeat) {
+        if (repeat <= 0) {
+            return "";
+        } else {
+            char[] buf = new char[repeat];
+            Arrays.fill(buf, ch);
+            return new String(buf);
+        }
+    }
+
+    /**
+     * 转二进制字符串
+     *
+     * @param str 字符串
+     * @param leftPad 高位补零
+     */
+    public static String toBinary(String str, boolean leftPad) {
+        StringBuilder binary = new StringBuilder();
+        for (char ch : str.toCharArray()) {
+            String binaryString = Integer.toBinaryString(ch);
+            if (leftPad) {
+                binaryString = leftPad(binaryString, 8, '0');
+            }
+            binary.append(binaryString);
+        }
+        return binary.toString();
+    }
+
+    public static String toBinary(String str) {
+        return toBinary(str, true);
+    }
+
+
+    /**
+     * 将一个字符串中的指定片段全部替换，替换过程中不进行正则处理。
+     *
+     * @param str
+     * @param searchStr
+     * @param replacement
+     * @return
+     */
+    public static String replaceEx(String str, String searchStr, String replacement) {
+        if (str == null || str.length() == 0 || replacement == null) {
+            return str;
+        }
+        if (searchStr == null || searchStr.length() == 0 || searchStr.length() > str.length()) {
+            return str;
+        }
+        StringBuilder sb = null;
+        int lastIndex = 0;
+        while (true) {
+            int index = str.indexOf(searchStr, lastIndex);
+            if (index < 0) {
+                break;
+            } else {
+                if (sb == null) {
+                    sb = new StringBuilder();
+                }
+                sb.append(str.substring(lastIndex, index));
+                sb.append(replacement);
+            }
+            lastIndex = index + searchStr.length();
+        }
+        if (lastIndex == 0) {
+            return str;
+        }
+        sb.append(str.substring(lastIndex));
+        return sb.toString();
+    }
+
+
+
+    /**
+     * 格式化路径，去掉`../`、`./`等类似路径避免文件泄露
+     *
+     * @param path 路径
+     * @return 格式化路径
+     */
+    public static String normalizePath(String path) {
+        path = path.replace('\\', '/');
+
+        path = replaceEx(path, "../", "/");
+        path = replaceEx(path, "./", "/");
+        path = replaceEx(path, "~/", "/");
+        if (path.endsWith("..")) {
+            path = path.substring(0, path.length() - 2);
+        }
+        path = path.replaceAll("/+", "/");
+        return path;
+    }
+
+    /**
+     * MessageFormat.format
+     *
+     * @param message
+     * @param params
+     * @return
+     */
+    public static String messageFormat(String message, Object... params) {
+        if (StringUtils.isBlank(message) || isEmpty(params)) {
+            return message;
+        }
+        return MessageFormat.format(message, params);
+    }
+
+    /**
+     * 首字符转小写
+     *
+     * @param str
+     * @return
+     */
+    public static String lowerFirst(String str) {
+        if (StringUtils.isEmpty(str)) {
+            return str;
+        }
+        char firstChar = str.charAt(0);
+        if (Character.isUpperCase(firstChar)) {
+            return Character.toLowerCase(firstChar) + str.substring(1);
+        }
+        return str;
+    }
+
+
+    /**
+     * 首字符转大写
+     *
+     * @param str
+     * @return
+     */
+    public static String upperFirst(String str) {
+        if (StringUtils.isEmpty(str)) {
+            return str;
+        }
+        char firstChar = str.charAt(0);
+        if (Character.isLowerCase(firstChar)) {
+            return Character.toUpperCase(firstChar) + str.substring(1);
+        }
+        return str;
+    }
+
+    /**
+     * 字符串转Map
+     *
+     * @param str
+     * @param entrySpliter
+     * @param keySpliter
+     * @return
+     */
+    public static Map<String, String> splitToMap(String str, String entrySpliter, String keySpliter) {
+        Map<String, String> map = new HashMap<>();
+        if (StringUtils.isEmpty(str)) {
+            return map;
+        }
+        String[] entries = str.split(entrySpliter);
+        for (String entry : entries) {
+            String[] kv = entry.split(keySpliter);
+            String key = kv[0].trim();
+            if (StringUtils.isEmpty(key)) {
+                continue;
+            }
+            map.put(key, kv.length > 1 ? kv[1] : null);
+        }
+        return map;
+    }
+
+
+    public static String firstNotBlankStr(String... strArr) {
+        return filterFirst(StringUtils::isNotBlank, strArr);
+    }
+
+    /**
+     * 获取符合条件的第一个字符串
+     *
+     * @param predicate
+     * @param strArr
+     * @return
+     */
+    public static String filterFirst(Predicate<String> predicate, String... strArr) {
+        if (isEmpty(strArr)) {
+            return null;
+        }
+        for (int i = 0; i < strArr.length; i++) {
+            if (predicate.test(strArr[i])) {
+                return strArr[i];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * * 判断一个Collection是否为空， 包含List，Set，Queue
+     *
+     * @param coll
+     *            要判断的Collection
+     * @return true：为空 false：非空
+     */
+    public static boolean isEmpty(Collection<?> coll) {
+        return Objects.isNull(coll) || coll.isEmpty();
+    }
+
+    /**
+     * * 判断一个Collection是否非空，包含List，Set，Queue
+     *
+     * @param coll
+     *            要判断的Collection
+     * @return true：非空 false：空
+     */
+    public static boolean isNotEmpty(Collection<?> coll) {
+        return !isEmpty(coll);
+    }
+
+    /**
+     * * 判断一个对象数组是否为空
+     *
+     * @param objects
+     *            要判断的对象数组
+     ** @return true：为空 false：非空
+     */
+    public static boolean isEmpty(Object[] objects) {
+        return Objects.isNull(objects) || (objects.length == 0);
+    }
+
+    /**
+     * * 判断一个对象数组是否非空
+     *
+     * @param objects
+     *            要判断的对象数组
+     * @return true：非空 false：空
+     */
+    public static boolean isNotEmpty(Object[] objects) {
+        return !isEmpty(objects);
+    }
+
+    /**
+     * * 判断一个Map是否为空
+     *
+     * @param map
+     *            要判断的Map
+     * @return true：为空 false：非空
+     */
+    public static boolean isEmpty(Map<?, ?> map) {
+        return Objects.isNull(map) || map.isEmpty();
+    }
+
+    /**
+     * * 判断一个Map是否为空
+     *
+     * @param map
+     *            要判断的Map
+     * @return true：非空 false：空
+     */
+    public static boolean isNotEmpty(Map<?, ?> map) {
+        return !isEmpty(map);
+    }
+
+    /**
+     * * 判断一个字符串是否为空串
+     *
+     * @param str
+     *            String
+     * @return true：为空 false：非空
+     */
+    public static boolean isEmpty(String str) {
+        return Objects.isNull(str) || StringUtils.EMPTY.equals(str.trim());
+    }
+
+    /**
+     * * 判断一个字符串是否为非空串
+     *
+     * @param str
+     *            String
+     * @return true：非空串 false：空串
+     */
+    public static boolean isNotEmpty(String str) {
+        return !isEmpty(str);
+    }
+
+    /**
+     * 返回url路径后的参数集合
+     *
+     * @param path
+     * @return
+     */
+    public static Map<String, String> getPathParameterMap(String path) {
+        String str = StringUtils.substringAfter(path, "?");
+        return splitToMap(str, "&", "=");
+    }
+
+
+    public static String appendIfNotEmpty(String str, String value, String appendStr) {
+        if (isNotEmpty(value)) {
+            str += appendStr;
+        }
+        return str;
     }
 
 }

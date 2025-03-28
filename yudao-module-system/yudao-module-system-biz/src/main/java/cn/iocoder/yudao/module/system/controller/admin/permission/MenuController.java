@@ -2,16 +2,21 @@ package cn.iocoder.yudao.module.system.controller.admin.permission;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.TreeNode;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuListReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuRespVO;
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuSaveVO;
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuSimpleRespVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.permission.MenuDO;
+import cn.iocoder.yudao.module.system.enums.permission.MenuTypeEnum;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import cn.iocoder.yudao.module.system.service.permission.MenuService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -83,6 +88,21 @@ public class MenuController {
     public CommonResult<MenuRespVO> getMenu(Long id) {
         MenuDO menu = menuService.getMenu(id);
         return success(BeanUtils.toBean(menu, MenuRespVO.class));
+    }
+
+    @GetMapping("/user-tree-select")
+    @Operation(summary = "获取用户菜单下拉框树结构数据")
+    @PreAuthorize("@ss.hasPermission('system:menu:query')")
+    public CommonResult<?> userTreeSelect() {
+        LambdaQueryWrapper<MenuDO> wrapper = new LambdaQueryWrapper<MenuDO>()
+                .ne(MenuDO::getType, MenuTypeEnum.BUTTON.getType())
+                .eq(MenuDO::getVisible, YesOrNo.YES)
+                .orderByAsc(MenuDO::getSort);
+
+        List<MenuDO> menus = this.menuService.getMenuListByQuery(wrapper);
+
+        List<TreeNode<Long>> buildMenuTreeSelect = menuService.buildMenuTreeSelect(menus);
+        return success(buildMenuTreeSelect);
     }
 
 }

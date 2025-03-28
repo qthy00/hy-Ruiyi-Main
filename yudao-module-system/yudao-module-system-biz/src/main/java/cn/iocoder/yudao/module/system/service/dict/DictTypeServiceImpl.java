@@ -92,6 +92,11 @@ public class DictTypeServiceImpl implements DictTypeService {
         return dictTypeMapper.selectList();
     }
 
+    @Override
+    public List<DictTypeDO> getDictTypeListForCms() {
+        return dictTypeMapper.selectListForCms();
+    }
+
     @VisibleForTesting
     void validateDictTypeNameUnique(Long id, String name) {
         DictTypeDO dictType = dictTypeMapper.selectByName(name);

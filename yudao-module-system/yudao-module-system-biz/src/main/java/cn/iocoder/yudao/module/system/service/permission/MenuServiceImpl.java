@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.system.service.permission;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.pojo.TreeNode;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuListReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu.MenuSaveVO;
@@ -11,6 +12,7 @@ import cn.iocoder.yudao.module.system.dal.mysql.permission.MenuMapper;
 import cn.iocoder.yudao.module.system.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.system.enums.permission.MenuTypeEnum;
 import cn.iocoder.yudao.module.system.service.tenant.TenantService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import jakarta.annotation.Resource;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
@@ -185,6 +188,97 @@ public class MenuServiceImpl implements MenuService {
             return Lists.newArrayList();
         }
         return menuMapper.selectBatchIds(ids);
+    }
+
+    @Override
+    public List<MenuDO> getMenuListByQuery(LambdaQueryWrapper<MenuDO> wrapper) {
+        return menuMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<TreeNode<Long>> buildMenuTreeSelect(List<MenuDO> menus) {
+        List<MenuDO> menuTrees = buildMenuTree(menus);
+        // 目前只显示CMS模块的菜单
+        Set<Long> idSet = Set.of(2712L, 1L, 2L, 2262L);
+        return menuTrees.stream()
+                .filter(menu -> idSet.contains(menu.getId()))
+                .map(this::buildTreeSelect)
+                .toList();
+    }
+
+    private TreeNode<Long> buildTreeSelect(MenuDO menu) {
+        TreeNode<Long> node = new TreeNode<Long>(menu.getId(), menu.getParentId(), menu.getName(), false);
+        if (MenuTypeEnum.DIR.getType().equals(menu.getType())) {
+            node.setDefaultExpanded(true);
+        }
+        List<TreeNode<Long>> children = menu.getChildren().stream().map(this::buildTreeSelect)
+                .collect(Collectors.toList());
+        node.setChildren(children);
+        return node;
+    }
+
+
+    /**
+     * 构建前端所需要树结构
+     *
+     * @param menus 菜单列表
+     * @return 树结构列表
+     */
+    @Override
+    public List<MenuDO> buildMenuTree(List<MenuDO> menus) {
+        List<MenuDO> returnList = new ArrayList<MenuDO>();
+        List<Long> tempList = new ArrayList<Long>();
+        for (MenuDO dept : menus) {
+            tempList.add(dept.getId());
+        }
+        for (MenuDO menu : menus) {
+            // 如果是顶级节点, 遍历该父节点的所有子节点
+            boolean contains = tempList.contains(menu.getParentId());
+            if (!contains) {
+                recursionFn(menus, menu);
+                returnList.add(menu);
+            }
+        }
+        if (returnList.isEmpty()) {
+            returnList = menus;
+        }
+        return returnList;
+    }
+
+
+    /**
+     * 递归列表
+     */
+    private void recursionFn(List<MenuDO> list, MenuDO t) {
+        // 得到子节点列表
+        List<MenuDO> childList = getChildList(list, t);
+        t.setChildren(childList);
+        for (MenuDO tChild : childList) {
+            if (hasChild(list, tChild)) {
+                recursionFn(list, tChild);
+            }
+        }
+    }
+
+
+    /**
+     * 得到子节点列表
+     */
+    private List<MenuDO> getChildList(List<MenuDO> list, MenuDO t) {
+        List<MenuDO> tlist = new ArrayList<>();
+        for (MenuDO n : list) {
+            if (n.getParentId().longValue() == t.getId().longValue()) {
+                tlist.add(n);
+            }
+        }
+        return tlist;
+    }
+
+    /**
+     * 判断是否有子节点
+     */
+    private boolean hasChild(List<MenuDO> list, MenuDO t) {
+        return !getChildList(list, t).isEmpty();
     }
 
     /**

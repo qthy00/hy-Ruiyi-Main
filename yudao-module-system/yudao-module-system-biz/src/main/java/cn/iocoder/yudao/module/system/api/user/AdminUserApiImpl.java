@@ -36,6 +36,12 @@ public class AdminUserApiImpl implements AdminUserApi {
     }
 
     @Override
+    public AdminUserRespDTO getUserByName(String name) {
+        AdminUserDO user = userService.getUserByUsername(name);
+        return BeanUtils.toBean(user, AdminUserRespDTO.class);
+    }
+
+    @Override
     public List<AdminUserRespDTO> getUserListBySubordinate(Long id) {
         // 1.1 获取用户负责的部门
         List<DeptDO> depts = deptService.getDeptListByLeaderUserId(id);

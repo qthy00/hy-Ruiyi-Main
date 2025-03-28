@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.site;
 
 import java.util.*;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.*;
@@ -57,5 +58,27 @@ public interface CmsSiteService {
     /**
      * 获取当前站点，保存在token中
      */
-    CmsSiteDO getCurrentSite(HttpServletRequest request);
+    CmsSiteDO getCurrentSite(Long siteId);
+
+    void updateById(CmsSiteDO site);
+    /**
+     * 保存站点扩展配置
+     *
+     * @param siteId 站点ID
+     * @param configs 扩展配置
+     */
+    void updateSiteExtend(Long siteId, Map<String, String> configs);
+
+    PageResult<CmsSiteDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsSiteDO> query);
+    /**
+     * 保存站点默认模板配置
+     *
+     * @param reqVO
+     * @return
+     */
+    void saveSiteDefaultTemplate(SiteDefaultTemplateDTO reqVO);
+
+    List<CmsSiteDO> getSiteList();
+
+    void clearCache(Long id);
 }

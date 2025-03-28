@@ -1,0 +1,126 @@
+
+package cn.iocoder.yudao.module.cms.member.controller.app;
+
+
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
+import cn.iocoder.yudao.module.cms.member.domain.vo.ContentDynamicDataWithContributorVO;
+import cn.iocoder.yudao.module.cms.member.domain.vo.ContributorVO;
+import cn.iocoder.yudao.module.cms.member.domain.vo.FavoriteContentVO;
+import cn.iocoder.yudao.module.cms.service.ContentDynamicDataService;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
+import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
+import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.service.favorite.FavoriteService;
+import cn.iocoder.yudao.module.member.service.like.LikeService;
+import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Min;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+
+
+@Tag(name = "用户APP - 会员收藏内容API接口")
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/cms/member")
+public class MemberContentApiController {
+
+	private final FavoriteService memberFavoritesService;
+
+	private final LikeService memberLikeService;
+
+	private final CmsContentService contentService;
+
+	private final MemberStatDataService memberStatDataService;
+
+	private final ContentDynamicDataService contentDynamicDataService;
+
+	/**
+	 * 内容动态数据，评论数、点赞数、收藏数、浏览数
+	 */
+	@GetMapping("/content/data")
+	@Operation(summary = "内容动态数据")
+	public CommonResult<List<ContentDynamicDataWithContributorVO>> getContentDynamicData(@RequestParam("ids") String contentIdsStr) {
+		if (StrUtils.isEmpty(contentIdsStr)) {
+			return success(List.of());
+		}
+		List<String> contentIds = Stream.of(contentIdsStr.split(",")).toList();
+		if (contentIds.isEmpty()) {
+			return success(List.of());
+		}
+		List<ContentDynamicDataVO> list = this.contentDynamicDataService.getContentDynamicDataList(contentIds);
+		List<ContentDynamicDataWithContributorVO> values = list.stream().map(data -> {
+			ContentDynamicDataWithContributorVO vo = new ContentDynamicDataWithContributorVO(data);
+			if (IdUtils.validate(vo.getContributorId())) {
+				MemberCacheVO memberCache = this.memberStatDataService.getMemberCache(vo.getContributorId());
+				ContributorVO contributor = new ContributorVO();
+				contributor.setUid(memberCache.getMemberId());
+				contributor.setDisplayName(memberCache.getDisplayName());
+				contributor.setAvatar(memberCache.getAvatar());
+				contributor.setSlogan(memberCache.getSlogan());
+				contributor.setStat(memberCache.getStat());
+				vo.setContributor(contributor);
+			}
+			return vo;
+		}).toList();
+		return success(values);
+	}
+
+	/**
+	 * 内容作者信息
+	 */
+	@GetMapping("/{uid}/data")
+	@Operation(summary = "内容作者信息")
+	public CommonResult<MemberCacheVO> getMemberData(@PathVariable("uid") Long memberId) {
+		MemberCacheVO memberCache = this.memberStatDataService.getMemberCache(memberId);
+		return success(memberCache);
+	}
+
+	/**
+	 * 收藏内容列表
+	 */
+	@GetMapping("/{uid}/favorites")
+	@Operation(summary = "收藏内容列表")
+	public CommonResult<PageResult<FavoriteContentVO>> getMemberFavorites(
+			@PathVariable("uid") Long memberId,
+			@RequestParam(required = false, defaultValue = "16") @Min(1) Integer limit,
+			@RequestParam(required = false, defaultValue = "0") @Min(0) Long offset) {
+		List<FavoriteDO> memberFavorites = this.memberFavoritesService
+				.getMemberFavorites(memberId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, limit, offset);
+		List<Long> contentIds = memberFavorites.stream().map(FavoriteDO::getDataId).toList();
+		List<FavoriteContentVO> contents = this.contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds)
+				.list().stream().map(FavoriteContentVO::newInstance).toList();
+
+		return success(new PageResult<>(contents, (long) contentIds.size()));
+	}
+
+	/**
+	 * 点赞内容列表
+	 */
+	@GetMapping("/{uid}/likes")
+	@Operation(summary = "点赞内容列表")
+	public CommonResult<PageResult<FavoriteContentVO>> getMemberLikes(
+			@PathVariable("uid") Long memberId,
+			@RequestParam(required = false, defaultValue = "16") @Min(1) Integer limit,
+			@RequestParam(required = false, defaultValue = "0") @Min(0) Long offset) {
+		List<LikeDO> memberLikes = this.memberLikeService
+				.getMemberLikes(memberId, CmsMemberConstants.MEMBER_LIKE_DATA_TYPE, limit, offset);
+		List<Long> contentIds = memberLikes.stream().map(LikeDO::getDataId).toList();
+		List<FavoriteContentVO> contents = this.contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds)
+				.list().stream().map(FavoriteContentVO::newInstance).toList();
+		return success(new PageResult<>(contents, (long) contentIds.size()));
+	}
+}

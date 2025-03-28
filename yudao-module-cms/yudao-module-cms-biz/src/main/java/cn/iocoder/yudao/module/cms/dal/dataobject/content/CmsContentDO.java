@@ -1,48 +1,81 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.content;
 
-import cn.iocoder.yudao.module.cms.enums.CmsQuestionPatternEnum;
+
+import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
+import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDateTime;
-import java.math.BigDecimal;
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import java.util.List;
+import java.util.Map;
 
 /**
- * 软件类资讯表 - 正常信息 DO
- *
- * @author 叶福东
- */
+ * @author Lilia
+ * @Description 内容信息 DO
+ * @date 2025/2/24 16:29
+ **/
 
+@TableName(value = CmsContentDO.TABLE_NAME, autoResultMap = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsContentDO extends BaseDO {
-    // ========== 通用字段 ==========
+public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
+
+    public static final String TABLE_NAME = "cms_content";
+
+    public static final Map<String, SFunction<CmsContentDO, ?>> MAP_PARAMS = Map.of(
+            "publishDate", CmsContentDO::getPublishDate,"createTime", CmsContentDO::getCreateTime,
+            "viewCount", CmsContentDO::getViewCount, "favoriteCount", CmsContentDO::getFavoriteCount,
+            "likeCount", CmsContentDO::getLikeCount, "commentCount", CmsContentDO::getCommentCount);
+
+    public static SFunction<CmsContentDO, ?> getSFunction(String key) {
+        return MAP_PARAMS.get(key);
+    }
+
 
     /**
-     * 索引id
+     * 主键ID
      */
     @TableId
     private Long id;
     /**
-     * 所属站点id
+     * 所属站点ID
      */
     private Long siteId;
     /**
-     * 所属栏目id
+     * 所属栏目ID
      */
-    private Long categoryId;
-
-
+    private Long catalogId;
     /**
-     * 是否原创
-     *
+     * 所属栏目祖级IDs
      */
-    private Integer infoOriginal;
+    private String catalogAncestors;
+    /**
+     * 所属顶级栏目ID
+     */
+    private Long topCatalog;
+    /**
+     * 部门ID
+     */
+    private Long deptId;
+    /**
+     * 部门编码
+     */
+    private String deptCode;
+    /**
+     * 内容类型
+     */
+    private String contentType;
     /**
      * 标题
      */
@@ -50,197 +83,200 @@ public class CmsContentDO extends BaseDO {
     /**
      * 副标题
      */
-    private String titleSub;
+    private String subTitle;
     /**
-     * 精简一句话
+     * 短标题
      */
-    private String titleEssence;
+    private String shortTitle;
     /**
-     * 关键字
+     * 标题样式
      */
-    private String keyword;
+    private String titleStyle;
     /**
-     * 标题图片
+     * 封面图
      */
-    private String titleImage;
+    @TableField(exist = false)
+    private String logo;
+
     /**
-     * 宣传展示图
+     * 封面图字段
      */
-    private String promoImage;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private List<String> images;
+
     /**
-     * 内容简介
+     * 来源
      */
-    private String contentIntro;
+    private String source;
     /**
-     * 内容正文
+     * 来源URL
      */
-    private String contentText;
+    private String sourceUrl;
     /**
-     * 关联id
+     * 是否原创
      */
-    private String linkId;
+    private Boolean original;
     /**
-     * 信息来源
+     * 作者
      */
-    private String infoSource;
+    private String author;
     /**
-     * 发布者ip
+     * 编辑
      */
-    private String userIp;
+    private String editor;
     /**
-     * 是否外链
+     * 摘要
      */
-    private String chainUrl;
+    private String summary;
     /**
-     * 是否推荐(可以用户自行购买推荐)，读取时如果非默认值则为推荐信息，从推荐表中获取推荐级别
+     * 自定义内容静态化文件路径
      */
-    private Boolean recommend;
-    /**
-     * 是否有评论(非默认值则读取评论相关表)
-     */
-    private Boolean comment;
+    private String staticPath;
     /**
      * 状态
      */
-    private Integer status;
-
+    private String status;
     /**
-     * 点击次数
+     * 内容属性
      */
-    private Long countClick;
+    private Integer attributes;
     /**
-     * 赞次数
+     * 置顶标识
      */
-    private Long countLike;
+    private Long topFlag;
     /**
-     * 踩次数
+     * 置顶时间
      */
-    private Long countDisliking;
+    private LocalDateTime topDate;
     /**
-     * 收藏次数
+     * 排序字段
      */
-    private Long countCollection;
+    private Long sortFlag;
     /**
-     * 评分
+     * 关键词
      */
-    private BigDecimal countScore;
-
-    private String creator;
-    private String updater;
-
-    // ========== 题库专属字段 ==========
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private String[] keywords;
     /**
-     * 所属科目id
+     * TAGs
      */
-    private Long subjectId;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private String[] tags;
     /**
-     * 所属章节id
+     * 复制类型
      */
-    private Long chapterId;
-
+    private Integer copyType;
     /**
-     * 所属小节id
+     * 复制源ID
      */
-    private Long sectionId;
+    private Long copyId;
     /**
-     * 类型[0单项,1多选,2判断,4填空,5案例]
+     * 发布时间
      */
-    private Integer pattern;
+    private LocalDateTime publishDate;
     /**
-     * 题目类型[0采集题,1历年真题,2AI出题,3用户上传]
+     * 下线时间
      */
-    private Integer questionType;
+    private LocalDateTime offlineDate;
     /**
-     * 试题难度[1-10星]
+     * 发布通道
      */
-    private Integer difficulty;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private String[] publishPipe;
     /**
-     * 题面内容
+     * 发布通道属性，配置独立模板用
      */
-    private String content;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, Object>> publishPipeProps;
     /**
-     * 题目选项
+     * 链接标志
      */
-    private String optionBox;
+    private Boolean linkFlag;
     /**
-     * 答案
+     * 跳转链接
      */
-    private String answer;
-
+    private String redirectUrl;
     /**
-     * 解析
+     * 是否锁定
      */
-    private String analysis;
-
+    private Boolean isLock;
     /**
-     * 考点
+     * 锁定用户名
      */
-    private String point;
-
+    private String lockUser;
     /**
-     * 是否已去重
+     * 扩展属性
      */
-    private Boolean duplicated;
-
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Object> configProps;
     /**
-     * 题目出处
+     * 备注
      */
-    private String origin;
-
+    private String remark;
     /**
-     * 答题次数
+     * 喜欢数
      */
-    private Long num;
-
+    private Long likeCount;
     /**
-     * 答题次数
+     * 评论数
      */
-    private Long correctNum;
-
+    private Long commentCount;
     /**
-     * 是否关联科目
+     * 收藏数
      */
-    private Integer subjected;
+    private Long favoriteCount;
     /**
-     * 父级题目ID
+     * 浏览量
      */
-    private Long parentId;
+    private Long viewCount;
     /**
-     * 父级题目下的子题目排序
+     * 贡献ID
      */
-    private Integer parentSonOrder;
+    private Long contributorId;
     /**
-     * 父级题目下的子题目类型
+     * SEO标题
      */
-    private Integer parentSonPattern;
+    private String seoTitle;
     /**
-     * 父级题目
+     * SEO关键词
      */
-    private String parentQuestion;
-
+    private String seoKeywords;
     /**
-     * 题目年份
+     * SEO描述
      */
-    private Integer questionYear;
+    private String seoDescription;
     /**
-     * 题目指纹
+     * 属性1
      */
-    private Long fingerprint;
-
-
+    private String prop1;
     /**
-     * 租户Id
+     * 属性2
      */
-    private Long tenantId;
+    private String prop2;
+    /**
+     * 属性3
+     */
+    private String prop3;
+    /**
+     * 属性4
+     */
+    private String prop4;
 
 
+    public boolean isLock() {
+        return YesOrNo.isYes(getIsLock());
+    }
 
+    public boolean isLinkContent() {
+        return YesOrNo.isYes(getLinkFlag());
+    }
 
-
-
-
-
-
+    @Override
+    public BCmsContent toBackupEntity() {
+        BCmsContent backupEntity = new BCmsContent();
+        BeanUtils.copyProperties(this, backupEntity);
+        return backupEntity;
+    }
 
 
 }

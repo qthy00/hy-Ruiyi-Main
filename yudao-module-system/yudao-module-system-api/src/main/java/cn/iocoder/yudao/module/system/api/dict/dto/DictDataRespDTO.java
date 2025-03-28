@@ -30,4 +30,6 @@ public class DictDataRespDTO {
      */
     private Integer status;
 
+    private String remark;
+
 }

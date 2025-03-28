@@ -67,4 +67,12 @@ public interface ErrorCodeConstants {
     ErrorCode FOLLOW_NOT_EXISTS = new ErrorCode(1_004_015_001, "用户关注表不存在");
     ErrorCode LIKE_NOT_EXISTS = new ErrorCode(1_004_015_002, "用户点赞表不存在");
     ErrorCode FAVORITE_NOT_EXISTS = new ErrorCode(1_004_015_003, "用户收藏表不存在");
+
+
+
+    ErrorCode MEMBER_STAT_DATA_NOT_EXISTS = new ErrorCode(1_004_015_003, "用户统计数据不存在");
+    ErrorCode UNSUPPORTED_LEVEL_TYPE = new ErrorCode(1_004_015_004, "不支持的等级类型：{}");
+
+
+
 }

@@ -27,7 +27,7 @@ spring:
   cache:
     type: REDIS
     redis:
-      time-to-live: 1h # 设置过期时间为 1 小时
+      time-to-live: 24h # 设置过期时间为 1 小时
 
 server:
   servlet:
@@ -67,7 +67,9 @@ flowable:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true # 虽然默认为 true ，但是还是显示去指定下。
+#     default-enum-type-handler: com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler
   global-config:
+    enable-sql-runner: true
     db-config:
       id-type: NONE # “智能”模式，基于 IdTypeEnvironmentPostProcessor + 数据源的类型，自动适配成 AUTO、INPUT 模式。
 #      id-type: AUTO # 自增 ID，适合 MySQL 等直接自增的数据库
@@ -221,6 +223,8 @@ yudao:
   security:
     permit-all_urls:
       - /admin-api/mp/open/** # 微信公众号开放平台，微信回调接口，不需要登录
+      - /admin-api/cms/preview/** # CMS预览，不需要登录
+      - /app-api/_search/**
   websocket:
     enable: true # websocket的开关
     path: /infra/ws # 路径
@@ -259,6 +263,8 @@ yudao:
       - /admin-api/pay/notify/** # 支付回调通知，不携带租户编号
       - /jmreport/* # 积木报表，无法携带租户编号
       - /admin-api/mp/open/** # 微信公众号开放平台，微信回调接口，无法携带租户编号
+      - /admin-api/cms/preview/** # 预览 CMS 页面，无法携带租户编号
+      - /app-api/_search/**
     ignore-tables:
       - system_tenant
       - system_tenant_package
@@ -301,6 +307,8 @@ yudao:
       - rep_demo_jianpiao
       - tmp_report_data_1
       - tmp_report_data_income
+      - cms_catalog_content_stat
+      - cms_user_content_stat
     ignore-caches:
       - user_role_ids
       - permission_menu_ids

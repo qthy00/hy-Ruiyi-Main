@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -38,18 +39,21 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
 @RestController
 @RequestMapping("/member/user")
 @Validated
+@RequiredArgsConstructor
 public class MemberUserController {
 
-    @Resource
-    private MemberUserService memberUserService;
-    @Resource
-    private MemberTagService memberTagService;
-    @Resource
-    private MemberLevelService memberLevelService;
-    @Resource
-    private MemberGroupService memberGroupService;
-    @Resource
-    private MemberPointRecordService memberPointRecordService;
+
+    private final MemberUserService memberUserService;
+
+    private final MemberTagService memberTagService;
+
+    private final MemberLevelService memberLevelService;
+
+    private final MemberGroupService memberGroupService;
+
+    private final MemberPointRecordService memberPointRecordService;
+
+
 
     @PutMapping("/update")
     @Operation(summary = "更新会员用户")
@@ -109,5 +113,7 @@ public class MemberUserController {
                 convertSet(pageResult.getList(), MemberUserDO::getGroupId));
         return success(MemberUserConvert.INSTANCE.convertPage(pageResult, tags, levels, groups));
     }
+
+
 
 }

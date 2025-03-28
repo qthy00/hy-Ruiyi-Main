@@ -1,0 +1,485 @@
+package cn.iocoder.yudao.module.cms.service.content.impl;
+
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
+import cn.iocoder.yudao.module.cms.fixed.ContentOpType;
+import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
+import cn.iocoder.yudao.module.cms.mq.message.ContentSendMessage;
+import cn.iocoder.yudao.module.cms.mq.producer.ContentProducer;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.IContent;
+import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
+import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
+import cn.iocoder.yudao.module.cms.service.property.impl.PublishedContentEditProperty;
+import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.cms.utils.*;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.Setter;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/3/4 05:06
+ **/
+public abstract class AbstractContent<T> implements IContent<T> {
+
+    private CmsContentDO content;
+
+    @Setter
+    private T extendEntity;
+
+    private CmsSiteDO site;
+
+    private CmsColumnDO catalog;
+
+    private CmsSiteService siteService;
+
+    private CmsColumnService catalogService;
+
+    private CmsContentService contentService;
+
+    private CmsPublishService publishService;
+
+    private ContentProducer producer;
+
+    private Map<String, Object> params;
+
+
+    private AdminUserRespDTO operator;
+
+    @Override
+    public AdminUserRespDTO getOperator() {
+        return this.operator;
+    }
+
+    @Override
+    public void setOperator(AdminUserRespDTO operator) {
+        this.operator = operator;
+    }
+
+
+    @Override
+    public CmsSiteDO getSite() {
+        if (this.site == null) {
+            this.site = this.getSiteService().getSite(this.getSiteId());
+        }
+        return this.site;
+    }
+
+    @Override
+    public CmsColumnDO getCatalog() {
+        if (this.catalog == null) {
+            this.catalog = this.getCatalogService().getCatalog(this.getCatalogId());
+        }
+        return this.catalog;
+    }
+
+    @Override
+    public Long getSiteId() {
+        return this.getContentEntity().getSiteId();
+    }
+
+    @Override
+    public Long getCatalogId() {
+        return this.getContentEntity().getCatalogId();
+    }
+
+    @Override
+    public String getContentType() {
+        return this.getContentEntity().getContentType();
+    }
+
+    @Override
+    public CmsContentDO getContentEntity() {
+        return content;
+    }
+
+    @Override
+    public void setContentEntity(CmsContentDO content) {
+        this.content = content;
+    }
+
+    @Override
+    public T getExtendEntity() {
+        return this.extendEntity;
+    }
+
+
+    @Override
+    public boolean hasExtendEntity() {
+        return !this.getContentEntity().isLinkContent()
+                && !ContentCopyType.isMapping(this.getContentEntity().getCopyType());
+    }
+
+    @Override
+    public Long add() {
+        CmsColumnDO catalog = this.getCatalogService().getCatalog(this.getCatalogId());
+        if (catalog == null) {
+            throw exception(COLUMN_MANAGER_NOT_EXISTS);
+        }
+        if (this.getContentService().checkSameTitle(catalog.getSiteId(), catalog.getId(),
+                this.getContentEntity().getId(), this.getContentEntity().getTitle())) {
+            throw exception(CONTENT_TITLE_REPEATED);
+        }
+        checkRedirectUrl();
+
+        this.getProducer().sendContentSave(this, true, "before");
+
+        content.setSiteId(catalog.getSiteId());
+        content.setCatalogAncestors(catalog.getParentList());
+        content.setTopCatalog(CatalogUtils.getTopCatalog(catalog));
+        content.setDeptId(Objects.requireNonNullElse(this.getOperator().getDeptId(), 0L));
+        content.setContentType(this.getContentType());
+
+        content.setStatus(ContentStatus.DRAFT);
+        content.setSortFlag(SortUtils.getDefaultSortValue());
+        content.setIsLock(YesOrNo.NO);
+        if (Objects.isNull(content.getLinkFlag())) {
+            content.setLinkFlag(YesOrNo.NO);
+        }
+        if (Objects.isNull(content.getCopyType())) {
+            content.setCopyType(ContentCopyType.NONE);
+        }
+        this.getContentService().dao().save(this.getContentEntity());
+        this.add0();
+        // 栏目内容数+1
+        this.getCatalogService().changeContentCount(catalog.getId(), 1);
+        ContentLogUtils.addLog(ContentOpType.ADD, this.getContentEntity());
+        this.getProducer().sendContentSave(this, true, "after");
+        return this.getContentEntity().getId();
+    }
+
+    protected abstract void add0();
+
+    void checkLock() {
+        boolean lockContent = content.isLock() && StringUtils.isNotEmpty(content.getLockUser())
+                && !content.getLockUser().equals(this.getOperatorUName());
+        if(lockContent){
+            throw exception(CONTENT_LOCKED, content.getLockUser());
+        }
+    }
+
+    void checkRedirectUrl() {
+        if (content.isLinkContent()) {
+            // 校验redirectUrl是否是内部链接且非链接数据
+            InternalURL internalURL = InternalUrlUtils.parseInternalUrl(content.getRedirectUrl());
+            if (Objects.nonNull(internalURL)) {
+                IInternalDataType idt = ContentCoreUtils.getInternalDataType(internalURL.getType());
+                if(idt.isLinkData(internalURL.getId())){
+                    throw exception(DENY_LINK_TO_LINK_INTERNAL_DATA);
+                }
+            }
+        }
+    }
+
+    @Override
+    public Long save() {
+        checkLock();
+        if (this.getContentService().checkSameTitle(this.getContentEntity().getSiteId(),
+                this.getContentEntity().getCatalogId(), this.getContentEntity().getId(),
+                this.getContentEntity().getTitle())) {
+            throw exception(CONTENT_TITLE_REPEATED);
+        }
+        if (ContentStatus.isPublished(content.getStatus())) {
+            boolean editPublishedContent = PublishedContentEditProperty.getValue(this.getSite().getConfigProps());
+            if (!editPublishedContent) {
+                throw exception(CANNOT_EDIT_PUBLISHED_CONTENT);
+            }
+        }
+        checkRedirectUrl();
+        this.getProducer().sendContentSave(this, false, "before");
+        if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
+            content.setStatus(ContentStatus.EDITING);
+        }
+        contentService.dao().updateById(this.getContentEntity());
+        this.save0();
+        ContentLogUtils.addLog(ContentOpType.UPDATE, this.getContentEntity());
+        this.getProducer().sendContentSave(this, false, "after");
+        return this.getContentEntity().getId();
+    }
+
+    protected abstract void save0();
+
+    @Override
+    public void delete() {
+        this.checkLock();
+        // 删除到备份表
+        this.getContentService().dao().deleteByIdAndBackup(this.getContentEntity());
+        this.delete0();
+        // 直接删除站内映射内容
+        this.getContentService().dao().remove(new LambdaQueryWrapper<CmsContentDO>()
+                .eq(CmsContentDO::getCopyType, ContentCopyType.Mapping)
+                .eq(CmsContentDO::getCopyId, this.getContentEntity().getId()));
+        // 栏目内容数-1
+        this.getCatalogService().changeContentCount(getCatalogId(), -1);
+        ContentLogUtils.addLog(ContentOpType.DELETE, this.getContentEntity());
+        this.getProducer().sendContentMessage(this, ContentSendMessage.TYPE_AFTER_DELETED);
+    }
+
+    protected abstract void delete0();
+
+    @Override
+    public boolean publish() {
+        checkLock();
+        boolean update = false;
+        if (content.getPublishDate() == null) {
+            content.setPublishDate(LocalDateTime.now());
+            update = true;
+        } else if (content.getPublishDate().isAfter(LocalDateTime.now())
+                && ContentStatus.isToPublish(content.getStatus())) {
+            return false; // 待发布内容并且指定了发布时间的未到发布时间直接跳过
+        }
+        if (!ContentStatus.isPublished(content.getStatus())) {
+            content.setStatus(ContentStatus.PUBLISHED);
+            update = true;
+        }
+        if (update) {
+            this.getContentService().dao().updateById(content);
+            ContentLogUtils.addLog(ContentOpType.PUBLISH, this.getContentEntity());
+        }
+        // 静态化
+        this.getPublishService().asyncPublishContent(this);
+        return true;
+    }
+
+    @Override
+    public CmsContentDO copyTo(CmsColumnDO toCatalog, Integer copyType) {
+        checkLock();
+        if (this.getContentService().checkSameTitle(toCatalog.getSiteId(), toCatalog.getId(), null,
+                this.getContentEntity().getTitle())) {
+            throw exception(CONTENT_TITLE_REPEATED);
+        }
+        // TODO 校验权限，需要同时拥有目标栏目的新建权限和源栏目的复制权限
+        CmsContentDO newContent = new CmsContentDO();
+        BeanUtils.copyProperties(this.getContentEntity(), newContent, "contentId", "template", "staticPath", "topFlag",
+                "topDate", "isLock", "lockUser");
+        newContent.setCatalogId(toCatalog.getId());
+        newContent.setCatalogAncestors(toCatalog.getParentList());
+        newContent.setTopCatalog(CatalogUtils.getTopCatalog(toCatalog));
+        newContent.setSortFlag(SortUtils.getDefaultSortValue());
+        newContent.setCopyType(copyType);
+        if (content.getCopyId() > 0 && ContentCopyType.isMapping(content.getCopyType())) {
+            newContent.setCopyId(content.getCopyId()); // 映射内容溯源
+        } else {
+            newContent.setCopyId(content.getId());
+        }
+        if (ContentCopyType.isIndependency(copyType)) {
+            newContent.setStatus(ContentStatus.DRAFT);
+            newContent.setPublishDate(null);
+            newContent.setOfflineDate(null);
+        }
+        this.getContentService().dao().save(newContent);
+        copyTo0(newContent, copyType);
+        // 栏目内容数+1
+        this.getCatalogService().changeContentCount(toCatalog.getId(), 1);
+
+        this.getProducer().sendContentCopy(this.getContentEntity(), newContent);
+        return newContent;
+    }
+
+    protected abstract void copyTo0(CmsContentDO newContent, Integer copyType);
+
+    @Override
+    public void moveTo(CmsColumnDO toCatalog) {
+        checkLock();
+        if (this.getContentService().checkSameTitle(toCatalog.getSiteId(), toCatalog.getId(), null,
+                this.getContentEntity().getTitle())) {
+            throw exception(CONTENT_TITLE_REPEATED);
+        }
+        // TODO 校验权限，需要同时拥有目标栏目的新建权限和源栏目的转移权限
+        CmsColumnDO fromCatalog = this.getCatalogService().getCatalog(content.getCatalogId());
+        // 重置内容信息
+        content.setSiteId(toCatalog.getSiteId());
+        content.setCatalogId(toCatalog.getId());
+        content.setCatalogAncestors(toCatalog.getParentList());
+        content.setTopCatalog(CatalogUtils.getTopCatalog(toCatalog));
+        content.setSortFlag(SortUtils.getDefaultSortValue());
+        content.setTopFlag(0L);
+        content.setPublishPipe(null);
+        content.setPublishPipeProps(null);
+        // 重置发布状态
+        content.setStatus(ContentStatus.DRAFT);
+        this.getContentService().dao().updateById(content);
+        // 目标栏目内容数量+1
+        this.getCatalogService().changeContentCount(toCatalog.getId(), 1);
+        // 源栏目内容数量-1
+        this.getCatalogService().changeContentCount(fromCatalog.getId(), -1);
+    }
+
+    @Override
+    public void setTop(LocalDateTime topEndTime) {
+        content.setTopFlag(Instant.now().toEpochMilli());
+        content.setTopDate(topEndTime);
+        this.getContentService().dao().updateById(content);
+        // 重新发布内容
+        if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {
+            this.getPublishService().publishContent(List.of(content.getId()), getOperator() );
+        }
+        ContentLogUtils.addLog(ContentOpType.TOP, this.getContentEntity());
+    }
+
+    @Override
+    public void cancelTop() {
+        if (content.getTopFlag() > 0L) {
+            return;
+        }
+        this.getContentService().dao().updateById(content);
+        // 重新发布内容
+        if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {
+            this.getPublishService().publishContent(List.of(content.getId()), getOperator());
+        }
+        ContentLogUtils.addLog(ContentOpType.CANCEL_TOP, this.getContentEntity());
+    }
+
+    @Override
+    public void sort(Long targetContentId) {
+        if (targetContentId.equals(this.getContentEntity().getId())) {
+            return;
+        }
+        checkLock();
+        CmsContentDO next = this.getContentService().dao().getById(targetContentId);
+        if (next.getTopFlag() > 0 && this.getContentEntity().getTopFlag() == 0) {
+            this.content.setTopFlag(next.getTopFlag() + 1); // 非置顶内容排到置顶内容前需要置顶
+        } else if (this.getContentEntity().getTopFlag() > 0 && next.getTopFlag() == 0) {
+            this.content.setTopFlag(0L); // 置顶内容排到非置顶内容前取消置顶
+            this.content.setTopDate(null);
+        }
+        LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
+                .eq(CmsContentDO::getCatalogId, next.getCatalogId()).gt(CmsContentDO::getSortFlag, next.getSortFlag())
+                .orderByAsc(CmsContentDO::getSortFlag).last("limit 1");
+        CmsContentDO prev = this.getContentService().dao().getOne(q);
+        if (prev == null) {
+            this.content.setSortFlag(SortUtils.getDefaultSortValue());
+        } else {
+            this.content.setSortFlag((next.getSortFlag() + prev.getSortFlag()) / 2);
+        }
+        this.getContentService().dao().updateById(content);
+        ContentLogUtils.addLog(ContentOpType.SORT, this.getContentEntity());
+    }
+
+    @Override
+    public void offline() {
+        String status = this.getContentEntity().getStatus();
+        if (!ContentStatus.isOffline(status)) {
+            this.getContentEntity().setStatus(ContentStatus.OFFLINE);
+            this.getContentService().dao().updateById(this.getContentEntity());
+        }
+        if (ContentStatus.isPublished(status)) {
+            // 已发布内容删除静态页面
+            this.getContentService().deleteStaticFiles(this.getContentEntity());
+            // 重新发布内容所在栏目和父级栏目
+            String[] catalogIds = this.getContentEntity().getCatalogAncestors()
+                    .split(CatalogUtils.ANCESTORS_SPLITTER);
+            for (String catalogId : catalogIds) {
+                this.getPublishService().publishCatalog(this.getCatalogService().getCatalog(Long.valueOf(catalogId)),
+                        false, false, null);
+            }
+        }
+        ContentLogUtils.addLog(ContentOpType.OFFLINE, this.getContentEntity());
+        this.getProducer().sendContentMessage(this, ContentSendMessage.TYPE_AFTER_OFFLINE);
+    }
+
+    @Override
+    public void toPublish() {
+        if (!ContentStatus.isToPublish(this.getContentEntity().getStatus())) {
+            this.getContentEntity().setStatus(ContentStatus.TO_PUBLISHED);
+            this.getContentService().dao().updateById(this.getContentEntity());
+        }
+        ContentLogUtils.addLog(ContentOpType.TO_PUBLISH, this.getContentEntity());
+        this.getProducer().sendContentMessage(this, ContentSendMessage.TYPE_TO_PUBLISH);
+    }
+
+    @Override
+    public void archive() {
+        // TODO 归档
+    }
+
+    @Override
+    public String getFullText() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(this.content.getTitle());
+        if (StringUtils.isNotEmpty(this.content.getSubTitle())) {
+            sb.append(StringUtils.SPACE).append(this.content.getSubTitle());
+        }
+        if (StringUtils.isNotEmpty(this.content.getShortTitle())) {
+            sb.append(StringUtils.SPACE).append(this.content.getShortTitle());
+        }
+        if (StrUtils.isNotEmpty(this.content.getKeywords())) {
+            sb.append(StringUtils.SPACE).append(StringUtils.join(this.content.getKeywords(), StringUtils.SPACE));
+        }
+        if (StrUtils.isNotEmpty(this.content.getTags())) {
+            sb.append(StringUtils.SPACE).append(StringUtils.join(this.content.getTags(), StringUtils.SPACE));
+        }
+        return sb.toString();
+    }
+
+    @Override
+    public Map<String, Object> getParams() {
+        if (this.params == null) {
+            this.params = new HashMap<>();
+        }
+        return this.params;
+    }
+
+    @Override
+    public void setParams(Map<String, Object> params) {
+        this.params = params;
+    };
+
+    public CmsSiteService getSiteService() {
+        if (this.siteService == null) {
+            this.siteService = SpringUtils.getBean(CmsSiteService.class);
+        }
+        return this.siteService;
+    }
+
+    public CmsColumnService getCatalogService() {
+        if (this.catalogService == null) {
+            this.catalogService = SpringUtils.getBean(CmsColumnService.class);
+        }
+        return this.catalogService;
+    }
+
+    public CmsContentService getContentService() {
+        if (this.contentService == null) {
+            this.contentService = SpringUtils.getBean(CmsContentService.class);
+        }
+        return this.contentService;
+    }
+
+    private CmsPublishService getPublishService() {
+        if (this.publishService == null) {
+            this.publishService = SpringUtils.getBean(CmsPublishService.class);
+        }
+        return this.publishService;
+    }
+
+    private ContentProducer getProducer() {
+        if (this.producer == null) {
+            this.producer = SpringUtils.getBean(ContentProducer.class);
+        }
+        return this.producer;
+    }
+}

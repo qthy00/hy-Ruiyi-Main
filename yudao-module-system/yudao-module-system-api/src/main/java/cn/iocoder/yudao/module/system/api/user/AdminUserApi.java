@@ -22,6 +22,7 @@ public interface AdminUserApi {
      * @return 用户对象信息
      */
     AdminUserRespDTO getUser(Long id);
+    AdminUserRespDTO getUserByName(String name);
 
     /**
      * 通过用户 ID 查询用户下属
@@ -85,5 +86,6 @@ public interface AdminUserApi {
      * @param ids 用户编号数组
      */
     void validateUserList(Collection<Long> ids);
+
 
 }

@@ -37,4 +37,13 @@ public class CmsColumnSimpleRespVO {
     @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
     @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean isLast;
+
+    @Schema(description = "是否禁用", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Boolean disabled = false;
+
+    @Schema(description = "栏目类型")
+    private String catalogType;
+
+    @Schema(description = "内部链接")
+    private String internalUrl;
 }

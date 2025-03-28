@@ -16,6 +16,7 @@ import org.mapstruct.factory.Mappers;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
@@ -60,21 +61,55 @@ public interface AuthConvert {
         // 使用 LinkedHashMap 的原因，是为了排序 。实际也可以用 Stream API ，就是太丑了。
         Map<Long, AuthPermissionInfoRespVO.MenuVO> treeNodeMap = new LinkedHashMap<>();
         menuList.forEach(menu -> treeNodeMap.put(menu.getId(), AuthConvert.INSTANCE.convertTreeNode(menu)));
-        // 处理父子关系
-        treeNodeMap.values().stream().filter(node -> !node.getParentId().equals(ID_ROOT)).forEach(childNode -> {
-            // 获得父节点
-            AuthPermissionInfoRespVO.MenuVO parentNode = treeNodeMap.get(childNode.getParentId());
+
+        List<AuthPermissionInfoRespVO.MenuVO> list = treeNodeMap.values()
+                .stream()
+                .filter(node -> !node.getParentId().equals(ID_ROOT))
+                .toList();
+
+        for (AuthPermissionInfoRespVO.MenuVO node : list) {
+            // 找到父节点
+            AuthPermissionInfoRespVO.MenuVO parentNode = treeNodeMap.get(node.getParentId());
             if (parentNode == null) {
                 LoggerFactory.getLogger(getClass()).error("[buildRouterTree][resource({}) 找不到父资源({})]",
-                        childNode.getId(), childNode.getParentId());
-                return;
+                        node.getId(), node.getParentId());
+                continue;
             }
-            // 将自己添加到父节点中
-            if (parentNode.getChildren() == null) {
+            // 添加到父节点中
+            if (parentNode.getChildren() == null || parentNode.getChildren().isEmpty()) {
                 parentNode.setChildren(new ArrayList<>());
             }
-            parentNode.getChildren().add(childNode);
-        });
+
+            parentNode.getChildren().add(node);
+
+            System.out.println(node);
+            System.out.println(parentNode.getChildren());
+            System.out.println(parentNode.getChildren().size());
+            //parentNode.getChildren().addLast(node);
+
+        }
+
+        //// 处理父子关系
+        //treeNodeMap.values()
+        //        .stream()
+        //        .filter(node -> !node.getParentId().equals(ID_ROOT))
+        //        .forEach(childNode -> {
+        //    // 获得父节点
+        //    AuthPermissionInfoRespVO.MenuVO parentNode = treeNodeMap.get(childNode.getParentId());
+        //    if (parentNode == null) {
+        //        LoggerFactory.getLogger(getClass()).error("[buildRouterTree][resource({}) 找不到父资源({})]",
+        //                childNode.getId(), childNode.getParentId());
+        //        return;
+        //    }
+        //    // 将自己添加到父节点中
+        //    if (parentNode.getChildren() == null) {
+        //        parentNode.setChildren(new ArrayList<>());
+        //    }
+        //    if(parentNode.getChildren() != null){
+        //        parentNode.getChildren().add(childNode);
+        //    }
+        //
+        //});
         // 获得到所有的根节点
         return filterList(treeNodeMap.values(), node -> ID_ROOT.equals(node.getParentId()));
     }

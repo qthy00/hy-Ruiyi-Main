@@ -67,4 +67,5 @@ public interface DictTypeService {
      */
     List<DictTypeDO> getDictTypeList();
 
+    List<DictTypeDO> getDictTypeListForCms();
 }

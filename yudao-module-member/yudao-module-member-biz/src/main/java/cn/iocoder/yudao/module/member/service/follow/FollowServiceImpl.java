@@ -1,9 +1,12 @@
 package cn.iocoder.yudao.module.member.service.follow;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.follow.vo.FollowSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.follow.FollowDO;
 import cn.iocoder.yudao.module.member.dal.mysql.follow.FollowMapper;
 import jakarta.annotation.Resource;
@@ -77,7 +80,7 @@ public class FollowServiceImpl implements FollowService {
         List<FollowDO> follows = followMapper.selectListByUerId(userId);
         Map<String, List<?>> map = new HashMap<>();
         List<Long> topicIds = new ArrayList<>();
-        List<String> userIds = new ArrayList<>();
+        List<Long> userIds = new ArrayList<>();
         for (FollowDO follow : follows) {
             if(follow.getType().equals(0)){
                 userIds.add(follow.getMemberId());
@@ -89,6 +92,11 @@ public class FollowServiceImpl implements FollowService {
         map.put("user",userIds);
 
         return map;
+    }
+
+    @Override
+    public PageResult<FollowDO> selectPageByQuery(PageParam pageParam, LambdaQueryWrapperX<FollowDO> wrapper) {
+        return followMapper.selectPage(pageParam, wrapper);
     }
 
 }

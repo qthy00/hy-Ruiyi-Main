@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.site;
 
+import cn.iocoder.yudao.module.cms.service.site.impl.CmsSiteServiceImpl;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,6 @@ import org.springframework.context.annotation.Import;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.*;
 import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.*;
-import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.*;
 import static cn.iocoder.yudao.framework.common.util.object.ObjectUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -118,7 +118,7 @@ public class CmsSiteServiceImplTest extends BaseDbUnitTest {
        CmsSitePageReqVO reqVO = new CmsSitePageReqVO();
        reqVO.setName(null);
        reqVO.setStatus(null);
-       reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
+       //reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 
        // 调用
        PageResult<CmsSiteDO> pageResult = siteService.getSitePage(reqVO);

@@ -2,10 +2,9 @@ package cn.iocoder.yudao.module.cms.controller.app.question;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 
-import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.CmsExamService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -34,13 +33,13 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 public class AppCmsQuestionsController {
 
     @Resource
-    private CmsContentService cmsContentService;
+    private CmsExamService cmsExamService;
 
 
     @GetMapping("/list")
     @Operation(summary = "根据科目id获取题目列表")
     public CommonResult<List<AppCmsQuestionRespVO>> getChapterList(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
-        List<AppCmsQuestionRespVO> list = cmsContentService.getPracticeQuestions(reqVO);
+        List<AppCmsQuestionRespVO> list = cmsExamService.getPracticeQuestions(reqVO);
         return success(list);
     }
 
@@ -49,7 +48,7 @@ public class AppCmsQuestionsController {
 
     public CommonResult<List<AppCmsQuestionRespVO>> getWrongQuestionList(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
         log.info("getChapterList reqVO:{}",reqVO);
-        List<AppCmsQuestionRespVO> list = cmsContentService.getWrongQuestionList(reqVO);
+        List<AppCmsQuestionRespVO> list = cmsExamService.getWrongQuestionList(reqVO);
         return success(list);
     }
 
@@ -58,14 +57,14 @@ public class AppCmsQuestionsController {
 
     public CommonResult<List<AppCmsQuestionRespVO>> getDayQuestionList(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
         log.info("getChapterList reqVO:{}",reqVO);
-        List<AppCmsQuestionRespVO> list = cmsContentService.getDayQuestionList(reqVO);
+        List<AppCmsQuestionRespVO> list = cmsExamService.getDayQuestionList(reqVO);
         return success(list);
     }
 
     @GetMapping("/type")
     @Operation(summary = "获取题目类型")
     public CommonResult<List<Integer>> getQuestionType(@Valid @ModelAttribute AppCmsQuestionReqVO reqVO) {
-        List<Integer> list = cmsContentService.getQuestionType(reqVO);
+        List<Integer> list = cmsExamService.getQuestionType(reqVO);
         return success(list);
     }
 }

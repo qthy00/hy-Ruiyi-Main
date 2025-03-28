@@ -1,0 +1,155 @@
+package cn.iocoder.yudao.module.cms.template.impl.tag;
+
+import cn.hutool.core.lang.Assert;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.customform.CmsCustomFormDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.customForm.CmsCustomFormMapper;
+import cn.iocoder.yudao.module.cms.enums.CustomFormConsts;
+import cn.iocoder.yudao.module.cms.fixed.CustomFormStatus;
+import cn.iocoder.yudao.module.cms.service.property.impl.EnableSSIProperty;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_CustomFormTemplate;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.cms.service.template.CmsTemplateService;
+import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
+import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
+import cn.iocoder.yudao.module.staticize.core.TemplateContext;
+import cn.iocoder.yudao.module.staticize.enums.TagAttrDataType;
+import cn.iocoder.yudao.module.staticize.tag.AbstractTag;
+import cn.iocoder.yudao.module.staticize.tag.TagAttr;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
+import freemarker.core.Environment;
+import freemarker.template.Template;
+import freemarker.template.TemplateException;
+import freemarker.template.TemplateModel;
+import freemarker.template.TemplateNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.io.FileUtils;
+import org.springframework.stereotype.Component;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.StringWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/3/18 10:51
+ **/
+@RequiredArgsConstructor
+@Component
+public class CmsCustomFormTag extends AbstractTag {
+
+    public final static String TAG_NAME = "cms_custom_form";
+    public final static String NAME = "自定义表单标签";
+    public final static String DESC = "获取自定义表单数据，通过`${Data.name}`获取表单字段值，通过`${Data.action}`获取表单提交api地址";
+    public final static String ATTR_USAGE_CODE = "自定义表单编码";
+    public final static String ATTR_USAGE_SSI = "是否开启SSI";
+
+    final static String ATTR_CODE = "code";
+
+    final static String ATTR_SSI = "ssi";
+
+    private final CmsSiteService siteService;
+
+    private final CmsCustomFormMapper customFormMapper;
+
+    private final CmsTemplateService templateService;
+
+    @Override
+    public List<TagAttr> getTagAttrs() {
+        List<TagAttr> tagAttrs = new ArrayList<>();
+        tagAttrs.add(new TagAttr(ATTR_CODE, true, TagAttrDataType.STRING, ATTR_USAGE_CODE));
+        tagAttrs.add(new TagAttr(ATTR_SSI, false, TagAttrDataType.BOOLEAN, ATTR_USAGE_SSI, Boolean.TRUE.toString()));
+        return tagAttrs;
+    }
+
+    @Override
+    public Map<String, TemplateModel> execute0(Environment env, Map<String, String> attrs)
+            throws TemplateException, IOException {
+        TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
+
+        String code = attrs.get(ATTR_CODE);
+
+        Long siteId = TemplateUtils.evalSiteId(env);
+
+        CmsCustomFormDO form = new LambdaQueryChainWrapper<>(this.customFormMapper)
+                .eq(CmsCustomFormDO::getSiteId, siteId)
+                .eq(CmsCustomFormDO::getCode, code).one();
+        Assert.notNull(form, () -> new TemplateException(StrUtils.messageFormat("Custom form no exists, code = {0}.", code), env));
+        if (CustomFormStatus.PUBLISHED != form.getStatus()) {
+            return null;
+        }
+
+        CmsSiteDO site = this.siteService.getSite(siteId);
+        String template = form.getTemplates().getOrDefault(context.getPublishPipeCode(),
+                PublishPipeProp_CustomFormTemplate.getValue(context.getPublishPipeCode(), site.getPublishPipeProps()));
+        File templateFile = this.templateService.findTemplateFile(site, template, context.getPublishPipeCode());
+        Assert.notNull(templateFile, () -> new TemplateNotFoundException(template, null, null));
+
+        boolean ssi = MapUtils.getBoolean(attrs, ATTR_SSI, EnableSSIProperty.getValue(site.getConfigProps()));
+        String templateKey = SiteUtils.getTemplateKey(site.getPath(), context.getPublishPipeCode(), template);
+        if (context.isPreview()) {
+            env.getOut().write(this.processTemplate(env, form, site, context.getPublishPipeCode(), templateKey));
+        } else {
+            String siteRoot = SiteUtils.getSiteRoot(site, context.getPublishPipeCode());
+            String staticFileName = form.getCode() + "." + site.getStaticSuffix(context.getPublishPipeCode());
+            String staticFilePath = CustomFormConsts.STATICIZE_DIRECTORY + staticFileName;
+            if (ssi) {
+                // 读取自定义表单静态化内容
+                String staticContent = templateService.getTemplateStaticContentCache(templateKey);
+                if (Objects.isNull(staticContent) || !new File(siteRoot + staticFilePath).exists()) {
+                    staticContent = this.processTemplate(env, form, site, context.getPublishPipeCode(), templateKey);
+                    FileUtils.writeStringToFile(new File(siteRoot + staticFilePath), staticContent, StandardCharsets.UTF_8);
+                    this.templateService.setTemplateStaticContentCache(templateKey, staticContent);
+                }
+                env.getOut().write(StrUtils.messageFormat(CmsIncludeTag.SSI_INCLUDE_TAG, "/" + staticFilePath));
+            } else {
+                // 非ssi模式无法使用缓存
+                String staticContent = this.processTemplate(env, form, site, context.getPublishPipeCode(), templateKey);
+                env.getOut().write(staticContent);
+            }
+        }
+        return null;
+    }
+
+    private String processTemplate(Environment env, CmsCustomFormDO form, CmsSiteDO site, String publishPipeCode, String templateName)
+            throws TemplateException, IOException {
+        Writer out = env.getOut();
+        try (StringWriter writer = new StringWriter()) {
+            env.setOut(writer);
+            Template includeTemplate = env.getTemplateForInclusion(templateName,
+                    StandardCharsets.UTF_8.displayName(), true);
+            Map<String, Object> customFormVariables = CustomFormConsts.getCustomFormVariables(form, site, publishPipeCode);
+            FreeMarkerUtils.setVariables(env, Map.of(CustomFormConsts.TemplateVariable_CustomForm,
+                    this.wrap(env, customFormVariables)));
+            env.include(includeTemplate);
+            return writer.getBuffer().toString();
+        } finally {
+            env.setOut(out);
+        }
+    }
+
+    @Override
+    public String getTagName() {
+        return TAG_NAME;
+    }
+
+    @Override
+    public String getName() {
+        return NAME;
+    }
+
+    @Override
+    public String getDescription() {
+        return DESC;
+    }
+}

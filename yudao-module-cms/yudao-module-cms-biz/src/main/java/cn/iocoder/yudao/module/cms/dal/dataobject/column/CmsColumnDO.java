@@ -1,9 +1,17 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.column;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_ListTemplate;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author 好游-叶福东
@@ -13,7 +21,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *      1.数据表实体类
  *      2.
  */
-@TableName("cms_column_category")
+@TableName(value = CmsColumnDO.TABLE_NAME, autoResultMap = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -23,6 +31,8 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 public class CmsColumnDO extends BaseDO {
 
     public static final Long PARENT_ID_ROOT = 0L;
+
+    public static final String TABLE_NAME = "cms_column_category";
 
     /**
      * 栏目id
@@ -47,6 +57,10 @@ public class CmsColumnDO extends BaseDO {
     private String name;
     /**
      * 栏目别名
+     */
+    private String alias;
+    /**
+     * 栏目简称
      */
     private String aliasName;
     /**
@@ -92,7 +106,7 @@ public class CmsColumnDO extends BaseDO {
     /**
      * 排序
      */
-    private Integer myOrder;
+    private Long myOrder;
     /**
      * 是否为终极栏目
      */
@@ -125,5 +139,139 @@ public class CmsColumnDO extends BaseDO {
      */
     private String spuIds;
 
+
+
+    /**
+     * 父级栏目名称（非表字段）
+     */
+    @TableField(exist = false)
+    private String parentName;
+    /**
+     * logo
+     */
+    private String logo;
+
+    /**
+     * 栏目类型
+     */
+    private String catalogType;
+
+    /**
+     * 跳转地址，标题栏目跳转地址
+     */
+    private String redirectUrl;
+
+    /**
+     * 是否生成静态页面
+     */
+    private Boolean staticFlag;
+
+    /**
+     * 栏目是否可见
+     */
+    private Boolean visibleFlag;
+
+    /**
+     * 栏目是否在标签中忽略
+     */
+    private Boolean tagIgnore;
+
+    /**
+     * 栏目首页命名
+     */
+    private String indexFileName;
+
+    /**
+     * 列表页命名规则
+     */
+    private String listNameRule;
+
+    /**
+     * 详情页命名规则
+     */
+    private String detailNameRule;
+
+    /**
+     * 子栏目数
+     */
+    private Integer childCount;
+
+    /**
+     * 内容数量
+     */
+    private Integer contentCount;
+
+    /**
+     * SEO关键词
+     */
+    private String seoKeywords;
+
+    /**
+     * SEO描述
+     */
+    private String seoDescription;
+
+    /**
+     * SEO标题
+     */
+    private String seoTitle;
+
+    /**
+     * 链接（非表字段）
+     */
+    @TableField(exist = false)
+    private String link;
+
+    /**
+     * 列表页链接（无首页模板时与link一致）
+     */
+    @TableField(exist = false)
+    private String listLink;
+
+    /**
+     * 发布通道配置
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, Map<String, Object>> publishPipeProps;
+
+    /**
+     * 扩展配置
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Map<String, String> configProps;
+
+    public Map<String, String> getConfigProps() {
+        if (this.configProps == null) {
+            this.configProps = new HashMap<>();
+        }
+        return configProps;
+    }
+
+    public Map<String, Object> getPublishPipeProps(String publishPipeCode) {
+        if (this.publishPipeProps == null) {
+            this.publishPipeProps = new HashMap<>();
+        }
+        return this.publishPipeProps.computeIfAbsent(publishPipeCode, k -> new HashMap<>());
+    }
+
+    public String getIndexTemplate(String publishPipeCode) {
+        return PublishPipeProp_IndexTemplate.getValue(publishPipeCode, this.publishPipeProps);
+    }
+
+    public String getListTemplate(String publishPipeCode) {
+        return PublishPipeProp_ListTemplate.getValue(publishPipeCode, this.publishPipeProps);
+    }
+
+    public boolean isStaticize() {
+        return YesOrNo.isYes(Boolean.valueOf(this.staticFlag));
+    }
+
+    public boolean isVisible() {
+        return YesOrNo.isYes(Boolean.valueOf(this.visibleFlag));
+    }
+
+    public boolean isEnable() {
+        return CommonStatusEnum.isEnable(this.status);
+    }
 
 }

@@ -15,7 +15,7 @@ import jakarta.validation.constraints.*;
  */
 
 
-@Schema(description = "管理后台 - 栏目管理新增/修改 Request VO")
+@Schema(description = "管理后台 - 栏目新增 Request VO")
 @Data
 public class CmsColumnSaveReqVO {
     @Schema(description = "栏目ID")
@@ -28,7 +28,6 @@ public class CmsColumnSaveReqVO {
     private Long siteId;
 
     @Schema(description = "绑定数据表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "所属数据表不能为空")
     private String tableName;
 
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -36,6 +35,10 @@ public class CmsColumnSaveReqVO {
     private String name;
 
     @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotEmpty(message = "栏目别名不能为空")
+    private String alias;
+
+    @Schema(description = "栏目简称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String aliasName;
 
     @Schema(description = "栏目简介")
@@ -44,11 +47,16 @@ public class CmsColumnSaveReqVO {
     @Schema(description = "栏目页关键字")
     private String classPageKey;
 
-    @Schema(description = "栏目绑定域名")
+    @Schema(description = "栏目目录")
+    @NotEmpty(message = "栏目目录不能为空")
     private String classUrl;
 
+    @Schema(description = "栏目类型")
+    @NotEmpty
+    private String catalogType;
+
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
-    private Integer myOrder;
+    private Long myOrder;
 
     @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "是否为终极栏目不能为空")

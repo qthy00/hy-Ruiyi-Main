@@ -4,6 +4,7 @@ import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 
 /**
  * 数字的工具类，补全 {@link cn.hutool.core.util.NumberUtil} 的功能
@@ -59,6 +60,25 @@ public class NumberUtils {
             }
         }
         return NumberUtil.mul(values);
+    }
+
+
+    /**
+     * 数字转二进制高位数组
+     *
+     * @param num
+     * @return
+     */
+    public static ArrayList<Integer> getBinaryList(int num) {
+        ArrayList<Integer> list = new ArrayList<Integer>();
+        String binStr = Integer.toBinaryString(num);
+        for (int i = 0; i < binStr.length(); i++) {
+            if (binStr.charAt(i) == '1') {
+                int intpow = (int) Math.pow(2, binStr.length() - i - 1);
+                list.add(intpow);
+            }
+        }
+        return list;
     }
 
 }

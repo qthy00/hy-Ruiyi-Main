@@ -97,6 +97,17 @@ public interface MemberLevelService {
      * @param bizType    业务类型
      * @param bizId      业务编号
      */
-    void addExperience(Long userId, Integer experience, MemberExperienceBizTypeEnum bizType, String bizId);
+    void addExperience(Long userId, Long experience, MemberExperienceBizTypeEnum bizType, String bizId);
 
+    MemberLevelDO getLevelByType(Long memberId, String levelType);
+
+    /**
+     * 获取指定等级类型的等级管理器
+     *
+     * @param levelType
+     * @return
+     */
+    LevelManager getLevelManager(String levelType);
+
+    ILevelType getLevelType(String levelTypeId);
 }

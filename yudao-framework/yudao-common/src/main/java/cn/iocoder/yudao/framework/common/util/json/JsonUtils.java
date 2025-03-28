@@ -4,19 +4,28 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import lombok.Getter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.K;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * JSON 工具类
@@ -26,6 +35,7 @@ import java.util.List;
 @Slf4j
 public class JsonUtils {
 
+    @Getter
     private static ObjectMapper objectMapper = new ObjectMapper();
 
     static {
@@ -44,6 +54,11 @@ public class JsonUtils {
      */
     public static void init(ObjectMapper objectMapper) {
         JsonUtils.objectMapper = objectMapper;
+    }
+
+
+    public static ObjectNode objectNode() {
+        return objectMapper.createObjectNode();
     }
 
     @SneakyThrows
@@ -127,6 +142,18 @@ public class JsonUtils {
         }
     }
 
+    public static <T> T parseObject(File file, Class<T> clazz) {
+        if (ArrayUtil.isEmpty(file)) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(file, clazz);
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", file, e);
+            throw new RuntimeException(e);
+        }
+    }
+
     public static <T> T parseObject(String text, TypeReference<T> typeReference) {
         try {
             return objectMapper.readValue(text, typeReference);
@@ -177,6 +204,18 @@ public class JsonUtils {
         }
     }
 
+    public static <T> List<T> parseArray(File file, Class<T> clazz) {
+        if (!file.canRead()) {
+            return new ArrayList<>();
+        }
+        try {
+            return objectMapper.readValue(file, objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", file, e);
+            throw new RuntimeException(e);
+        }
+    }
+
     public static JsonNode parseTree(String text) {
         try {
             return objectMapper.readTree(text);
@@ -206,5 +245,56 @@ public class JsonUtils {
     public static boolean isJsonObject(String str) {
         return JSONUtil.isTypeJSONObject(str);
     }
+
+
+    /**
+     * 解析 JSON 字符串成指定Map，如果解析失败，则返回 null
+     *
+     * @param text 字符串
+     * @param typeReference 类型引用
+     * @return 指定类型的对象
+     */
+    public static <T> T parseMapQuietly(String text, TypeReference<T> typeReference) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(text, typeReference);
+        } catch (JsonProcessingException e) {
+            return null;
+        }
+    }
+
+    public static <T> T parseMap(String text, TypeReference<T> typeReference) {
+        if (text == null || text.trim().isEmpty()) {
+             return (T) new HashMap<>();
+        }
+        try {
+            T result = objectMapper.readValue(text, typeReference);
+            return result == null ? (T) new HashMap<>() : result;
+        } catch (JsonProcessingException e) {
+            return (T) new HashMap<>();
+        }
+    }
+
+    public static <T> T parseInputStream (InputStream is, Class<T> clazz) {
+        try {
+            return objectMapper.readValue(is, clazz);
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", is, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static <T> T parseInputStream(InputStream is, TypeReference<T> typeReference){
+        try {
+            return objectMapper.readValue(is, typeReference);
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", is, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+
 
 }

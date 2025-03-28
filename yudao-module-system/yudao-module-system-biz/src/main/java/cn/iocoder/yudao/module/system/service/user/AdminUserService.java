@@ -216,4 +216,5 @@ public interface AdminUserService {
      */
     boolean isPasswordMatch(String rawPassword, String encodedPassword);
 
+    void updateById(AdminUserDO user);
 }

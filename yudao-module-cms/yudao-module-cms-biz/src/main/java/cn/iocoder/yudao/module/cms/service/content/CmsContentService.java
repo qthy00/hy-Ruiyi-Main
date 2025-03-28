@@ -1,123 +1,133 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
-import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import jakarta.validation.*;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import java.util.*;
 
-import java.util.List;
+import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import jakarta.validation.constraints.NotEmpty;
 
 /**
- * 软件类资讯表 - 正常信息 Service 接口
+ * 内容信息 Service 接口
  *
- * @author 叶福东
+ * @author Lilia
  */
 public interface CmsContentService {
 
-    /**
-     * 创建软件类资讯表 - 正常信息
-     *
-     * @param createReqVO 创建信息
-     */
-    void createQuestion(@Valid CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException;
-    void createQuestionBatch(@Valid CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException;
-    Long insertContent(CmsContentDO content, String tableName) throws IllegalAccessException;
-    /**
-     * 更新软件类资讯表 - 正常信息
-     *
-     * @param updateReqVO 更新信息
-     */
-    void updateQuestion(@Valid CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException;
+    CmsContentDAO dao();
 
     /**
-     * 删除信息
+     * 创建内容信息
      *
-     * @param deleteReqVO 删除信息的ids和tableName
      */
-    void deleteContent(CmsContentDeleteReqVO deleteReqVO);
+    AsyncTask addContent(IContent<?> content);
+    void addContent0(IContent<?> content);
+    /**
+     * 更新内容信息
+     *
+     */
+    AsyncTask saveContent(IContent<?> content);
+    /**
+     * 删除内容信息
+     *
+     * @param ids 编号
+     */
+    void deleteContent(List<Long> ids, AdminUserRespDTO operator);
 
     /**
-     * 删除回收站内的信息
-     *
-     * @param deleteReqVO 删除信息的ids和tableName
-     */
-    void deleteRecycleContent(CmsContentDeleteReqVO deleteReqVO);
-
-    /**
-     * 获得软件类资讯表 - 正常信息
+     * 获得内容信息
      *
      * @param id 编号
-     * @param tableName 所属数据表名
-     * @return 软件类资讯表 - 正常信息
+     * @return 内容信息
      */
-    CmsContentDO getContentDetail(Long id, String tableName);
+    CmsContentDO getContent(Long id);
 
     /**
-     * 获得信息列表
+     * 获得内容信息分页
      *
      * @param pageReqVO 分页查询
-     * @return 获得信息列表
+     * @return 内容信息分页
      */
     PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO);
 
-    /**
-     * 获得回收站信息列表
-     *
-     * @param pageReqVO 分页查询
-     * @return 获得回收站信息列表
-     */
-    PageResult<CmsContentDO> getRecycleContent(CmsContentPageReqVO pageReqVO);
+    String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview);
+
+    PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query);
+
 
     /**
-     * 还原回收站信息
+     * 校验重复标题，存在重复标题返回true
      *
-     * @param updateReqVO 更新信息
+     * @param siteId 站点ID
+     * @param catalogId 栏目ID
+     * @param contentId 内容ID
+     * @param title 标题
+     * @return 结构
      */
-    void restoreContent(CmsContentDeleteReqVO updateReqVO);
+    boolean checkSameTitle(Long siteId, Long catalogId, Long contentId, String title);
 
-    List<CmsClassificationsRespVO> getClassifications(Long id, String tableName, Long siteId);
-
-    void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId);
-
-    List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO);
+    Long selectCount(LambdaQueryWrapper<CmsContentDO> queryWrapper);
 
     /**
-     * 获取错题集下的练习题目
-     *
-     * @param reqVO 更新信息
-     * @return 获取错题集下的练习题目
+     * 删除指定内容静态文件
      */
-    List<AppCmsQuestionRespVO> getWrongQuestionList(AppCmsQuestionReqVO reqVO);
+    void deleteStaticFiles(CmsContentDO content);
+    /**
+     * 删除指定栏目内容
+     */
+    void deleteContentsByCatalog(Long catalogId, String ancestors, boolean includeChild, AdminUserRespDTO operator);
+    /**
+     * 转移内容
+     */
+    void move(@Valid OpContentReqVO reqVO);
+    void moveContent(CmsContentDO content, CmsColumnDO targetCatalog, AdminUserRespDTO operator);
 
-    List<AppCmsQuestionRespVO> getDayQuestionList(AppCmsQuestionReqVO reqVO);
-
-    List<Integer> getQuestionType(@Valid AppCmsQuestionReqVO reqVO);
-
-
-    CmsExamContentRespVO getQuestionBatch(CmsContentDO contentDO);
+    PageResult<CmsContentDO> selectPage(PageParam pageParam, LambdaQueryWrapper<CmsContentDO> query);
+    /**
+     * 复制内容
+     */
+    void copy(@Valid OpContentReqVO reqVO);
+    /**
+     * 置顶
+     */
+    void setTop(@Valid OpContentReqVO reqVO);
+    /**
+     * 取消置顶
+     */
+    void cancelTop(@Valid OpContentReqVO reqVO);
+    /**
+     * 排序，将指定内容排到目标内容之前
+     */
+    void sort(@Valid SortContentReqVO reqVO);
 
     /**
-     * 获取题目
-     *
-     * @param offset 偏移量
-     * @param pageSize 每页大小
-     * @return 获取题目
+     * 下线内容
      */
-    List<CmsContentDO> selectQuestionsByPage(int offset, int pageSize);
+    void offline(List<Long> ids, AdminUserRespDTO operator);
+    /**
+     * 待发布指定内容
+     */
+    void toPublish(List<Long> ids, AdminUserRespDTO operator);
 
-    void updateFingerprints(List<CmsContentDO> documents);
-
-    void updateFingerprint(Long id, Long fingerprint);
-
-    List<CmsContentDO> getQuestionByIds(List<Long> ids, String tableName);
-
-    void updateQuestionDuplication(@Valid CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException;
-
-    void checkTags();
-
-    void updateDuplicationStatus(@Valid List<Long> ids);
-
-    void batchCheckQuestion(@Valid CmsQuestionSaveReqVO reqVO);
+    /**
+     * 锁定内容
+     *
+     * @param contentId 内容ID
+     * @param operator 操作人
+     */
+    void lock(Long contentId, String operator);
+    /**
+     * 解锁内容
+     *
+     * @param contentId 内容ID
+     * @param operator 操作人
+     */
+    void unLock(Long contentId, String operator);
 }

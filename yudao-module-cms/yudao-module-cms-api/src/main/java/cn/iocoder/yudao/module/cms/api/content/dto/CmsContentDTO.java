@@ -1,0 +1,225 @@
+package cn.iocoder.yudao.module.cms.api.content.dto;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/3/4 08:19
+ **/
+@Data
+public class CmsContentDTO {
+    private Long id;
+    /**
+     * 所属站点ID
+     */
+    private Long siteId;
+    /**
+     * 所属栏目ID
+     */
+    private Long catalogId;
+    /**
+     * 所属栏目祖级IDs
+     */
+    private String catalogAncestors;
+    /**
+     * 所属顶级栏目ID
+     */
+    private Long topCatalog;
+    /**
+     * 部门ID
+     */
+    private Long deptId;
+    /**
+     * 部门编码
+     */
+    private String deptCode;
+    /**
+     * 内容类型
+     */
+    private String contentType;
+    /**
+     * 标题
+     */
+    private String title;
+    /**
+     * 副标题
+     */
+    private String subTitle;
+    /**
+     * 短标题
+     */
+    private String shortTitle;
+    /**
+     * 标题样式
+     */
+    private String titleStyle;
+    /**
+     * 封面图
+     */
+    private String logo;
+
+    /**
+     * 封面图字段
+     */
+    private List<String> images;
+
+    /**
+     * 来源
+     */
+    private String source;
+    /**
+     * 来源URL
+     */
+    private String sourceUrl;
+    /**
+     * 是否原创
+     */
+    private Boolean original;
+    /**
+     * 作者
+     */
+    private String author;
+    /**
+     * 编辑
+     */
+    private String editor;
+    /**
+     * 摘要
+     */
+    private String summary;
+    /**
+     * 自定义内容静态化文件路径
+     */
+    private String staticPath;
+    /**
+     * 状态
+     */
+    private String status;
+    /**
+     * 内容属性
+     */
+    private Integer attributes;
+    /**
+     * 置顶标识
+     */
+    private Long topFlag;
+    /**
+     * 置顶时间
+     */
+    private LocalDateTime topDate;
+    /**
+     * 排序字段
+     */
+    private Long sortFlag;
+    /**
+     * 关键词
+     */
+    private String[] keywords;
+    /**
+     * TAGs
+     */
+    private String[] tags;
+    /**
+     * 复制类型
+     */
+    private Integer copyType;
+    /**
+     * 复制源ID
+     */
+    private Long copyId;
+    /**
+     * 发布时间
+     */
+    private LocalDateTime publishDate;
+    /**
+     * 下线时间
+     */
+    private LocalDateTime offlineDate;
+    /**
+     * 发布通道
+     */
+    private String[] publishPipe;
+    /**
+     * 发布通道属性，配置独立模板用
+     */
+    private Map<String, Map<String, Object>> publishPipeProps;
+    /**
+     * 链接标志
+     */
+    private Boolean linkFlag;
+    /**
+     * 跳转链接
+     */
+    private String redirectUrl;
+    /**
+     * 是否锁定
+     */
+    private Boolean isLock;
+    /**
+     * 锁定用户名
+     */
+    private String lockUser;
+    /**
+     * 扩展属性
+     */
+    private Map<String, Object> configProps;
+    /**
+     * 备注
+     */
+    private String remark;
+    /**
+     * 喜欢数
+     */
+    private Long likeCount;
+    /**
+     * 评论数
+     */
+    private Long commentCount;
+    /**
+     * 收藏数
+     */
+    private Long favoriteCount;
+    /**
+     * 浏览量
+     */
+    private Long viewCount;
+    /**
+     * 贡献ID
+     */
+    private Long contributorId;
+    /**
+     * SEO标题
+     */
+    private String seoTitle;
+    /**
+     * SEO关键词
+     */
+    private String seoKeywords;
+    /**
+     * SEO描述
+     */
+    private String seoDescription;
+    /**
+     * 属性1
+     */
+    private String prop1;
+    /**
+     * 属性2
+     */
+    private String prop2;
+    /**
+     * 属性3
+     */
+    private String prop3;
+    /**
+     * 属性4
+     */
+    private String prop4;
+
+    private String creator;
+}

@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.infra.api.file;
 
-import cn.iocoder.yudao.module.infra.api.file.vo.FilePropertiesVO;
+import cn.iocoder.yudao.module.infra.api.file.dto.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.service.file.FileService;
 import cn.iocoder.yudao.module.infra.tools.file.hyReadTextToList_;
 import org.springframework.stereotype.Service;
@@ -29,13 +29,28 @@ public class FileApiImpl implements FileApi {
     private hyReadTextToList_ fileTools;
 
     @Override
-    public String createFile(String name, String path, byte[] content) {
-        return fileService.createFile(name, path, content, null);
+    public String createFile(String name, String md5, byte[] content, String category) {
+        return fileService.createFile(name, md5, content, category);
+    }
+
+    @Override
+    public String createFile(String name, String md5, byte[] content) {
+        return fileService.createFile(name, md5, content, null);
+    }
+
+    @Override
+    public void upload(Long configId, byte[] content, String path, String type, String category) throws Exception {
+        fileService.upload(configId, content, path, type, category);
     }
 
     @Override
     public List<String> readTextToList(String filePath) {
         return fileTools.readTextToList(filePath);
+    }
+
+    @Override
+    public byte[] getFileContent(Long configId, String path) throws Exception {
+        return fileService.getFileContent(configId, path);
     }
 
 

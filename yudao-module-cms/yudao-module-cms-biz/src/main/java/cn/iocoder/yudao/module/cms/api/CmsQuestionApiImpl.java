@@ -3,8 +3,8 @@ package cn.iocoder.yudao.module.cms.api;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.api.question.CmsQuestionApi;
 import cn.iocoder.yudao.module.cms.api.question.dto.QuestionDto;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
+import cn.iocoder.yudao.module.cms.service.content.CmsExamService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -19,22 +19,22 @@ import java.util.List;
 public class CmsQuestionApiImpl implements CmsQuestionApi {
 
     @Resource
-    private CmsContentService cmsContentService;
+    private CmsExamService cmsExamService;
 
 
     @Override
     public List<QuestionDto> selectQuestionsByPage(int offset, int pageSize) {
-        List<CmsContentDO> result = cmsContentService.selectQuestionsByPage(offset, pageSize);
+        List<CmsExamDO> result = cmsExamService.selectQuestionsByPage(offset, pageSize);
         return BeanUtils.toBean(result, QuestionDto.class);
     }
 
     @Override
     public void updateFingerprints(List<QuestionDto> documents) {
-        cmsContentService.updateFingerprints(BeanUtils.toBean(documents, CmsContentDO.class));
+        cmsExamService.updateFingerprints(BeanUtils.toBean(documents, CmsExamDO.class));
     }
 
     @Override
     public void updateFingerprint(Long id, Long fingerprint) {
-        cmsContentService.updateFingerprint(id, fingerprint);
+        cmsExamService.updateFingerprint(id, fingerprint);
     }
 }

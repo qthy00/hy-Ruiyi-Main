@@ -85,6 +85,11 @@ public class MemberUserDO extends TenantBaseDO {
     private String uid;
 
     /**
+     * 用户名
+     */
+    private String userName;
+
+    /**
      * 用户昵称
      */
     private String nickname;
@@ -92,6 +97,22 @@ public class MemberUserDO extends TenantBaseDO {
      * 用户头像
      */
     private String avatar;
+
+    /**
+     * 个人主页封面图
+     */
+    private String cover;
+
+    /**
+     * 个性签名
+     */
+    private String slogan;
+
+    /**
+     * 个人简介
+     */
+    private String description;
+
 
     /**
      * 真实名字
@@ -107,12 +128,28 @@ public class MemberUserDO extends TenantBaseDO {
      * 出生日期
      */
     private LocalDateTime birthday;
+
+    /**
+     * Email
+     */
+    private String email;
+
     /**
      * 所在地
      *
      * 关联 {@link Area#getId()} 字段
      */
     private Integer areaId;
+
+    /**
+     * 来源类型
+     */
+    private String sourceType;
+
+    /**
+     * 来源ID
+     */
+    private String sourceId;
     /**
      * 用户备注
      */
@@ -141,12 +178,19 @@ public class MemberUserDO extends TenantBaseDO {
     /**
      * 会员经验
      */
-    private Integer experience;
+    private Long experience;
     /**
      * 用户分组编号
      *
      * 关联 {@link MemberGroupDO#getId()} 字段
      */
     private Long groupId;
+
+
+    /**
+     * 数据变更标识
+     */
+    @TableField(exist = false)
+    private boolean modified;
 
 }

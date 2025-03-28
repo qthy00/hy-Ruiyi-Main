@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.member.controller.admin.level.vo.experience.MemberExperienceRecordPageReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.level.MemberExperienceRecordDO;
 import cn.iocoder.yudao.module.member.enums.MemberExperienceBizTypeEnum;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 /**
  * 会员经验记录 Service 接口
@@ -47,7 +48,9 @@ public interface MemberExperienceRecordService {
      * @param bizType         业务类型
      * @param bizId           业务ID
      */
-    void createExperienceRecord(Long userId, Integer experience, Integer totalExperience,
+    void createExperienceRecord(Long userId, Long experience, Long totalExperience,
                                 MemberExperienceBizTypeEnum bizType, String bizId);
+    void createExperienceRecord(MemberExperienceRecordDO record);
 
+    Long selectCountByQuery(LambdaQueryWrapper<MemberExperienceRecordDO> wrapper);
 }

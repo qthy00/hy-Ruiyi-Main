@@ -1,0 +1,128 @@
+package cn.iocoder.yudao.module.cms.utils;
+
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.config.CmsConfig;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
+import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
+import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Site;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/2/17 20:53
+ **/
+
+public class SiteUtils {
+
+    @Value("${qthy.cms.backend-url}")
+    private static String backendUrl;
+
+    /**
+     * 获取站点指定发布通道根目录路径，静态化文件目录
+     *
+     * @param site 站点
+     * @param publishPipeCode 发布通道编码
+     * @return 站点发布通道绝对路径
+     */
+    public static String getSiteRoot(CmsSiteDO site, String publishPipeCode) {
+        return CmsConfig.getResourceRoot() + getSitePublishPipePath(site.getPath(), publishPipeCode);
+    }
+
+    /**
+     * 获取站点发布通道访问链接前缀
+     */
+    public static String getPublishPipePrefix(CmsSiteDO site, String publishPipeCode, boolean isPreview) {
+        if (isPreview) {
+            return CmsConfig.getResourcePreviewPrefix()
+                    + getSitePublishPipePath(site.getPath(), publishPipeCode);
+        }
+        return site.getUrl(publishPipeCode);
+    }
+
+    /**
+     * 站点发布通道相对资源根目录路径 = 站点目录名 + "_" + 发布通道编码 + "/"
+     *
+     * @param sitePath 站点目录名
+     * @param publishPipeCode 发布通道编码
+     */
+    public static String getSitePublishPipePath(String sitePath, String publishPipeCode) {
+        return sitePath + "_" + publishPipeCode + StrUtils.SLASH;
+    }
+
+    /**
+     * 获取站点资源文件根目录
+     *
+     * @param sitePath 站点目录名
+     */
+    public static String getSiteResourceRoot(String sitePath) {
+        return CmsConfig.getResourceRoot() + getSiteResourcePath(sitePath);
+    }
+
+    public static String getSiteResourceRoot(CmsSiteDO site) {
+        return getSiteResourceRoot(site.getPath());
+    }
+
+    public static String getResourcePreviewPrefix(CmsSiteDO site) {
+        return CmsConfig.getResourcePreviewPrefix() + getSiteResourcePath(site.getPath());
+    }
+
+    /**
+     * 获取站点资源文件访问链接前缀
+     *
+     * @param site 站点
+     * @param publishPipeCode 发布通道编码
+     * @param isPreview 是否预览模式
+     */
+    public static String getResourcePrefix(CmsSiteDO site, String publishPipeCode, boolean isPreview) {
+        if (isPreview) {
+            return getResourcePreviewPrefix(site);
+        }
+        if (StringUtils.isEmpty(site.getResourceUrl())) {
+            return getPublishPipePrefix(site, publishPipeCode, false);
+        }
+        return site.getResourceUrl();
+    }
+
+    /**
+     * 获取站点资源相对资源根目录路径
+     *
+     * @param sitePath 站点目录名
+     */
+    public static String getSiteResourcePath(String sitePath) {
+        return sitePath + StrUtils.SLASH;
+    }
+
+    /**
+     * 获取站点访问链接
+     *
+     * @param site 站点
+     * @param publishPipeCode 发布通道编码
+     * @param isPreview 是否预览模式
+     */
+    public static String getSiteLink(CmsSiteDO site, String publishPipeCode, boolean isPreview) {
+        if (isPreview) {
+            String previewPath = IInternalDataType.getPreviewPath(InternalDataType_Site.ID,
+                    site.getId(), publishPipeCode);
+            return backendUrl + previewPath;
+        }
+        return site.getUrl(publishPipeCode);
+    }
+
+    /**
+     * 获取模板相对项目资源根目录（ResourceRoot）的路径
+     *
+     * @param sitePath 站点目录
+     * @param publishPipeCode 发布通道编码
+     * @param template 模板文件路径，相对于站点模板目录路径
+     */
+    public static String getTemplateKey(String sitePath, String publishPipeCode, String template) {
+        return sitePath + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY + template;
+    }
+
+    public static String getSiteTemplatePath(String sitePath, String publishPipeCode) {
+        return sitePath + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY;
+    }
+}
