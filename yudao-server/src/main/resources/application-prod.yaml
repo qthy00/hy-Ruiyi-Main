@@ -201,6 +201,7 @@ logging:
     cn.iocoder.yudao.module.erp.dal.mysql: debug
     cn.iocoder.yudao.module.iot.dal.mysql: debug
     cn.iocoder.yudao.module.ai.dal.mysql: debug
+    cn.iocoder.yudao.module.search.dal.mysql: debug
     org.springframework.context.support.PostProcessorRegistrationDelegate: ERROR # TODO 芋艿：先禁用，Spring Boot 3.X 存在部分错误的 WARN 提示
   logback:
     rolling policy:
@@ -356,7 +357,11 @@ qthy:
     root-url: /wwwqthy  #/wwwqthy # 爬虫文件存储的根目录
     base-url: /102/hyserver/spider/download # 爬虫文件存储的基础目录
     access-url: https://dd.qthy.cc # 爬虫文件的访问地址
-
+  cms: # CMS配置
+    backend-url: https://localhost:38080/admin-api/  #后台访问地址
+    resource-root: /wwwqthy/102   #资源根目录
+  freemarker:
+    templateLoaderPath: /wwwqthy/102
 
 elasticsearch:
   host: 127.0.0.1
