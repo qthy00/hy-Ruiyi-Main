@@ -1,5 +1,6 @@
-package cn.iocoder.yudao.module.cms.publish;
+package cn.iocoder.yudao.module.cms.service.publish;
 
+import cn.iocoder.yudao.module.cms.publish.IStaticizeType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

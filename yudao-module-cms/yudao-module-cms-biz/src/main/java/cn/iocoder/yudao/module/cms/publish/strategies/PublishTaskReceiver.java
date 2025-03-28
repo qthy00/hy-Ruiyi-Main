@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.publish.strategies;
 
-import cn.iocoder.yudao.module.cms.publish.CmsStaticizeService;
+import cn.iocoder.yudao.module.cms.service.publish.CmsStaticizeService;
 import cn.iocoder.yudao.module.cms.publish.IStaticizeType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.config;
 import cn.iocoder.yudao.module.cms.config.properties.CmsProperties;
 import cn.iocoder.yudao.module.cms.config.properties.CmsPublishProperties;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
-import cn.iocoder.yudao.module.cms.publish.CmsStaticizeService;
+import cn.iocoder.yudao.module.cms.service.publish.CmsStaticizeService;
 import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
 import cn.iocoder.yudao.module.cms.publish.strategies.ThreadPoolPublishStrategy;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
@@ -15,6 +15,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -97,9 +98,11 @@ public class CmsConfig implements WebMvcConfigurer {
     //    }
     //}
 
+
+
     @Bean
     @ConditionalOnMissingBean(IPublishStrategy.class)
-    public IPublishStrategy publishStrategy(CmsPublishProperties publishProperties, CmsStaticizeService staticizeService) {
+    public IPublishStrategy publishStrategy(CmsPublishProperties publishProperties, @Lazy CmsStaticizeService staticizeService) {
         return new ThreadPoolPublishStrategy(publishProperties, staticizeService);
     }
 }

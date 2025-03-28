@@ -360,7 +360,7 @@ qthy:
     backend-url: https://localhost:38080/admin-api/  #后台访问地址
     resource-root: /wwwqthy/102   #资源根目录
     publish: #发布配置
-      strategy: local
+      enable: true
   freemarker:
     templateLoaderPath: /wwwqthy/102
 
