@@ -28,12 +28,8 @@ public class TemplateMonitoredDAO {
 
     public String get(String key) {
         String redisKey = formatKey(key);
-        String json = stringRedisTemplate.opsForValue().get(redisKey);
-        if (json != null) {
-            // 使用 Jackson 的 TypeReference 指定具体的泛型类型
-            return JsonUtils.parseObject(json, new TypeReference<String>(){});
-        }
-        return null;
+        // 使用 Jackson 的 TypeReference 指定具体的泛型类型
+        return stringRedisTemplate.opsForValue().get(redisKey);
     }
 
 

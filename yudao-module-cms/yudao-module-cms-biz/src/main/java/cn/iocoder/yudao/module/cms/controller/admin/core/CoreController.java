@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.cms.controller.admin.core;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.security.config.SecurityProperties;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsDynamicPageTypeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.ContentPathRuleVO;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
@@ -9,15 +11,22 @@ import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.Charset;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.AUTHORIZATION_BEARER;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_Token;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_TokenName;
 
 /**
  * @author Lilia
@@ -28,7 +37,10 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @RestController
 @RequestMapping("/cms")
 @Validated
+@RequiredArgsConstructor
 public class CoreController {
+
+    private final SecurityProperties securityProperties;
 
     @GetMapping("/dynamic-page-types")
     @Operation(summary = "获取系统动态模板")
@@ -58,11 +70,20 @@ public class CoreController {
         if (response == null) {
             return;
         }
+        String tokenName = securityProperties.getTokenHeader();
+        Map<String, String> paramMap = ServletUtils.getParamMap(ServletUtils.getRequest());
+        String token = paramMap.get(tokenName);
+        int index = token.indexOf(AUTHORIZATION_BEARER + " ");
+        if(index >= 0){
+            token = token.substring(index + 7).trim();
+        }
         response.setCharacterEncoding(Charset.defaultCharset().displayName());
         response.setContentType("text/html; charset=" + Charset.defaultCharset().displayName());
         IInternalDataType internalDataType = ContentCoreUtils.getInternalDataType(dataType);
         IInternalDataType.RequestData data = new IInternalDataType.RequestData(dataId, pageIndex, publishPipe,
-                true, ServletUtils.getParamMap(ServletUtils.getRequest()));
+                true, paramMap);
+        data.getParams().put(TemplateVariable_Token, token);
+        data.getParams().put(TemplateVariable_TokenName, tokenName);
         String pageData = internalDataType.getPageData(data);
         response.getWriter().write(pageData);
     }

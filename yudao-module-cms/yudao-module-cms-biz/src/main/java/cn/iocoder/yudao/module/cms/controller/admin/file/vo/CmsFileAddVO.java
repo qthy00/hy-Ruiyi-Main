@@ -12,7 +12,7 @@ import lombok.Data;
  **/
 @Schema(description = "管理后台 - 新增文件 Request VO")
 @Data
-public class CmsFileAddDTO {
+public class CmsFileAddVO {
 
 
     @Schema(description = "所在目录", requiredMode = Schema.RequiredMode.REQUIRED, example = "www")

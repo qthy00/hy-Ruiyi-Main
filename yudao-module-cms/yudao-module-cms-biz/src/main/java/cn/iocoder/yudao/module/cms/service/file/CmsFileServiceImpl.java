@@ -1,16 +1,19 @@
 package cn.iocoder.yudao.module.cms.service.file;
 
-import cn.hutool.core.lang.tree.TreeNode;
+import cn.iocoder.yudao.framework.common.pojo.TreeNode;
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.config.AllowUploadFileType;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
-import cn.iocoder.yudao.module.cms.controller.admin.file.vo.CmsFileAddDTO;
+import cn.iocoder.yudao.module.cms.controller.admin.file.vo.CmsFileAddVO;
 import cn.iocoder.yudao.module.cms.controller.admin.file.vo.CmsFileRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
-import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -26,7 +29,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.FILE_PATH_PARAM_ERROR;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 
 /**
  * @author Lilia
@@ -36,10 +39,13 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.FILE_PATH_PAR
 @Service
 @Validated
 @Slf4j
+@RequiredArgsConstructor
 public class CmsFileServiceImpl implements CmsFileService{
 
-    @Resource
-    private CmsPublishPipeService publishPipeService;
+
+    private final CmsPublishPipeService publishPipeService;
+
+    private final CmsSiteService siteService;
 
     /**
      * 可在线编辑的文件类型
@@ -47,7 +53,8 @@ public class CmsFileServiceImpl implements CmsFileService{
     public static final List<String> EDITABLE_FILE_TYPE = List.of("txt", "shtml", "html", "htm", "js", "css");
 
     @Override
-    public List<TreeNode<String>> getSiteDirectoryTreeData(CmsSiteDO site) {
+    public List<TreeNode<String>> getSiteDirectoryTreeData(Long siteId) {
+        CmsSiteDO site = siteService.getSite(siteId);
         List<TreeNode<String>> list = new ArrayList<>();
         // 资源目录
         File siteResourceRoot = new File(SiteUtils.getSiteResourceRoot(site));
@@ -55,11 +62,11 @@ public class CmsFileServiceImpl implements CmsFileService{
 
         list.add(new TreeNode<>(siteResourceRoot.getName(), "", siteResourceRoot.getName(), true));
         // 发布通道目录
-        //this.publishPipeService.getAllPublishPipes(site.getId()).forEach(publishPipe -> {
-        //    File siteRoot = new File(SiteUtils.getSiteRoot(site, publishPipe.getCode()));
-        //    FileExUtils.mkdirs(siteRoot.getAbsolutePath());
-        //    list.add(new TreeNode<>(siteRoot.getName(), "", siteRoot.getName(), true));
-        //});
+        this.publishPipeService.getAllPublishPipes(site.getId()).forEach(publishPipe -> {
+            File siteRoot = new File(SiteUtils.getSiteRoot(site, publishPipe.getCode()));
+            FileExUtils.mkdirs(siteRoot.getAbsolutePath());
+            list.add(new TreeNode<>(siteRoot.getName(), "", siteRoot.getName(), true));
+        });
         list.forEach(this::loadChildrenDirectories);
         return list;
     }
@@ -71,15 +78,15 @@ public class CmsFileServiceImpl implements CmsFileService{
             return;
         }
         for (File file : listFiles) {
-            //if (file.isDirectory()) {
-            //    String id = node.getId() + StrUtils.SLASH + file.getName();
-            //    if (Objects.isNull(node.getChildren())) {
-            //        node.setChildren(new ArrayList<>());
-            //    }
-            //    TreeNode<String> child = new TreeNode<>(id, node.getId(), file.getName(), false);
-            //    node.getChildren().add(child);
-            //    loadChildrenDirectories(child);
-            //}
+            if (file.isDirectory()) {
+                String id = node.getId() + StrUtils.SLASH + file.getName();
+                if (Objects.isNull(node.getChildren())) {
+                    node.setChildren(new ArrayList<>());
+                }
+                TreeNode<String> child = new TreeNode<>(id, node.getId(), file.getName(), false);
+                node.getChildren().add(child);
+                loadChildrenDirectories(child);
+            }
         }
     }
 
@@ -114,12 +121,15 @@ public class CmsFileServiceImpl implements CmsFileService{
             for (int i = 0; i < listFiles.length &&  i < 1000; i++) {
                 // 最多显示1000个文件
                 File f = listFiles[i];
+                if(f.getName().contains(".bak.")){
+                    continue;
+                }
                 String filePath = FileExUtils.normalizePath(f.getAbsolutePath());
                 CmsFileRespVO vo = new CmsFileRespVO();
                 vo.setFilePath(filePath.substring(root.length()));
                 vo.setFileName(f.getName());
                 vo.setIsDirectory(f.isDirectory());
-                vo.setFileSize(f.length());
+                vo.setFileSize(FileUtils.byteCountToDisplaySize(f.length()));
                 vo.setModifyTime(DateUtils.epochMilliToLocalDateTime(f.lastModified()));
                 if (f.isFile()) {
                     String fileType = FileExUtils.getExtension(f.getName());
@@ -140,9 +150,9 @@ public class CmsFileServiceImpl implements CmsFileService{
     }
 
     @Override
-    public void renameFile(CmsSiteDO site, String filePath, String rename) throws IOException {
+    public void renameFile(Long siteId, String filePath, String rename) throws IOException {
         this.checkFileType(rename);
-
+        CmsSiteDO site = siteService.getSite(siteId);
         String path = FileExUtils.normalizePath(filePath);
         if (path.startsWith("/")) {
             path = path.substring(1);
@@ -151,11 +161,15 @@ public class CmsFileServiceImpl implements CmsFileService{
 
         String root = CmsConfig.getResourceRoot();
         File file = new File(root + path);
-        //Assert.isTrue(file.exists(), ContentCoreErrorCode.FILE_NOT_EXIST::exception);
+        if(!file.exists()){
+            throw exception(FILE_NOT_EXIST, filePath);
+        }
 
         String dest = root + StringUtils.substringBeforeLast(path, "/") + "/" + rename;
         File destFile = new File(dest);
-        //Assert.isFalse(destFile.exists(), ContentCoreErrorCode.FILE_ALREADY_EXISTS::exception);
+        if(destFile.exists()){
+            throw exception(FILE_ALREADY_EXISTS);
+        }
 
         if (file.isDirectory()) {
             FileUtils.moveDirectory(file, destFile);
@@ -166,25 +180,26 @@ public class CmsFileServiceImpl implements CmsFileService{
     }
 
     @Override
-    public void addFile(CmsSiteDO site, CmsFileAddDTO dto) throws IOException {
-        this.checkFileType(dto.getFileName());
-
-        String dir = dto.getDir();
+    public void addFile(Long siteId, CmsFileAddVO reqVO) throws IOException {
+        this.checkFileType(reqVO.getFileName());
+        CmsSiteDO site = siteService.getSite(siteId);
+        String dir = reqVO.getDir();
         dir = FileExUtils.normalizePath(dir);
         if (dir.startsWith("/")) {
             dir = dir.substring(1);
         }
         dir = StringUtils.appendIfMissing(dir, "/");
         this.checkSiteDirectory(site, dir);
-        if (!dto.getIsDirectory()) {
-            this.checkFileType(dto.getFileName());
+        if (!reqVO.getIsDirectory()) {
+            this.checkFileType(reqVO.getFileName());
         }
 
         String root = CmsConfig.getResourceRoot();
-        File file = new File(root + dir + dto.getFileName());
-        //Assert.isFalse(file.exists(), ContentCoreErrorCode.FILE_ALREADY_EXISTS::exception);
-
-        if (dto.getIsDirectory()) {
+        File file = new File(root + dir + reqVO.getFileName());
+        if(file.exists()){
+            throw exception(FILE_ALREADY_EXISTS);
+        }
+        if (reqVO.getIsDirectory()) {
             FileExUtils.mkdirs(file.getAbsolutePath());
         } else {
             FileExUtils.mkdirs(file.getParentFile().getAbsolutePath());
@@ -193,41 +208,40 @@ public class CmsFileServiceImpl implements CmsFileService{
     }
 
     @Override
-    public String readFile(CmsSiteDO site, String filePath) throws IOException {
-        String path = FileExUtils.normalizePath(filePath);
-        if (path.startsWith("/")) {
-            path = path.substring(1);
-        }
-        this.checkSiteDirectory(site, path);
-        if (!EDITABLE_FILE_TYPE.contains(FileExUtils.getExtension(path))) {
-            //throw ContentCoreErrorCode.NOT_EDITABLE_FILE.exception();
-        }
-        String root = CmsConfig.getResourceRoot();
-        File file = new File(root + path);
-        //Assert.isTrue(file.exists(), ContentCoreErrorCode.FILE_NOT_EXIST::exception);
-
+    public String readFile(Long siteId, String filePath) throws IOException {
+        File file = getFileBySiteIdAndPath(siteId, filePath);
         return FileUtils.readFileToString(file, StandardCharsets.UTF_8);
     }
 
     @Override
-    public void editFile(CmsSiteDO site, String filePath, String fileContent) throws IOException {
+    public void editFile(Long siteId, String filePath, String fileContent) throws IOException {
+        File file = getFileBySiteIdAndPath(siteId, filePath);
+        FileUtils.writeStringToFile(file, fileContent, StandardCharsets.UTF_8);
+    }
+
+    private File getFileBySiteIdAndPath(Long siteId, String filePath) {
+        CmsSiteDO site = siteService.getSite(siteId);
         String path = FileExUtils.normalizePath(filePath);
         if (path.startsWith("/")) {
             path = path.substring(1);
         }
         this.checkSiteDirectory(site, path);
         if (!EDITABLE_FILE_TYPE.contains(FileExUtils.getExtension(path))) {
-            //throw ContentCoreErrorCode.NOT_EDITABLE_FILE.exception();
+            throw exception(NOT_EDITABLE_FILE);
         }
         String root = CmsConfig.getResourceRoot();
         File file = new File(root + path);
-        //Assert.isTrue(file.exists(), ContentCoreErrorCode.FILE_NOT_EXIST::exception);
-
-        FileUtils.writeStringToFile(file, fileContent, StandardCharsets.UTF_8);
+        if(!file.exists()){
+            throw exception(FILE_NOT_EXIST);
+        }
+        return file;
     }
 
+
+
     @Override
-    public void deleteFiles(CmsSiteDO site, String[] filePathArr) throws IOException {
+    public void deleteFiles(Long siteId, List<String> filePathArr) throws IOException {
+        CmsSiteDO site = siteService.getSite(siteId);
         String root = CmsConfig.getResourceRoot();
         for (String filePath : filePathArr) {
             String path = FileExUtils.normalizePath(filePath);
@@ -245,35 +259,37 @@ public class CmsFileServiceImpl implements CmsFileService{
     }
 
     @Override
-    public void uploadFile(CmsSiteDO site, String dir, MultipartFile file) throws IOException {
+    public void uploadFile(Long siteId, String dir, MultipartFile file) throws IOException {
+        CmsSiteDO site = siteService.getSite(siteId);
         dir = FileExUtils.normalizePath(dir);
         if (dir.startsWith("/")) {
             dir = dir.substring(1);
         }
         dir = StringUtils.appendIfMissing(dir, "/");
         this.checkSiteDirectory(site, dir);
-        this.checkFileType(file.getOriginalFilename());
-
         String resourceRoot = CmsConfig.getResourceRoot();
+
+        this.checkFileType(file.getOriginalFilename());
         FileUtils.writeByteArrayToFile(new File(resourceRoot + dir + file.getOriginalFilename()), file.getBytes());
+
     }
 
     /**
      * 校验上传文件类型
      *
-     * @param ext
+     * @param ext 文件类型
      */
     private void checkFileType(String ext) {
-        //if (AllowUploadFileType.isAllow(ext)) {
-        //    return;
-        //}
-        //throw ContentCoreErrorCode.NOT_ALLOW_FILE_TYPE.exception(ext);
+        if (AllowUploadFileType.isAllow(ext)) {
+            return;
+        }
+        throw exception(NOT_ALLOW_FILE_TYPE, ext);
     }
 
     /**
      * 判断上传目录是否是站点相关目录：站点资源目录、站点发布通道目录
      *
-     * @param site
+     * @param site 站点信息
      * @param path 站点相关目录子路径，如果是目录必须以/结尾
      * @return
      */
@@ -292,6 +308,6 @@ public class CmsFileServiceImpl implements CmsFileService{
                 }
             }
         }
-        //throw ContentCoreErrorCode.SITE_FILE_OP_ERR.exception(path);
+        throw exception(SITE_FILE_OP_ERR, path);
     }
 }

@@ -61,7 +61,7 @@ public class CustomDynamicPageLinkFunction extends AbstractFunc {
         }
         if (context.isPreview()) {
             path += "?preview=true";
-            path = TemplateUtils.appendTokenParameter(path, Environment.getCurrentEnvironment());
+            path = TemplateUtils.appendTokenParameter(path, env);
         }
         if (args.length > 1) {
             String queryString = args[1].toString();

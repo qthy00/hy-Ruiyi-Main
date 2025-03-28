@@ -14,7 +14,7 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
  * @Description
  * @date 2025/2/18 18:39
  **/
-@Schema(description = "管理后台 - 章节 Response VO")
+@Schema(description = "管理后台 - 文件 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class CmsFileRespVO {
@@ -32,7 +32,7 @@ public class CmsFileRespVO {
     private Boolean canEdit = false;
 
     @Schema(description = "文件大小")
-    private Long fileSize;
+    private String fileSize;
 
     @Schema(description = "修改时间")
     private LocalDateTime modifyTime;

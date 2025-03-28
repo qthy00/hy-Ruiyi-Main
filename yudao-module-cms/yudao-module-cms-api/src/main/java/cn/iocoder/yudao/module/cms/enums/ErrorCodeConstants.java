@@ -133,9 +133,15 @@ public interface ErrorCodeConstants {
 
     // ========== 资源  1_030_007_000 ==========
     ErrorCode RESOURCE_NOT_EXISTS = new ErrorCode(1_030_007_001, "CMS资源不存在");
-    ErrorCode CMS_RESOURCE_UNSUPPORTED_TYPE = new ErrorCode(1_030_010_003, "不支持的资源类型：{}");
+    ErrorCode CMS_RESOURCE_UNSUPPORTED_TYPE = new ErrorCode(1_030_010_002, "不支持的资源类型：{}");
     ErrorCode CMS_RESOURCE_INVALID_REQUEST_ARG = new ErrorCode(1_030_010_003, "资源地址【{}】不符合校验规则");
-    ErrorCode CMS_RESOURCE_REQUEST_FAILED = new ErrorCode(1_030_010_003, "Http(s)请求失败：{}");
+    ErrorCode CMS_RESOURCE_REQUEST_FAILED = new ErrorCode(1_030_010_004, "Http(s)请求失败：{}");
+
+    ErrorCode SITE_FILE_OP_ERR = new ErrorCode(1_030_010_005, "不能操作非当前站点文件");
+    ErrorCode NOT_ALLOW_FILE_TYPE = new ErrorCode(1_030_010_006, "禁止上传的文件类型：{}");
+    ErrorCode FILE_NOT_EXIST = new ErrorCode(1_030_010_006, "文件不存在");
+    ErrorCode FILE_ALREADY_EXISTS = new ErrorCode(1_030_010_006, "文件已存在");
+    ErrorCode NOT_EDITABLE_FILE = new ErrorCode(1_030_010_006, "指定文件不支持在线编辑");
 
 
 

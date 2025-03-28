@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.module.cms.utils;
 
+import cn.hutool.extra.spring.SpringUtil;
+import cn.iocoder.yudao.framework.security.config.SecurityProperties;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -181,15 +184,6 @@ public class TemplateUtils {
         context.getVariables().put(TemplateVariable_ApiPrefix, SiteApiUrlProperty.getValue(site, context.getPublishPipeCode()));
         // 添加站点数据
         addSiteVariables(site, context);
-        //if (context.isPreview()) {
-        //    SaTokenConfig config = StpAdminUtil.getStpLogic().getConfigOrGlobal();
-        //    context.getVariables().put(TemplateVariable_TokenName, config.getTokenName());
-        //    String token = StpAdminUtil.getTokenValue();
-        //    if (StringUtils.isNotEmpty(config.getTokenPrefix())) {
-        //        token = config.getTokenPrefix() + " " + token;
-        //    }
-        //    context.getVariables().put(TemplateVariable_Token, token);
-        //}
     }
 
     public static String appendTokenParameter(String url, Environment env) throws Exception {
@@ -198,6 +192,9 @@ public class TemplateUtils {
         }
         String tokenName = FreeMarkerUtils.getStringVariable(env, TemplateVariable_TokenName);
         String token = FreeMarkerUtils.getStringVariable(env, TemplateVariable_Token);
+        if(StringUtils.isEmpty(token) || StringUtils.isEmpty(tokenName)){
+            return url;
+        }
         if (url.contains("?")) {
             return url + "&" + tokenName + "=" + token;
         }

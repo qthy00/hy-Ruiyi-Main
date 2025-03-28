@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -62,6 +63,8 @@ import java.util.*;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.PUBLISH_PIPE_NOT_AVAILABLE;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.TEMPLATE_EMPTY;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_Token;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_TokenName;
 
 /**
  * @author Lilia
@@ -106,7 +109,12 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         TemplateContext context = new TemplateContext(templateKey, requestData.isPreview(), requestData.getPublishPipeCode());
         // init template data mode
         TemplateUtils.initGlobalVariables(site, context);
-        context.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(requestData.getParams(), Map.of()));
+        Map<String, String> params = requestData.getParams();
+        context.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
+        if(context.isPreview()){
+            context.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
+            context.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
+        }
         // init templateType data to data mode
         ITemplateType templateType = templateService.getTemplateType(SiteTemplateType.TypeId);
         templateType.initTemplateData(site.getId(), context);
@@ -236,7 +244,12 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         templateContext.setPageIndex(requestData.getPageIndex());
         // init template variables
         TemplateUtils.initGlobalVariables(site, templateContext);
-        templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(requestData.getParams(), Map.of()));
+        Map<String, String> params = requestData.getParams();
+        if(templateContext.isPreview()){
+            templateContext.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
+            templateContext.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
+        }
+        templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
         // init templateType variables
         ITemplateType templateType = templateService.getTemplateType(CatalogTemplateType.TypeId);
         templateType.initTemplateData(catalog.getId(), templateContext);
@@ -385,9 +398,14 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             String templateKey = SiteUtils.getTemplateKey(site.getPath(), requestData.getPublishPipeCode(), detailTemplate);
             TemplateContext templateContext = new TemplateContext(templateKey, requestData.isPreview(), requestData.getPublishPipeCode());
             templateContext.setPageIndex(requestData.getPageIndex());
-            templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(requestData.getParams(), Map.of()));
             // init template data mode
             TemplateUtils.initGlobalVariables(site, templateContext);
+            Map<String, String> params = requestData.getParams();
+            if(templateContext.isPreview()){
+                templateContext.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
+                templateContext.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
+            }
+            templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
             // init templateType data to data mode
             ITemplateType templateType = templateService.getTemplateType(ContentTemplateType.TypeId);
             templateType.initTemplateData(content.getId(), templateContext);
