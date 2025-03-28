@@ -100,9 +100,9 @@ public class CmsConfig implements WebMvcConfigurer {
 
 
 
-    //@Bean
-    //@ConditionalOnMissingBean(IPublishStrategy.class)
-    //public IPublishStrategy publishStrategy(CmsPublishProperties publishProperties, @Lazy CmsStaticizeService staticizeService) {
-    //    return new ThreadPoolPublishStrategy(publishProperties, staticizeService);
-    //}
+    @Bean
+    @ConditionalOnMissingBean(IPublishStrategy.class)
+    public IPublishStrategy publishStrategy(CmsPublishProperties publishProperties, @Lazy CmsStaticizeService staticizeService) {
+        return new ThreadPoolPublishStrategy(publishProperties, staticizeService);
+    }
 }
