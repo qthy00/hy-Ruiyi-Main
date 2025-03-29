@@ -5,8 +5,6 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteThemeService;
-import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
-import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
@@ -15,6 +13,7 @@ import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import freemarker.template.TemplateException;
+import io.swagger.v3.oas.annotations.Parameters;
 import jakarta.validation.constraints.NotNull;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -252,10 +251,14 @@ public class CmsSiteController {
     }
 
 
-    @PostMapping("/importTheme")
+    @PostMapping("/import-theme")
     @Operation(summary = "导入主题模板")
     @PreAuthorize("@ss.hasPermission('cms:site:update')")
-    public CommonResult<String> importSiteTheme(@RequestParam("siteId") Long siteId,
+    @Parameters({
+            @Parameter(name = "siteId", description = "站点ID", required = true),
+            @Parameter(name = "file", description = "文件", required = true)
+    })
+    public CommonResult<String> importSiteTheme(@RequestParam("siteId") @NotNull Long siteId,
                                                  @RequestParam("file") @NotNull MultipartFile multipartFile) {
         Long userId = getLoginUserId();
         try {
@@ -273,7 +276,7 @@ public class CmsSiteController {
     }
 
 
-    @PostMapping("/exportTheme")
+    @PostMapping("/export-theme")
     @Operation(summary = "导出主题模板")
     @PreAuthorize("@ss.hasPermission('cms:site:update')")
     public CommonResult<String> exportSiteTheme(@Valid @RequestBody SiteExportDTO reqVO) {
