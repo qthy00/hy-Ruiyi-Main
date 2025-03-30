@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.security.config.SecurityProperties;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsDynamicPageTypeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.ContentPathRuleVO;
+import cn.iocoder.yudao.module.cms.service.file.CmsFileService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,6 +42,8 @@ import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_T
 public class CoreController {
 
     private final SecurityProperties securityProperties;
+
+    private final CmsFileService fileService;
 
     @GetMapping("/dynamic-page-types")
     @Operation(summary = "获取系统动态模板")
@@ -87,6 +90,8 @@ public class CoreController {
         String pageData = internalDataType.getPageData(data);
         response.getWriter().write(pageData);
     }
+
+
 
     @GetMapping("/content-path-rules")
     @Operation(summary = "获取内容目录规则")

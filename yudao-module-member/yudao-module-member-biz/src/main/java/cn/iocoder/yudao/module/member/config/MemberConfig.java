@@ -59,6 +59,16 @@ public class MemberConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         /** 本地文件上传路径 */
         registry.addResourceHandler(getResourcePrefix() + "**")
-                .addResourceLocations("file:" + this.properties.getUploadPath());
+                .addResourceLocations(getFileResourcePath());
+    }
+
+
+    private String getFileResourcePath() {
+        String path = this.properties.getUploadPath();
+        if (System.getProperty("os.name").toLowerCase().contains("win")) {
+            return "file:///" + path.replace("\\", "/"); // Windows 需要 3 个斜杠
+        } else {
+            return "file://" + path; // Linux/macOS 需要 2 个斜杠
+        }
     }
 }

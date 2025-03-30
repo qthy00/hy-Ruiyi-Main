@@ -181,7 +181,6 @@ public class CmsFileServiceImpl implements CmsFileService{
 
     @Override
     public void addFile(Long siteId, CmsFileAddVO reqVO) throws IOException {
-        this.checkFileType(reqVO.getFileName());
         CmsSiteDO site = siteService.getSite(siteId);
         String dir = reqVO.getDir();
         dir = FileExUtils.normalizePath(dir);

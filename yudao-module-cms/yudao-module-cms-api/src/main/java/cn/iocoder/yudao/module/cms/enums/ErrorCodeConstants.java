@@ -25,14 +25,18 @@ public interface ErrorCodeConstants {
     ErrorCode DATA_TABLE_EXISTS = new ErrorCode(1_030_001_009, "表定义已经存在");
     ErrorCode SETTINGS_GROUP_NOT_EXISTS = new ErrorCode(1_030_001_010, "组合数据不存在");
     ErrorCode SETTINGS_GROUP_DATA_NOT_EXISTS = new ErrorCode(1_030_001_011, "组合数据详情不存在");
-    ErrorCode SITE_PROPERTY_NOT_EXISTS = new ErrorCode(1_030_001_012, "站点自定义属性不存在");
+
     ErrorCode INFO_HARDWARE_CPU_NOT_EXISTS = new ErrorCode(1_030_001_013, "CPU信息不存在");
 
     // ========== 站点管理 1_030_002_000 ==========
     ErrorCode SITE_NOT_EXISTS = new ErrorCode(1_030_002_001, "无站点数据");
     ErrorCode SITE_NAME_OR_PATH_EXISTS = new ErrorCode(1_030_002_002, "该站点名称或路径已存在");
     ErrorCode SITE_PATH_EXISTS = new ErrorCode(1_030_002_003, "站点目录已存在");
-    ErrorCode INVALID_REQUEST_ARG = new ErrorCode(1_030_002_003, "请求参数【{}】不符合校验规则");
+    ErrorCode INVALID_REQUEST_ARG = new ErrorCode(1_030_002_004, "请求参数【{}】不符合校验规则");
+    ErrorCode SITE_PROPERTY_NOT_EXISTS = new ErrorCode(1_030_002_005, "站点自定义属性不存在");
+    ErrorCode SITE_PROPERTY_CATE_NOT_EXISTS = new ErrorCode(1_030_002_006, "站点属性分类不存在");
+
+
 
     //========== 栏目配置 1_030_003_000 ==========
     ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "该栏目不存在");

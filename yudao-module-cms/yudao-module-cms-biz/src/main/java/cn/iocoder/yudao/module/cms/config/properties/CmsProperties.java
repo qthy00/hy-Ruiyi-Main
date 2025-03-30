@@ -29,5 +29,4 @@ public class CmsProperties {
      */
     private Boolean resetCache = true;
 
-    private String backendUrl;
 }

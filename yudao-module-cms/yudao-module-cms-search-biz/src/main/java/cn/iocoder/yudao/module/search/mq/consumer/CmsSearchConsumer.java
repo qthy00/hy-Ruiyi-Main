@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.search.mq.consumer;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.mq.message.CatalogSendMessage;
@@ -90,7 +91,9 @@ public class CmsSearchConsumer {
                 contentIndexService.createIndex(message.getSiteId());
                 break;
             case SiteSendMessage.TYPE_AFTER_DELETED:
-                contentIndexService.deleteIndex(message.getSiteId());
+                if(IdUtils.validate(message.getSiteId())){
+                    contentIndexService.deleteIndex(message.getSiteId());
+                }
                 break;
             default:
                 log.error("[onMessage][消息内容({})]", message);

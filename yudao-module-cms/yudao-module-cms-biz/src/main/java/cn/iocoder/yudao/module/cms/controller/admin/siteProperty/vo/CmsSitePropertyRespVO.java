@@ -20,6 +20,9 @@ public class CmsSitePropertyRespVO {
     @ExcelProperty("站点ID")
     private Long siteId;
 
+    @Schema(description = "属性值")
+    private Long categoryId;
+
     @Schema(description = "属性名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "赵六")
     @ExcelProperty("属性名称")
     private String propName;

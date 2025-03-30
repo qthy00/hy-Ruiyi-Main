@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.siteProperty.vo;
 
+import jakarta.validation.constraints.NotEmpty;
 import lombok.*;
 import java.util.*;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -18,7 +19,13 @@ public class CmsSitePropertyPageReqVO extends PageParam {
     @Schema(description = "站点ID", example = "32146")
     private Long siteId;
 
-    @Schema(description = "属性", example = "赵六")
-    private String query;
+    @Schema(description = "属性值")
+    private String categoryId;
+
+    @Schema(description = "属性名称", example = "赵六")
+    private String propName;
+
+    @Schema(description = "属性编码")
+    private String propCode;
 
 }

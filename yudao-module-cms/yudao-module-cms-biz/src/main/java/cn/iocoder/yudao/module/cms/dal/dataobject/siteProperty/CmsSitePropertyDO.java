@@ -23,7 +23,7 @@ public class CmsSitePropertyDO extends BaseDO {
 
 
 
-    public static final String TABLE_NAME = "cms_website_property";
+    public static final String TABLE_NAME = "cms_site_property";
 
     /**
      * 属性ID
@@ -50,5 +50,9 @@ public class CmsSitePropertyDO extends BaseDO {
      * 备注
      */
     private String remark;
+    /**
+     * 分类ID
+     */
+    private Long categoryId;
 
 }

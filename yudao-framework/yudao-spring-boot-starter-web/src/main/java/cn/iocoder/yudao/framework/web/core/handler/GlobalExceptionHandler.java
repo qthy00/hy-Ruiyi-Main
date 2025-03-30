@@ -206,7 +206,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     private CommonResult<?> noResourceFoundExceptionHandler(HttpServletRequest req, NoResourceFoundException ex) {
         log.warn("[noResourceFoundExceptionHandler]", ex);
-        return CommonResult.error(NOT_FOUND.getCode(), String.format("请求地址不存在:%s", ex.getResourcePath()));
+        return CommonResult.error(NOT_FOUND.getCode(), String.format("请求资源地址不存在:%s", ex.getResourcePath()));
     }
 
     /**
@@ -384,11 +384,11 @@ public class GlobalExceptionHandler {
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
                     "[IOT 物联网iot - 表结构未导入]");
         }
-        // 10. IOT 物联网
+        // 10. CMS 内容管理
         if (message.contains("cms_")) {
-            log.error("[CMS 内容管理iot - 表结构未导入]");
+            log.error("[CMS 内容管理 - 表结构未导入]");
             return CommonResult.error(NOT_IMPLEMENTED.getCode(),
-                    "[CMS 内容管理iot - 表结构未导入]");
+                    "[CMS 内容管理 - 表结构未导入]");
         }
         return null;
     }

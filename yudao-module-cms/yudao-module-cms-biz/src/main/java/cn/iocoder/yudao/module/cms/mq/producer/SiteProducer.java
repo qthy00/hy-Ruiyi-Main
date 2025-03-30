@@ -54,6 +54,7 @@ public class SiteProducer {
     public void sendSiteDeletedAfter(CmsSiteDO site) {
         SiteSendMessage message = new SiteSendMessage()
                 .setSite(site)
+                .setSiteId(site.getId())
                 .setMessageType(SiteSendMessage.TYPE_AFTER_DELETED);
         Long tenantId = TenantContextHolder.getTenantId();
         message.setTenantId(tenantId);

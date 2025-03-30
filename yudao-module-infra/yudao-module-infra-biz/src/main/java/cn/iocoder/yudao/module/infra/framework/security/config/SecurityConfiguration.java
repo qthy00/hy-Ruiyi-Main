@@ -36,7 +36,8 @@ public class SecurityConfiguration {
                 registry.requestMatchers(adminSeverContextPath).permitAll()
                         .requestMatchers(adminSeverContextPath + "/**").permitAll();
                 // 文件读取
-                registry.requestMatchers(buildAdminApi("/infra/file/*/get/**")).permitAll();
+                registry.requestMatchers(buildAdminApi("/infra/file/*/get/**")).permitAll()
+                        .requestMatchers(buildAdminApi("/preview/**")).permitAll();
             }
 
         };

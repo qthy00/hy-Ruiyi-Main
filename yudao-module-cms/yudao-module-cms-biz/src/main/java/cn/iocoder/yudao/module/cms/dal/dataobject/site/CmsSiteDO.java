@@ -32,7 +32,7 @@ import org.apache.commons.lang3.StringUtils;
 @AllArgsConstructor
 public class CmsSiteDO extends BaseDO {
 
-    public static final String TABLE_NAME = "cms_website";
+    public static final String TABLE_NAME = "cms_site";
 
     /**
      * 站点ID

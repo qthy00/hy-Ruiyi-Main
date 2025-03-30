@@ -16,7 +16,7 @@ public class SiteApiUrl extends FixedConfig{
 
     private static final ConfigApi configApi = SpringUtils.getBean(ConfigApi.class);
 
-    private static final String DEFAULT_VALUE = "http://localhost:38080/app-api/";
+    private static final String DEFAULT_VALUE = "http://localhost:38080/admin-api/";
 
     public SiteApiUrl() {
         super(ID, "站点API域名地址", DEFAULT_VALUE, null);
