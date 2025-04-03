@@ -19,13 +19,18 @@ import org.mapstruct.factory.Mappers;
 public interface AuthConvert {
 
     AuthConvert INSTANCE = Mappers.getMapper(AuthConvert.class);
+
     @Mapping(target = "socialType", ignore = true)
     SocialUserBindReqDTO convert(Long userId, Integer userType, AppAuthSocialLoginReqVO reqVO);
+
     @Mapping(target = "socialType", ignore = true)
     SocialUserUnbindReqDTO convert(Long userId, Integer userType, AppSocialUserUnbindReqVO reqVO);
+
     @Mapping(target = "createIp", ignore = true)
     SmsCodeSendReqDTO convert(AppAuthSmsSendReqVO reqVO);
+
     SmsCodeUseReqDTO convert(AppMemberUserResetPasswordReqVO reqVO, SmsSceneEnum scene, String usedIp);
+
     SmsCodeUseReqDTO convert(AppAuthSmsLoginReqVO reqVO, Integer scene, String usedIp);
 
     AppAuthLoginRespVO convert(OAuth2AccessTokenRespDTO bean, String openid, Boolean isNewUser);

@@ -47,9 +47,9 @@ public interface MemberUserService {
      * @param terminal   终端 {@link TerminalEnum}
      * @return 用户对象
      */
-    MemberUserDO createUserIfAbsent(@Mobile String mobile, String registerIp, Integer terminal);
+    MemberUserDO createUserIfAbsentBak(@Mobile String mobile, String registerIp, Integer terminal);
 
-    Map<String, Object> createUserIfAbsentBak(@Mobile String mobile, String registerIp, Integer terminal);
+    Map<String, Object> createUserIfAbsent(@Mobile String mobile, String registerIp, Integer terminal);
 
     /**
      * 创建用户

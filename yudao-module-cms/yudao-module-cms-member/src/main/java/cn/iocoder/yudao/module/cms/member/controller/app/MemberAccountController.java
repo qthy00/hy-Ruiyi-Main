@@ -1,12 +1,17 @@
 package cn.iocoder.yudao.module.cms.member.controller.app;
 
 
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.security.core.LoginUser;
+import cn.iocoder.yudao.framework.security.core.filter.TokenAuthenticationFilter;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.member.service.dynamicPage.*;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.DynamicsPageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +33,11 @@ public class MemberAccountController {
 
     private final DynamicsPageService dynamicPageService;
 
+    private final TokenAuthenticationFilter authenticationFilter;
+
     @GetMapping(AccountCentreDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员个人中心页")
+    @PermitAll
     public void accountCentre(@PathVariable Long memberId,
                               @RequestParam(value = "type", required = false, defaultValue = "") String type,
                               @RequestParam("sid") Long siteId,
@@ -48,6 +56,7 @@ public class MemberAccountController {
 
     @GetMapping(AccountLoginDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员登录页")
+    @PermitAll
     public void memberLogin(@RequestParam("sid") Long siteId,
                             @RequestParam("pp") String publishPipeCode,
                             @RequestParam(required = false, defaultValue = "false") Boolean preview,
@@ -60,6 +69,7 @@ public class MemberAccountController {
 
     @GetMapping(AccountRegisterDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员注册页")
+    @PermitAll
     public void memberRegister(@RequestParam("sid") Long siteId,
                             @RequestParam("pp") String publishPipeCode,
                             @RequestParam(required = false, defaultValue = "false") Boolean preview,
@@ -72,6 +82,7 @@ public class MemberAccountController {
 
     @GetMapping(AccountForgetPasswordDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员找回密码页")
+    @PermitAll
     public void memberResetPassword(@RequestParam("sid") Long siteId,
                                     @RequestParam("pp") String publishPipeCode,
                                     @RequestParam(required = false, defaultValue = "false") Boolean preview,
@@ -84,14 +95,20 @@ public class MemberAccountController {
 
     @GetMapping(AccountSettingDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员设置页")
+    @PermitAll
     public void accountSetting(@RequestParam Long sid,
                                @RequestParam String pp,
                                @RequestParam(required = false, defaultValue = "false") Boolean preview,
                                HttpServletResponse response) throws IOException {
 
         Map<String, String> parameters = ServletUtils.getParameters();
-        Long userId = WebFrameworkUtils.getLoginUserId();
-        parameters.put("memberId", userId.toString());
+        String token = ServletUtils.getCookie("Authorization");
+        Integer userType = UserTypeEnum.MEMBER.getValue();
+        LoginUser loginUser = authenticationFilter.buildLoginUserByToken(token, userType);
+        if (loginUser != null) {
+            parameters.put("memberId", loginUser.getId().toString());
+            TenantContextHolder.setTenantId(loginUser.getTenantId());
+        }
 
         this.dynamicPageService.generateDynamicPage(AccountSettingDynamicPageType.TYPE,
                 sid, pp, preview, parameters, response);
@@ -99,6 +116,7 @@ public class MemberAccountController {
 
     @GetMapping(AccountPasswordDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员修改密码页")
+    @PermitAll
     public void accountPassword(@RequestParam Long sid,
                                 @RequestParam String pp,
                                 @RequestParam(required = false, defaultValue = "false") Boolean preview,
@@ -116,6 +134,7 @@ public class MemberAccountController {
 
     @GetMapping(AccountBindEmailDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员绑定邮箱页")
+    @PermitAll
     public void accountChangeEmail(@RequestParam Long sid,
                                    @RequestParam String pp,
                                    @RequestParam(required = false, defaultValue = "false") Boolean preview,
@@ -133,6 +152,7 @@ public class MemberAccountController {
 
     @GetMapping(AccountContributeDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员投稿页")
+    @PermitAll
     public void accountContribute(@RequestParam Long sid,
                                   @RequestParam String pp,
                                   @RequestParam(value = "cid", required = false) Long contentId,

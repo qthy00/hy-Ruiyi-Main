@@ -33,9 +33,6 @@ public class CmsSiteSaveReqVO {
     @Schema(description = "站点LOGO")
     private String logo;
 
-    @Schema(description = "网站链接", example = "https://www.qthy.cc")
-    private String url;
-
     @Schema(description = "站点根目录")
     private String path;
 

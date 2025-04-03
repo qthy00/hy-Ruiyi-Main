@@ -4,8 +4,8 @@ package cn.iocoder.yudao.module.member.fixed;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.infra.api.config.ConfigApi;
 import cn.iocoder.yudao.module.member.config.MemberConfig;
+import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import cn.iocoder.yudao.module.system.fixed.FixedConfig;
-import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +28,7 @@ public class MemberResourcePrefix extends FixedConfig {
     public static String getValue() {
         String configValue = configApi.getConfigValueByKey(ID);
         if (StringUtils.isEmpty(configValue)) {
-            return SiteApiUrl.getValue() + MemberConfig.getResourcePrefix();
+            return BackendContext.getValue() + MemberConfig.getResourcePrefix();
         }
         return StringUtils.appendIfMissing(configValue, "/");
     }

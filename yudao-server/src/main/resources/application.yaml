@@ -266,6 +266,8 @@ yudao:
       - /admin-api/cms/preview/** # 预览 CMS 页面，无法携带租户编号
       - /admin-api/preview/** # 预览 CMS 页面，无法携带租户编号
       - /app-api/_search/**
+      - /app-api/account/**
+      - /app-api/dynamic/page/**
     ignore-tables:
       - system_tenant
       - system_tenant_package
@@ -310,6 +312,7 @@ yudao:
       - tmp_report_data_income
       - cms_catalog_content_stat
       - cms_user_content_stat
+      - cms_dynamic_page
     ignore-caches:
       - user_role_ids
       - permission_menu_ids

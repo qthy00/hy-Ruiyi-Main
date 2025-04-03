@@ -8,7 +8,7 @@ import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
 import cn.iocoder.yudao.module.cms.publish.strategies.ThreadPoolPublishStrategy;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
-import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
+import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import freemarker.cache.FileTemplateLoader;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -78,7 +78,7 @@ public class CmsConfig implements WebMvcConfigurer {
 
     public static String getResourcePreviewPrefix() {
         //后台访问地址+预览地址
-        return SiteApiUrl.getValue() + CmsCoreConstants.RESOURCE_PREVIEW_PREFIX;
+        return BackendContext.getValue() + CmsCoreConstants.RESOURCE_PREVIEW_PREFIX;
     }
 
     @Override

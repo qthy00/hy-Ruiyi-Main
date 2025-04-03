@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.member.utils;
 
 import cn.iocoder.yudao.module.member.config.MemberConfig;
 import cn.iocoder.yudao.module.member.fixed.MemberResourcePrefix;
-import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
+import cn.iocoder.yudao.module.system.fixed.BackendContext;
 
 /**
  * @author Lilia
@@ -13,7 +13,7 @@ public class MemberUtils {
 
     public static String getMemberResourcePrefix(boolean isPreview) {
         if (isPreview) {
-            return SiteApiUrl.getValue() + MemberConfig.getResourcePrefix();
+            return BackendContext.getValue() + MemberConfig.getResourcePrefix();
         }
         return MemberResourcePrefix.getValue();
     }

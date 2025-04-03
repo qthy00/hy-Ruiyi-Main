@@ -103,6 +103,11 @@ public class TemplateUtils {
      */
     public static final String TemplateVariable_OBJ_Link = "link";
 
+    /**
+     * 模板变量：站点域名
+     */
+    public static final String TemplateVariable_Domain = "domain";
+
 
 
     public static Long evalSiteId(Environment env) throws TemplateModelException {
@@ -182,6 +187,8 @@ public class TemplateUtils {
         context.getVariables().put(TemplateVariable_ResourcePrefix, resourcePrefix);
         // 站点API访问前缀
         context.getVariables().put(TemplateVariable_ApiPrefix, SiteApiUrlProperty.getValue(site, context.getPublishPipeCode()));
+        // 站点域名
+        context.getVariables().put(TemplateVariable_Domain, site.getUrl(context.getPublishPipeCode()));
         // 添加站点数据
         addSiteVariables(site, context);
     }

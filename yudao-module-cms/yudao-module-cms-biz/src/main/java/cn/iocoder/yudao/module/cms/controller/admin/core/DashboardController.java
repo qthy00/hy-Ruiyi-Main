@@ -7,15 +7,21 @@ import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsConfigurationDash
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.SiteStatVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.site.ISiteStatService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
@@ -39,16 +45,33 @@ public class DashboardController {
 
     private final ISiteStatService siteStatService;
 
+    private final CmsPublishPipeService publishPipeService;
+
     @GetMapping("/config")
     @Operation(summary = "获取CMS参数")
     public CommonResult<CmsConfigurationDashboardVO> getCmsConfiguration() {
+
         Long siteId = ServletUtils.getCurrentSite();
         CmsSiteDO site = siteService.getSite(siteId);
+        Map<String, String> urls = new HashMap<>();
+        publishPipeService.getPublishPipeList(siteId)
+                .forEach(pp -> {
+                   String url = site.getUrl(pp.getCode());
+                   if(StringUtils.isNotEmpty(url) && !"/".equals(url)){
+                       urls.put(pp.getName(), url);
+                   }
+                });
+
+        String result = urls.entrySet()
+                .stream()
+                .map(entry -> entry.getKey() + "：" + entry.getValue())
+                .collect(Collectors.joining("；"));
+
         CmsConfigurationDashboardVO vo = CmsConfigurationDashboardVO.builder()
                 .publishStrategy(publishStrategy.getId())
                 .resourceRoot(properties.getResourceRoot())
                 .siteName(site.getName())
-                .url(site.getUrl())
+                .url(result)
                 .build();
         return success(vo);
     }

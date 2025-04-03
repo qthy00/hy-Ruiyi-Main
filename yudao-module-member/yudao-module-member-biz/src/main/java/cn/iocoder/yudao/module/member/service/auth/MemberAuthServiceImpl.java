@@ -27,6 +27,7 @@ import cn.iocoder.yudao.module.system.enums.oauth2.OAuth2ClientConstants;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -85,9 +86,9 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         String userIp = getClientIP();
         smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_LOGIN.getScene(), userIp));
 
-        // 获得获得注册用户
-        //MemberUserDO user = userService.createUserIfAbsent(reqVO.getMobile(), userIp, getTerminal());
-        Map<String, Object> result = userService.createUserIfAbsentBak(reqVO.getMobile(), userIp, getTerminal());
+        // 获得注册用户
+        //MemberUserDO user = userService.createUserIfAbsentBak(reqVO.getMobile(), userIp, getTerminal());
+        Map<String, Object> result = userService.createUserIfAbsent(reqVO.getMobile(), userIp, getTerminal());
         boolean isNewUser = (boolean) result.get("isNewUser");
         MemberUserDO user = (MemberUserDO) result.get("user");
         Assert.notNull(user, "获取用户失败，结果为空");
@@ -145,9 +146,9 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         Assert.notNull(phoneNumberInfo, "获得手机信息失败，结果为空");
 
         // 获得获得注册用户
-        //MemberUserDO user = userService.createUserIfAbsent(phoneNumberInfo.getPurePhoneNumber(),
+        //MemberUserDO user = userService.createUserIfAbsentBak(phoneNumberInfo.getPurePhoneNumber(),
         //        getClientIP(), TerminalEnum.WECHAT_MINI_PROGRAM.getTerminal());
-        Map<String, Object> result  = userService.createUserIfAbsentBak(phoneNumberInfo.getPurePhoneNumber(),
+        Map<String, Object> result  = userService.createUserIfAbsent(phoneNumberInfo.getPurePhoneNumber(),
                 getClientIP(), TerminalEnum.WECHAT_MINI_PROGRAM.getTerminal());
         MemberUserDO user = (MemberUserDO) result.get("user");
         boolean isNewUser = (boolean) result.get("isNewUser");

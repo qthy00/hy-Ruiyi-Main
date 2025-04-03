@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.utils;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
-import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
+import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
@@ -76,7 +76,7 @@ public class CatalogUtils {
         if (isPreview) {
             String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getId(),
                     publishPipeCode, pageIndex);
-            return SiteApiUrl.getValue() + catalogPath;
+            return BackendContext.getValue() + catalogPath;
         }
         if (catalog.isStaticize()) {
             return site.getUrl(publishPipeCode) + catalog.getClassUrl();
@@ -94,7 +94,7 @@ public class CatalogUtils {
         if (isPreview) {
             String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getId(),
                     publishPipeCode, pageIndex);
-            return SiteApiUrl.getValue() + catalogPath + "&list=Y";
+            return BackendContext.getValue() + catalogPath + "&list=Y";
         }
         if (catalog.isStaticize()) {
             String link = site.getUrl(publishPipeCode) + catalog.getClassUrl();

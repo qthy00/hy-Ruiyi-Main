@@ -4,9 +4,9 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.dynamic.controller.admin.DynamicPageFrontController;
 import cn.iocoder.yudao.module.cms.dynamic.controller.admin.vo.CmsDynamicPagePageReqVO;
 import cn.iocoder.yudao.module.cms.dynamic.controller.admin.vo.CmsDynamicPageSaveReqVO;
+import cn.iocoder.yudao.module.cms.dynamic.controller.app.AppDynamicPageController;
 import cn.iocoder.yudao.module.cms.dynamic.dal.dataobject.CmsDynamicPageDO;
 import cn.iocoder.yudao.module.cms.dynamic.dal.mysql.CmsDynamicPageMapper;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
@@ -20,6 +20,7 @@ import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -48,7 +49,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @Validated
 @Slf4j
 @RequiredArgsConstructor
-public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
+public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, CommandLineRunner {
 
     
     private final CmsSiteService siteService;
@@ -67,15 +68,16 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
 
     @Override
     public Long createDynamicPage(CmsDynamicPageSaveReqVO createReqVO) {
-        if (createReqVO.getPath().startsWith("/")) {
-            createReqVO.setPath(createReqVO.getPath().substring(1));
-        }
         // 插入
         CmsDynamicPageDO dynamicPage = BeanUtils.toBean(createReqVO, CmsDynamicPageDO.class);
+        if (createReqVO.getPath().startsWith("/")) {
+            dynamicPage.setPath(createReqVO.getPath().substring(1));
+        }
         checkDynamicPage(dynamicPage);
+        dynamicPage.setId(IdUtils.getSnowflakeId());
         dynamicPageMapper.insert(dynamicPage);
 
-
+        registerDynamicPageMapping(dynamicPage);
         // 返回
         return dynamicPage.getId();
     }
@@ -88,12 +90,19 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
     @Override
     public void updateDynamicPage(CmsDynamicPageSaveReqVO updateReqVO) {
         // 校验存在
-        validateDynamicPageExists(updateReqVO.getId());
+        CmsDynamicPageDO dynamicPage = getDynamicPage(updateReqVO.getId());
         // 更新
         CmsDynamicPageDO updateObj = BeanUtils.toBean(updateReqVO, CmsDynamicPageDO.class);
+        if (updateReqVO.getPath().startsWith("/")) {
+            updateObj.setPath(updateReqVO.getPath().substring(1));
+        }
         checkDynamicPage(updateObj);
-
         dynamicPageMapper.updateById(updateObj);
+        // 路径修改后需要重新注册
+        if(!Objects.equals(dynamicPage.getPath(), updateObj.getPath())){
+            unregisterDynamicPageMapping(dynamicPage);
+            registerDynamicPageMapping(updateObj);
+        }
     }
 
     @Override
@@ -108,38 +117,16 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
 
     }
 
-    private final void unregisterDynamicPageMapping(CmsDynamicPageDO dynamicPage) {
-        try {
-            RequestMappingInfo.Builder builder = RequestMappingInfo
-                    .paths(dynamicPage.getPath())
-                    .methods(RequestMethod.GET)
-                    .mappingName(dynamicPage.getCode());
-            RequestMappingInfo mappingInfo = builder.options(dynamicPageRequestMapping.getBuilderConfiguration()).build();
 
-            dynamicPageRequestMapping.unregisterMapping(mappingInfo);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
 
-    private final void validateDynamicPageExists(Long id) {
-        if (dynamicPageMapper.selectById(id) == null) {
-            throw exception(DYNAMIC_PAGE_NOT_EXISTS);
-        }
-    }
 
-    private final CmsDynamicPageDO validateDynamicPage(Long id) {
+    @Override
+    public CmsDynamicPageDO getDynamicPage(Long id) {
         CmsDynamicPageDO pageDO = dynamicPageMapper.selectById(id);
         if (pageDO == null) {
             throw exception(DYNAMIC_PAGE_NOT_EXISTS);
         }
-
         return pageDO;
-    }
-
-    @Override
-    public CmsDynamicPageDO getDynamicPage(Long id) {
-        return dynamicPageMapper.selectById(id);
     }
 
     @Override
@@ -174,9 +161,9 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
             // 模板ID = 通道:站点目录:模板文件名
             String templateKey = SiteUtils.getTemplateKey(site.getPath(), publishPipeCode, templatePath);
             TemplateContext templateContext = new TemplateContext(templateKey, preview, publishPipeCode);
-            // init template datamode
+            // init template data mode
             TemplateUtils.initGlobalVariables(site, templateContext);
-            // init templateType data to datamode
+            // init templateType data to data mode
             templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, parameters);
             // 动态页面自定义数据
             if (Objects.nonNull(dynamicPage.getInitDataTypes())) {
@@ -197,33 +184,37 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
 
 
 
-    private final void checkDynamicPage(CmsDynamicPageDO dynamicPage) {
-        Long count = dynamicPageMapper.selectCount(dynamicPage);
+    private void checkDynamicPage(CmsDynamicPageDO dynamicPage) {
+        Long count = dynamicPageMapper.selectCount(new LambdaQueryWrapperX<CmsDynamicPageDO>()
+                .and(q -> q
+                        .eq(CmsDynamicPageDO::getPath, dynamicPage.getPath())
+                        .or().eq(CmsDynamicPageDO::getCode, dynamicPage.getCode()))
+                .ne(IdUtils.validate(dynamicPage.getId()), CmsDynamicPageDO::getId, dynamicPage.getId()));
         if(count > 0){
-            throw exception(DYNAMIC_PAGE_DATA_CONFLICT,dynamicPage.getPath() + "||" + dynamicPage.getPath());
+            throw exception(DYNAMIC_PAGE_DATA_CONFLICT,dynamicPage.getPath() + "||" + dynamicPage.getCode());
         }
         // 校验路径是冲突
         if (!IdUtils.validate(dynamicPage.getId())) {
             for (RequestMappingHandlerMapping mapping : allRequestMapping) {
                 Set<RequestMappingInfo> requestMappingInfos = mapping.getHandlerMethods().keySet();
                 for (RequestMappingInfo requestMappingInfo : requestMappingInfos) {
-                    if(requestMappingInfo.getPatternValues().contains(dynamicPage.getPath())){
-                        throw exception(DYNAMIC_PAGE_MAP_CONFLICT,dynamicPage.getPath() );
+                    if(requestMappingInfo.getPatternValues().contains(DYNAMIC_PATH_PREFIX + dynamicPage.getPath())){
+                        throw exception(DYNAMIC_PAGE_MAP_CONFLICT, dynamicPage.getPath() );
                     }
                 }
             }
         }
     }
 
-    private final void registerDynamicPageMapping(CmsDynamicPageDO dynamicPage) {
+    private void registerDynamicPageMapping(CmsDynamicPageDO dynamicPage) {
         try {
             RequestMappingInfo.Builder builder = RequestMappingInfo
-                    .paths(dynamicPage.getPath())
+                    .paths(DYNAMIC_PATH_PREFIX + dynamicPage.getPath())
                     .methods(RequestMethod.GET)
                     .mappingName(dynamicPage.getCode());
             RequestMappingInfo mappingInfo = builder.options(dynamicPageRequestMapping.getBuilderConfiguration()).build();
 
-            DynamicPageFrontController handler = SpringUtils.getBean(DynamicPageFrontController.class);
+            AppDynamicPageController handler = SpringUtils.getBean(AppDynamicPageController.class);
             Optional<Method> opt = Arrays.stream(handler.getClass().getMethods())
                     .filter(method -> method.getName().equals("handleDynamicPageRequest")).findFirst();
             opt.ifPresent(method -> this.dynamicPageRequestMapping.registerMapping(mappingInfo, handler, method));
@@ -232,8 +223,21 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
         }
     }
 
+    private void unregisterDynamicPageMapping(CmsDynamicPageDO dynamicPage) {
+        try {
+            RequestMappingInfo.Builder builder = RequestMappingInfo
+                    .paths(DYNAMIC_PATH_PREFIX + dynamicPage.getPath())
+                    .methods(RequestMethod.GET)
+                    .mappingName(dynamicPage.getCode());
+            RequestMappingInfo mappingInfo = builder.options(dynamicPageRequestMapping.getBuilderConfiguration()).build();
 
-    private final void catchException(String redirectLink, HttpServletResponse response, Exception e) throws IOException {
+            dynamicPageRequestMapping.unregisterMapping(mappingInfo);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void catchException(String redirectLink, HttpServletResponse response, Exception e) throws IOException {
         if (log.isDebugEnabled()) {
             e.printStackTrace(response.getWriter());
         } else {
@@ -275,5 +279,13 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService {
         return dynamicPageMapper.selectCount(CmsDynamicPageDO::getPath,path);
     }
 
+    @Override
+    public void run(String... args) throws Exception {
+        // 初始化DynamicPageRequestMapping
+        this.dynamicPageMapper.selectList().forEach(dynamicPage -> {
+            dynamicPageHelper.updateCache(dynamicPage);
 
+            this.registerDynamicPageMapping(dynamicPage);
+        });
+    }
 }

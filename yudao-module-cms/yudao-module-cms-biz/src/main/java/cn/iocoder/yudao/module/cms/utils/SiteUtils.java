@@ -6,8 +6,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Site;
+import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Value;
 
 /**
  * @author Lilia
@@ -16,9 +16,6 @@ import org.springframework.beans.factory.annotation.Value;
  **/
 
 public class SiteUtils {
-
-    @Value("${qthy.cms.backend-url}")
-    private static String backendUrl;
 
     /**
      * 获取站点指定发布通道根目录路径，静态化文件目录
@@ -106,7 +103,7 @@ public class SiteUtils {
         if (isPreview) {
             String previewPath = IInternalDataType.getPreviewPath(InternalDataType_Site.ID,
                     site.getId(), publishPipeCode);
-            return backendUrl + previewPath;
+            return BackendContext.getValue() + previewPath;
         }
         return site.getUrl(publishPipeCode);
     }

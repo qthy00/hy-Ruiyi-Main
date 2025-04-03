@@ -88,6 +88,8 @@
         <ik-analyzer.version>9.0.0</ik-analyzer.version>
         <jave.version>3.4.0</jave.version>
         <yitter.version>1.0.6</yitter.version>
+        <!-- freemarker -->
+        <freemarker.version>2.3.33</freemarker.version>
 
     </properties>
 
@@ -697,6 +699,12 @@
                 <groupId>com.github.yitter</groupId>
                 <artifactId>yitter-idgenerator</artifactId>
                 <version>${yitter.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.freemarker</groupId>
+                <artifactId>freemarker</artifactId>
+                <version>${freemarker.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

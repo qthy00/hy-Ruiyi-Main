@@ -64,13 +64,15 @@ public class MemberUserDAO {
             memberCache.setAvatar(member.getAvatar());
             memberCache.setSlogan(member.getSlogan());
             MemberStatDataDO data = statDataMapper.selectById(memberId);
-            memberStatDataTypes.values().forEach(memberStatData -> {
-                Integer value = data.getValue(memberStatData.getField());
-                if (value == null) {
-                    value = 0;
-                }
-                memberCache.getStat().put(memberStatData.getType(), value);
-            });
+            if(data != null) {
+                memberStatDataTypes.values().forEach(memberStatData -> {
+                    Integer value = data.getValue(memberStatData.getField());
+                    if (value == null) {
+                        value = 0;
+                    }
+                    memberCache.getStat().put(memberStatData.getType(), value);
+                });
+            }
             set(memberId, memberCache);
             return memberCache;
         }

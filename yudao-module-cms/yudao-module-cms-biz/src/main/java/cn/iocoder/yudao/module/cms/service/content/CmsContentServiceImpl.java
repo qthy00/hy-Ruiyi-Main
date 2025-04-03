@@ -6,7 +6,7 @@ import cn.iocoder.yudao.module.cms.fixed.ContentOpType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.utils.ContentLogUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
-import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
+import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
@@ -27,7 +27,6 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import jakarta.servlet.ServletConfig;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -61,20 +60,16 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     private final CmsContentMapper contentMapper;
 
-
     private final CmsSiteService siteService;
 
-
     private final CmsColumnService catalogService;
-
 
     private final CmsPublishPipeService publishPipeService;
 
     private final AsyncTaskManager asyncTaskManager;
 
-
     private final CmsContentDAO dao;
-    private final ServletConfig servletConfig;
+
 
 
     @Override
@@ -162,7 +157,7 @@ public class CmsContentServiceImpl implements CmsContentService {
         if (isPreview) {
             String previewPath = IInternalDataType.getPreviewPath(InternalDataType_Content.ID, content.getId(),
                     publishPipeCode, pageIndex);
-            return SiteApiUrl.getValue() + previewPath;
+            return BackendContext.getValue() + previewPath;
         }
         CmsSiteDO site = siteService.getSite(content.getSiteId());
         CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());

@@ -3,18 +3,25 @@ package cn.iocoder.yudao.module.member.controller.app.auth;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.security.config.SecurityProperties;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
+import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dto.MemberMenuVO;
 import cn.iocoder.yudao.module.member.service.auth.MemberAuthService;
+import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
+import cn.iocoder.yudao.module.member.utils.MemberUtils;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialWxJsapiSignatureRespDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,24 +30,54 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.AUTH_NOT_LOGIN;
 
 @Tag(name = "用户 APP - 认证")
 @RestController
 @RequestMapping("/member/auth")
 @Validated
 @Slf4j
+@RequiredArgsConstructor
 public class AppAuthController {
 
-    @Resource
-    private MemberAuthService authService;
 
-    @Resource
-    private SocialClientApi socialClientApi;
+    private final MemberAuthService authService;
 
-    @Resource
-    private SecurityProperties securityProperties;
+    private final SocialClientApi socialClientApi;
+
+    private final SecurityProperties securityProperties;
+
+    private final MemberStatDataService memberStatDataService;
+
+
+    @PermitAll
+    @GetMapping("/is_login")
+    public CommonResult<MemberCacheVO> checkLogin(@RequestParam(required = false, defaultValue = "false") Boolean preview) {
+        Long userId = getLoginUserId();
+        if (!IdUtils.validate(userId)) {
+            throw exception(AUTH_NOT_LOGIN);
+        }
+        MemberCacheVO memberCache = memberStatDataService.getMemberCache(userId);
+        if (StringUtils.isNotEmpty(memberCache.getAvatar())) {
+            memberCache.setAvatar(MemberUtils.getMemberResourcePrefix(preview) + memberCache.getAvatar());
+        }
+        if (StringUtils.isNotEmpty(memberCache.getCover())) {
+            memberCache.setAvatar(MemberUtils.getMemberResourcePrefix(preview) + memberCache.getCover());
+        }
+        if (memberCache.getMenus().isEmpty()) {
+            memberCache.getMenus().add(new MemberMenuVO("账号信息", "account/setting"));
+            memberCache.getMenus().add(new MemberMenuVO("修改密码", "account/password"));
+            memberCache.getMenus().add(new MemberMenuVO("文章投稿", "account/contribute"));
+        }
+        return success(memberCache);
+    }
+
+
+
 
     @PostMapping("/login")
     @Operation(summary = "使用手机 + 密码登录")
@@ -48,6 +85,7 @@ public class AppAuthController {
     public CommonResult<AppAuthLoginRespVO> login(@RequestBody @Valid AppAuthLoginReqVO reqVO) {
         return success(authService.login(reqVO));
     }
+
 
     @PostMapping("/logout")
     @Operation(summary = "登出系统")
