@@ -75,5 +75,7 @@ public interface ErrorCodeConstants {
     ErrorCode UNSUPPORTED_LEVEL_TYPE = new ErrorCode(1_004_015_004, "不支持的等级类型：{}");
 
 
+    ErrorCode MEMBER_VIP_NOT_EXISTS = new ErrorCode(1_004_016_001, "会员VIP管理不存在");
+    ErrorCode MEMBER_VIP_TYPE_NOT_EXISTS = new ErrorCode(1_004_016_002, "会员VIP类型不存在");
 
 }

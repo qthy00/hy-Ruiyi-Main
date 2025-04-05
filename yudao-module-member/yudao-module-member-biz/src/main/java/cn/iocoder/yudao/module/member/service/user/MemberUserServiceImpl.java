@@ -9,13 +9,20 @@ import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserPageReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserRespVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserUpdateReqVO;
 import cn.iocoder.yudao.module.member.controller.app.user.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
 import cn.iocoder.yudao.module.member.convert.user.MemberUserConvert;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
+import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipDO;
+import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipTypeDO;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
+import cn.iocoder.yudao.module.member.fixed.MemberVipType;
 import cn.iocoder.yudao.module.member.mq.producer.user.MemberUserProducer;
+import cn.iocoder.yudao.module.member.service.vip.MemberVipService;
+import cn.iocoder.yudao.module.member.service.vip.MemberVipTypeService;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.module.system.api.sms.SmsCodeApi;
 import cn.iocoder.yudao.module.system.api.sms.dto.code.SmsCodeUseReqDTO;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
@@ -65,6 +72,12 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Resource
     private MemberUserProducer memberUserProducer;
+
+    @Resource
+    private MemberVipService memberVipService;
+
+    @Resource
+    private MemberVipTypeService vipTypeService;
 
     @Override
     public MemberUserDO getUserByMobile(String mobile) {
@@ -155,6 +168,27 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Override
     public MemberUserDO getUser(Long id) {
         return memberUserMapper.selectById(id);
+    }
+
+    @Override
+    public MemberUserRespVO getRespUser(Long id) {
+        MemberUserDO user = memberUserMapper.selectById(id);
+        MemberUserRespVO respVO = MemberUserConvert.INSTANCE.convert03(user);
+        if (respVO != null) {
+            // 设置会员VIP类型和到期时间
+            MemberVipDO vipInfo = memberVipService.getVipInfoByUserId(id);
+            if(vipInfo != null){
+                MemberVipTypeDO vipType = vipTypeService.getVipType(vipInfo.getType());
+                if(vipType != null){
+                    respVO.setVipLabel(vipType.getName());
+                    respVO.setVipId(vipType.getId());
+                    respVO.setVipExpireTime(vipInfo.getEndTime());
+                }
+            }else{
+                respVO.setVipLabel("普通会员");
+            }
+        }
+        return respVO;
     }
 
     @Override
@@ -272,14 +306,16 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(MemberUserUpdateReqVO updateReqVO) {
+
         // 校验存在
         validateUserExists(updateReqVO.getId());
         // 校验手机唯一
         validateMobileUnique(updateReqVO.getId(), updateReqVO.getMobile());
-
         // 更新
         MemberUserDO updateObj = MemberUserConvert.INSTANCE.convert(updateReqVO);
         memberUserMapper.updateById(updateObj);
+        // 更新VIP信息
+        memberVipService.UpdateVipInfo(updateReqVO.getId(), updateReqVO.getVipId());
     }
 
     @VisibleForTesting

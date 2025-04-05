@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.member.service.dynamicPage;
 
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
-import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_AccountCentreTemplate;
+import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_MemberCenterTemplate;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 
@@ -10,7 +10,6 @@ import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.utils.MemberUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Component;
@@ -25,16 +24,11 @@ import java.util.Objects;
  * @date 2025/3/8 05:32
  **/
 @RequiredArgsConstructor
-@Component(CmsDynamicPageTypeService.BEAN_PREFIX + AccountCentreDynamicPageType.TYPE)
-public class AccountCentreDynamicPageType implements CmsDynamicPageTypeService {
-    public static final String TYPE = "AccountCentre";
+@Component(CmsDynamicPageTypeService.BEAN_PREFIX + MemberCenterDynamicPageType.TYPE)
+public class MemberCenterDynamicPageType implements CmsDynamicPageTypeService {
+    public static final String TYPE = "MemberCenter";
 
     public static final String REQUEST_PATH = "account/{memberId}";
-
-    @PostConstruct
-    public void init() {
-        System.out.println("✅ AccountCentreDynamicPageType 已成功被 Spring 容器管理！");
-    }
 
     public static final List<RequestArg> REQUEST_ARGS =  List.of(
             REQUEST_ARG_SITE_ID,
@@ -52,7 +46,7 @@ public class AccountCentreDynamicPageType implements CmsDynamicPageTypeService {
 
     @Override
     public String getName() {
-        return "会员个人中心页";
+        return "个人中心页";
     }
 
     @Override
@@ -67,16 +61,23 @@ public class AccountCentreDynamicPageType implements CmsDynamicPageTypeService {
 
     @Override
     public String getPublishPipeKey() {
-        return PublishPipeProp_AccountCentreTemplate.KEY;
+        return PublishPipeProp_MemberCenterTemplate.KEY;
     }
 
     @Override
     public void validate(Map<String, String> parameters) {
         Long memberId = MapUtils.getLong(parameters, "memberId");
-
+        Long userId = MapUtils.getLong(parameters, "userId");
         MemberCacheVO member = this.memberStatDataService.getMemberCache(memberId);
         if (Objects.isNull(member)) {
             throw new RuntimeException("Member not found: " + memberId);
+        }
+
+        if(!Objects.equals(userId, memberId)){
+            MemberCacheVO user = this.memberStatDataService.getMemberCache(userId);
+            if (Objects.isNull(user)) {
+                throw new RuntimeException("User not found: " + userId);
+            }
         }
     }
 
@@ -84,8 +85,11 @@ public class AccountCentreDynamicPageType implements CmsDynamicPageTypeService {
     public void initTemplateData(Map<String, String> parameters, TemplateContext templateContext) {
         Long siteId = MapUtils.getLong(parameters, "sid");
         Long memberId = MapUtils.getLong(parameters, "memberId");
+        Long userId = MapUtils.getLong(parameters, "userId");
         MemberCacheVO member = this.memberStatDataService.getMemberCache(memberId);
+        MemberCacheVO user = this.memberStatDataService.getMemberCache(userId);
         templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER, member);
+        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_USER, user);
         templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX,
                 MemberUtils.getMemberResourcePrefix(templateContext.isPreview()));
         templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, parameters);

@@ -69,9 +69,9 @@ public class DynamicsPageService {
             // 模板ID = 通道:站点目录:模板文件名
             String templateKey = SiteUtils.getTemplateKey(site.getPath(), publishPipeCode, template);
             TemplateContext templateContext = new TemplateContext(templateKey, preview, publishPipeCode);
-            // init template datamode
+            // init template data mode
             TemplateUtils.initGlobalVariables(site, templateContext);
-            // init templateType data to datamode
+            // init templateType data to data mode
             templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, parameters);
             dpt.initTemplateData(parameters, templateContext);
             // staticize

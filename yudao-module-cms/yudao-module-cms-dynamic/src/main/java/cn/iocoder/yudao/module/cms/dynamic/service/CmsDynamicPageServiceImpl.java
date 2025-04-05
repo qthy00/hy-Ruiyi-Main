@@ -156,7 +156,6 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
         long s = System.currentTimeMillis();
         try {
             // TODO 校验输入参数
-
             // 生成静态页面
             // 模板ID = 通道:站点目录:模板文件名
             String templateKey = SiteUtils.getTemplateKey(site.getPath(), publishPipeCode, templatePath);
@@ -165,6 +164,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
             TemplateUtils.initGlobalVariables(site, templateContext);
             // init templateType data to data mode
             templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, parameters);
+
             // 动态页面自定义数据
             if (Objects.nonNull(dynamicPage.getInitDataTypes())) {
                 dynamicPage.getInitDataTypes().forEach(initDataType -> {

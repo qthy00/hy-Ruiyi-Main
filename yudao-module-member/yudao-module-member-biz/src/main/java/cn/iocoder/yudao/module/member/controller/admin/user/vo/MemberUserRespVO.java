@@ -49,4 +49,12 @@ public class MemberUserRespVO extends MemberUserBaseVO {
     @Schema(description = "用户经验值", requiredMode  = Schema.RequiredMode.REQUIRED, example = "200")
     private Integer experience;
 
+    @Schema(description = "VIP类型ID", example = "1")
+    private Long vipId;
+
+    @Schema(description = "VIP标签", example = "免费")
+    private String vipLabel;
+
+    @Schema(description = "VIP到期时间")
+    private LocalDateTime vipExpireTime;
 }

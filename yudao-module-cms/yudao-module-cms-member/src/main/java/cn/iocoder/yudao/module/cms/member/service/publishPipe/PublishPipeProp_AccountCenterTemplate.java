@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.cms.member.service.publishPipe;
 
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
-import jakarta.annotation.PostConstruct;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Component;
 
@@ -11,14 +10,15 @@ import java.util.Objects;
 
 /**
  * @author Lilia
- * @Description 个人中心页模板
- * @date 2025/3/8 02:29
+ * @Description
+ * @date 2025/4/4 14:31
  **/
-@Component(CmsPublishPipeProp.BEAN_PREFIX + PublishPipeProp_AccountCentreTemplate.KEY)
-public class PublishPipeProp_AccountCentreTemplate implements CmsPublishPipeProp {
-    public static final String KEY = "accountCentreTemplate";
+@Component(CmsPublishPipeProp.BEAN_PREFIX + PublishPipeProp_AccountCenterTemplate.KEY)
+public class PublishPipeProp_AccountCenterTemplate implements CmsPublishPipeProp{
 
-    static final String DEFAULT_VALUE = "account/account_centre.template.html";
+    public static final String KEY = "accountCenterTemplate";
+
+    static final String DEFAULT_VALUE = "account/account_center.template.html";
 
     @Override
     public String getKey() {
@@ -27,12 +27,12 @@ public class PublishPipeProp_AccountCentreTemplate implements CmsPublishPipeProp
 
     @Override
     public String getName() {
-        return "个人中心页模板";
+        return "会员中心页模板";
     }
 
     @Override
-    public List<PublishPipePropUseType> getUseTypes() {
-        return List.of(PublishPipePropUseType.Site);
+    public List<CmsPublishPipeProp.PublishPipePropUseType> getUseTypes() {
+        return List.of(CmsPublishPipeProp.PublishPipePropUseType.Site);
     }
 
     @Override

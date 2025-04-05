@@ -17,6 +17,11 @@ public interface CmsMemberConstants {
     String TEMPLATE_VARIABLE_MEMBER = "Member";
 
     /**
+     * 模板变量：用户信息
+     */
+    String TEMPLATE_VARIABLE_USER = "User";
+
+    /**
      * 模板变量：会员资源前缀
      */
     String TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX = "MemberResourcePrefix";

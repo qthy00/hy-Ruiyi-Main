@@ -35,10 +35,27 @@ public class MemberAccountController {
 
     private final TokenAuthenticationFilter authenticationFilter;
 
-    @GetMapping(AccountCentreDynamicPageType.REQUEST_PATH)
-    @Operation(summary = "会员个人中心页")
+    @GetMapping(AccountCenterDynamicPageType.REQUEST_PATH)
+    @Operation(summary = "会员中心页")
     @PermitAll
-    public void accountCentre(@PathVariable Long memberId,
+    public void accountCentre(@RequestParam("sid") Long siteId,
+                              @RequestParam("pp") String publishPipeCode,
+                              @RequestParam(required = false, defaultValue = "false") Boolean preview,
+                              HttpServletResponse response)
+            throws IOException {
+
+        Map<String, String> parameters = ServletUtils.getParameters();
+        String memberId = getMemberId();
+        parameters.put("memberId", memberId);
+        this.dynamicPageService.generateDynamicPage(AccountCenterDynamicPageType.TYPE,
+                siteId, publishPipeCode, preview, parameters, response);
+    }
+    
+    
+    @GetMapping(MemberCenterDynamicPageType.REQUEST_PATH)
+    @Operation(summary = "个人中心页")
+    @PermitAll
+    public void memberCentre(@PathVariable Long memberId,
                               @RequestParam(value = "type", required = false, defaultValue = "") String type,
                               @RequestParam("sid") Long siteId,
                               @RequestParam("pp") String publishPipeCode,
@@ -49,8 +66,10 @@ public class MemberAccountController {
 
         Map<String, String> parameters = ServletUtils.getParameters();
         parameters.put("memberId", memberId.toString());
+        String userId = getMemberId();
+        parameters.put("userId", userId);
 
-        this.dynamicPageService.generateDynamicPage(AccountCentreDynamicPageType.TYPE,
+        this.dynamicPageService.generateDynamicPage(MemberCenterDynamicPageType.TYPE,
                 siteId, publishPipeCode, preview, parameters, response);
     }
 
@@ -102,17 +121,13 @@ public class MemberAccountController {
                                HttpServletResponse response) throws IOException {
 
         Map<String, String> parameters = ServletUtils.getParameters();
-        String token = ServletUtils.getCookie("Authorization");
-        Integer userType = UserTypeEnum.MEMBER.getValue();
-        LoginUser loginUser = authenticationFilter.buildLoginUserByToken(token, userType);
-        if (loginUser != null) {
-            parameters.put("memberId", loginUser.getId().toString());
-            TenantContextHolder.setTenantId(loginUser.getTenantId());
-        }
-
+        String memberId = getMemberId();
+        parameters.put("memberId", memberId);
         this.dynamicPageService.generateDynamicPage(AccountSettingDynamicPageType.TYPE,
                 sid, pp, preview, parameters, response);
     }
+
+
 
     @GetMapping(AccountPasswordDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员修改密码页")
@@ -124,8 +139,8 @@ public class MemberAccountController {
             throws IOException {
 
         Map<String, String> parameters = ServletUtils.getParameters();
-        Long userId = WebFrameworkUtils.getLoginUserId();
-        parameters.put("memberId", userId.toString());
+        String memberId = getMemberId();
+        parameters.put("memberId", memberId);
 
         this.dynamicPageService.generateDynamicPage(AccountPasswordDynamicPageType.TYPE,
                 sid, pp, preview, parameters, response);
@@ -142,8 +157,8 @@ public class MemberAccountController {
             throws IOException {
 
         Map<String, String> parameters = ServletUtils.getParameters();
-        Long userId = WebFrameworkUtils.getLoginUserId();
-        parameters.put("memberId", userId.toString());
+        String memberId = getMemberId();
+        parameters.put("memberId", memberId);
 
         this.dynamicPageService.generateDynamicPage(AccountBindEmailDynamicPageType.TYPE,
                 sid, pp, preview, parameters, response);
@@ -161,11 +176,23 @@ public class MemberAccountController {
             throws IOException {
 
         Map<String, String> parameters = ServletUtils.getParameters();
-        Long userId = WebFrameworkUtils.getLoginUserId();
-        parameters.put("memberId", userId.toString());
+        String memberId = getMemberId();
+        parameters.put("memberId", memberId);
 
         this.dynamicPageService.generateDynamicPage(AccountContributeDynamicPageType.TYPE,
                 sid, pp, preview, parameters, response);
+    }
+
+
+    private String getMemberId() {
+        String token = ServletUtils.getCookie("Authorization");
+        Integer userType = UserTypeEnum.MEMBER.getValue();
+        LoginUser loginUser = authenticationFilter.buildLoginUserByToken(token, userType);
+        if (loginUser != null) {
+            TenantContextHolder.setTenantId(loginUser.getTenantId());
+            return loginUser.getId().toString();
+        }
+        return null;
     }
 }
 

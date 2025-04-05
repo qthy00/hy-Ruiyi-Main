@@ -17,4 +17,7 @@ public class MemberUserUpdateReqVO extends MemberUserBaseVO {
     @NotNull(message = "编号不能为空")
     private Long id;
 
+    @Schema(description = "vip类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    private Long vipId;
+
 }

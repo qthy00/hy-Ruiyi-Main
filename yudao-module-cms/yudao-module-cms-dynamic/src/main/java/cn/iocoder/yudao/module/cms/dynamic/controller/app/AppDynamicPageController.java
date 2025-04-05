@@ -55,6 +55,9 @@ public class AppDynamicPageController {
 		Long siteId = MapUtils.getLong(parameters, "sid", 0L);
 		String publishPipeCode = parameters.get("pp");
 		boolean preview = MapUtils.getBoolean(parameters, "preview", false);
+
+
+
 		this.dynamicPageService.generateDynamicPage(newStr,
 				siteId, publishPipeCode, preview, parameters, response);
 	}
