@@ -3,10 +3,7 @@ package cn.iocoder.yudao.module.staticize.config;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.staticize.config.properties.FreeMarkerProperties;
-import freemarker.cache.FileTemplateLoader;
-import freemarker.cache.MruCacheStorage;
-import freemarker.cache.MultiTemplateLoader;
-import freemarker.cache.TemplateLoader;
+import freemarker.cache.*;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateExceptionHandler;
 import org.apache.commons.lang3.StringUtils;
@@ -53,11 +50,12 @@ public class FreeMarkerConfig {
                 templateLoaders.toArray(TemplateLoader[]::new));
         cfg.setTemplateLoader(multiTemplateLoader);
         cfg.setTemplateExceptionHandler(TemplateExceptionHandler.HTML_DEBUG_HANDLER);
-        // 默认模板缓存策略：Most recently use cache.
+        // TODO 默认模板缓存策略：Most recently use cache.
         // 缓存分两级，强引用->弱引用，强引用数达到上限则会将使用次数更少的转移到弱引用缓存，强引用不会被JVM释放，弱引用则相反。
         // 默认设置：strongSizeLimit = 100，softSizeLimit = 1000
-        cfg.setCacheStorage(new MruCacheStorage(properties.getMruCache().getStrongSizeLimit(),
-                properties.getMruCache().getSoftSizeLimit()));
+        //cfg.setCacheStorage(new MruCacheStorage(properties.getMruCache().getStrongSizeLimit(),
+        //        properties.getMruCache().getSoftSizeLimit()));
+        cfg.setCacheStorage(new freemarker.cache.NullCacheStorage());
         cfg.setNumberFormat("0.##");
         // settings
         if (Objects.nonNull(properties.getSettings()) && !properties.getSettings().isEmpty()) {

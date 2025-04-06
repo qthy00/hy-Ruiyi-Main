@@ -6,7 +6,6 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.security.core.LoginUser;
 import cn.iocoder.yudao.framework.security.core.filter.TokenAuthenticationFilter;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
-import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.member.service.dynamicPage.*;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.DynamicsPageService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Objects;
 
 
 @Tag(name = "用户APP - 会员个人中心")
@@ -43,8 +43,9 @@ public class MemberAccountController {
                               @RequestParam(required = false, defaultValue = "false") Boolean preview,
                               HttpServletResponse response)
             throws IOException {
-
         Map<String, String> parameters = ServletUtils.getParameters();
+        String requestURI = Objects.requireNonNull(ServletUtils.getRequest()).getRequestURI();
+        parameters.put("uri", requestURI);
         String memberId = getMemberId();
         parameters.put("memberId", memberId);
         this.dynamicPageService.generateDynamicPage(AccountCenterDynamicPageType.TYPE,
@@ -63,8 +64,9 @@ public class MemberAccountController {
                               @RequestParam(required = false, defaultValue = "false") Boolean preview,
                               HttpServletResponse response)
             throws IOException {
-
         Map<String, String> parameters = ServletUtils.getParameters();
+        String requestURI = Objects.requireNonNull(ServletUtils.getRequest()).getRequestURI();
+        parameters.put("uri", requestURI);
         parameters.put("memberId", memberId.toString());
         String userId = getMemberId();
         parameters.put("userId", userId);

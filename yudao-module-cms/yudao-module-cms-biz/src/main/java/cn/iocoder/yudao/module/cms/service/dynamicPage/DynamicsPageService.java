@@ -78,7 +78,8 @@ public class DynamicsPageService {
             this.staticizeService.process(templateContext, response.getWriter());
             log.debug("动态模板解析，耗时：{} ms", System.currentTimeMillis() - s);
         } catch (Exception e) {
-            this.catchException(SiteUtils.getSiteLink(site, publishPipeCode, preview), response, e);
+            throw new RuntimeException(e);
+            //this.catchException(SiteUtils.getSiteLink(site, publishPipeCode, preview), response, e);
         }
     }
 

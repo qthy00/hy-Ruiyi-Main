@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 用户信息 Response DTO
@@ -26,6 +27,18 @@ public class MemberUserRespDTO {
      * 用户昵称
      */
     private String nickname;
+    private String name;
+    private Integer sex;
+    private Long areaId;
+    private String areaName;
+    private LocalDateTime birthday;
+    private String mark;
+    private List<Long> tagIds;
+    private Long groupId;
+    private String groupName;
+    private String registerIp;
+    private String loginIp;
+    private LocalDateTime loginDate;
     /**
      * 帐号状态
      *
@@ -46,15 +59,23 @@ public class MemberUserRespDTO {
     private LocalDateTime createTime;
 
     // ========== 其它信息 ==========
+    private Integer totalPoint;
+    private List<String> tagNames;
 
+    private Integer experience;
     /**
      * 会员级别编号
      */
     private Long levelId;
+    private String levelName;
 
     /**
      * 积分
      */
     private Integer point;
+
+    private Long vipId;
+    private String vipLabel;
+    private LocalDateTime vipExpireTime;
 
 }

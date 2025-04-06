@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.pay.api.wallet;
 
 import cn.iocoder.yudao.module.pay.api.wallet.dto.PayWalletAddBalanceReqDTO;
+import cn.iocoder.yudao.module.pay.api.wallet.dto.PayWalletRespDTO;
 
 /**
  * 钱包 API 接口
@@ -16,4 +17,5 @@ public interface PayWalletApi {
      */
     void addWalletBalance(PayWalletAddBalanceReqDTO reqDTO);
 
+    PayWalletRespDTO getWallet(Long userId);
 }

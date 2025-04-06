@@ -4,8 +4,12 @@ import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.security.config.SecurityProperties;
+import cn.iocoder.yudao.framework.security.core.LoginUser;
+import cn.iocoder.yudao.framework.security.core.filter.TokenAuthenticationFilter;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
@@ -19,6 +23,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.ServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -30,9 +35,12 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
+import java.util.Objects;
+
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.AUTHORIZATION_BEARER;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.AUTH_NOT_LOGIN;
 
@@ -53,14 +61,32 @@ public class AppAuthController {
 
     private final MemberStatDataService memberStatDataService;
 
+    private final TokenAuthenticationFilter authenticationFilter;
+
 
     @PermitAll
     @GetMapping("/is_login")
     public CommonResult<MemberCacheVO> checkLogin(@RequestParam(required = false, defaultValue = "false") Boolean preview) {
         Long userId = getLoginUserId();
+        if(userId == null){
+            String token = Objects.requireNonNull(ServletUtils.getRequest()).getHeader("Authorization");
+            if (StringUtils.isNotEmpty(token)) {
+                // 2. 去除 Token 中带的 Bearer
+                int index = token.indexOf(AUTHORIZATION_BEARER + " ");
+                token =  index >= 0 ? token.substring(index + 7).trim() : token;
+                Integer userType = UserTypeEnum.MEMBER.getValue();
+                LoginUser loginUser = authenticationFilter.buildLoginUserByToken(token, userType);
+                if (loginUser != null) {
+                    TenantContextHolder.setTenantId(loginUser.getTenantId());
+                    userId = loginUser.getId();
+                }
+            }
+        }
+
         if (!IdUtils.validate(userId)) {
             throw exception(AUTH_NOT_LOGIN);
         }
+
         MemberCacheVO memberCache = memberStatDataService.getMemberCache(userId);
         if (StringUtils.isNotEmpty(memberCache.getAvatar())) {
             memberCache.setAvatar(MemberUtils.getMemberResourcePrefix(preview) + memberCache.getAvatar());
@@ -69,6 +95,7 @@ public class AppAuthController {
             memberCache.setAvatar(MemberUtils.getMemberResourcePrefix(preview) + memberCache.getCover());
         }
         if (memberCache.getMenus().isEmpty()) {
+            memberCache.getMenus().add(new MemberMenuVO("用户中心", "account/center"));
             memberCache.getMenus().add(new MemberMenuVO("账号信息", "account/setting"));
             memberCache.getMenus().add(new MemberMenuVO("修改密码", "account/password"));
             memberCache.getMenus().add(new MemberMenuVO("文章投稿", "account/contribute"));
@@ -103,7 +130,7 @@ public class AppAuthController {
     @Operation(summary = "刷新令牌")
     @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
     @PermitAll
-    public CommonResult<AppAuthLoginRespVO> refreshToken(@RequestParam("refreshToken") String refreshToken) {
+    public CommonResult<AppAuthLoginRespVO> refreshToken(@RequestParam(value = "refreshToken", defaultValue = "", required = false) String refreshToken) {
         return success(authService.refreshToken(refreshToken));
     }
 

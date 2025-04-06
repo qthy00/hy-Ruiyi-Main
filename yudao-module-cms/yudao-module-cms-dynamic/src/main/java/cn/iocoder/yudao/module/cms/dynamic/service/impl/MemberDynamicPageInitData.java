@@ -1,13 +1,19 @@
 package cn.iocoder.yudao.module.cms.dynamic.service.impl;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.dynamic.service.IDynamicPageInitData;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
+import cn.iocoder.yudao.module.cms.member.controller.app.vo.DynamicPageUserRespVO;
+import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
+import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.member.utils.MemberUtils;
+import cn.iocoder.yudao.module.pay.api.wallet.PayWalletApi;
+import cn.iocoder.yudao.module.pay.api.wallet.dto.PayWalletRespDTO;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
-import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -21,7 +27,9 @@ import java.util.Map;
 @Component(IDynamicPageInitData.BEAN_PREFIX + MemberDynamicPageInitData.TYPE)
 public class MemberDynamicPageInitData implements IDynamicPageInitData {
 
-    private final AdminUserApi adminUserApi;
+    private final MemberUserApi memberUserApi;
+
+    private final PayWalletApi payWalletApi;
 
     public static final String TYPE = "Member";
 
@@ -37,11 +45,18 @@ public class MemberDynamicPageInitData implements IDynamicPageInitData {
 
     @Override
     public void initTemplateData(TemplateContext context, Map<String, String> parameters) {
-        String memberId = parameters.get("memberId");
-        if(StringUtils.isEmpty(memberId)) return;
-        AdminUserRespDTO user = adminUserApi.getUser(Long.parseLong(memberId));
+        Long memberId = MapUtils.getLong(parameters, "memberId");
+        if(!IdUtils.validate(memberId)) return;
+
+        MemberUserRespDTO user = memberUserApi.getUser(memberId);
         if (user != null ) {
-            context.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER, user);
+            DynamicPageUserRespVO userRespVO = BeanUtils.toBean(user, DynamicPageUserRespVO.class);
+            PayWalletRespDTO wallet = payWalletApi.getWallet(memberId);
+            userRespVO.setBalance(wallet.getBalance())
+                    .setTotalExpense(wallet.getTotalExpense())
+                    .setTotalRecharge(wallet.getTotalRecharge());
+
+            context.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_USER, userRespVO);
             context.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX,
                     MemberUtils.getMemberResourcePrefix(context.isPreview()));
         }
