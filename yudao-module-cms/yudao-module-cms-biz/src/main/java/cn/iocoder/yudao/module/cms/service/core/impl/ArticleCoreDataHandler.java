@@ -2,8 +2,8 @@ package cn.iocoder.yudao.module.cms.service.core.impl;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
-import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.core.ICoreDataHandler;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteExportContext;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteImportContext;

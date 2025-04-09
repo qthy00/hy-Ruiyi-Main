@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.dal.dto;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
@@ -39,5 +39,6 @@ public class ArticleDTO extends ContentDTO {
         BeanUtils.copyProperties(articleDetail, dto);
         return dto;
     }
+
 }
 

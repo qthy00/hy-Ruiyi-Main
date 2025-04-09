@@ -2,11 +2,11 @@ package cn.iocoder.yudao.module.cms.service.core.impl;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsVideoDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
 import cn.iocoder.yudao.module.cms.service.core.ICoreDataHandler;
-import cn.iocoder.yudao.module.cms.service.media.CmsAudioService;
-import cn.iocoder.yudao.module.cms.service.media.CmsVideoService;
+import cn.iocoder.yudao.module.cms.service.content.media.CmsAudioService;
+import cn.iocoder.yudao.module.cms.service.content.media.CmsVideoService;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteExportContext;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteImportContext;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;

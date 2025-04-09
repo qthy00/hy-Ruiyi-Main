@@ -50,6 +50,7 @@ import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
@@ -114,7 +115,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         validateParentColumnManager(null, createReqVO.getParentId());
         // 校验栏目名称和路径的唯一性
         validateColumnNamePathUnique(null, createReqVO.getSiteId(), createReqVO.getAlias(), createReqVO.getClassUrl());
-        if (createReqVO.getParentId() == null) {
+        if (!IdUtils.validate(createReqVO.getParentId())) {
             createReqVO.setParentId(CmsColumnDO.PARENT_ID_ROOT);
         }
         // 校验父栏目是否为终极栏目
@@ -127,7 +128,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
         // 设置父级ID合集
         String parentAncestors = StringUtils.EMPTY;
-        if (columnManager.getParentId() > 0) {
+        if (IdUtils.validate(columnManager.getParentId())) {
             CmsColumnDO parentCatalog = cmsColumnMapper.selectById(columnManager.getParentId());
             boolean maxTreeLevelFlag = parentCatalog.getLevel() + 1 <= CmsCoreConstants.CATALOG_MAX_TREE_LEVEL;
             if(!maxTreeLevelFlag){
@@ -148,12 +149,18 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             //updateColumnManagerSonList(parentList);
         }
         columnManager.setParentList(CatalogUtils.getCatalogAncestors(parentAncestors, columnManager.getId()));
-        columnManager.setMyOrder(SortUtils.getDefaultSortValue());
+        columnManager.setSeoTitle(columnManager.getName());
+        if(StrUtils.isEmpty(columnManager.getSeoKeywords())){
+            columnManager.setSeoKeywords(columnManager.getName());
+        }
         columnManager.setContentCount(0);
         columnManager.setChildCount(0);
         columnManager.setStaticFlag(YesOrNo.YES);
         columnManager.setVisibleFlag(YesOrNo.YES);
         columnManager.setTagIgnore(YesOrNo.NO);
+        if(!IdUtils.validate(columnManager.getMyOrder())){
+            columnManager.setMyOrder(SortUtils.getDefaultSortValue());
+        }
         cmsColumnMapper.insert(columnManager);
 
         Long id = columnManager.getId();
@@ -1207,20 +1214,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         if (count > 0) {
             throw exception(COLUMN_MANAGER_ALIAS_OR_PATH_DUPLICATE);
         }
-
-        //// 获取同级栏目列表
-        //List<CmsColumnDO> columns = cmsColumnMapper.selectList(CmsColumnDO::getParentId, parentId);
-        //if (!CollUtil.isEmpty(columns)) {
-        //    // 使用 Java 8 Stream API 进行判断
-        //    boolean nameExists = columns.stream().anyMatch(column -> column.getName().equals(name) && (!column.getId().equals(id)));
-        //    boolean pathExists = columns.stream().anyMatch(column -> column.getClassUrl().equals(path) && (!column.getId().equals(id)));
-        //    if (nameExists) {
-        //        throw exception(COLUMN_MANAGER_CLASS_NAME_DUPLICATE);
-        //    }
-        //    if (pathExists) {
-        //        throw exception(COLUMN_MANAGER_CLASS_PATH_DUPLICATE);
-        //    }
-        //}
     }
 
     private CmsColumnDO validateColumnManagerExists(Long id) {

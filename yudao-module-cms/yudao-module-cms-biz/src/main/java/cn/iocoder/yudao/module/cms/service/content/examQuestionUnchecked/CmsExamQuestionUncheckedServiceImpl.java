@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecke
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsQuestionSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 import cn.iocoder.yudao.module.cms.enums.CmsQuestionPatternEnum;
-import cn.iocoder.yudao.module.cms.service.content.CmsExamService;
+import cn.iocoder.yudao.module.cms.service.content.exam.CmsExamService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;

@@ -4,7 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
-import cn.iocoder.yudao.module.cms.service.content.CmsExamService;
+import cn.iocoder.yudao.module.cms.service.content.exam.CmsExamService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;

@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordGroupDO;

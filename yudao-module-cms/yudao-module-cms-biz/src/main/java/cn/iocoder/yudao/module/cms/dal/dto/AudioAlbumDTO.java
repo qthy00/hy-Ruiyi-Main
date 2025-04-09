@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.dal.dto;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import lombok.Getter;
 import lombok.Setter;
 

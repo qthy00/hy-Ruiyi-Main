@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo.media;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.TagBaseVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

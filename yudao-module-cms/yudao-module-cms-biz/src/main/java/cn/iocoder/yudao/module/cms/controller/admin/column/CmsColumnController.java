@@ -204,9 +204,9 @@ public class CmsColumnController {
     @GetMapping("/getTagList")
     @Operation(summary = "获得栏目信息及标签列表")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @Parameter(name = "siteId", description = "所属站点ID", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
-    public CommonResult<CmsColumnTagRespVO> getColumnTagList(@RequestParam("id") Long id, @RequestParam("siteId") Long siteId) {
+    public CommonResult<CmsColumnTagRespVO> getColumnTagList(@RequestParam("id") Long id) {
+        Long siteId = ServletUtils.getCurrentSite();
         CmsColumnTagRespVO respVO = cmsColumnService.getColumnTagList(id, siteId);
         return success(respVO);
     }
@@ -215,6 +215,8 @@ public class CmsColumnController {
     @Operation(summary = "获得栏目列表")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
     public CommonResult<List<CmsColumnRespVO>> getColumnManagerList(@Valid CmsColumnListReqVO listReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        listReqVO.setSiteId(siteId);
         List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(listReqVO);
         return success(BeanUtils.toBean(list, CmsColumnRespVO.class));
     }
@@ -226,9 +228,9 @@ public class CmsColumnController {
             @Parameter(name = "type", description = "栏目类型", required = true),
             @Parameter(name = "disableLink", description = "是否禁用", required = false)
     })
-    public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(@RequestParam("siteId") Long siteId,
-                                                                           @RequestParam("type") String type,
+    public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(@RequestParam("type") String type,
                                                                            @RequestParam(value = "disableLink", required = false) Boolean disableLink) {
+        Long siteId = ServletUtils.getCurrentSite();
         CmsColumnListReqVO reqVO = new CmsColumnListReqVO();
         reqVO.setSiteId(siteId);
         if ("used".equals(type)) {
@@ -266,17 +268,17 @@ public class CmsColumnController {
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<CmsColumnImportExcelVO> list = Arrays.asList(
-                CmsColumnImportExcelVO.builder().index(1).name("资讯").parentName("").aliasName("资讯").classPageKey("最新资讯")
-                        .introduction("你想要的最新资讯都在这里").classUrl("/news").myOrder(0L).isLast(false).isChecked(false)
+                CmsColumnImportExcelVO.builder().index(1).name("资讯").parentName("").aliasName("资讯").seoKeywords("最新资讯")
+                        .seoDescription("你想要的最新资讯都在这里").classUrl("/news").myOrder(0L).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().index(2).name("游戏列表").parentName("").aliasName("游戏").classPageKey("游戏列表")
-                        .introduction("XXXXXXXXXXXXX").classUrl("/games").myOrder(0L).isLast(false).isChecked(false)
+                CmsColumnImportExcelVO.builder().index(2).name("游戏列表").parentName("").aliasName("游戏").seoKeywords("游戏列表")
+                        .seoDescription("XXXXXXXXXXXXX").classUrl("/games").myOrder(0L).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().index(3).name("手游").parentName("游戏列表").aliasName("手游").classPageKey("手机游戏")
-                        .introduction("XXXXXXXXXXXXX").classUrl("/phone-game").myOrder(0L).isLast(false).isChecked(false)
+                CmsColumnImportExcelVO.builder().index(3).name("手游").parentName("游戏列表").aliasName("手游").seoKeywords("手机游戏")
+                        .seoDescription("XXXXXXXXXXXXX").classUrl("/phone-game").myOrder(0L).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().index(4).name("安卓").parentName("游戏列表#手游").aliasName("安卓").classPageKey("安卓游戏")
-                        .introduction("XXXXXXXXXXXXX").classUrl("/android").myOrder(0L).isLast(true).isChecked(false)
+                CmsColumnImportExcelVO.builder().index(4).name("安卓").parentName("游戏列表#手游").aliasName("安卓").seoKeywords("安卓游戏")
+                        .seoDescription("XXXXXXXXXXXXX").classUrl("/android").myOrder(0L).isLast(true).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build()
         );
         // 输出

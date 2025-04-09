@@ -44,11 +44,11 @@ public class CmsColumnImportExcelVO {
     @ExcelColumnSelect(functionName = ModelExcelColumnSelectFunction.NAME)
     private String tableName;
 
-    @ExcelProperty("栏目页关键字")
-    private String classPageKey;
-
     @ExcelProperty("栏目简介")
-    private String introduction;
+    private String seoDescription;
+
+    @ExcelProperty("栏目关键字")
+    private String seoKeywords;
 
     @ExcelProperty("排序")
     private Long myOrder;

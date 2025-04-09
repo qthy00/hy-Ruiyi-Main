@@ -45,18 +45,6 @@ public class CmsCatalogDTO {
      */
     private String sonList;
     /**
-     * 栏目简介
-     */
-    private String introduction;
-    /**
-     * 栏目页关键字
-     */
-    private String classPageKey;
-    /**
-     * 所属系统模型ID
-     */
-    private Integer modelId;
-    /**
      * 列表模板ID
      */
     private Integer listTempId;

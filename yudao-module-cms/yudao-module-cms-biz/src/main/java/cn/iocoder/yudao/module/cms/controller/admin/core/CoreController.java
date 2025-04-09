@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.core;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.security.config.SecurityProperties;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsDynamicPageTypeVO;
@@ -10,6 +11,7 @@ import cn.iocoder.yudao.module.cms.service.file.CmsFileService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
@@ -100,4 +102,13 @@ public class CoreController {
                 .map(ContentPathRuleVO::newInstance).toList();
         return success(list);
     }
+
+    @GetMapping("/spelling")
+    @Operation(summary = "中文字转首字母")
+    @Parameter(name = "name", description = "中文名称", required = true, example = "你好")
+    public CommonResult<String> getChineseCapitalizedSpellingForPath(@RequestParam("name") String name) {
+        String spelling = ChineseSpelling.getCapitalizedSpelling(name).toLowerCase();
+        return success(spelling);
+    }
+
 }

@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo.article;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import lombok.Getter;
 import lombok.Setter;

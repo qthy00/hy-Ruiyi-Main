@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
-import cn.iocoder.yudao.module.cms.service.content.CmsExamService;
+import cn.iocoder.yudao.module.cms.service.content.exam.CmsExamService;
 import cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked.CmsExamQuestionUncheckedService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;

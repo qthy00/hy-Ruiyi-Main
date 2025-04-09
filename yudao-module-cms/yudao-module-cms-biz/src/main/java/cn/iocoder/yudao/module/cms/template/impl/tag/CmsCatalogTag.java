@@ -21,6 +21,7 @@ import freemarker.core.Environment;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.checkerframework.checker.units.qual.C;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -40,20 +41,24 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.MISSION_TAG_C
 public class CmsCatalogTag extends AbstractListTag {
 
     public final static String TAG_NAME = "cms_catalog";
-    public final static String NAME = "栏目列表标签";
-    public final static String DESC = "获取栏目数据列表，内嵌`<#list DataList as catalog>${catalog.name}</#list>`遍历数据";
-    public final static String ATTR_USAGE_ID = "栏目ID";
-    public final static String ATTR_USAGE_ALIAS = "栏目别名";
+    public final static String NAME = "栏目/专题列表标签";
+    public final static String DESC = "获取栏目/专题数据列表，内嵌`<#list DataList as catalog>${catalog.name}</#list>`遍历数据";
+
+    public final static String ATTR_USAGE_ID = "栏目/专题ID";
+    public final static String ATTR_USAGE_ALIAS = "栏目/专题别名";
     public final static String ATTR_USAGE_LEVEL = "数据获取范围，值为`Root`时忽略属性`id`、`alias`";
-    public final static String ATTR_OPTION_LEVEL_ROOT = "所有栏目";
-    public final static String ATTR_OPTION_LEVEL_CURRENT = "同级栏目";
-    public final static String ATTR_OPTION_LEVEL_CHILD = "子栏目";
-    public final static String ATTR_OPTION_LEVEL_CURRENT_AND_CHILD = "当前栏目及子栏目";
-    public final static String ATTR_OPTION_LEVEL_SELF = "当前栏目";
+    public final static String ATTR_USAGE_TOPIC = "是否为专题，默认false";
+
+    public final static String ATTR_OPTION_LEVEL_ROOT = "所有栏目/专题";
+    public final static String ATTR_OPTION_LEVEL_CURRENT = "同级栏目/专题";
+    public final static String ATTR_OPTION_LEVEL_CHILD = "子栏目/专题";
+    public final static String ATTR_OPTION_LEVEL_CURRENT_AND_CHILD = "当前栏目/专题及子栏目/专题";
+    public final static String ATTR_OPTION_LEVEL_SELF = "当前栏目/专题";
 
     private static final String ATTR_ID = "id";
     private static final String ATTR_ALIAS = "alias";
     private static final String ATTR_LEVEL = "level";
+    private static final String ATTR_TOPIC = "topic";
 
     private final CmsColumnService catalogService;
 
@@ -64,12 +69,15 @@ public class CmsCatalogTag extends AbstractListTag {
         tagAttrs.add(new TagAttr(ATTR_ALIAS, false, TagAttrDataType.STRING, ATTR_USAGE_ALIAS));
         tagAttrs.add(new TagAttr(ATTR_LEVEL, false, TagAttrDataType.STRING, ATTR_USAGE_LEVEL,
                 CatalogTagLevel.toTagAttrOptions(), CatalogTagLevel.Current.name()));
+        tagAttrs.add(new TagAttr(ATTR_TOPIC, false, TagAttrDataType.BOOLEAN, ATTR_USAGE_TOPIC,
+                Boolean.FALSE.toString()));
         return tagAttrs;
     }
 
     @Override
     public TagPageData prepareData(Environment env, Map<String, String> attrs, boolean page, int size, int pageIndex)
             throws Exception {
+
         long catalogId = MapUtils.getLongValue(attrs, ATTR_ID);
         CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
 
@@ -82,12 +90,14 @@ public class CmsCatalogTag extends AbstractListTag {
         if (!CatalogTagLevel.isRoot(level) && Objects.isNull(catalog)) {
             throw exception(MISSION_TAG_CATALOG, getTagName(), catalogId, alias);
         }
+
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
 
         LambdaQueryWrapper<CmsColumnDO> q = new LambdaQueryWrapper<CmsColumnDO>()
                 .eq(CmsColumnDO::getSiteId, siteId)
                 .eq(CmsColumnDO::getVisibleFlag, YesOrNo.YES)
                 .ne(CmsColumnDO::getTagIgnore, YesOrNo.YES);
+
         if (CatalogTagLevel.isCurrent(level)) {
             q.eq(CmsColumnDO::getParentId, catalog.getParentId());
         } else if (CatalogTagLevel.isChild(level)) {
@@ -97,15 +107,31 @@ public class CmsCatalogTag extends AbstractListTag {
         } else if (CatalogTagLevel.isSelf(level)) {
             q.eq(CmsColumnDO::getId, catalog.getId());
         }
+
         q.apply(StringUtils.isNotEmpty(condition), condition);
         q.orderByAsc(CmsColumnDO::getMyOrder);
 
         TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
 
         PageParam pageParam = new PageParam().setPageNo(pageIndex).setPageSize(size);
-        PageResult<CmsColumnDO> pageResult = this.catalogService.getPageByQuery(pageParam, q);
+
+        boolean isTopic = MapUtils.getBooleanValue(attrs, ATTR_TOPIC);
+
+        PageResult<CmsColumnDO> pageResult = null;
+        if (isTopic) {
+            //TODO 专题暂未实现
+            //pageResult = this.topicService.getPageByQuery(pageParam, q);
+        } else {
+            pageResult = this.catalogService.getPageByQuery(pageParam, q);
+        }
+
         List<CmsColumnRespVO> dataList = pageResult.getList().stream().map(c -> {
-            CmsColumnRespVO vo = BeanUtils.toBean(c, CmsColumnRespVO.class);
+            CmsColumnRespVO vo = new CmsColumnRespVO();
+            if (isTopic) {
+
+            }else {
+                vo = BeanUtils.toBean(c, CmsColumnRespVO.class);
+            }
             vo.setLink(catalogService.getCatalogLink(c, 1, context.getPublishPipeCode(), context.isPreview()));
             if (StringUtils.isNotEmpty(c.getIndexTemplate(context.getPublishPipeCode()))
                     && StringUtils.isNotEmpty(c.getListTemplate(context.getPublishPipeCode()))) {

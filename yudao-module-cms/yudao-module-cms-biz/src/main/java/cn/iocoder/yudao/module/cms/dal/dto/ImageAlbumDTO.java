@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.dal.dto;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
 import lombok.Getter;
 import lombok.Setter;
 

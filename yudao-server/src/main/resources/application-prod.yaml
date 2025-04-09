@@ -358,11 +358,9 @@ qthy:
     access-url: https://dd.qthy.cc # 爬虫文件的访问地址
   cms: # CMS配置
     backend-url: https://localhost:38080/admin-api/  #后台访问地址
-    resource-root: /wwwqthy/102   #资源根目录
-    publish: #发布配置
-      enable: true
+    resource-root: /wwwqthy/102/web/   #资源根目录
   freemarker:
-    templateLoaderPath: /wwwqthy/102
+    templateLoaderPath: /wwwqthy/102/web
 
 elasticsearch:
   host: 127.0.0.1

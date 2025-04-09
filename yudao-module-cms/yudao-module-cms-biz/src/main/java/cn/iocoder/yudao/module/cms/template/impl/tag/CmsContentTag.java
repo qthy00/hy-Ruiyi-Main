@@ -44,31 +44,35 @@ public class CmsContentTag extends AbstractListTag {
     public final static String TAG_NAME = "cms_content";
     public final static String NAME = "内容列表标签";
     public final static String DESC = "获取内容数据列表，内嵌`<#list DataList as content>${content.name}</#list>`遍历数据";
+
     public final static String ATTR_USAGE_CATALOG_ID = "栏目ID";
     public final static String ATTR_USAGE_CATALOG_ALIAS = "栏目别名";
-    public final static String ATTR_USAGE_LEVEL = "数据获取范围，值为`Root`时忽略属性`catalogid`、`catalogalias`";
+
+    public final static String ATTR_USAGE_LEVEL = "数据获取范围，值为`Root`时忽略属性`catalogId`、`catalogAlias`";
     public final static String ATTR_OPTION_LEVEL_ROOT = "所有栏目";
     public final static String ATTR_OPTION_LEVEL_CURRENT = "当前栏目";
     public final static String ATTR_OPTION_LEVEL_CHILD = "子栏目";
     public final static String ATTR_OPTION_LEVEL_CURRENT_AND_CHILD = "当前栏目及子栏目";
+
     public final static String ATTR_USAGE_SORT = "排序方式";
     public final static String ATTR_OPTION_SORT_RECENT = "发布时间降序";
     public final static String ATTR_OPTION_SORT_VIEWS = "浏览量降序";
     public final static String ATTR_OPTION_SORT_DEFAULT = "排序字段降序（默认）";
+
     public final static String ATTR_USAGE_HAS_ATTRIBUTE = "包含内容属性，多个属性英文逗号分隔";
     public final static String ATTR_USAGE_NO_ATTRIBUTE = "不包含内容属性，多个属性英文逗号分隔";
     public final static String ATTR_USAGE_STATUS = "状态，'-1'表示不限制状态";
     public final static String ATTR_DEFAULT_NO_STATUS = "30: 已发布";
     public final static String ATTR_USAGE_TOP_FLAG = "是否允许置顶";
 
-    public final static String ATTR_CATALOG_ID = "catalogid";
-    public final static String ATTR_CATALOG_ALIAS = "catalogalias";
+    public final static String ATTR_CATALOG_ID = "catalogId";
+    public final static String ATTR_CATALOG_ALIAS = "catalogAlias";
     public final static String ATTR_LEVEL = "level";
     public final static String ATTR_SORT = "sort";
-    public final static String ATTR_HAS_ATTRIBUTE = "hasattribute";
-    public final static String ATTR_NO_ATTRIBUTE = "noattribute";
+    public final static String ATTR_HAS_ATTRIBUTE = "hasAttr";
+    public final static String ATTR_NO_ATTRIBUTE = "noAttr";
     public final static String ATTR_STATUS = "status";
-    public final static String ATTR_TOP_FLAG = "topflag";
+    public final static String ATTR_TOP_FLAG = "top";
 
     private final CmsContentService contentService;
 
@@ -79,27 +83,34 @@ public class CmsContentTag extends AbstractListTag {
         List<TagAttr> tagAttrs = super.getTagAttrs();
         tagAttrs.add(new TagAttr(ATTR_CATALOG_ID, false, TagAttrDataType.INTEGER, ATTR_USAGE_CATALOG_ID));
         tagAttrs.add(new TagAttr(ATTR_CATALOG_ALIAS, false, TagAttrDataType.STRING, ATTR_USAGE_CATALOG_ALIAS));
-        tagAttrs.add(new TagAttr(ATTR_LEVEL, false, TagAttrDataType.STRING, ATTR_USAGE_LEVEL, LevelTagAttr.toTagAttrOptions(), LevelTagAttr.Current.name()));
-        tagAttrs.add(new TagAttr(ATTR_SORT, false, TagAttrDataType.STRING, ATTR_USAGE_SORT, SortTagAttr.toTagAttrOptions(), SortTagAttr.Default.name()));
+        tagAttrs.add(new TagAttr(ATTR_LEVEL, false, TagAttrDataType.STRING, ATTR_USAGE_LEVEL,
+                LevelTagAttr.toTagAttrOptions(), LevelTagAttr.Current.name()));
+        tagAttrs.add(new TagAttr(ATTR_SORT, false, TagAttrDataType.STRING, ATTR_USAGE_SORT,
+                SortTagAttr.toTagAttrOptions(), SortTagAttr.Default.name()));
         tagAttrs.add(new TagAttr(ATTR_HAS_ATTRIBUTE, false, TagAttrDataType.STRING, ATTR_USAGE_HAS_ATTRIBUTE));
         tagAttrs.add(new TagAttr(ATTR_NO_ATTRIBUTE, false, TagAttrDataType.STRING, ATTR_USAGE_NO_ATTRIBUTE));
-        tagAttrs.add(new TagAttr(ATTR_STATUS, false, TagAttrDataType.STRING, ATTR_USAGE_STATUS, ATTR_DEFAULT_NO_STATUS));
-        tagAttrs.add(new TagAttr(ATTR_TOP_FLAG, false, TagAttrDataType.BOOLEAN, ATTR_USAGE_TOP_FLAG, Boolean.TRUE.toString()));
+        tagAttrs.add(new TagAttr(ATTR_STATUS, false, TagAttrDataType.STRING, ATTR_USAGE_STATUS,
+                ATTR_DEFAULT_NO_STATUS));
+        tagAttrs.add(new TagAttr(ATTR_TOP_FLAG, false, TagAttrDataType.BOOLEAN, ATTR_USAGE_TOP_FLAG,
+                Boolean.TRUE.toString()));
         return tagAttrs;
     }
 
     @Override
-    public TagPageData prepareData(Environment env, Map<String, String> attrs, boolean page, int size, int pageIndex) throws Exception {
+    public TagPageData prepareData(Environment env, Map<String, String> attrs, boolean page, int size, int pageIndex)
+            throws Exception {
         CmsColumnDO catalog = null;
         long catalogId = MapUtils.getLongValue(attrs, ATTR_CATALOG_ID);
         if (catalogId > 0) {
             catalog = this.catalogService.getCatalog(catalogId);
         }
+
         long siteId = TemplateUtils.evalSiteId(env);
         String alias = MapUtils.getString(attrs, ATTR_CATALOG_ALIAS);
         if (Objects.isNull(catalog) && StringUtils.isNotEmpty(alias)) {
             catalog = this.catalogService.getCatalogByAlias(siteId, alias);
         }
+
         String level = MapUtils.getString(attrs, ATTR_LEVEL);
         if (!LevelTagAttr.isRoot(level) && Objects.isNull(catalog)) {
             throw exception(MISSION_TAG_CATALOG, getTagName(), catalogId, alias);
@@ -107,8 +118,10 @@ public class CmsContentTag extends AbstractListTag {
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
         String status = MapUtils.getString(attrs, ATTR_STATUS, ContentStatus.PUBLISHED);
 
-        LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<>();
-        q.eq(CmsContentDO::getSiteId, siteId).eq(!"-1".equals(status), CmsContentDO::getStatus, ContentStatus.PUBLISHED);
+        LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
+                .eq(CmsContentDO::getSiteId, siteId)
+                .eq(!"-1".equals(status), CmsContentDO::getStatus, ContentStatus.PUBLISHED);
+
         if (Objects.nonNull(catalog)) {
             if (LevelTagAttr.isCurrent(level)) {
                 q.eq(CmsContentDO::getCatalogId, catalog.getId());
@@ -118,6 +131,7 @@ public class CmsContentTag extends AbstractListTag {
                 q.likeRight(CmsContentDO::getCatalogAncestors, catalog.getParentList());
             }
         }
+
         String hasAttribute = MapUtils.getString(attrs, ATTR_HAS_ATTRIBUTE);
         if (StringUtils.isNotEmpty(hasAttribute)) {
             int attrTotal = ContentAttribute.convertInt(hasAttribute.split(","));

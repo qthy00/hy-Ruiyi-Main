@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.template.impl.func;
 
-import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
+import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.IArticleBodyFormat;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleBodyFormat_RichText;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;

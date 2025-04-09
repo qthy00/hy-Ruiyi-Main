@@ -4,9 +4,9 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.service.media.CmsAudioService;
+import cn.iocoder.yudao.module.cms.service.content.media.CmsAudioService;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 

@@ -79,13 +79,6 @@ public class CmsColumnRespVO {
     @ExcelProperty("科目")
     private List<CmsSubjectSimpleRespVO> subjects;
 
-    @Schema(description = "栏目简介")
-    @ExcelProperty("栏目简介")
-    private String introduction;
-
-    @Schema(description = "栏目页关键字")
-    @ExcelProperty("栏目页关键字")
-    private String classPageKey;
 
     @Schema(description = "栏目点击数", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目点击数")
