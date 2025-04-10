@@ -13,6 +13,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
+import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -29,7 +30,6 @@ import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.mq.producer.CatalogProducer;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
@@ -50,7 +50,6 @@ import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.formula.functions.T;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
@@ -70,7 +69,6 @@ import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
-import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
 
@@ -98,8 +96,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     private final ProductSpuApi productSpuApi;
 
     private final CatalogMonitoredDAO catalogCache;
-
-    private final CatalogProducer catalogProducer;
 
     private final AdminUserApi adminUserApi;
 
@@ -311,7 +307,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         cmsColumnMapper.updateById(updateObj);
         catalogCache.delete(catalog);
 
-        catalogProducer.sendCatalogCreated(catalog, oldPath, updateReqVO.getParams());
+        SpringUtil.publishEvent(new AfterCatalogSaveEvent(this, catalog, oldPath, updateReqVO.getParams()));
 
 
         // 设置父级ID合集
@@ -375,7 +371,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         }
         // 删除前事件发布
         AdminUserRespDTO user = adminUserApi.getUser(userId);
-        catalogProducer.sendCatalogBeforeDelete(deleteObj, user);
+        SpringUtil.publishEvent(new BeforeCatalogDeleteEvent(this, deleteObj, user));
 
         AsyncTaskManager.setTaskMessage("正在删除栏目数据");
         if (deleteObj.getParentId() > 0) {
@@ -393,7 +389,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         //String parentList = deleteObj.getParentList();
         //updateColumnManagerSonList(extractIdsFromString(parentList));
         // 删除后事件发布
-        catalogProducer.sendCatalogAfterDelete(deleteObj);
+        SpringUtil.publishEvent(new AfterCatalogDeleteEvent(this, deleteObj));
     }
 
     @Override
@@ -525,7 +521,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
             @Override
             public void run0() throws Exception {
-                catalogProducer.sendCatalogMerged(catalog, list, operator);
+                SpringUtil.publishEvent(new OnCatalogMergeEvent(this, catalog,
+                        list, operator));
                 // 删除被合并栏目
                 for (CmsColumnDO mergeCatalog: list) {
                     if (mergeCatalog.getParentId() > 0) {
@@ -610,7 +607,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
             @Override
             public void run0() {
-                catalogProducer.sendCatalogCleared(catalog, reqVO.getOperator());
+                SpringUtil.publishEvent(new OnCatalogClearEvent(this, catalog, reqVO.getOperator()));
             }
         };
         this.asyncTaskManager.execute(task);
@@ -755,7 +752,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             }
         });
         // 8、其他扩展，例如：重建栏目内容索引
-        catalogProducer.sendCatalogMoved(fromCatalog);
+        SpringUtil.publishEvent(new AfterCatalogMoveEvent(this, fromCatalog, toCatalog, children));
     }
 
 

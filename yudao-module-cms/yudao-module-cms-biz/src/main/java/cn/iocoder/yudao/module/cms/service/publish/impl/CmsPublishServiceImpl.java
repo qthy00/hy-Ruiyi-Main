@@ -1,11 +1,12 @@
 package cn.iocoder.yudao.module.cms.service.publish.impl;
 
+import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 
-import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.module.cms.listener.event.AfterContentPublishEvent;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -17,7 +18,6 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
-import cn.iocoder.yudao.module.cms.mq.producer.ContentProducer;
 import cn.iocoder.yudao.module.cms.publish.staticize.CatalogStaticizeType;
 import cn.iocoder.yudao.module.cms.publish.staticize.ContentStaticizeType;
 import cn.iocoder.yudao.module.cms.publish.staticize.SiteStaticizeType;
@@ -45,7 +45,6 @@ import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import freemarker.template.TemplateException;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -92,8 +91,6 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     private final AsyncTaskManager asyncTaskManager;
 
     private final IPublishStrategy publishStrategy;
-
-    private final ContentProducer contentProducer;
 
 
     @Override
@@ -439,7 +436,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
                 catalogIds.add(cmsContent.getCatalogId());
                 if (content.publish()) {
-                    contentProducer.sendContentPublish(content);
+                    SpringUtil.publishEvent(new AfterContentPublishEvent(contentType, content));
                 }
             }
             // 发布关联栏目：内容所属栏目及其所有父级栏目

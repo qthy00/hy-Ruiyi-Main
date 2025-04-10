@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.comment;
 
+import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -9,23 +10,21 @@ import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentLikeDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.comment.CommentLikeMapper;
 import cn.iocoder.yudao.module.cms.fixed.CommentAuditStatus;
-import cn.iocoder.yudao.module.cms.mq.producer.CommentProducer;
+import cn.iocoder.yudao.module.cms.listener.event.AfterCommentSubmitEvent;
+import cn.iocoder.yudao.module.cms.listener.event.BeforeCommentSubmitEvent;
 import cn.iocoder.yudao.module.member.api.expconfig.MemberExpConfigApi;
 import cn.iocoder.yudao.module.member.api.stat.MemberStatDataApi;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
@@ -53,8 +52,6 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     private final CommentLikeMapper commentLikeMapper;
 
     private final MemberStatDataApi memberStatDataService;
-
-    private final CommentProducer commentProducer;
 
     private final MemberExpConfigApi memberExpConfigApi;
 
@@ -87,9 +84,9 @@ public class CmsCommentServiceImpl implements CmsCommentService {
             comment.setReplyUid(createReqVO.getReplyUid());
             comment.setParentId(createReqVO.getId());
         }
-        commentProducer.sendBeforeCommentSubmit(comment);
+        SpringUtil.publishEvent(new BeforeCommentSubmitEvent(this, comment));
         commentMapper.insert(comment);
-        commentProducer.sendAfterCommentSubmit(comment);
+        SpringUtil.publishEvent(new AfterCommentSubmitEvent(this, comment));
 
         asyncTaskManager.execute(() -> {
             // 更新会员评论数量

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -10,8 +11,6 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentOpType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
-import cn.iocoder.yudao.module.cms.mq.message.ContentSendMessage;
-import cn.iocoder.yudao.module.cms.mq.producer.ContentProducer;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
@@ -61,8 +60,6 @@ public abstract class AbstractContent<T> implements IContent<T> {
     private CmsContentService contentService;
 
     private CmsPublishService publishService;
-
-    private ContentProducer producer;
 
     private Map<String, Object> params;
 
@@ -145,7 +142,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         }
         checkRedirectUrl();
 
-        this.getProducer().sendContentSave(this, true, "before");
+        SpringUtils.publishEvent(new BeforeContentSaveEvent(this, this, true));
 
         content.setSiteId(catalog.getSiteId());
         content.setCatalogAncestors(catalog.getParentList());
@@ -167,7 +164,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         // 栏目内容数+1
         this.getCatalogService().changeContentCount(catalog.getId(), 1);
         ContentLogUtils.addLog(ContentOpType.ADD, this.getContentEntity());
-        this.getProducer().sendContentSave(this, true, "after");
+        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, true));
         return this.getContentEntity().getId();
     }
 
@@ -209,14 +206,14 @@ public abstract class AbstractContent<T> implements IContent<T> {
             }
         }
         checkRedirectUrl();
-        this.getProducer().sendContentSave(this, false, "before");
+        SpringUtils.publishEvent(new BeforeContentSaveEvent(this, this, false));
         if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
             content.setStatus(ContentStatus.EDITING);
         }
         contentService.dao().updateById(this.getContentEntity());
         this.save0();
         ContentLogUtils.addLog(ContentOpType.UPDATE, this.getContentEntity());
-        this.getProducer().sendContentSave(this, false, "after");
+        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, false));
         return this.getContentEntity().getId();
     }
 
@@ -235,7 +232,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         // 栏目内容数-1
         this.getCatalogService().changeContentCount(getCatalogId(), -1);
         ContentLogUtils.addLog(ContentOpType.DELETE, this.getContentEntity());
-        this.getProducer().sendContentMessage(this, ContentSendMessage.TYPE_AFTER_DELETED);
+        SpringUtils.publishEvent(new AfterContentDeleteEvent(this, this));
     }
 
     protected abstract void delete0();
@@ -295,7 +292,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         // 栏目内容数+1
         this.getCatalogService().changeContentCount(toCatalog.getId(), 1);
 
-        this.getProducer().sendContentCopy(this.getContentEntity(), newContent);
+        SpringUtils.publishEvent(new AfterContentCopyEvent(this, this.getContentEntity(), newContent));
         return newContent;
     }
 
@@ -398,7 +395,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
             }
         }
         ContentLogUtils.addLog(ContentOpType.OFFLINE, this.getContentEntity());
-        this.getProducer().sendContentMessage(this, ContentSendMessage.TYPE_AFTER_OFFLINE);
+        SpringUtils.publishEvent(new AfterContentOfflineEvent(this, this));
     }
 
     @Override
@@ -408,7 +405,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
             this.getContentService().dao().updateById(this.getContentEntity());
         }
         ContentLogUtils.addLog(ContentOpType.TO_PUBLISH, this.getContentEntity());
-        this.getProducer().sendContentMessage(this, ContentSendMessage.TYPE_TO_PUBLISH);
+        SpringUtils.publishEvent(new AfterContentToPublishEvent(this, this));
     }
 
     @Override
@@ -474,12 +471,5 @@ public abstract class AbstractContent<T> implements IContent<T> {
             this.publishService = SpringUtils.getBean(CmsPublishService.class);
         }
         return this.publishService;
-    }
-
-    private ContentProducer getProducer() {
-        if (this.producer == null) {
-            this.producer = SpringUtils.getBean(ContentProducer.class);
-        }
-        return this.producer;
     }
 }

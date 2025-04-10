@@ -5,10 +5,13 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
+import cn.iocoder.yudao.module.cms.listener.event.AfterSiteAddEvent;
+import cn.iocoder.yudao.module.cms.listener.event.AfterSiteDeleteEvent;
+import cn.iocoder.yudao.module.cms.listener.event.AfterSiteSaveEvent;
+import cn.iocoder.yudao.module.cms.listener.event.BeforeSiteDeleteEvent;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.mq.producer.SiteProducer;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.property.impl.EnableSiteDeleteBackupProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
@@ -16,11 +19,12 @@ import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
@@ -51,22 +55,18 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @Service
 @Validated
 @Slf4j
+@RequiredArgsConstructor
 public class CmsSiteServiceImpl implements CmsSiteService {
 
-    @Resource
-    private CmsSiteMapper siteMapper;
+    private final CmsSiteMapper siteMapper;
 
-    @Resource
-    private CmsSiteDAO siteDAO;
+    private final CmsSiteDAO siteDAO;
 
-    @Resource
-    private SiteProducer siteProducer;
+    private final Map<String, CmsPublishPipeProp> publishPipeProps;
 
-    @Resource
-    private Map<String, CmsPublishPipeProp> publishPipeProps;
+    private final AsyncTaskManager asyncTaskManager;
 
-    @Resource
-    private AsyncTaskManager asyncTaskManager;
+    private final ApplicationContext applicationContext;
 
     @Override
     public Long createSite(CmsSiteSaveReqVO reqVO) {
@@ -83,7 +83,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
         siteMapper.insert(site);
         siteDAO.delete(site.getId());
-        siteProducer.sendSiteCreated(site);
+        this.applicationContext.publishEvent(new AfterSiteAddEvent(this, site, reqVO));
         // 返回
         return site.getId();
     }
@@ -118,7 +118,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         // 更新
         siteMapper.updateById(site);
         siteDAO.delete(site.getId());
-        siteProducer.sendSiteSaved(site, reqVO.getParams());
+        this.applicationContext.publishEvent(new AfterSiteSaveEvent(this, site, reqVO));
     }
 
     @Override
@@ -139,7 +139,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     public void removeSite(Long siteId) {
         CmsSiteDO site = getSite(siteId);
 
-        siteProducer.sendSiteDeletedBefore(site);
+        applicationContext.publishEvent(new BeforeSiteDeleteEvent(this, site));
 
         AsyncTaskManager.setTaskMessage("正在删除站点数据");
 
@@ -161,7 +161,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
             }
         }
 
-        siteProducer.sendSiteDeletedAfter(site);
+        applicationContext.publishEvent(new AfterSiteDeleteEvent(this, site));
     }
 
 

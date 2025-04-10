@@ -5,10 +5,11 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.SortOrder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
-import cn.iocoder.yudao.module.cms.mq.producer.ContentProducer;
+import cn.iocoder.yudao.module.cms.listener.event.AfterContentEditorInitEvent;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
 import cn.iocoder.yudao.module.cms.service.userPreference.IncludeChildContentPreference;
 import cn.iocoder.yudao.module.cms.service.userPreference.ShowContentSubTitlePreference;
@@ -18,6 +19,8 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.math.NumberUtils;
+import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
@@ -69,7 +72,7 @@ public class CmsContentController {
 
     private final CmsPublishService publishService;
 
-    private final ContentProducer contentProducer;
+    private final ApplicationContext applicationContext;
 
 
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
@@ -83,8 +86,15 @@ public class CmsContentController {
         // 获取初始化数据
         ContentVO vo = ct.initEditor(catalogId, contentId);
         vo.setShowSubTitle(ShowContentSubTitlePreference.getValue(userId));
+
+        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
+        String modelId = ContentExtendModelProperty.getValue(catalog.getConfigProps());
+        if (NumberUtils.isDigits(modelId)) {
+            vo.getCatalogConfigProps().put(ContentExtendModelProperty.ID, modelId);
+        }
         // 事件扩展
-        contentProducer.sendContentEditorInit(vo);
+        this.applicationContext.publishEvent(new AfterContentEditorInitEvent(this, vo));
+
         return success(vo);
     }
 

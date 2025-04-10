@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.member.controller.app;
 
+import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -12,10 +13,12 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
+import cn.iocoder.yudao.module.cms.listener.event.AfterContentDeleteEvent;
+import cn.iocoder.yudao.module.cms.listener.event.AfterContentSaveEvent;
+import cn.iocoder.yudao.module.cms.listener.event.BeforeContentSaveEvent;
 import cn.iocoder.yudao.module.cms.member.domain.dto.ArticleContributeDTO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.MemberContentVO;
 import cn.iocoder.yudao.module.cms.member.properties.EnableContributeProperty;
-import cn.iocoder.yudao.module.cms.mq.producer.ContentProducer;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -74,8 +77,6 @@ public class MemberContributeApiController {
 
 	private final CmsArticleService articleService;
 
-	private final ContentProducer producer;
-
 	@Operation(summary = "删除投稿")
 	@DeleteMapping
 	public CommonResult<String> deleteContribute(@RequestParam("cid") Long contentId) {
@@ -96,7 +97,7 @@ public class MemberContributeApiController {
 		AdminUserRespDTO user = adminUserApi.getUser(userId);
 		content.setOperator(user);
 		content.delete();
-		this.producer.sendContentDelete(content);
+		SpringUtil.publishEvent(new AfterContentDeleteEvent(this, content));
 		return success("");
 	}
 
@@ -152,9 +153,9 @@ public class MemberContributeApiController {
 			content.setContentEntity(cmsContent);
 			content.setExtendEntity(articleDetail);
 			content.setOperator(user);
-			this.producer.sendContentSave(content, false, "before");
+			SpringUtil.publishEvent(new BeforeContentSaveEvent(this, content, false));
 			content.save();
-			this.producer.sendContentSave(content, false, "after");
+			SpringUtil.publishEvent(new AfterContentSaveEvent(this, content, false));
 		} else {
 			CmsContentDO contentEntity = new CmsContentDO();
 			contentEntity.setContentType(ArticleContentType.ID);
@@ -188,9 +189,9 @@ public class MemberContributeApiController {
 				throw exception(PARAMS_NOT_EXISTS, "contentHtml");
 			}
 			content.setOperator(user);
-			this.producer.sendContentSave(content, true, "before");
+			SpringUtil.publishEvent(new BeforeContentSaveEvent(this, content, true));
 			content.add();
-			this.producer.sendContentSave(content, true, "after");
+			SpringUtil.publishEvent(new AfterContentSaveEvent(this, content, true));
 		}
 		return success("");
 	}
