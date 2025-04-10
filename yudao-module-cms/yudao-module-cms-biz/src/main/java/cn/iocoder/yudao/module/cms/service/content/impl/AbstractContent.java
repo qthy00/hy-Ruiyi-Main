@@ -153,6 +153,11 @@ public abstract class AbstractContent<T> implements IContent<T> {
         content.setStatus(ContentStatus.DRAFT);
         content.setSortFlag(SortUtils.getDefaultSortValue());
         content.setIsLock(YesOrNo.NO);
+        //SEO信息
+        content.setSeoTitle(defaultIfBlank(content.getSeoTitle(), content.getTitle()));
+        content.setSeoKeywords(defaultIfBlank(content.getSeoKeywords(), String.join(",", content.getKeywords())));
+        content.setSeoDescription(defaultIfBlank(content.getSeoDescription(), content.getSummary()));
+
         if (Objects.isNull(content.getLinkFlag())) {
             content.setLinkFlag(YesOrNo.NO);
         }
@@ -166,6 +171,11 @@ public abstract class AbstractContent<T> implements IContent<T> {
         ContentLogUtils.addLog(ContentOpType.ADD, this.getContentEntity());
         SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, true));
         return this.getContentEntity().getId();
+    }
+
+
+    public static String defaultIfBlank(String value, String defaultValue) {
+        return StringUtils.isNotBlank(value) ? value : defaultValue;
     }
 
     protected abstract void add0();

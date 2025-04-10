@@ -11,12 +11,16 @@ public class SortUtils {
 
     private static long currentOrder = Instant.now().getEpochSecond();
 
+    private static long order = 0L;
+
     public static synchronized long getDefaultSortValue() {
         if (Instant.now().getEpochSecond() <= currentOrder) {
             currentOrder++;
+            order += 5L;
         } else {
             currentOrder = Instant.now().getEpochSecond();
+            order = 0L;
         }
-        return currentOrder * 100;
+        return order;
     }
 }

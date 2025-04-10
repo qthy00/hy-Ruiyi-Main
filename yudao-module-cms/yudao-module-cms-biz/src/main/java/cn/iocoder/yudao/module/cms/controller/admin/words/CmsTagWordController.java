@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.words;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import io.swagger.v3.oas.annotations.Parameters;
 import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
@@ -93,17 +94,18 @@ public class CmsTagWordController {
         return success(BeanUtils.toBean(pageResult, CmsTagWordRespVO.class));
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出标签词 Excel")
-    @PreAuthorize("@ss.hasPermission('cms:tag-word:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportTagWordExcel(@Valid CmsTagWordPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CmsTagWordDO> list = tagWordService.getTagWordPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "标签词.xls", "数据", CmsTagWordRespVO.class,
-                        BeanUtils.toBean(list, CmsTagWordRespVO.class));
+    @GetMapping("/list")
+    @Operation(summary = "获得标签词列表")
+    @PreAuthorize("@ss.hasPermission('cms:tag-word:query')")
+    @Parameters({
+            @Parameter(name = "groupId", description = "分组编号", required = true, example = "1"),
+            @Parameter(name = "query", description = "查询", required = false, example = "1")
+    })
+    public CommonResult<List<CmsTagWordRespVO>> getTagWordList(@RequestParam("groupId") @Min(1) Long groupId,
+                                                               @RequestParam(value = "query", required = false) String query) {
+        List<CmsTagWordDO> result = tagWordService.getTagWordList(groupId, query);
+        return success(BeanUtils.toBean(result, CmsTagWordRespVO.class));
     }
+
 
 }

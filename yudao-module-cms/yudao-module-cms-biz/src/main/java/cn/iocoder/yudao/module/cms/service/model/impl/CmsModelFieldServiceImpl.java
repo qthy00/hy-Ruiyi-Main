@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.model.impl;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
@@ -88,6 +89,7 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
             }
         }
         // 插入
+        reqVO.setId(IdUtils.getSnowflakeId());
         modelFieldMapper.insert(reqVO);
         modelDAO.delete(modelId);
         // 返回
@@ -237,6 +239,11 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
     public List<CmsModelFieldDO> selectListInModelIds(Set<String> modelIdStrings) {
         return modelFieldMapper.selectList(new LambdaQueryWrapperX<CmsModelFieldDO>()
                 .in(CmsModelFieldDO::getModelId, modelIdStrings));
+    }
+
+    @Override
+    public List<CmsModelFieldDO> selectListByModelId(Long modelId) {
+        return modelFieldMapper.selectListByModelId(modelId);
     }
 
 }

@@ -168,6 +168,17 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
         tagWordMapper.delete(wrapper);
     }
 
+    @Override
+    public List<CmsTagWordDO> getTagWordList(Long groupId, String query) {
+        return tagWordMapper.selectList(
+                new LambdaQueryWrapperX<CmsTagWordDO>()
+                        .eq(CmsTagWordDO::getGroupId, groupId)
+                        .likeIfPresent(CmsTagWordDO::getWord, query)
+                        .orderByDesc(CmsTagWordDO::getSortFlag)
+                        .orderByDesc(CmsTagWordDO::getId)
+        );
+    }
+
 
     private void checkUnique(Long groupId, Long wordId, String word) {
         Long count = tagWordMapper.selectCount(new LambdaQueryWrapperX<CmsTagWordDO>()

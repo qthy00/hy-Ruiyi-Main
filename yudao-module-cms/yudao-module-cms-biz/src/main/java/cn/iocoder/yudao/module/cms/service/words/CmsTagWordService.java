@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import jakarta.validation.constraints.Min;
 
 /**
  * 标签词 Service 接口
@@ -61,4 +62,6 @@ public interface CmsTagWordService {
     long selectCountByOwner(Long siteId);
 
     void deleteByQuery(LambdaQueryWrapper<CmsTagWordDO> wrapper);
+
+    List<CmsTagWordDO> getTagWordList(Long groupId, String query);
 }

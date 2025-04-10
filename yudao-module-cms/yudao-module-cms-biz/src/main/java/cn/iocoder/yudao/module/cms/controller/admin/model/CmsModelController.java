@@ -86,6 +86,14 @@ public class CmsModelController {
         return success(modelService.createModel(createReqVO, siteId));
     }
 
+    @PostMapping("/copy")
+    @Operation(summary = "复制内容模型")
+    @PreAuthorize("@ss.hasPermission('cms:model:create')")
+    public CommonResult<Long> copyModel(@Valid @RequestBody CmsModelSaveReqVO createReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        return success(modelService.copyModel(createReqVO, siteId));
+    }
+
     @PutMapping("/update")
     @Operation(summary = "更新内容模型")
     @PreAuthorize("@ss.hasPermission('cms:model:update')")

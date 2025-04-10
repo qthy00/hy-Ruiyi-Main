@@ -21,6 +21,7 @@ public class CmsTagWordGroupSaveReqVO {
 
     @Schema(description = "唯一编码", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "唯一编码不能为空")
+    @Pattern(regexp = "^[a-zA-Z0-9]+$", message = "唯一编码只能包含字母和数字")
     private String code;
 
     @Schema(description = "图片", requiredMode = Schema.RequiredMode.REQUIRED)

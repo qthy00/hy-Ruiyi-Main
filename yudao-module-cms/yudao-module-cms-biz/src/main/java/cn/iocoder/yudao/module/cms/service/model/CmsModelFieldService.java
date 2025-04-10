@@ -54,4 +54,6 @@ public interface CmsModelFieldService {
     PageResult<CmsModelFieldDO> getModelFieldPage(CmsModelFieldPageReqVO pageReqVO);
 
     List<CmsModelFieldDO> selectListInModelIds(Set<String> modelIdStrings);
+
+    List<CmsModelFieldDO> selectListByModelId(Long modelId);
 }

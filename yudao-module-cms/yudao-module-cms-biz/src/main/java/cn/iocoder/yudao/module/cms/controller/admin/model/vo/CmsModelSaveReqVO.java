@@ -23,6 +23,7 @@ public class CmsModelSaveReqVO {
 
     @Schema(description = "编码", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "唯一标识编码不能为空")
+    @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "唯一编码只能包含字母和数字和下划线")
     private String code;
 
     @Schema(description = "模型数据保存表名", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -31,5 +32,8 @@ public class CmsModelSaveReqVO {
 
     @Schema(description = "备注", example = "你说的对")
     private String remark;
+
+    @Schema(description = "拷贝模型ID")
+    private Long copyId;
 
 }

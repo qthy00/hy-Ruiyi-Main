@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.cms.service.model.impl;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModel;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsModelFieldMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.ModelDAO;
+import cn.iocoder.yudao.module.cms.service.model.CmsModelFieldService;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
@@ -82,6 +84,7 @@ public class CmsModelServiceImpl implements CmsModelService, CommandLineRunner {
                 throw exception(MODEL_META_TABLE_NOT_EXISTS, tableName);
             }
         }
+        model.setId(IdUtils.getSnowflakeId());
         modelMapper.insert(model);
 
         // 提前计算固定字段列表，避免重复计算
@@ -116,6 +119,20 @@ public class CmsModelServiceImpl implements CmsModelService, CommandLineRunner {
     @Override
     public void createModel(CmsModelDO createReqVO) {
         modelMapper.insert(createReqVO);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long copyModel(CmsModelSaveReqVO createReqVO, Long siteId) {
+        Long modelId = createModel(createReqVO, siteId);
+
+        List<CmsModelFieldDO> fieldList = modelFieldMapper.selectListByModelId(createReqVO.getCopyId());
+        for (CmsModelFieldDO field : fieldList){
+            field.setId(IdUtils.getSnowflakeId());
+            field.setModelId(modelId);
+            modelFieldMapper.insert(field);
+        }
+        return modelId;
     }
 
     @Override

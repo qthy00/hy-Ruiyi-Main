@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -138,6 +139,7 @@ public class CmsColumnDO extends BaseDO {
      * logo
      */
     private String logo;
+
 
     /**
      * 栏目类型
