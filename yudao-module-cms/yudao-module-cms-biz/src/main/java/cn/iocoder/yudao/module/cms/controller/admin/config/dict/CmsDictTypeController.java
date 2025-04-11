@@ -2,9 +2,10 @@ package cn.iocoder.yudao.module.cms.controller.admin.config.dict;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypePageDTO;
-import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypeDTO;
-import cn.iocoder.yudao.module.cms.enums.CmsDictStatusEnum;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeSimpleDTO;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypePageDTO;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeDTO;
 import cn.iocoder.yudao.module.system.api.dict.DictTypeApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -14,6 +15,8 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
@@ -29,8 +32,8 @@ public class CmsDictTypeController {
     @PostMapping("/create")
     @Operation(summary = "创建字典类型")
     @PreAuthorize("@ss.hasPermission('cms:dict:create')")
-    public CommonResult<Long> createDictType(@Valid @RequestBody CmsDictTypeDTO createReqVO) {
-        createReqVO.setCms(CmsDictStatusEnum.YES.getStatus());
+    public CommonResult<Long> createDictType(@Valid @RequestBody DictTypeDTO createReqVO) {
+        createReqVO.setModule(DictModuleEnum.CMS.getStatus());
         Long dictTypeId = dictTypeApi.createDictType(createReqVO);
         return success(dictTypeId);
     }
@@ -38,8 +41,8 @@ public class CmsDictTypeController {
     @PutMapping("/update")
     @Operation(summary = "修改字典类型")
     @PreAuthorize("@ss.hasPermission('cms:dict:update')")
-    public CommonResult<Boolean> updateDictType(@Valid @RequestBody CmsDictTypeDTO updateReqVO) {
-        updateReqVO.setCms(CmsDictStatusEnum.YES.getStatus());
+    public CommonResult<Boolean> updateDictType(@Valid @RequestBody DictTypeDTO updateReqVO) {
+        updateReqVO.setModule(DictModuleEnum.CMS.getStatus());
         dictTypeApi.updateDictType(updateReqVO);
         return success(true);
     }
@@ -56,9 +59,9 @@ public class CmsDictTypeController {
     @GetMapping("/page")
     @Operation(summary = "获得字典类型的分页列表")
     @PreAuthorize("@ss.hasPermission('cms:dict:query')")
-    public CommonResult<PageResult<CmsDictTypeDTO>> pageDictTypes(@Valid CmsDictTypePageDTO pageReqVO) {
-        pageReqVO.setCms(CmsDictStatusEnum.YES.getStatus());
-        PageResult<CmsDictTypeDTO> pageResult = dictTypeApi.getDictTypePage(pageReqVO);
+    public CommonResult<PageResult<DictTypeDTO>> pageDictTypes(@Valid DictTypePageDTO pageReqVO) {
+        pageReqVO.setModule(DictModuleEnum.CMS.getStatus());
+        PageResult<DictTypeDTO> pageResult = dictTypeApi.getDictTypePage(pageReqVO);
         return success(pageResult);
     }
 
@@ -66,28 +69,15 @@ public class CmsDictTypeController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @GetMapping(value = "/get")
     @PreAuthorize("@ss.hasPermission('cms:dict:query')")
-    public CommonResult<CmsDictTypeDTO> getDictType(@RequestParam("id") Long id) {
+    public CommonResult<DictTypeDTO> getDictType(@RequestParam("id") Long id) {
         return success(dictTypeApi.getDictType(id));
     }
 
-    //@GetMapping(value = {"/list-all-simple", "simple-list"})
-    //@Operation(summary = "获得全部字典类型列表", description = "包括开启 + 禁用的字典类型，主要用于前端的下拉选项")
-    //// 无需添加权限认证，因为前端全局都需要
-    //public CommonResult<List<DictTypeSimpleRespVO>> getSimpleDictTypeList() {
-    //    List<DictTypeDO> list = dictTypeApi.getDictTypeList();
-    //    return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class));
-    //}
-
-
-
-    //@GetMapping(value = {"/list-cms-simple"})
-    //@Operation(summary = "获得全部字典类型列表", description = "用于CMS模块的下拉选项")
-    //// 无需添加权限认证，因为前端全局都需要
-    //public CommonResult<List<DictTypeSimpleRespVO>> getSimpleDictTypeListForCms() {
-    //    List<DictTypeDO> list = dictTypeApi.getDictTypeListForCms();
-    //    return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class));
-    //}
-
-
+    @GetMapping(value = {"/list-cms-simple"})
+    @Operation(summary = "获得CMS模块字典类型列表", description = "包括开启 + 禁用的字典类型，主要用于前端的下拉选项")
+    // 无需添加权限认证，因为前端全局都需要
+    public CommonResult<List<DictTypeSimpleDTO>> getSimpleDictTypeList() {
+        return success(dictTypeApi.getDictTypeListByModule(DictModuleEnum.CMS.getStatus()));
+    }
 
 }

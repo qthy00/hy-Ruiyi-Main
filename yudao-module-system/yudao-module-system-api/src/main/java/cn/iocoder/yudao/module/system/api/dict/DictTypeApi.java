@@ -2,9 +2,12 @@ package cn.iocoder.yudao.module.system.api.dict;
 
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypeDTO;
-import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypePageDTO;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeDTO;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypePageDTO;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeSimpleDTO;
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 字典类型 API 接口
@@ -13,14 +16,16 @@ import jakarta.validation.Valid;
  */
 public interface DictTypeApi {
 
-    Long createDictType(@Valid CmsDictTypeDTO createReqVO);
+    Long createDictType(@Valid DictTypeDTO createReqVO);
 
-    void updateDictType(@Valid CmsDictTypeDTO updateReqVO);
+    void updateDictType(@Valid DictTypeDTO updateReqVO);
 
     void deleteDictType(Long id);
 
 
-    PageResult<CmsDictTypeDTO> getDictTypePage(@Valid CmsDictTypePageDTO pageReqVO);
+    PageResult<DictTypeDTO> getDictTypePage(@Valid DictTypePageDTO pageReqVO);
 
-    CmsDictTypeDTO getDictType(Long id);
+    DictTypeDTO getDictType(Long id);
+
+    List<DictTypeSimpleDTO> getDictTypeListByModule(Integer module);
 }

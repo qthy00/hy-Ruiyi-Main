@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 
 @Data
-public class CmsDictTypeDTO {
+public class DictTypeDTO {
 
 
     private Long id;
@@ -26,7 +26,7 @@ public class CmsDictTypeDTO {
 
     private String remark;
 
-    private Boolean cms;
+    private Integer module;
 
     private LocalDateTime createTime;
 

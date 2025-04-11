@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.system.service.dict;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypeDTO;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeDTO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypeSaveReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dict.DictTypeDO;
@@ -22,7 +22,7 @@ public interface DictTypeService {
      * @return 字典类型编号
      */
     Long createDictType(DictTypeSaveReqVO createReqVO);
-    Long createDictType(CmsDictTypeDTO createReqVO);
+    Long createDictType(DictTypeDTO createReqVO);
 
     /**
      * 更新字典类型
@@ -30,7 +30,7 @@ public interface DictTypeService {
      * @param updateReqVO 字典类型信息
      */
     void updateDictType(DictTypeSaveReqVO updateReqVO);
-    void updateDictType(CmsDictTypeDTO updateReqVO);
+    void updateDictType(DictTypeDTO updateReqVO);
 
     /**
      * 删除字典类型
@@ -70,5 +70,5 @@ public interface DictTypeService {
      */
     List<DictTypeDO> getDictTypeList();
 
-    List<DictTypeDO> getDictTypeListForCms();
+    List<DictTypeDO> getDictTypeListByModule(Integer module);
 }

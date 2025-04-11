@@ -119,7 +119,7 @@ public interface CrmContactService {
      * @param userId 用户编号
      * @return 联系人列表
      */
-    List<CrmContactDO> getContactList(Long userId);
+    List<CrmContactDO> getContactList(Long userId, Long customerId);
 
     /**
      * 获得联系人分页

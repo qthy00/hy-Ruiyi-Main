@@ -266,9 +266,10 @@ public class CrmContactServiceImpl implements CrmContactService {
     }
 
     @Override
-    public List<CrmContactDO> getContactList(Long userId) {
+    public List<CrmContactDO> getContactList(Long userId, Long customerId) {
         CrmContactPageReqVO reqVO = new CrmContactPageReqVO();
         reqVO.setPageSize(PAGE_SIZE_NONE); // 不分页
+        reqVO.setCustomerId(customerId);
         return contactMapper.selectPage(reqVO, userId).getList();
     }
 

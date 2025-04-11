@@ -61,6 +61,7 @@ public interface CrmContactMapper extends BaseMapperX<CrmContactDO> {
         query.selectAll(CrmContactDO.class)
                 .likeIfPresent(CrmContactDO::getName, pageReqVO.getName())
                 .eqIfPresent(CrmContactDO::getMobile, pageReqVO.getMobile())
+                .eqIfPresent(CrmContactDO::getCustomerId, pageReqVO.getCustomerId())
                 .eqIfPresent(CrmContactDO::getTelephone, pageReqVO.getTelephone())
                 .eqIfPresent(CrmContactDO::getEmail, pageReqVO.getEmail())
                 .eqIfPresent(CrmContactDO::getQq, pageReqVO.getQq())

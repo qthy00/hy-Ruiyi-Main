@@ -4,7 +4,8 @@ import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypeDTO;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeDTO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypeSaveReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dict.DictTypeDO;
@@ -65,7 +66,7 @@ public class DictTypeServiceImpl implements DictTypeService {
     }
 
     @Override
-    public Long createDictType(CmsDictTypeDTO createReqVO) {
+    public Long createDictType(DictTypeDTO createReqVO) {
         // 插入字典类型
         DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
 
@@ -94,7 +95,7 @@ public class DictTypeServiceImpl implements DictTypeService {
     }
 
     @Override
-    public void updateDictType(CmsDictTypeDTO updateReqVO) {
+    public void updateDictType(DictTypeDTO updateReqVO) {
         // 校验自己存在
         validateDictTypeExists(updateReqVO.getId());
         // 校验字典类型的名字的唯一性
@@ -125,9 +126,10 @@ public class DictTypeServiceImpl implements DictTypeService {
     }
 
     @Override
-    public List<DictTypeDO> getDictTypeListForCms() {
-        return dictTypeMapper.selectListForCms();
+    public List<DictTypeDO> getDictTypeListByModule(Integer module) {
+        return dictTypeMapper.selectList(DictTypeDO::getModule, module);
     }
+
 
     @VisibleForTesting
     void validateDictTypeNameUnique(Long id, String name) {

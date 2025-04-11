@@ -2,13 +2,16 @@ package cn.iocoder.yudao.module.system.api.dict;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypeDTO;
-import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypePageDTO;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeDTO;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypePageDTO;
+import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeSimpleDTO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dict.DictTypeDO;
 import cn.iocoder.yudao.module.system.service.dict.DictTypeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 字典数据 API 实现类
@@ -23,12 +26,12 @@ public class DictTypeApiImpl implements DictTypeApi {
 
 
     @Override
-    public Long createDictType(CmsDictTypeDTO createReqVO) {
+    public Long createDictType(DictTypeDTO createReqVO) {
         return dictTypeService.createDictType(createReqVO);
     }
 
     @Override
-    public void updateDictType(CmsDictTypeDTO updateReqVO) {
+    public void updateDictType(DictTypeDTO updateReqVO) {
         dictTypeService.updateDictType(updateReqVO);
     }
 
@@ -38,15 +41,21 @@ public class DictTypeApiImpl implements DictTypeApi {
     }
 
     @Override
-    public PageResult<CmsDictTypeDTO> getDictTypePage(CmsDictTypePageDTO pageReqVO) {
+    public PageResult<DictTypeDTO> getDictTypePage(DictTypePageDTO pageReqVO) {
         DictTypePageReqVO reqVO = BeanUtils.toBean(pageReqVO, DictTypePageReqVO.class);
         PageResult<DictTypeDO> page = dictTypeService.getDictTypePage(reqVO);
-        return BeanUtils.toBean(page, CmsDictTypeDTO.class);
+        return BeanUtils.toBean(page, DictTypeDTO.class);
     }
 
     @Override
-    public CmsDictTypeDTO getDictType(Long id) {
+    public DictTypeDTO getDictType(Long id) {
         DictTypeDO dictType = dictTypeService.getDictType(id);
-        return BeanUtils.toBean(dictType, CmsDictTypeDTO.class);
+        return BeanUtils.toBean(dictType, DictTypeDTO.class);
+    }
+
+    @Override
+    public List<DictTypeSimpleDTO> getDictTypeListByModule(Integer module) {
+        List<DictTypeDO> list = dictTypeService.getDictTypeListByModule(module);
+        return BeanUtils.toBean(list, DictTypeSimpleDTO.class);
     }
 }

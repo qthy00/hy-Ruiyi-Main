@@ -107,8 +107,9 @@ public class CrmContactController {
     @GetMapping("/simple-all-list")
     @Operation(summary = "获得联系人的精简列表")
     @PreAuthorize("@ss.hasPermission('crm:contact:query')")
-    public CommonResult<List<CrmContactRespVO>> getSimpleContactList() {
-        List<CrmContactDO> list = contactService.getContactList(getLoginUserId());
+    @Parameter(name = "customerId", description = "客户编号", required = false)
+    public CommonResult<List<CrmContactRespVO>> getSimpleContactList(@RequestParam(value = "customerId", required = false) Long customerId) {
+        List<CrmContactDO> list = contactService.getContactList(getLoginUserId(), customerId);
         return success(convertList(list, contact -> // 只返回 id、name 字段
                 new CrmContactRespVO().setId(contact.getId()).setName(contact.getName())
                         .setCustomerId(contact.getCustomerId())));

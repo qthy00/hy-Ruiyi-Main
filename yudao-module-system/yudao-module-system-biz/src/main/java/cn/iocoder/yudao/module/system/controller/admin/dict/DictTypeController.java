@@ -88,18 +88,6 @@ public class DictTypeController {
     }
 
 
-
-    @GetMapping(value = {"/list-cms-simple"})
-    @Operation(summary = "获得全部字典类型列表", description = "用于CMS模块的下拉选项")
-    // 无需添加权限认证，因为前端全局都需要
-    public CommonResult<List<DictTypeSimpleRespVO>> getSimpleDictTypeListForCms() {
-        List<DictTypeDO> list = dictTypeService.getDictTypeListForCms();
-        return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class));
-    }
-
-
-
-
     @Operation(summary = "导出数据类型")
     @GetMapping("/export")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")

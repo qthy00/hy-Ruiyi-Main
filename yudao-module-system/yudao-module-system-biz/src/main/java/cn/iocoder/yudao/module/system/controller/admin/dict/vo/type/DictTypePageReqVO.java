@@ -30,6 +30,6 @@ public class DictTypePageReqVO extends PageParam {
     @Schema(description = "创建时间")
     private LocalDateTime[] createTime;
 
-    private Boolean cms;
+    private Integer module;
 
 }

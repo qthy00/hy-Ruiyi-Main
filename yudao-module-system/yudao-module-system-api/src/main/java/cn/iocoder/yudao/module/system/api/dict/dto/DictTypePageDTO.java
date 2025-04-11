@@ -13,7 +13,7 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class CmsDictTypePageDTO extends PageParam {
+public class DictTypePageDTO extends PageParam {
 
 
     private String name;
@@ -28,6 +28,6 @@ public class CmsDictTypePageDTO extends PageParam {
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 
-    private Boolean cms;
+    private Integer module;
 
 }

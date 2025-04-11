@@ -20,7 +20,7 @@ public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
                 .likeIfPresent(DictTypeDO::getName, reqVO.getName())
                 .likeIfPresent(DictTypeDO::getType, reqVO.getType())
                 .eqIfPresent(DictTypeDO::getStatus, reqVO.getStatus())
-                .eqIfPresent(DictTypeDO::getCms, reqVO.getCms())
+                .eqIfPresent(DictTypeDO::getModule, reqVO.getModule())
                 .betweenIfPresent(DictTypeDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(DictTypeDO::getId));
     }
@@ -36,10 +36,4 @@ public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
     @Update("UPDATE system_dict_type SET deleted = 1, deleted_time = #{deletedTime} WHERE id = #{id}")
     void updateToDelete(@Param("id") Long id, @Param("deletedTime") LocalDateTime deletedTime);
 
-    default List<DictTypeDO> selectListForCms(){
-        return selectList(new LambdaQueryWrapperX<DictTypeDO>()
-                .like(DictTypeDO::getType, "cms_")
-                .eq(DictTypeDO::getStatus, true)
-                .orderByAsc(DictTypeDO::getId));
-    }
 }
