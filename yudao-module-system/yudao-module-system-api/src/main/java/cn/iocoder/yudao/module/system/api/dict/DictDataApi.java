@@ -4,6 +4,7 @@ import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
 
+
 import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -90,6 +91,5 @@ public interface DictDataApi {
      * @param setter
      */
     <T> void decode(String type, List<T> list, Function<T, String> getter, BiConsumer<T, String> setter);
-
 
 }

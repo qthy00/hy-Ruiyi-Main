@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.system.api.dict.dto.CmsDictTypeDTO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypeSaveReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dict.DictTypeDO;
@@ -49,13 +50,30 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @Override
     public Long createDictType(DictTypeSaveReqVO createReqVO) {
+        // 插入字典类型
+        DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
+
         // 校验字典类型的名字的唯一性
         validateDictTypeNameUnique(null, createReqVO.getName());
         // 校验字典类型的类型的唯一性
         validateDictTypeUnique(null, createReqVO.getType());
 
+
+        dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
+        dictTypeMapper.insert(dictType);
+        return dictType.getId();
+    }
+
+    @Override
+    public Long createDictType(CmsDictTypeDTO createReqVO) {
         // 插入字典类型
         DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
+
+        // 校验字典类型的名字的唯一性
+        validateDictTypeNameUnique(null, createReqVO.getName());
+        // 校验字典类型的类型的唯一性
+        validateDictTypeUnique(null, createReqVO.getType());
+
         dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
         dictTypeMapper.insert(dictType);
         return dictType.getId();
@@ -63,6 +81,20 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @Override
     public void updateDictType(DictTypeSaveReqVO updateReqVO) {
+        // 校验自己存在
+        validateDictTypeExists(updateReqVO.getId());
+        // 校验字典类型的名字的唯一性
+        validateDictTypeNameUnique(updateReqVO.getId(), updateReqVO.getName());
+        // 校验字典类型的类型的唯一性
+        validateDictTypeUnique(updateReqVO.getId(), updateReqVO.getType());
+
+        // 更新字典类型
+        DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
+        dictTypeMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void updateDictType(CmsDictTypeDTO updateReqVO) {
         // 校验自己存在
         validateDictTypeExists(updateReqVO.getId());
         // 校验字典类型的名字的唯一性

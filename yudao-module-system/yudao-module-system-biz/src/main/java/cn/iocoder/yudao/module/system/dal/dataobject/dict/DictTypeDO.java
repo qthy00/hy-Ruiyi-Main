@@ -53,5 +53,8 @@ public class DictTypeDO extends BaseDO {
      * 删除时间
      */
     private LocalDateTime deletedTime;
-
+    /**
+     * 是否为CMS模块
+     */
+    private Boolean cms;
 }
