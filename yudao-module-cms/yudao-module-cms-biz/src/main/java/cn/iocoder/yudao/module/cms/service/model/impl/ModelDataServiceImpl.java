@@ -257,6 +257,9 @@ public class ModelDataServiceImpl implements IModelDataService {
                 dataMap.put(f.getCode(), getControlType(f.getControlType()).stringAsValue(StringUtils.EMPTY));
             });
         }
+        if (map == null) {
+            return dataMap;
+        }
         // 固定字段
         mmt.getFixedFields().forEach(f -> {
             Object v = map.get(f.getFieldName());
