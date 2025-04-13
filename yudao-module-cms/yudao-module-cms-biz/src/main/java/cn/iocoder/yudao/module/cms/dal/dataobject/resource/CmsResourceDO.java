@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.resource;
 
 import lombok.*;
+
+import java.io.Serial;
 import java.util.*;
 import java.time.LocalDateTime;
 import java.time.LocalDateTime;
@@ -13,7 +15,6 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  * @author Lilia
  */
 @TableName(CmsResourceDO.TABLE_NAME)
-@KeySequence("cms_resource_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -22,6 +23,8 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @AllArgsConstructor
 public class CmsResourceDO extends BaseDO {
 
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     public static final String TABLE_NAME = "cms_resource";
 
@@ -102,5 +105,10 @@ public class CmsResourceDO extends BaseDO {
 
     @TableField(exist = false)
     private String internalUrl;
+
+    /**
+     * 唯一标识，md5字符串
+     */
+    private String identifier;
 
 }

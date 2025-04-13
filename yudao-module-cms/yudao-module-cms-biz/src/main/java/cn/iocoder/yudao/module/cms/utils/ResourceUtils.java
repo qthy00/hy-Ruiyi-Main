@@ -37,6 +37,12 @@ public class ResourceUtils {
     private static final Pattern TagAttrIUrlPattern = Pattern.compile("iurl\\s*=\\s*['\"]([^'\"]+)['\"]",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL | Pattern.MULTILINE);
 
+    private static final String TEMP_DIRECTORY_RELATIVE_PATH = ".temp/";
+
+    public static String getResourceTempDirectory(CmsSiteDO site) {
+        return SiteUtils.getSiteResourceRoot(site) + TEMP_DIRECTORY_RELATIVE_PATH;
+    }
+
     /**
      * 通过文件后缀名获取对应资源类型，由于文件资源包含所有文件类型，再获取到超过1个资源类型时将文件资源类型移除再获取。
      */

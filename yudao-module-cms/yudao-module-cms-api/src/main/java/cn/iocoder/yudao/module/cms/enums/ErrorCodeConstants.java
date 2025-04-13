@@ -122,6 +122,7 @@ public interface ErrorCodeConstants {
     ErrorCode TEMPLATE_NOT_EXISTS = new ErrorCode(1_030_005_001, "模板管理不存在");
     ErrorCode TEMPLATE_PATH_EXISTS = new ErrorCode(1_030_005_002, "模板文件已存在或路径被占用");
     ErrorCode TEMPLATE_EMPTY = new ErrorCode(1_030_005_003, "模板未配置或模板文件不存在：｛｝");
+    ErrorCode INCLUDE_TEMPLATE_NOT_FOUND = new ErrorCode(1_030_005_004, "引用模板`{}`不存在。");
 
 
     // ========== 模型  1_030_006_000 ==========

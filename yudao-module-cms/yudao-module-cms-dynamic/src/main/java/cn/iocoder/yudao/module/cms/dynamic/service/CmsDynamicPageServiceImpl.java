@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.cms.dynamic.controller.admin.vo.CmsDynamicPageSav
 import cn.iocoder.yudao.module.cms.dynamic.controller.app.AppDynamicPageController;
 import cn.iocoder.yudao.module.cms.dynamic.dal.dataobject.CmsDynamicPageDO;
 import cn.iocoder.yudao.module.cms.dynamic.dal.mysql.CmsDynamicPageMapper;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_ErrPageLink;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -146,16 +147,16 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
             catchException("/", response, new RuntimeException("Site not found: " + siteId));
             return;
         }
+        String errPageLink = PublishPipeProp_ErrPageLink.getValue(publishPipeCode, site.getPublishPipeProps());
         CmsDynamicPageDO dynamicPage = dynamicPageHelper.getDynamicPageByPath(siteId, requestURI);
         String templatePath = dynamicPage.getTemplates().get(publishPipeCode);
         File templateFile = templateService.findTemplateFile(site, templatePath, publishPipeCode);
-        if (Objects.isNull(templateFile) || !templateFile.exists()) {
-            catchException(SiteUtils.getSiteLink(site, publishPipeCode, preview), response, new RuntimeException("Template not found: " + templatePath));
+        if (Objects.isNull(templateFile)) {
+            this.catchException(errPageLink, response, new RuntimeException("Template not found: " + template));
             return;
         }
         long s = System.currentTimeMillis();
         try {
-            // TODO 校验输入参数
             // 生成静态页面
             // 模板ID = 通道:站点目录:模板文件名
             String templateKey = SiteUtils.getTemplateKey(site.getPath(), publishPipeCode, templatePath);
@@ -167,18 +168,18 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
 
             // 动态页面自定义数据
             if (Objects.nonNull(dynamicPage.getInitDataTypes())) {
-                dynamicPage.getInitDataTypes().forEach(initDataType -> {
+                for (String initDataType : dynamicPage.getInitDataTypes()) {
                     IDynamicPageInitData initData = dynamicPageHelper.getDynamicPageInitData(initDataType);
                     if (Objects.nonNull(initData)) {
                         initData.initTemplateData(templateContext, parameters);
                     }
-                });
+                }
             }
             // staticize
             staticizeService.process(templateContext, response.getWriter());
             log.debug("动态模板解析，耗时：{} ms", System.currentTimeMillis() - s);
         } catch (Exception e) {
-            this.catchException(SiteUtils.getSiteLink(site, publishPipeCode, preview), response, e);
+            this.catchException(errPageLink, response, e);
         }
     }
 
@@ -242,7 +243,6 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
             e.printStackTrace(response.getWriter());
         } else {
             response.sendRedirect(redirectLink);
-            // TODO 通过发布通道属性配置错误页面
         }
     }
 

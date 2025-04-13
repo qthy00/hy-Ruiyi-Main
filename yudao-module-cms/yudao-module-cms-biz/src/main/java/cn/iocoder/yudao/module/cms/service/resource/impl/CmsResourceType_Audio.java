@@ -1,13 +1,11 @@
 package cn.iocoder.yudao.module.cms.service.resource.impl;
 
 import cn.hutool.core.io.file.FileNameUtil;
-import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
 import java.util.Objects;
 
 /**
@@ -45,8 +43,4 @@ public class CmsResourceType_Audio implements CmsResourceType{
         return Objects.nonNull(path) && ArrayUtils.contains(SuffixArray, ext);
     }
 
-    @Override
-    public byte[] process(CmsResourceDO resource, byte[] bytes) throws IOException {
-        return CmsResourceType.super.process(resource, bytes);
-    }
 }

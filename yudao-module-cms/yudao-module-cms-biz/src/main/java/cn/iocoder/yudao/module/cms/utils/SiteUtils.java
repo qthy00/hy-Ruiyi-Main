@@ -4,8 +4,10 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
+import cn.iocoder.yudao.module.cms.enums.SitePrefixMode;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Site;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_PrefixMode;
 import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import org.apache.commons.lang3.StringUtils;
 
@@ -35,6 +37,10 @@ public class SiteUtils {
         if (isPreview) {
             return CmsConfig.getResourcePreviewPrefix()
                     + getSitePublishPipePath(site.getPath(), publishPipeCode);
+        }
+        String pathMode = PublishPipeProp_PrefixMode.getValue(publishPipeCode, site.getPublishPipeProps());
+        if (SitePrefixMode.isRelative(pathMode)) {
+            return "/";
         }
         return site.getUrl(publishPipeCode);
     }

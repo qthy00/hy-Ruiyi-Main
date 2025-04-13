@@ -58,7 +58,9 @@ public class SiteApiUrlProperty implements CmsPropertyService {
         if (StringUtils.isEmpty(apiUrl)) {
             apiUrl = site.getUrl(publishPipeCode);
         }
-        apiUrl = StringUtils.appendIfMissing(apiUrl, "/");
+        if (StringUtils.isNotEmpty(apiUrl)) {
+            apiUrl = StringUtils.appendIfMissing(apiUrl, "/");
+        }
         return apiUrl;
     }
 }

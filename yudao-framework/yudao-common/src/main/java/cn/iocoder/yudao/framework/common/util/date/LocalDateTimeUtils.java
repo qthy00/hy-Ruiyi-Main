@@ -21,6 +21,8 @@ import java.util.List;
  */
 public class LocalDateTimeUtils {
 
+    public static final ZoneOffset ZONE_OFFSET = ZoneId.systemDefault().getRules().getOffset(Instant.now());
+
     /**
      * 空的 LocalDateTime 对象，主要用于 DB 唯一索引的默认值
      */
@@ -304,6 +306,14 @@ public class LocalDateTimeUtils {
             default:
                 throw new IllegalArgumentException("Invalid interval: " + interval);
         }
+    }
+
+
+    /**
+     * Instant to LocalDateTime
+     */
+    public static LocalDateTime toLocalDateTime(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZONE_OFFSET);
     }
 
 }

@@ -80,7 +80,9 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         FileExUtils.mkdirs(siteRoot);
         // 插入
         CmsSiteDO site = BeanUtils.toBean(reqVO, CmsSiteDO.class);
-        site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
+        if (StringUtils.isNotBlank(site.getResourceUrl())) {
+            site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
+        }
         siteMapper.insert(site);
         siteDAO.delete(site.getId());
         this.applicationContext.publishEvent(new AfterSiteAddEvent(this, site, reqVO));
@@ -107,7 +109,9 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         // 校验存在
         checkSiteUnique(reqVO.getName(), reqVO.getPath(), reqVO.getId());
         CmsSiteDO site = BeanUtils.toBean(reqVO, CmsSiteDO.class);
-        site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
+        if (StringUtils.isNotBlank(site.getResourceUrl())) {
+            site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
+        }
         // 发布通道数据处理
         reqVO.getPublishPipeData().forEach(prop -> {
             prop.getProps().entrySet().removeIf(e -> !publishPipeProps.containsKey(CmsPublishPipeProp.BEAN_PREFIX + e.getKey()));

@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import jakarta.validation.constraints.Min;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CMS回复 Service 接口
@@ -72,9 +73,11 @@ public interface CmsCommentService {
      * 评论点赞
      *
      * @param commentId
-     * @param userId
+     * @param uid
      */
-    void likeComment(Long commentId, Long userId);
+    void likeComment(Long commentId, long uid);
+    void cancelLikeComment(Long commentId, long uid);
+
     /**
      * 删除指定用户评论
      *

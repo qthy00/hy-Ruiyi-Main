@@ -306,9 +306,7 @@ public class CmsContentServiceImpl implements CmsContentService {
             if(Objects.isNull(cmsContent)){
                 throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
             }
-            Long[] catalogIds = reqVO.getCatalogIds().stream().filter(id -> !Objects.equals(id, cmsContent.getCatalogId()))
-                    .toArray(Long[]::new);
-            for (Long catalogId : catalogIds) {
+            for (Long catalogId : reqVO.getCatalogIds()) {
                 CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
                 if (catalog == null) {
                     continue; // 目标栏目错误直接跳过

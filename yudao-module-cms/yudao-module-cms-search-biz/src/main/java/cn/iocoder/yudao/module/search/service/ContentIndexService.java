@@ -272,17 +272,28 @@ public class ContentIndexService implements CommandLineRunner {
         this.esClient.bulk(bulk -> bulk.operations(bulkOperationList));
     }
 
-
-    public void deleteIndex(Long siteId) {
+    /**
+     * 删除站点索引库
+     */
+    public void deleteIndex(Long siteId) throws IOException {
         String indexName = CmsSearchConstant.indexName(siteId.toString());
-        try {
-            boolean exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+        deleteIndex(indexName);
+    }
+    public void deleteIndex(String indexName) throws IOException {
+        boolean exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+        if (!exists) {
+            return;
+        }
+        esClient.indices().delete(fn -> fn.index(indexName));
+        while(exists) {
+            exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
             if (exists) {
-                return;
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    log.warn(e.getMessage(), e);
+                }
             }
-            esClient.indices().delete(fn -> fn.index(indexName));
-        } catch (IOException e) {
-            log.error("Delete elasticsearch index failed: {}", indexName, e);
         }
     }
 
@@ -314,14 +325,7 @@ public class ContentIndexService implements CommandLineRunner {
                     if (exists) {
                         // 先删除内容索引文档
                         deleteContentIndices(siteId);
-
-                        esClient.indices().delete(fn ->fn.index(indexName));
-                        while(exists) {
-                            exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
-                            if (exists) {
-                                Thread.sleep(2000);
-                            }
-                        }
+                        deleteIndex(indexName);
                     }
                     createIndex(siteId);
 

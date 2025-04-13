@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.statistic.controller.app.ad;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.statistic.service.AdClickStatEventHandler;
 import cn.iocoder.yudao.module.statistic.service.AdViewStatEventHandler;
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +29,7 @@ import java.time.LocalDateTime;
  * @Description
  * @date 2025/3/25 11:12
  **/
+@Slf4j
 @Tag(name = "用户App - 广告统计数据收集")
 @RestController
 @RequestMapping("/statistic/ad")
@@ -49,6 +52,10 @@ public class AppAdLogController {
     @GetMapping("/click")
     @Operation(summary = "广告点击")
     public void adClick(@RequestParam("sid") Long siteId, @RequestParam("aid") Long advertisementId) {
+        if (!IdUtils.validate(siteId) || !IdUtils.validate(advertisementId)) {
+            log.warn("Invalid sid/aid: sid = {}, aid = {}", siteId, advertisementId);
+            return;
+        }
         StatEvent evt = new StatEvent();
         evt.setType(AdClickStatEventHandler.TYPE);
         ObjectNode objectNode = JsonUtils.objectNode();
@@ -63,6 +70,10 @@ public class AppAdLogController {
     @GetMapping("/view")
     @Operation(summary = "广告浏览")
     public void adView(@RequestParam("sid") Long siteId, @RequestParam("aid") Long advertisementId) {
+        if (!IdUtils.validate(siteId) || !IdUtils.validate(advertisementId)) {
+            log.warn("Invalid sid/aid: sid = {}, aid = {}", siteId, advertisementId);
+            return;
+        }
         StatEvent evt = new StatEvent();
         evt.setType(AdViewStatEventHandler.TYPE);
         ObjectNode objectNode = JsonUtils.objectNode();

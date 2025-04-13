@@ -63,7 +63,7 @@ public interface CmsResourceType {
         return bytes;
     }
 
-    default void afterProcess(CmsResourceDO resource) {
+    default void asyncProcess(CmsResourceDO resource) {
 
     }
 }

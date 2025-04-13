@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLevelCreateReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLevelListReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLevelUpdateReqVO;
@@ -19,6 +20,7 @@ import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -26,6 +28,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
@@ -39,7 +42,7 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 @Service
 @Validated
 @RequiredArgsConstructor
-public class MemberLevelServiceImpl implements MemberLevelService {
+public class MemberLevelServiceImpl implements MemberLevelService, CommandLineRunner {
 
 
     private final MemberLevelMapper memberLevelMapper;
@@ -52,7 +55,7 @@ public class MemberLevelServiceImpl implements MemberLevelService {
 
     private final Map<String, ILevelType> levelTypes;
 
-    private final Map<String, LevelManager> levelManagerMap = new HashMap<>();
+    private static final Map<String, LevelManager> levelManagerMap = new HashMap<>();
 
     @Override
     public Long createLevel(MemberLevelCreateReqVO createReqVO) {
@@ -62,12 +65,16 @@ public class MemberLevelServiceImpl implements MemberLevelService {
         // 插入
         MemberLevelDO level = MemberLevelConvert.INSTANCE.convert(createReqVO);
         memberLevelMapper.insert(level);
+
+        ILevelType levelType = this.getLevelType(level.getLevelType());
+        this.onLevelConfigChange(levelType);
         // 返回
         return level.getId();
     }
 
     @Override
     public void updateLevel(MemberLevelUpdateReqVO updateReqVO) {
+
         // 校验存在
         validateLevelExists(updateReqVO.getId());
         // 校验配置是否有效
@@ -76,16 +83,33 @@ public class MemberLevelServiceImpl implements MemberLevelService {
         // 更新
         MemberLevelDO updateObj = MemberLevelConvert.INSTANCE.convert(updateReqVO);
         memberLevelMapper.updateById(updateObj);
+
+        ILevelType levelType = this.getLevelType(updateObj.getLevelType());
+        this.onLevelConfigChange(levelType);
     }
 
     @Override
     public void deleteLevel(Long id) {
         // 校验存在
-        validateLevelExists(id);
+        MemberLevelDO levelDO = validateLevelExists(id);
         // 校验分组下是否有用户
         validateLevelHasUser(id);
         // 删除
         memberLevelMapper.deleteById(id);
+
+        ILevelType levelType = this.getLevelType(levelDO.getLevelType());
+        this.onLevelConfigChange(levelType);
+    }
+
+    public void onLevelConfigChange(ILevelType levelType) {
+        List<MemberLevelDO> list = memberLevelMapper.selectList(new LambdaQueryWrapperX<MemberLevelDO>()
+                .eq(MemberLevelDO::getLevelType, levelType.getId())
+                .orderByAsc(MemberLevelDO::getLevel));
+        LevelManager levelManager = this.getLevelManager(levelType);
+        if (!list.isEmpty()) {
+            levelManager.resetLevelConfigs(
+                    list.stream().collect(Collectors.toMap(MemberLevelDO::getLevel, conf -> conf)));
+        }
     }
 
     @VisibleForTesting
@@ -275,11 +299,11 @@ public class MemberLevelServiceImpl implements MemberLevelService {
     }
 
     private LevelManager getLevelManager(ILevelType levelType) {
-        LevelManager levelManager = this.levelManagerMap.get(levelType.getId());
+        LevelManager levelManager = levelManagerMap.get(levelType.getId());
         if (levelManager == null) {
             levelManager = new LevelManager();
             levelManager.setLevelType(levelType);
-            this.levelManagerMap.put(levelType.getId(), levelManager);
+            levelManagerMap.put(levelType.getId(), levelManager);
         }
         return levelManager;
     }
@@ -326,6 +350,11 @@ public class MemberLevelServiceImpl implements MemberLevelService {
 
     private void notifyMemberLevelChange(Long userId, MemberLevelDO level) {
         //todo: 给会员发消息
+    }
+
+    @Override
+    public void run(String... args) {
+        levelTypes.values().forEach(this::onLevelConfigChange);
     }
 
 }

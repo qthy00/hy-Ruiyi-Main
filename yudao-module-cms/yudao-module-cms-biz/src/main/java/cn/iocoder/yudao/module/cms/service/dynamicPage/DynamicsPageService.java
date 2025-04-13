@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.dynamicPage;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_ErrPageLink;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.template.CmsTemplateService;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
@@ -54,11 +55,12 @@ public class DynamicsPageService {
             this.catchException("/", response, new RuntimeException("Site not found: " + siteId));
             return;
         }
+        String errPageLink = PublishPipeProp_ErrPageLink.getValue(publishPipeCode, site.getPublishPipeProps());
         CmsDynamicPageTypeService dpt = this.getDynamicPageType(dynamicPageType);
         String template = this.publishPipeService.getPublishPipePropValue(dpt.getPublishPipeKey(), publishPipeCode, site.getPublishPipeProps());
         File templateFile = this.templateService.findTemplateFile(site, template, publishPipeCode);
         if (Objects.isNull(templateFile) || !templateFile.exists()) {
-            this.catchException(SiteUtils.getSiteLink(site, publishPipeCode, preview), response, new RuntimeException("Template not found: " + template));
+            this.catchException(errPageLink, response, new RuntimeException("Template not found: " + template));
             return;
         }
         long s = System.currentTimeMillis();
@@ -78,8 +80,7 @@ public class DynamicsPageService {
             this.staticizeService.process(templateContext, response.getWriter());
             log.debug("动态模板解析，耗时：{} ms", System.currentTimeMillis() - s);
         } catch (Exception e) {
-            throw new RuntimeException(e);
-            //this.catchException(SiteUtils.getSiteLink(site, publishPipeCode, preview), response, e);
+            this.catchException(errPageLink, response, e);
         }
     }
 
@@ -87,7 +88,7 @@ public class DynamicsPageService {
         if (log.isDebugEnabled()) {
             e.printStackTrace(response.getWriter());
         } else {
-            response.sendRedirect(redirectLink); // TODO 通过发布通道属性配置错误页面
+            response.sendRedirect(redirectLink);
         }
     }
 }

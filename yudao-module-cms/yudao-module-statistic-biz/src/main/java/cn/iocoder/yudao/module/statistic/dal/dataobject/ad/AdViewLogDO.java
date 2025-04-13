@@ -39,7 +39,6 @@ public class AdViewLogDO extends BaseDO {
     /**
      * 广告名称
      */
-    @TableField(exist = false)
     private String adName;
     /**
      * 请求域

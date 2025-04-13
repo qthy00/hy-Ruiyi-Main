@@ -4,13 +4,17 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.SortOrder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentEditorInitEvent;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
+import cn.iocoder.yudao.module.cms.service.property.impl.ShortTitleLabelProperty;
+import cn.iocoder.yudao.module.cms.service.property.impl.SubTitleLabelProperty;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.userPreference.IncludeChildContentPreference;
 import cn.iocoder.yudao.module.cms.service.userPreference.ShowContentSubTitlePreference;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
@@ -62,6 +66,8 @@ import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 public class CmsContentController {
 
 
+    private final CmsSiteService siteService;
+
     private final CmsContentService contentService;
 
     private final CmsColumnService catalogService;
@@ -87,11 +93,13 @@ public class CmsContentController {
         ContentVO vo = ct.initEditor(catalogId, contentId);
         vo.setShowSubTitle(ShowContentSubTitlePreference.getValue(userId));
 
-        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
-        String modelId = ContentExtendModelProperty.getValue(catalog.getConfigProps());
-        if (NumberUtils.isDigits(modelId)) {
-            vo.getCatalogConfigProps().put(ContentExtendModelProperty.ID, modelId);
-        }
+        CmsColumnDO catalog = catalogService.getCatalog(catalogId);
+        CmsSiteDO site = siteService.getSite(catalog.getSiteId());
+        String shortTitleLabel = ShortTitleLabelProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
+        String subTitleLabel = SubTitleLabelProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
+        vo.setShortTitleLabel(shortTitleLabel);
+        vo.setSubTitleLabel(subTitleLabel);
+
         // 事件扩展
         this.applicationContext.publishEvent(new AfterContentEditorInitEvent(this, vo));
 

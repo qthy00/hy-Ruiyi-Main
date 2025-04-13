@@ -45,9 +45,6 @@ public class ModelDataServiceImpl implements IModelDataService {
 
     private final CmsColumnService catalogService;
 
-    @Resource
-    private ModelUtils modelUtils;
-
     private IMetaControlType getControlType(String type) {
         return controlTypeMap.get(IMetaControlType.BEAN_PREFIX + type);
     }
@@ -71,8 +68,8 @@ public class ModelDataServiceImpl implements IModelDataService {
         List<CmsModelDataRespVO> list = new ArrayList<>();
         metaModel.getFields().forEach(f -> {
             Object fv = data.get(f.getCode());
-            if(Objects.isNull(fv) || fv.toString().isEmpty()) {
-                fv = f.getDefaultValue();
+            if(Objects.isNull(fv)) {
+                fv = ObjectUtils.nonNullOrElseAsString(f.getDefaultValue(), Object::toString);
             }
             CmsModelDataRespVO dto = new CmsModelDataRespVO();
             dto.setLabel(f.getName());
@@ -80,12 +77,9 @@ public class ModelDataServiceImpl implements IModelDataService {
             dto.setControlType(f.getControlType());
             dto.setFieldType(f.getFieldType());
             dto.setValidations(f.getValidations());
-            dto.setOptions(modelUtils.getOptions(f.getOptions()));
+            dto.setOptions(ModelUtils.getOptions(f.getOptions()));
             dto.setValue(fv);
 
-            IMetaControlType controlType = controlTypeMap.get(IMetaControlType.BEAN_PREFIX + f.getControlType());
-            Object objectV = controlType.stringAsValue(Objects.isNull(dto.getValue()) ? "" : dto.getValue().toString());
-            dto.setValue(objectV);
             list.add(dto);
         });
         return list;
@@ -105,7 +99,7 @@ public class ModelDataServiceImpl implements IModelDataService {
     public void saveModelData(Long modelId, Map<String, Object> params) {
         CmsModelDO model = modelService.getMetaModel(modelId).getModel();
 
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getOwnerType());
         List<MetaModelField> primaryKeys = mmt.getFixedFields().stream()
                 .filter(MetaModelField::isPrimaryKey).toList();
         if (primaryKeys.isEmpty()) {
@@ -146,7 +140,7 @@ public class ModelDataServiceImpl implements IModelDataService {
     public void updateModelData(Long modelId, Map<String, Object> data) {
         MetaModel model = this.modelService.getMetaModel(modelId);
 
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getModel().getOwnerType());
         final Map<String, String> fieldValues = parseFieldValues(model, data);
 
         List<MetaModelField> primaryKeys = mmt.getFixedFields().stream()
@@ -173,7 +167,7 @@ public class ModelDataServiceImpl implements IModelDataService {
 
     private Map<String, String> parseFieldValues(MetaModel model, Map<String, Object> data) {
         final Map<String, String> fieldValues = new HashMap<>();
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getModel().getOwnerType());
         // 固定字段
         mmt.getFixedFields().forEach(f -> {
             Object value = data.get(f.getCode());
@@ -212,7 +206,7 @@ public class ModelDataServiceImpl implements IModelDataService {
     public void deleteModelDataByPkValue(Long modelId, List<Map<String, String>> pkValues) {
         MetaModel model = this.modelService.getMetaModel(modelId);
 
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getModel().getOwnerType());
 
         List<MetaModelField> primaryKeys = mmt.getFixedFields().stream()
                 .filter(MetaModelField::isPrimaryKey).toList();
@@ -240,7 +234,7 @@ public class ModelDataServiceImpl implements IModelDataService {
     public Map<String, Object> getModelDataByPkValue(Long modelId, Map<String, Object> pkValues) {
         MetaModel model = modelService.getMetaModel(modelId);
 
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getModel().getOwnerType());
 
         List<MetaModelField> primaryKeys = mmt.getFixedFields().stream()
                 .filter(MetaModelField::isPrimaryKey).toList();
@@ -257,17 +251,23 @@ public class ModelDataServiceImpl implements IModelDataService {
             sqlBuilder.eq(pkField.getFieldName(), pkValues.get(pkField.getCode()));
         }
         Map<String, Object> map = sqlBuilder.selectOne();
-        if (map == null) {
-            return Map.of();
-        }
         Map<String, Object> dataMap = new HashMap<>();
+        if (map == null) {
+            model.getFields().forEach(f -> {
+                dataMap.put(f.getCode(), getControlType(f.getControlType()).stringAsValue(StringUtils.EMPTY));
+            });
+        }
         // 固定字段
         mmt.getFixedFields().forEach(f -> {
-            dataMap.put(f.getCode(), map.get(f.getFieldName()));
+            Object v = map.get(f.getFieldName());
+            dataMap.put(f.getCode(), v);
         });
         // 自定义字段
         model.getFields().forEach(f -> {
-            dataMap.put(f.getCode(), map.get(f.getFieldName()));
+            Object v = map.get(f.getFieldName());
+            IMetaControlType controlType = getControlType(f.getControlType());
+            Object objectV = controlType.stringAsValue(ObjectUtils.nonNullOrElseAsString(v, Object::toString));
+            dataMap.put(f.getCode(), objectV);
         });
         return dataMap;
     }
@@ -277,7 +277,7 @@ public class ModelDataServiceImpl implements IModelDataService {
     //    MetaModel model = this.modelService.getMetaModel(modelId);
     //    Map<String, String> fieldNameToCode = model.getFields().stream()
     //            .collect(Collectors.toMap(MetaModelField::getFieldName, MetaModelField::getCode));
-    //    IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
+    //    IMetaModelType mmt = ModelUtils.getMetaModelType(model.getModel().getOwnerType());
     //    mmt.getFixedFields().forEach(f -> fieldNameToCode.put(f.getFieldName(), f.getCode()));
     //
     //    SqlBuilder sqlBuilder = new SqlBuilder().selectAll().from(model.getModel().getTableName())
@@ -297,7 +297,7 @@ public class ModelDataServiceImpl implements IModelDataService {
         MetaModel model = this.modelService.getMetaModel(modelId);
         Map<String, String> fieldNameToCode = model.getFields().stream()
                 .collect(Collectors.toMap(MetaModelField::getFieldName, MetaModelField::getCode));
-        IMetaModelType mmt = modelUtils.getMetaModelType(model.getModel().getOwnerType());
+        IMetaModelType mmt = ModelUtils.getMetaModelType(model.getModel().getOwnerType());
         mmt.getFixedFields().forEach(f -> fieldNameToCode.put(f.getFieldName(), f.getCode()));
 
         SqlBuilder sqlBuilder = new SqlBuilder().selectAll().from(model.getModel().getTableName())

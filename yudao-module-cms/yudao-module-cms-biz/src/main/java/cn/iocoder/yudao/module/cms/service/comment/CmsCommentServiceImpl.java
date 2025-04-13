@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.cms.dal.mysql.comment.CommentLikeMapper;
 import cn.iocoder.yudao.module.cms.fixed.CommentAuditStatus;
 import cn.iocoder.yudao.module.cms.listener.event.AfterCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.listener.event.BeforeCommentSubmitEvent;
+import cn.iocoder.yudao.module.cms.service.words.CmsSensitiveWordService;
 import cn.iocoder.yudao.module.member.api.expconfig.MemberExpConfigApi;
 import cn.iocoder.yudao.module.member.api.stat.MemberStatDataApi;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
@@ -59,6 +60,8 @@ public class CmsCommentServiceImpl implements CmsCommentService {
 
     private final RedissonClient redissonClient;
 
+    private final CmsSensitiveWordService sensitiveWordService;
+
 
     @Override
     public Long createComment(CommentSaveReqVO createReqVO) {
@@ -74,12 +77,16 @@ public class CmsCommentServiceImpl implements CmsCommentService {
         comment.setReplyUid(0L);
         comment.setLocation(IP2RegionUtils.ip2Region(comment.getIp()));
         comment.setClientType(ServletUtils.getDeviceType(comment.getUserAgent()));
+        // 敏感词过滤
+        String content = sensitiveWordService.replaceSensitiveWords(createReqVO.getContent(), null);
+        comment.setContent(content);
+
         if (IdUtils.validate(createReqVO.getId())) {
             CommentDO parent = this.commentMapper.selectById(createReqVO.getId());
             if (!comment.getSourceType().equals(parent.getSourceType())
                     || !comment.getSourceId().equals(parent.getSourceId())
                     || parent.getParentId() != 0) {
-                throw new RuntimeException("评论数据源异常！");
+                throw new RuntimeException("Reply comment not found: " + createReqVO.getId());
             }
             comment.setReplyUid(createReqVO.getReplyUid());
             comment.setParentId(createReqVO.getId());
@@ -243,37 +250,28 @@ public class CmsCommentServiceImpl implements CmsCommentService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void likeComment(Long commentId, Long userId) {
+    public void likeComment(Long commentId, long uid) {
         validateCommentExists(commentId);
-        this.incrCommentLikeCount(commentId, userId);
+        this.incrCommentLikeCount(commentId, uid);
     }
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void deleteUserComment(Long commentId, Long userId) {
-        CommentDO comment = this.commentMapper.selectById(commentId);
-        if (Objects.isNull(comment)) {
-            throw exception(COMMENT_NOT_EXISTS);
-        }
-        if (Objects.equals(comment.getUid(), userId)) {
-            throw exception(API_ACCESS_DENY);
-        }
+    public void cancelLikeComment(Long commentId, long uid) {
+        validateCommentExists(commentId);
 
-        // 不直接删除，标记为删除状态
-        this.commentMapper.deleteById(commentId);
-        if (IdUtils.validate(comment.getParentId())) {
-            // 修改上级评论回复数
-            this.decrCommentReplyCount(comment.getParentId());
-        }
+        this.decrCommentLikeCount(commentId, uid);
     }
 
-    private void decrCommentReplyCount(Long commentId) {
-        this.changeCommentReplyCount(commentId, false);
+    private void incrCommentLikeCount(Long commentId, long uid) {
+        this.changeCommentLikeCount(commentId, uid, true);
     }
 
-    private void incrCommentLikeCount(Long commentId, Long userId) {
-        this.changeCommentLikeCount(commentId, userId, true);
+    private void decrCommentLikeCount(Long commentId, long uid) {
+        this.changeCommentLikeCount(commentId, uid, false);
     }
+
 
     private void changeCommentLikeCount(Long commentId, long uid, boolean increase) {
         RLock lock = redissonClient.getLock("CommentLike-" + commentId);
@@ -308,6 +306,31 @@ public class CmsCommentServiceImpl implements CmsCommentService {
             lock.unlock();
         }
     }
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUserComment(Long commentId, Long userId) {
+        CommentDO comment = this.commentMapper.selectById(commentId);
+        if (Objects.isNull(comment)) {
+            throw exception(COMMENT_NOT_EXISTS);
+        }
+        if (Objects.equals(comment.getUid(), userId)) {
+            throw exception(API_ACCESS_DENY);
+        }
+
+        // 不直接删除，标记为删除状态
+        this.commentMapper.deleteById(commentId);
+        if (IdUtils.validate(comment.getParentId())) {
+            // 修改上级评论回复数
+            this.decrCommentReplyCount(comment.getParentId());
+        }
+    }
+
+    private void decrCommentReplyCount(Long commentId) {
+        this.changeCommentReplyCount(commentId, false);
+    }
+
 
     private List<CommentDO> loadCommentReplyList(Long commentId, Integer limit, Long offset) {
         PageParam param = new PageParam().setPageNo(1).setPageSize(limit);

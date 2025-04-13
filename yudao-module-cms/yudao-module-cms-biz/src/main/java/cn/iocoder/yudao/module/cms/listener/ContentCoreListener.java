@@ -254,6 +254,11 @@ public class ContentCoreListener {
 	}
 
 	@EventListener
+	public void afterContentDelete(AfterContentDeleteEvent event) {
+		contentRelaService.onContentDelete(event.getContent().getContentEntity().getId());
+	}
+
+	@EventListener
 	public void afterContentOffline(AfterContentOfflineEvent event) {
 		final Long contentId = event.getContent().getContentEntity().getId();
 		final String operator = event.getContent().getOperatorUName();

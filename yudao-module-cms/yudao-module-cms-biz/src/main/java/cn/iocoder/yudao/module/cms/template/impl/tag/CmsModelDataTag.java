@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.template.impl.tag;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModel;
+import cn.iocoder.yudao.module.cms.service.model.IMetaControlType;
 import cn.iocoder.yudao.module.cms.service.model.IModelDataService;
 import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
 import cn.iocoder.yudao.module.staticize.StaticizeConstants;
@@ -71,6 +73,19 @@ public class CmsModelDataTag extends AbstractTag {
                         CmsExtendMetaModelType.FIELD_DATA_TYPE.getCode(), dataType,
                         CmsExtendMetaModelType.FIELD_DATA_ID.getCode(), dataId
                 ));
+
+        //MetaModel model = this.modelService.getMetaModel(modelId);
+        //modelData.entrySet().forEach(entry -> {
+        //    model.getFields().stream().filter(field -> field.getCode().equals(entry.getKey()))
+        //            .findFirst().ifPresent(field -> {
+        //                IMetaControlType controlType = controlTypeMap.get(IMetaControlType.BEAN_PREFIX + field.getControlType());
+        //                if (controlType != null) {
+        //                    Object v = controlType.stringAsValue(ConvertUtils.toStr(entry.getValue()));
+        //                    entry.setValue(v);
+        //                }
+        //            });
+        //});
+
         return Map.of(StaticizeConstants.TemplateVariable_Data, this.wrap(env, modelData));
     }
 

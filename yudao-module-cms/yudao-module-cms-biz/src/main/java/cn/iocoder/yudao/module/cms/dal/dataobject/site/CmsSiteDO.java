@@ -23,7 +23,6 @@ import org.apache.commons.lang3.StringUtils;
  * @author 叶福东
  */
 @TableName(value = CmsSiteDO.TABLE_NAME, autoResultMap = true)
-@KeySequence("cms_site_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -141,7 +140,9 @@ public class CmsSiteDO extends BaseDO {
 
     public String getUrl(String publishPipeCode) {
         String ppUrl = PublishPipeProp_SiteUrl.getValue(publishPipeCode, this.publishPipeProps);
-        ppUrl = StringUtils.appendIfMissing(ppUrl, "/");
+        if (StringUtils.isNotBlank(ppUrl)) {
+            ppUrl = StringUtils.appendIfMissing(ppUrl, "/");
+        }
         return Objects.requireNonNullElse(ppUrl, StringUtils.EMPTY);
     }
 }

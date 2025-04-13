@@ -20,6 +20,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
  */
 public interface CmsResourceService {
 
+
+
     /**
      * 创建CMS资源
      *
@@ -98,4 +100,6 @@ public interface CmsResourceService {
     Long selectCountBySiteId(Long siteId);
 
     void deleteByQuery(LambdaQueryWrapper<CmsResourceDO> wrapper);
+
+    void processResource(CmsResourceDO resource, CmsResourceType resourceType, CmsSiteDO site, byte[] bytes) throws IOException;
 }

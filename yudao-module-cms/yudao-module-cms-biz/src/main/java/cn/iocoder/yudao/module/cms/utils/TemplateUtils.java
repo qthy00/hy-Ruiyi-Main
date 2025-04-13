@@ -108,6 +108,11 @@ public class TemplateUtils {
      */
     public static final String TemplateVariable_Domain = "domain";
 
+    /**
+     * 模板变量：客户端类型，适用动态模板访问
+     */
+    public final static String TemplateVariable_ClientType = "ClientType";
+
 
 
     public static Long evalSiteId(Environment env) throws TemplateModelException {

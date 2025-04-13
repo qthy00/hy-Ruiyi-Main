@@ -349,9 +349,12 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
     @Override
     public void cancelTop() {
-        if (content.getTopFlag() > 0L) {
+        if (content.getTopFlag() <= 0L) {
             return;
         }
+        content.setTopFlag(0L);
+        content.setTopDate(null);
+
         this.getContentService().dao().updateById(content);
         // 重新发布内容
         if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {

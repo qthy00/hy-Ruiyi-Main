@@ -34,6 +34,7 @@ import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.MISSION_TAG_ATTRIBUTE;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_IncludeRequest;
 
 /**
  * @author Lilia
@@ -190,8 +191,6 @@ public class CmsIncludeTag extends AbstractTag {
                     StandardCharsets.UTF_8.displayName(), true);
             Map<String, String> mergeParams = mergeRequestVariable(env, params);
             env.setVariable(TemplateUtils.TemplateVariable_Request, wrap(env, mergeParams));
-            // TODO 兼容历史版本，1.6.0版本移除IncludeRequest模板变量
-            env.setVariable("IncludeRequest", wrap(env, mergeParams));
             env.include(includeTemplate);
             return writer.getBuffer().toString();
         } finally {

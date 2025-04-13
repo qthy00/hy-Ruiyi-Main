@@ -39,6 +39,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.INCLUDE_TEMPLATE_NOT_FOUND;
+
 /**
  * @author Lilia
  * @Description 页面部件引用标签
@@ -103,8 +106,9 @@ public class CmsPageWidgetTag extends AbstractTag {
         }
         CmsSiteDO site = this.siteService.getSite(siteId);
         File templateFile = this.templateService.findTemplateFile(site, pw.getTemplate(), context.getPublishPipeCode());
-        Assert.notNull(templateFile, () -> new TemplateNotFoundException(pw.getTemplate(), null, null));
-
+        if(!templateFile.exists()){
+            throw exception(INCLUDE_TEMPLATE_NOT_FOUND, pw.getTemplate());
+        }
         boolean ssi = MapUtils.getBoolean(attrs, ATTR_SSI, EnableSSIProperty.getValue(site.getConfigProps()));
         String templateKey = SiteUtils.getTemplateKey(site.getPath(), pw.getPublishPipeCode(), pw.getTemplate());
         if (context.isPreview()) {

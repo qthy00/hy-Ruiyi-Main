@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import cn.iocoder.yudao.module.cms.service.resource.CmsResourceStat;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
@@ -19,6 +20,7 @@ import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -37,8 +39,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Base64;
-import java.util.Objects;
+import java.util.*;
 import java.util.regex.Matcher;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -52,19 +53,19 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @Slf4j
 @Service
 @Validated
+@RequiredArgsConstructor
 public class CmsResourceServiceImpl implements CmsResourceService {
 
-    @Resource
-    private CmsResourceMapper resourceMapper;
 
-    @Resource
-    private CmsSiteService siteService;
+    private final CmsResourceMapper resourceMapper;
 
-    @Resource
-    private FileApi fileApi;
+    private final CmsSiteService siteService;
 
-    @Resource
-    private HyMd5Api hyMd5Api;
+    private final FileApi fileApi;
+
+    private final HyMd5Api hyMd5Api;
+
+    private final List<CmsResourceStat> resourceStats;
 
     @Override
     public CmsResourceDO createResource(CmsResourceSaveReqVO createReqVO) {
@@ -233,9 +234,11 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         return resource;
     }
 
-    private void processResource(CmsResourceDO resource, CmsResourceType resourceType, CmsSiteDO site, byte[] bytes) throws IOException {
-        // 处理资源，图片属性读取、水印等
-        bytes = resourceType.process(resource, bytes);
+    @Override
+    public void processResource(CmsResourceDO resource, CmsResourceType resourceType, CmsSiteDO site, byte[] bytes) throws IOException {
+        resource.setWidth(0);
+        resource.setHeight(0);
+        resource.setFileSize((long) bytes.length);
         // 读取存储配置
         String fileStorageType = FileStorageTypeProperty.getValue(site.getConfigProps());
 
@@ -244,7 +247,7 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         resource.setStorageType(fileStorageType);
         resource.setInternalUrl(InternalDataType_Resource.getInternalUrl(resource));
         // 默认缩略图处理
-        resourceType.afterProcess(resource);
+        resourceType.asyncProcess(resource);
     }
 
     @Override
@@ -298,6 +301,18 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     @Override
     public void deleteByQuery(LambdaQueryWrapper<CmsResourceDO> wrapper) {
         resourceMapper.delete(wrapper);
+    }
+
+
+
+    /**
+     * 统计资源引用
+     */
+    public void statResourceUsage(Long siteId) throws InterruptedException {
+        Map<Long, Long> quotedResources = new HashMap<>();
+        for (CmsResourceStat resourceStat : this.resourceStats) {
+            resourceStat.statQuotedResource(siteId, quotedResources);
+        }
     }
 
 }

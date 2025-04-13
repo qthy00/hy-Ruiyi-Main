@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -94,5 +95,12 @@ public class ArrayUtils {
             return list.iterator().next();
         }
         return defaultV;
+    }
+
+    public static <T, R> List<R> mapNotNull(List<T> list, Function<T, R> mapper) {
+        if (Objects.isNull(list)) {
+            return List.of();
+        }
+        return list.stream().map(mapper).filter(Objects::nonNull).toList();
     }
 }

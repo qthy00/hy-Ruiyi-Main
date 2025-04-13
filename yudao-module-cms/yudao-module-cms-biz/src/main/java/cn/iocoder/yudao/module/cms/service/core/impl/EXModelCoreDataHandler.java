@@ -15,6 +15,7 @@ import cn.iocoder.yudao.module.cms.service.core.ICoreDataHandler;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelFieldService;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 import cn.iocoder.yudao.module.cms.service.model.impl.MetaControlType_CmsImage;
+import cn.iocoder.yudao.module.cms.service.model.impl.MetaControlType_CmsResource;
 import cn.iocoder.yudao.module.cms.service.model.impl.MetaControlType_Editor;
 import cn.iocoder.yudao.module.cms.service.property.impl.CatalogExtendModelProperty;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
@@ -28,6 +29,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Component;
 
@@ -164,9 +166,19 @@ public class EXModelCoreDataHandler implements ICoreDataHandler {
                     // 处理图片和富文本内部链接
                     MetaModel model = modelService.getMetaModel(data.getModelId());
                     model.getFields().forEach(field -> {
-                        if (MetaControlType_CmsImage.TYPE.equals(field.getControlType())) {
+                        if (MetaControlType_CmsImage.TYPE.equals(field.getControlType())
+                                || MetaControlType_CmsResource.TYPE.equals(field.getControlType())) {
                             String fieldValue = data.getStringFieldValue(field.getFieldName());
-                            data.setFieldValue(field.getFieldName(), context.dealInternalUrl(fieldValue));
+                            if (StringUtils.isNotBlank(fieldValue)) {
+                                List<MetaControlType_CmsResource.CmsResourceMetaValue> resources = JsonUtils.parseArray(fieldValue, MetaControlType_CmsResource.CmsResourceMetaValue.class);
+                                if (Objects.nonNull(resources)) {
+                                    resources.forEach(resource -> {
+                                        String iurl = context.dealInternalUrl(resource.getPath());
+                                        resource.setPath(iurl);
+                                    });
+                                    data.setFieldValue(field.getFieldName(), JsonUtils.toJsonString(resources));
+                                }
+                            }
                         } else if (MetaControlType_Editor.TYPE.equals(field.getControlType())) {
                             String fieldValue = data.getStringFieldValue(field.getFieldName());
                             if (StrUtils.isNotEmpty(fieldValue)) {
