@@ -22,7 +22,7 @@ public class ESSearchListener {
 	private final ContentIndexService contentIndexService;
 
 	@EventListener
-	public void afterSiteDelete(AfterSiteDeleteEvent event) {
+	public void afterSiteDelete(AfterSiteDeleteEvent event) throws IOException {
 		if (contentIndexService.isElasticSearchUnavailable()) {
 			return;
 		}

@@ -5,6 +5,8 @@ import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnoreAspect;
 import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLevelCreateReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLevelListReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.level.vo.level.MemberLevelUpdateReqVO;
@@ -20,6 +22,7 @@ import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -100,6 +103,7 @@ public class MemberLevelServiceImpl implements MemberLevelService, CommandLineRu
         ILevelType levelType = this.getLevelType(levelDO.getLevelType());
         this.onLevelConfigChange(levelType);
     }
+
 
     public void onLevelConfigChange(ILevelType levelType) {
         List<MemberLevelDO> list = memberLevelMapper.selectList(new LambdaQueryWrapperX<MemberLevelDO>()
@@ -353,6 +357,7 @@ public class MemberLevelServiceImpl implements MemberLevelService, CommandLineRu
     }
 
     @Override
+    @TenantIgnore
     public void run(String... args) {
         levelTypes.values().forEach(this::onLevelConfigChange);
     }

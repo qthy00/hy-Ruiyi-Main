@@ -152,7 +152,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
         String templatePath = dynamicPage.getTemplates().get(publishPipeCode);
         File templateFile = templateService.findTemplateFile(site, templatePath, publishPipeCode);
         if (Objects.isNull(templateFile)) {
-            this.catchException(errPageLink, response, new RuntimeException("Template not found: " + template));
+            this.catchException(errPageLink, response, new RuntimeException("Template not found: " + templatePath));
             return;
         }
         long s = System.currentTimeMillis();
