@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.service.content.article;
 
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.article.ArticleVO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.BCmsArticle;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
@@ -13,15 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
+
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
-import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
-
-import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 
 /**
  * 文章详情 Service 实现类
@@ -33,8 +25,6 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @Validated
 @RequiredArgsConstructor
 public class CmsArticleServiceImpl implements CmsArticleService {
-
-    private final CmsArticleMapper articleMapper;
 
     private final CmsArticleDAO dao;
 
@@ -49,61 +39,6 @@ public class CmsArticleServiceImpl implements CmsArticleService {
     @Override
     public IArticleBodyFormat getArticleBodyFormat(String format) {
         return articleBodyFormatMap.get(IArticleBodyFormat.BEAN_PREFIX + format);
-    }
-
-
-    @Override
-    public Long createArticle(CmsArticleSaveReqVO createReqVO) {
-        // 插入
-        CmsArticleDO article = BeanUtils.toBean(createReqVO, CmsArticleDO.class);
-        articleMapper.insert(article);
-        // 返回
-        return article.getContentId();
-    }
-
-    @Override
-    public void updateArticle(CmsArticleSaveReqVO updateReqVO) {
-        // 校验存在
-        validateArticleExists(updateReqVO.getContentId());
-        // 更新
-        CmsArticleDO updateObj = BeanUtils.toBean(updateReqVO, CmsArticleDO.class);
-        articleMapper.updateById(updateObj);
-    }
-
-    @Override
-    public void deleteArticle(Long id) {
-        // 校验存在
-        validateArticleExists(id);
-        // 删除
-        articleMapper.deleteById(id);
-    }
-
-    private void validateArticleExists(Long id) {
-        if (articleMapper.selectById(id) == null) {
-            throw exception(ARTICLE_NOT_EXISTS);
-        }
-    }
-
-    @Override
-    public CmsArticleDO getArticle(Long id) {
-        return articleMapper.selectById(id);
-    }
-
-    @Override
-    public PageResult<CmsArticleDO> getArticlePage(CmsArticlePageReqVO pageReqVO) {
-        return articleMapper.selectPage(pageReqVO);
-    }
-
-    @Override
-    public void afterContentEditorInit(ContentVO content) {
-        if (content instanceof ArticleVO vo) {
-            IArticleBodyFormat articleBodyFormat = this.getArticleBodyFormat(vo.getFormat());
-            if (Objects.nonNull(articleBodyFormat)) {
-                vo.setContentHtml(articleBodyFormat.initEditor(vo.getContentHtml()));
-            } else {
-                log.warn("Unsupported article body format: {}", vo.getFormat());
-            }
-        }
     }
 
     @Override

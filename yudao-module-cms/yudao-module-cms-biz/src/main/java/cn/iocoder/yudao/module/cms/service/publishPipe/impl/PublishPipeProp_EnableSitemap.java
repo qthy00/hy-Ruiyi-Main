@@ -36,7 +36,8 @@ public class PublishPipeProp_EnableSitemap implements CmsPublishPipeProp {
 
     public static boolean getValue(String publishPipeCode, Map<String, Map<String, Object>> publishPipeProps) {
         if (Objects.nonNull(publishPipeProps)) {
-            return YesOrNo.isYes(Boolean.valueOf(MapUtils.getString(publishPipeProps.get(publishPipeCode), KEY)));
+            String value = MapUtils.getString(publishPipeProps.get(publishPipeCode), KEY);
+            return "1".equals(value);
         }
         return false;
     }

@@ -103,6 +103,12 @@ public class CmsSiteDO extends BaseDO {
      * SEO标题
      */
     private String seoTitle;
+    
+    /**
+     * 站点访问地址
+     */
+    @TableField(exist = false)
+    private String link;
 
 
     /**

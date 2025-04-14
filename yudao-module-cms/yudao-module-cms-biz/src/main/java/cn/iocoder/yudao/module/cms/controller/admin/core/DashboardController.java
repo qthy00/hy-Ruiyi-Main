@@ -5,11 +5,13 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.config.properties.CmsProperties;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsConfigurationDashboardVO;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.SiteStatVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.publish.IPublishStrategy;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.site.ISiteStatService;
+import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -53,19 +56,8 @@ public class DashboardController {
 
         Long siteId = ServletUtils.getCurrentSite();
         CmsSiteDO site = siteService.getSite(siteId);
-        Map<String, String> urls = new HashMap<>();
-        publishPipeService.getPublishPipeList(siteId)
-                .forEach(pp -> {
-                   String url = site.getUrl(pp.getCode());
-                   if(StringUtils.isNotEmpty(url) && !"/".equals(url)){
-                       urls.put(pp.getName(), url);
-                   }
-                });
-
-        String result = urls.entrySet()
-                .stream()
-                .map(entry -> entry.getKey() + "：" + entry.getValue())
-                .collect(Collectors.joining("；"));
+        List<CmsPublishPipeDO> pipeList = publishPipeService.getPublishPipeList(siteId);
+        String result = SiteUtils.getSiteLinks(site, pipeList);
 
         CmsConfigurationDashboardVO vo = CmsConfigurationDashboardVO.builder()
                 .publishStrategy(publishStrategy.getId())

@@ -45,10 +45,6 @@ public class CmsSiteRespVO {
     @ExcelProperty("站点LOGO")
     private String logo;
 
-    @Schema(description = "网站链接", example = "https://www.qthy.cc")
-    @ExcelProperty("网站链接")
-    private String url;
-
     @Schema(description = "网站路径")
     @ExcelProperty("网站路径")
     private String path;

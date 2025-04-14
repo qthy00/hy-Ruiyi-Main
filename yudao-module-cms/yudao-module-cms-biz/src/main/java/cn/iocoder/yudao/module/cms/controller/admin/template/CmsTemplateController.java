@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.template;
 
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.staticize.StaticizeService;
 import org.apache.commons.io.FileUtils;
 import org.springframework.web.bind.annotation.*;
@@ -44,6 +45,9 @@ public class CmsTemplateController {
 
     @Resource
     private StaticizeService staticizeService;
+
+    @Resource
+    private CmsPublishPipeService publishPipeService;
 
     @PostMapping("/create")
     @Operation(summary = "创建模板文件")
@@ -124,9 +128,12 @@ public class CmsTemplateController {
         pageReqVO.setSiteId(siteId);
         PageResult<CmsTemplateDO> pageResult = templateService.getTemplatePage(pageReqVO);
         PageResult<CmsTemplateRespVO> respVO = BeanUtils.toBean(pageResult, CmsTemplateRespVO.class);
-        respVO.getList().forEach(item -> {
-            item.setFilesizeName(FileUtils.byteCountToDisplaySize(item.getFilesize()));
-        });
+        if (respVO.getList() != null) {
+            respVO.getList().forEach(item -> {
+                item.setFilesizeName(FileUtils.byteCountToDisplaySize(item.getFilesize()));
+                item.setPublishPipeName(publishPipeService.getPublishPipeName(item.getPublishPipeCode(), siteId));
+            });
+        }
         return success(respVO);
     }
 

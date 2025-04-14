@@ -92,6 +92,7 @@ public interface CmsPublishPipeService {
      */
     String getPublishPipePropValue(String propKey, String publishPipeCode, Map<String, Map<String, Object>> props);
 
+
     List<CmsPublishPipeDO> selectListBySiteId(Long siteId);
     /**
      * 删除指定站点发布通道
@@ -99,4 +100,6 @@ public interface CmsPublishPipeService {
      * @param site 站点信息
      */
     void deletePublishPipeBySite(CmsSiteDO site);
+
+    String getPublishPipeName(String publishPipeCode, Long siteId);
 }

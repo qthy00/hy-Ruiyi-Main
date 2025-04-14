@@ -239,6 +239,12 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
         }
     }
 
+    @Override
+    public String getPublishPipeName(String publishPipeCode, Long siteId) {
+        CmsPublishPipeDO pipeDO = publishPipeMapper.selectOne(CmsPublishPipeDO::getCode, publishPipeCode, CmsPublishPipeDO::getSiteId, siteId);
+        return pipeDO.getName();
+    }
+
     private void onPublishPipeDelete(CmsPublishPipeDO pipe, CmsSiteDO site) {
         if (!EnableSiteDeleteBackupProperty.getValue(site.getConfigProps())) {
             return;

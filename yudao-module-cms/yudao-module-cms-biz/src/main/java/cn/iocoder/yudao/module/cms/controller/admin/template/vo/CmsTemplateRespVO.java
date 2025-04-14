@@ -27,6 +27,10 @@ public class CmsTemplateRespVO {
     @ExcelProperty("发布通道编码")
     private String publishPipeCode;
 
+    @Schema(description = "发布通道", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("发布通道")
+    private String publishPipeName;
+
     @Schema(description = "模板路径", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("模板路径")
     private String path;

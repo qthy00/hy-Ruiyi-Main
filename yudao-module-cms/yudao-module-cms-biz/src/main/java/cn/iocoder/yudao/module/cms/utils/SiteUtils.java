@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.utils;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
+import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
 import cn.iocoder.yudao.module.cms.enums.SitePrefixMode;
@@ -10,6 +11,11 @@ import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Site;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_PrefixMode;
 import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @author Lilia
@@ -112,6 +118,21 @@ public class SiteUtils {
             return BackendContext.getValue() + previewPath;
         }
         return site.getUrl(publishPipeCode);
+    }
+
+    public static String getSiteLinks(CmsSiteDO site, List<CmsPublishPipeDO> pipeList) {
+        Map<String, String> urls = new HashMap<>();
+        pipeList.forEach(pp -> {
+            String url = site.getUrl(pp.getCode());
+            if(StringUtils.isNotEmpty(url) && !"/".equals(url)){
+                urls.put(pp.getName(), url);
+            }
+        });
+
+        return urls.entrySet()
+                .stream()
+                .map(entry -> entry.getKey() + "：" + entry.getValue())
+                .collect(Collectors.joining("；"));
     }
 
     /**

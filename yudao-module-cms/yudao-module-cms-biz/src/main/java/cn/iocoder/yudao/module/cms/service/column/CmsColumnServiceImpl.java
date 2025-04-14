@@ -1195,10 +1195,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         if (StrUtil.isEmptyIfStr(item.getClassUrl())) {
             throw exception(COLUMN_CREATE_PATH_NOT_NULL);
         }
-        // 栏目所属模型不能为空
-        if (StrUtil.isEmptyIfStr(item.getTableName())) {
-            throw exception(COLUMN_CREATE_TABLE_NAME_NOT_NULL);
-        }
     }
 
     private void validateColumnNamePathUnique(Long id, Long siteId, String alias, String path) {

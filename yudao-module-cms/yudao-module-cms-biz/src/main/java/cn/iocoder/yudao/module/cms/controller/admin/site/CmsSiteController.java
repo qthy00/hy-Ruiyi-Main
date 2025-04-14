@@ -4,8 +4,10 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteThemeService;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
@@ -121,6 +123,11 @@ public class CmsSiteController {
     @PreAuthorize("@ss.hasPermission('cms:site:query')")
     public CommonResult<PageResult<CmsSiteRespVO>> getSitePage(@Valid CmsSitePageReqVO pageReqVO) {
         PageResult<CmsSiteDO> pageResult = siteService.getSitePage(pageReqVO);
+        pageResult.getList().forEach(site -> {
+            List<CmsPublishPipeDO> pipeList = publishPipeService.getPublishPipeList(site.getId());
+            String link = SiteUtils.getSiteLinks(site, pipeList);
+            site.setLink(link);
+        });
         return success(BeanUtils.toBean(pageResult, CmsSiteRespVO.class));
     }
 
