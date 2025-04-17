@@ -8,6 +8,8 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileConfigDO;
 
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 /**
  * 文件配置 Service 接口
  *
@@ -51,6 +53,8 @@ public interface FileConfigService {
      * @return 文件配置
      */
     FileConfigDO getFileConfig(Long id);
+    FileConfigDO getFileConfig(Boolean isMaster);
+
 
     /**
      * 获得文件配置分页
@@ -83,4 +87,5 @@ public interface FileConfigService {
      */
     FileClient getMasterFileClient();
 
+    List<FileConfigDO> getFileConfigList();
 }

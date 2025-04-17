@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.cms.service.advertisement;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.redis.PageWidgetMonitoredDAO;
-import cn.iocoder.yudao.module.cms.fixed.PageWidgetStatus;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
@@ -19,6 +18,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.advertisement.CmsPageWidgetMapper;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -36,8 +36,6 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
 
     private final CmsPageWidgetMapper pageWidgetMapper;
 
-    private final AdSpacePageWidgetType pageWidgetType;
-
     private final Map<String, IPageWidgetType> pageWidgetTypes;
 
     private final PageWidgetMonitoredDAO pageWidgetCache;
@@ -45,36 +43,35 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
 
 
     @Override
-    public void savePageWidget(CmsPageWidgetDO pageWidgetEntity) {
-        pageWidgetMapper.insert(pageWidgetEntity);
+    public List<IPageWidgetType> getPageWidgetTypes() {
+        return new ArrayList<>(this.pageWidgetTypes.values());
     }
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void createPageWidget(CmsPageWidgetSaveReqVO createReqVO) {
-
-        CmsPageWidgetDO pageWidget = BeanUtils.toBean(createReqVO, CmsPageWidgetDO.class);
-        IPageWidget pw = pageWidgetType.newInstance();
-        pw.setPageWidgetEntity(pageWidget);
-        pw.getPageWidgetEntity().setSiteId(createReqVO.getSiteId());
+    public void createPageWidget(IPageWidget pw) {
         // 校验编码是否唯一
-        checkCodeUnique(pageWidget.getSiteId(), pageWidget.getCode(), null);
+        checkCodeUnique(pw.getPageWidgetEntity().getSiteId(), pw.getPageWidgetEntity().getCode(), null);
         pw.add();
     }
 
     @Override
-    public void updatePageWidget(CmsPageWidgetSaveReqVO updateReqVO) {
-        // 校验存在
-        validatePageWidgetExists(updateReqVO.getId());
-        // 更新
-        CmsPageWidgetDO pageWidget = BeanUtils.toBean(updateReqVO, CmsPageWidgetDO.class);
-        IPageWidget pw = pageWidgetType.newInstance();
-        pw.setPageWidgetEntity(pageWidget);
-        // 校验编码是否唯一
-        checkCodeUnique(pageWidget.getSiteId(), pageWidget.getCode(), updateReqVO.getId());
+    @Transactional(rollbackFor = Exception.class)
+    public void updatePageWidget(IPageWidget pw) {
+        Long id = pw.getPageWidgetEntity().getId();
+        CmsPageWidgetDO pageWidget = this.getPageWidget(id);
+        checkCodeUnique(pw.getPageWidgetEntity().getSiteId(), pw.getPageWidgetEntity().getCode(), id);
         pw.save();
         pageWidgetCache.delete(pageWidget.getSiteId(), pageWidget.getCode());
     }
+
+
+    @Override
+    public void savePageWidget(CmsPageWidgetDO pageWidgetEntity) {
+        pageWidgetMapper.insert(pageWidgetEntity);
+    }
+
 
     @Override
     public void editPageWidget(CmsPageWidgetDO pageWidgetEntity) {
@@ -86,14 +83,21 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
         pageWidgetMapper.updateBatch(pageWidgets);
     }
 
+
     @Override
     public void deletePageWidget(Long id) {
-        // 校验存在
-        CmsPageWidgetDO pageWidget = pageWidgetMapper.selectById(id);
-        IPageWidgetType pwt = this.getPageWidgetType(pageWidget.getType());
-        IPageWidget pw = pwt.loadPageWidget(pageWidget);
-        pw.delete();
-        pageWidgetCache.delete(pageWidget.getSiteId(), pageWidget.getCode());
+        pageWidgetMapper.deleteById(id);
+    }
+
+    @Override
+    public void deletePageWidget(List<Long> pageWidgetIds, String operator) {
+        List<CmsPageWidgetDO> pageWidgets = pageWidgetMapper.selectList(CmsPageWidgetDO::getId, pageWidgetIds);
+        for (CmsPageWidgetDO pageWidget : pageWidgets) {
+            IPageWidgetType pwt = this.getPageWidgetType(pageWidget.getType());
+            IPageWidget pw = pwt.loadPageWidget(pageWidget);
+            pw.delete();
+            pageWidgetCache.delete(pageWidget.getSiteId(), pageWidget.getCode());
+        }
     }
 
     private void validatePageWidgetExists(Long id) {
@@ -174,11 +178,12 @@ public class CmsPageWidgetServiceImpl implements CmsPageWidgetService {
     }
 
     @Override
-    public void publishPageWidgets(List<Long> adSpaceIds) {
-        List<CmsPageWidgetDO> pageWidgets = pageWidgetMapper.selectList(CmsPageWidgetDO::getId, adSpaceIds);
+    public void publishPageWidgets(List<Long> pageWidgetId, String operator) {
+        List<CmsPageWidgetDO> pageWidgets = pageWidgetMapper.selectList(CmsPageWidgetDO::getId, pageWidgetId);
         for (CmsPageWidgetDO pageWidget : pageWidgets) {
             IPageWidgetType pwt = this.getPageWidgetType(pageWidget.getType());
             IPageWidget pw = pwt.loadPageWidget(pageWidget);
+            pw.setOperator(operator);
             pw.publish();
         }
     }

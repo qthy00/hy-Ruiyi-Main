@@ -22,7 +22,7 @@ public interface CmsPageWidgetMapper extends BaseMapperX<CmsPageWidgetDO> {
                 .likeIfPresent(CmsPageWidgetDO::getName, reqVO.getName())
                 .eqIfPresent(CmsPageWidgetDO::getType, reqVO.getType())
                 .eqIfPresent(CmsPageWidgetDO::getStatus, reqVO.getStatus())
-                .orderByDesc(CmsPageWidgetDO::getId));
+                .orderByDesc(CmsPageWidgetDO::getCreateTime));
     }
 
 }

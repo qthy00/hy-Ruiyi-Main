@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.config;
+package cn.iocoder.yudao.module.cms.fixed.config;
 
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.infra.api.config.ConfigApi;
@@ -16,7 +16,7 @@ public class TemplateSuffix extends FixedConfig{
 
     private static final ConfigApi configApi = SpringUtils.getBean(ConfigApi.class);
 
-    public static final String ID = "CMSTemplateSuffix";
+    public static final String ID = "cms.template.suffix";
 
 
     private static final String DEFAULT_VALUE = ".template.html";

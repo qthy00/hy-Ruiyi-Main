@@ -44,6 +44,9 @@ public class CmsColumnUpdateReqVO {
     @Schema(description = "是否静态化")
     private Boolean staticFlag;
 
+    @Schema(description = "是否为终极栏目")
+    private Boolean isLast;
+
     @Schema(description = "栏目是否在标签中忽略")
     private Boolean tagIgnore;
 

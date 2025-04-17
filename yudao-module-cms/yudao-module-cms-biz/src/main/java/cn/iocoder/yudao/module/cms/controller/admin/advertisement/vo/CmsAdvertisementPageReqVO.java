@@ -22,6 +22,6 @@ public class CmsAdvertisementPageReqVO extends PageParam {
     private String name;
 
     @Schema(description = "状态", example = "1")
-    private Boolean status;
+    private Integer status;
 
 }

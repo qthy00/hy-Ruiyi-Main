@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.publishPipe.impl;
 
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
-import cn.iocoder.yudao.module.cms.fixed.SitemapPageType;
+import cn.iocoder.yudao.module.cms.fixed.dict.SitemapPageType;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Component;
 

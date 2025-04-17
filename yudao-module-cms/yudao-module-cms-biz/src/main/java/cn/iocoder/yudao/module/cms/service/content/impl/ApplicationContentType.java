@@ -15,7 +15,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dto.ApplicationDTO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.fixed.ContentOpType;
+import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;

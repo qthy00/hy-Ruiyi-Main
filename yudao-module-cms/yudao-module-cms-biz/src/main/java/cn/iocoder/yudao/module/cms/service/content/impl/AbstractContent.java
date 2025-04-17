@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.fixed.ContentOpType;
+import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;

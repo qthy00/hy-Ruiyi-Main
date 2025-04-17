@@ -65,6 +65,11 @@ public class LocalFileClient extends AbstractFileClient<LocalFileClientConfig> {
     @Override
     public byte[] getContent(String path) {
         String filePath = super.getCommonFilePath(path, null, null);
+        if(path.startsWith("http")){
+            String basePath = config.getBasePath();
+            String domain = config.getDomain();
+            filePath = path.replace(domain, basePath);
+        }
         return FileUtil.readBytes(filePath);
     }
 

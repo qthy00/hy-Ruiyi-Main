@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.service.pageWidget.impl;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsPageWidgetRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.pageWidget.vo.CmsPageWidgetRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.ManualPageWidgetVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;

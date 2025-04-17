@@ -11,20 +11,14 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
 import jakarta.validation.*;
-import jakarta.servlet.http.*;
+
 import java.util.*;
 import java.io.IOException;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.cms.controller.admin.customForm.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.customform.CmsCustomFormDO;
@@ -94,32 +88,21 @@ public class CmsCustomFormController {
         return success(BeanUtils.toBean(pageResult, CmsCustomFormRespVO.class));
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出自定义表单 Excel")
-    @PreAuthorize("@ss.hasPermission('cms:custom-form:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportCustomFormExcel(@Valid CmsCustomFormPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CmsCustomFormDO> list = customFormService.getCustomFormPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "自定义表单.xls", "数据", CmsCustomFormRespVO.class,
-                        BeanUtils.toBean(list, CmsCustomFormRespVO.class));
-    }
 
-
-    @PutMapping("/publish")
+    @GetMapping("/publish")
     @Operation(summary = "发布自定义表单")
-    @PreAuthorize("@ss.hasPermission('cms:custom-form:update')")
-    public CommonResult<Boolean> publish(@Valid @RequestBody List<Long> ids) {
+    @PreAuthorize("@ss.hasPermission('cms:custom-form:publish')")
+    @Parameter(name = "ids", description = "编号", required = true, example = "1024")
+    public CommonResult<Boolean> publish(@RequestParam("ids") List<Long> ids) {
         customFormService.publishCustomForms(ids);
         return success(true);
     }
 
-    @PutMapping("/offline")
+    @GetMapping("/offline")
     @Operation(summary = "下线自定义表单")
-    @PreAuthorize("@ss.hasPermission('cms:custom-form:update')")
-    public CommonResult<Boolean> offline(@Valid @RequestBody List<Long> ids) throws IOException {
+    @PreAuthorize("@ss.hasPermission('cms:custom-form:offline')")
+    @Parameter(name = "ids", description = "编号", required = true, example = "1024")
+    public CommonResult<Boolean> offline(@RequestParam("ids") List<Long> ids) throws IOException {
         customFormService.offlineCustomForms(ids);
         return success(true);
     }

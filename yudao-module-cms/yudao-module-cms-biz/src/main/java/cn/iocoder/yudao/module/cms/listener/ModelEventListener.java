@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
+import cn.iocoder.yudao.module.cms.fixed.dict.ModelDataType;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;

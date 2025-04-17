@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.listener;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.fixed.CommentAuditStatus;
+import cn.iocoder.yudao.module.cms.fixed.dict.CommentAuditStatus;
 import cn.iocoder.yudao.module.cms.listener.event.AfterCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.listener.event.BeforeCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.service.ContentDynamicDataService;

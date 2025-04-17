@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.publishPipe.impl;
 
-import cn.iocoder.yudao.module.cms.fixed.StaticSuffix;
+import cn.iocoder.yudao.module.cms.fixed.dict.StaticSuffix;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Component;

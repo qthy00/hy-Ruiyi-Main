@@ -75,6 +75,8 @@ public class CmsPageWidgetDO extends BaseDO {
      */
     private String remark;
 
+
+
     @TableField(exist = false)
     private Object contentObj;
 

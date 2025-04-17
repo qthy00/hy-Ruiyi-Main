@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.service.file;
 import cn.iocoder.yudao.framework.common.pojo.TreeNode;
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.config.AllowUploadFileType;
+import cn.iocoder.yudao.module.cms.fixed.config.AllowUploadFileType;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.controller.admin.file.vo.CmsFileAddVO;
 import cn.iocoder.yudao.module.cms.controller.admin.file.vo.CmsFileRespVO;

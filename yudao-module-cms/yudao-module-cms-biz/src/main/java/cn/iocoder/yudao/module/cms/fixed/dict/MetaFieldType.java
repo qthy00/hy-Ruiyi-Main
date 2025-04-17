@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.fixed;
+package cn.iocoder.yudao.module.cms.fixed.dict;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;

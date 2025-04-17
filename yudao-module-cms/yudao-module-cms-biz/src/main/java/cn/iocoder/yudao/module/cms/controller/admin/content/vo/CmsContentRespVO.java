@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
+import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 

@@ -26,6 +26,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -164,6 +165,11 @@ public class FileConfigServiceImpl implements FileConfigService {
     }
 
     @Override
+    public FileConfigDO getFileConfig(Boolean isMaster) {
+        return fileConfigMapper.selectOne(FileConfigDO::getMaster, isMaster);
+    }
+
+    @Override
     public PageResult<FileConfigDO> getFileConfigPage(FileConfigPageReqVO pageReqVO) {
         return fileConfigMapper.selectPage(pageReqVO);
     }
@@ -186,6 +192,11 @@ public class FileConfigServiceImpl implements FileConfigService {
     @Override
     public FileClient getMasterFileClient() {
         return clientCache.getUnchecked(CACHE_MASTER_ID);
+    }
+
+    @Override
+    public List<FileConfigDO> getFileConfigList() {
+        return fileConfigMapper.selectList();
     }
 
 }

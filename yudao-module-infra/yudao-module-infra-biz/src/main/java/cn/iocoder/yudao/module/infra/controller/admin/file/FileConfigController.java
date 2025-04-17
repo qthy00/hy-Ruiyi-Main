@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.config.FileConfigPageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.config.FileConfigRespVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.config.FileConfigSaveReqVO;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.config.FileConfigSimpleRespVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileConfigDO;
 import cn.iocoder.yudao.module.infra.service.file.FileConfigService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
@@ -76,6 +79,14 @@ public class FileConfigController {
     public CommonResult<PageResult<FileConfigRespVO>> getFileConfigPage(@Valid FileConfigPageReqVO pageVO) {
         PageResult<FileConfigDO> pageResult = fileConfigService.getFileConfigPage(pageVO);
         return success(BeanUtils.toBean(pageResult, FileConfigRespVO.class));
+    }
+
+    @GetMapping("/list")
+    @Operation(summary = "获得文件配置列表")
+    @PreAuthorize("@ss.hasPermission('infra:file-config:query')")
+    public CommonResult<List<FileConfigSimpleRespVO>> getFileConfigPage() {
+        List<FileConfigDO> list = fileConfigService.getFileConfigList();
+        return success(BeanUtils.toBean(list, FileConfigSimpleRespVO.class));
     }
 
     @GetMapping("/test")

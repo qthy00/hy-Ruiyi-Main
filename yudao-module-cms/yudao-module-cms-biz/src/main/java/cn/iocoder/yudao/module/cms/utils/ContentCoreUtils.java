@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.cms.publish.IContentPathRule;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.template.ITemplateType;
 
 import java.util.Collection;
@@ -42,7 +42,7 @@ public class ContentCoreUtils {
     /**
      * 资源类型
      */
-    private static final Map<String, CmsResourceType> ResourceTypes = SpringUtils.getBeansOfType(CmsResourceType.class);
+    private static final Map<String, IResourceType> ResourceTypes = SpringUtils.getBeansOfType(IResourceType.class);
 
 
     /**
@@ -76,15 +76,15 @@ public class ContentCoreUtils {
         return ContentPathRules.values();
     }
 
-    public static CmsResourceType getResourceType(String typeId) {
-        CmsResourceType rt = ResourceTypes.get(CmsResourceType.BEAN_NAME_PREFIX + typeId);
+    public static IResourceType getResourceType(String typeId) {
+        IResourceType rt = ResourceTypes.get(IResourceType.BEAN_NAME_PREFIX + typeId);
         if(rt == null){
             throw ServiceExceptionUtil.exception(ErrorCodeConstants.CMS_RESOURCE_UNSUPPORTED_TYPE, typeId);
         }
         return rt;
     }
 
-    public static List<CmsResourceType> getResourceTypes() {
+    public static List<IResourceType> getResourceTypes() {
         System.out.println(ResourceTypes);
         return ResourceTypes.values().stream().toList();
     }

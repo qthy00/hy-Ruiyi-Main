@@ -16,7 +16,7 @@ import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
+import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 
 import java.util.Map;
 

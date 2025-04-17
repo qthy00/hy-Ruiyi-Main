@@ -11,7 +11,7 @@ import java.io.IOException;
  * @Description 资源类型接口
  * @date 2025/2/16 14:20
  **/
-public interface CmsResourceType {
+public interface IResourceType {
 
     /**
      * Bean名称前缀

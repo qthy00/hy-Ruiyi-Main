@@ -1,10 +1,7 @@
 package cn.iocoder.yudao.module.cms.utils;
 
-import cn.hutool.extra.spring.SpringUtil;
-import cn.iocoder.yudao.framework.security.config.SecurityProperties;
-import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
-import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
+import cn.iocoder.yudao.module.cms.fixed.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;

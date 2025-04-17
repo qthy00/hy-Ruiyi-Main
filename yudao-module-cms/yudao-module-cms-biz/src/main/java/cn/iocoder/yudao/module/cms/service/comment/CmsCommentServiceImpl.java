@@ -9,7 +9,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentLikeDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.comment.CommentLikeMapper;
-import cn.iocoder.yudao.module.cms.fixed.CommentAuditStatus;
+import cn.iocoder.yudao.module.cms.fixed.dict.CommentAuditStatus;
 import cn.iocoder.yudao.module.cms.listener.event.AfterCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.listener.event.BeforeCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.service.words.CmsSensitiveWordService;

@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.enums.CommentConstants;
-import cn.iocoder.yudao.module.cms.fixed.CommentAuditStatus;
+import cn.iocoder.yudao.module.cms.fixed.dict.CommentAuditStatus;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;

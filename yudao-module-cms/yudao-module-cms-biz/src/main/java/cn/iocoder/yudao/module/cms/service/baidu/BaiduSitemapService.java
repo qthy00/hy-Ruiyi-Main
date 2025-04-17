@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
-import cn.iocoder.yudao.module.cms.fixed.SitemapPageType;
+import cn.iocoder.yudao.module.cms.fixed.dict.SitemapPageType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;

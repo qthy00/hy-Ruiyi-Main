@@ -22,7 +22,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.model.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelFieldDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.cms.fixed.MetaFieldType;
+import cn.iocoder.yudao.module.cms.fixed.dict.MetaFieldType;
 
 
 import java.util.List;

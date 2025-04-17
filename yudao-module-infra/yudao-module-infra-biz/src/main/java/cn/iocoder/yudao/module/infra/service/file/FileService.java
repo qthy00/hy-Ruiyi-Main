@@ -5,9 +5,12 @@ import cn.iocoder.yudao.module.infra.api.file.dto.FilePropertiesVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePresignedUrlRespVO;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
+import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
@@ -36,6 +39,7 @@ public interface FileService {
      * @return 文件路径
      */
     String createFile(String name, String md5, byte[] content, String category);
+    FileMgrDO addFile(String name, byte[] content, String category, Long configId);
 
     /**
      * 创建文件
@@ -45,8 +49,10 @@ public interface FileService {
      */
     Long createFile(FileCreateReqVO createReqVO);
 
-    void upload(Long configId, byte[] content, String path, String type, String category) throws Exception;
+    FileUploadRespVO upload(Long configId, byte[] content, String path, String type, String category) throws Exception;
 
+
+    void updateFileInfo(FileMgrDO waterFile);
     /**
      * 删除文件
      *
@@ -62,6 +68,7 @@ public interface FileService {
      * @return 文件内容
      */
     byte[] getFileContent(Long configId, String path) throws Exception;
+    InputStream getFileStream(Long configId, String path) throws Exception;
 
     /**
      * 生成文件预签名地址信息
@@ -83,4 +90,6 @@ public interface FileService {
     String downloadFile(String uri, String localPath, String name);
 
     String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) throws IOException, NoSuchAlgorithmException;
+
+
 }

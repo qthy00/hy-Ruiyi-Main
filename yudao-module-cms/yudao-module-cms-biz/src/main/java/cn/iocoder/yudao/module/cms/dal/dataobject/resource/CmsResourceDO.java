@@ -38,6 +38,11 @@ public class CmsResourceDO extends BaseDO {
      */
     private Long siteId;
     /**
+     * 文件id
+     */
+    private Long fileId;
+
+    /**
      * 配置id
      */
     private Long configId;
@@ -98,17 +103,14 @@ public class CmsResourceDO extends BaseDO {
     @TableField(exist = false)
     private String fileSizeName;
 
-    private String remark;
-
     @TableField(exist = false)
     private String src;
-
-    @TableField(exist = false)
-    private String internalUrl;
 
     /**
      * 唯一标识，md5字符串
      */
     private String identifier;
+
+    private String remark;
 
 }

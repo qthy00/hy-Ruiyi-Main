@@ -72,12 +72,14 @@ public abstract class AbstractFileClient<Config extends FileClientConfig> implem
     protected String getCommonFilePath(String path, String type, String category) {
         if( category == null || category.isBlank()){
             category = "";
+        }else{
+            category = category + "/";
         }
         // 格式路径
         String typePath = determineTypePath(type);
         // 日期路径
         SimpleDateFormat sdf = new SimpleDateFormat("ddyyMM");
-        String datePath = "/" + sdf.format(new Date());
+        String datePath = sdf.format(new Date());
         // 拼接路径
         return category + typePath + datePath + "/" + path;
         //return config.getBasePath() + path;
@@ -86,28 +88,28 @@ public abstract class AbstractFileClient<Config extends FileClientConfig> implem
     protected String determineTypePath(String type) {
         if (type != null) {
             if (type.contains("image")) {
-                return "/image";
+                return "image/";
             } else if (type.contains("video")) {
-                return "/video";
+                return "video/";
             } else if (type.contains("audio")) {
-                return "/audio";
+                return "audio/";
             } else if (type.contains("text")) {
-                return "/text";
+                return "text/";
             } else if (type.contains("pdf")) {
-                return "/pdf";
+                return "pdf/";
             } else if (type.contains("zip")) {
-                return "/zip";
+                return "zip/";
             } else if (type.contains("sheet")) {
-                return "/excel";
+                return "excel/";
             } else if (type.contains("dosexec")) {
-                return "/exe";
+                return "exe/";
             }else if (type.contains("word")) {
-                return "/word";
+                return "word/";
             }
             // 可添加更多类型判断
         }
         // 默认路径
-        return "/others";
+        return "others/";
     }
 
 

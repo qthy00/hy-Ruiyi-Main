@@ -125,6 +125,7 @@ public interface ErrorCodeConstants {
     ErrorCode INCLUDE_TEMPLATE_NOT_FOUND = new ErrorCode(1_030_005_004, "引用模板`{}`不存在。");
 
 
+
     // ========== 模型  1_030_006_000 ==========
     ErrorCode MODEL_FIELD_NOT_EXISTS = new ErrorCode(1_030_006_001, "内容模型字段不存在");
     ErrorCode MODEL_NOT_EXISTS = new ErrorCode(1_030_006_002, "内容模型不存在");
@@ -144,9 +145,11 @@ public interface ErrorCodeConstants {
 
     ErrorCode SITE_FILE_OP_ERR = new ErrorCode(1_030_010_005, "不能操作非当前站点文件");
     ErrorCode NOT_ALLOW_FILE_TYPE = new ErrorCode(1_030_010_006, "禁止上传的文件类型：{}");
-    ErrorCode FILE_NOT_EXIST = new ErrorCode(1_030_010_006, "文件不存在");
-    ErrorCode FILE_ALREADY_EXISTS = new ErrorCode(1_030_010_006, "文件已存在");
-    ErrorCode NOT_EDITABLE_FILE = new ErrorCode(1_030_010_006, "指定文件不支持在线编辑");
+    ErrorCode FILE_NOT_EXIST = new ErrorCode(1_030_010_007, "文件不存在");
+    ErrorCode FILE_ALREADY_EXISTS = new ErrorCode(1_030_010_008, "文件已存在");
+    ErrorCode NOT_EDITABLE_FILE = new ErrorCode(1_030_010_009, "指定文件不支持在线编辑");
+    ErrorCode RESOURCE_ACCEPT_SIZE_LIMIT = new ErrorCode(1_030_010_010, "上传文件超过限制");
+    ErrorCode CMS_RESOURCE_FILE_STORAGE_TYPE_NOT_EXISTS = new ErrorCode(1_030_010_011, "存储策略不存在");
 
 
 

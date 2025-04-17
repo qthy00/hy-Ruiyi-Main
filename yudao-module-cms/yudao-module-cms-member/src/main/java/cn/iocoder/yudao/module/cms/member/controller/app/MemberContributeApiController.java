@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -203,15 +204,10 @@ public class MemberContributeApiController {
 		if(multipartFile == null){
 			throw exception(PARAMS_NOT_EXISTS, "file");
 		}
-		Long userId = WebFrameworkUtils.getLoginUserId();
-		AdminUserRespDTO user = adminUserApi.getUser(userId);
-		CmsSiteDO site = this.siteService.getSite(siteId);
-		if (site == null) {
-			return error(1_030_404_006,"Invalid parameter sid: "+ siteId);
-		}
-		CmsResourceSaveReqVO dto = CmsResourceSaveReqVO.builder().site(site).file(multipartFile).build();
-		CmsResourceDO resource = this.resourceService.createResource(dto);
-		return success(Map.of("url", resource.getPath(), "iurl", resource.getInternalUrl()));
+		ResourceUploadReqVO dto = new ResourceUploadReqVO();
+		dto.setSiteId(siteId).setFile(multipartFile);
+		CmsResourceDO resource = this.resourceService.addResource(dto);
+		return success(Map.of("url", resource.getPath(), "iurl", resource.getPath()));
 	}
 
 	/**

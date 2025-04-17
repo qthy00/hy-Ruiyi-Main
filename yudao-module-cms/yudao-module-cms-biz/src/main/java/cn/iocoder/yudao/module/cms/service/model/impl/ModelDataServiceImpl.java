@@ -10,13 +10,12 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModel;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
-import cn.iocoder.yudao.module.cms.fixed.ModelDataType;
+import cn.iocoder.yudao.module.cms.fixed.dict.ModelDataType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.model.*;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentExtendModelProperty;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -142,6 +141,7 @@ public class ModelDataServiceImpl implements IModelDataService {
 
         IMetaModelType mmt = ModelUtils.getMetaModelType(model.getModel().getOwnerType());
         final Map<String, String> fieldValues = parseFieldValues(model, data);
+        fieldValues.remove("create_time");
 
         List<MetaModelField> primaryKeys = mmt.getFixedFields().stream()
                 .filter(MetaModelField::isPrimaryKey).toList();
@@ -310,7 +310,12 @@ public class ModelDataServiceImpl implements IModelDataService {
         IPage<Map<String, Object>> pageData = sqlBuilder.selectPage(page);
         List<Map<String, Object>> list = pageData.getRecords().stream().map(data -> {
             Map<String, Object> map = new HashMap<>();
-            data.forEach((key, value) -> map.put(fieldNameToCode.get(key), value));
+            data.forEach((key, value) -> {
+                String mappedKey = fieldNameToCode.get(key);
+                if (mappedKey != null) {
+                    map.put(mappedKey, value);
+                }
+            });
             return map;
         }).toList();
         pageData.setRecords(list);

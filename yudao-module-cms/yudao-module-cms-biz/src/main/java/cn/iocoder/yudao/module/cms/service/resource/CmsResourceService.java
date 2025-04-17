@@ -2,11 +2,12 @@ package cn.iocoder.yudao.module.cms.service.resource;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
+import java.security.NoSuchAlgorithmException;
+import java.util.List;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.sensitive.ErrorProneWordProcessor;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
@@ -30,6 +31,8 @@ public interface CmsResourceService {
      */
     CmsResourceDO createResource(@Valid CmsResourceSaveReqVO createReqVO);
     void createResource(@Valid CmsResourceDO createReqVO);
+    CmsResourceDO addResource(@Valid ResourceUploadReqVO uploadReqVO) throws IOException, NoSuchAlgorithmException;
+
     /**
      * 更新CMS资源
      *
@@ -40,9 +43,9 @@ public interface CmsResourceService {
     /**
      * 删除CMS资源
      *
-     * @param id 编号
+     * @param ids 编号
      */
-    void deleteResource(Long id);
+    void deleteResource(List<Long> ids, Long siteId);
 
     /**
      * 获得CMS资源
@@ -63,9 +66,9 @@ public interface CmsResourceService {
      * 下载远程图片
      *
      * @param url 远程图片地址
-     * @param siteId 站点ID
+     * @param site 站点ID
      */
-    CmsResourceDO downloadImageFromUrl(String url, long siteId) throws Exception;
+    CmsResourceDO downloadImageFromUrl(String url, CmsSiteDO site) throws Exception;
 
     /**
      * 解析html中的图片标签，如果是远程地址图片则下载到资源库中并将图片标签的src替换为资源内部链接
@@ -101,5 +104,10 @@ public interface CmsResourceService {
 
     void deleteByQuery(LambdaQueryWrapper<CmsResourceDO> wrapper);
 
-    void processResource(CmsResourceDO resource, CmsResourceType resourceType, CmsSiteDO site, byte[] bytes) throws IOException;
+    void processResource(CmsResourceDO resource, IResourceType resourceType, CmsSiteDO site, byte[] bytes) throws IOException;
+
+    /**
+     * 下载资源文件
+     */
+    void downloadResource(CmsResourceDO resource, HttpServletResponse response) throws Exception;
 }

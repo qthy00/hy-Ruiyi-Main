@@ -29,8 +29,8 @@ public class ImageUtils {
     private static final List<ImageProcessor> imageProcessors = new ArrayList<>();
 
     static {
-        GraphicsEnvironment localGraphicsEnvironment = GraphicsEnvironment.getLocalGraphicsEnvironment();
-        loadUserFonts().values().forEach(localGraphicsEnvironment::registerFont);
+        //GraphicsEnvironment localGraphicsEnvironment = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        //loadUserFonts().values().forEach(localGraphicsEnvironment::registerFont);
         registerImageProcessor(new JPGImageProcessor());
         registerImageProcessor(new PNGImageProcessor());
     }

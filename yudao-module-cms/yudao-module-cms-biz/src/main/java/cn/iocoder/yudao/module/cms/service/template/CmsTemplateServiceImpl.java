@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.template;
 
-import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
+import cn.iocoder.yudao.module.cms.fixed.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.redis.TemplateMonitoredDAO;

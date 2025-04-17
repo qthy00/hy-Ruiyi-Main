@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.resource.impl;
 
 import cn.hutool.core.io.file.FileNameUtil;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Component;
@@ -14,8 +14,8 @@ import java.util.Objects;
  * @date 2025/2/17 14:56
  **/
 @RequiredArgsConstructor
-@Component(CmsResourceType.BEAN_NAME_PREFIX + CmsResourceType_Video.ID)
-public class CmsResourceType_Video implements CmsResourceType {
+@Component(IResourceType.BEAN_NAME_PREFIX + ResourceType_Video.ID)
+public class ResourceType_Video implements IResourceType {
 
     public final static String ID = "video";
 

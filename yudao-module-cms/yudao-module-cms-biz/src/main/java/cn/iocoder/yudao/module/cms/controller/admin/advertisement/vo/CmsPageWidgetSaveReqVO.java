@@ -18,16 +18,16 @@ public class CmsPageWidgetSaveReqVO {
     @Min(0)
     private Long catalogId;
 
-
     @Schema(description = "页面部件类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private String type;
 
     @Schema(description = "名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
-    @NotEmpty(message = "名称不能为空")
+    @NotBlank(message = "名称不能为空")
     private String name;
 
+
     @Schema(description = "编码", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "编码不能为空")
+    @NotBlank(message = "编码不能为空")
     private String code;
 
 
@@ -38,11 +38,10 @@ public class CmsPageWidgetSaveReqVO {
     @Schema(description = "模板")
     private String template;
 
+
     @Schema(description = "静态化目录", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "静态化目录不能为空")
     private String path;
 
-    
     @Schema(description = "页面部件内容")
     private String contentStr;
 

@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.customForm;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
-import cn.iocoder.yudao.module.cms.fixed.MetaFieldType;
+import cn.iocoder.yudao.module.cms.fixed.dict.MetaFieldType;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
 import cn.iocoder.yudao.module.cms.service.model.impl.MetaControlType_Input;
 import org.springframework.stereotype.Component;

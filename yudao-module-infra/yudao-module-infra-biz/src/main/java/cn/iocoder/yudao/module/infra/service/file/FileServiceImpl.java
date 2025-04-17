@@ -121,6 +121,44 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
+    @SneakyThrows
+    @Transactional(rollbackFor = Exception.class)
+    public FileMgrDO addFile(String name, byte[] content, String category, Long configId) {
+        // 获取文件Md5值
+        String md5 = hyMd5Api.getMd5(content);
+        String md5Name = getNewName(name, md5, content);
+        // 校验 md5 不存在
+        FileMgrDO fileDO = validateMd5Exists(md5);
+        if (fileDO != null) {
+            // 优先返回 mUrl，如果为空则返回 url
+            return fileDO;
+        }
+        // 如果 name 为空，则使用md5值命名
+        if (StrUtil.isEmpty(name)) {
+            name = md5Name;
+        }
+        // 获取文件类型
+        String type = FileTypeUtils.getMineType(content, name);
+
+        // 上传到文件存储器
+        FileClient client = fileConfigService.getFileClient(configId);
+        Assert.notNull(client, "存储策略的客户端为空，请检查配置");
+        FileUploadRespVO respVO = client.upload(content, md5Name, type, category);
+        // 保存到数据库
+        FileMgrDO file = new FileMgrDO()
+                .setConfigId(client.getId())
+                .setName(name)
+                .setMd5(md5)
+                .setPath(respVO.getPath())
+                .setUrl(respVO.getUrl())
+                .setType(type)
+                .setSize(content.length)
+                .setCategory(category);
+        fileMgrMapper.insert(file);
+        return file;
+    }
+
+    @Override
     public Long createFile(FileCreateReqVO createReqVO) {
         FileDO file = BeanUtils.toBean(createReqVO, FileDO.class);
         fileMapper.insert(file);
@@ -174,10 +212,21 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
-    public void upload(Long configId, byte[] content, String path, String type, String category) throws Exception{
+    public InputStream getFileStream(Long configId, String path) throws Exception {
+        byte[] data = this.getFileContent(configId, path);
+        return new ByteArrayInputStream(data);
+    }
+
+    @Override
+    public FileUploadRespVO upload(Long configId, byte[] content, String path, String type, String category) throws Exception{
         FileClient client = fileConfigService.getFileClient(configId);
         Assert.notNull(client, "客户端({}) 不能为空", configId);
-        client.upload(content, path, type, category);
+        return client.upload(content, path, type, category);
+    }
+
+    @Override
+    public void updateFileInfo(FileMgrDO waterFile) {
+        fileMgrMapper.updateById(waterFile);
     }
 
 

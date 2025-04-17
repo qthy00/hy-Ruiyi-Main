@@ -1,0 +1,237 @@
+package cn.iocoder.yudao.module.cms.service.resource.impl;
+
+import cn.hutool.core.io.file.FileNameUtil;
+import cn.iocoder.yudao.framework.common.util.image.ImageHelper;
+import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
+import cn.iocoder.yudao.framework.common.util.image.enums.WatermarkPosition;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
+import cn.iocoder.yudao.module.cms.service.property.impl.*;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
+import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import cn.iocoder.yudao.module.infra.api.file.FileApi;
+import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
+import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
+import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileConfigDO;
+import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
+import cn.iocoder.yudao.module.infra.framework.file.core.client.FileClientConfig;
+import cn.iocoder.yudao.module.infra.framework.file.core.client.local.LocalFileClientConfig;
+import cn.iocoder.yudao.module.infra.framework.file.core.enums.FileStorageEnum;
+import cn.iocoder.yudao.module.infra.service.file.FileConfigService;
+import cn.iocoder.yudao.module.infra.service.file.FileService;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
+import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.tomcat.util.bcel.Const;
+import org.springframework.stereotype.Component;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/2/16 15:26
+ **/
+@Slf4j
+@RequiredArgsConstructor
+@Component(IResourceType.BEAN_NAME_PREFIX + ResourceType_Image.ID)
+public class ResourceType_Image implements IResourceType {
+
+
+
+
+    public final static String ID = "image";
+
+    public static final  String NAME = "图片";
+
+    public final static String[] SuffixArray = { "jpg", "jpeg", "gif", "png", "ico", "webp", "svg" };
+
+    private final CmsSiteService siteService;
+
+    private final CmsResourceMapper resourceMapper;
+
+    private final AsyncTaskManager asyncTaskManager;
+
+    private final FileService fileService;
+
+    private final HyMd5Api hyMd5Api;
+
+
+    @Override
+    public String getId() {
+        return ID;
+    }
+
+    @Override
+    public String getName() {
+        return NAME;
+    }
+
+    @Override
+    public String[] getUsableSuffix() {
+        return SuffixArray;
+    }
+
+    public static boolean isImage(String path) {
+        String ext = FileNameUtil.extName(path);
+        return Objects.nonNull(path) && ArrayUtils.contains(SuffixArray, ext);
+    }
+
+    @Override
+    public void asyncProcess(CmsResourceDO resource) {
+        asyncTaskManager.execute(() -> processResource(resource));
+    }
+
+    private void processResource(CmsResourceDO resource) {
+        Long siteId = resource.getSiteId();
+        CmsSiteDO site = siteService.getSite(siteId);
+        String resourcePath = ResourceUtils.resolveStoragePath(resource.getPath(), resource.getConfigId());
+
+        File tempFile = createTempFile(site, resourcePath);
+        byte[] fileBytes = fetchFileBytes(resource, tempFile);
+        if (fileBytes == null) return;
+
+        try (ByteArrayInputStream bais = new ByteArrayInputStream(fileBytes)) {
+            BufferedImage image = ImageIO.read(bais);
+            if (image == null) {
+                log.warn("无法识别的图片格式: {}", resource.getPath());
+                return;
+            }
+
+            resource.setWidth(image.getWidth());
+            resource.setHeight(image.getHeight());
+
+            if (applyWatermark(site, image, tempFile, resource.getConfigId())) {
+                uploadWatermarkedImage(resource, tempFile);
+            }
+            generateThumbnail(site, resource, tempFile, resourcePath);
+
+        } catch (Exception e) {
+            log.error("图片处理失败: {}", resource.getPath(), e);
+        } finally {
+            updateResource(resource);
+        }
+    }
+
+    private File createTempFile(CmsSiteDO site, String resourcePath) {
+        String tempDirectory = ResourceUtils.getResourceTempDirectory(site);
+        File tempFile = new File(tempDirectory + resourcePath);
+        FileExUtils.mkdirs(tempFile.getParent());
+        tempFile.deleteOnExit(); // 万一异常也自动清除
+        return tempFile;
+    }
+
+    private byte[] fetchFileBytes(CmsResourceDO resource, File tempFile) {
+        try {
+            byte[] bytes = fileService.getFileContent(resource.getConfigId(), resource.getPath());
+            Files.write(tempFile.toPath(), bytes);
+            return bytes;
+        } catch (Exception e) {
+            log.error("获取或写入文件失败: {}", resource.getPath(), e);
+            return null;
+        }
+    }
+
+    private void uploadWatermarkedImage(CmsResourceDO resource, File tempFile) throws Exception {
+        String name = "wm_" + FilenameUtils.getName(resource.getPath());
+        Path path = tempFile.toPath();
+        byte[] bytes = Files.readAllBytes(path);
+
+        FileUploadRespVO respVO = fileService.upload(resource.getConfigId(), bytes, name, "image", "cms");
+
+        resource.setFileSize(tempFile.length());
+
+        String md5 = hyMd5Api.getMd5(bytes);
+        FileMgrDO waterFile = new FileMgrDO()
+                .setId(resource.getFileId())
+                .setMMd5(md5)
+                .setMSize((int) tempFile.length())
+                .setMPath(respVO.getPath())
+                .setMUrl(respVO.getUrl());
+        fileService.updateFileInfo(waterFile);
+    }
+
+    private void deleteTempFile(Path path) {
+        try {
+            Files.deleteIfExists(path);
+            log.debug("临时文件删除: {}", path);
+        } catch (IOException e) {
+            log.error("删除临时文件失败: {}", path, e);
+        }
+    }
+
+    private boolean applyWatermark(CmsSiteDO site, BufferedImage image, File output, Long configId) {
+        if (!ImageWatermarkProperty.getValue(site.getConfigProps())) return false;
+
+        var args = ImageWatermarkArgsProperty.getValue(site.getConfigProps());
+        if (StringUtils.isEmpty(args.getImage())) return false;
+
+        String imagePath = ResourceUtils.resolveStoragePath(args.getImage(), configId);
+        File watermarkImageFile = new File(imagePath);
+        if (!watermarkImageFile.exists()) return false;
+
+        try {
+            BufferedImage watermarkImage = ImageIO.read(watermarkImageFile);
+            String ext = FilenameUtils.getExtension(output.getName());
+            ImageHelper.of(image).format(ext).watermark(
+                    watermarkImage,
+                    args.getRatio() * 0.01f,
+                    args.getOpacity(),
+                    WatermarkPosition.str2Position(args.getPosition())
+            ).toFile(output);
+
+            log.debug("水印添加成功: {}", output.getAbsolutePath());
+            return true;
+        } catch (IOException e) {
+            log.error("添加水印失败", e);
+            return false;
+        }
+    }
+
+    private void generateThumbnail(CmsSiteDO site, CmsResourceDO resource, File tempFile, String resourcePath) {
+        int w = ThumbnailWidthProperty.getValue(site.getConfigProps());
+        int h = ThumbnailHeightProperty.getValue(site.getConfigProps());
+        if (w <= 0 || h <= 0) return;
+
+        try {
+            String ext = FilenameUtils.getExtension(resource.getName());
+            String thumbnailPath = ImageUtils.getThumbnailFileName(resourcePath, w, h);
+            File output = new File(ResourceUtils.getResourceTempDirectory(site) + thumbnailPath);
+
+            ImageHelper.of(tempFile).format(ext).resize(w, h).toFile(output);
+            byte[] bytes = Files.readAllBytes(output.toPath());
+            fileService.upload(resource.getConfigId(), bytes, FilenameUtils.getName(thumbnailPath), "image", "cms");
+
+            deleteTempFile(output.toPath());
+            log.debug("缩略图生成成功: {}", output.getAbsolutePath());
+        } catch (Exception e) {
+            log.error("缩略图生成失败: {}", e.getMessage());
+        }
+    }
+
+
+
+    private void updateResource(CmsResourceDO resource) {
+        try {
+            resourceMapper.updateById(resource);
+        } catch (Exception e) {
+            log.error("更新资源数据库信息失败: {}", resource.getId(), e);
+        }
+    }
+}

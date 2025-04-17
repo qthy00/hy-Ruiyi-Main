@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.config;
+package cn.iocoder.yudao.module.cms.fixed.config;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;

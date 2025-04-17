@@ -18,7 +18,7 @@ import org.springframework.beans.BeanUtils;
 @AllArgsConstructor
 public class CmsArticleDO implements IBackupable<BCmsArticle> {
 
-    public static final String TABLE_NAME = "cms_article_detail";
+    public static final String TABLE_NAME = "cms_models_article";
 
     /**
      * ID

@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.service.publishPipe;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
-import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
+import cn.iocoder.yudao.module.cms.fixed.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
@@ -12,7 +12,6 @@ import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_Inde
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.io.FileUtils;

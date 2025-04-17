@@ -15,17 +15,8 @@ public class CmsResourceSaveReqVO {
     @Schema(description = "id", requiredMode = Schema.RequiredMode.REQUIRED, example = "7063")
     private Long id;
 
-    @Schema(description = "站点id", requiredMode = Schema.RequiredMode.REQUIRED, example = "15758")
-    private Long siteId;
-
-    @Schema(description = "站点信息", requiredMode = Schema.RequiredMode.REQUIRED)
-    private CmsSiteDO site;
-
     @Schema(description = "资源名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
     private String name;
-
-    @Schema(description = "资源文件", requiredMode = Schema.RequiredMode.REQUIRED)
-    private MultipartFile file;
 
     @Schema(description = "备注", example = "你说的对")
     private String remark;

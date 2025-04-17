@@ -1,9 +1,8 @@
-package cn.iocoder.yudao.module.cms.fixed;
+package cn.iocoder.yudao.module.cms.fixed.dict;
 
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
-import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

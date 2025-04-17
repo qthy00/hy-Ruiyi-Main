@@ -74,8 +74,10 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
      * 处理文章内容，包括内部链接、远程图片下载和封面图片设置
      */
     private void processArticleContent(CmsArticleDO articleDetail) {
+
         // 处理内部链接
-        String contentHtml = ResourceUtils.dealHtmlInternalUrl(articleDetail.getContentHtml());
+        //String contentHtml = ResourceUtils.dealHtmlInternalUrl(articleDetail.getContentHtml());
+        String contentHtml = articleDetail.getContentHtml();
 
         // 处理文章正文远程图片
         if (YesOrNo.isYes(articleDetail.getDownloadRemoteImage())) {

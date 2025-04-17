@@ -24,7 +24,7 @@ import cn.iocoder.yudao.module.cms.service.core.ICoreDataHandler;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.siteProperty.CmsSitePropertyService;
 import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
@@ -488,8 +488,8 @@ public class SiteThemeService {
                     }
                 });
                 // 素材资源目录复制到导出临时目录
-                context.saveFile(new File(siteResourceRoot + CmsResourceType.UploadResourceDirectory),
-                        SiteUtils.getSiteResourcePath(site.getPath()) + CmsResourceType.UploadResourceDirectory);
+                context.saveFile(new File(siteResourceRoot + IResourceType.UploadResourceDirectory),
+                        SiteUtils.getSiteResourcePath(site.getPath()) + IResourceType.UploadResourceDirectory);
                 // 其他模块数据处理
                 contentCoreHandlers.forEach(h -> h.onSiteExport(context));
                 // ############ 导出压缩文件 #################

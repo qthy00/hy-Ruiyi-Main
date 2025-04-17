@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.resource.impl;
 
-import cn.iocoder.yudao.module.cms.config.AllowUploadFileType;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
+import cn.iocoder.yudao.module.cms.fixed.config.AllowUploadFileType;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
  * @date 2025/2/16 15:01
  **/
 @RequiredArgsConstructor
-@Component(CmsResourceType.BEAN_NAME_PREFIX + CmsResourceType_File.ID)
-public class CmsResourceType_File implements CmsResourceType{
+@Component(IResourceType.BEAN_NAME_PREFIX + ResourceType_File.ID)
+public class ResourceType_File implements IResourceType {
 
     public final static String ID = "file";
 

@@ -26,11 +26,9 @@ import lombok.Getter;
 public enum FileStorageEnum {
 
     DB(1, DBFileClientConfig.class, DBFileClient.class),
-
     LOCAL(10, LocalFileClientConfig.class, LocalFileClient.class),
     FTP(11, FtpFileClientConfig.class, FtpFileClient.class),
     SFTP(12, SftpFileClientConfig.class, SftpFileClient.class),
-
     S3(20, S3FileClientConfig.class, S3FileClient.class),
     ;
 
