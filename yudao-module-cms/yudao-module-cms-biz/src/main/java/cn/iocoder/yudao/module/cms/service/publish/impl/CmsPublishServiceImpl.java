@@ -45,6 +45,7 @@ import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import freemarker.template.TemplateException;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -99,7 +100,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         String indexTemplate = site.getIndexTemplate(requestData.getPublishPipeCode());
         File templateFile = templateService.findTemplateFile(site, indexTemplate, requestData.getPublishPipeCode());
         if (Objects.isNull(templateFile)) {
-            throw exception(TEMPLATE_EMPTY, indexTemplate);
+            return "模板文件不存在";
         }
         // 模板ID = 通道:站点目录:模板文件名
         String templateKey = SiteUtils.getTemplateKey(site.getPath(), requestData.getPublishPipeCode(), indexTemplate);
@@ -208,8 +209,10 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     }
 
     @Override
-    public String getCatalogPageData(CmsColumnDO catalog, IInternalDataType.RequestData requestData, boolean listFlag)
-            throws IOException, TemplateException {
+    public String getCatalogPageData(CmsColumnDO catalog,
+                                     IInternalDataType.RequestData requestData,
+                                     boolean listFlag
+    ) throws IOException, TemplateException {
         if (CatalogType_Link.ID.equals(catalog.getCatalogType())) {
             throw new RuntimeException("链接类型栏目无独立页面：" + catalog.getName());
         }
@@ -231,8 +234,8 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         }
         final String template = templateFilename;
         File templateFile = templateService.findTemplateFile(site, template, requestData.getPublishPipeCode());
-        if(Objects.isNull(templateFile) || !templateFile.exists()){
-            throw exception(TEMPLATE_EMPTY, template);
+        if (Objects.isNull(templateFile) || !templateFile.exists()) {
+            return "模板文件不存在";
         }
         long s = System.currentTimeMillis();
         // 生成静态页面
@@ -242,7 +245,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         // init template variables
         TemplateUtils.initGlobalVariables(site, templateContext);
         Map<String, String> params = requestData.getParams();
-        if(templateContext.isPreview()){
+        if (templateContext.isPreview()) {
             templateContext.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
             templateContext.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
         }
@@ -385,7 +388,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         File templateFile = templateService.findTemplateFile(site, detailTemplate, requestData.getPublishPipeCode());
         
         if(Objects.isNull(templateFile) || !templateFile.exists()){
-            throw exception(TEMPLATE_EMPTY, detailTemplate);
+            return "模板文件不存在";
         }
         long s = System.currentTimeMillis();
         // 生成静态页面
@@ -527,7 +530,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         File templateFile = templateService.findTemplateFile(site, pageWidget.getTemplate(),
                 pageWidget.getPublishPipeCode());
         if(Objects.isNull(templateFile) || !templateFile.exists()){
-            throw exception(TEMPLATE_EMPTY, pageWidget.getCode());
+            return "模板文件不存在";
         }
 
         // 生成静态页面
@@ -592,6 +595,15 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     @Override
     public void setApplicationContext(@NotNull ApplicationContext applicationContext) throws BeansException {
         applicationContext = applicationContext;
+    }
+
+
+    private void catchException(HttpServletResponse response) {
+        try {
+            response.getWriter();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 }

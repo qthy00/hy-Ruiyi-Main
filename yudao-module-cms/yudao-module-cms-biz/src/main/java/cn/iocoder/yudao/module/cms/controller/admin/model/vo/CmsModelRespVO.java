@@ -36,6 +36,10 @@ public class CmsModelRespVO {
     @ExcelProperty("模型数据保存表名")
     private String tableName;
 
+    @Schema(description = "内容类型", example = "image")
+    @ExcelProperty("内容类型")
+    private String contentType;
+
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;

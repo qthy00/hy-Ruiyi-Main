@@ -87,7 +87,8 @@ public class CoreController {
     @PermitAll
     @GetMapping("/preview/{dataType}/{dataId}")
     @Operation(summary = "预览内容核心数据页面")
-    public void preview(@PathVariable("dataType") String dataType, @PathVariable("dataId") Long dataId,
+    public void preview(@PathVariable("dataType") String dataType,
+                        @PathVariable("dataId") Long dataId,
                         @RequestParam(value = "pp") String publishPipe,
                         @RequestParam(value = "pi", required = false, defaultValue = "1") Integer pageIndex)
             throws Exception {

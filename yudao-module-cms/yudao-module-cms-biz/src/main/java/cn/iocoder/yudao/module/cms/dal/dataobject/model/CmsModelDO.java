@@ -50,6 +50,11 @@ public class CmsModelDO extends BaseDO {
      */
     private String tableName;
     /**
+     * 内容类型
+     */
+    private String contentType;
+
+    /**
      * 备注
      */
     private String remark;

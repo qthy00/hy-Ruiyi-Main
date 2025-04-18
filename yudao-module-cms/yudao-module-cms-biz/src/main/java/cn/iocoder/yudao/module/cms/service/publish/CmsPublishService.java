@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import freemarker.template.TemplateException;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
 
 import java.io.IOException;
@@ -67,8 +68,7 @@ public interface CmsPublishService {
      * @throws IOException
      * @throws TemplateException
      */
-    String getCatalogPageData(CmsColumnDO catalog, IInternalDataType.RequestData requestData, boolean listFlag)
-            throws IOException, TemplateException;
+    String getCatalogPageData(CmsColumnDO catalog, IInternalDataType.RequestData requestData, boolean listFlag) throws IOException, TemplateException;
 
 
     /**

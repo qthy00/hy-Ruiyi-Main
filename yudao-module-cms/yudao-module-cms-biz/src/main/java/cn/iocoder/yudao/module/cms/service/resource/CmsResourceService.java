@@ -27,9 +27,7 @@ public interface CmsResourceService {
      * 创建CMS资源
      *
      * @param createReqVO 创建信息
-     * @return 编号
      */
-    CmsResourceDO createResource(@Valid CmsResourceSaveReqVO createReqVO);
     void createResource(@Valid CmsResourceDO createReqVO);
     CmsResourceDO addResource(@Valid ResourceUploadReqVO uploadReqVO) throws IOException, NoSuchAlgorithmException;
 

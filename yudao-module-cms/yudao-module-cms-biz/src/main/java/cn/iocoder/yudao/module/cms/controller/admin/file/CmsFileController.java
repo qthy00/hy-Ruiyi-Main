@@ -98,12 +98,12 @@ public class CmsFileController {
      */
     @PostMapping("/rename")
     @Operation(summary = "重命名文件")
-    public CommonResult<Boolean> renameFile(@RequestBody @Validated FileOperateVO reqVO) throws IOException {
+    public CommonResult<Boolean> renameFile(@RequestBody @Validated CmsFileAddVO reqVO) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
-        this.fileService.renameFile(siteId, reqVO.getFilePath(), reqVO.getRename());
+        this.fileService.renameFile(siteId, reqVO.getDir(), reqVO.getFileName());
         return success(true);
     }
-
+    
 
     /**
      * 上传文件

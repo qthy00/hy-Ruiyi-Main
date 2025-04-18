@@ -119,14 +119,6 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         return resourceMapper.getResourceByMd5(md5);
     }
 
-    @Override
-    public CmsResourceDO createResource(CmsResourceSaveReqVO createReqVO) {
-        // 插入
-        CmsResourceDO resource = BeanUtils.toBean(createReqVO, CmsResourceDO.class);
-        resourceMapper.insert(resource);
-        // 返回
-        return resource;
-    }
 
     @Override
     public void createResource(CmsResourceDO createReqVO) {

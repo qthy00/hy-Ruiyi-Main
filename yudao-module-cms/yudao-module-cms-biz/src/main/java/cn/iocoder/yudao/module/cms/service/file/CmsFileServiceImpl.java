@@ -151,14 +151,12 @@ public class CmsFileServiceImpl implements CmsFileService{
 
     @Override
     public void renameFile(Long siteId, String filePath, String rename) throws IOException {
-        this.checkFileType(rename);
         CmsSiteDO site = siteService.getSite(siteId);
         String path = FileExUtils.normalizePath(filePath);
         if (path.startsWith("/")) {
             path = path.substring(1);
         }
         this.checkSiteDirectory(site, filePath);
-
         String root = CmsConfig.getResourceRoot();
         File file = new File(root + path);
         if(!file.exists()){
@@ -182,8 +180,7 @@ public class CmsFileServiceImpl implements CmsFileService{
     @Override
     public void addFile(Long siteId, CmsFileAddVO reqVO) throws IOException {
         CmsSiteDO site = siteService.getSite(siteId);
-        String dir = reqVO.getDir();
-        dir = FileExUtils.normalizePath(dir);
+        String dir = FileExUtils.normalizePath(reqVO.getDir());
         if (dir.startsWith("/")) {
             dir = dir.substring(1);
         }

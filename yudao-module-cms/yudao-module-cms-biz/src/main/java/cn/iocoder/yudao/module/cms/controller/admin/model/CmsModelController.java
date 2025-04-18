@@ -1,12 +1,15 @@
 package cn.iocoder.yudao.module.cms.controller.admin.model;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.model.IMetaControlType;
 import cn.iocoder.yudao.module.cms.service.model.IModelDataService;
 import cn.iocoder.yudao.module.cms.service.model.impl.CmsExtendMetaModelType;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import io.swagger.v3.oas.annotations.Parameters;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.openxml4j.opc.ContentTypes;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -41,6 +44,8 @@ import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 @Validated
 @RequiredArgsConstructor
 public class CmsModelController {
+
+    private final CmsSiteService siteService;
 
     private final IModelDataService modelDataService;
 
@@ -145,9 +150,16 @@ public class CmsModelController {
     @GetMapping("/options")
     @Operation(summary = "获得模型选项")
     @PreAuthorize("@ss.hasPermission('cms:model:query')")
-    public CommonResult<List<CmsModelRespVO>> getModelOptions() {
+    @Parameter(name = "types", description = "类型", required = false)
+    public CommonResult<List<CmsModelRespVO>> getModelOptions(@RequestParam(value = "types", required = false ) List<String> types) {
         Long siteId = ServletUtils.getCurrentSite();
+        if(types == null || types.isEmpty()) {
+            CmsSiteDO site = siteService.getSite(siteId);
+            String[] propValue = ContentTypesProperty.getValue(site.getConfigProps());
+            types =  propValue.length > 0 ? Arrays.asList(propValue) : null;
+        }
         CmsModelPageReqVO reqVO = new CmsModelPageReqVO()
+                .setContentType(types)
                 .setOwnerId(siteId)
                 .setOwnerType(CmsExtendMetaModelType.TYPE);
         List<CmsModelDO> list = modelService.getModelOptions(reqVO);

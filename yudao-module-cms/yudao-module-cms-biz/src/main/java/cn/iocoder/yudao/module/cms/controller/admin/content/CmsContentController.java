@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.SortOrder;
@@ -37,12 +38,15 @@ import jakarta.servlet.http.*;
 
 import java.util.*;
 import java.io.IOException;
+import java.util.stream.Collectors;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
@@ -108,12 +112,47 @@ public class CmsContentController {
     @GetMapping("/types")
     @Operation(summary = "获得内容类型数据")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<List<Map<String, String>>> getCatalogTypes() {
+    public CommonResult<List<Map<String, String>>> getContentTypes() {
         List<Map<String, String>> list = this.contentTypes.stream()
                 .map(t -> Map.of("id", t.getId(), "name", t.getName()))
                 .toList();
         return success(list);
     }
+
+    @GetMapping("/types/{catalogId}")
+    @Operation(summary = "获得信息的内容类型数据")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
+    public CommonResult<List<Map<String, String>>> getInfoContentTypes(@PathVariable("catalogId") Long catalogId) {
+        if(!IdUtils.validate(catalogId)){
+            return error(1_030_404_000,"缺乏栏目ID");
+        }
+
+        List<String> allowedTypes = getAllowedContentTypes(catalogId);
+        List<Map<String, String>> result = contentTypes.stream()
+                .filter(type -> allowedTypes == null || allowedTypes.contains(type.getId()))
+                .map(type -> Map.of(
+                        "id", type.getId(),
+                        "name", type.getName()
+                ))
+                .toList();
+        return success(result);
+    }
+
+    private List<String> getAllowedContentTypes(Long catalogId) {
+        // 获取当前栏目的配置
+        CmsColumnDO catalog = catalogService.getCatalog(catalogId);
+        String[] propValue = ContentTypesProperty.getValue(catalog.getConfigProps());
+        if (propValue != null && propValue.length > 0) {
+            return Arrays.asList(propValue);
+        }
+
+        // 获取当前站点的配置
+        Long siteId = ServletUtils.getCurrentSite();
+        CmsSiteDO site = siteService.getSite(siteId);
+        propValue = ContentTypesProperty.getValue(site.getConfigProps());
+        return propValue != null && propValue.length > 0 ? Arrays.asList(propValue) : null;
+    }
+
 
     @PostMapping
     @Operation(summary = "新增内容")
