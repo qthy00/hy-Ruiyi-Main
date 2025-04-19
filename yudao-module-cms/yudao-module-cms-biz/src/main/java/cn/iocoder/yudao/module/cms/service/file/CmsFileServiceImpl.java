@@ -24,9 +24,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -46,6 +46,10 @@ public class CmsFileServiceImpl implements CmsFileService{
     private final CmsPublishPipeService publishPipeService;
 
     private final CmsSiteService siteService;
+
+    private static final int MAX_FILES = 1000;
+
+    private static final String BAK_EXTENSION = ".bak.";
 
     /**
      * 可在线编辑的文件类型
@@ -90,64 +94,73 @@ public class CmsFileServiceImpl implements CmsFileService{
         }
     }
 
+
     @Override
     public List<CmsFileRespVO> getSiteFileList(CmsSiteDO site, String dirPath, String filterFilename) {
-        String path = FileExUtils.normalizePath(dirPath);
-        String root = CmsConfig.getResourceRoot();
-        File file = new File(root + path);
-        if (!file.exists() || !file.isDirectory()) {
+        String normalizedPath  = FileExUtils.normalizePath(dirPath);
+        String resourceRoot  = CmsConfig.getResourceRoot();
+        File baseDir = new File(resourceRoot + normalizedPath);
+
+        if (!baseDir.exists() || !baseDir.isDirectory()) {
             throw exception(FILE_PATH_PARAM_ERROR, dirPath);
         }
-        List<CmsFileRespVO> list = new ArrayList<>();
-        File[] listFiles;
-        if (StringUtils.isEmpty(dirPath) || dirPath.equals("/")) {
-            // 返回站点资源及发布通道目录
-            List<CmsPublishPipeDO> allPublishPipes = this.publishPipeService.getAllPublishPipes(site.getId());
-            listFiles = new File[allPublishPipes.size() + 1];
-            listFiles[0] = new File(SiteUtils.getSiteResourceRoot(site));
-            for (int i = 0; i < allPublishPipes.size(); i++) {
-                listFiles[i + 1] = new File(SiteUtils.getSiteRoot(site, allPublishPipes.get(i).getCode()));
-            }
-        } else {
-            // 返回指定目录文件
-            listFiles = file.listFiles((dir, name) -> {
-                if (StringUtils.isNotEmpty(filterFilename)) {
-                    return name.contains(filterFilename);
-                }
-                return true;
-            });
-        }
-        if (listFiles != null) {
-            for (int i = 0; i < listFiles.length &&  i < 1000; i++) {
-                // 最多显示1000个文件
-                File f = listFiles[i];
-                if(f.getName().contains(".bak.")){
-                    continue;
-                }
-                String filePath = FileExUtils.normalizePath(f.getAbsolutePath());
-                CmsFileRespVO vo = new CmsFileRespVO();
-                vo.setFilePath(filePath.substring(root.length()));
-                vo.setFileName(f.getName());
-                vo.setIsDirectory(f.isDirectory());
-                vo.setFileSize(FileUtils.byteCountToDisplaySize(f.length()));
-                vo.setModifyTime(DateUtils.epochMilliToLocalDateTime(f.lastModified()));
-                if (f.isFile()) {
-                    String fileType = FileExUtils.getExtension(f.getName());
-                    vo.setCanEdit(EDITABLE_FILE_TYPE.contains(fileType));
-                }
-                list.add(vo);
-            }
-        }
-        list.sort((f1, f2) -> {
-            if (f2.getIsDirectory() && !f1.getIsDirectory()) {
-                return 1;
-            } else if (f1.getIsDirectory() && !f2.getIsDirectory()) {
-                return -1;
-            }
-            return f1.getFileName().compareTo(f2.getFileName());
-        });
-        return list;
+
+        File[] files = getFilteredFiles(site, normalizedPath, baseDir, filterFilename);
+        return Stream.of(files)
+                .limit(MAX_FILES)
+                .filter(file -> !file.getName().contains(BAK_EXTENSION))
+                .map(file -> buildCmsFileVO(file, resourceRoot))
+                .sorted(Comparator
+                        .comparing(CmsFileRespVO::getIsDirectory, Comparator.reverseOrder())
+                        .thenComparing(CmsFileRespVO::getFileName))
+                .collect(Collectors.toList());
     }
+
+    private File[] getFilteredFiles(CmsSiteDO site, String dirPath, File directory, String filterFilename) {
+        if (dirPath.isEmpty() || dirPath.equals("/")) {
+            List<CmsPublishPipeDO> publishPipes = publishPipeService.getAllPublishPipes(site.getId());
+            List<File> files = new ArrayList<>();
+            files.add(new File(SiteUtils.getSiteResourceRoot(site)));
+            publishPipes.forEach(pipe ->
+                    files.add(new File(SiteUtils.getSiteRoot(site, pipe.getCode())))
+            );
+            return files.toArray(new File[0]);
+        }
+
+        return directory.listFiles((dir, name) -> {
+            File file = new File(dir, name);
+            // 包括子目录
+            return file.isDirectory() || (filterFilename == null || name.contains(filterFilename));
+        });
+    }
+
+    private CmsFileRespVO buildCmsFileVO(File file, String rootPath) {
+        CmsFileRespVO vo = new CmsFileRespVO();
+        String normalizedFilePath = FileExUtils.normalizePath(file.getAbsolutePath());
+        vo.setFilePath(normalizedFilePath.substring(rootPath.length()));
+        vo.setFileName(file.getName());
+        vo.setIsDirectory(file.isDirectory());
+        vo.setFileSize(FileUtils.byteCountToDisplaySize(file.length()));
+        vo.setModifyTime(DateUtils.epochMilliToLocalDateTime(file.lastModified()));
+        if (file.isFile()) {
+            String extension = FileExUtils.getExtension(file.getName());
+            vo.setCanEdit(EDITABLE_FILE_TYPE.contains(extension));
+        }
+        return vo;
+    }
+
+
+    private int fileComparator(CmsFileRespVO f1, CmsFileRespVO f2) {
+        if (f1.getIsDirectory() && !f2.getIsDirectory()) return -1;
+        if (f2.getIsDirectory() && !f1.getIsDirectory()) return 1;
+        return f1.getFileName().compareToIgnoreCase(f2.getFileName());
+    }
+
+    private File[] getFilteredFiles(File dir, String filter) {
+        return dir.listFiles((d, name) -> StringUtils.isEmpty(filter) || name.contains(filter));
+    }
+
+
 
     @Override
     public void renameFile(Long siteId, String filePath, String rename) throws IOException {
