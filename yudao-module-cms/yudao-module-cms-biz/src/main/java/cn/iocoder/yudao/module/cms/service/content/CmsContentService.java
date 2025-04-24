@@ -130,4 +130,12 @@ public interface CmsContentService {
      * @param operator 操作人
      */
     void unLock(Long contentId, String operator);
+
+    List<CmsContentDO> getRecycleList(List<Long> contentIds);
+    /**
+     * 恢复回收站删除的内容到指定栏目
+     */
+    void recoverContents(List<Long> backupIds, Long userId);
+
+    void deleteRecycleContents(List<Long> contentIds);
 }

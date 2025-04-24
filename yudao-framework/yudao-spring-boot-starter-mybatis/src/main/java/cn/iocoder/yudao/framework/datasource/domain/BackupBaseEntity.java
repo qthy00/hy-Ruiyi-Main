@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.framework.datasource.domain;
 
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseNoDelDO;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
  * @date 2025/2/24 16:38
  **/
 @Data
-public abstract class BackupBaseEntity<T> extends BaseDO implements IBackupEntity<T> {
+public abstract class BackupBaseEntity<T> extends BaseNoDelDO implements IBackupEntity<T> {
 
     /**
      * 备份ID

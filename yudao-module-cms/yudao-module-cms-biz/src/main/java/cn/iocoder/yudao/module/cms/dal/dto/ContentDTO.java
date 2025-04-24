@@ -294,10 +294,13 @@ public class ContentDTO implements InitByContent {
         contentEntity.setAttributes(ContentAttribute.convertInt(this.getAttributes()));
         // 发布通道配置
         Map<String, Map<String, Object>> publishPipProps = new HashMap<>();
-        this.getPublishPipeProps().forEach(prop -> {
-            publishPipProps.put(prop.getCode(), prop.getProps());
-        });
-        contentEntity.setPublishPipeProps(publishPipProps);
+
+        if(this.getPublishPipeProps() != null){
+            this.getPublishPipeProps().forEach(prop -> {
+                publishPipProps.put(prop.getCode(), prop.getProps());
+            });
+            contentEntity.setPublishPipeProps(publishPipProps);
+        }
         return contentEntity;
     }
 

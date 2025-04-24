@@ -1,7 +1,10 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.utils.ContentLogUtils;
@@ -60,6 +63,8 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     private final CmsContentMapper contentMapper;
 
+    private final BCmsContentMapper backupMapper;
+
     private final CmsSiteService siteService;
 
     private final CmsColumnService catalogService;
@@ -68,13 +73,10 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     private final AsyncTaskManager asyncTaskManager;
 
-    private final CmsContentDAO dao;
-
-
 
     @Override
     public CmsContentDAO dao() {
-        return dao;
+        return new CmsContentDAO(contentMapper, backupMapper);
     }
 
 
@@ -416,6 +418,44 @@ public class CmsContentServiceImpl implements CmsContentService {
         content.setLockUser(StringUtils.EMPTY);
         this.dao().updateById(content);
         ContentLogUtils.addLog(ContentOpType.UNLOCK, content);
+    }
+
+    @Override
+    public List<CmsContentDO> getRecycleList(List<Long> contentIds) {
+        List<BCmsContent> bCmsContents = this.dao().getBackupMapper().selectList(BCmsContent::getId, contentIds);
+        return BeanUtils.toBean(bCmsContents, CmsContentDO.class);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void recoverContents(List<Long> contentIds, Long userId) {
+        Map<Long, Integer> catalogContentIncr = new HashMap<>();
+        LambdaQueryWrapper<BCmsContent> q = new LambdaQueryWrapper<BCmsContent>()
+                .in(BCmsContent::getId, contentIds);
+        List<BCmsContent> backupContents = this.dao().getBackupByQuery(q);
+        for (BCmsContent backupContent : backupContents) {
+            IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
+            contentType.recover(backupContent);
+
+            catalogContentIncr.put(
+                    backupContent.getCatalogId(),
+                    catalogContentIncr.getOrDefault(backupContent.getCatalogId(), 0) + 1
+            );
+        }
+        catalogContentIncr.forEach(this.catalogService::changeContentCount);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteRecycleContents(List<Long> contentIds) {
+        List<BCmsContent> backupContents = this.dao().listBackupContentByContentIds(contentIds, List.of(
+                BCmsContent::getId,
+                BCmsContent::getContentType
+        ));
+        for (BCmsContent backupContent : backupContents) {
+            IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
+            contentType.deleteBackups(backupContent.getId());
+        }
     }
 
 

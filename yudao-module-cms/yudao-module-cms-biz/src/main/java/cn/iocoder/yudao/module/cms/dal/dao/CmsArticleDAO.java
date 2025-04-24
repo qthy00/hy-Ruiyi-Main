@@ -70,7 +70,7 @@ public class CmsArticleDAO extends BackupServiceImpl<CmsArticleMapper, CmsArticl
         if (StrUtils.isEmpty(backupIds)) {
             return;
         }
-        this.getBackupMapper().deleteBatchIds(backupIds);
+        this.getBackupMapper().deleteByIds(backupIds);
     }
 
 }

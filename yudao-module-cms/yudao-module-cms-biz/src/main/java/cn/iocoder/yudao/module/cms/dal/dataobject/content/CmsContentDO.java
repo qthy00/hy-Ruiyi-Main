@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content;
 
 
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseNoDelDO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -29,7 +29,7 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
+public class CmsContentDO extends BaseNoDelDO implements IBackupable<BCmsContent> {
 
     public static final String TABLE_NAME = "cms_content";
 

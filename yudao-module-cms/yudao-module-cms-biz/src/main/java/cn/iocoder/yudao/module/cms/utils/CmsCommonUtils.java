@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.utils;
 
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
+import cn.iocoder.yudao.module.infra.tools.string.SimHashUtil;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -49,5 +50,18 @@ public class CmsCommonUtils {
         result.add(common);
 
         return result;
+    }
+
+
+    public static long getFingerprint(String text) {
+        // 清洗文本，只保留字母、数字和中文字符, 避免了正则表达式的开销，适合处理大量数据
+        StringBuilder cleanedText = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            if (Character.isLetterOrDigit(c) || Character.toString(c).matches("[\\u4e00-\\u9fa5]")) {
+                cleanedText.append(c);
+            }
+        }
+        text = cleanedText.toString();
+        return SimHashUtil.computeSimHash(text);
     }
 }

@@ -150,17 +150,6 @@ public class CmsFileServiceImpl implements CmsFileService{
     }
 
 
-    private int fileComparator(CmsFileRespVO f1, CmsFileRespVO f2) {
-        if (f1.getIsDirectory() && !f2.getIsDirectory()) return -1;
-        if (f2.getIsDirectory() && !f1.getIsDirectory()) return 1;
-        return f1.getFileName().compareToIgnoreCase(f2.getFileName());
-    }
-
-    private File[] getFilteredFiles(File dir, String filter) {
-        return dir.listFiles((d, name) -> StringUtils.isEmpty(filter) || name.contains(filter));
-    }
-
-
 
     @Override
     public void renameFile(Long siteId, String filePath, String rename) throws IOException {

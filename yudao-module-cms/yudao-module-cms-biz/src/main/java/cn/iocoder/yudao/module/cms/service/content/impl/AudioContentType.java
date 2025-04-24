@@ -120,7 +120,8 @@ public class AudioContentType implements IContentType {
             if(contentEntity == null){
                 throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
             }
-            List<CmsAudioDO> list = this.audioService.dao().lambdaQuery().eq(CmsAudioDO::getContentId, contentId)
+            List<CmsAudioDO> list = this.audioService.dao().lambdaQuery()
+                    .eq(CmsAudioDO::getContentId, contentId)
                     .orderByAsc(CmsAudioDO::getSortFlag).list();
             list.forEach(audio -> {
                 audio.setSrc(InternalUrlUtils.getActualPreviewUrl(audio.getPath()));
@@ -154,7 +155,7 @@ public class AudioContentType implements IContentType {
         if (!YesOrNo.isYes(backupContent.getLinkFlag()) && !ContentCopyType.isMapping(backupContent.getCopyType())) {
             BCmsAudioMapper backupMapper = this.audioService.dao().getBackupMapper();
             List<BCmsAudio> backupImages = backupMapper.selectList(new LambdaQueryWrapper<BCmsAudio>()
-                    .eq(BCmsAudio::getContentId, backupContent.getContentId())
+                    .eq(BCmsAudio::getContentId, backupContent.getId())
                     .eq(BCmsAudio::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
 
             backupImages.forEach(backupImage -> this.audioService.dao().recover(backupImage));
@@ -164,7 +165,7 @@ public class AudioContentType implements IContentType {
     @Override
     public void deleteBackups(Long contentId) {
         this.contentService.dao().deleteBackups(new LambdaQueryWrapper<BCmsContent>()
-                .eq(BCmsContent::getContentId, contentId)
+                .eq(BCmsContent::getId, contentId)
                 .eq(BCmsContent::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
         this.audioService.dao().deleteBackups(new LambdaQueryWrapper<BCmsAudio>()
                 .eq(BCmsAudio::getContentId, contentId)

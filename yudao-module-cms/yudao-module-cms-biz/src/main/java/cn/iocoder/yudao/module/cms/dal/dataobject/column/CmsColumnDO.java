@@ -230,6 +230,25 @@ public class CmsColumnDO extends BaseDO {
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, String> configProps;
 
+    /**
+     * 链接（内部链接）
+     */
+    @TableField(exist = false)
+    private String internalUrl;
+
+    /**
+     * 内容类型
+     */
+    @TableField(exist = false)
+    private String[] contentType;
+
+    /**
+     * 是否禁用
+     */
+    @TableField(exist = false)
+    private Boolean disabled;
+
+
     public Map<String, String> getConfigProps() {
         if (this.configProps == null) {
             this.configProps = new HashMap<>();
@@ -253,11 +272,11 @@ public class CmsColumnDO extends BaseDO {
     }
 
     public boolean isStaticize() {
-        return YesOrNo.isYes(Boolean.valueOf(this.staticFlag));
+        return YesOrNo.isYes(this.staticFlag);
     }
 
     public boolean isVisible() {
-        return YesOrNo.isYes(Boolean.valueOf(this.visibleFlag));
+        return YesOrNo.isYes(this.visibleFlag);
     }
 
     public boolean isEnable() {

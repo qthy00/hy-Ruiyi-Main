@@ -16,8 +16,8 @@ import cn.iocoder.yudao.module.cms.dal.mysql.content.examQuestionUnchecked.CmsEx
 import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
+import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import cn.iocoder.yudao.module.infra.tools.random.hyId_;
-import cn.iocoder.yudao.module.infra.tools.string.SimHashUtil;
 import com.alibaba.fastjson.JSON;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -73,8 +73,8 @@ public class CmsExamServiceImpl implements CmsExamService {
     public void createQuestion(CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
         // 插入
         CmsExamDO content = BeanUtils.toBean(createReqVO, CmsExamDO.class);
-        String text = createReqVO.getContent() + " " + createReqVO.getOptionBox();
-        content.setFingerprint(getFingerprint(text));
+        String text = createReqVO.getContent() + " " + createReqVO.getOptions();
+        content.setFingerprint(CmsCommonUtils.getFingerprint(text));
         populateCommonFields(content, createReqVO.getClassifications());
 
         Long id = insertContent(content, createReqVO.getTableName());
@@ -276,10 +276,10 @@ public class CmsExamServiceImpl implements CmsExamService {
         return new CmsQuestionSaveReqVO()
                 .setSiteId(reqVO.getSiteId())
                 .setTableName(reqVO.getTableName())
-                .setQuestionType(reqVO.getQuestionType())
+                .setSourceType(reqVO.getSourceType())
                 .setClassifications(reqVO.getClassifications())
                 .setContent(uncheckedDO.getContent())
-                .setOptionBox(uncheckedDO.getOptionBox())
+                .setOptions(null)
                 .setAnswer(uncheckedDO.getAnswer())
                 .setAnalysis(uncheckedDO.getAnswerAnaly())
                 .setPoint(uncheckedDO.getAnswerPoint())
@@ -288,21 +288,21 @@ public class CmsExamServiceImpl implements CmsExamService {
                 .setParentSonOrder(uncheckedDO.getParentSonOrder())
                 .setDifficulty(uncheckedDO.getDifficulty())
                 .setQuestionYear(uncheckedDO.getQuestionYear())
-                .setPattern(getCodeByPatternName(uncheckedDO.getType()))
-                .setParentSonPattern(getCodeByPatternName(uncheckedDO.getParentSonPattern()));
+                .setType(getCodeByPatternName(uncheckedDO.getType()))
+                .setParentSonType(getCodeByPatternName(uncheckedDO.getParentSonPattern()));
     }
 
 
     private boolean isCompositeToComposite(CmsExamDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
-        return contentDO.getPattern() == 8 && updateReqVO.getPattern() == 8;
+        return contentDO.getPattern() == 8 && updateReqVO.getType() == 8;
     }
 
     private boolean isCompositeToNonComposite(CmsExamDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
-        return contentDO.getPattern() == 8 && updateReqVO.getPattern() != 8;
+        return contentDO.getPattern() == 8 && updateReqVO.getType() != 8;
     }
 
     private boolean isNonCompositeToComposite(CmsExamDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
-        return contentDO.getPattern() != 8 && updateReqVO.getPattern() == 8;
+        return contentDO.getPattern() != 8 && updateReqVO.getType() == 8;
     }
 
     private void handleCompositeToComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
@@ -317,8 +317,8 @@ public class CmsExamServiceImpl implements CmsExamService {
     private void handleCompositeToNonComposite(CmsQuestionSaveReqVO updateReqVO, List<Long> ids) throws IllegalAccessException {
         deleteRemainingSubQuestions(updateReqVO, ids);
         CmsExamDO updateObj = BeanUtils.toBean(updateReqVO, CmsExamDO.class);
-        String text = updateReqVO.getContent() + " " + updateReqVO.getOptionBox();
-        updateObj.setFingerprint(getFingerprint(text));
+        String text = updateReqVO.getContent() + " " + updateReqVO.getOptions();
+        updateObj.setFingerprint(CmsCommonUtils.getFingerprint(text));
         updateObj.setUpdater(getUserId());
         cmsExamMapper.updateContent(updateObj, updateReqVO.getTableName(), jdbcTemplate);
         updateClassifications(updateReqVO);
@@ -343,8 +343,8 @@ public class CmsExamServiceImpl implements CmsExamService {
 
     private void handleNonCompositeToNonComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
         CmsExamDO updateObj = BeanUtils.toBean(updateReqVO, CmsExamDO.class);
-        String text = updateReqVO.getContent() + " " + updateReqVO.getOptionBox();
-        updateObj.setFingerprint(getFingerprint(text));
+        String text = updateReqVO.getContent() + " " + updateReqVO.getOptions();
+        updateObj.setFingerprint(CmsCommonUtils.getFingerprint(text));
         updateObj.setUpdater(getUserId());
         cmsExamMapper.updateContent(updateObj, updateReqVO.getTableName(), jdbcTemplate);
         updateClassifications(updateReqVO);
@@ -353,28 +353,17 @@ public class CmsExamServiceImpl implements CmsExamService {
     private CmsExamDO buildContent(CmsQuestionSaveReqVO reqVO, CmsQuestionSaveReqVO.SubQuestion question) throws IllegalAccessException {
         CmsExamDO content = BeanUtils.toBean(question, CmsExamDO.class);
         content.setSiteId(reqVO.getSiteId());
-        content.setPattern(reqVO.getPattern());
-        content.setQuestionType(reqVO.getQuestionType());
+        content.setPattern(reqVO.getType());
+        content.setQuestionType(reqVO.getSourceType());
         content.setParentQuestion(reqVO.getParentQuestion());
         content.setDifficulty(reqVO.getDifficulty());
         content.setQuestionYear(reqVO.getQuestionYear());
         populateCommonFields(content, reqVO.getClassifications());
-        String text = reqVO.getContent() + " " + reqVO.getOptionBox();
-        content.setFingerprint(getFingerprint(text));
+        String text = reqVO.getContent() + " " + reqVO.getOptions();
+        content.setFingerprint(CmsCommonUtils.getFingerprint(text));
         return content;
     }
 
-    private long getFingerprint(String text) {
-        // 清洗文本，只保留字母、数字和中文字符, 避免了正则表达式的开销，适合处理大量数据
-        StringBuilder cleanedText = new StringBuilder();
-        for (char c : text.toCharArray()) {
-            if (Character.isLetterOrDigit(c) || Character.toString(c).matches("[\\u4e00-\\u9fa5]")) {
-                cleanedText.append(c);
-            }
-        }
-        text = cleanedText.toString();
-        return SimHashUtil.computeSimHash(text);
-    }
 
 
     private void deleteRemainingSubQuestions(CmsQuestionSaveReqVO updateReqVO, List<Long> ids) {

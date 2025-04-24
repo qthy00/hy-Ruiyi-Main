@@ -19,7 +19,6 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
-import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
@@ -47,7 +46,7 @@ public class CmsExamController {
     @Operation(summary = "创建信息")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
     public CommonResult<Boolean> createQuestion(@Valid @RequestBody CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
-        boolean isPatternBatch = createReqVO.getPattern().equals(8);
+        boolean isPatternBatch = createReqVO.getType().equals(8);
         if (isPatternBatch) {
             cmsExamService.createQuestionBatch(createReqVO);
         } else {
@@ -61,7 +60,7 @@ public class CmsExamController {
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
     @Transactional(rollbackFor = Exception.class)
     public CommonResult<Boolean> createQuestionFromUncheck(@Valid @RequestBody CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
-        boolean isPatternBatch = createReqVO.getPattern().equals(8);
+        boolean isPatternBatch = createReqVO.getType().equals(8);
         Long id = createReqVO.getId();
         if (isPatternBatch) {
             cmsExamService.createQuestionBatch(createReqVO.setId(null));

@@ -2,9 +2,12 @@ package cn.iocoder.yudao.module.cms.service.content.media;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.dal.dao.BCmsVideoDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsVideoDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsVideoMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.media.CmsVideoMapper;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Resource;
@@ -37,13 +40,17 @@ import ws.schild.jave.info.MultimediaInfo;
 @RequiredArgsConstructor
 public class CmsVideoServiceImpl implements CmsVideoService {
 
-    private final CmsVideoDAO dao;
+    private final BCmsVideoDAO backupDAO;
+
+    private final CmsVideoMapper videoMapper;
+
+    private final BCmsVideoMapper backupMapper;
 
     private final CmsResourceService resourceService;
 
     @Override
     public CmsVideoDAO dao() {
-        return dao;
+        return new CmsVideoDAO(videoMapper, backupMapper, backupDAO );
     }
 
     @Override

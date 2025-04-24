@@ -155,7 +155,7 @@ public class ImageContentType implements IContentType {
         if (!YesOrNo.isYes(backupContent.getLinkFlag()) && !ContentCopyType.isMapping(backupContent.getCopyType())) {
             BCmsImageMapper backupMapper = this.imageService.dao().getBackupMapper();
             List<BCmsImage> backupImages = backupMapper.selectList(new LambdaQueryWrapper<BCmsImage>()
-                    .eq(BCmsImage::getContentId, backupContent.getContentId())
+                    .eq(BCmsImage::getContentId, backupContent.getId())
                     .eq(BCmsImage::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
 
             backupImages.forEach(backupImage -> this.imageService.dao().recover(backupImage));
@@ -165,7 +165,7 @@ public class ImageContentType implements IContentType {
     @Override
     public void deleteBackups(Long contentId) {
         this.contentService.dao().deleteBackups(new LambdaQueryWrapper<BCmsContent>()
-                .eq(BCmsContent::getContentId, contentId)
+                .eq(BCmsContent::getId, contentId)
                 .eq(BCmsContent::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
         this.imageService.dao().deleteBackups(new LambdaQueryWrapper<BCmsImage>()
                 .eq(BCmsImage::getContentId, contentId)

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.framework.mybatis.core.service;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupEntity;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
@@ -52,6 +53,10 @@ public class BackupServiceImpl<M extends BaseMapper<T>,
     @Override
     public List<B> getBackupByIds(Collection<Long> backupIds) {
         return backupMapper.selectByIds(backupIds);
+    }
+
+    public List<B> getBackupByQuery(LambdaQueryWrapper<B> wrapper) {
+        return backupMapper.selectList(wrapper);
     }
 
     @Override
@@ -119,4 +124,6 @@ public class BackupServiceImpl<M extends BaseMapper<T>,
     public void deleteBackups(Wrapper<B> wrapper) {
         this.backupMapper.delete(wrapper);
     }
+
+
 }

@@ -227,6 +227,7 @@ public class CmsSiteController {
         return success("");
     }
 
+
     @GetMapping("/default_template")
     @Operation(summary = "获取站点默认模板配置")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")

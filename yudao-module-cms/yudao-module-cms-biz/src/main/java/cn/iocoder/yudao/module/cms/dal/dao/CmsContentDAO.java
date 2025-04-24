@@ -10,6 +10,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.validation.constraints.NotNull;
+import org.apache.poi.ss.formula.functions.T;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -38,6 +40,17 @@ public class CmsContentDAO extends BackupServiceImpl<CmsContentMapper, CmsConten
         LambdaQueryWrapper<BCmsContent> q = new LambdaQueryWrapper<BCmsContent>()
                 .select(StrUtils.isNotEmpty(columns), columns)
                 .in(BCmsContent::getBackupId, backupIds);
+        return this.getBackupMapper().selectList(q);
+    }
+
+    public final List<BCmsContent> listBackupContentByContentIds(@NotNull Collection<Long> contentIds,
+                                                                 List<SFunction<BCmsContent, ?>> columns) {
+        if (contentIds.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<BCmsContent> q = new LambdaQueryWrapper<BCmsContent>()
+                .select(StrUtils.isNotEmpty(columns), columns)
+                .in(BCmsContent::getId, contentIds);
         return this.getBackupMapper().selectList(q);
     }
 
@@ -80,6 +93,6 @@ public class CmsContentDAO extends BackupServiceImpl<CmsContentMapper, CmsConten
         if (StrUtils.isEmpty(backupIds)) {
             return;
         }
-        this.getBackupMapper().deleteBatchIds(backupIds);
+        this.getBackupMapper().deleteByIds(backupIds);
     }
 }

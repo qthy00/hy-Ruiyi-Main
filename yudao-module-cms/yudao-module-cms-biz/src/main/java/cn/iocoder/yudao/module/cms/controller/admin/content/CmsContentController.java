@@ -1,16 +1,22 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.SortOrder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentEditorInitEvent;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
+import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
+import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.cms.service.property.impl.ShortTitleLabelProperty;
 import cn.iocoder.yudao.module.cms.service.property.impl.SubTitleLabelProperty;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
@@ -22,6 +28,7 @@ import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Sort;
@@ -31,11 +38,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
-
 import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
-
 import java.util.*;
 import java.io.IOException;
 import java.util.stream.Collectors;
@@ -45,17 +50,12 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
-
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
-
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -80,6 +80,8 @@ public class CmsContentController {
 
     private final CmsPublishService publishService;
 
+    private final CmsQuestionService questionService;
+
     private final ApplicationContext applicationContext;
 
 
@@ -101,7 +103,6 @@ public class CmsContentController {
         String subTitleLabel = SubTitleLabelProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
         vo.setShortTitleLabel(shortTitleLabel);
         vo.setSubTitleLabel(subTitleLabel);
-
         // 事件扩展
         this.applicationContext.publishEvent(new AfterContentEditorInitEvent(this, vo));
 
@@ -195,39 +196,85 @@ public class CmsContentController {
         return success(true);
     }
 
-    @GetMapping("/get")
-    @Operation(summary = "获得内容信息")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<CmsContentRespVO> getContent(@RequestParam("id") Long id) {
-        CmsContentDO content = contentService.getContent(id);
-        return success(BeanUtils.toBean(content, CmsContentRespVO.class));
-    }
 
     @GetMapping("/page")
     @Operation(summary = "获得内容信息列表分页")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
     public CommonResult<PageResult<CmsContentRespVO>> getContentPage(@Valid CmsContentPageReqVO pageReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
         Long userId = getLoginUserId();
+        String contentType = pageReqVO.getContentType();
 
-        LambdaQueryWrapperX<CmsContentDO> wrapper = new LambdaQueryWrapperX<CmsContentDO>()
-                .eq(CmsContentDO::getSiteId, siteId)
-                .eqIfPresent(CmsContentDO::getContentType, pageReqVO.getContentType())
-                .likeIfPresent(CmsContentDO::getTitle, pageReqVO.getTitle())
-                .eqIfPresent(CmsContentDO::getStatus, pageReqVO.getStatus())
-                .betweenIfPresent(CmsContentDO::getCreateTime, pageReqVO.getCreateTime());
-
-        boolean includeChild = IncludeChildContentPreference.getValue(userId);
-        if (includeChild) {
-            CmsColumnDO catalog = catalogService.getCatalog(pageReqVO.getCatalogId());
-            wrapper.like(CmsContentDO::getCatalogAncestors, catalog.getParentList());
-        } else {
-            wrapper.eq(CmsContentDO::getCatalogId, pageReqVO.getCatalogId());
+        // 处理题目内容分页逻辑
+        if(QuestionContentType.ID.equals(contentType)){
+            return handleQuestionContentPage(pageReqVO, false);
         }
 
-        List<SortOrder> orders = SortOrder.build(pageReqVO.getSorts());
-        if (orders != null && !orders.isEmpty()) {
+        // 普通内容分页逻辑
+        LambdaQueryWrapperX<CmsContentDO> wrapper = buildContentQueryWrapper(pageReqVO, siteId, userId);
+        PageParam param = new PageParam().setPageNo(pageReqVO.getPageNo()).setPageSize(pageReqVO.getPageSize());
+        PageResult<CmsContentDO> pageResult = contentService.getContentPageByQuery(param, wrapper);
+        return success(BeanUtils.toBean(pageResult, CmsContentRespVO.class));
+    }
+
+    private CommonResult<PageResult<CmsContentRespVO>> handleQuestionContentPage(CmsContentPageReqVO pageReqVO, boolean isRecycle) {
+        CmsQuestionPageReqVO reqVO = BeanUtils.toBean(pageReqVO, CmsQuestionPageReqVO.class);
+        reqVO.setCategoryId(pageReqVO.getCatalogId());
+        reqVO.setContent(pageReqVO.getTitle());
+
+        PageResult<CmsQuestionDO> questionPage;
+        if(isRecycle){
+            questionPage = questionService.getQuestionRecyclePage(reqVO);
+        }else{
+            questionPage = questionService.getQuestionPage(reqVO);
+        }
+        List<Long> contentIds = questionPage.getList().stream().map(CmsQuestionDO::getContentId).toList();
+
+        if (CollUtil.isEmpty(contentIds)) {
+            return success(new PageResult<>(Collections.emptyList(), questionPage.getTotal()));
+        }
+
+        List<CmsContentDO> contents;
+        if(isRecycle){
+            contents = contentService.getRecycleList(contentIds);
+        }else{
+            contents = contentService.dao().listByIds(contentIds);
+        }
+        List<CmsContentRespVO> list = BeanUtils.toBean(contents, CmsContentRespVO.class);
+
+        Map<Long, List<CmsQuestionDO>> questionMap = questionPage.getList().stream()
+                .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
+        list.forEach(c -> {
+            CmsQuestionDO q = questionMap.get(c.getId()).getFirst();
+            if (q != null) {
+                c.setProp1(String.valueOf(q.getNum()));
+                c.setProp2(String.valueOf(q.getCorrectNum()));
+                c.setProp3(String.valueOf(q.getType()));
+            }
+        });
+
+        return success(new PageResult<>(list, questionPage.getTotal()));
+    }
+
+    private LambdaQueryWrapperX<CmsContentDO> buildContentQueryWrapper(CmsContentPageReqVO reqVO, Long siteId, Long userId) {
+        LambdaQueryWrapperX<CmsContentDO> wrapper = new LambdaQueryWrapperX<CmsContentDO>()
+                .eq(CmsContentDO::getSiteId, siteId)
+                .eqIfPresent(CmsContentDO::getContentType, reqVO.getContentType())
+                .likeIfPresent(CmsContentDO::getTitle, reqVO.getTitle())
+                .eqIfPresent(CmsContentDO::getStatus, reqVO.getStatus())
+                .betweenIfPresent(CmsContentDO::getCreateTime, reqVO.getCreateTime());
+
+        CmsColumnDO catalog = catalogService.getCatalog(reqVO.getCatalogId());
+        boolean includeChild = IncludeChildContentPreference.getValue(userId);
+        if (includeChild) {
+            wrapper.like(CmsContentDO::getCatalogAncestors, catalog.getParentList());
+        } else {
+            wrapper.eq(CmsContentDO::getCatalogId, reqVO.getCatalogId());
+        }
+
+        List<SortOrder> orders = SortOrder.build(reqVO.getSorts());
+        if (!CollUtil.isEmpty(orders)) {
             for (SortOrder order : orders) {
                 SFunction<CmsContentDO, ?> func = CmsContentDO.getSFunction(order.getColumn());
                 wrapper.orderBy(true, order.getDirection() == Sort.Direction.ASC, func);
@@ -235,11 +282,48 @@ public class CmsContentController {
         } else {
             wrapper.orderByDesc(CmsContentDO::getTopFlag).orderByDesc(CmsContentDO::getSortFlag);
         }
-        PageParam param = new PageParam().setPageNo(pageReqVO.getPageNo()).setPageSize(pageReqVO.getPageSize());
-        PageResult<CmsContentDO> pageResult = contentService.getContentPageByQuery(param, wrapper);
 
+        return wrapper;
+    }
+
+
+    @GetMapping("/recycle")
+    @Operation(summary = "获得内容回收站列表分页")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
+    public CommonResult<PageResult<CmsContentRespVO>> getContentRecyclePage(@Valid CmsContentPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
+        String contentType = pageReqVO.getContentType();
+
+        // 处理题目内容分页逻辑
+        if(QuestionContentType.ID.equals(contentType)){
+            return handleQuestionContentPage(pageReqVO, true);
+        }
+
+        // 普通内容分页逻辑
+        PageResult<BCmsContent> pageResult = this.contentService.dao().getBackupMapper().selectPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsContentRespVO.class));
     }
+
+
+    @PutMapping("/recover")
+    @Operation(summary = "还原回收站信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    public CommonResult<Boolean> restoreContent(@RequestBody @NotEmpty List<Long> contentIds){
+        Long userId = getLoginUserId();
+        contentService.recoverContents(contentIds, userId);
+        return success(true);
+    }
+
+
+    @DeleteMapping("/recycle-delete")
+    @Operation(summary = "删除回收站内信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:delete')")
+    public CommonResult<Boolean> deleteRecycleContent(@RequestBody @NotEmpty List<Long> contentIds){
+        contentService.deleteRecycleContents(contentIds);
+        return success(true);
+    }
+
 
     @GetMapping("/export-excel")
     @Operation(summary = "导出内容信息 Excel")

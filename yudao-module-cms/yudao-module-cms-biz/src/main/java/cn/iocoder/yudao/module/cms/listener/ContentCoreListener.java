@@ -96,7 +96,7 @@ public class ContentCoreListener {
 						.pageBackupBySiteId(
 								new Page<>(0, pageSize, false),
 								siteId,
-								List.of(BCmsContent::getContentId)
+								List.of(BCmsContent::getId)
 						).getRecords().stream().map(BCmsContent::getBackupId).toList();
 				this.contentService.dao().removeBackupBatchByIds(backupIds);
 			}

@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.cms.service.content.media;
 
+import cn.iocoder.yudao.module.cms.dal.dao.BCmsAudioDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsAudioDAO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsAudioMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.media.CmsAudioMapper;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.utils.MediaUtils;
 import lombok.RequiredArgsConstructor;
@@ -23,13 +26,15 @@ import ws.schild.jave.info.MultimediaInfo;
 @RequiredArgsConstructor
 public class CmsAudioServiceImpl implements CmsAudioService {
 
+    private final BCmsAudioDAO backupDAO;
 
+    private final CmsAudioMapper audioMapper;
 
-    private final CmsAudioDAO dao;
+    private final BCmsAudioMapper bAudioMapper;
 
     @Override
     public CmsAudioDAO dao() {
-        return dao;
+        return new CmsAudioDAO(audioMapper, bAudioMapper, backupDAO);
     }
 
     /**

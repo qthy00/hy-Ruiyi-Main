@@ -1,10 +1,14 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column;
 
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
+import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageTypeProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
@@ -230,22 +234,27 @@ public class CmsColumnController {
     public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(@RequestParam("type") String type,
                                                                            @RequestParam(value = "disableLink", required = false) Boolean disableLink) {
         Long siteId = ServletUtils.getCurrentSite();
+        CmsSiteDO site = siteService.getSite(siteId);
         CmsColumnListReqVO reqVO = new CmsColumnListReqVO();
         reqVO.setSiteId(siteId);
         if ("used".equals(type)) {
             reqVO.setIsLast(false);
         }
-        reqVO.setStatus(0);
+        reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
         List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(reqVO);
-        List<CmsColumnSimpleRespVO> respVO = BeanUtils.toBean(list, CmsColumnSimpleRespVO.class);
-        respVO.forEach(item -> {
+        list.forEach(item -> {
             String internalUrl = InternalUrlUtils.getInternalUrl(InternalDataType_Catalog.ID, item.getId());
             item.setInternalUrl(internalUrl);
             if (disableLink != null && disableLink) {
                 item.setDisabled(CatalogType_Link.ID.equals(item.getCatalogType()));
             }
+            String[] value = ContentTypesProperty.getValue(item.getConfigProps());
+            if (value == null || value.length == 0) {
+                value = ContentTypesProperty.getValue(site.getConfigProps());
+            }
+            item.setContentType(value);
         });
-
+        List<CmsColumnSimpleRespVO> respVO = BeanUtils.toBean(list, CmsColumnSimpleRespVO.class);
         // 只返回 id、name 等精简字段
         return success(respVO);
     }
@@ -459,4 +468,12 @@ public class CmsColumnController {
         return success(true);
     }
 
+
+    @GetMapping("/test")
+    @Operation(summary = "测试")
+    public CommonResult<Boolean> test() {
+        cmsColumnService.test();
+
+        return success(true);
+    }
 }

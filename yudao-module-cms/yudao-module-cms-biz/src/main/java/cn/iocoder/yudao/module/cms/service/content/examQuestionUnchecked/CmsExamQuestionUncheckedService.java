@@ -8,8 +8,6 @@ import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.examQuestionUnchecked.CmsExamQuestionUncheckedDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
-import java.util.List;
-
 /**
  * 试题-待确认答案表（采集数据） Service 接口
  *

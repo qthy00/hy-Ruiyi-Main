@@ -147,7 +147,7 @@ public class ContentVO implements InitByContent {
     /**
      * 置顶时间
      */
-    private Date topDate;
+    private LocalDateTime topDate;
 
     /**
      * 关键词

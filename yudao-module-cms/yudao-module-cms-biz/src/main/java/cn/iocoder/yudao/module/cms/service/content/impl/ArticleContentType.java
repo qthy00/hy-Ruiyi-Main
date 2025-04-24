@@ -166,7 +166,7 @@ public class ArticleContentType implements IContentType {
 
         if (!YesOrNo.isYes(backupContent.getLinkFlag()) && !ContentCopyType.isMapping(backupContent.getCopyType())) {
             BCmsArticle backupArticle = this.articleService.dao().getOneBackup(new LambdaQueryWrapper<BCmsArticle>()
-                    .eq(BCmsArticle::getContentId, backupContent.getContentId())
+                    .eq(BCmsArticle::getContentId, backupContent.getId())
                     .eq(BCmsArticle::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
             this.articleService.dao().recover(backupArticle);
         }
@@ -175,7 +175,7 @@ public class ArticleContentType implements IContentType {
     @Override
     public void deleteBackups(Long contentId) {
         this.contentService.dao().deleteBackups(new LambdaQueryWrapper<BCmsContent>()
-                .eq(BCmsContent::getContentId, contentId)
+                .eq(BCmsContent::getId, contentId)
                 .eq(BCmsContent::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
         this.articleService.dao().deleteBackups(new LambdaQueryWrapper<BCmsArticle>()
                 .eq(BCmsArticle::getContentId, contentId)

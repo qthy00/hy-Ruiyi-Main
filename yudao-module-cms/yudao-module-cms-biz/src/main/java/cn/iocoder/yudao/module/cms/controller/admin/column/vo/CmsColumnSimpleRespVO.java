@@ -8,6 +8,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Map;
+
 /**
  * @author Lilia
  * @Description
@@ -30,10 +32,6 @@ public class CmsColumnSimpleRespVO {
     @ExcelProperty("栏目名称")
     private String name;
 
-    @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("所属数据表")
-    private String tableName;
-
     @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
     @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean isLast;
@@ -43,6 +41,9 @@ public class CmsColumnSimpleRespVO {
 
     @Schema(description = "栏目类型")
     private String catalogType;
+
+    @Schema(description = "内容类型")
+    private String[] contentType;
 
     @Schema(description = "内部链接")
     private String internalUrl;

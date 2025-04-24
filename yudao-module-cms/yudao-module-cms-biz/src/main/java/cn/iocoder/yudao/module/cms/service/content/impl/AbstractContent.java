@@ -24,6 +24,7 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 
@@ -42,6 +43,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
  * @Description
  * @date 2025/3/4 05:06
  **/
+@Slf4j
 public abstract class AbstractContent<T> implements IContent<T> {
 
     private CmsContentDO content;
@@ -144,6 +146,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
         SpringUtils.publishEvent(new BeforeContentSaveEvent(this, this, true));
 
+
         content.setSiteId(catalog.getSiteId());
         content.setCatalogAncestors(catalog.getParentList());
         content.setTopCatalog(CatalogUtils.getTopCatalog(catalog));
@@ -153,10 +156,13 @@ public abstract class AbstractContent<T> implements IContent<T> {
         content.setStatus(ContentStatus.DRAFT);
         content.setSortFlag(SortUtils.getDefaultSortValue());
         content.setIsLock(YesOrNo.NO);
-        //SEO信息
-        content.setSeoTitle(defaultIfBlank(content.getSeoTitle(), content.getTitle()));
-        content.setSeoKeywords(defaultIfBlank(content.getSeoKeywords(), String.join(",", content.getKeywords())));
-        content.setSeoDescription(defaultIfBlank(content.getSeoDescription(), content.getSummary()));
+
+        if(!Objects.isNull(content.getKeywords())){
+            //SEO信息
+            content.setSeoTitle(defaultIfBlank(content.getSeoTitle(), content.getTitle()));
+            content.setSeoKeywords(defaultIfBlank(content.getSeoKeywords(), String.join(",", content.getKeywords())));
+            content.setSeoDescription(defaultIfBlank(content.getSeoDescription(), content.getSummary()));
+        }
 
         if (Objects.isNull(content.getLinkFlag())) {
             content.setLinkFlag(YesOrNo.NO);
@@ -479,7 +485,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         return this.contentService;
     }
 
-    private CmsPublishService getPublishService() {
+    public CmsPublishService getPublishService() {
         if (this.publishService == null) {
             this.publishService = SpringUtils.getBean(CmsPublishService.class);
         }

@@ -8,12 +8,15 @@ import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
 import cn.iocoder.yudao.module.cms.listener.event.*;
+import cn.iocoder.yudao.module.cms.service.content.IContentType;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -68,6 +71,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
@@ -702,7 +706,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         cmsColumnMapper.delete(query);
     }
 
-
     private void moveCatalog0(CmsColumnDO fromCatalog, CmsColumnDO toCatalog, List<CmsColumnDO> children) {
         Map<Long, CmsColumnDO> invokedCatalogs = new HashMap<>();
         AsyncTaskManager.setTaskPercent(10);
@@ -1268,5 +1271,43 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     private CmsColumnServiceImpl getSelf() {
         return SpringUtil.getBean(getClass());
     }
+
+
+    @Override
+    public void test() {
+        //List<CmsColumnDO> list = cmsColumnMapper.selectList(new LambdaQueryWrapperX<CmsColumnDO>()
+        //        .eq(CmsColumnDO::getCatalogType, "")
+        //        .orderByAsc(CmsColumnDO::getId)
+        //);
+
+        //for (CmsColumnDO cmsColumnDO : list){
+        //    String parentList = cmsColumnDO.getParentList();
+        //    List<Integer> parentList1 = new ArrayList<>();
+        //    if (StrUtil.isNotBlank(parentList)){
+        //        parentList1 = Arrays.stream(
+        //                        parentList.replaceAll("\\[|\\]|\\s", "")
+        //                                .split(","))
+        //                .map(Integer::parseInt)
+        //                .toList();
+        //    }
+        //    if(cmsColumnDO.getParentId() == 0){
+        //        cmsColumnDO.setParentList(String.valueOf(cmsColumnDO.getId()));
+        //    }else{
+        //        if(!parentList1.isEmpty()){
+        //            StringBuilder value = new StringBuilder();
+        //            for (Integer integer : parentList1){
+        //                if(integer > 0){
+        //                    value.append(integer).append(":");
+        //                }else if(integer == 0){
+        //                    value.append(cmsColumnDO.getId());
+        //                }
+        //            }
+        //            cmsColumnDO.setParentList(String.valueOf(value));
+        //        }
+        //    }
+        //    cmsColumnMapper.updateById(cmsColumnDO);
+        //}
+    }
+
 
 }

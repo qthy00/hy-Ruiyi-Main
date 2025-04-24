@@ -40,6 +40,7 @@ public interface ErrorCodeConstants {
 
     //========== 栏目配置 1_030_003_000 ==========
     ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "该栏目不存在");
+    ErrorCode COLUMN_MANAGER_ID_NOT_EXISTS = new ErrorCode(1_030_003_001, "缺乏栏目ID");
     ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(1_030_003_002, "栏目存在子栏目管理，无法删除");
     ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(1_030_003_003,"父级栏目不存在");
     ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(1_030_003_004, "不能设置自己为父栏目管理");
@@ -160,7 +161,7 @@ public interface ErrorCodeConstants {
     // ========== 发布通道 1_030_008_000 ==========
     ErrorCode PUBLISH_PIPE_NOT_EXISTS = new ErrorCode(1_030_008_001, "发布通道不存在");
     ErrorCode PUBLISH_PIPE_CODE_EXISTS = new ErrorCode(1_030_008_002, "该发布通道编码已存在，请更换重试");
-    ErrorCode PUBLISH_PIPE_NOT_AVAILABLE = new ErrorCode(1_030_008_002, "无可用发布通道");
+    ErrorCode PUBLISH_PIPE_NOT_AVAILABLE = new ErrorCode(1_030_008_002, "无可用发布通道，请先添加发布通道");
 
     // ========== 扩展属性 1_030_009_000 ==========
     ErrorCode CMS_INVALID_PROPERTY = new ErrorCode(1_031_001_001, "扩展属性[{}={}]校验失败");

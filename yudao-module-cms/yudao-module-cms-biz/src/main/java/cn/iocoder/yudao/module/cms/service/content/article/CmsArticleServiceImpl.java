@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.cms.service.content.article;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.BCmsArticle;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.article.BCmsArticleMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.service.content.IArticleBodyFormat;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -26,14 +28,16 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 @RequiredArgsConstructor
 public class CmsArticleServiceImpl implements CmsArticleService {
 
-    private final CmsArticleDAO dao;
+    private final CmsArticleMapper articleMapper;
+
+    private final BCmsArticleMapper backupMapper;
 
     private final Map<String, IArticleBodyFormat> articleBodyFormatMap;
 
 
     @Override
     public CmsArticleDAO dao() {
-        return this.dao;
+        return new CmsArticleDAO(articleMapper, backupMapper);
     }
 
     @Override

@@ -170,7 +170,7 @@ public class FileServiceImpl implements FileService {
     @Override
     @Transactional
     public void deleteFile(List<Long> ids) {
-        fileMgrMapper.deleteBatchIds(ids);
+        fileMgrMapper.deleteByIds(ids);
         // 校验存在
         //FileMgrDO file = validateFileExists(id);
 

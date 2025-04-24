@@ -23,7 +23,7 @@ public class QuestionDto {
     private Long num;
     private Long correctNum;
     private Long siteId;
-    private Boolean subjected;
+    private Integer subjected;
     private Long parentId;
     private Integer parentSonPattern;
     private Integer parentSonOrder;

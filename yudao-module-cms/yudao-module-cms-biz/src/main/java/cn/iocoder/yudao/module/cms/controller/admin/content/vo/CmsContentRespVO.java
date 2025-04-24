@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
@@ -14,6 +15,7 @@ import com.alibaba.excel.annotation.*;
 @Schema(description = "管理后台 - 内容信息 Response VO")
 @Data
 @ExcelIgnoreUnannotated
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CmsContentRespVO {
 
     @Schema(description = "主键ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "19657")

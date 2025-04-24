@@ -1,0 +1,177 @@
+package cn.iocoder.yudao.module.cms.service.content.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
+import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
+import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/3/4 20:50
+ **/
+
+
+public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
+
+    private CmsQuestionService questionService;
+
+    private CmsResourceService resourceService;
+
+    public CmsQuestionService getQuestionService() {
+        if (Objects.isNull(this.questionService)) {
+            this.questionService = SpringUtils.getBean(CmsQuestionService.class);
+        }
+        return this.questionService;
+    }
+
+    public CmsResourceService getResourceService() {
+        if (Objects.isNull(this.resourceService)) {
+            this.resourceService = SpringUtils.getBean(CmsResourceService.class);
+        }
+        return this.resourceService;
+    }
+
+    @Override
+    public String getContentType() {
+        return QuestionContentType.ID;
+    }
+
+    @Override
+    protected void add0() {
+        if (!this.hasExtendEntity()) return;
+
+        List<CmsQuestionDO> questionList = this.getExtendEntity();
+        if (CollUtil.isEmpty(questionList)) return;
+
+        Long contentId = this.getContentEntity().getId();
+        Long siteId = this.getContentEntity().getSiteId();
+        boolean hasMultipleQuestions = questionList.size() > 1;
+
+        for (int i = 0; i < questionList.size(); i++) {
+            CmsQuestionDO question = questionList.get(i);
+            question.setId(IdUtils.getSnowflakeId());
+            populateCommonFields(question, i, contentId, siteId, hasMultipleQuestions);
+            this.getQuestionService().setQuestionFingerprint(question);
+        }
+        this.getQuestionService().dao().saveBatch(questionList);
+        this.getQuestionService().progressQuestionInfo(questionList.getFirst(), contentId, false);
+    }
+
+    @Override
+    protected void save0() {
+        Long contentId = this.getContentEntity().getId();
+        // 链接或映射内容直接删除所有数据
+        if (!this.hasExtendEntity()) {
+            this.getQuestionService().dao().remove(new LambdaQueryWrapper<CmsQuestionDO>()
+                    .eq(CmsQuestionDO::getContentId, this.getContentEntity().getId()));
+            return;
+        }
+        List<CmsQuestionDO> questionList = this.getExtendEntity();
+        // 先删除旧数据
+        List<Long> validIds = questionList.stream()
+                .map(CmsQuestionDO::getId)
+                .filter(IdUtils::validate)
+                .toList();
+
+        this.getQuestionService().dao()
+                .remove(new LambdaQueryWrapper<CmsQuestionDO>()
+                        .eq(CmsQuestionDO::getContentId, contentId)
+                        .notIn(!validIds.isEmpty(), CmsQuestionDO::getId, validIds));
+        // 查找需要修改的数据
+        Map<Long, CmsQuestionDO> existingMap = this.getQuestionService().dao().lambdaQuery()
+                .eq(CmsQuestionDO::getContentId, contentId)
+                .list()
+                .stream()
+                .collect(Collectors.toMap(CmsQuestionDO::getId, q -> q));
+
+        Long siteId = this.getContentEntity().getSiteId();
+        boolean hasMultipleQuestions = questionList.size() > 1;
+
+        for (int i = 0; i < questionList.size(); i++) {
+            CmsQuestionDO question = questionList.get(i);
+            if (IdUtils.validate(question.getId()) && existingMap.containsKey(question.getId())) {
+                CmsQuestionDO dbQuestion = existingMap.get(question.getId());
+                updateExistingQuestion(dbQuestion, question, i, contentId, hasMultipleQuestions);
+                this.getQuestionService().dao().updateById(dbQuestion);
+            } else {
+                question.setId(IdUtils.getSnowflakeId());
+                populateCommonFields(question, i, contentId, siteId, hasMultipleQuestions);
+                this.getQuestionService().setQuestionFingerprint(question);
+                this.getQuestionService().dao().save(question);
+            }
+        }
+        this.getQuestionService().progressQuestionInfo(questionList.getFirst(), contentId, true);
+    }
+
+
+    @Override
+    protected void delete0() {
+        if (this.hasExtendEntity()) {
+            this.getQuestionService().dao()
+                    .deleteByContentIdAndBackup(this.getContentEntity().getId(), this.getOperator().getId().toString());
+        }
+    }
+
+
+    @Override
+    public void copyTo0(CmsContentDO newContent, Integer copyType) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+            List<CmsQuestionDO> newQuestion = this.getQuestionService().getQuestionList(this.getContentEntity().getId());
+            for (CmsQuestionDO question : newQuestion) {
+                question.setContentId(newContent.getId());
+                this.getQuestionService().dao().save(question);
+            }
+        }
+    }
+
+    @Override
+    public String getOperatorUName() {
+        return super.getOperatorUName();
+    }
+
+
+    // 公共字段赋值
+    private void populateCommonFields(CmsQuestionDO question, int index, Long contentId, Long siteId, boolean hasMultiple) {
+        question.setContentId(contentId);
+        question.setParentId(hasMultiple ? contentId : 0L);
+        question.setSiteId(siteId);
+        question.setSubjected(hasSubject(question.getClassifications()) ? 1 : 0);
+        question.setParentSonOrder(question.getParentSonOrder() == null ? index : question.getParentSonOrder());
+    }
+
+    // 更新已有题目
+    private void updateExistingQuestion(CmsQuestionDO target, CmsQuestionDO source, int index, Long contentId, boolean hasMultiple) {
+        target.setType(source.getType());
+        target.setSourceType(source.getSourceType());
+        target.setDifficulty(source.getDifficulty());
+        target.setContent(source.getContent());
+        target.setOptions(source.getOptions());
+        target.setAnswer(source.getAnswer());
+        target.setAnalysis(source.getAnalysis());
+        target.setPoint(source.getPoint());
+        target.setParentId(hasMultiple ? contentId : 0L);
+        target.setParentSonOrder(source.getParentSonOrder() == null ? index : source.getParentSonOrder());
+        target.setParentQuestion(source.getParentQuestion());
+        target.setYear(source.getYear());
+        target.setSubjected(hasSubject(source.getClassifications()) ? 1 : 0);
+        this.getQuestionService().setQuestionFingerprint(target);
+    }
+
+    private boolean hasSubject(List<CmsClassificationsReqVO> classifications) {
+        return classifications.stream().anyMatch(vo -> IdUtils.validate(vo.getSubjectId()));
+    }
+
+}

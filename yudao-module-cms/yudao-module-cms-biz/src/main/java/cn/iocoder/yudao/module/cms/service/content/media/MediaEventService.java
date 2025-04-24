@@ -67,7 +67,7 @@ public class MediaEventService {
                                 .eq(BCmsAudio::getSiteId, siteId)
 
                 ).getRecords().stream().map(BCmsAudio::getBackupId).toList();
-                backupMapper.deleteBatchIds(backupIds);
+                backupMapper.deleteByIds(backupIds);
             }
         } catch (Exception e) {
             AsyncTaskManager.addErrMessage("删除音频内容备份错误：" + e.getMessage());
@@ -104,7 +104,7 @@ public class MediaEventService {
                                 .eq(BCmsVideo::getSiteId, siteId)
 
                 ).getRecords().stream().map(BCmsVideo::getBackupId).toList();
-                backupMapper.deleteBatchIds(backupIds);
+                backupMapper.deleteByIds(backupIds);
             }
 
         } catch (Exception e) {
@@ -142,7 +142,7 @@ public class MediaEventService {
                         new LambdaQueryWrapper<BCmsImage>().select(List.of(BCmsImage::getId))
                                 .eq(BCmsImage::getSiteId, siteId)
                 ).getRecords().stream().map(BCmsImage::getBackupId).toList();
-                backupMapper.deleteBatchIds(backupIds);
+                backupMapper.deleteByIds(backupIds);
             }
         } catch (Exception e) {
             AsyncTaskManager.addErrMessage("删除图片内容备份错误：" + e.getMessage());

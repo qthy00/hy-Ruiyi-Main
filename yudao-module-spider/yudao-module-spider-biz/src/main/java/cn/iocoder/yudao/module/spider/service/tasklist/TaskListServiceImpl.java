@@ -98,9 +98,9 @@ public class TaskListServiceImpl implements TaskListService {
 
     private void updateSubTables(TaskListSaveReqVO updateReqVO) {
         // 更新子表，使用通用方法
-        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskUrls(), taskUrlMapper::selectListByTaskId, taskUrlMapper::insertBatch, taskUrlMapper::updateBatch, taskUrlMapper::deleteBatchIds, TaskUrlDO::setTaskId, TaskUrlDO.class);
-        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskRules(), taskRuleMapper::selectListByTaskId, taskRuleMapper::insertBatch, taskRuleMapper::updateBatch, taskRuleMapper::deleteBatchIds, TaskRuleDO::setTaskId, TaskRuleDO.class);
-        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskOthers(), taskOtherMapper::selectListByTaskId, taskOtherMapper::insertBatch, taskOtherMapper::updateBatch, taskOtherMapper::deleteBatchIds, TaskOtherDO::setTaskId, TaskOtherDO.class);
+        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskUrls(), taskUrlMapper::selectListByTaskId, taskUrlMapper::insertBatch, taskUrlMapper::updateBatch, taskUrlMapper::deleteByIds, TaskUrlDO::setTaskId, TaskUrlDO.class);
+        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskRules(), taskRuleMapper::selectListByTaskId, taskRuleMapper::insertBatch, taskRuleMapper::updateBatch, taskRuleMapper::deleteByIds, TaskRuleDO::setTaskId, TaskRuleDO.class);
+        updateTaskSubTable(updateReqVO.getId(), updateReqVO.getTaskOthers(), taskOtherMapper::selectListByTaskId, taskOtherMapper::insertBatch, taskOtherMapper::updateBatch, taskOtherMapper::deleteByIds, TaskOtherDO::setTaskId, TaskOtherDO.class);
     }
 
     private <T extends Identifiable, V> void updateTaskSubTable(Integer taskId,

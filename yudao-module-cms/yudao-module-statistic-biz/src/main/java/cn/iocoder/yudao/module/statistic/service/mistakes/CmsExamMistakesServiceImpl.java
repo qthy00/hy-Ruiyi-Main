@@ -89,7 +89,7 @@ public class CmsExamMistakesServiceImpl implements CmsExamMistakesService {
         for (Long id : ids) {
             validateCmsExamMistakesExists(id);
         }
-        cmsExamMistakesMapper.deleteBatchIds(ids);
+        cmsExamMistakesMapper.deleteByIds(ids);
     }
 
 }

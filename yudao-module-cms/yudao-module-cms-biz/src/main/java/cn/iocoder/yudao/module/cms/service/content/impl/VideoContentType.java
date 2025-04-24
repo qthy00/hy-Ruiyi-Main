@@ -158,7 +158,7 @@ public class VideoContentType implements IContentType {
         if (!YesOrNo.isYes(backupContent.getLinkFlag()) && !ContentCopyType.isMapping(backupContent.getCopyType())) {
             BCmsVideoMapper backupMapper = this.videoService.dao().getBackupMapper();
             List<BCmsVideo> backups = backupMapper.selectList(new LambdaQueryWrapper<BCmsVideo>()
-                    .eq(BCmsVideo::getContentId, backupContent.getContentId())
+                    .eq(BCmsVideo::getContentId, backupContent.getId())
                     .eq(BCmsVideo::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
 
             backups.forEach(backupImage -> this.videoService.dao().recover(backupImage));
@@ -168,7 +168,7 @@ public class VideoContentType implements IContentType {
     @Override
     public void deleteBackups(Long contentId) {
         this.contentService.dao().deleteBackups(new LambdaQueryWrapper<BCmsContent>()
-                .eq(BCmsContent::getContentId, contentId)
+                .eq(BCmsContent::getId, contentId)
                 .eq(BCmsContent::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
         this.videoService.dao().deleteBackups(new LambdaQueryWrapper<BCmsVideo>()
                 .eq(BCmsVideo::getContentId, contentId)

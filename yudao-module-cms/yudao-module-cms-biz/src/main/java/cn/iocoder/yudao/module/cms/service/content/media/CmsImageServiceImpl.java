@@ -1,9 +1,11 @@
 package cn.iocoder.yudao.module.cms.service.content.media;
 
+import cn.iocoder.yudao.module.cms.dal.dao.BCmsImageDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsImageDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsImage;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsImageMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.media.CmsImageMapper;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -27,12 +29,15 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
 @RequiredArgsConstructor
 public class CmsImageServiceImpl implements CmsImageService {
 
+    private final BCmsImageDAO backupDAO;
 
-    private final CmsImageDAO dao;
+    private final CmsImageMapper imageMapper;
+
+    private final BCmsImageMapper backupMapper;
 
     @Override
     public CmsImageDAO dao() {
-        return dao;
+        return new CmsImageDAO(imageMapper, backupMapper, backupDAO);
     }
 
     @Override
@@ -76,7 +81,7 @@ public class CmsImageServiceImpl implements CmsImageService {
                         new LambdaQueryWrapper<BCmsImage>().select(List.of(BCmsImage::getId))
                                 .eq(BCmsImage::getSiteId, siteId)
                 ).getRecords().stream().map(BCmsImage::getBackupId).toList();
-                backupMapper.deleteBatchIds(backupIds);
+                backupMapper.deleteByIds(backupIds);
             }
         } catch (Exception e) {
             AsyncTaskManager.addErrMessage("删除图片内容备份错误：" + e.getMessage());
