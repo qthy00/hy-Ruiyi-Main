@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import com.alibaba.excel.write.metadata.RowData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -46,7 +47,7 @@ public class ManualPageWidgetType implements IPageWidgetType {
 
     @Override
     public String getRoute() {
-        return "/cms/block/manual/editor";
+        return "/cms/info/block/editor";
     }
 
     @Override
@@ -70,28 +71,20 @@ public class ManualPageWidgetType implements IPageWidgetType {
     }
 
     @Override
-    public List<RowData> parseContent(CmsPageWidgetDO pageWidget, String publishPipeCode, boolean isPreview) {
-        List<RowData> list = null;
+    public List<ItemData> parseContent(CmsPageWidgetDO pageWidget, String publishPipeCode, boolean isPreview) {
+        List<ItemData> list = null;
         if (StrUtils.isNotEmpty(pageWidget.getContent())) {
-            list = JsonUtils.parseArray(pageWidget.getContent(), RowData.class);
+            list = JsonUtils.parseArray(pageWidget.getContent(), ItemData.class);
         }
         if (list == null) {
             list = List.of();
         }
-        list.forEach(rd -> rd.getItems().forEach(item -> {
+        list.forEach(item -> {
             item.setLogoSrc(InternalUrlUtils.getActualUrl(item.logo, publishPipeCode, isPreview));
-            item.setLink(item.getUrl());
-        }));
+        });
         return list;
     }
 
-
-    @Getter
-    @Setter
-    public static class RowData {
-
-        private List<ItemData> items;
-    }
 
     @Getter
     @Setter
@@ -102,9 +95,6 @@ public class ManualPageWidgetType implements IPageWidgetType {
         private String titleStyle;
 
         private String summary;
-
-        @Deprecated
-        private String url;
 
         private String link;
 

@@ -62,15 +62,13 @@ public class BlockResourceStat implements CmsResourceStat {
                         "正在统计自定义区块资源引用：" + count + " / " + total + "]");
                 lastId = pageWidget.getId();
                 if (StringUtils.isNotEmpty(pageWidget.getContent())) {
-                    List<ManualPageWidgetType.RowData> rowData = JsonUtils.parseArray(pageWidget.getContent(), ManualPageWidgetType.RowData.class);
+                    List<ManualPageWidgetType.ItemData> rowData = JsonUtils.parseArray(pageWidget.getContent(), ManualPageWidgetType.ItemData.class);
                     if (Objects.nonNull(rowData)) {
-                        rowData.forEach(row -> {
-                            row.getItems().forEach(item -> {
+                        rowData.forEach(item -> {
                                 InternalURL internalURL = InternalUrlUtils.parseInternalUrl(item.getLogo());
                                 if (Objects.nonNull(internalURL)) {
                                     quotedResources.compute(internalURL.getId(), (k, v) -> Objects.isNull(v) ? 1 : v + 1);
                                 }
-                            });
                         });
                     }
                 }

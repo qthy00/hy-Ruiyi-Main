@@ -14,7 +14,7 @@ import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
-import cn.iocoder.yudao.module.cms.service.pageWidget.impl.AdSpacePageWidgetType;
+import cn.iocoder.yudao.module.cms.service.pageWidget.impl.ManualPageWidgetType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -67,14 +67,17 @@ public class CmsPageWidgetController {
     public CommonResult<PageResult<CmsPageWidgetRespVO>> getPageWidgetPage(@Valid CmsPageWidgetPageReqVO pageReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
         pageReqVO.setSiteId(siteId);
+        pageReqVO.setType(ManualPageWidgetType.ID);
+
         PageResult<CmsPageWidgetDO> pageResult = pageWidgetService.getPageWidgetPage(pageReqVO);
+
         List<CmsPageWidgetRespVO> list = new ArrayList<>();
         pageResult.getList().forEach(pw -> {
             CmsPageWidgetRespVO vo = BeanUtils.toBean(pw, CmsPageWidgetRespVO.class);
-            if (IdUtils.validate(pw.getCatalogId())) {
-                CmsColumnDO catalog = catalogService.getCatalog(pw.getCatalogId());
-                vo.setCatalogName(catalog != null ? catalog.getName() : "未知");
-            }
+            //if (IdUtils.validate(pw.getCatalogId())) {
+            //    CmsColumnDO catalog = catalogService.getCatalog(pw.getCatalogId());
+            //    vo.setCatalogName(catalog != null ? catalog.getName() : "未知");
+            //}
             IPageWidgetType pageWidgetType = this.pageWidgetService.getPageWidgetType(vo.getType());
             vo.setRoute(pageWidgetType.getRoute());
             list.add(vo);
@@ -118,11 +121,13 @@ public class CmsPageWidgetController {
         return success(true);
     }
 
+
     @PutMapping("/update")
     @Operation(summary = "更新页面部件")
     @PreAuthorize("@ss.hasPermission('cms:page-widget:update')")
     public CommonResult<Boolean> updatePageWidget(@Valid @RequestBody CmsPageWidgetSaveReqVO reqVO) {
         CmsPageWidgetDO pageWidget = this.pageWidgetService.getPageWidget(reqVO.getId());
+
         BeanUtils.copyProperties(reqVO, pageWidget);
         pageWidget.setContent(reqVO.getContentStr());
 

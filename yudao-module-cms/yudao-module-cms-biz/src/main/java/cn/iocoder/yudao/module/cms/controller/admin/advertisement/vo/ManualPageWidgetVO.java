@@ -19,5 +19,5 @@ public class ManualPageWidgetVO extends CmsPageWidgetRespVO {
     /**
      * 区块内容
      */
-    private List<ManualPageWidgetType.RowData> content;
+    private List<ManualPageWidgetType.ItemData> content;
 }

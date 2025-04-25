@@ -215,7 +215,8 @@ public class CmsContentController {
         LambdaQueryWrapperX<CmsContentDO> wrapper = buildContentQueryWrapper(pageReqVO, siteId, userId);
         PageParam param = new PageParam().setPageNo(pageReqVO.getPageNo()).setPageSize(pageReqVO.getPageSize());
         PageResult<CmsContentDO> pageResult = contentService.getContentPageByQuery(param, wrapper);
-        return success(BeanUtils.toBean(pageResult, CmsContentRespVO.class));
+        List<CmsContentRespVO> list = pageResult.getList().stream().map(CmsContentRespVO::newInstance).toList();
+        return success(new PageResult<>(list, pageResult.getTotal()));
     }
 
     private CommonResult<PageResult<CmsContentRespVO>> handleQuestionContentPage(CmsContentPageReqVO pageReqVO, boolean isRecycle) {

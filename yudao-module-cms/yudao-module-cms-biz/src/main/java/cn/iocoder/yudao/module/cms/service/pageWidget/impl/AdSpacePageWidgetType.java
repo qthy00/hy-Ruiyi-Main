@@ -39,7 +39,7 @@ public class AdSpacePageWidgetType implements IPageWidgetType {
 
     @Override
     public String getRoute() {
-        return "/cms/adspace/editor";
+        return "/cms/adSpace/editor";
     }
 
     @Override

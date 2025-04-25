@@ -36,15 +36,12 @@ public class BlockCoreDataHandler implements ICoreDataHandler {
 
         pageWidgets.forEach(pageWidget -> {
             if (StrUtils.isNotEmpty(pageWidget.getContent())) {
-                List<ManualPageWidgetType.RowData> rowData = JsonUtils
-                        .parseArray(pageWidget.getContent(), ManualPageWidgetType.RowData.class);
+                List<ManualPageWidgetType.ItemData> rowData = JsonUtils
+                        .parseArray(pageWidget.getContent(), ManualPageWidgetType.ItemData.class);
                 if (Objects.nonNull(rowData)) {
-                    rowData.forEach(row -> {
-                        row.getItems().forEach(item -> {
+                    rowData.forEach(item -> {
                             // 处理iurl
                             item.setLogo(context.dealInternalUrl(item.getLogo()));
-                            item.setUrl(context.dealInternalUrl(item.getUrl()));
-                        });
                     });
                 }
                 pageWidget.setContent(JsonUtils.toJsonString(rowData));

@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
+import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Content;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
@@ -242,6 +244,18 @@ public class CmsContentRespVO {
             // 兼容历史版本
             vo.setLogo(content.getImages().get(0));
         }
+        return vo;
+    }
+
+    public static CmsContentRespVO newInstance(CmsContentDO content) {
+        CmsContentRespVO vo = new CmsContentRespVO();
+        BeanUtils.copyProperties(content, vo);
+        vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
+        if (StrUtils.isNotEmpty(content.getImages())) {
+            // 兼容历史版本
+            vo.setLogo(content.getImages().get(0));
+        }
+        vo.setLink(InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, content.getId()));
         return vo;
     }
 
