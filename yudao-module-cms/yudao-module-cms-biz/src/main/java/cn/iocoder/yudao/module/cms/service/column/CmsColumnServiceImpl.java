@@ -3,20 +3,31 @@ package cn.iocoder.yudao.module.cms.service.column;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.json.JSONUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
-import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.api.question.dto.QuestionDto;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionSaveDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
-import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
+import cn.iocoder.yudao.module.cms.service.content.exam.CmsExamService;
+import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContentType;
+import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContent;
+import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -53,6 +64,7 @@ import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.jsoup.Jsoup;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
@@ -71,8 +83,8 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
 
@@ -794,7 +806,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         });
     }
 
-
     @Override
     public List<CmsColumnDO> selectListBySiteId(Long siteId) {
         return cmsColumnMapper.selectList(CmsColumnDO::getSiteId,siteId);
@@ -821,8 +832,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     public List<CmsColumnDO> selectListByQuery(LambdaQueryWrapper<CmsColumnDO> query) {
         return cmsColumnMapper.selectList(query);
     }
-
-
 
     @Override
     public List<CmsColumnDO> getColumnManagerList(CmsColumnListReqVO listReqVO) {
@@ -966,7 +975,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     public List<CmsSubjectRespVO> getSubjects(Long id, Long siteId) {
         return cmsSubjectService.getSubjectsByCateId(id);
     }
-
 
     @Override
     public CmsColumnTagRespVO getColumnTagList(Long id, Long siteId) {
@@ -1273,41 +1281,115 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
 
+    private final CmsExamMapper cmsExamMapper;
+
+
     @Override
     public void test() {
-        //List<CmsColumnDO> list = cmsColumnMapper.selectList(new LambdaQueryWrapperX<CmsColumnDO>()
-        //        .eq(CmsColumnDO::getCatalogType, "")
-        //        .orderByAsc(CmsColumnDO::getId)
-        //);
-
-        //for (CmsColumnDO cmsColumnDO : list){
-        //    String parentList = cmsColumnDO.getParentList();
-        //    List<Integer> parentList1 = new ArrayList<>();
-        //    if (StrUtil.isNotBlank(parentList)){
-        //        parentList1 = Arrays.stream(
-        //                        parentList.replaceAll("\\[|\\]|\\s", "")
-        //                                .split(","))
-        //                .map(Integer::parseInt)
-        //                .toList();
+        //int offset = 0;
+        //CmsExamPageReqVO pageReqVO = new CmsExamPageReqVO();
+        //pageReqVO.setPageSize(1000);
+        //while (true) {
+        //    // 分页查询数据
+        //    List<CmsExamDO> records = cmsExamMapper.selectByCateId(pageReqVO, "cms_info_exam", offset);
+        //    if (records.isEmpty()) {
+        //        break; // 如果没有数据，退出循环
         //    }
-        //    if(cmsColumnDO.getParentId() == 0){
-        //        cmsColumnDO.setParentList(String.valueOf(cmsColumnDO.getId()));
-        //    }else{
-        //        if(!parentList1.isEmpty()){
-        //            StringBuilder value = new StringBuilder();
-        //            for (Integer integer : parentList1){
-        //                if(integer > 0){
-        //                    value.append(integer).append(":");
-        //                }else if(integer == 0){
-        //                    value.append(cmsColumnDO.getId());
-        //                }
-        //            }
-        //            cmsColumnDO.setParentList(String.valueOf(value));
-        //        }
+        //
+        //    for (CmsExamDO record : records){
+        //        record.setId(IdUtils.getSnowflakeId());
         //    }
-        //    cmsColumnMapper.updateById(cmsColumnDO);
+        //
+        //    // 更新偏移量
+        //    offset += pageReqVO.getPageSize();
+        //    System.out.println("offset:"+offset);
         //}
+
+        Long userId = getLoginUserId();
+        AdminUserRespDTO user = adminUserApi.getUser(userId);
+
+        while (true) {
+            CmsExamDO contentDO = cmsExamMapper.selectLastOneContent("cms_info_exam");
+            if (contentDO == null) {
+                break;
+            }
+
+            CmsContentDO contentEntity = new CmsContentDO();
+            contentEntity.setContentType(QuestionContentType.ID);
+            contentEntity.setId(IdUtils.getSnowflakeId());
+            contentEntity.setTitle(extractSummary(contentDO.getContent(), 300));
+
+            CmsQuestionDO question = BeanUtils.toBean(contentDO, CmsQuestionDO.class);
+            question.setType(contentDO.getPattern());
+            question.setSourceType(contentDO.getQuestionType());
+            question.setDifficulty(contentDO.getDifficulty());
+            question.setContent(contentDO.getContent());
+            question.setAnswer(contentDO.getAnswer());
+            question.setAnalysis(contentDO.getAnalysis());
+            question.setPoint(contentDO.getPoint());
+            question.setOrigin(contentDO.getOrigin());
+            question.setNum(contentDO.getNum());
+            question.setCorrectNum(contentDO.getCorrectNum());
+            question.setDuplicated(contentDO.getDuplicated());
+            question.setParentSonType(contentDO.getParentSonPattern());
+            question.setParentQuestion(contentDO.getParentQuestion());
+            question.setYear(contentDO.getQuestionYear());
+
+            String optionBox = contentDO.getOptionBox();
+            Map<String, String> options = new HashMap<>();
+            if(StringUtils.isNotBlank(optionBox)){
+                String[] split = optionBox.split("###");
+                for (String s : split) {
+                    String[] split1 = s.split("、");
+                    if (split1.length < 2) {
+                        split1 = s.split("\\.");
+                    }
+                    if (split1.length < 2) {
+                        continue;
+                    }
+                    options.put(split1[0], split1[1]);
+                }
+            }
+            question.setOptions(options);
+
+            List<CmsClassificationsReqVO> classificationsVO = cmsExamMapper.getClassifications(contentDO.getId(), "cms_info_exam");
+            question.setClassifications(classificationsVO);
+
+
+            contentEntity.setCatalogId(classificationsVO.getFirst().getCategoryId());
+
+            QuestionContent content = new QuestionContent();
+            content.setContentEntity(contentEntity);
+            content.setExtendEntity(List.of(question));
+            content.setOperator(user);
+            content.add();
+
+            cmsExamMapper.delete("cms_info_exam", contentDO.getId());
+
+            System.out.println("question:===" + contentDO.getId());
+
+
+        }
+
+
+
+
     }
 
+    public static String extractSummary(String html, int maxLength) {
+        if (html == null) {
+            return "";
+        }
+
+        // 1. 使用 Jsoup 去除 HTML 标签
+        String plainText = Jsoup.parse(html).text();
+
+        // 2. 截取前 maxLength 字符，如果不足就返回原文
+        if (plainText.length() <= maxLength) {
+            return plainText;
+        } else {
+            return plainText.substring(0, maxLength) + "...";
+        }
+    }
 
 }

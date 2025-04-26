@@ -67,6 +67,7 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
         return selectById(tName, queryWrapper);
     }
 
+
     default List<CmsExamDO> getContentDetailByIds(List<Long> ids, String tableName) {
         String tName = "cms_info_" + tableName;
         LambdaQueryWrapperX<CmsExamDO> queryWrapper = new LambdaQueryWrapperX<>();
@@ -79,6 +80,11 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
 
     @Select("SELECT * FROM ${tableName} ${ew.customSqlSegment}")
     List<CmsExamDO> selectByIds(@Param("tableName") String tableName, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsExamDO> queryWrapper);
+
+
+    @Select("SELECT * FROM ${tableName} WHERE pattern < 8 ORDER BY id ASC LIMIT 1;")
+    CmsExamDO selectLastOneContent(@Param("tableName") String tableName);
+
 
 
 

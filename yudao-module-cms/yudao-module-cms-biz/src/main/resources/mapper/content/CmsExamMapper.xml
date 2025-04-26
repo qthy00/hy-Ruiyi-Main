@@ -37,7 +37,7 @@
 
     <!-- 分页查询 -->
     <select id="selectByCateId" resultType="cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO">
-        SELECT DISTINCT q.id, q.pattern, q.content, q.num, q.correct_num
+        SELECT DISTINCT *
         FROM  ${tableName} q
         <if test="reqVO.categoryId != null">
             JOIN cms_info_exam_assign iea ON q.id = iea.info_id
@@ -201,7 +201,7 @@
     <select id="getClassifications" resultType="cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO">
         SELECT qa.category_id, qa.category_name, qa.subject_id, qa.subject_name, qa.chapter_id, qa.chapter_name, qa.section_id, qa.section_name
         FROM ${tableName} i
-        JOIN cms_info_exam_assign qa ON i.id = qa.info_id
+        JOIN cms_info_exam_assign_copy1 qa ON i.id = qa.info_id
         WHERE i.id = #{id}
     </select>
 
