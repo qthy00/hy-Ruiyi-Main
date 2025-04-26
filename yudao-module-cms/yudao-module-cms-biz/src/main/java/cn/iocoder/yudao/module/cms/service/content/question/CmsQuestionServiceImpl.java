@@ -158,6 +158,13 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         return questionMapper.selectPage(reqVO);
     }
 
+    //List<Long> getQuestionIds(CmsQuestionPageReqVO reqVO) {
+    //    return questionMapper.selectList(reqVO).stream()
+    //            .map(CmsQuestionDO::getContentId)
+    //            .toList();
+    //}
+
+
     @Override
     public PageResult<CmsQuestionDO> getQuestionRecyclePage(CmsQuestionPageReqVO reqVO) {
         PageResult<BCmsQuestionDO> page = dao().getBackupMapper().selectPage(reqVO);

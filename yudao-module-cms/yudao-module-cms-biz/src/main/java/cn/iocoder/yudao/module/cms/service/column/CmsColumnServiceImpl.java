@@ -1305,71 +1305,146 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         //    System.out.println("offset:"+offset);
         //}
 
-        Long userId = getLoginUserId();
-        AdminUserRespDTO user = adminUserApi.getUser(userId);
+        //Long userId = getLoginUserId();
+        //AdminUserRespDTO user = adminUserApi.getUser(userId);
+        //
+        //List<CmsExamDO> list = cmsExamMapper.selectAll("cms_info_exam");
+        //
+        //Map<Long, List<CmsExamDO>> groupedList = list.stream()
+        //        .collect(Collectors.groupingBy(CmsExamDO::getParentId));
+        //
+        //for (Map.Entry<Long, List<CmsExamDO>> entry : groupedList.entrySet()) {
+        //    Long parentId = entry.getKey();
+        //    List<CmsExamDO> groupList = entry.getValue();
+        //    if(!groupList.isEmpty()){
+        //
+        //        CmsExamDO first = groupList.getFirst();
+        //
+        //        CmsContentDO contentEntity = new CmsContentDO();
+        //        contentEntity.setContentType(QuestionContentType.ID);
+        //        contentEntity.setId(IdUtils.getSnowflakeId());
+        //        contentEntity.setTitle(extractSummary(first.getParentQuestion(), 300));
+        //        List<CmsClassificationsReqVO> classificationsVO = cmsExamMapper.getClassifications(first.getId(), "cms_info_exam");
+        //        contentEntity.setCatalogId(classificationsVO.getFirst().getCategoryId());
+        //
+        //
+        //        List<CmsQuestionDO> questionList = new ArrayList<>();
+        //
+        //        for (CmsExamDO contentDO : groupList){
+        //            CmsQuestionDO question = BeanUtils.toBean(contentDO, CmsQuestionDO.class);
+        //            question.setType(contentDO.getPattern());
+        //            question.setSourceType(contentDO.getQuestionType());
+        //            question.setDifficulty(contentDO.getDifficulty());
+        //            question.setContent(contentDO.getContent());
+        //            question.setAnswer(contentDO.getAnswer());
+        //            question.setAnalysis(contentDO.getAnalysis());
+        //            question.setPoint(contentDO.getPoint());
+        //            question.setOrigin(contentDO.getOrigin());
+        //            question.setNum(contentDO.getNum());
+        //            question.setCorrectNum(contentDO.getCorrectNum());
+        //            question.setDuplicated(contentDO.getDuplicated());
+        //            question.setParentSonType(contentDO.getParentSonPattern());
+        //            question.setParentQuestion(contentDO.getParentQuestion());
+        //            question.setYear(contentDO.getQuestionYear());
+        //
+        //            String optionBox = contentDO.getOptionBox();
+        //            Map<String, String> options = new HashMap<>();
+        //            if(StringUtils.isNotBlank(optionBox)){
+        //                String[] split = optionBox.split("###");
+        //                for (String s : split) {
+        //                    String[] split1 = s.split("、");
+        //                    if (split1.length < 2) {
+        //                        split1 = s.split("\\.");
+        //                    }
+        //                    if (split1.length < 2) {
+        //                        continue;
+        //                    }
+        //                    options.put(split1[0], split1[1]);
+        //                }
+        //            }
+        //            question.setOptions(options);
+        //
+        //            question.setClassifications(classificationsVO);
+        //            questionList.add(question);
+        //        }
+        //
+        //        QuestionContent content = new QuestionContent();
+        //        content.setContentEntity(contentEntity);
+        //        content.setExtendEntity(questionList);
+        //        content.setOperator(user);
+        //        content.add();
+        //
+        //        cmsExamMapper.delete("cms_info_exam", first.getParentId());
+        //        System.out.println("question:===" + first.getId());
+        //    }
+        //
+        //
+        //    System.out.println("parentId:"+parentId  + " groupList:"+groupList.size());
+        //
+        //}
 
-        while (true) {
-            CmsExamDO contentDO = cmsExamMapper.selectLastOneContent("cms_info_exam");
-            if (contentDO == null) {
-                break;
-            }
-
-            CmsContentDO contentEntity = new CmsContentDO();
-            contentEntity.setContentType(QuestionContentType.ID);
-            contentEntity.setId(IdUtils.getSnowflakeId());
-            contentEntity.setTitle(extractSummary(contentDO.getContent(), 300));
-
-            CmsQuestionDO question = BeanUtils.toBean(contentDO, CmsQuestionDO.class);
-            question.setType(contentDO.getPattern());
-            question.setSourceType(contentDO.getQuestionType());
-            question.setDifficulty(contentDO.getDifficulty());
-            question.setContent(contentDO.getContent());
-            question.setAnswer(contentDO.getAnswer());
-            question.setAnalysis(contentDO.getAnalysis());
-            question.setPoint(contentDO.getPoint());
-            question.setOrigin(contentDO.getOrigin());
-            question.setNum(contentDO.getNum());
-            question.setCorrectNum(contentDO.getCorrectNum());
-            question.setDuplicated(contentDO.getDuplicated());
-            question.setParentSonType(contentDO.getParentSonPattern());
-            question.setParentQuestion(contentDO.getParentQuestion());
-            question.setYear(contentDO.getQuestionYear());
-
-            String optionBox = contentDO.getOptionBox();
-            Map<String, String> options = new HashMap<>();
-            if(StringUtils.isNotBlank(optionBox)){
-                String[] split = optionBox.split("###");
-                for (String s : split) {
-                    String[] split1 = s.split("、");
-                    if (split1.length < 2) {
-                        split1 = s.split("\\.");
-                    }
-                    if (split1.length < 2) {
-                        continue;
-                    }
-                    options.put(split1[0], split1[1]);
-                }
-            }
-            question.setOptions(options);
-
-            List<CmsClassificationsReqVO> classificationsVO = cmsExamMapper.getClassifications(contentDO.getId(), "cms_info_exam");
-            question.setClassifications(classificationsVO);
-
-
-            contentEntity.setCatalogId(classificationsVO.getFirst().getCategoryId());
-
-            QuestionContent content = new QuestionContent();
-            content.setContentEntity(contentEntity);
-            content.setExtendEntity(List.of(question));
-            content.setOperator(user);
-            content.add();
-
-            cmsExamMapper.delete("cms_info_exam", contentDO.getId());
-
-            System.out.println("question:===" + contentDO.getId());
-
-
-        }
+        //while (true) {
+        //    CmsExamDO contentDO = cmsExamMapper.selectLastOneContent("cms_info_exam");
+        //    if (contentDO == null) {
+        //        break;
+        //    }
+        //
+        //    CmsContentDO contentEntity = new CmsContentDO();
+        //    contentEntity.setContentType(QuestionContentType.ID);
+        //    contentEntity.setId(IdUtils.getSnowflakeId());
+        //    contentEntity.setTitle(extractSummary(contentDO.getContent(), 300));
+        //
+        //    CmsQuestionDO question = BeanUtils.toBean(contentDO, CmsQuestionDO.class);
+        //    question.setType(contentDO.getParentSonPattern());
+        //    question.setSourceType(contentDO.getQuestionType());
+        //    question.setDifficulty(contentDO.getDifficulty());
+        //    question.setContent(contentDO.getContent());
+        //    question.setAnswer(contentDO.getAnswer());
+        //    question.setAnalysis(contentDO.getAnalysis());
+        //    question.setPoint(contentDO.getPoint());
+        //    question.setOrigin(contentDO.getOrigin());
+        //    question.setNum(contentDO.getNum());
+        //    question.setCorrectNum(contentDO.getCorrectNum());
+        //    question.setDuplicated(contentDO.getDuplicated());
+        //    question.setParentSonType(contentDO.getParentSonPattern());
+        //    question.setParentQuestion(contentDO.getParentQuestion());
+        //    question.setYear(contentDO.getQuestionYear());
+        //
+        //    String optionBox = contentDO.getOptionBox();
+        //    Map<String, String> options = new HashMap<>();
+        //    if(StringUtils.isNotBlank(optionBox)){
+        //        String[] split = optionBox.split("###");
+        //        for (String s : split) {
+        //            String[] split1 = s.split("、");
+        //            if (split1.length < 2) {
+        //                split1 = s.split("\\.");
+        //            }
+        //            if (split1.length < 2) {
+        //                continue;
+        //            }
+        //            options.put(split1[0], split1[1]);
+        //        }
+        //    }
+        //    question.setOptions(options);
+        //
+        //    List<CmsClassificationsReqVO> classificationsVO = cmsExamMapper.getClassifications(contentDO.getId(), "cms_info_exam");
+        //    question.setClassifications(classificationsVO);
+        //
+        //
+        //    contentEntity.setCatalogId(classificationsVO.getFirst().getCategoryId());
+        //
+        //    QuestionContent content = new QuestionContent();
+        //    content.setContentEntity(contentEntity);
+        //    content.setExtendEntity(List.of(question));
+        //    content.setOperator(user);
+        //    content.add();
+        //
+        //    cmsExamMapper.delete("cms_info_exam", contentDO.getId());
+        //
+        //    System.out.println("question:===" + contentDO.getId());
+        //
+        //
+        //}
 
 
 

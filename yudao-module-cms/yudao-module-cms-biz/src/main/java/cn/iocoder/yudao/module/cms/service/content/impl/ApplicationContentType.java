@@ -123,16 +123,17 @@ public class ApplicationContentType implements IContentType {
 
     @Override
     public ContentVO initEditor(Long catalogId, Long contentId) {
-        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
-        if(catalog == null){
-            throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
-        }
+        CmsColumnDO catalog;
         ApplicationVO vo;
         if (IdUtils.validate(contentId)) {
 
             CmsContentDO contentEntity = this.contentService.dao().getById(contentId);
             if(contentEntity == null){
                 throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
+            }
+            catalog = this.catalogService.getCatalog(contentEntity.getCatalogId());
+            if (catalog == null) {
+                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", contentEntity.getCatalogId());
             }
             CmsApplicationDO extendEntity = this.applicationService.dao().getById(contentId);
 
@@ -142,6 +143,10 @@ public class ApplicationContentType implements IContentType {
                     CmsPublishPipeProp.PublishPipePropUseType.Content, contentEntity.getPublishPipeProps());
             vo.setPublishPipeProps(publishPipeProps);
         } else {
+            catalog = this.catalogService.getCatalog(catalogId);
+            if (catalog == null) {
+                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
+            }
             vo = new ApplicationVO();
             vo.setId(IdUtils.getSnowflakeId());
             vo.setCatalogId(catalog.getId());

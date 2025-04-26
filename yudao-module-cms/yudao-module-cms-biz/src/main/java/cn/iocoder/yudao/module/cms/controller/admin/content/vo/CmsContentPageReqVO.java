@@ -60,4 +60,14 @@ public class CmsContentPageReqVO extends PageParam {
 
     @Schema(description = "是否已分配科目")
     private Integer subjected;
+
+    @Schema(description = "科目id")
+    private Long subjectId;
+
+    @Schema(description = "所属章节")
+    private Long chapterId;
+
+    @Schema(description = "所属小节")
+    private Long sectionId;
+
 }

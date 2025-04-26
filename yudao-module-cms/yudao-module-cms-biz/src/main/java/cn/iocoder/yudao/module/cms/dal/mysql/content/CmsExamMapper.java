@@ -82,8 +82,12 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
     List<CmsExamDO> selectByIds(@Param("tableName") String tableName, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsExamDO> queryWrapper);
 
 
-    @Select("SELECT * FROM ${tableName} WHERE pattern < 8 ORDER BY id ASC LIMIT 1;")
+    @Select("SELECT * FROM ${tableName} ORDER BY id ASC LIMIT 1;")
     CmsExamDO selectLastOneContent(@Param("tableName") String tableName);
+
+    @Select("SELECT * FROM ${tableName}")
+    List<CmsExamDO> selectAll(@Param("tableName") String tableName);
+
 
 
 
@@ -144,7 +148,7 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
         delete(tName, id);
     }
 
-    @Delete("DELETE FROM ${tableName} WHERE id = #{id}")
+    @Delete("DELETE FROM ${tableName} WHERE parent_id = #{id}")
     void delete(@Param("tableName") String tableName, @Param("id") Long id);
 
 

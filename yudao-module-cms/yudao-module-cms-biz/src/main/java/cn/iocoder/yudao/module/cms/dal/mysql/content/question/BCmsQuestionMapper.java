@@ -26,10 +26,10 @@ public interface BCmsQuestionMapper extends BaseMapperX<BCmsQuestionDO> {
                 .eqIfPresent(BCmsQuestionDO::getType, reqVO.getType())
                 .likeIfPresent(BCmsQuestionDO::getContent, reqVO.getContent())
                 .orderByDesc(BCmsQuestionDO::getId);
+        query.groupBy(CmsQuestionDO::getContentId);
         if(reqVO.getCategoryId() != null){
             query.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsQuestionDO::getContentId)
-                    .eqIfExists(CmsQuestionAssignDO::getCategoryId, reqVO.getCategoryId())
-                    .groupBy(BCmsQuestionDO::getId);
+                    .eqIfExists(CmsQuestionAssignDO::getCategoryId, reqVO.getCategoryId());
         }
         return selectJoinPage(reqVO, BCmsQuestionDO.class, query);
     }

@@ -120,18 +120,20 @@ public class QuestionContentType implements IContentType {
 
     @Override
     public ContentVO initEditor(Long catalogId, Long contentId) {
-        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
-        if (catalog == null) {
-            throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
-        }
-
+        CmsColumnDO catalog;
         CmsQuestionVO vo;
         List<CmsClassificationsRespVO> subjectList = new ArrayList<>();
         if (IdUtils.validate(contentId)) {
+
             CmsContentDO contentEntity = this.contentService.dao().getById(contentId);
             if (contentEntity == null) {
                 throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
             }
+            catalog = this.catalogService.getCatalog(contentEntity.getCatalogId());
+            if (catalog == null) {
+                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", contentEntity.getCatalogId());
+            }
+
             List<CmsQuestionDO> list = this.questionService.dao().lambdaQuery()
                     .eq(CmsQuestionDO::getContentId, contentId)
                     .orderByAsc(CmsQuestionDO::getParentSonOrder)
@@ -144,6 +146,10 @@ public class QuestionContentType implements IContentType {
 
             subjectList = questionService.getClassifications(contentId);
         } else {
+            catalog = this.catalogService.getCatalog(catalogId);
+            if (catalog == null) {
+                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
+            }
             vo = new CmsQuestionVO();
             vo.setId(IdUtils.getSnowflakeId());
             vo.setCatalogId(catalog.getId());

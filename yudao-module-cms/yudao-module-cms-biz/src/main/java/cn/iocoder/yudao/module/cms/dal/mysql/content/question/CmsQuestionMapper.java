@@ -39,15 +39,41 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
                 .likeIfPresent(CmsQuestionDO::getPoint, reqVO.getPoint())
                 .likeIfPresent(CmsQuestionDO::getAnswer, reqVO.getAnswer())
                 .eqIfPresent(CmsQuestionDO::getSubjected, reqVO.getSubjected())
-                .orderByDesc(CmsQuestionDO::getId);
+                .orderByDesc(CmsQuestionDO::getContent);
+        query.groupBy(CmsQuestionDO::getContentId);
         if(reqVO.getCategoryId() != null){
             query.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsQuestionDO::getContentId)
                     .eqIfExists(CmsQuestionAssignDO::getCategoryId, reqVO.getCategoryId())
                     .eqIfExists(CmsQuestionAssignDO::getSubjectId, reqVO.getSubjectId())
                     .eqIfExists(CmsQuestionAssignDO::getChapterId, reqVO.getChapterId())
-                    .eqIfExists(CmsQuestionAssignDO::getSectionId, reqVO.getSectionId())
-                    .groupBy(CmsQuestionDO::getId);
+                    .eqIfExists(CmsQuestionAssignDO::getSectionId, reqVO.getSectionId());
         }
         return selectJoinPage(reqVO, CmsQuestionDO.class, query);
     }
+
+
+    //default List<CmsQuestionDO> slectList(CmsQuestionPageReqVO reqVO) {
+    //    MPJLambdaWrapperX<CmsQuestionDO> query = new MPJLambdaWrapperX<CmsQuestionDO>()
+    //            .eqIfPresent(CmsQuestionDO::getSiteId, reqVO.getSiteId())
+    //            .eqIfPresent(CmsQuestionDO::getType, reqVO.getType())
+    //            .eqIfPresent(CmsQuestionDO::getSourceType, reqVO.getSourceType())
+    //            .likeIfPresent(CmsQuestionDO::getContent, reqVO.getContent())
+    //            .likeIfPresent(CmsQuestionDO::getOptions, reqVO.getOptions())
+    //            .likeIfPresent(CmsQuestionDO::getAnalysis, reqVO.getAnalysis())
+    //            .likeIfPresent(CmsQuestionDO::getPoint, reqVO.getPoint())
+    //            .likeIfPresent(CmsQuestionDO::getAnswer, reqVO.getAnswer())
+    //            .eqIfPresent(CmsQuestionDO::getSubjected, reqVO.getSubjected())
+    //            .orderByDesc(CmsQuestionDO::getId);
+    //    query.groupBy(CmsQuestionDO::getContentId);
+    //    if(reqVO.getCategoryId() != null){
+    //        query.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsQuestionDO::getContentId)
+    //                .eqIfExists(CmsQuestionAssignDO::getCategoryId, reqVO.getCategoryId())
+    //                .eqIfExists(CmsQuestionAssignDO::getSubjectId, reqVO.getSubjectId())
+    //                .eqIfExists(CmsQuestionAssignDO::getChapterId, reqVO.getChapterId())
+    //                .eqIfExists(CmsQuestionAssignDO::getSectionId, reqVO.getSectionId())
+    //                .groupBy(CmsQuestionDO::getId);
+    //    }
+    //
+    //    return selectJoinList(CmsQuestionDO.class, query);
+    //}
 }

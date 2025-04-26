@@ -110,16 +110,16 @@ public class VideoContentType implements IContentType {
 
     @Override
     public ContentVO initEditor(Long catalogId, Long contentId) {
-        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
-        if(catalog == null){
-            throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
-        }
-        List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(catalog.getSiteId());
+        CmsColumnDO catalog;
         VideoAlbumVO vo;
         if (IdUtils.validate(contentId)) {
             CmsContentDO contentEntity = this.contentService.dao().getById(contentId);
             if(contentEntity == null){
                 throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
+            }
+            catalog = this.catalogService.getCatalog(contentEntity.getCatalogId());
+            if (catalog == null) {
+                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", contentEntity.getCatalogId());
             }
             List<CmsVideoDO> list = this.videoService.dao().lambdaQuery().eq(CmsVideoDO::getContentId, contentId)
                     .orderByAsc(CmsVideoDO::getSortFlag).list();
@@ -136,11 +136,16 @@ public class VideoContentType implements IContentType {
                     CmsPublishPipeProp.PublishPipePropUseType.Content, contentEntity.getPublishPipeProps());
             vo.setPublishPipeProps(publishPipeProps);
         } else {
+            catalog = this.catalogService.getCatalog(catalogId);
+            if (catalog == null) {
+                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
+            }
             vo = new VideoAlbumVO();
             vo.setId(IdUtils.getSnowflakeId());
             vo.setCatalogId(catalog.getId());
             vo.setContentType(ID);
             // 发布通道初始数据
+            List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(catalog.getSiteId());
             vo.setPublishPipe(publishPipes.stream().map(CmsPublishPipeDO::getCode).toArray(String[]::new));
             // 发布通道模板数据
             List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),

@@ -97,12 +97,15 @@ public class CmsContentController {
         ContentVO vo = ct.initEditor(catalogId, contentId);
         vo.setShowSubTitle(ShowContentSubTitlePreference.getValue(userId));
 
-        CmsColumnDO catalog = catalogService.getCatalog(catalogId);
-        CmsSiteDO site = siteService.getSite(catalog.getSiteId());
-        String shortTitleLabel = ShortTitleLabelProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
-        String subTitleLabel = SubTitleLabelProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
-        vo.setShortTitleLabel(shortTitleLabel);
-        vo.setSubTitleLabel(subTitleLabel);
+        if(IdUtils.validate(catalogId)){
+            CmsColumnDO catalog = catalogService.getCatalog(catalogId);
+            CmsSiteDO site = siteService.getSite(catalog.getSiteId());
+            String shortTitleLabel = ShortTitleLabelProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
+            String subTitleLabel = SubTitleLabelProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
+            vo.setShortTitleLabel(shortTitleLabel);
+            vo.setSubTitleLabel(subTitleLabel);
+        }
+
         // 事件扩展
         this.applicationContext.publishEvent(new AfterContentEditorInitEvent(this, vo));
 
@@ -124,10 +127,9 @@ public class CmsContentController {
     @Operation(summary = "获得信息的内容类型数据")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
     public CommonResult<List<Map<String, String>>> getInfoContentTypes(@PathVariable("catalogId") Long catalogId) {
-        if(!IdUtils.validate(catalogId)){
+        if(catalogId == null){
             return error(1_030_404_000,"缺乏栏目ID");
         }
-
         List<String> allowedTypes = getAllowedContentTypes(catalogId);
         List<Map<String, String>> result = contentTypes.stream()
                 .filter(type -> allowedTypes == null || allowedTypes.contains(type.getId()))
@@ -141,12 +143,14 @@ public class CmsContentController {
 
     private List<String> getAllowedContentTypes(Long catalogId) {
         // 获取当前栏目的配置
-        CmsColumnDO catalog = catalogService.getCatalog(catalogId);
-        String[] propValue = ContentTypesProperty.getValue(catalog.getConfigProps());
-        if (propValue != null && propValue.length > 0) {
-            return Arrays.asList(propValue);
+        String[] propValue;
+        if(IdUtils.validate(catalogId)){
+            CmsColumnDO catalog = catalogService.getCatalog(catalogId);
+            propValue = ContentTypesProperty.getValue(catalog.getConfigProps());
+            if (propValue != null && propValue.length > 0) {
+                return Arrays.asList(propValue);
+            }
         }
-
         // 获取当前站点的配置
         Long siteId = ServletUtils.getCurrentSite();
         CmsSiteDO site = siteService.getSite(siteId);
@@ -206,6 +210,7 @@ public class CmsContentController {
         Long userId = getLoginUserId();
         String contentType = pageReqVO.getContentType();
 
+
         // 处理题目内容分页逻辑
         if(QuestionContentType.ID.equals(contentType)){
             return handleQuestionContentPage(pageReqVO, false);
@@ -215,14 +220,20 @@ public class CmsContentController {
         LambdaQueryWrapperX<CmsContentDO> wrapper = buildContentQueryWrapper(pageReqVO, siteId, userId);
         PageParam param = new PageParam().setPageNo(pageReqVO.getPageNo()).setPageSize(pageReqVO.getPageSize());
         PageResult<CmsContentDO> pageResult = contentService.getContentPageByQuery(param, wrapper);
+
         List<CmsContentRespVO> list = pageResult.getList().stream().map(CmsContentRespVO::newInstance).toList();
         return success(new PageResult<>(list, pageResult.getTotal()));
     }
 
     private CommonResult<PageResult<CmsContentRespVO>> handleQuestionContentPage(CmsContentPageReqVO pageReqVO, boolean isRecycle) {
+
         CmsQuestionPageReqVO reqVO = BeanUtils.toBean(pageReqVO, CmsQuestionPageReqVO.class);
         reqVO.setCategoryId(pageReqVO.getCatalogId());
         reqVO.setContent(pageReqVO.getTitle());
+        reqVO.setSubjectId(pageReqVO.getSubjectId());
+        reqVO.setChapterId(pageReqVO.getChapterId());
+        reqVO.setSectionId(pageReqVO.getSectionId());
+
 
         PageResult<CmsQuestionDO> questionPage;
         if(isRecycle){
