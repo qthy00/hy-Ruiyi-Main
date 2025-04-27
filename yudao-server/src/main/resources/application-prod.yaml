@@ -361,6 +361,9 @@ qthy:
     resource-root: /wwwqthy/102/web/   #资源根目录
   freemarker:
     templateLoaderPath: /wwwqthy/102/web
+bt:
+  panel-url: http://bt.qthy.cc:49498/
+  api-key: Mo5yhy8onV5mvKnZDq7nHiW48vO8LnNp
 
 elasticsearch:
   host: 127.0.0.1
