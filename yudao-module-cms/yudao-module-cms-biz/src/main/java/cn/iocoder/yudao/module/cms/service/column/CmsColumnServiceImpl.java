@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.cms.service.column;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.hutool.json.JSONUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
@@ -13,21 +12,10 @@ import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
-import cn.iocoder.yudao.module.cms.api.question.dto.QuestionDto;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionSaveDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
-import cn.iocoder.yudao.module.cms.service.content.IContentType;
-import cn.iocoder.yudao.module.cms.service.content.exam.CmsExamService;
-import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContentType;
-import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContent;
-import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
+import cn.iocoder.yudao.module.cms.service.BtApiService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -56,6 +44,7 @@ import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
@@ -84,7 +73,6 @@ import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
-import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
 
@@ -116,6 +104,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     private final AdminUserApi adminUserApi;
 
     private final AsyncTaskManager asyncTaskManager;
+
+    private final BtApiService btApiService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -1286,167 +1276,17 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public void test() {
-        //int offset = 0;
-        //CmsExamPageReqVO pageReqVO = new CmsExamPageReqVO();
-        //pageReqVO.setPageSize(1000);
-        //while (true) {
-        //    // 分页查询数据
-        //    List<CmsExamDO> records = cmsExamMapper.selectByCateId(pageReqVO, "cms_info_exam", offset);
-        //    if (records.isEmpty()) {
-        //        break; // 如果没有数据，退出循环
-        //    }
-        //
-        //    for (CmsExamDO record : records){
-        //        record.setId(IdUtils.getSnowflakeId());
-        //    }
-        //
-        //    // 更新偏移量
-        //    offset += pageReqVO.getPageSize();
-        //    System.out.println("offset:"+offset);
-        //}
+        Map<String, Object> params = new HashMap<>();
+        params.put("limit", 20);
 
-        //Long userId = getLoginUserId();
-        //AdminUserRespDTO user = adminUserApi.getUser(userId);
-        //
-        //List<CmsExamDO> list = cmsExamMapper.selectAll("cms_info_exam");
-        //
-        //Map<Long, List<CmsExamDO>> groupedList = list.stream()
-        //        .collect(Collectors.groupingBy(CmsExamDO::getParentId));
-        //
-        //for (Map.Entry<Long, List<CmsExamDO>> entry : groupedList.entrySet()) {
-        //    Long parentId = entry.getKey();
-        //    List<CmsExamDO> groupList = entry.getValue();
-        //    if(!groupList.isEmpty()){
-        //
-        //        CmsExamDO first = groupList.getFirst();
-        //
-        //        CmsContentDO contentEntity = new CmsContentDO();
-        //        contentEntity.setContentType(QuestionContentType.ID);
-        //        contentEntity.setId(IdUtils.getSnowflakeId());
-        //        contentEntity.setTitle(extractSummary(first.getParentQuestion(), 300));
-        //        List<CmsClassificationsReqVO> classificationsVO = cmsExamMapper.getClassifications(first.getId(), "cms_info_exam");
-        //        contentEntity.setCatalogId(classificationsVO.getFirst().getCategoryId());
-        //
-        //
-        //        List<CmsQuestionDO> questionList = new ArrayList<>();
-        //
-        //        for (CmsExamDO contentDO : groupList){
-        //            CmsQuestionDO question = BeanUtils.toBean(contentDO, CmsQuestionDO.class);
-        //            question.setType(contentDO.getPattern());
-        //            question.setSourceType(contentDO.getQuestionType());
-        //            question.setDifficulty(contentDO.getDifficulty());
-        //            question.setContent(contentDO.getContent());
-        //            question.setAnswer(contentDO.getAnswer());
-        //            question.setAnalysis(contentDO.getAnalysis());
-        //            question.setPoint(contentDO.getPoint());
-        //            question.setOrigin(contentDO.getOrigin());
-        //            question.setNum(contentDO.getNum());
-        //            question.setCorrectNum(contentDO.getCorrectNum());
-        //            question.setDuplicated(contentDO.getDuplicated());
-        //            question.setParentSonType(contentDO.getParentSonPattern());
-        //            question.setParentQuestion(contentDO.getParentQuestion());
-        //            question.setYear(contentDO.getQuestionYear());
-        //
-        //            String optionBox = contentDO.getOptionBox();
-        //            Map<String, String> options = new HashMap<>();
-        //            if(StringUtils.isNotBlank(optionBox)){
-        //                String[] split = optionBox.split("###");
-        //                for (String s : split) {
-        //                    String[] split1 = s.split("、");
-        //                    if (split1.length < 2) {
-        //                        split1 = s.split("\\.");
-        //                    }
-        //                    if (split1.length < 2) {
-        //                        continue;
-        //                    }
-        //                    options.put(split1[0], split1[1]);
-        //                }
-        //            }
-        //            question.setOptions(options);
-        //
-        //            question.setClassifications(classificationsVO);
-        //            questionList.add(question);
-        //        }
-        //
-        //        QuestionContent content = new QuestionContent();
-        //        content.setContentEntity(contentEntity);
-        //        content.setExtendEntity(questionList);
-        //        content.setOperator(user);
-        //        content.add();
-        //
-        //        cmsExamMapper.delete("cms_info_exam", first.getParentId());
-        //        System.out.println("question:===" + first.getId());
-        //    }
-        //
-        //
-        //    System.out.println("parentId:"+parentId  + " groupList:"+groupList.size());
-        //
-        //}
-
-        //while (true) {
-        //    CmsExamDO contentDO = cmsExamMapper.selectLastOneContent("cms_info_exam");
-        //    if (contentDO == null) {
-        //        break;
-        //    }
-        //
-        //    CmsContentDO contentEntity = new CmsContentDO();
-        //    contentEntity.setContentType(QuestionContentType.ID);
-        //    contentEntity.setId(IdUtils.getSnowflakeId());
-        //    contentEntity.setTitle(extractSummary(contentDO.getContent(), 300));
-        //
-        //    CmsQuestionDO question = BeanUtils.toBean(contentDO, CmsQuestionDO.class);
-        //    question.setType(contentDO.getParentSonPattern());
-        //    question.setSourceType(contentDO.getQuestionType());
-        //    question.setDifficulty(contentDO.getDifficulty());
-        //    question.setContent(contentDO.getContent());
-        //    question.setAnswer(contentDO.getAnswer());
-        //    question.setAnalysis(contentDO.getAnalysis());
-        //    question.setPoint(contentDO.getPoint());
-        //    question.setOrigin(contentDO.getOrigin());
-        //    question.setNum(contentDO.getNum());
-        //    question.setCorrectNum(contentDO.getCorrectNum());
-        //    question.setDuplicated(contentDO.getDuplicated());
-        //    question.setParentSonType(contentDO.getParentSonPattern());
-        //    question.setParentQuestion(contentDO.getParentQuestion());
-        //    question.setYear(contentDO.getQuestionYear());
-        //
-        //    String optionBox = contentDO.getOptionBox();
-        //    Map<String, String> options = new HashMap<>();
-        //    if(StringUtils.isNotBlank(optionBox)){
-        //        String[] split = optionBox.split("###");
-        //        for (String s : split) {
-        //            String[] split1 = s.split("、");
-        //            if (split1.length < 2) {
-        //                split1 = s.split("\\.");
-        //            }
-        //            if (split1.length < 2) {
-        //                continue;
-        //            }
-        //            options.put(split1[0], split1[1]);
-        //        }
-        //    }
-        //    question.setOptions(options);
-        //
-        //    List<CmsClassificationsReqVO> classificationsVO = cmsExamMapper.getClassifications(contentDO.getId(), "cms_info_exam");
-        //    question.setClassifications(classificationsVO);
-        //
-        //
-        //    contentEntity.setCatalogId(classificationsVO.getFirst().getCategoryId());
-        //
-        //    QuestionContent content = new QuestionContent();
-        //    content.setContentEntity(contentEntity);
-        //    content.setExtendEntity(List.of(question));
-        //    content.setOperator(user);
-        //    content.add();
-        //
-        //    cmsExamMapper.delete("cms_info_exam", contentDO.getId());
-        //
-        //    System.out.println("question:===" + contentDO.getId());
-        //
-        //
-        //}
-
-
+        try {
+            String post = btApiService.post("data?action=getData&table=sites", params);
+            JSONObject jsonObject = JSONObject.parseObject(post);
+            System.out.println(post);
+            System.out.println(jsonObject);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
 
     }
