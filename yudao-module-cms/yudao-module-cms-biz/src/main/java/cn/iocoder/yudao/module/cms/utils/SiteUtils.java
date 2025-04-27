@@ -33,7 +33,7 @@ public class SiteUtils {
      * @return 站点发布通道绝对路径
      */
     public static String getSiteRoot(CmsSiteDO site, String publishPipeCode) {
-        return CmsConfig.getResourceRoot() + getSitePublishPipePath(site.getPath(), publishPipeCode);
+        return CmsConfig.getResourceRoot() + StrUtils.SLASH + site.getPath() + StrUtils.SLASH + getSitePublishPipePath(site.getPath(), publishPipeCode);
     }
 
     /**
@@ -58,7 +58,7 @@ public class SiteUtils {
      * @param publishPipeCode 发布通道编码
      */
     public static String getSitePublishPipePath(String sitePath, String publishPipeCode) {
-        return sitePath + "_" + publishPipeCode + StrUtils.SLASH;
+        return sitePath + StrUtils.SLASH + sitePath + "_" + publishPipeCode + StrUtils.SLASH;
     }
 
     /**
@@ -143,10 +143,10 @@ public class SiteUtils {
      * @param template 模板文件路径，相对于站点模板目录路径
      */
     public static String getTemplateKey(String sitePath, String publishPipeCode, String template) {
-        return sitePath + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY + template;
+        return sitePath + StrUtils.SLASH + sitePath + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY + template;
     }
 
     public static String getSiteTemplatePath(String sitePath, String publishPipeCode) {
-        return sitePath + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY;
+        return sitePath + StrUtils.SLASH + sitePath + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY;
     }
 }
