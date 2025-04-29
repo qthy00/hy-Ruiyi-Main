@@ -1288,13 +1288,14 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     public void test() {
 
         System.out.println("==================");
-        //String name;
-        //List<BaoTaDTO.Domain> domains = btApiService.listDomain(17L);
-        //if(domains.size() == 1){
-        //    name = domains.getFirst().getName();
-        //    System.out.println(name);
-        //    this.applicationContext.publishEvent(new AfterWebAddEvent(this, 17L, "tk.qthy.cc", "/wwwqthy/102/web/wwwkaogeshicom_pc", 2L, "PC"));
-        //}
+
+        String name;
+        List<BaoTaDTO.Domain> domains = btApiService.listDomain(16L);
+        if(domains.size() == 1){
+            name = domains.getFirst().getName();
+            System.out.println(name);
+            //this.applicationContext.publishEvent(new AfterWebAddEvent(this, 17L, "tk.qthy.cc", "/wwwqthy/102/web/wwwkaogeshicom_pc", 2L, "PC"));
+        }
 
 
 
