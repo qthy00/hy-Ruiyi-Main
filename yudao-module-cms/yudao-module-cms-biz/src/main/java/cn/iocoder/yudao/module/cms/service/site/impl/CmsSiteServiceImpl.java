@@ -5,10 +5,11 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
-import cn.iocoder.yudao.module.cms.listener.event.AfterSiteAddEvent;
-import cn.iocoder.yudao.module.cms.listener.event.AfterSiteDeleteEvent;
-import cn.iocoder.yudao.module.cms.listener.event.AfterSiteSaveEvent;
-import cn.iocoder.yudao.module.cms.listener.event.BeforeSiteDeleteEvent;
+import cn.iocoder.yudao.module.cms.listener.event.*;
+import cn.iocoder.yudao.module.cms.service.BtApiService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_AppId;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_AppName;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_SiteUrl;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
@@ -23,6 +24,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.context.ServerPortInfoApplicationContextInitializer;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,9 +42,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -67,6 +68,8 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     private final AsyncTaskManager asyncTaskManager;
 
     private final ApplicationContext applicationContext;
+
+    private final BtApiService btApiService;
 
     @Override
     public Long createSite(CmsSiteSaveReqVO reqVO) {
@@ -108,22 +111,93 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     public void updateSite(CmsSiteSaveReqVO reqVO) {
         // 校验存在
         checkSiteUnique(reqVO.getName(), reqVO.getPath(), reqVO.getId());
-        CmsSiteDO site = BeanUtils.toBean(reqVO, CmsSiteDO.class);
+        CmsSiteDO site = this.getSite(reqVO.getId());
+        BeanUtils.copyProperties(reqVO, site);
+        // 补全 resourceUrl 的 '/'
         if (StringUtils.isNotBlank(site.getResourceUrl())) {
             site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
         }
-        // 发布通道数据处理
+        // 清理发布通道数据非法字段
         reqVO.getPublishPipeData().forEach(prop -> {
             prop.getProps().entrySet().removeIf(e -> !publishPipeProps.containsKey(CmsPublishPipeProp.BEAN_PREFIX + e.getKey()));
         });
-        Map<String, Map<String, Object>> publishPipeProps = reqVO.getPublishPipeData().stream()
+        // 整理发布通道属性
+        Map<String, Map<String, Object>> publishPipePropsMap = reqVO.getPublishPipeData()
+                .stream()
                 .collect(Collectors.toMap(CmsPublishPipePropVO::getCode, CmsPublishPipePropVO::getProps));
-        site.setPublishPipeProps(publishPipeProps);
+
+
+        for (Map.Entry<String, Map<String, Object>> entry : publishPipePropsMap.entrySet()) {
+            String key = entry.getKey();
+            Map<String, Object> props = entry.getValue();
+
+            String url = PublishPipeProp_SiteUrl.getValue(key, publishPipePropsMap);
+            if (StringUtils.isBlank(url)) {
+                continue;
+            }
+
+            String appName = SiteUtils.getDomain(url);
+            Long appId = PublishPipeProp_AppId.getValue(key, publishPipePropsMap);
+            String oldAppName = PublishPipeProp_AppName.getValue(key, publishPipePropsMap);
+
+            appId = handleBtSiteSync(appName, oldAppName, appId, site, key);
+
+            // 更新回 props
+            props.put("appName", appName);
+            props.put("appId", appId);
+        }
+        site.setPublishPipeProps(publishPipePropsMap);
+        // 发布保存事件
+        this.applicationContext.publishEvent(new AfterSiteSaveEvent(this, site, reqVO));
         // 更新
         siteMapper.updateById(site);
         siteDAO.delete(site.getId());
-        this.applicationContext.publishEvent(new AfterSiteSaveEvent(this, site, reqVO));
     }
+
+    /**
+     * 同步宝塔站点信息
+     */
+    private Long handleBtSiteSync(String appName, String oldAppName, Long appId, CmsSiteDO site, String pipeCode) {
+        if (StringUtils.isBlank(appName)) {
+            return appId;
+        }
+        try {
+            if (IdUtils.validate(appId)) {
+                // 添加新域名
+                if (!appName.equals(oldAppName)) {
+                    List<BaoTaDTO.Domain> domains = btApiService.listDomain(appId);
+                    if(domains.size() == 1){
+                        String name = domains.getFirst().getName();
+                        btApiService.addDomain(oldAppName, appId, appName);
+                        btApiService.deleteDomain(oldAppName, appId, name);
+                    }
+                    if(domains.size() > 1){
+                        for (BaoTaDTO.Domain domain : domains) {
+                            if(domain.getName().equals(oldAppName)){
+                                btApiService.deleteDomain(oldAppName, appId, oldAppName);
+                            }
+                        }
+                        btApiService.addDomain(oldAppName, appId, appName);
+                    }
+                }
+            } else {
+                String siteRoot = SiteUtils.getSiteRoot(site, pipeCode);
+                // 无appId，直接创建
+                appId = btApiService.addSite(appName, siteRoot, site.getName());
+                if(appId != null){
+                    this.applicationContext.publishEvent(new AfterWebAddEvent(this, appId, appName, siteRoot, site.getId(), pipeCode));
+                }
+            }
+        } catch (Exception e) {
+            throw exception(SITE_ADD_ERROR, "同步服务器站点失败: " + e.getMessage());
+        }
+        return appId;
+    }
+
+
+
+
+
 
     @Override
     public void deleteSite(Long id) {

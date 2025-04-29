@@ -3,12 +3,18 @@ package cn.iocoder.yudao.module.cms.dynamic.service;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dynamic.controller.admin.vo.CmsDynamicPagePageReqVO;
 import cn.iocoder.yudao.module.cms.dynamic.controller.admin.vo.CmsDynamicPageSaveReqVO;
 import cn.iocoder.yudao.module.cms.dynamic.controller.app.AppDynamicPageController;
 import cn.iocoder.yudao.module.cms.dynamic.dal.dataobject.CmsDynamicPageDO;
 import cn.iocoder.yudao.module.cms.dynamic.dal.mysql.CmsDynamicPageMapper;
+import cn.iocoder.yudao.module.cms.service.BtApiService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_AppId;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_AppName;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_ErrPageLink;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
@@ -21,6 +27,8 @@ import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -67,6 +75,13 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
 
     private final StaticizeService staticizeService;
 
+    private final CmsPublishPipeService publishPipeService;
+
+    private final BtApiService btApiService;
+
+    @Value("${server.port}")
+    private String serverPort;
+
     @Override
     public Long createDynamicPage(CmsDynamicPageSaveReqVO createReqVO) {
         // 插入
@@ -79,6 +94,9 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
         dynamicPageMapper.insert(dynamicPage);
 
         registerDynamicPageMapping(dynamicPage);
+
+        // 更新nginx配置文件
+        updateNginxConfig(dynamicPage.getSiteId());
         // 返回
         return dynamicPage.getId();
     }
@@ -103,6 +121,8 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
         if(!Objects.equals(dynamicPage.getPath(), updateObj.getPath())){
             unregisterDynamicPageMapping(dynamicPage);
             registerDynamicPageMapping(updateObj);
+            // 更新nginx配置文件
+            updateNginxConfig(dynamicPage.getSiteId());
         }
     }
 
@@ -286,6 +306,47 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
             dynamicPageHelper.updateCache(dynamicPage);
 
             this.registerDynamicPageMapping(dynamicPage);
+        });
+    }
+
+
+    private void updateNginxConfig (Long siteId) {
+        List<CmsDynamicPageDO> dynamicPages = dynamicPageMapper.selectList(CmsDynamicPageDO::getSiteId, siteId);
+        if(dynamicPages.isEmpty()) return;
+
+        List<String> paths = new ArrayList<>();
+        for (CmsDynamicPageDO dynamicPage : dynamicPages) {
+            paths.add(dynamicPage.getPath());
+        }
+        String p = String.join("|", paths);
+
+        Map<String, String> values = new HashMap<>();
+        values.put("siteId", siteId.toString());
+        values.put("port", serverPort);
+        values.put("paths", p);
+
+        CmsSiteDO site = siteService.getSite(siteId);
+
+        publishPipeService.getPublishPipeList(siteId).forEach(pp -> {
+            Long appId = PublishPipeProp_AppId.getValue(pp.getCode(), site.getPublishPipeProps());
+            String appName = PublishPipeProp_AppName.getValue(pp.getCode(), site.getPublishPipeProps());
+            if(IdUtils.validate(appId)){
+                String siteRoot = SiteUtils.getSiteRoot(site, pp.getCode());
+                values.put("serverName", appName);
+                values.put("rootPath", siteRoot);
+                values.put("pipeCode", pp.getCode());
+
+                try {
+                    String data = SiteUtils.readResFile("config/nginx_dynamic.txt");
+
+                    for (Map.Entry<String, String> entry : values.entrySet()) {
+                        data = data.replace("[!--" + entry.getKey() + "--]", entry.getValue());
+                    }
+                    btApiService.setNginxConfig(appName, data);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
         });
     }
 }

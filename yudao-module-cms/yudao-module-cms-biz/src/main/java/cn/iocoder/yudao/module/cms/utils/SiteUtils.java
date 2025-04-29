@@ -12,9 +12,16 @@ import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_Pref
 import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -33,7 +40,7 @@ public class SiteUtils {
      * @return 站点发布通道绝对路径
      */
     public static String getSiteRoot(CmsSiteDO site, String publishPipeCode) {
-        return CmsConfig.getResourceRoot() + StrUtils.SLASH + site.getPath() + StrUtils.SLASH + getSitePublishPipePath(site.getPath(), publishPipeCode);
+        return CmsConfig.getResourceRoot() + StrUtils.SLASH + getSitePublishPipePath(site.getPath(), publishPipeCode);
     }
 
     /**
@@ -149,4 +156,32 @@ public class SiteUtils {
     public static String getSiteTemplatePath(String sitePath, String publishPipeCode) {
         return sitePath + StrUtils.SLASH + sitePath + "_" + publishPipeCode + StrUtils.SLASH + CmsCoreConstants.TEMPLATE_DIRECTORY;
     }
+
+
+    public static String getDomain(String url) {
+        if(StrUtils.isEmpty(url)) return null;
+
+        Pattern pattern = Pattern.compile("https?://([^/]+)");
+        Matcher matcher = pattern.matcher(url);
+        if (matcher.find()) {
+            return matcher.group(1);
+        }
+        return null;
+    }
+
+
+    public static String readResFile(String path) throws IOException {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        try (InputStream inputStream = classLoader.getResourceAsStream(path);
+             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append("\n");
+            }
+            return sb.toString();
+        }
+    }
+
 }

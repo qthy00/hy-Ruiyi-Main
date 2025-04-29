@@ -30,12 +30,13 @@ public interface ErrorCodeConstants {
 
     // ========== 站点管理 1_030_002_000 ==========
     ErrorCode SITE_NOT_EXISTS = new ErrorCode(1_030_002_001, "无站点数据");
+
     ErrorCode SITE_NAME_OR_PATH_EXISTS = new ErrorCode(1_030_002_002, "该站点名称或路径已存在");
     ErrorCode SITE_PATH_EXISTS = new ErrorCode(1_030_002_003, "站点目录已存在");
     ErrorCode INVALID_REQUEST_ARG = new ErrorCode(1_030_002_004, "请求参数【{}】不符合校验规则");
     ErrorCode SITE_PROPERTY_NOT_EXISTS = new ErrorCode(1_030_002_005, "站点自定义属性不存在");
     ErrorCode SITE_PROPERTY_CATE_NOT_EXISTS = new ErrorCode(1_030_002_006, "站点属性分类不存在");
-
+    ErrorCode SITE_ADD_ERROR = new ErrorCode(1_030_002_007, "{}");
 
 
     //========== 栏目配置 1_030_003_000 ==========

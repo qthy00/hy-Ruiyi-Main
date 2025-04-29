@@ -12,6 +12,7 @@ import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.controller.admin.site.vo.BaoTaDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
@@ -56,10 +57,13 @@ import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Jsoup;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -106,6 +110,12 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     private final AsyncTaskManager asyncTaskManager;
 
     private final BtApiService btApiService;
+
+    private final ApplicationContext applicationContext;
+
+
+    @Value("${server.port}")
+    private String serverPort;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -1276,18 +1286,35 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public void test() {
-        Map<String, Object> params = new HashMap<>();
-        params.put("limit", 20);
 
-        try {
-            String post = btApiService.post("data?action=getData&table=sites", params);
-            JSONObject jsonObject = JSONObject.parseObject(post);
-            System.out.println(post);
-            System.out.println(jsonObject);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        System.out.println("==================");
+        //String name;
+        //List<BaoTaDTO.Domain> domains = btApiService.listDomain(17L);
+        //if(domains.size() == 1){
+        //    name = domains.getFirst().getName();
+        //    System.out.println(name);
+        //    this.applicationContext.publishEvent(new AfterWebAddEvent(this, 17L, "tk.qthy.cc", "/wwwqthy/102/web/wwwkaogeshicom_pc", 2L, "PC"));
+        //}
 
+
+
+
+        //String content = SiteUtils.readResFile("config/nginx.txt");
+        //
+        //Map<String, String> values = new HashMap<>();
+        //values.put("serverName", "tk.qthy.cc");
+        //values.put("rootPath", "/wwwqthy/102/web/tk_qthy_pc");
+        //values.put("siteId", "4");
+        //values.put("pipeCode", "pipeCode");
+        //values.put("port", serverPort);
+        //
+        //for (Map.Entry<String, String> entry : values.entrySet()) {
+        //    content = content.replace("[!--" + entry.getKey() + "--]", entry.getValue());
+        //}
+        //
+        //
+        //System.out.println(content);
+        //btApiService.setNginxConfig("tk.qthy.cc", content);
 
     }
 

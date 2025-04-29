@@ -332,7 +332,7 @@ qthy:
     templateLoaderPath: D:\\data\\cms
 
 bt:
-  panel-url: http://bt.qthy.cc:49498/
+  panel-url: https://bt.qthy.cc:49498/
   api-key: Mo5yhy8onV5mvKnZDq7nHiW48vO8LnNp
 
 elasticsearch:
