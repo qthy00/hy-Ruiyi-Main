@@ -18,9 +18,6 @@ public class CmsExamPageReqVO extends PageParam {
     @Schema(description = "索引id")
     private Long id;
 
-    @Schema(description = "所属数据表")
-    private String tableName;
-
     @Schema(description = "栏目id")
     private Long categoryId;
 

@@ -100,6 +100,7 @@ public class DynamicListener {
 				data = data.replace("[!--" + entry.getKey() + "--]", entry.getValue());
 			}
 			btApiService.setNginxConfig(appName, data);
+			btApiService.restartService();
 
 		} catch (Exception e) {
 			throw exception(SITE_ADD_ERROR, "同步服务器站点配置失败: " + e.getMessage());

@@ -49,10 +49,6 @@ public class CmsColumnDO extends BaseDO {
      */
     private Long siteId;
     /**
-     * 信息归属的数据表
-     */
-    private String tableName;
-    /**
      * 栏目名称
      */
     private String name;
@@ -68,10 +64,7 @@ public class CmsColumnDO extends BaseDO {
      * 父栏目id合集【逗号分割】
      */
     private String parentList;
-    /**
-     * 子栏目id合集【逗号分割】
-     */
-    private String sonList;
+
     /**
      * 列表模板ID
      */

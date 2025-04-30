@@ -27,11 +27,6 @@ public class CmsColumnTagRespVO {
     @ExcelProperty("栏目名称")
     private String name;
 
-    @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("所属数据表")
-    private String tableName;
-
-
     @Schema(description = "标签", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("标签")
     private List<CmsSubjectRespVO> tagList;

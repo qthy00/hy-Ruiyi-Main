@@ -20,10 +20,7 @@ public class CmsCatalogDTO {
      * 归属网站id
      */
     private Long siteId;
-    /**
-     * 信息归属的数据表
-     */
-    private String tableName;
+
     /**
      * 栏目名称
      */

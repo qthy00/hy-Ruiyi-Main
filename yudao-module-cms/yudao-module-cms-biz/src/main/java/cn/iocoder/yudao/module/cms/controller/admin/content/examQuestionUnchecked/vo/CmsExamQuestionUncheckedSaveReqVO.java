@@ -27,8 +27,6 @@ public class CmsExamQuestionUncheckedSaveReqVO {
     @Schema(description = "所属站点id", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long siteId;
 
-    @Schema(description = "所属表名")
-    private String tableName;
 
     //@Schema(description = "题目试卷出处")
     //private String origin;

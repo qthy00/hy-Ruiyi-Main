@@ -32,6 +32,12 @@ server
         return 404;
     }
 
+    location / {
+        ssi on;
+        ssi_silent_errors on;
+        index index.shtml index.html;
+    }
+
     location /search {
 		rewrite ^/search(.*)$ /app-api/search?sid=[!--siteId--]&pp=[!--pipeCode--]$1 break;
 		ssi on;

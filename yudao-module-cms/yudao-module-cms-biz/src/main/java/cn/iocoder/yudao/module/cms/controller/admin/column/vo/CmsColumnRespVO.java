@@ -59,9 +59,7 @@ public class CmsColumnRespVO {
     @ExcelProperty("栏目引导图显示地址")
     private String logoSrc;
 
-    @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("所属数据表")
-    private String tableName;
+
 
     @Schema(description = "父栏目id合集【逗号分割】")
     @ExcelProperty("父栏目id合集【逗号分割】")

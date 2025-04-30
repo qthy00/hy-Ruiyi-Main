@@ -343,6 +343,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
                         data = data.replace("[!--" + entry.getKey() + "--]", entry.getValue());
                     }
                     btApiService.setNginxConfig(appName, data);
+                    btApiService.restartService();
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }

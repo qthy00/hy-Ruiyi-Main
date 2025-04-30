@@ -14,7 +14,9 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.BaoTaDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.service.BtApiService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
@@ -109,14 +111,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     private final AsyncTaskManager asyncTaskManager;
 
-    private final BtApiService btApiService;
-
-    private final ApplicationContext applicationContext;
-
-
-    @Value("${server.port}")
-    private String serverPort;
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createColumnManager(CmsColumnSaveReqVO createReqVO) {
@@ -136,7 +130,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         columnManager.setId(IdUtils.getSnowflakeId());
         columnManager.setLevel(1);
         columnManager.setParentList(StringUtils.EMPTY);
-        columnManager.setSonList(StringUtils.EMPTY);
 
         // 设置父级ID合集
         String parentAncestors = StringUtils.EMPTY;
@@ -276,26 +269,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             }
         }
 
-    }
-
-    private void updateColumnSonList(Long id, List<Long> sonList) {
-        // 校验存在
-        validateColumnManagerExists(id);
-        // 更新
-        CmsColumnDO updateObj = new CmsColumnDO();
-        updateObj.setId(id);
-        updateObj.setSonList(sonList.toString());
-        cmsColumnMapper.updateById(updateObj);
-    }
-
-    private void updateColumnManagerSonList(List<Long> parentList) {
-        List<Long> sonList = new ArrayList<>();
-        for (Long parentId : parentList) {
-            if (!CmsColumnDO.PARENT_ID_ROOT.equals(parentId)) {
-                sonList.addAll(cmsColumnMapper.selectSonList(parentId));
-                updateColumnSonList(parentId, sonList);
-            }
-        }
     }
 
     @Override
@@ -940,7 +913,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
                     if (!StrUtil.isEmpty(item.getParentName())) {
                         // 1.2 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
-                        updateColumnManagerSonList(parentList);
+                        //updateColumnManagerSonList(parentList);
                     }
                     // 1.3 记录操作日志
                     getSelf().importColumnLog(column, false);
@@ -961,7 +934,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
                     updateColumn.setParentList(parentList.toString());
                     cmsColumnMapper.updateById(updateColumn);
                     // 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
-                    updateColumnManagerSonList(parentList);
+                    //updateColumnManagerSonList(parentList);
                     respVO.getUpdateColumnNames().add("No." + item.getIndex() + " 【" + item.getName() + "】");
                 }
             } catch (ServiceException ex) {
@@ -1281,58 +1254,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
 
-    private final CmsExamMapper cmsExamMapper;
-
 
     @Override
     public void test() {
 
-        System.out.println("==================");
 
-        String name;
-        List<BaoTaDTO.Domain> domains = btApiService.listDomain(16L);
-        if(domains.size() == 1){
-            name = domains.getFirst().getName();
-            System.out.println(name);
-            //this.applicationContext.publishEvent(new AfterWebAddEvent(this, 17L, "tk.qthy.cc", "/wwwqthy/102/web/wwwkaogeshicom_pc", 2L, "PC"));
-        }
-
-
-
-
-        //String content = SiteUtils.readResFile("config/nginx.txt");
-        //
-        //Map<String, String> values = new HashMap<>();
-        //values.put("serverName", "tk.qthy.cc");
-        //values.put("rootPath", "/wwwqthy/102/web/tk_qthy_pc");
-        //values.put("siteId", "4");
-        //values.put("pipeCode", "pipeCode");
-        //values.put("port", serverPort);
-        //
-        //for (Map.Entry<String, String> entry : values.entrySet()) {
-        //    content = content.replace("[!--" + entry.getKey() + "--]", entry.getValue());
-        //}
-        //
-        //
-        //System.out.println(content);
-        //btApiService.setNginxConfig("tk.qthy.cc", content);
-
-    }
-
-    public static String extractSummary(String html, int maxLength) {
-        if (html == null) {
-            return "";
-        }
-
-        // 1. 使用 Jsoup 去除 HTML 标签
-        String plainText = Jsoup.parse(html).text();
-
-        // 2. 截取前 maxLength 字符，如果不足就返回原文
-        if (plainText.length() <= maxLength) {
-            return plainText;
-        } else {
-            return plainText.substring(0, maxLength) + "...";
-        }
     }
 
 }

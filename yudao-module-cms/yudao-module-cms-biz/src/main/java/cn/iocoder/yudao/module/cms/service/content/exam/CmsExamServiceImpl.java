@@ -77,7 +77,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         content.setFingerprint(CmsCommonUtils.getFingerprint(text));
         populateCommonFields(content, createReqVO.getClassifications());
 
-        Long id = insertContent(content, createReqVO.getTableName());
+        Long id = insertContent(content, "exam");
         // 关联栏目和章节信息
         insertClassifications(createReqVO.getClassifications(), id, getTenantId());
     }
@@ -92,7 +92,7 @@ public class CmsExamServiceImpl implements CmsExamService {
             CmsExamDO content = buildContent(createReqVO, question);
             content.setId(null);
             content.setParentId(parentId);
-            Long id = insertContent(content, createReqVO.getTableName());
+            Long id = insertContent(content, "exam");
             // 关联栏目和章节信息
             insertClassifications(createReqVO.getClassifications(), id, getTenantId());
         }
@@ -118,7 +118,7 @@ public class CmsExamServiceImpl implements CmsExamService {
     @Transactional(rollbackFor = Exception.class)
     public void updateQuestion(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
         // 校验存在
-        CmsExamDO contentDO = cmsExamMapper.getContentDetail(updateReqVO.getId(), updateReqVO.getTableName());
+        CmsExamDO contentDO = cmsExamMapper.getContentDetail(updateReqVO.getId(), "exam");
         if (contentDO == null) {
             throw exception(CONTENT_NOT_EXISTS);
         }
@@ -149,8 +149,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         // 2. 删除其他数据
         CmsExamDeleteReqVO deleteReqVO = new CmsExamDeleteReqVO()
                 .setIds(updateReqVO.getIds())
-                .setSiteId(updateReqVO.getSiteId())
-                .setTableName(updateReqVO.getTableName());
+                .setSiteId(updateReqVO.getSiteId());
         deleteContent(deleteReqVO);
     }
 
@@ -265,7 +264,7 @@ public class CmsExamServiceImpl implements CmsExamService {
             // 归档审核数据：标记已审核、更新数据库状态、归档记录、删除原记录
             uncheckedDO.setIsChecked(true);
             examQuestionUncheckedMapper.updateById(uncheckedDO);
-            examQuestionUncheckedMapper.archive(uncheckedDO.getId(), reqVO.getTableName());
+            examQuestionUncheckedMapper.archive(uncheckedDO.getId(), "exam");
             examQuestionUncheckedMapper.deleteCompletelyById(uncheckedDO.getId());
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
@@ -275,7 +274,6 @@ public class CmsExamServiceImpl implements CmsExamService {
     private static CmsQuestionSaveReqVO getSaveReqVO(CmsQuestionSaveReqVO reqVO, CmsExamQuestionUncheckedDO uncheckedDO, Long parentId) {
         return new CmsQuestionSaveReqVO()
                 .setSiteId(reqVO.getSiteId())
-                .setTableName(reqVO.getTableName())
                 .setSourceType(reqVO.getSourceType())
                 .setClassifications(reqVO.getClassifications())
                 .setContent(uncheckedDO.getContent())
@@ -309,7 +307,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         List<CmsQuestionSaveReqVO.SubQuestion> list = updateReqVO.getQuestionList();
         for (CmsQuestionSaveReqVO.SubQuestion question : list) {
             CmsExamDO content = buildContent(updateReqVO, question);
-            cmsExamMapper.updateContent(content, updateReqVO.getTableName(), jdbcTemplate);
+            cmsExamMapper.updateContent(content, "exam", jdbcTemplate);
             updateClassifications(updateReqVO);
         }
     }
@@ -320,7 +318,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         String text = updateReqVO.getContent() + " " + updateReqVO.getOptions();
         updateObj.setFingerprint(CmsCommonUtils.getFingerprint(text));
         updateObj.setUpdater(getUserId());
-        cmsExamMapper.updateContent(updateObj, updateReqVO.getTableName(), jdbcTemplate);
+        cmsExamMapper.updateContent(updateObj, "exam", jdbcTemplate);
         updateClassifications(updateReqVO);
     }
 
@@ -332,10 +330,10 @@ public class CmsExamServiceImpl implements CmsExamService {
             content.setParentId(parentId);
 
             if (question.getId() != null && question.getId().equals(updateReqVO.getId())) {
-                cmsExamMapper.updateContent(content, updateReqVO.getTableName(), jdbcTemplate);
+                cmsExamMapper.updateContent(content, "exam", jdbcTemplate);
                 updateClassifications(updateReqVO);
             } else {
-                Long id = insertContent(content, updateReqVO.getTableName());
+                Long id = insertContent(content, "exam");
                 insertClassifications(updateReqVO.getClassifications(), id, getTenantId());
             }
         }
@@ -346,7 +344,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         String text = updateReqVO.getContent() + " " + updateReqVO.getOptions();
         updateObj.setFingerprint(CmsCommonUtils.getFingerprint(text));
         updateObj.setUpdater(getUserId());
-        cmsExamMapper.updateContent(updateObj, updateReqVO.getTableName(), jdbcTemplate);
+        cmsExamMapper.updateContent(updateObj, "exam", jdbcTemplate);
         updateClassifications(updateReqVO);
     }
 
@@ -375,7 +373,6 @@ public class CmsExamServiceImpl implements CmsExamService {
         }
         deleteContent(new CmsExamDeleteReqVO()
                 .setIds(delIds)
-                .setTableName(updateReqVO.getTableName())
                 .setSiteId(updateReqVO.getSiteId()));
     }
 
@@ -391,10 +388,10 @@ public class CmsExamServiceImpl implements CmsExamService {
     public void deleteContent(CmsExamDeleteReqVO deleteReqVO) {
         for (Long id : deleteReqVO.getIds()) {
             // 校验存在
-            validateInfoNewsSoftPublishExists(id, deleteReqVO.getTableName());
+            validateInfoNewsSoftPublishExists(id, "exam");
             // 删除
             Long userId = WebFrameworkUtils.getLoginUserId();
-            cmsExamMapper.deleteContent(id, deleteReqVO.getTableName(), userId);
+            cmsExamMapper.deleteContent(id, "exam", userId);
         }
     }
 
@@ -403,9 +400,9 @@ public class CmsExamServiceImpl implements CmsExamService {
     public void deleteRecycleContent(CmsExamDeleteReqVO deleteReqVO) {
         for (Long id : deleteReqVO.getIds()) {
             // 校验存在
-            validateInfoNewsSoftPublishExists(id, deleteReqVO.getTableName());
+            validateInfoNewsSoftPublishExists(id, "exam");
             // 删除
-            cmsExamMapper.deleteRecycleContent(id, deleteReqVO.getTableName());
+            cmsExamMapper.deleteRecycleContent(id, "exam");
             //清空相关标签
             cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, id);
         }
@@ -424,7 +421,7 @@ public class CmsExamServiceImpl implements CmsExamService {
 
     @Override
     public PageResult<CmsExamDO> getContentPage(CmsExamPageReqVO pageReqVO) {
-        String tableName = "cms_info_" + pageReqVO.getTableName();
+        String tableName = "cms_info_exam";
         Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
         List<CmsExamDO> records = cmsExamMapper.selectByCateId(pageReqVO, tableName, offset);
         long total = cmsExamMapper.selectTotalCountByCateId(pageReqVO, tableName);
@@ -436,7 +433,7 @@ public class CmsExamServiceImpl implements CmsExamService {
 
     @Override
     public PageResult<CmsExamDO> getRecycleContent(CmsExamPageReqVO pageReqVO) {
-        String tableName = "cms_info_" + pageReqVO.getTableName();
+        String tableName = "cms_info_exam";
         Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
         List<CmsExamDO> records = cmsExamMapper.selectRecycleContent(pageReqVO, tableName, offset);
         long total = cmsExamMapper.selectTotalCountRecycle(pageReqVO, tableName);
@@ -448,10 +445,10 @@ public class CmsExamServiceImpl implements CmsExamService {
     public void restoreContent(CmsExamDeleteReqVO updateReqVO) {
         for (Long id : updateReqVO.getIds()) {
             // 校验存在
-            validateInfoNewsSoftPublishExists(id, updateReqVO.getTableName());
+            validateInfoNewsSoftPublishExists(id, "exam");
             // 还原
             Long userId = WebFrameworkUtils.getLoginUserId();
-            cmsExamMapper.restoreContent(id, updateReqVO.getTableName(), userId);
+            cmsExamMapper.restoreContent(id, "exam", userId);
         }
     }
 

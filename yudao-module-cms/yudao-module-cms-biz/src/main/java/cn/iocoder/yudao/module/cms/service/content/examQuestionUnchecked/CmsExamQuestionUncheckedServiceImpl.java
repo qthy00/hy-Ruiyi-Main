@@ -94,12 +94,12 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
                 break;
             }
         }
-        Long id = cmsExamService.insertContent(content, updateReqVO.getTableName());
+        Long id = cmsExamService.insertContent(content, "exam");
         // 关联栏目和标签
         List<CmsClassificationsReqVO> classifications = updateReqVO.getClassifications();
         cmsExamService.insertClassifications(classifications, id, getTenantId());
         // 归档
-        examQuestionUncheckedMapper.archive(updateReqVO.getId(), updateReqVO.getTableName());
+        examQuestionUncheckedMapper.archive(updateReqVO.getId(), "exam");
         //删除原记录
         examQuestionUncheckedMapper.deleteCompletelyById(updateReqVO.getId());
     }
@@ -183,7 +183,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         }
         examQuestionUncheckedMapper.updateById(uncheckedDO);
         // 归档
-        examQuestionUncheckedMapper.archive(createReqVO.getId(), createReqVO.getTableName());
+        examQuestionUncheckedMapper.archive(createReqVO.getId(), "exam");
         //删除原记录
         examQuestionUncheckedMapper.deleteCompletelyById(createReqVO.getId());
     }

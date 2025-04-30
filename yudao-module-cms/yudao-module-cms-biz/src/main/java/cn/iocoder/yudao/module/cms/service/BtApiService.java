@@ -161,6 +161,15 @@ public class BtApiService {
     }
 
 
+    // 重启服务
+    public void restartService() {
+        Map<String, Object> params = new HashMap<>();
+        params.put("name", "nginx");
+        params.put("type", "restart");
+        String response = httpRequest("system?action=ServiceAdmin", params);
+        JSONObject object = handleResponse("nginx_restart", response);
+        System.out.println(object);
+    }
 
 
     public String httpRequest(String action, Map<String, Object> params) {

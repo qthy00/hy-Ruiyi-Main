@@ -69,7 +69,6 @@ public class CmsExamController {
                 createReqVO.getQuestionList().stream()
                         .map(question -> BeanUtils.toBean(question, CmsQuestionSaveReqVO.class))
                         .forEach(vo -> {
-                            vo.setTableName(createReqVO.getTableName());
                             cmsQuestionUncheckedService.archiveQuestion(vo, true);
                         });
             }
@@ -207,11 +206,11 @@ public class CmsExamController {
     public CommonResult<PageResult<?>> getContentPage(@Valid CmsExamPageReqVO pageReqVO) {
         PageResult<CmsExamDO> pageResult = cmsExamService.getContentPage(pageReqVO);
         PageResult<?> result = null;
-        if ("exam".equals(pageReqVO.getTableName())) {
-            result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
-        } else {
+        //if ("exam".equals("exam")) {
+        //    result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
+        //} else {
             result = BeanUtils.toBean(pageResult, CmsExamRespVO.class);
-        }
+        //}
         return success(result);
     }
 
@@ -221,11 +220,11 @@ public class CmsExamController {
     public CommonResult<PageResult<?>> getRecycleContent(@Valid CmsExamPageReqVO pageReqVO) {
         PageResult<CmsExamDO> pageResult = cmsExamService.getRecycleContent(pageReqVO);
         PageResult<?> result = null;
-        if ("exam".equals(pageReqVO.getTableName())) {
-            result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
-        } else {
+        //if ("exam".equals("exam")) {
+        //    result = BeanUtils.toBean(pageResult, CmsExamContentPageReqVO.class);
+        //} else {
             result = BeanUtils.toBean(pageResult, CmsExamRespVO.class);
-        }
+        //}
         return success(result);
     }
 
@@ -240,10 +239,6 @@ public class CmsExamController {
 
 
 
-
-
-
-
     @GetMapping("/check-tags")
     @Operation(summary = "清理不存在的分配关系")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
@@ -252,20 +247,5 @@ public class CmsExamController {
         return success(true);
     }
 
-
-
-
-    //@GetMapping("/export-excel")
-    //@Operation(summary = "导出软件类资讯表 - 正常信息 Excel")
-    //@PreAuthorize("@ss.hasPermission('cms:content:export')")
-    //@ApiAccessLog(operateType = EXPORT)
-    //public void exportInfoNewsSoftPublishExcel(@Valid CmsContentPageReqVO pageReqVO,
-    //          HttpServletResponse response) throws IOException {
-    //    pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-    //    List<CmsContentDO> list = cmsContentService.getInfoNewsSoftPublishPage(pageReqVO).getList();
-    //    // 导出 Excel
-    //    ExcelUtils.write(response, "软件类资讯表 - 正常信息.xls", "数据", CmsContentRespVO.class,
-    //                    BeanUtils.toBean(list, CmsContentRespVO.class));
-    //}
 
 }

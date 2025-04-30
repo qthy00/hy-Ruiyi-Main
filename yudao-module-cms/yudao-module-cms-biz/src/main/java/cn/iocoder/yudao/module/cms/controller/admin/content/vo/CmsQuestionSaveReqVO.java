@@ -18,8 +18,6 @@ import java.util.Map;
 @Schema(description = "管理后台 - 题库审核表审核 Request VO")
 @Data
 public class CmsQuestionSaveReqVO extends ContentDTO {
-    @Schema(description = "所属表名")
-    private String tableName;
 
     @Schema(description = "索引id")
     private Long id;

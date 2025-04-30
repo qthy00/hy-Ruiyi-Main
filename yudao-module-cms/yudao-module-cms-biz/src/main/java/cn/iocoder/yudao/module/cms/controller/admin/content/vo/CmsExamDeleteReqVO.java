@@ -13,8 +13,6 @@ import java.util.List;
 @Schema(description = "CMS - 信息删除 Request VO")
 @Data
 public class CmsExamDeleteReqVO {
-    @Schema(description = "所属表名")
-    private String tableName;
 
     @Schema(description = "删除id集")
     private List<Long> ids;
