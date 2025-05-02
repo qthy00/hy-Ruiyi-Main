@@ -54,7 +54,7 @@ public class CmsFileServiceImpl implements CmsFileService{
     /**
      * 可在线编辑的文件类型
      */
-    public static final List<String> EDITABLE_FILE_TYPE = List.of("txt", "shtml", "html", "htm", "js", "css");
+    public static final List<String> EDITABLE_FILE_TYPE = List.of("txt", "shtml", "html", "htm", "js", "css", "md");
 
     @Override
     public List<TreeNode<String>> getSiteDirectoryTreeData(Long siteId) {

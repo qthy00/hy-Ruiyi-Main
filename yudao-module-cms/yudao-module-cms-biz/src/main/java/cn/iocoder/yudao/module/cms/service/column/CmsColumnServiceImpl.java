@@ -12,13 +12,8 @@ import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
-import cn.iocoder.yudao.module.cms.controller.admin.site.vo.BaoTaDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
-import cn.iocoder.yudao.module.cms.service.BtApiService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -47,7 +42,6 @@ import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
-import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
@@ -56,16 +50,12 @@ import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.jsoup.Jsoup;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.io.IOException;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -117,8 +107,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         // 检验并处理栏目路径的合法性
         String path = validatePath(createReqVO.getClassUrl());
         createReqVO.setClassUrl(path);
-        // 校验父栏目id的有效性
-        validateParentColumnManager(null, createReqVO.getParentId());
         // 校验栏目名称和路径的唯一性
         validateColumnNamePathUnique(null, createReqVO.getSiteId(), createReqVO.getAlias(), createReqVO.getClassUrl());
         if (!IdUtils.validate(createReqVO.getParentId())) {
@@ -143,15 +131,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             parentCatalog.setChildCount(parentCatalog.getChildCount() + 1);
             cmsColumnMapper.updateById(parentCatalog);
             parentAncestors = parentCatalog.getParentList();
-
-            //List<Long> parentList = new ArrayList<>();
-            //parentList.add(createReqVO.getParentId());
-            //// 递归获取父级栏目ID合集
-            //recursiveGetParentList(createReqVO.getParentId(), parentList);
-            //columnManager.setParentList(parentList.toString());
-            //cmsColumnMapper.insert(columnManager);
-            //// 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
-            //updateColumnManagerSonList(parentList);
         }
         columnManager.setParentList(CatalogUtils.getCatalogAncestors(parentAncestors, columnManager.getId()));
         columnManager.setSeoTitle(columnManager.getName());
@@ -205,7 +184,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         String[] arr = reqVO.getCatalogs().split("\n");
         Map<Integer, CmsColumnDO> lastTreeLevelCatalogs = new HashMap<>();
         for (String item : arr) {
-            int treeLevel = StringUtils.countMatches(item, "##")/2 + 1;
+            int treeLevel = StringUtils.countMatches(item, "#")/2 + 1;
             CmsColumnDO catalog = new CmsColumnDO();
             catalog.setId(IdUtils.getSnowflakeId());
             catalog.setName(item.replace("##", ""));
@@ -240,11 +219,12 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             catalog.setParentList(CatalogUtils.getCatalogAncestors(parent, catalog.getId()));
             catalog.setSiteId(reqVO.getSiteId());
             catalog.setCatalogType(CatalogType_Common.ID);
-            catalog.setMyOrder(SortUtils.getDefaultSortValue());
+            catalog.setMyOrder(0L);
             catalog.setContentCount(0);
             catalog.setStaticFlag(YesOrNo.YES);
             catalog.setVisibleFlag(YesOrNo.YES);
             catalog.setTagIgnore(YesOrNo.NO);
+            catalog.setIsLast(YesOrNo.NO);
             catalogs.add(catalog);
 
             lastTreeLevelCatalogs.put(treeLevel, catalog);
@@ -254,22 +234,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         cmsColumnMapper.insertBatch(catalogs);
     }
 
-
-
-    /*递归获取父级栏目ID合集*/
-    private void recursiveGetParentList(Long parentId, List<Long> parentList) {
-        // 获取当前父级ID对应的栏目DO
-        CmsColumnDO cmsColumnDO = cmsColumnMapper.selectById(parentId);
-        // 判断是否有父级栏目
-        if (cmsColumnDO != null && cmsColumnDO.getParentId() != null) {
-            // 添加父级栏目ID到集合
-            parentList.add(cmsColumnDO.getParentId());
-            if (!CmsColumnDO.PARENT_ID_ROOT.equals(cmsColumnDO.getParentId())) {
-                recursiveGetParentList(cmsColumnDO.getParentId(), parentList);
-            }
-        }
-
-    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -295,31 +259,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
         cmsColumnMapper.updateById(updateObj);
         catalogCache.delete(catalog);
-
         SpringUtil.publishEvent(new AfterCatalogSaveEvent(this, catalog, oldPath, updateReqVO.getParams()));
-
-
-        // 设置父级ID合集
-        //if (CmsColumnDO.PARENT_ID_ROOT.equals(updateReqVO.getParentId())) {
-        //    updateObj.setParentList(null);
-        //    cmsColumnMapper.updateById(updateObj);
-        //} else {
-        //    List<Long> parentList = new ArrayList<>();
-        //    parentList.add(updateReqVO.getParentId());
-        //    // 递归获取父级栏目ID合集
-        //    recursiveGetParentList(updateReqVO.getParentId(), parentList);
-        //    updateObj.setParentList(parentList.toString());
-        //    cmsColumnMapper.updateById(updateObj);
-        //    // 设置子级栏目ID合集,遍历查询parentList中的id,更新父级栏目所在数据的子栏目ID合集
-        //    updateColumnManagerSonList(parentList);
-        //}
-        //if (updateReqVO.getIsSubjectsUpdated() && updateReqVO.getSubjects() != null) {
-        //    //清空原有科目
-        //    cmsSubjectService.deleteAssociationByCateId(updateObj.getId());
-        //    //更新科目
-        //    List<CmsSubjectSimpleRespVO> subjects = updateReqVO.getSubjects();
-        //    associatedCateSubject(subjects, updateObj.getId());
-        //}
     }
 
     @Override
@@ -1124,34 +1064,13 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     // ======================= 校验相关 =======================
 
     private void validateParentIsFinal(Long parentId) {
-        CmsColumnDO parent = cmsColumnMapper.selectById(parentId);
-        if (!parentId.equals(CmsColumnDO.PARENT_ID_ROOT) && parent.getIsLast()) {
-            throw exception(COLUMN_MANAGER_PARENT_IS_FINAL);
+        if(parentId.equals(CmsColumnDO.PARENT_ID_ROOT)) {
+            return;
         }
-    }
 
-    private CmsColumnDO validateColumnNameExist(String className, String parentName) {
-        //如果parentName为空，则查询是否存在重复的顶级栏目
-        if (StrUtil.isEmpty(parentName)) {
-            return cmsColumnMapper.selectByColumnName(className, CmsColumnDO.PARENT_ID_ROOT);
-        } else {
-            //如果parentName不为空，则查询所有的同名父栏目列表
-            List<CmsColumnDO> parent = cmsColumnMapper.selectList(CmsColumnDO::getName, parentName);
-            if (!CollUtil.isEmpty(parent)) {
-                // 遍历父栏目集合，处理每个父栏目
-                for (CmsColumnDO item : parent) {
-                    // 查询父栏目对应的子栏目，可能存在多个子栏目，这里只取第一个子栏目
-                    CmsColumnDO child = cmsColumnMapper.selectByColumnName(className, item.getId());
-                    // 如果子栏目存在，则返回子栏目；否则，继续查询下一个父栏目
-                    if (child != null) {
-                        return child;
-                    }
-                }
-                // 所有父栏目对应的子栏目都不存在，则返回 null
-                return null;
-            }
-            // 父栏目未包含指定的子栏目名称或父栏目不存在，则抛出异常
-            throw exception(COLUMN_MANAGER_PARENT_NOT_EXITS);
+        CmsColumnDO parent = cmsColumnMapper.selectById(parentId);
+        if (parent.getIsLast()) {
+            throw exception(COLUMN_MANAGER_PARENT_IS_FINAL);
         }
     }
 
@@ -1186,7 +1105,9 @@ public class CmsColumnServiceImpl implements CmsColumnService {
                 new LambdaQueryWrapperX<CmsColumnDO>()
                         .eqIfPresent(CmsColumnDO::getSiteId, siteId)
                         .neIfPresent(CmsColumnDO::getId, id)
-                        .and(w -> w.eq(CmsColumnDO::getAlias, alias).or()
+                        .and(w -> w
+                                .eq(CmsColumnDO::getAlias, alias)
+                                .or()
                                 .eq(CmsColumnDO::getClassUrl, path)));
         if (count > 0) {
             throw exception(COLUMN_MANAGER_ALIAS_OR_PATH_DUPLICATE);
@@ -1209,40 +1130,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         return newPath;
     }
 
-    private void validateParentColumnManager(Long id, Long parentId) {
-        if (parentId == null || CmsColumnDO.PARENT_ID_ROOT.equals(parentId)) {
-            return;
-        }
-        // 1. 不能设置自己为父栏目
-        if (Objects.equals(id, parentId)) {
-            throw exception(COLUMN_MANAGER_PARENT_ERROR);
-        }
-        // 2. 父栏目不存在时
-        CmsColumnDO parentColumnManager = cmsColumnMapper.selectById(parentId);
-        if (parentColumnManager == null) {
-            throw exception(COLUMN_MANAGER_PARENT_NOT_EXITS);
-        }
-        // 3. 递归校验父栏目管理，如果父栏目管理是自己的子栏目管理，则报错，避免形成环路
-        // id 为空，说明新增，不需要考虑环路
-        if (id == null) {
-            return;
-        }
-        for (int i = 0; i < Short.MAX_VALUE; i++) {
-            // 3.1 校验环路
-            parentId = parentColumnManager.getParentId();
-            if (Objects.equals(id, parentId)) {
-                throw exception(COLUMN_MANAGER_PARENT_IS_CHILD);
-            }
-            // 3.2 继续递归下一级父栏目管理
-            if (parentId == null || CmsColumnDO.PARENT_ID_ROOT.equals(parentId)) {
-                break;
-            }
-            parentColumnManager = cmsColumnMapper.selectById(parentId);
-            if (parentColumnManager == null) {
-                break;
-            }
-        }
-    }
 
     /**
      * 获得自身的代理对象，解决 AOP 生效问题

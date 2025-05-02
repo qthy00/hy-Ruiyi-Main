@@ -50,9 +50,10 @@ public class CmsCatalogTag extends AbstractListTag {
     public final static String ATTR_USAGE_TOPIC = "是否为专题，默认false";
 
     public final static String ATTR_OPTION_LEVEL_ROOT = "所有栏目/专题";
-    public final static String ATTR_OPTION_LEVEL_CURRENT = "同级栏目/专题";
-    public final static String ATTR_OPTION_LEVEL_CHILD = "子栏目/专题";
-    public final static String ATTR_OPTION_LEVEL_CURRENT_AND_CHILD = "当前栏目/专题及子栏目/专题";
+    public final static String ATTR_OPTION_LEVEL_CURRENT = "当前栏目/专题及其同级栏目/专题";
+    public final static String ATTR_OPTION_LEVEL_CHILD = "当前栏目/专题下所有子栏目/专题";
+    public final static String ATTR_OPTION_LEVEL_CURRENT_AND_CHILD = "当前栏目/专题及其子栏目/专题";
+    public final static String ATTR_OPTION_LEVEL_LAST = "当前栏目/专题下所有终极栏目/专题";
     public final static String ATTR_OPTION_LEVEL_SELF = "当前栏目/专题";
 
     private static final String ATTR_ID = "id";
@@ -103,7 +104,10 @@ public class CmsCatalogTag extends AbstractListTag {
         } else if (CatalogTagLevel.isChild(level)) {
             q.eq(CmsColumnDO::getParentId, catalog.getId());
         } else if (CatalogTagLevel.isCurrentAndChild(level)) {
-            q.likeRight(CmsColumnDO::getParentList, catalog.getParentList());
+            q.likeLeft(CmsColumnDO::getParentList, catalog.getParentList());
+        } else if (CatalogTagLevel.isLast(level)) {
+            q.eq(CmsColumnDO::getParentId, catalog.getId());
+            q.eq(CmsColumnDO::getIsLast, true);
         } else if (CatalogTagLevel.isSelf(level)) {
             q.eq(CmsColumnDO::getId, catalog.getId());
         }
@@ -167,6 +171,7 @@ public class CmsCatalogTag extends AbstractListTag {
         Current(ATTR_OPTION_LEVEL_CURRENT),
         Child(ATTR_OPTION_LEVEL_CHILD),
         CurrentAndChild(ATTR_OPTION_LEVEL_CURRENT_AND_CHILD),
+        Last(ATTR_OPTION_LEVEL_LAST),
         Self(ATTR_OPTION_LEVEL_SELF);
 
         private final String desc;
@@ -195,12 +200,17 @@ public class CmsCatalogTag extends AbstractListTag {
             return Self.name().equalsIgnoreCase(level);
         }
 
+        public static boolean isLast(String level) {
+            return Last.name().equalsIgnoreCase(level);
+        }
+
         public static List<TagAttrOption> toTagAttrOptions() {
             return List.of(
                     new TagAttrOption(Root.name(), Root.desc),
                     new TagAttrOption(Current.name(), Current.desc),
                     new TagAttrOption(Child.name(), Child.desc),
                     new TagAttrOption(CurrentAndChild.name(), CurrentAndChild.desc),
+                    new TagAttrOption(Last.name(), Last.desc),
                     new TagAttrOption(Self.name(), Self.desc)
             );
         }

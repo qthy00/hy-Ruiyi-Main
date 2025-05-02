@@ -13,7 +13,6 @@ public interface IMemberStatData {
     /**
      * 数据存储字段名
      *
-     * @see cn.iocoder.yudao.module.member.dal.dataobject.stat.MemberStatDataDO
      * @return
      */
     String getField();

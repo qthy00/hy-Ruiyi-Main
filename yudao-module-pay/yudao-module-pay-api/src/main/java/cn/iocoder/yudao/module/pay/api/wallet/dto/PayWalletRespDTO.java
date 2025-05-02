@@ -39,4 +39,9 @@ public class PayWalletRespDTO {
      */
     private Integer totalRecharge;
 
+    /**
+     * 累计赚取，单位分
+     */
+    private Integer totalEarn;
+
 }

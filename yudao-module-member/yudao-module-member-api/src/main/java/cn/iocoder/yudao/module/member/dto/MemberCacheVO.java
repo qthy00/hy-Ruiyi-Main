@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.member.dto;
 
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,6 +18,8 @@ public class MemberCacheVO {
 
     private Long memberId;
 
+    private String uid;
+
     private String displayName;
 
     private String cover;
@@ -24,6 +27,10 @@ public class MemberCacheVO {
     private String avatar;
 
     private String slogan;
+
+    private Integer balance;
+
+    private LocalDateTime joinTime;
 
     private Map<String, Integer> stat = new HashMap<>();
 

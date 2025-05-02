@@ -56,4 +56,8 @@ public class PayWalletDO extends BaseDO {
      */
     private Integer totalRecharge;
 
+    /**
+     * 累计赚取，单位分
+     */
+    private Integer totalEarn;
 }

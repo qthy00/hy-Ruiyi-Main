@@ -8,6 +8,8 @@ import cn.iocoder.yudao.module.member.dal.mysql.stat.MemberStatDataMapper;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.stat.IMemberStatData;
+import cn.iocoder.yudao.module.pay.api.wallet.PayWalletApi;
+import cn.iocoder.yudao.module.pay.api.wallet.dto.PayWalletRespDTO;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -29,6 +31,8 @@ public class MemberUserDAO {
     private final StringRedisTemplate stringRedisTemplate;
 
     private final MemberUserMapper memberUserMapper;
+
+    private final PayWalletApi payWalletApi;
 
     private final MemberStatDataMapper statDataMapper;
 
@@ -55,11 +59,13 @@ public class MemberUserDAO {
             }
             MemberCacheVO memberCache = new MemberCacheVO();
             memberCache.setMemberId(memberId);
+            memberCache.setUid(member.getUid());
             if (StringUtils.isNotEmpty(member.getNickname())) {
                 memberCache.setDisplayName(member.getNickname());
             } else {
                 memberCache.setDisplayName(member.getUserName());
             }
+            memberCache.setJoinTime(member.getCreateTime());
             memberCache.setCover(member.getCover());
             memberCache.setAvatar(member.getAvatar());
             memberCache.setSlogan(member.getSlogan());
@@ -73,10 +79,11 @@ public class MemberUserDAO {
                     memberCache.getStat().put(memberStatData.getType(), value);
                 });
             }
+            PayWalletRespDTO wallet = payWalletApi.getWallet(memberId);
+            memberCache.setBalance(wallet.getBalance());
             set(memberId, memberCache);
             return memberCache;
         }
-
     }
 
     public void set(Long memberId, MemberCacheVO user) {

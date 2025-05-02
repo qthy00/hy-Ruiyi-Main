@@ -88,12 +88,7 @@ public class AppAuthController {
         }
 
         MemberCacheVO memberCache = memberStatDataService.getMemberCache(userId);
-        if (StringUtils.isNotEmpty(memberCache.getAvatar())) {
-            memberCache.setAvatar(MemberUtils.getMemberResourcePrefix(preview) + memberCache.getAvatar());
-        }
-        if (StringUtils.isNotEmpty(memberCache.getCover())) {
-            memberCache.setAvatar(MemberUtils.getMemberResourcePrefix(preview) + memberCache.getCover());
-        }
+
         if (memberCache.getMenus().isEmpty()) {
             memberCache.getMenus().add(new MemberMenuVO("用户中心", "account/center"));
             memberCache.getMenus().add(new MemberMenuVO("账号信息", "account/setting"));
