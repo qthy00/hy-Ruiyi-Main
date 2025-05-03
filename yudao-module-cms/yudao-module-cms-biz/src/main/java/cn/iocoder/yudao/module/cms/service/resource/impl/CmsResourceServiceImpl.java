@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.resource.impl;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
+import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
@@ -229,7 +230,7 @@ public class CmsResourceServiceImpl implements CmsResourceService {
             String imgTag = matcher.group();
             String src = matcher.group(1);
             try {
-                if (StringUtils.startsWithIgnoreCase(src, "data:image/")) {
+                if (ImageUtils.isBase64Image(src)) {
                     // base64图片保存到资源库
                     CmsResourceDO resource = addBase64Image(site, src);
                     if (Objects.nonNull(resource)) {
@@ -243,7 +244,7 @@ public class CmsResourceServiceImpl implements CmsResourceService {
                     }
                 }
             } catch (Exception e1) {
-                String imgSrc = (src.startsWith("data:image/") ? src.substring(0, 20) : src);
+                String imgSrc = (src.startsWith("data:image/") ? "base64Img" : src);
                 log.warn("Save image failed: {}", imgSrc);
                 AsyncTaskManager.addErrMessage("Download remote image failed: " + imgSrc);
             }
@@ -256,7 +257,7 @@ public class CmsResourceServiceImpl implements CmsResourceService {
 
     @Override
     public CmsResourceDO addBase64Image(CmsSiteDO site, String base64Data) throws IOException {
-        if (!base64Data.startsWith("data:image/")) {
+        if (!ImageUtils.isBase64Image(base64Data)) {
             return null;
         }
         String suffix = base64Data.substring(11, base64Data.indexOf(";"));

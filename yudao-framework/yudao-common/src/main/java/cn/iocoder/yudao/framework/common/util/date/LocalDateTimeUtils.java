@@ -8,6 +8,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.DateIntervalEnum;
 
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
@@ -316,4 +317,19 @@ public class LocalDateTimeUtils {
         return LocalDateTime.ofInstant(instant, ZONE_OFFSET);
     }
 
+    public static LocalDateTime epochSecondToLocalDateTime(long epochSecond) {
+        return toLocalDateTime(Instant.ofEpochSecond(epochSecond));
+    }
+
+    public static long epochSecond(LocalDateTime localDateTime) {
+        return localDateTime.toEpochSecond(ZONE_OFFSET);
+    }
+
+    public static String epochSecondFormat(long epochSecond, DateTimeFormatter formatter) {
+        return formatter.format(toLocalDateTime(Instant.ofEpochSecond(epochSecond)));
+    }
+
+    public static String localDateTimeFormat(long epochMilli, DateTimeFormatter formatter) {
+        return formatter.format(toLocalDateTime(Instant.ofEpochMilli(epochMilli)));
+    }
 }

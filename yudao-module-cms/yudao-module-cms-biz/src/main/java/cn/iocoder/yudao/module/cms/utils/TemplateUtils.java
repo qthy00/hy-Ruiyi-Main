@@ -9,7 +9,10 @@ import cn.iocoder.yudao.module.cms.service.property.impl.SiteApiUrlProperty;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import freemarker.core.Environment;
+import freemarker.template.TemplateHashModel;
+import freemarker.template.TemplateModel;
 import freemarker.template.TemplateModelException;
+import freemarker.template.TemplateNumberModel;
 import io.micrometer.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -110,7 +113,13 @@ public class TemplateUtils {
      */
     public final static String TemplateVariable_ClientType = "ClientType";
 
+    public static String evalPrefix(Environment env) throws TemplateModelException {
+        return FreeMarkerUtils.evalStringVariable(env, TemplateVariable_Prefix);
+    }
 
+    public static String evalApiPrefix(Environment env) throws TemplateModelException {
+        return FreeMarkerUtils.evalStringVariable(env, TemplateVariable_ApiPrefix);
+    }
 
     public static Long evalSiteId(Environment env) throws TemplateModelException {
         return FreeMarkerUtils.evalLongVariable(env, "Site.id");
@@ -123,6 +132,39 @@ public class TemplateUtils {
     public static Long evalContentId(Environment env) throws TemplateModelException {
         return FreeMarkerUtils.evalLongVariable(env, "Content.id");
     }
+
+    public static Long findCatalogId(Environment env) {
+        try {
+            TemplateModel model = env.getVariable("Catalog");
+            if (!(model instanceof TemplateHashModel)) {
+                return null;
+            }
+            model = ((TemplateHashModel) model).get("catalogId");
+            if (model instanceof TemplateNumberModel m) {
+                return m.getAsNumber().longValue();
+            }
+        } catch (TemplateModelException e) {
+            // ignore
+        }
+        return null;
+    }
+
+    public static Long findContentId(Environment env) {
+        try {
+            TemplateModel model = env.getVariable("Content");
+            if (!(model instanceof TemplateHashModel)) {
+                return null;
+            }
+            model = ((TemplateHashModel) model).get("contentId");
+            if (model instanceof TemplateNumberModel m) {
+                return m.getAsNumber().longValue();
+            }
+        } catch (TemplateModelException e) {
+            // ignore
+        }
+        return null;
+    }
+
 
     /**
      * 添加站点数据到模板上线文变量中

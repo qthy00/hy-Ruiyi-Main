@@ -67,7 +67,7 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
             this.getQuestionService().setQuestionFingerprint(question);
         }
         this.getQuestionService().dao().saveBatch(questionList);
-        this.getQuestionService().progressQuestionInfo(questionList.getFirst(), contentId, false);
+        this.getQuestionService().progressQuestionInfo(questionList.get(0), contentId, false);
     }
 
     @Override
@@ -113,7 +113,7 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
                 this.getQuestionService().dao().save(question);
             }
         }
-        this.getQuestionService().progressQuestionInfo(questionList.getFirst(), contentId, true);
+        this.getQuestionService().progressQuestionInfo(questionList.get(0), contentId, true);
     }
 
 

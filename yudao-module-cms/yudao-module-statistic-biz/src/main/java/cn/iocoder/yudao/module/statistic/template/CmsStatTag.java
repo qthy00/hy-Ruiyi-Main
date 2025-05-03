@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.staticize.tag.AbstractTag;
 import freemarker.core.Environment;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateModel;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -19,6 +20,7 @@ import java.util.Objects;
  * @date 2025/3/18 12:10
  **/
 @Component
+@ConditionalOnMissingClass("cn.iocoder.yudao.module.statistic.template.CmsStatTag")
 public class CmsStatTag extends AbstractTag {
 
     public final static String TAG_NAME = "cms_stat";

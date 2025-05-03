@@ -93,4 +93,13 @@ public interface CmsAdvertisementService {
      * @return Map
      */
     Map<String, String> getAdvertisementMap();
+
+    /**
+     * 获取广告跳转地址
+     *
+     * @param siteId
+     * @param advertisementId
+     * @return
+     */
+    String getRedirectUrlByAdId(Long siteId, Long advertisementId);
 }

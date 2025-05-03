@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.resource;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.IoUtil;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.fixed.config.ResourceUploadAcceptSize;
 import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
@@ -126,8 +127,9 @@ public class CmsResourceController {
     @Operation(summary = "获得CMS素材库分页")
     @PreAuthorize("@ss.hasPermission('cms:resource:query')")
     public CommonResult<PageResult<CmsResourceRespVO>> getResourcePage(@Valid CmsResourcePageReqVO pageReqVO) {
-        Long siteId = ServletUtils.getCurrentSite();
-        pageReqVO.setSiteId(siteId);
+        if(!IdUtils.validate(pageReqVO.getSiteId())) {
+            pageReqVO.setSiteId(ServletUtils.getCurrentSite());
+        }
         if (pageReqVO.getOwner()) {
             Long userId = getLoginUserId();
             pageReqVO.setCreator(String.valueOf(userId));

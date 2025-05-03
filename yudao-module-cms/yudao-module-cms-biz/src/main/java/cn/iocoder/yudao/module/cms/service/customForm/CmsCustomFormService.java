@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.cms.service.customForm;
 
 import java.io.IOException;
 import java.util.*;
+
+import cn.iocoder.yudao.module.cms.service.customForm.rule.ICustomFormLimitRule;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.customForm.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.customform.CmsCustomFormDO;
@@ -66,4 +68,6 @@ public interface CmsCustomFormService {
     void offlineCustomForms(@Valid List<Long> ids) throws IOException;
 
     List<CmsCustomFormDO> getCustomFormListBySiteId(Long siteId);
+
+    ICustomFormLimitRule getLimitRule(String ruleId);
 }

@@ -19,6 +19,7 @@ import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.contentRela.CmsContentRelaService;
 import cn.iocoder.yudao.module.cms.service.core.ICoreDataHandler;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
@@ -43,10 +44,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * @author Lilia
@@ -77,6 +75,8 @@ public class SiteThemeService {
     private final CmsContentRelaService contentRelaService;
 
     private final List<ICoreDataHandler> contentCoreHandlers;
+
+    private final Map<String, IContentType> contentTypes;
 
     public AsyncTask importSiteTheme(CmsSiteDO site, final File zipFile, Long operator) {
         // TODO 校验数据，必须无栏目、内容、页面部件等数据的站点才能导入
@@ -239,6 +239,9 @@ public class SiteThemeService {
                         list.forEach(content -> {
                             Long sourceContentId = content.getId();
                             try {
+                                if (!contentTypes.containsKey(IContentType.BEAN_NAME_PREFIX + content.getContentType())) {
+                                    throw new RuntimeException("Unsupported content type: " + content.getContentType());
+                                }
                                 CmsColumnDO catalog = catalogService.getCatalog(context.getCatalogIdMap().get(content.getCatalogId()));
                                 if (Objects.isNull(catalog)) {
                                     throw new RuntimeException("Catalog is missing.");

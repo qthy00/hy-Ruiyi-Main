@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.spider.mq.consumer.collection;
 
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.module.infra.api.websocket.WebSocketSenderApi;
-import cn.iocoder.yudao.module.spider.enums.CollectionStatus;
 import cn.iocoder.yudao.module.spider.mq.message.collection.CollectionMessage;
 import cn.iocoder.yudao.module.system.service.notify.NotifySendService;
 import jakarta.annotation.Resource;
@@ -36,13 +35,13 @@ public class CollectionConsumer {
         log.info("[onMessage][消息内容({})]", message);
 
         switch (message.getStatus()) {
-            case CollectionStatus.IN_PROGRESS:
+            case IN_PROGRESS:
                 //taskService.startCollection(message.getTaskId(), message.getUserId(), false);
                 break;
-            case CollectionStatus.COLLECT_RESUME:
+            case COLLECT_RESUME:
                 //taskService.startCollection(message.getTaskId(), message.getUserId(), true);
                 break;
-            case CollectionStatus.COMPLETED:
+            case COMPLETED:
                 Map<String, Object> templateParams = new HashMap<>();
                 templateParams.put("taskId", message.getTaskId());
                 templateParams.put("taskName", message.getTaskName());

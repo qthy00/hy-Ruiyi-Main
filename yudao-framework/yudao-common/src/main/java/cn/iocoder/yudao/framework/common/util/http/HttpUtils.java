@@ -188,7 +188,7 @@ public class HttpUtils {
         return USER_AGENTS[index];
     }
 
-    private static SSLContext trustAllSSLContext() throws NoSuchAlgorithmException, KeyManagementException {
+    public static SSLContext trustAllSSLContext() throws NoSuchAlgorithmException, KeyManagementException {
         TrustManager[] trustAllCerts = new TrustManager[] {
                 new X509TrustManager() {
                     public void checkClientTrusted(X509Certificate[] certs, String authType) {}
@@ -343,4 +343,6 @@ public class HttpUtils {
         Optional<String> headerValue = httpClient.send(httpRequest, java.net.http.HttpResponse.BodyHandlers.discarding()).headers().firstValue(headerName);
         return headerValue.orElse(null);
     }
+
+
 }

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.template;
 
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.staticize.StaticizeService;
@@ -124,14 +125,15 @@ public class CmsTemplateController {
     @Operation(summary = "获得模板管理分页")
     @PreAuthorize("@ss.hasPermission('cms:template:query')")
     public CommonResult<PageResult<CmsTemplateRespVO>> getTemplatePage(@Valid CmsTemplatePageReqVO pageReqVO) {
-        Long siteId = ServletUtils.getCurrentSite();
-        pageReqVO.setSiteId(siteId);
+        if(!IdUtils.validate(pageReqVO.getSiteId())) {
+            pageReqVO.setSiteId(ServletUtils.getCurrentSite());
+        }
         PageResult<CmsTemplateDO> pageResult = templateService.getTemplatePage(pageReqVO);
         PageResult<CmsTemplateRespVO> respVO = BeanUtils.toBean(pageResult, CmsTemplateRespVO.class);
         if (respVO.getList() != null) {
             respVO.getList().forEach(item -> {
                 item.setFilesizeName(FileUtils.byteCountToDisplaySize(item.getFilesize()));
-                item.setPublishPipeName(publishPipeService.getPublishPipeName(item.getPublishPipeCode(), siteId));
+                item.setPublishPipeName(publishPipeService.getPublishPipeName(item.getPublishPipeCode(), pageReqVO.getSiteId()));
             });
         }
         return success(respVO);

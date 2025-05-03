@@ -415,7 +415,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             templateContext.setOtherFileName(contentLink + "&pi=" + TemplateContext.PlaceHolder_PageNo);
             // staticize
             staticizeService.process(templateContext, writer);
-            log.debug("[{}][{}]内容模板解析：{}，耗时：{}", requestData.getPublishPipeCode(), contentType.getName(), content.getTitle(),
+            log.debug("[{}][{}]内容模板解析：{}，耗时：{}", requestData.getPublishPipeCode(), contentType.getId(), content.getTitle(),
                     System.currentTimeMillis() - s);
             return writer.toString();
         }
@@ -517,7 +517,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             templateType.initTemplateData(content.getId(), templateContext);
             // staticize
             staticizeService.process(templateContext, writer);
-            log.debug("[{}][{}]内容扩展模板解析：{}，耗时：{}", publishPipeCode, contentType.getName(), content.getTitle(),
+            log.debug("[{}][{}]内容扩展模板解析：{}，耗时：{}", publishPipeCode, contentType.getId(), content.getTitle(),
                     System.currentTimeMillis() - s);
             return writer.toString();
         }

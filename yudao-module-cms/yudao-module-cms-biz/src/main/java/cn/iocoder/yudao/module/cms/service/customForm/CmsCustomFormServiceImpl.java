@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CustomFormConsts;
 import cn.iocoder.yudao.module.cms.fixed.dict.CustomFormStatus;
+import cn.iocoder.yudao.module.cms.service.customForm.rule.ICustomFormLimitRule;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_CustomFormTemplate;
@@ -63,8 +64,8 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
     private final CmsTemplateService templateService;
 
     private final StaticizeService staticizeService;
-    
-    
+
+    private final Map<String, ICustomFormLimitRule> limitRuleMap;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -181,6 +182,11 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
     @Override
     public List<CmsCustomFormDO> getCustomFormListBySiteId(Long siteId) {
         return customFormMapper.selectList(CmsCustomFormDO::getSiteId, siteId);
+    }
+
+    @Override
+    public ICustomFormLimitRule getLimitRule(String ruleId) {
+        return this.limitRuleMap.get(ICustomFormLimitRule.BEAN_PREFIX + ruleId);
     }
 
     private void customFormStaticize(CmsCustomFormDO form, String publishPipeCode) {

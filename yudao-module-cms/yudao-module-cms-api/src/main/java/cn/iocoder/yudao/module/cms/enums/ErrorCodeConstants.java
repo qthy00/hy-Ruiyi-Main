@@ -227,6 +227,8 @@ public interface ErrorCodeConstants {
 
     // ========== 自定义表单 1_030_016_000 ==========
     ErrorCode CUSTOM_FORM_NOT_EXISTS = new ErrorCode(1_030_016_001, "自定义表单不存在");
+    ErrorCode CUSTOM_FORM_CANNOT_RESUBMIT = new ErrorCode(1_030_016_002, "不能重复提交");
+
 
 
     // ========== 评论 1_030_017_000 ==========

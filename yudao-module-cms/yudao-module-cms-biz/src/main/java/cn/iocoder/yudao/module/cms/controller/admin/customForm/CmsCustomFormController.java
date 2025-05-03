@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.cms.controller.admin.customForm;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.service.customForm.rule.ICustomFormLimitRule;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import lombok.RequiredArgsConstructor;
+import org.apache.tomcat.util.bcel.Const;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +36,18 @@ public class CmsCustomFormController {
     private final CmsCustomFormService customFormService;
 
     private final CmsPublishPipeService publishPipeService;
+
+    private final List<ICustomFormLimitRule> limitRules;
+
+    @GetMapping("/limit_rules")
+    @Operation(summary = "规则校验")
+    public CommonResult<List<Map<String, String>>> getLimitRules() {
+        List<Map<String, String>> list = this.limitRules.stream()
+                .map(t -> Map.of("id", t.getId(), "name", t.getName()))
+                .toList();
+        return success(list);
+    }
+
 
     @PostMapping("/create")
     @Operation(summary = "创建自定义表单")

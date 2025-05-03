@@ -30,9 +30,7 @@ public class ManualPageWidget extends AbstractPageWidget {
     private void dealContentIgnoreFields() {
         CmsPageWidgetDO pageWidgetEntity = this.getPageWidgetEntity();
         List<ManualPageWidgetType.ItemData> rows = JsonUtils.parseArray(pageWidgetEntity.getContent(), ManualPageWidgetType.ItemData.class);
-        if (Objects.nonNull(rows)) {
-            rows.forEach(item -> item.setLogoSrc(null));
-        } else {
+        if (!Objects.nonNull(rows)) {
             rows = Collections.emptyList();
         }
         pageWidgetEntity.setContent(JsonUtils.toJsonString(rows));

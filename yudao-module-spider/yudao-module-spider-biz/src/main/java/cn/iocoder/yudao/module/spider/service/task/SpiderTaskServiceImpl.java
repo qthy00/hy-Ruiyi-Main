@@ -220,7 +220,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
             return null;
         }
         List<TaskRuleDO> ruleList = task.getTaskRules();
-        GlobalSettingVO settingVO = parseProperties(task.getTaskOthers().getFirst().getProperties(), GlobalSettingVO.class, null);
+        GlobalSettingVO settingVO = parseProperties(task.getTaskOthers().get(0).getProperties(), GlobalSettingVO.class, null);
 
         return getCollectionData(targetUrl, ruleList, settingVO);
     }
@@ -272,7 +272,7 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         // 1. 获取任务信息和需要采集的地址
         TaskListRespVO task = taskListService.getTaskList(taskId);
         Map<String, Map<String, String>> urlsToHandle = getUrlsFromCache(taskId, task.getTaskUrls());
-        GlobalSettingVO settingVO = parseProperties(task.getTaskOthers().getFirst().getProperties(), GlobalSettingVO.class, null);
+        GlobalSettingVO settingVO = parseProperties(task.getTaskOthers().get(0).getProperties(), GlobalSettingVO.class, null);
 
 
         log.info("=================================需要===========采集的个数：{}", urlsToHandle.size());
@@ -494,10 +494,10 @@ public class SpiderTaskServiceImpl implements SpiderTaskService {
         List<String> collect = createList.stream()
                 .map(TaskLogDO::getUrl) // 提取每个 TaskLogDO 对象的 url
                 .toList();
-        existUrlsDAO.set(createList.getFirst().getTaskId(), collect);
+        existUrlsDAO.set(createList.get(0).getTaskId(), collect);
 
 
-        taskLogService.selectListByTaskId(createList.getFirst().getTaskId()).forEach(taskLogDO -> {
+        taskLogService.selectListByTaskId(createList.get(0).getTaskId()).forEach(taskLogDO -> {
             createList.removeIf(data -> data.getUrl().equals(taskLogDO.getUrl()));
         });
 

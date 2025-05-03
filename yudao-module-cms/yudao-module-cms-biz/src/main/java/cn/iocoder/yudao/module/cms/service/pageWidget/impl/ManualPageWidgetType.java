@@ -7,8 +7,6 @@ import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.ManualPageW
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
-import com.alibaba.excel.write.metadata.RowData;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -79,9 +77,6 @@ public class ManualPageWidgetType implements IPageWidgetType {
         if (list == null) {
             list = List.of();
         }
-        list.forEach(item -> {
-            item.setLogoSrc(InternalUrlUtils.getActualUrl(item.logo, publishPipeCode, isPreview));
-        });
         return list;
     }
 
@@ -99,8 +94,6 @@ public class ManualPageWidgetType implements IPageWidgetType {
         private String link;
 
         private String logo;
-
-        private String logoSrc;
 
         private LocalDateTime publishDate;
     }

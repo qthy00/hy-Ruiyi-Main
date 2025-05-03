@@ -123,8 +123,8 @@ public class TaskListServiceImpl implements TaskListService {
         List<List<T>> diffList = diffList(oldList, newDataList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
 
         // 插入新数据
-        if (CollUtil.isNotEmpty(diffList.getFirst())) {
-            insertBatch.accept(diffList.getFirst());
+        if (CollUtil.isNotEmpty(diffList.get(0))) {
+            insertBatch.accept(diffList.get(0));
         }
 
         // 更新已有数据

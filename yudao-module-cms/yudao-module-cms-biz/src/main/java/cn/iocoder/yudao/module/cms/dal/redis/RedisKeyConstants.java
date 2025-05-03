@@ -59,11 +59,18 @@ public interface RedisKeyConstants {
     String CMS_MODEL_MONITOR = "cms:model:%s";
 
     /**
-     * 广告信息缓存
-     * KEY 格式：cms:adv-ids
+     * 广告跳转链接缓存
+     * KEY 格式：cms:adv-id2url:{siteId}:{adId}
      * VALUE 数据格式
      */
-    String CMS_AD_MONITOR = "cms:adv-ids";
+    String CMS_AD_URL_MONITOR = "cms:adv-id2url:%s:%s";
+
+    /**
+     * 广告信息缓存
+     * KEY 格式：cms:adv-id2name
+     * VALUE 数据格式
+     */
+    String CMS_AD_NAME_MONITOR = "cms:adv-id2name";
 
     /**
      * 敏感词缓存
@@ -85,5 +92,13 @@ public interface RedisKeyConstants {
      * VALUE 数据格式
      */
     String PAGE_WIDGET_MONITOR = "cms:page_widget:%s:%s";
+
+    /**
+     * 敏感词缓存
+     * KEY 格式：cms:sensitive_word:{type}
+     * VALUE 数据格式
+     */
+    String CMS_CUSTOM_FORM_CAPTCHA_MONITOR = "cms:custom_form_captcha:%s";
+
 
 }

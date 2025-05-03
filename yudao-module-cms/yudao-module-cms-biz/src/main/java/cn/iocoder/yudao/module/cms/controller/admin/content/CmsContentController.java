@@ -258,7 +258,7 @@ public class CmsContentController {
         Map<Long, List<CmsQuestionDO>> questionMap = questionPage.getList().stream()
                 .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
         list.forEach(c -> {
-            CmsQuestionDO q = questionMap.get(c.getId()).getFirst();
+            CmsQuestionDO q = questionMap.get(c.getId()).get(0);
             if (q != null) {
                 c.setProp1(String.valueOf(q.getNum()));
                 c.setProp2(String.valueOf(q.getCorrectNum()));

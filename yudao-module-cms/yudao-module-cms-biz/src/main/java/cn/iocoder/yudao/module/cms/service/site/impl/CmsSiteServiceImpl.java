@@ -167,7 +167,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
                 if (!appName.equals(oldAppName)) {
                     List<BaoTaDTO.Domain> domains = btApiService.listDomain(appId);
                     if(domains.size() == 1){
-                        String name = domains.getFirst().getName();
+                        String name = domains.get(0).getName();
                         btApiService.addDomain(oldAppName, appId, appName);
                         btApiService.deleteDomain(oldAppName, appId, name);
                     }

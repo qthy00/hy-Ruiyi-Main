@@ -106,12 +106,19 @@ public class CoreController {
         response.setCharacterEncoding(Charset.defaultCharset().displayName());
         response.setContentType("text/html; charset=" + Charset.defaultCharset().displayName());
         IInternalDataType internalDataType = ContentCoreUtils.getInternalDataType(dataType);
-        IInternalDataType.RequestData data = new IInternalDataType.RequestData(dataId, pageIndex, publishPipe,
-                true, paramMap);
-        data.getParams().put(TemplateVariable_Token, token);
-        data.getParams().put(TemplateVariable_TokenName, tokenName);
-        String pageData = internalDataType.getPageData(data);
-        response.getWriter().write(pageData);
+
+        try {
+            IInternalDataType.RequestData data = new IInternalDataType.RequestData(dataId, pageIndex, publishPipe,
+                    true, paramMap);
+            data.getParams().put(TemplateVariable_Token, token);
+            data.getParams().put(TemplateVariable_TokenName, tokenName);
+            String pageData = internalDataType.getPageData(data);
+            response.getWriter().write(pageData);
+        } catch (Exception e) {
+            e.printStackTrace(response.getWriter());
+        }
+
+
     }
 
 
