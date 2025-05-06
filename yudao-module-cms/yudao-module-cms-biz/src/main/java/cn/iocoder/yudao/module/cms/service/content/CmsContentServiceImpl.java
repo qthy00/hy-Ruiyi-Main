@@ -4,7 +4,9 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.utils.ContentLogUtils;
@@ -29,6 +31,7 @@ import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -70,6 +73,8 @@ public class CmsContentServiceImpl implements CmsContentService {
     private final CmsColumnService catalogService;
 
     private final CmsPublishPipeService publishPipeService;
+
+    private final CmsQuestionAssignMapper questionAssignMapper;
 
     private final AsyncTaskManager asyncTaskManager;
 
@@ -259,6 +264,8 @@ public class CmsContentServiceImpl implements CmsContentService {
                         icontent.delete();
                     });
         }
+        questionAssignMapper.delete(CmsQuestionAssignDO::getCategoryId, catalogId);
+
     }
 
     @Override

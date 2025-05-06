@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.template.impl.tag;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -54,6 +56,14 @@ public class CmsContentTag extends AbstractListTag {
     public final static String ATTR_OPTION_LEVEL_CHILD = "子栏目";
     public final static String ATTR_OPTION_LEVEL_CURRENT_AND_CHILD = "当前栏目及子栏目";
 
+    public final static String ATTR_USAGE_CONTENT_TYPE = "数据内容类型";
+    public final static String ATTR_OPTION_CONTENT_ARTICLE = "文章";
+    public final static String ATTR_OPTION_CONTENT_APPLICATION = "应用";
+    public final static String ATTR_OPTION_CONTENT_QUESTION = "题目";
+    public final static String ATTR_OPTION_CONTENT_IMAGE = "图片";
+    public final static String ATTR_OPTION_CONTENT_VIDEO = "视频";
+    public final static String ATTR_OPTION_CONTENT_AUDIO = "音频";
+
     public final static String ATTR_USAGE_SORT = "排序方式";
     public final static String ATTR_OPTION_SORT_RECENT = "发布时间降序";
     public final static String ATTR_OPTION_SORT_VIEWS = "浏览量降序";
@@ -61,18 +71,26 @@ public class CmsContentTag extends AbstractListTag {
 
     public final static String ATTR_USAGE_HAS_ATTRIBUTE = "包含内容属性，多个属性英文逗号分隔";
     public final static String ATTR_USAGE_NO_ATTRIBUTE = "不包含内容属性，多个属性英文逗号分隔";
+
     public final static String ATTR_USAGE_STATUS = "状态，'-1'表示不限制状态";
-    public final static String ATTR_DEFAULT_NO_STATUS = "30: 已发布";
+    public final static String ATTR_OPTION_STATUS_DRAFT = "初稿";
+    public final static String ATTR_OPTION_STATUS_TO_PUBLISH = "待发布";
+    public final static String ATTR_OPTION_STATUS_PUBLISHED = "已发布";
+    public final static String ATTR_OPTION_STATUS_OFFLINE = "已下线";
+    public final static String ATTR_OPTION_STATUS_EDITED = "重新编辑";
+
     public final static String ATTR_USAGE_TOP_FLAG = "是否允许置顶";
 
     public final static String ATTR_CATALOG_ID = "catalogId";
     public final static String ATTR_CATALOG_ALIAS = "catalogAlias";
     public final static String ATTR_LEVEL = "level";
+    public final static String ATTR_CONTENT_TYPE = "contentType";
     public final static String ATTR_SORT = "sort";
     public final static String ATTR_HAS_ATTRIBUTE = "hasAttr";
     public final static String ATTR_NO_ATTRIBUTE = "noAttr";
     public final static String ATTR_STATUS = "status";
     public final static String ATTR_TOP_FLAG = "top";
+
 
     private final CmsContentService contentService;
 
@@ -85,12 +103,14 @@ public class CmsContentTag extends AbstractListTag {
         tagAttrs.add(new TagAttr(ATTR_CATALOG_ALIAS, false, TagAttrDataType.STRING, ATTR_USAGE_CATALOG_ALIAS));
         tagAttrs.add(new TagAttr(ATTR_LEVEL, false, TagAttrDataType.STRING, ATTR_USAGE_LEVEL,
                 LevelTagAttr.toTagAttrOptions(), LevelTagAttr.Current.name()));
+        tagAttrs.add(new TagAttr(ATTR_CONTENT_TYPE, false, TagAttrDataType.STRING, ATTR_USAGE_CONTENT_TYPE,
+                ContentTypeTagAttr.toTagAttrOptions()));
         tagAttrs.add(new TagAttr(ATTR_SORT, false, TagAttrDataType.STRING, ATTR_USAGE_SORT,
                 SortTagAttr.toTagAttrOptions(), SortTagAttr.Default.name()));
         tagAttrs.add(new TagAttr(ATTR_HAS_ATTRIBUTE, false, TagAttrDataType.STRING, ATTR_USAGE_HAS_ATTRIBUTE));
         tagAttrs.add(new TagAttr(ATTR_NO_ATTRIBUTE, false, TagAttrDataType.STRING, ATTR_USAGE_NO_ATTRIBUTE));
         tagAttrs.add(new TagAttr(ATTR_STATUS, false, TagAttrDataType.STRING, ATTR_USAGE_STATUS,
-                ATTR_DEFAULT_NO_STATUS));
+                StatusTagAttr.toTagAttrOptions(), StatusTagAttr.Published.value));
         tagAttrs.add(new TagAttr(ATTR_TOP_FLAG, false, TagAttrDataType.BOOLEAN, ATTR_USAGE_TOP_FLAG,
                 Boolean.TRUE.toString()));
         return tagAttrs;
@@ -101,7 +121,7 @@ public class CmsContentTag extends AbstractListTag {
             throws Exception {
         CmsColumnDO catalog = null;
         long catalogId = MapUtils.getLongValue(attrs, ATTR_CATALOG_ID);
-        if (catalogId > 0) {
+        if (IdUtils.validate(catalogId)) {
             catalog = this.catalogService.getCatalog(catalogId);
         }
 
@@ -116,20 +136,27 @@ public class CmsContentTag extends AbstractListTag {
             throw exception(MISSION_TAG_CATALOG, getTagName(), catalogId, alias);
         }
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
+
         String status = MapUtils.getString(attrs, ATTR_STATUS, ContentStatus.PUBLISHED);
 
         LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
                 .eq(CmsContentDO::getSiteId, siteId)
-                .eq(!"-1".equals(status), CmsContentDO::getStatus, ContentStatus.PUBLISHED);
+                .eq(!"-1".equals(status), CmsContentDO::getStatus, status);
 
         if (Objects.nonNull(catalog)) {
             if (LevelTagAttr.isCurrent(level)) {
                 q.eq(CmsContentDO::getCatalogId, catalog.getId());
             } else if (LevelTagAttr.isChild(level)) {
-                q.likeRight(CmsContentDO::getCatalogAncestors, catalog.getParentList() + CatalogUtils.ANCESTORS_SPLITTER);
+                q.likeLeft(CmsContentDO::getCatalogAncestors, catalog.getParentList() + CatalogUtils.ANCESTORS_SPLITTER);
             } else if (LevelTagAttr.isCurrentAndChild(level)) {
-                q.likeRight(CmsContentDO::getCatalogAncestors, catalog.getParentList());
+                q.likeLeft(CmsContentDO::getCatalogAncestors, catalog.getParentList());
             }
+        }
+
+
+        String contentType = MapUtils.getString(attrs, ATTR_CONTENT_TYPE);
+        if (StringUtils.isNotEmpty(contentType)) {
+            q.eq(CmsContentDO::getContentType, contentType);
         }
 
         String hasAttribute = MapUtils.getString(attrs, ATTR_HAS_ATTRIBUTE);
@@ -146,7 +173,9 @@ public class CmsContentTag extends AbstractListTag {
                 q.apply(bit > 0, "attributes&{0}<>{1}", attrTotal, bit);
             }
         }
-        q.apply(StringUtils.isNotEmpty(condition), condition);
+
+        q.apply(SafeConditionParser.isSafe(condition), condition);
+
         String sortType = MapUtils.getString(attrs, ATTR_SORT);
         q.orderByDesc(MapUtils.getBooleanValue(attrs, ATTR_TOP_FLAG, true), CmsContentDO::getTopFlag);
         if (SortTagAttr.isRecent(sortType)) {
@@ -251,6 +280,104 @@ public class CmsContentTag extends AbstractListTag {
 
         public static boolean isViews(String v) {
             return Views.name().equalsIgnoreCase(v);
+        }
+    }
+
+    public enum ContentTypeTagAttr {
+        Article(ATTR_OPTION_CONTENT_ARTICLE),
+        Application(ATTR_OPTION_CONTENT_APPLICATION),
+        Question(ATTR_OPTION_CONTENT_QUESTION),
+        Image(ATTR_OPTION_CONTENT_IMAGE),
+        Video(ATTR_OPTION_CONTENT_VIDEO),
+        Audio(ATTR_OPTION_CONTENT_AUDIO);
+
+        private final String desc;
+
+        ContentTypeTagAttr(String desc){
+            this.desc = desc;
+        }
+
+        public static List<TagAttrOption> toTagAttrOptions() {
+            return List.of(
+                    new TagAttrOption(Article.name(), Article.desc),
+                    new TagAttrOption(Application.name(), Application.desc),
+                    new TagAttrOption(Question.name(), Question.desc),
+                    new TagAttrOption(Image.name(), Image.desc),
+                    new TagAttrOption(Video.name(), Video.desc),
+                    new TagAttrOption(Audio.name(), Audio.desc)
+            );
+        }
+
+        public static boolean isArticle(String v) {
+            return Article.name().equalsIgnoreCase(v);
+        }
+
+        public static boolean isApplication(String v) {
+            return Application.name().equalsIgnoreCase(v);
+        }
+
+        public static boolean isQuestion(String v) {
+            return Question.name().equalsIgnoreCase(v);
+        }
+
+        public static boolean isImage(String v) {
+            return Image.name().equalsIgnoreCase(v);
+        }
+
+        public static boolean isVideo(String v) {
+            return Video.name().equalsIgnoreCase(v);
+        }
+
+        public static boolean isAudio(String v) {
+            return Audio.name().equalsIgnoreCase(v);
+        }
+    }
+
+    public enum StatusTagAttr {
+
+        Draft(ATTR_OPTION_STATUS_DRAFT, ContentStatus.DRAFT),
+        ToPublish(ATTR_OPTION_STATUS_TO_PUBLISH, ContentStatus.TO_PUBLISHED),
+        Published(ATTR_OPTION_STATUS_PUBLISHED, ContentStatus.PUBLISHED),
+        Offline(ATTR_OPTION_STATUS_OFFLINE, ContentStatus.OFFLINE),
+        Edited(ATTR_OPTION_STATUS_EDITED, ContentStatus.EDITING);
+
+        private final String desc;
+
+        private final String value;
+
+        StatusTagAttr(String desc, String value){
+            this.desc = desc;
+            this.value = value;
+        }
+
+        public static List<TagAttrOption> toTagAttrOptions() {
+            return List.of(
+                    new TagAttrOption(Draft.value, Draft.desc),
+                    new TagAttrOption(ToPublish.value, ToPublish.desc),
+                    new TagAttrOption(Published.value, Published.desc),
+                    new TagAttrOption(Offline.value, Offline.desc),
+                    new TagAttrOption(Edited.value, Edited.desc)
+            );
+        }
+
+        public static boolean isDraft(String v) {
+            return ContentStatus.DRAFT.equalsIgnoreCase(v);
+        }
+
+        public static boolean isToPublish(String v) {
+            return ContentStatus.TO_PUBLISHED.equalsIgnoreCase(v);
+        }
+
+        public static boolean isPublished(String v) {
+            return ContentStatus.PUBLISHED.equalsIgnoreCase(v);
+        }
+
+        public static boolean isOffline(String v) {
+            return ContentStatus.OFFLINE.equalsIgnoreCase(v);
+        }
+
+        public static boolean isEdited(String v) {
+            return ContentStatus.EDITING.equalsIgnoreCase(v);
         }
     }
 }

@@ -264,10 +264,6 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
     @Update("UPDATE cms_info_exam_assign SET chapter_name = #{name} WHERE cms_info_exam_assign.chapter_id = #{id}")
     void updateChapterName(@Param("id") Long id, @Param("name") String name);
 
-    @Update("UPDATE cms_info_exam_assign SET subject_name = #{name} WHERE cms_info_exam_assign.subject_id = #{id}")
-    void updateSubjectName(@Param("id") Long id, @Param("name") String name);
-
-
     void updateSubjectedStatus(@Param("ids") List<Long> ids, @Param("subjected") int subjected);
 
     void updateDuplicationStatus(@Param("ids") List<Long> ids, @Param("duplicated") int duplicated);

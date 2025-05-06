@@ -47,7 +47,7 @@ public class CmsStaticizeController {
                     .setTagName(tag.getTagName())
                     .setDescription(tag.getDescription())
                     .setTagAttrs(tag.getTagAttrs())
-                    .setDemoLink("https://www.qthy.cc/docs/template/tags/" + tag.getTagName());
+                    .setDemoLink("//doc.saas.qthy.cc/doc.html#/help/template/label/" + tag.getTagName());
         }).toList();
 
         return success(respVO);
@@ -65,7 +65,7 @@ public class CmsStaticizeController {
                     .setDesc(func.getDesc())
                     .setFuncArgs(func.getFuncArgs())
                     .setAliases(func.getAliases())
-                    .setDemoLink("https://www.qthy.cc/docs/template/functions/" + func.getFuncName());
+                    .setDemoLink("//doc.saas.qthy.cc/doc.html#/help/template/functions/" + func.getFuncName());
         }).toList();
 
         return success(respVO);

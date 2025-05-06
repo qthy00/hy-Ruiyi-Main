@@ -86,8 +86,6 @@ public interface CmsColumnService {
      */
     CmsColumnImportRespVO importColumnList(List<CmsColumnImportExcelVO> importColumns, CmsColumnImportReqVO importReqVO);
 
-    List<CmsSubjectRespVO> getSubjects(Long id, Long siteId);
-
     CmsColumnTagRespVO getColumnTagList(Long id, Long siteId);
     /**
      * 获得开启状态的分类列表

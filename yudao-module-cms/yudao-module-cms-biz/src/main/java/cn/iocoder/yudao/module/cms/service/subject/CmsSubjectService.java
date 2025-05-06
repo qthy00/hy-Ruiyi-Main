@@ -19,7 +19,7 @@ public interface CmsSubjectService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createSubjects(@Valid CmsSubjectSaveReqVO createReqVO);
+    Boolean createWithChapters(CmsSubjectWithChapterVO createReqVO);
 
     /**
      * 更新科目
@@ -33,7 +33,7 @@ public interface CmsSubjectService {
      *
      * @param id 编号
      */
-    void deleteSubjects(Long id, Long cateId);
+    void deleteSubjects(Long id);
 
     /**
      * 获得科目
@@ -42,8 +42,6 @@ public interface CmsSubjectService {
      * @return 科目
      */
     CmsSubjectDO getSubjects(Long id);
-
-    List<CmsSubjectTreeVO> getSubjectGroupByCategory(Long siteId);
 
     /**
      * 获得科目分页
@@ -60,7 +58,7 @@ public interface CmsSubjectService {
      * @param categoryId 分页查询
      * @return 科目列表
      */
-    List<CmsSubjectRespVO> getSubjectsByCateId(Long categoryId);
+    List<CmsSubjectDO> getSubjectsByCateId(Long categoryId);
     /**
      * 获取指定栏目下的科目级联列表
      *
@@ -68,30 +66,15 @@ public interface CmsSubjectService {
      * @return 科目列表
      */
     List<CmsSubjectTreeVO> getSubjectTree(Long categoryId);
-    /**
-     * 添加科目章节和小节
-     *
-     * @param createReqVO 栏目ID等信息
-     * @return ID
-     */
-    CmsSubjectTreeSaveRespVO addClassifications(CmsSubjectTreeSaveVO createReqVO);
-
-    //已经有同名科目存在的时候，检查是否已经建立相应的栏目和科目关系
-    Long handleExistingSubject(CmsSubjectSaveReqVO createReqVO, CmsSubjectDO existingSubject);
 
     /**
      * 关联栏目和科目
      *
-     * @param subjectId 科目ID
+     * @param subjectIds 科目ID
      * @param categoryId 栏目ID
      */
-    void createColumnSubjectAss(Long subjectId, Long categoryId);
-    /**
-     * 删除栏目和科目之间的关联
-     *
-     * @param categoryId 栏目ID
-     */
-    void deleteAssociationByCateId(Long categoryId);
+    void createColumnSubjectAss(List<Long> subjectIds, Long categoryId);
+
     /**
      * 更新科目的展示状态
      *
@@ -106,8 +89,5 @@ public interface CmsSubjectService {
      */
     List<CmsSubjectSimpleRespVO> getSubjectsList(Long siteId);
 
-
-    Boolean createWithChapters(CmsSubjectWithChapterVO createReqVO);
-
-    List<CmsSubjectTreeVO> selectAssociatedCate(Long id);
+    void updateSubjectCategoryIds(Long categoryId);
 }

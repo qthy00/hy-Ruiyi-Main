@@ -1,20 +1,26 @@
 package cn.iocoder.yudao.module.cms.service.content.exam;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.examQuestionUnchecked.CmsExamQuestionUncheckedDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.examQuestionUnchecked.CmsExamQuestionUncheckedMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import cn.iocoder.yudao.module.infra.tools.random.hyId_;
@@ -51,6 +57,9 @@ public class CmsExamServiceImpl implements CmsExamService {
 
     @Resource
     private CmsExamMapper cmsExamMapper;
+
+    @Resource
+    private  CmsColumnService cmsColumnService;
 
     @Resource
     private JdbcTemplate jdbcTemplate;
@@ -486,12 +495,17 @@ public class CmsExamServiceImpl implements CmsExamService {
         //检查科目是否为公共科目
         for (CmsClassificationsReqVO vo : classifications) {
             //如果SubjectId不为空则检查是否为公共科目
-            if (vo.getSubjectId() != null && vo.getSubjectId() != 0) {
-                List<CmsSubjectTreeVO> categories = cmsSubjectService.selectAssociatedCate(vo.getSubjectId());
-                if (!CollectionUtils.isEmpty(categories)) {
-                    for (CmsSubjectTreeVO item : categories) {
+            if (IdUtils.validate(vo.getSubjectId())) {
+                CmsSubjectDO subjects = cmsSubjectService.getSubjects(vo.getSubjectId());
+                List<CmsColumnDO> list = cmsColumnService.selectListByQuery(
+                        new LambdaQueryWrapperX<CmsColumnDO>()
+                                .in(CmsColumnDO::getSiteId, subjects.getCategoryIds())
+                );
+
+                if (CollUtil.isNotEmpty(list)) {
+                    for (CmsColumnDO item : list) {
                         CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
-                        assignDO.setCategoryId(Long.valueOf(item.getId()));
+                        assignDO.setCategoryId(item.getId());
                         assignDO.setCategoryName(item.getName());
                         assignList.add(assignDO);
                     }

@@ -3,38 +3,4 @@
 <mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper">
 
 
-
-
-    <select id="getSubjectsByCateId" resultType="cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO">
-        SELECT t1.id, t1.name, t1.alias_name, t1.is_default, t1.my_order
-        FROM `cms_column_subject` t1
-                 INNER JOIN `cms_column_cate_subject` t2 ON t1.`id` = t2.`subject_id`
-        WHERE t2.`category_id` = #{categoryId}
-        ORDER BY t1.`my_order`, t1.`id`
-    </select>
-
-
-
-    <select id="selectListWithCateInfo"
-            resultType="cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectListVO">
-        SELECT t1.id, t2.category_id, t3.`name` as category_name, t1.name
-        FROM `cms_column_subject` t1
-        LEFT JOIN `cms_column_cate_subject` t2 ON t1.`id` = t2.`subject_id`
-        LEFT JOIN `cms_column_category` t3 ON t2.`category_id` = t3.id
-        WHERE t1.`site_id` = #{siteId} AND t1.deleted = 0
-        ORDER BY t1.`id` DESC
-    </select>
-
-    <select id="selectAssociatedCate"
-            resultType="cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO">
-        SELECT t3.id, t3.`name`
-        FROM `cms_column_subject` t1
-        JOIN `cms_column_cate_subject` t2 ON t1.`id` = t2.`subject_id`
-        JOIN `cms_column_category` t3 ON t2.`category_id` = t3.id
-        WHERE t1.`id` = #{id}
-          AND t1.`site_id` = 4
-          AND t1.deleted = 0
-        ORDER BY t3.`id`
-
-    </select>
 </mapper>

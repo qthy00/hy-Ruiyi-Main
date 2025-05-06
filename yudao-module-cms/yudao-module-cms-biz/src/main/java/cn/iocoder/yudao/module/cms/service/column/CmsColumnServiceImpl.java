@@ -13,6 +13,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
@@ -149,9 +150,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
         Long id = columnManager.getId();
         if (createReqVO.getSubjects() != null) {
-            //添加标签
-            List<CmsSubjectSimpleRespVO> subjects = createReqVO.getSubjects();
-            associatedCateSubject(subjects, id);
+            //添加科目
+            associatedCateSubject(createReqVO.getSubjects(), id);
         }
         // 返回
         return id;
@@ -282,11 +282,14 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
 
     private void associatedCateSubject(List<CmsSubjectSimpleRespVO> subjects, Long columnId) {
-        if (subjects != null && !subjects.isEmpty()) {
-            for (CmsSubjectSimpleRespVO subject : subjects) {
-                cmsSubjectService.createColumnSubjectAss(subject.getId(), columnId);
-            }
+        if (CollUtil.isEmpty(subjects)) {
+            return;
         }
+        List<Long> subjectIds = subjects.stream()
+                .map(CmsSubjectSimpleRespVO::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        cmsSubjectService.createColumnSubjectAss(subjectIds, columnId);
     }
 
     @Override
@@ -308,15 +311,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             parentCatalog.setChildCount(parentCatalog.getChildCount() - 1);
             cmsColumnMapper.updateById(parentCatalog);
         }
-        // 删除相关标签
-        cmsSubjectService.deleteAssociationByCateId(id);
         // 删除
         deleteObj.setUpdater(userId.toString());
         cmsColumnMapper.deleteById(deleteObj);
         catalogCache.delete(deleteObj);
-        // 更新父级栏目的子栏目ID合集
-        //String parentList = deleteObj.getParentList();
-        //updateColumnManagerSonList(extractIdsFromString(parentList));
+        cmsSubjectService.updateSubjectCategoryIds(id);
         // 删除后事件发布
         SpringUtil.publishEvent(new AfterCatalogDeleteEvent(this, deleteObj));
     }
@@ -885,16 +884,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
     @Override
-    public List<CmsSubjectRespVO> getSubjects(Long id, Long siteId) {
-        return cmsSubjectService.getSubjectsByCateId(id);
-    }
-
-    @Override
     public CmsColumnTagRespVO getColumnTagList(Long id, Long siteId) {
         CmsColumnDO column = cmsColumnMapper.selectOne(CmsColumnDO::getId, id, CmsColumnDO::getSiteId, siteId);
         CmsColumnTagRespVO respVO = BeanUtils.toBean(column, CmsColumnTagRespVO.class);
-        List<CmsSubjectRespVO> tagList = cmsSubjectService.getSubjectsByCateId(id);
-        respVO.setTagList(tagList);
+        List<CmsSubjectDO> tagList = cmsSubjectService.getSubjectsByCateId(id);
+        respVO.setTagList(BeanUtils.toBean(tagList, CmsSubjectRespVO.class));
         return respVO;
     }
 
@@ -1140,10 +1134,9 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         return SpringUtil.getBean(getClass());
     }
 
-
-
     @Override
     public void test() {
+
 
 
     }

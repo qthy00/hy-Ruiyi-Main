@@ -45,6 +45,6 @@ public class CmsSubjectRespVO {
     private List<CmsSubjectTreeVO> associatedCateTags;
 
     @Schema(description = "考试信息")
-    private CmsSubjectWithChapterVO.SubjectInfo info;
+    private CmsSubjectWithChapterVO.SubjectInfo properties;
 
 }

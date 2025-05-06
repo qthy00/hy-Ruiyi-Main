@@ -1,20 +1,25 @@
 package cn.iocoder.yudao.module.cms.service.content.question;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.dal.dao.BCmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.BCmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +51,8 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     private final BCmsQuestionMapper bQuestionMapper;
 
     private final CmsSubjectService cmsSubjectService;
+
+    private final CmsColumnService cmsColumnService;
 
     private final CmsQuestionAssignMapper cmsQuestionAssignMapper;
 
@@ -89,11 +96,16 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         for (CmsClassificationsReqVO vo : classifications) {
             //如果SubjectId不为空则检查是否为公共科目
             if (IdUtils.validate(vo.getSubjectId())) {
-                List<CmsSubjectTreeVO> categories = cmsSubjectService.selectAssociatedCate(vo.getSubjectId());
-                if (!CollectionUtils.isEmpty(categories)) {
-                    for (CmsSubjectTreeVO item : categories) {
+                CmsSubjectDO subjects = cmsSubjectService.getSubjects(vo.getSubjectId());
+                List<CmsColumnDO> list = cmsColumnService.selectListByQuery(
+                        new LambdaQueryWrapperX<CmsColumnDO>()
+                                .in(CmsColumnDO::getSiteId, subjects.getCategoryIds())
+                );
+
+                if (CollUtil.isNotEmpty(list)) {
+                    for (CmsColumnDO item : list) {
                         CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
-                        assignDO.setCategoryId(Long.valueOf(item.getId()));
+                        assignDO.setCategoryId(item.getId());
                         assignDO.setCategoryName(item.getName());
                         assignList.add(assignDO);
                     }

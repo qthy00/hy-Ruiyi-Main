@@ -2,12 +2,8 @@ package cn.iocoder.yudao.module.cms.controller.admin.subject.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
 import lombok.Data;
-import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
 import java.util.List;
-
-import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
 /**
  * @author Lilia
@@ -20,7 +16,7 @@ public class CmsSubjectWithChapterVO {
     private List<Long> subjectIds;
     private Long categoryId;
 
-    private List<Long> associatedCateIds;
+    private List<Long> categoryIds;
 
     private Long id;
     private String name;
@@ -32,14 +28,13 @@ public class CmsSubjectWithChapterVO {
 
     private List<CmsChapterSaveReqVO> chapters;
 
-    private SubjectInfo info;
-    private String properties;
+    private SubjectInfo properties;
 
     @Data
     public static class SubjectInfo {
 
         private String examTime;
-        private String registerTime;
+        private String[] registerTime;
         private List<Property> questionInfo;
         private Condition condition;
     }

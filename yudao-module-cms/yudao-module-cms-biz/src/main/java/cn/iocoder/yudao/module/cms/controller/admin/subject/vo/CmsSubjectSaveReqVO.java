@@ -18,6 +18,7 @@ public class CmsSubjectSaveReqVO {
 
     @Schema(description = "科目名")
     private String name;
+
     @Schema(description = "科目简称")
     private String aliasName;
 

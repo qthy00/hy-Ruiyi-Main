@@ -43,6 +43,8 @@ public interface ErrorCodeConstants {
     ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "该栏目不存在");
     ErrorCode COLUMN_MANAGER_ID_NOT_EXISTS = new ErrorCode(1_030_003_001, "缺乏栏目ID");
     ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(1_030_003_002, "栏目存在子栏目管理，无法删除");
+    ErrorCode COLUMN_MANAGER_EXITS_CONTENT = new ErrorCode(1_030_003_002, "栏目存在相关内容，无法删除，请先清理相关内容");
+    ErrorCode COLUMN_MANAGER_EXITS_SUBJECT = new ErrorCode(1_030_003_002, "栏目存在相关科目，无法删除，请先清理相关科目");
     ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(1_030_003_003,"父级栏目不存在");
     ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(1_030_003_004, "不能设置自己为父栏目管理");
     ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(1_030_003_005, "同级目录目下已经存在该栏目名称的栏目");
