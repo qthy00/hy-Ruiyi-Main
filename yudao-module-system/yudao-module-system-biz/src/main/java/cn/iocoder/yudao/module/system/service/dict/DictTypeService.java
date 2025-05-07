@@ -70,5 +70,5 @@ public interface DictTypeService {
      */
     List<DictTypeDO> getDictTypeList();
 
-    List<DictTypeDO> getDictTypeListByModule(Integer module);
+    List<DictTypeDO> getDictTypeListByModule(Integer module, Long siteId);
 }

@@ -1125,6 +1125,15 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
 
+    @Override
+    public Map<Long, CmsColumnDO> getCatalogMap(Set<Long> allCategoryIds) {
+        if (CollUtil.isEmpty(allCategoryIds)) {
+            return Collections.emptyMap();
+        }
+        List<CmsColumnDO> list = cmsColumnMapper.selectList(CmsColumnDO::getId, allCategoryIds);
+        return CollUtil.isEmpty(list) ? Collections.emptyMap() : list.stream().collect(Collectors.toMap(CmsColumnDO::getId, v -> v));
+    }
+
     /**
      * 获得自身的代理对象，解决 AOP 生效问题
      *
@@ -1140,5 +1149,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
 
     }
+
+
 
 }

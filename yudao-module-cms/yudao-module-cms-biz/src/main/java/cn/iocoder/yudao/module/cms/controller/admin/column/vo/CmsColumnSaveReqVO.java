@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
-import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;

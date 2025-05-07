@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

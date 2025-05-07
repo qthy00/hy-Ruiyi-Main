@@ -1,11 +1,11 @@
 package cn.iocoder.yudao.module.system.enums;
 
 import cn.iocoder.yudao.framework.common.core.ArrayValuable;
-import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * @author Lilia
@@ -16,8 +16,8 @@ import java.util.Arrays;
 @AllArgsConstructor
 public enum DictModuleEnum implements ArrayValuable<Integer> {
 
-    CMS(1, "是"),
-    CRM(2, "否");
+    CMS(1, "CMS模块"),
+    CRM(2, "CRM模块");
 
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(DictModuleEnum::getStatus).toArray(Integer[]::new);
 
@@ -36,12 +36,12 @@ public enum DictModuleEnum implements ArrayValuable<Integer> {
     }
 
 
-    public static boolean isEnable(Boolean status) {
-        return status;
+    public static boolean isCMS(Integer status) {
+        return Objects.equals(status, CMS.getStatus());
     }
 
-    public static boolean isDisable(Boolean status) {
-        return status;
+    public static boolean isCRM(Integer status) {
+        return Objects.equals(status, CRM.getStatus());
     }
 
 }

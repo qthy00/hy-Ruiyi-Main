@@ -10,7 +10,6 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Mapper
 public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
@@ -21,17 +20,27 @@ public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
                 .likeIfPresent(DictTypeDO::getType, reqVO.getType())
                 .eqIfPresent(DictTypeDO::getStatus, reqVO.getStatus())
                 .eqIfPresent(DictTypeDO::getModule, reqVO.getModule())
+                .inIfPresent(DictTypeDO::getSiteId, reqVO.getSiteId())
                 .betweenIfPresent(DictTypeDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(DictTypeDO::getId));
     }
 
-    default DictTypeDO selectByType(String type) {
-        return selectOne(DictTypeDO::getType, type);
+    default DictTypeDO selectByType(String type, Long siteId) {
+        return selectOne(new LambdaQueryWrapperX<DictTypeDO>()
+                .eqIfPresent(DictTypeDO::getType, type)
+                .eqIfPresent(DictTypeDO::getSiteId, siteId));
     }
 
-    default DictTypeDO selectByName(String name) {
-        return selectOne(DictTypeDO::getName, name);
+    default Long selectByNameAndType(Long id, String name, String type, Long siteId) {
+        return selectCount(new LambdaQueryWrapperX<DictTypeDO>()
+                .eqIfPresent(DictTypeDO::getSiteId, siteId)
+                .eqIfPresent(DictTypeDO::getId, id)
+                .and(q -> q
+                        .eq(DictTypeDO::getName, name)
+                        .or()
+                        .eq(DictTypeDO::getType, type)));
     }
+
 
     @Update("UPDATE system_dict_type SET deleted = 1, deleted_time = #{deletedTime} WHERE id = #{id}")
     void updateToDelete(@Param("id") Long id, @Param("deletedTime") LocalDateTime deletedTime);

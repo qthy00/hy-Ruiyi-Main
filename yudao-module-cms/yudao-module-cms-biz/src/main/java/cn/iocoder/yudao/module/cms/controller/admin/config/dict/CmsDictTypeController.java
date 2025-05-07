@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.config.dict;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeSimpleDTO;
 import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictTypePageDTO;
@@ -33,6 +34,8 @@ public class CmsDictTypeController {
     @Operation(summary = "创建字典类型")
     @PreAuthorize("@ss.hasPermission('cms:dict:create')")
     public CommonResult<Long> createDictType(@Valid @RequestBody DictTypeDTO createReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        createReqVO.setSiteId(siteId);
         createReqVO.setModule(DictModuleEnum.CMS.getStatus());
         Long dictTypeId = dictTypeApi.createDictType(createReqVO);
         return success(dictTypeId);
@@ -60,6 +63,10 @@ public class CmsDictTypeController {
     @Operation(summary = "获得字典类型的分页列表")
     @PreAuthorize("@ss.hasPermission('cms:dict:query')")
     public CommonResult<PageResult<DictTypeDTO>> pageDictTypes(@Valid DictTypePageDTO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        if (siteId != null) {
+            pageReqVO.setSiteId(List.of(siteId, 0L));
+        }
         pageReqVO.setModule(DictModuleEnum.CMS.getStatus());
         PageResult<DictTypeDTO> pageResult = dictTypeApi.getDictTypePage(pageReqVO);
         return success(pageResult);
@@ -77,7 +84,8 @@ public class CmsDictTypeController {
     @Operation(summary = "获得CMS模块字典类型列表", description = "包括开启 + 禁用的字典类型，主要用于前端的下拉选项")
     // 无需添加权限认证，因为前端全局都需要
     public CommonResult<List<DictTypeSimpleDTO>> getSimpleDictTypeList() {
-        return success(dictTypeApi.getDictTypeListByModule(DictModuleEnum.CMS.getStatus()));
+        Long siteId = ServletUtils.getCurrentSite();
+        return success(dictTypeApi.getDictTypeListByModule(DictModuleEnum.CMS.getStatus(), siteId));
     }
 
 }

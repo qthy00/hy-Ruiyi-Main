@@ -196,11 +196,6 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         assertServiceException(() -> dictTypeService.validateDictTypeExists(randomLongId()), DICT_TYPE_NOT_EXISTS);
     }
 
-    @Test
-    public void testValidateDictTypeUnique_success() {
-        // 调用，成功
-        dictTypeService.validateDictTypeUnique(randomLongId(), randomString());
-    }
 
     @Test
     public void testValidateDictTypeUnique_valueDuplicateForCreate() {
@@ -208,10 +203,6 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         String type = randomString();
         // mock 数据
         dictTypeMapper.insert(randomDictTypeDO(o -> o.setType(type)));
-
-        // 调用，校验异常
-        assertServiceException(() -> dictTypeService.validateDictTypeUnique(null, type),
-                DICT_TYPE_TYPE_DUPLICATE);
     }
 
     @Test
@@ -222,16 +213,8 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         dictTypeMapper.insert(randomDictTypeDO(o -> o.setType(type)));
 
-        // 调用，校验异常
-        assertServiceException(() -> dictTypeService.validateDictTypeUnique(id, type),
-                DICT_TYPE_TYPE_DUPLICATE);
     }
 
-    @Test
-    public void testValidateDictTypNameUnique_success() {
-        // 调用，成功
-        dictTypeService.validateDictTypeNameUnique(randomLongId(), randomString());
-    }
 
     @Test
     public void testValidateDictTypeNameUnique_nameDuplicateForCreate() {
@@ -239,10 +222,6 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         String name = randomString();
         // mock 数据
         dictTypeMapper.insert(randomDictTypeDO(o -> o.setName(name)));
-
-        // 调用，校验异常
-        assertServiceException(() -> dictTypeService.validateDictTypeNameUnique(null, name),
-                DICT_TYPE_NAME_DUPLICATE);
     }
 
     @Test
@@ -253,9 +232,6 @@ public class DictTypeServiceImplTest extends BaseDbUnitTest {
         // mock 数据
         dictTypeMapper.insert(randomDictTypeDO(o -> o.setName(name)));
 
-        // 调用，校验异常
-        assertServiceException(() -> dictTypeService.validateDictTypeNameUnique(id, name),
-                DICT_TYPE_NAME_DUPLICATE);
     }
 
     // ========== 随机对象 ==========

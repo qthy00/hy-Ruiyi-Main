@@ -30,5 +30,7 @@ public class DictTypeDTO {
 
     private LocalDateTime createTime;
 
+    private Long siteId;
+
 
 }

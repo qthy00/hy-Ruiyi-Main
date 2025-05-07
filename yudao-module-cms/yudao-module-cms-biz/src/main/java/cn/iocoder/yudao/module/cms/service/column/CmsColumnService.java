@@ -217,4 +217,6 @@ public interface CmsColumnService {
     void deleteByQuery(LambdaQueryWrapper<CmsColumnDO> query);
 
     void test();
+
+    Map<Long, CmsColumnDO> getCatalogMap(Set<Long> allCategoryIds);
 }

@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.system.service.dict;
 
-import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -41,12 +40,16 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @Override
     public DictTypeDO getDictType(Long id) {
-        return dictTypeMapper.selectById(id);
+        DictTypeDO dictType = dictTypeMapper.selectById(id);
+        if (dictType == null) {
+            throw exception(DICT_TYPE_NOT_EXISTS);
+        }
+        return dictType;
     }
 
     @Override
     public DictTypeDO getDictType(String type) {
-        return dictTypeMapper.selectByType(type);
+        return dictTypeMapper.selectByType(type, 0L);
     }
 
     @Override
@@ -54,11 +57,8 @@ public class DictTypeServiceImpl implements DictTypeService {
         // 插入字典类型
         DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
 
-        // 校验字典类型的名字的唯一性
-        validateDictTypeNameUnique(null, createReqVO.getName());
-        // 校验字典类型的类型的唯一性
-        validateDictTypeUnique(null, createReqVO.getType());
-
+        // 校验字典类型的名字和类型的唯一性
+        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType(), null);
 
         dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
         dictTypeMapper.insert(dictType);
@@ -69,26 +69,27 @@ public class DictTypeServiceImpl implements DictTypeService {
     public Long createDictType(DictTypeDTO createReqVO) {
         // 插入字典类型
         DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
-
-        // 校验字典类型的名字的唯一性
-        validateDictTypeNameUnique(null, createReqVO.getName());
-        // 校验字典类型的类型的唯一性
-        validateDictTypeUnique(null, createReqVO.getType());
+        // 校验字典类型的名字和类型的唯一性
+        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType(), createReqVO.getSiteId());
 
         dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
         dictTypeMapper.insert(dictType);
         return dictType.getId();
     }
 
+    private void validateDictTypeNameAndTypeUnique(Long id, String name, String type, Long siteId) {
+        Long count = dictTypeMapper.selectByNameAndType(id, name, type, siteId);
+        if(count > 0){
+            throw exception(DICT_TYPE_NAME_AND_TYPE_DUPLICATE);
+        }
+    }
+
     @Override
     public void updateDictType(DictTypeSaveReqVO updateReqVO) {
         // 校验自己存在
         validateDictTypeExists(updateReqVO.getId());
-        // 校验字典类型的名字的唯一性
-        validateDictTypeNameUnique(updateReqVO.getId(), updateReqVO.getName());
-        // 校验字典类型的类型的唯一性
-        validateDictTypeUnique(updateReqVO.getId(), updateReqVO.getType());
-
+        // 校验字典类型的名字和类型的唯一性
+        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType(), null);
         // 更新字典类型
         DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
         dictTypeMapper.updateById(updateObj);
@@ -98,11 +99,8 @@ public class DictTypeServiceImpl implements DictTypeService {
     public void updateDictType(DictTypeDTO updateReqVO) {
         // 校验自己存在
         validateDictTypeExists(updateReqVO.getId());
-        // 校验字典类型的名字的唯一性
-        validateDictTypeNameUnique(updateReqVO.getId(), updateReqVO.getName());
-        // 校验字典类型的类型的唯一性
-        validateDictTypeUnique(updateReqVO.getId(), updateReqVO.getType());
-
+        // 校验字典类型的名字和类型的唯一性
+        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType(), updateReqVO.getSiteId());
         // 更新字典类型
         DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
         dictTypeMapper.updateById(updateObj);
@@ -126,43 +124,12 @@ public class DictTypeServiceImpl implements DictTypeService {
     }
 
     @Override
-    public List<DictTypeDO> getDictTypeListByModule(Integer module) {
-        return dictTypeMapper.selectList(DictTypeDO::getModule, module);
+    public List<DictTypeDO> getDictTypeListByModule(Integer module, Long siteId) {
+        return dictTypeMapper.selectList(new LambdaQueryWrapperX<DictTypeDO>()
+                .eqIfPresent(DictTypeDO::getModule, module)
+                .eqIfPresent(DictTypeDO::getSiteId, siteId));
     }
 
-
-    @VisibleForTesting
-    void validateDictTypeNameUnique(Long id, String name) {
-        DictTypeDO dictType = dictTypeMapper.selectByName(name);
-        if (dictType == null) {
-            return;
-        }
-        // 如果 id 为空，说明不用比较是否为相同 id 的字典类型
-        if (id == null) {
-            throw exception(DICT_TYPE_NAME_DUPLICATE);
-        }
-        if (!dictType.getId().equals(id)) {
-            throw exception(DICT_TYPE_NAME_DUPLICATE);
-        }
-    }
-
-    @VisibleForTesting
-    void validateDictTypeUnique(Long id, String type) {
-        if (StrUtil.isEmpty(type)) {
-            return;
-        }
-        DictTypeDO dictType = dictTypeMapper.selectByType(type);
-        if (dictType == null) {
-            return;
-        }
-        // 如果 id 为空，说明不用比较是否为相同 id 的字典类型
-        if (id == null) {
-            throw exception(DICT_TYPE_TYPE_DUPLICATE);
-        }
-        if (!dictType.getId().equals(id)) {
-            throw exception(DICT_TYPE_TYPE_DUPLICATE);
-        }
-    }
 
     @VisibleForTesting
     DictTypeDO validateDictTypeExists(Long id) {

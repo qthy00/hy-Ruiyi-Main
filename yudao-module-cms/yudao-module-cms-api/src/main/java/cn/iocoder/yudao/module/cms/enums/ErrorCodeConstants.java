@@ -15,14 +15,7 @@ import cn.iocoder.yudao.framework.common.exception.ErrorCode;
 public interface ErrorCodeConstants {
 
     // ========== 系统配置 1_030_001_000 ==========
-    ErrorCode MODEL_RECORD_NOT_EXISTS = new ErrorCode(1_030_001_001, "记录不存在");
     ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1_030_001_003, "网站基础设置不存在");
-    ErrorCode DATA_TABLE_NOT_EXISTS = new ErrorCode(1_030_001_004, "数据表管理不存在");
-    ErrorCode DATA_TABLE_IMPORT_NULL = new ErrorCode(1_030_001_005, "导入的表不存在");
-    ErrorCode DATA_TABLE_IMPORT_COLUMNS_NULL = new ErrorCode(1_030_001_006, "导入的字段不存在");
-    ErrorCode DATA_TABLE_INFO_COMMENT_IS_NULL = new ErrorCode(1_030_001_007, "数据表的表注释未填写");
-    ErrorCode DATA_TABLE_INFO_COLUMN_COMMENT_IS_NULL = new ErrorCode(1_030_001_008, "数据表中的字段({})注释未填写");
-    ErrorCode DATA_TABLE_EXISTS = new ErrorCode(1_030_001_009, "表定义已经存在");
     ErrorCode SETTINGS_GROUP_NOT_EXISTS = new ErrorCode(1_030_001_010, "组合数据不存在");
     ErrorCode SETTINGS_GROUP_DATA_NOT_EXISTS = new ErrorCode(1_030_001_011, "组合数据详情不存在");
 
@@ -41,22 +34,14 @@ public interface ErrorCodeConstants {
 
     //========== 栏目配置 1_030_003_000 ==========
     ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "该栏目不存在");
-    ErrorCode COLUMN_MANAGER_ID_NOT_EXISTS = new ErrorCode(1_030_003_001, "缺乏栏目ID");
     ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(1_030_003_002, "栏目存在子栏目管理，无法删除");
-    ErrorCode COLUMN_MANAGER_EXITS_CONTENT = new ErrorCode(1_030_003_002, "栏目存在相关内容，无法删除，请先清理相关内容");
-    ErrorCode COLUMN_MANAGER_EXITS_SUBJECT = new ErrorCode(1_030_003_002, "栏目存在相关科目，无法删除，请先清理相关科目");
     ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(1_030_003_003,"父级栏目不存在");
-    ErrorCode COLUMN_MANAGER_PARENT_ERROR = new ErrorCode(1_030_003_004, "不能设置自己为父栏目管理");
-    ErrorCode COLUMN_MANAGER_CLASS_NAME_DUPLICATE = new ErrorCode(1_030_003_005, "同级目录目下已经存在该栏目名称的栏目");
-    ErrorCode COLUMN_MANAGER_PARENT_IS_CHILD = new ErrorCode(1_030_003_006, "不能设置自己的子栏目为父级");
     ErrorCode COLUMN_IMPORT_LIST_IS_EMPTY = new ErrorCode(1_030_003_007, "导入栏目数据不能为空！");
     ErrorCode COLUMN_CREATE_NAME_NOT_NULL = new ErrorCode(1_030_003_008, "栏目名称不能为空！");
     ErrorCode COLUMN_CREATE_PATH_NOT_NULL = new ErrorCode(1_030_003_009, "栏目路径不能为空！");
-    ErrorCode COLUMN_CREATE_TABLE_NAME_NOT_NULL = new ErrorCode(1_030_003_010, "栏目所属模型不能为空！");
     ErrorCode COLUMN_NAME_EXISTS = new ErrorCode(1_030_003_011, "已存在名为【{}】的栏目！");
     ErrorCode COLUMN_MANAGER_CLASS_PATH_DUPLICATE = new ErrorCode(1_030_003_012, "同级目录目下已经存在该栏目路径的栏目！");
     ErrorCode COLUMN_MANAGER_PARENT_IS_FINAL = new ErrorCode(1_030_003_013, "不能在终极栏目下添加子栏目！");
-    ErrorCode COLUMN_IS_NOT_SELECTED = new ErrorCode(1_030_003_014, "请先选择栏目");
     ErrorCode CATALOG_PATH_ROOT_ERROR = new ErrorCode(1_030_003_015, "栏目路径不能为空或为‘/’");
     ErrorCode COLUMN_MANAGER_ALIAS_OR_PATH_DUPLICATE = new ErrorCode(1_030_003_016, "栏目名称/别名/目录重复");
     ErrorCode CATALOG_MAX_TREE_LEVEL_ERROR = new ErrorCode(1_030_003_017, "栏目层级超出上限");
@@ -99,26 +84,13 @@ public interface ErrorCodeConstants {
 
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_051, "试题-待确认答案表（采集数据）不存在");
 
-    ErrorCode ARTICLE_NOT_EXISTS = new ErrorCode(1_030_004_101, "文章详情不存在");
     ErrorCode DUPLICATE_PAGE_FLAG = new ErrorCode(1_030_004_101, "标签分页属性`page`不能被多次设置为true。");
     ErrorCode PAGE_INDEX_OUT_OF_BOUNDS = new ErrorCode(1_030_004_101, "分页页码`{}`超出最大页码`{}`。");
-
-    ErrorCode AUDIO_NOT_EXISTS = new ErrorCode(1_030_004_201, "音频不存在");
-
-    ErrorCode VIDEO_NOT_EXISTS = new ErrorCode(1_030_004_301, "视频不存在");
-
-    ErrorCode IMAGE_NOT_EXISTS = new ErrorCode(1_030_004_401, "图片不存在");
-
 
     ErrorCode INVALID_ATTR_VALUE = new ErrorCode(1_030_004_201, "标签 <@{}> 属性值 `{}` = `{}` 数据错误。");
 
     // ========== 相关内容 1_030_004_300 ==========
-    ErrorCode CONTENT_RELA_NOT_EXISTS = new ErrorCode(1_030_004_801, "相关内容不存在");
-
-
     ErrorCode CONTENT_OP_LOG_NOT_EXISTS = new ErrorCode(1_030_004_901, "内容操作记录不存在");
-
-
 
 
 

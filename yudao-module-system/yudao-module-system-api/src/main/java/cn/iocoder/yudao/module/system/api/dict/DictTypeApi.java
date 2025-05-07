@@ -27,5 +27,5 @@ public interface DictTypeApi {
 
     DictTypeDTO getDictType(Long id);
 
-    List<DictTypeSimpleDTO> getDictTypeListByModule(Integer module);
+    List<DictTypeSimpleDTO> getDictTypeListByModule(Integer module, Long siteId);
 }

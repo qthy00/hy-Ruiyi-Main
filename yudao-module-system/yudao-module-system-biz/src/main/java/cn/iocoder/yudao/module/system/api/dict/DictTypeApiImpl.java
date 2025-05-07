@@ -54,8 +54,8 @@ public class DictTypeApiImpl implements DictTypeApi {
     }
 
     @Override
-    public List<DictTypeSimpleDTO> getDictTypeListByModule(Integer module) {
-        List<DictTypeDO> list = dictTypeService.getDictTypeListByModule(module);
+    public List<DictTypeSimpleDTO> getDictTypeListByModule(Integer module, Long siteId) {
+        List<DictTypeDO> list = dictTypeService.getDictTypeListByModule(module, siteId);
         return BeanUtils.toBean(list, DictTypeSimpleDTO.class);
     }
 }

@@ -28,13 +28,13 @@ public class AllowUploadFileType extends FixedConfig {
     public static final List<String> ALLOWED_UPLOAD_EXTENSION = List.of("bmp", "gif", "jpg", "jpeg", "png", "webp",
             "psd", "ai", "tif", "tiff", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "pdf", "fla", "swf", "js", "css",
             "shtml", "html", "htm", "txt", "ttf", "eot", "mp4", "avi", "rmvb", "mpg", "flv", "mpeg", "rm", "mov", "wmv",
-            "wmp", "mp3", "wma", "wav", "ogg", "rar", "zip", "gz", "bz2", "z", "iso", "cab", "jar");
+            "wmp", "mp3", "wma", "wav", "ogg", "rar", "zip", "gz", "bz2", "z", "iso", "cab", "jar", "md");
 
 
 
     public AllowUploadFileType() {
         super(ID, "CMS文件上传类型限制", StringUtils.EMPTY,
-                "默认支持：bmp,gif,jpg,jpeg,png,webp,psd,ai,tif,tiff,doc,docx,xls,xlsx,ppt,pptx,pdf,fla,swf,js,css,shtml,html,htm,txt,ttf,eot,mp4,avi,rmvb,mpg,flv,mpeg,rm,mov,wmv,wmp,mp3,wma,wav,ogg,rar,zip,gz,bz2,z,iso,cab,jar");
+                "默认支持：bmp,gif,jpg,jpeg,png,webp,psd,ai,tif,tiff,doc,docx,xls,xlsx,ppt,pptx,pdf,fla,swf,js,css,shtml,html,htm,txt,ttf,eot,mp4,avi,rmvb,mpg,flv,mpeg,rm,mov,wmv,wmp,mp3,wma,wav,ogg,rar,zip,gz,bz2,z,iso,cab,jar,md");
     }
 
     /**
@@ -50,14 +50,11 @@ public class AllowUploadFileType extends FixedConfig {
         if (ext.contains(".")) {
             ext = StringUtils.substringAfterLast(ext, ".");
         }
-        if (ALLOWED_UPLOAD_EXTENSION.contains(ext)) {
-            return true;
-        }
         String configValue = configApi.getConfigValueByKey(ID);
-        if (StringUtils.isBlank(configValue)) {
-            return false;
+        if (!StringUtils.isBlank(configValue)) {
+            return ArrayUtils.indexOf(ext, configValue.split(",")) > -1;
         }
-        return ArrayUtils.indexOf(ext, configValue.split(",")) > -1;
+        return ALLOWED_UPLOAD_EXTENSION.contains(ext);
     }
 
 }
