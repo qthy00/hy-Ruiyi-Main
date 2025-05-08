@@ -31,9 +31,8 @@ public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
                 .eqIfPresent(DictTypeDO::getSiteId, siteId));
     }
 
-    default Long selectByNameAndType(Long id, String name, String type, Long siteId) {
+    default Long selectByNameAndType(Long id, String name, String type) {
         return selectCount(new LambdaQueryWrapperX<DictTypeDO>()
-                .eqIfPresent(DictTypeDO::getSiteId, siteId)
                 .eqIfPresent(DictTypeDO::getId, id)
                 .and(q -> q
                         .eq(DictTypeDO::getName, name)

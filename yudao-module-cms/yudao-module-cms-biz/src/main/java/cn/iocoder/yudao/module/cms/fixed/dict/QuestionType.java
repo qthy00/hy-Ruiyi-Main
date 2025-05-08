@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.cms.fixed.dict;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
-import org.checkerframework.checker.units.qual.N;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

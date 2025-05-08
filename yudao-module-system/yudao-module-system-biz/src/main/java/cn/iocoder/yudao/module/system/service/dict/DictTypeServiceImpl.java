@@ -58,7 +58,7 @@ public class DictTypeServiceImpl implements DictTypeService {
         DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
 
         // 校验字典类型的名字和类型的唯一性
-        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType(), null);
+        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType());
 
         dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
         dictTypeMapper.insert(dictType);
@@ -70,15 +70,15 @@ public class DictTypeServiceImpl implements DictTypeService {
         // 插入字典类型
         DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
         // 校验字典类型的名字和类型的唯一性
-        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType(), createReqVO.getSiteId());
+        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType());
 
         dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
         dictTypeMapper.insert(dictType);
         return dictType.getId();
     }
 
-    private void validateDictTypeNameAndTypeUnique(Long id, String name, String type, Long siteId) {
-        Long count = dictTypeMapper.selectByNameAndType(id, name, type, siteId);
+    private void validateDictTypeNameAndTypeUnique(Long id, String name, String type) {
+        Long count = dictTypeMapper.selectByNameAndType(id, name, type);
         if(count > 0){
             throw exception(DICT_TYPE_NAME_AND_TYPE_DUPLICATE);
         }
@@ -89,7 +89,7 @@ public class DictTypeServiceImpl implements DictTypeService {
         // 校验自己存在
         validateDictTypeExists(updateReqVO.getId());
         // 校验字典类型的名字和类型的唯一性
-        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType(), null);
+        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType());
         // 更新字典类型
         DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
         dictTypeMapper.updateById(updateObj);
@@ -100,7 +100,7 @@ public class DictTypeServiceImpl implements DictTypeService {
         // 校验自己存在
         validateDictTypeExists(updateReqVO.getId());
         // 校验字典类型的名字和类型的唯一性
-        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType(), updateReqVO.getSiteId());
+        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType());
         // 更新字典类型
         DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
         dictTypeMapper.updateById(updateObj);
