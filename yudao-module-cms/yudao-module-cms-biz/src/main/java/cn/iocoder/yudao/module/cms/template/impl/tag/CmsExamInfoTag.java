@@ -236,7 +236,7 @@ public class CmsExamInfoTag extends AbstractListTag {
 
     private TagExamInfoVO buildTagExamInfoVO(CmsSubjectDO subject, Map<Long, CmsColumnDO> catalogMap) {
         TagExamInfoVO vo = new TagExamInfoVO();
-        vo.setSubject(subject.getName());
+        vo.setSubject(StringUtils.isNotBlank(subject.getAliasName()) ? subject.getAliasName() : subject.getName());
         // 设置考试名称
         Optional.ofNullable(subject.getCategoryIds())
                 .filter(CollUtil::isNotEmpty)
@@ -275,29 +275,20 @@ public class CmsExamInfoTag extends AbstractListTag {
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         LocalDateTime today = LocalDateTime.now();
 
-        // 只保留未来的记录
-        List<TagExamInfoVO> futureList = list.stream()
-                .filter(e -> {
-                    try {
-                        return e.getExamTime() != null &&
-                                LocalDateTime.parse(e.getExamTime(), inputFormatter).isAfter(today);
-                    } catch (DateTimeParseException ex) {
-                        return false;
-                    }
-                })
-                .toList();
-
         Boolean groupByName = MapUtils.getBoolean(attrs, ATTR_GROUP);
         if (!groupByName) {
             // 不分组：格式化所有未来时间后直接返回
-            return futureList.stream()
+            return list.stream()
                     .map(vo -> {
-                        LocalDateTime dateTime = LocalDateTime.parse(vo.getExamTime(), inputFormatter);
-                        vo.setExamTime(dateTime.format(outputFormatter));
+                        if(vo.getExamTime() != null){
+                            LocalDateTime dateTime = LocalDateTime.parse(vo.getExamTime(), inputFormatter);
+                            vo.setExamTime(dateTime.format(outputFormatter));
+                        }
                         return vo;
                     })
                     .collect(Collectors.toList());
         }
+
         // 分组：每个 name 取 examTime 最早的一条
         return list.stream()
                 .filter(e -> {

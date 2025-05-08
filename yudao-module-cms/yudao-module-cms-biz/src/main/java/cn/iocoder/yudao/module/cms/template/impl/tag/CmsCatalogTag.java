@@ -21,6 +21,7 @@ import freemarker.core.Environment;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.checkerframework.checker.units.qual.C;
 import org.springframework.stereotype.Component;
 
@@ -104,16 +105,16 @@ public class CmsCatalogTag extends AbstractListTag {
         } else if (CatalogTagLevel.isChild(level)) {
             q.eq(CmsColumnDO::getParentId, catalog.getId());
         } else if (CatalogTagLevel.isCurrentAndChild(level)) {
-            q.likeLeft(CmsColumnDO::getParentList, catalog.getParentList());
+            q.likeRight(CmsColumnDO::getParentList, catalog.getParentList());
         } else if (CatalogTagLevel.isLast(level)) {
-            q.eq(CmsColumnDO::getParentId, catalog.getId());
+            q.likeRight(CmsColumnDO::getParentList, catalog.getParentList());
             q.eq(CmsColumnDO::getIsLast, true);
         } else if (CatalogTagLevel.isSelf(level)) {
             q.eq(CmsColumnDO::getId, catalog.getId());
         }
 
         q.apply(StringUtils.isNotEmpty(condition), condition);
-        q.orderByAsc(CmsColumnDO::getMyOrder);
+        q.orderByAsc(CmsColumnDO::getId);
 
         TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
 
