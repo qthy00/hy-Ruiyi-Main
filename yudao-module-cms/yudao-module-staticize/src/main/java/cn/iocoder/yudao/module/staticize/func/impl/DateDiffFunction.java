@@ -22,6 +22,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
+import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
+
 /**
  * @author Lilia
  * @Description Freemarker模板自定义函数：日期格式化
@@ -70,7 +72,7 @@ public class DateDiffFunction extends AbstractFunc {
             }else {
                 // 尝试按常规格式解析
                 try {
-                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
                     targetDate = LocalDate.parse(value, formatter);
                 } catch (DateTimeParseException e) {
                     return "格式错误";
