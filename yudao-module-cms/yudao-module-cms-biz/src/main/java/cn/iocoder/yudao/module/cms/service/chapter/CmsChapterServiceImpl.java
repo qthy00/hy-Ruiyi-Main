@@ -11,6 +11,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
+import org.yaml.snakeyaml.events.Event;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -49,6 +51,9 @@ public class CmsChapterServiceImpl implements CmsChapterService {
 
     @Resource
     private CmsExamMapper cmsExamMapper;
+
+    @Resource
+    private CmsQuestionMapper questionMapper;
 
     @Resource
     private CmsSectionService cmsSectionService;
@@ -162,14 +167,13 @@ public class CmsChapterServiceImpl implements CmsChapterService {
                 .toList();
 
         // 批量获取题目数量
-        Map<Long, Object> chapterIdToTotalMap = cmsExamMapper.selectTotalCountByChapterIds(chapterIds);
-        Map<Long, Object> sectionIdToTotalMap = cmsExamMapper.selectTotalCountBySectionIds(sectionIds);
+        Map<Long, AppCmsChapterTotal> chapterIdToTotalMap = questionMapper.selectTotalCountByChapterIds(chapterIds);
+        Map<Long, AppCmsSectionTotal> sectionIdToTotalMap = questionMapper.selectTotalCountBySectionIds(sectionIds);
 
         // 按章节分组的小节
         List<AppCmsSectionRespVO> sectionResp = allSections.stream().map(section -> {
             AppCmsSectionRespVO sections = BeanUtils.toBean(section, AppCmsSectionRespVO.class);
-            Object obj = sectionIdToTotalMap.get(section.getId());
-            AppCmsSectionTotal object = BeanUtils.toBean(obj, AppCmsSectionTotal.class);
+            AppCmsSectionTotal object = sectionIdToTotalMap.get(section.getId());
             if (object != null) {
                 sections.setTotal(object.getTotal());
             } else {
@@ -185,8 +189,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
         return chapterList.stream()
                 .map(chapter -> {
                     AppCmsChapterRespVO respVO = BeanUtils.toBean(chapter, AppCmsChapterRespVO.class);
-                    Object obj = chapterIdToTotalMap.get(chapter.getId());
-                    AppCmsChapterTotal object = BeanUtils.toBean(obj, AppCmsChapterTotal.class);
+                    AppCmsChapterTotal object = chapterIdToTotalMap.get(chapter.getId());
                     if( object != null){
                         respVO.setTotal(object.getTotal());
                         respVO.setSectionList(sectionsByChapter.get(chapter.getId()));

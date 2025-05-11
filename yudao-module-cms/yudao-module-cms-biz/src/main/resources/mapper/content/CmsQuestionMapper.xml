@@ -12,4 +12,34 @@
         WHERE i.content_id = #{contentId}
 
     </select>
+
+
+    <!-- 查询多个章节的信息记录数 -->
+    <select id="selectTotalCountByChapterIds" resultType="cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal">
+        SELECT (iea.chapter_id + 0) AS chapterId, COUNT(*) AS total
+        FROM cms_models_question q
+        JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+        <if test="chapterIds != null and chapterIds.size() > 0">
+            WHERE iea.chapter_id IN
+            <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+                #{chapterId}
+            </foreach>
+        </if>
+        GROUP BY iea.chapter_id
+    </select>
+
+    <!-- 查询多个小节的信息记录数 -->
+    <select id="selectTotalCountBySectionIds" resultType="cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal">
+        SELECT (iea.section_id + 0) AS sectionId, COUNT(*) AS total
+        FROM cms_models_question q
+        JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+        <if test="sectionIds != null and sectionIds.size() > 0">
+            WHERE iea.section_id IN
+            <foreach collection="sectionIds" item="sectionId" open="(" separator="," close=")">
+                #{sectionId}
+            </foreach>
+        </if>
+        GROUP BY iea.section_id
+    </select>
+
 </mapper>

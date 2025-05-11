@@ -3,9 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.mysql.chapter;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnListReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
 

@@ -72,7 +72,7 @@ public class CmsExamInfoTag extends AbstractListTag {
         tagAttrs.add(new TagAttr(ATTR_CATALOG_ID, false, TagAttrDataType.INTEGER, ATTR_USAGE_CATALOG_ID));
         tagAttrs.add(new TagAttr(ATTR_CATALOG_ALIAS, false, TagAttrDataType.STRING, ATTR_USAGE_CATALOG_ALIAS));
         tagAttrs.add(new TagAttr(ATTR_LEVEL, false, TagAttrDataType.STRING, ATTR_USAGE_LEVEL,
-                CmsCatalogTag.CatalogTagLevel.toTagAttrOptions(), CmsCatalogTag.CatalogTagLevel.Current.name()));
+                CatalogTagLevel.toTagAttrOptions(), CatalogTagLevel.Current.name()));
         tagAttrs.add(new TagAttr(ATTR_GROUP, false, TagAttrDataType.BOOLEAN, "是否按栏目分组", Boolean.FALSE.toString()));
         return tagAttrs;
     }
@@ -216,16 +216,16 @@ public class CmsExamInfoTag extends AbstractListTag {
                 .ne(CmsColumnDO::getTagIgnore, YesOrNo.YES);
 
         if (catalog != null) {
-            if (CmsCatalogTag.CatalogTagLevel.isCurrent(level)) {
+            if (CatalogTagLevel.isCurrent(level)) {
                 q.eq(CmsColumnDO::getParentId, catalog.getParentId());
-            } else if (CmsCatalogTag.CatalogTagLevel.isChild(level)) {
+            } else if (CatalogTagLevel.isChild(level)) {
                 q.eq(CmsColumnDO::getParentId, catalog.getId());
-            } else if (CmsCatalogTag.CatalogTagLevel.isCurrentAndChild(level)) {
+            } else if (CatalogTagLevel.isCurrentAndChild(level)) {
                 q.likeLeft(CmsColumnDO::getParentList, catalog.getParentList());
-            } else if (CmsCatalogTag.CatalogTagLevel.isLast(level)) {
+            } else if (CatalogTagLevel.isLast(level)) {
                 q.eq(CmsColumnDO::getParentId, catalog.getId());
                 q.eq(CmsColumnDO::getIsLast, true);
-            } else if (CmsCatalogTag.CatalogTagLevel.isSelf(level)) {
+            } else if (CatalogTagLevel.isSelf(level)) {
                 q.eq(CmsColumnDO::getId, catalog.getId());
             }
         }
@@ -236,6 +236,7 @@ public class CmsExamInfoTag extends AbstractListTag {
 
     private TagExamInfoVO buildTagExamInfoVO(CmsSubjectDO subject, Map<Long, CmsColumnDO> catalogMap) {
         TagExamInfoVO vo = new TagExamInfoVO();
+        vo.setId(subject.getId());
         vo.setSubject(StringUtils.isNotBlank(subject.getAliasName()) ? subject.getAliasName() : subject.getName());
         // 设置考试名称
         Optional.ofNullable(subject.getCategoryIds())

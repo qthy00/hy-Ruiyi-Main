@@ -16,7 +16,8 @@ import java.util.List;
 @ToString(callSuper = true)
 public class TagExamInfoVO {
 
-
+    @Schema(description = "科目ID")
+    private Long id;
 
     @Schema(description = "考试名称")
     private String name;

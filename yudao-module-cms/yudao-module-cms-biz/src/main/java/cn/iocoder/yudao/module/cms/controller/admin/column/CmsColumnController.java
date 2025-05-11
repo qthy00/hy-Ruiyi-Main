@@ -356,7 +356,8 @@ public class CmsColumnController {
     @PreAuthorize("@ss.hasPermission('cms:column-manager:publish')")
     public CommonResult<String> publish(@Valid @RequestBody CmsPublishCatalogReqVO reqVO) {
         CmsColumnDO catalog = cmsColumnService.getCatalog(reqVO.getId());
-        if (!reqVO.getPublishChild() && !reqVO.getPublishDetail() && (!catalog.isStaticize() || !catalog.isVisible()
+        if (!reqVO.getPublishChild() && !reqVO.getPublishDetail() &&
+                (!catalog.isStaticize() || !catalog.isVisible()
                 || catalog.getCatalogType().equals(CatalogType_Link.ID))) {
             throw exception(CATALOG_CANNOT_PUBLISH);
         }
