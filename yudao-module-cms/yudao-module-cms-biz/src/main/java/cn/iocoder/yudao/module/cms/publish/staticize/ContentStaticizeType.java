@@ -88,15 +88,17 @@ public class ContentStaticizeType implements IStaticizeType {
     private void doContentStaticize(CmsContentDO content, String publishPipeCode) {
         CmsSiteDO site = siteService.getSite(content.getSiteId());
         CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
+        // 栏目未开启静态化，直接跳过
         if (!catalog.isStaticize()) {
             logger.warn("[ {} ]栏目设置不静态化[ {}#{} ]：{}", publishPipeCode, site.getName(),
                     catalog.getName(), content.getTitle());
-            return; // 不静态化直接跳过
+            return;
         }
+        // 标题内容不需要静态化
         if (content.isLinkContent()) {
             logger.warn("[ {} ]标题内容不需要静态化[ {}#{} ]：{}", publishPipeCode, site.getName(),
                     catalog.getName(), content.getTitle());
-            return; // 标题内容不需要静态化
+            return;
         }
         final String detailTemplate = getDetailTemplate(site, catalog, content, publishPipeCode);
         File templateFile = templateService.findTemplateFile(site, detailTemplate, publishPipeCode);
@@ -130,6 +132,7 @@ public class ContentStaticizeType implements IStaticizeType {
 
     private void setContentStaticPath(CmsSiteDO site, CmsColumnDO catalog, CmsContentDO content, TemplateContext context) {
         String siteRoot = SiteUtils.getSiteRoot(site, context.getPublishPipeCode());
+        // 静态路径（独立路径）不为空，则直接使用
         if (StringUtils.isNotBlank(content.getStaticPath())) {
             String dir = "";
             String filename = content.getStaticPath();
@@ -139,14 +142,17 @@ public class ContentStaticizeType implements IStaticizeType {
                 filename = filename.substring(index + 1);
             }
             context.setDirectory(siteRoot + dir);
-            context.setFirstFileName(filename);
             String name = filename;
-            String suffix = "";
+            String suffix;
             if (filename.contains(".")) {
                 int index = filename.lastIndexOf(".");
                 name = filename.substring(0, index);
                 suffix = filename.substring(index);
+            }else{
+                suffix = site.getStaticSuffix(context.getPublishPipeCode());
+                filename = name + StrUtils.DOT + suffix;
             }
+            context.setFirstFileName(filename);
             context.setOtherFileName(name + "_" + TemplateContext.PlaceHolder_PageNo + suffix);
         } else {
             IContentPathRule rule = ContentCoreUtils.getContentPathRule(catalog.getDetailNameRule());
@@ -207,15 +213,14 @@ public class ContentStaticizeType implements IStaticizeType {
     }
 
     private String getDetailTemplate(CmsSiteDO site, CmsColumnDO catalog, CmsContentDO content, String publishPipeCode) {
-        String detailTemplate = PublishPipeProp_ContentTemplate.getValue(publishPipeCode,
-                content.getPublishPipeProps());
+        String detailTemplate = PublishPipeProp_ContentTemplate.getValue(publishPipeCode, content.getPublishPipeProps());
         if (StringUtils.isEmpty(detailTemplate)) {
             // 无内容独立模板取栏目配置
             detailTemplate = publishPipeService.getPublishPipePropValue(
                     CmsPublishPipeProp.DetailTemplatePropPrefix + content.getContentType(), publishPipeCode,
                     catalog.getPublishPipeProps());
             if (StringUtils.isEmpty(detailTemplate)) {
-                // 无栏目配置去站点默认模板配置
+                // 无栏目配置取站点默认模板配置
                 detailTemplate = publishPipeService.getPublishPipePropValue(
                         CmsPublishPipeProp.DefaultDetailTemplatePropPrefix + content.getContentType(), publishPipeCode,
                         site.getPublishPipeProps());

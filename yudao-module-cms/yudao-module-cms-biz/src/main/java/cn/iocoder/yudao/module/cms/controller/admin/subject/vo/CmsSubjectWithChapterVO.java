@@ -34,6 +34,7 @@ public class CmsSubjectWithChapterVO {
     public static class SubjectInfo {
 
         private String examTime;
+        private String scoreTime;
         private String[] registerTime;
         private List<Property> questionInfo;
         private Condition condition;

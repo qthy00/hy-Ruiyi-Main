@@ -467,9 +467,11 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     @Override
     public void asyncPublishContent(IContent<?> content) {
         CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
+        // 栏目如果没有开启静态化，则不发布
         if (!catalog.isStaticize()) {
             return;
         }
+        // 如果没有发布通道，则不发布
         List<CmsPublishPipeDO> publishPipeCodes = publishPipeService.getPublishPipeList(content.getSiteId());
         if (publishPipeCodes.isEmpty()) {
             return;

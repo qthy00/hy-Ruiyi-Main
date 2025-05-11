@@ -19,6 +19,9 @@ public class TagExamInfoVO {
     @Schema(description = "科目ID")
     private Long id;
 
+    @Schema(description = "考试分类")
+    private String category;
+
     @Schema(description = "考试名称")
     private String name;
 
@@ -27,6 +30,9 @@ public class TagExamInfoVO {
 
     @Schema(description = "考试时间")
     private String examTime;
+
+    @Schema(description = "查分时间")
+    private String scoreTime;
 
     @Schema(description = "注册时间")
     private String[] registerTime;

@@ -239,16 +239,38 @@ public class CmsExamInfoTag extends AbstractListTag {
         vo.setId(subject.getId());
         vo.setSubject(StringUtils.isNotBlank(subject.getAliasName()) ? subject.getAliasName() : subject.getName());
         // 设置考试名称
-        Optional.ofNullable(subject.getCategoryIds())
-                .filter(CollUtil::isNotEmpty)
-                .map(ids -> catalogMap.get(ids.getFirst()))
-                .map(CmsColumnDO::getName)
-                .ifPresent(vo::setName);
+        //Optional.ofNullable(subject.getCategoryIds())
+        //        .filter(CollUtil::isNotEmpty)
+        //        .map(ids -> catalogMap.get(ids.getFirst()))
+        //        .map(CmsColumnDO::getName)
+        //        .ifPresent(vo::setName);
+
+        List<Long> categoryIds = subject.getCategoryIds();
+        if (CollUtil.isNotEmpty(categoryIds)) {
+            Long firstId = categoryIds.getFirst();
+            CmsColumnDO column = catalogMap.get(firstId);
+            if (column != null ) {
+                vo.setName(column.getName());
+
+                String parentList = column.getParentList();
+                if(StringUtils.isNotBlank(parentList)){
+                    String[] parentIds = parentList.split(":");
+                    if(parentIds.length > 1){
+                        Long parentId = Long.valueOf(parentIds[0]);
+                        CmsColumnDO parentColumn = catalogService.getCatalog(parentId);
+                        if(parentColumn != null){
+                            vo.setCategory(parentColumn.getName());
+                        }
+                    }
+                }
+            }
+        }
 
 
         // 设置考试属性
         Optional.ofNullable(subject.getProperties()).ifPresent(props -> {
             vo.setExamTime(props.getExamTime());
+            vo.setScoreTime(props.getScoreTime());
             vo.setRegisterTime(props.getRegisterTime());
             vo.setCondition(props.getCondition());
 
@@ -273,23 +295,13 @@ public class CmsExamInfoTag extends AbstractListTag {
 
     public static List<TagExamInfoVO> filterLatestByName(List<TagExamInfoVO> list, Map<String, String> attrs) {
         DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         LocalDateTime today = LocalDateTime.now();
 
         Boolean groupByName = MapUtils.getBoolean(attrs, ATTR_GROUP);
         if (!groupByName) {
-            // 不分组：格式化所有未来时间后直接返回
-            return list.stream()
-                    .map(vo -> {
-                        if(vo.getExamTime() != null){
-                            LocalDateTime dateTime = LocalDateTime.parse(vo.getExamTime(), inputFormatter);
-                            vo.setExamTime(dateTime.format(outputFormatter));
-                        }
-                        return vo;
-                    })
-                    .collect(Collectors.toList());
+            // 不分组
+            return list;
         }
-
         // 分组：每个 name 取 examTime 最早的一条
         return list.stream()
                 .filter(e -> {
@@ -304,14 +316,7 @@ public class CmsExamInfoTag extends AbstractListTag {
                         Collectors.collectingAndThen(
                                 Collectors.minBy(Comparator.comparing(e ->
                                         LocalDateTime.parse(e.getExamTime(), inputFormatter))),
-                                optional -> {
-                                    TagExamInfoVO vo = optional.orElse(null);
-                                    if (vo != null) {
-                                        LocalDateTime dateTime = LocalDateTime.parse(vo.getExamTime(), inputFormatter);
-                                        vo.setExamTime(dateTime.format(outputFormatter));
-                                    }
-                                    return vo;
-                                }
+                                optional -> optional.orElse(null)
                         )
                 ))
                 .values()
