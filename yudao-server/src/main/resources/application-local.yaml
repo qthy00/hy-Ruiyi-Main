@@ -324,7 +324,7 @@ qthy:
     base-url: /102/hyserver/spider/download # 爬虫文件存储的基础目录
     access-url: https://dd.qthy.cc # 爬虫文件的访问地址
   cms: # CMS配置
-    backend-url: https://localhost:38080/admin-api/  #后台访问地址
+    server: localhost  #后台访问地址
     resource-root: D:\\data\\cms\\   #资源根目录
     publish:
       strategy: ThreadPool
