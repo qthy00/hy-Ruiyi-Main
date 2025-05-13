@@ -18,6 +18,27 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @Data
 public class MemberUserBaseVO {
 
+    @Schema(description = "用户名")
+    private String userName;
+
+    @Schema(description = "个人主页封面图")
+    private String cover;
+
+    @Schema(description = "个性签名")
+    private String slogan;
+
+    @Schema(description = "个人简介")
+    private String description;
+
+    @Schema(description = "性别")
+    private Integer sex;
+
+    @Schema(description = "Email")
+    private String email;
+
+    @Schema(description = "所在地")
+    private Integer areaId;
+
     @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "15601691300")
     @NotNull(message = "手机号不能为空")
     private String mobile;
@@ -34,16 +55,11 @@ public class MemberUserBaseVO {
     @URL(message = "头像必须是 URL 格式")
     private String avatar;
 
-    @Schema(description = "用户昵称", example = "李四")
+    @Schema(description = "真实姓名", example = "李四")
     private String name;
 
-    @Schema(description = "用户性别", example = "1")
-    private Integer sex;
 
-    @Schema(description = "所在地编号", example = "4371")
-    private Long areaId;
-
-    @Schema(description = "所在地全程", example = "上海上海市普陀区")
+    @Schema(description = "所在地全名", example = "上海上海市普陀区")
     private String areaName;
 
     @Schema(description = "出生日期", example = "2023-03-12")

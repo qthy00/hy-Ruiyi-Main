@@ -80,6 +80,7 @@ public class DynamicsPageService {
             this.staticizeService.process(templateContext, response.getWriter());
             log.debug("动态模板解析，耗时：{} ms", System.currentTimeMillis() - s);
         } catch (Exception e) {
+            log.error("动态模板解析失败: {}", e.getMessage());
             this.catchException(errPageLink, response, e);
         }
     }

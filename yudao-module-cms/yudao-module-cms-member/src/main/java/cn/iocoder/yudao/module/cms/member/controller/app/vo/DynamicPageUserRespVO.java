@@ -23,6 +23,12 @@ public class DynamicPageUserRespVO extends MemberUserBaseVO {
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "23788")
     private Long id;
 
+    @Schema(description = "用户唯一码")
+    private String uid;
+
+    @Schema(description = "展示昵称")
+    private String displayName;
+
     @Schema(description = "注册 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "127.0.0.1")
     private String registerIp;
 
@@ -71,9 +77,9 @@ public class DynamicPageUserRespVO extends MemberUserBaseVO {
     @Schema(description = "钱包余额", example = "200")
     private Integer balance;
 
-    @Schema(description = "累计支出，单位分")
-    private Integer totalExpense;
+    @Schema(description = "累计支出")
+    private String totalExpense;
 
-    @Schema(description = "累计充值，单位分")
-    private Integer totalRecharge;
+    @Schema(description = "累计充值")
+    private String totalRecharge;
 }

@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.system.fixed;
 
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -9,9 +11,21 @@ import org.springframework.stereotype.Component;
  **/
 @Component(FixedConfig.BEAN_PREFIX + SiteApiUrl.ID)
 public class SiteApiUrl extends FixedConfig{
-    public static final String ID = "cms.site.api.url";
 
-    private static final String DEFAULT_VALUE = "http://localhost:38080/app-api/";
+    @Value("${qthy.cms.server}")
+    private String server;
+
+    @Value("${server.port}")
+    private String port;
+
+    public static String DEFAULT_VALUE;
+
+    @PostConstruct
+    public void init() {
+        DEFAULT_VALUE = "//" + server + ":" + port + "/app-api/";
+    }
+
+    public static final String ID = "cms.site.api.url";
 
     public SiteApiUrl() {
         super(ID, "站点API域名地址", DEFAULT_VALUE, null);
@@ -20,5 +34,4 @@ public class SiteApiUrl extends FixedConfig{
     public static String getValue() {
         return DEFAULT_VALUE;
     }
-
 }

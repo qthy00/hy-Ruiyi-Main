@@ -1,5 +1,10 @@
 package cn.iocoder.yudao.module.cms.utils;
 
+import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
+import cn.iocoder.yudao.framework.security.config.SecurityProperties;
+import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.fixed.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -8,6 +13,7 @@ import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
 import cn.iocoder.yudao.module.cms.service.property.impl.SiteApiUrlProperty;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
+import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import freemarker.core.Environment;
 import freemarker.template.TemplateHashModel;
 import freemarker.template.TemplateModel;
@@ -18,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author Lilia
@@ -112,6 +119,13 @@ public class TemplateUtils {
      * 模板变量：客户端类型，适用动态模板访问
      */
     public final static String TemplateVariable_ClientType = "ClientType";
+
+
+    private static final SecurityProperties securityProperties = SpringUtils.getBean(SecurityProperties.class);
+
+
+
+
 
     public static String evalPrefix(Environment env) throws TemplateModelException {
         return FreeMarkerUtils.evalStringVariable(env, TemplateVariable_Prefix);
@@ -256,16 +270,22 @@ public class TemplateUtils {
         if (StringUtils.isEmpty(url)) {
             return url;
         }
-        //SaTokenConfig config = StpAdminUtil.getStpLogic().getConfigOrGlobal();
-        //String token = StpAdminUtil.getTokenValue();
-        //if (StringUtils.isNotEmpty(config.getTokenPrefix())) {
-        //    token = config.getTokenPrefix() + " " + token;
-        //}
-        //if (url.contains("?")) {
-        //    return url + "&" + config.getTokenName() + "=" + token;
-        //}
-        //return url + "?" + config.getTokenName() + "=" + token;
-        return url;
+        String tokenName = securityProperties.getTokenHeader();
+        String tokenParameter = securityProperties.getTokenParameter();
+
+        String token = ServletUtils.getHeader(Objects.requireNonNull(ServletUtils.getRequest()), tokenName);
+        if (StrUtil.isEmpty(token)) {
+           token = ServletUtils.getParameters().get(tokenParameter);
+        }
+        if (StrUtil.isEmpty(token)) {
+            Map<String, String> paramMap = ServletUtils.getParamMap(ServletUtils.getRequest());
+            token = paramMap.get(tokenName);
+        }
+
+        if (url.contains("?")) {
+            return url + "&" + tokenName + "=" + token;
+        }
+        return url + "?" + tokenName + "=" + token;
     }
 
 

@@ -53,8 +53,8 @@ public class MemberDynamicPageInitData implements IDynamicPageInitData {
             DynamicPageUserRespVO userRespVO = BeanUtils.toBean(user, DynamicPageUserRespVO.class);
             PayWalletRespDTO wallet = payWalletApi.getWallet(memberId);
             userRespVO.setBalance(wallet.getBalance())
-                    .setTotalExpense(wallet.getTotalExpense())
-                    .setTotalRecharge(wallet.getTotalRecharge());
+                    .setTotalExpense(wallet.getTotalExpense()/100 + "")
+                    .setTotalRecharge(wallet.getTotalRecharge()/100  + "");
 
             context.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_USER, userRespVO);
             context.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX,

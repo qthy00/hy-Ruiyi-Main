@@ -174,6 +174,8 @@ public class CmsContentServiceImpl implements CmsContentService {
                 IContentPathRule rule = ContentCoreUtils.getContentPathRule(catalog.getDetailNameRule());
                 String path = Objects.isNull(rule) ? catalog.getClassUrl() : rule.getDirectory(site, catalog, content);
                 contentPath = path + content.getId() + "." + site.getStaticSuffix(publishPipeCode);
+            }else if(!contentPath.contains(".")){
+                contentPath = contentPath + "." + site.getStaticSuffix(publishPipeCode);
             }
             return site.getUrl(publishPipeCode) + contentPath;
         } else {

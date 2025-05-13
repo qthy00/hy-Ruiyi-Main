@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.fixed;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,14 +13,19 @@ import org.springframework.stereotype.Component;
 public class BackendContext extends FixedConfig {
 
     @Value("${qthy.cms.server}")
-    private static String server;
+    private String server;
 
     @Value("${server.port}")
-    private static String port;
+    private String port;
+
+    public static String DEFAULT_VALUE;
+
+    @PostConstruct
+    public void init() {
+        DEFAULT_VALUE = "//" + server + ":" + port + "/admin-api/";
+    }
 
     public static final String ID = "cms.backend.context";
-
-    private static final String DEFAULT_VALUE = "//" + server + ":" + port + "/admin-api/";
 
     public BackendContext() {
         super(ID, "后台访问地址", DEFAULT_VALUE, null);

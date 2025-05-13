@@ -19,6 +19,7 @@ import cn.iocoder.yudao.module.pay.api.wallet.dto.PayWalletRespDTO;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -90,10 +91,11 @@ public class AccountCenterDynamicPageType implements CmsDynamicPageTypeService {
         Long memberId = MapUtils.getLong(parameters, "memberId");
         MemberUserRespVO member = this.memberService.getRespUser(memberId);
         DynamicPageUserRespVO userRespVO = BeanUtils.toBean(member, DynamicPageUserRespVO.class);
+        userRespVO.setDisplayName(StringUtils.isNotEmpty(member.getNickname()) ? member.getNickname() : member.getUserName());
         PayWalletRespDTO wallet = payWalletApi.getWallet(memberId);
         userRespVO.setBalance(wallet.getBalance())
-                .setTotalExpense(wallet.getTotalExpense())
-                .setTotalRecharge(wallet.getTotalRecharge());
+                .setTotalExpense(wallet.getTotalExpense()/100 + "")
+                .setTotalRecharge(wallet.getTotalRecharge()/100 + "");
         templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_USER, userRespVO);
         templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX,
                 MemberUtils.getMemberResourcePrefix(templateContext.isPreview()));
