@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.template.impl.tag;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.TagVideoVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
@@ -69,7 +70,7 @@ public class CmsVideoTag extends AbstractListTag {
 
         LambdaQueryWrapper<CmsVideoDO> q = new LambdaQueryWrapper<CmsVideoDO>().eq(CmsVideoDO::getContentId, contentId);
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
-        q.apply(StrUtils.isNotEmpty(condition), condition);
+        q.apply(SafeConditionParser.isSafe(condition), condition);
         q.orderByAsc(CmsVideoDO::getSortFlag);
 
         Page<CmsVideoDO> pageResult = this.videoService.dao().page(new Page<>(pageIndex, size, page), q);

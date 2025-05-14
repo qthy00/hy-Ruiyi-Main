@@ -51,6 +51,24 @@ public class MemberAccountController {
         this.dynamicPageService.generateDynamicPage(AccountCenterDynamicPageType.TYPE,
                 siteId, publishPipeCode, preview, parameters, response);
     }
+
+
+    @GetMapping(AccountSettingDynamicPageType.REQUEST_PATH)
+    @Operation(summary = "会员设置页")
+    @PermitAll
+    public void accountSetting(@RequestParam Long sid,
+                               @RequestParam String pp,
+                               @RequestParam(required = false, defaultValue = "false") Boolean preview,
+                               HttpServletResponse response) throws IOException {
+
+        Map<String, String> parameters = ServletUtils.getParameters();
+        String requestURI = Objects.requireNonNull(ServletUtils.getRequest()).getRequestURI();
+        parameters.put("uri", requestURI);
+        String memberId = getMemberId();
+        parameters.put("memberId", memberId);
+        this.dynamicPageService.generateDynamicPage(AccountSettingDynamicPageType.TYPE,
+                sid, pp, preview, parameters, response);
+    }
     
     
     @GetMapping(MemberCenterDynamicPageType.REQUEST_PATH)
@@ -114,20 +132,7 @@ public class MemberAccountController {
     }
 
 
-    @GetMapping(AccountSettingDynamicPageType.REQUEST_PATH)
-    @Operation(summary = "会员设置页")
-    @PermitAll
-    public void accountSetting(@RequestParam Long sid,
-                               @RequestParam String pp,
-                               @RequestParam(required = false, defaultValue = "false") Boolean preview,
-                               HttpServletResponse response) throws IOException {
 
-        Map<String, String> parameters = ServletUtils.getParameters();
-        String memberId = getMemberId();
-        parameters.put("memberId", memberId);
-        this.dynamicPageService.generateDynamicPage(AccountSettingDynamicPageType.TYPE,
-                sid, pp, preview, parameters, response);
-    }
 
 
 

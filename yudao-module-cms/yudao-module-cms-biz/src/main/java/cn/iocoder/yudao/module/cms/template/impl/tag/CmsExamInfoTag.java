@@ -282,7 +282,7 @@ public class CmsExamInfoTag extends AbstractListTag {
                         TagExamInfoVO.Property newProp = new TagExamInfoVO.Property();
                         newProp.setCount(property.getCount());
                         newProp.setScore(property.getScore());
-                        newProp.setType(property.getType() != null ? QuestionType.getLabel(property.getType().toString()) : null);
+                        newProp.setType(property.getType() != null ? QuestionType.getLabel(property.getType()) : null);
                         return newProp;
                     })
                     .collect(Collectors.toList());

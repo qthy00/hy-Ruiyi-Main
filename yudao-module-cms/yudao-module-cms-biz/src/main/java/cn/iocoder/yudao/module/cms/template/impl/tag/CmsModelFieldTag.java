@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.template.impl.tag;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelFieldDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsModelFieldMapper;
@@ -65,7 +66,7 @@ public class CmsModelFieldTag extends AbstractListTag {
         LambdaQueryWrapper<CmsModelFieldDO> q = new LambdaQueryWrapper<>();
         q.eq(CmsModelFieldDO::getModelId, modelId);
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
-        q.apply(StrUtils.isNotEmpty(condition), condition);
+        q.apply(SafeConditionParser.isSafe(condition), condition);
         Page<CmsModelFieldDO> pageResult = this.modelFieldMapper.selectPage(new Page<>(pageIndex, size, page), q);
         return TagPageData.of(pageResult.getRecords(), pageResult.getTotal());
     }

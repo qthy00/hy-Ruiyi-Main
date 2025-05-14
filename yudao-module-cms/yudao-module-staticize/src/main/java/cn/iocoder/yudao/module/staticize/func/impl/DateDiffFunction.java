@@ -56,31 +56,37 @@ public class DateDiffFunction extends AbstractFunc {
         }
         LocalDate targetDate = null;
 
-        if (args[0] instanceof BeanModel model) {
-            Object obj = model.getWrappedObject();
+        switch (args[0]) {
+            case BeanModel model -> {
+                Object obj = model.getWrappedObject();
 
-            if (obj instanceof TemporalAccessor t) {
-                targetDate = LocalDate.from(t);
-            } else if (obj instanceof Date date) {
-                targetDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-            }
-        } else if (args[0] instanceof SimpleScalar s) {
-            String value = s.getAsString();
-            if (NumberUtils.isCreatable(value)) {
-                long millis = ObjectUtils.toLong(value);
-                targetDate = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate();
-            }else {
-                // 尝试按常规格式解析
-                try {
-                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
-                    targetDate = LocalDate.parse(value, formatter);
-                } catch (DateTimeParseException e) {
-                    return "格式错误";
+                if (obj instanceof TemporalAccessor t) {
+                    targetDate = LocalDate.from(t);
+                } else if (obj instanceof Date date) {
+                    targetDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
                 }
             }
-        } else if (args[0] instanceof SimpleNumber s) {
-            long millis = s.getAsNumber().longValue();
-            targetDate = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate();
+            case SimpleScalar s -> {
+                String value = s.getAsString();
+                if (NumberUtils.isCreatable(value)) {
+                    long millis = ObjectUtils.toLong(value);
+                    targetDate = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate();
+                } else {
+                    // 尝试按常规格式解析
+                    try {
+                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND);
+                        targetDate = LocalDate.parse(value, formatter);
+                    } catch (DateTimeParseException e) {
+                        return "格式错误";
+                    }
+                }
+            }
+            case SimpleNumber s -> {
+                long millis = s.getAsNumber().longValue();
+                targetDate = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate();
+            }
+            default -> {
+            }
         }
         if (targetDate == null) {
             return args[0].toString();

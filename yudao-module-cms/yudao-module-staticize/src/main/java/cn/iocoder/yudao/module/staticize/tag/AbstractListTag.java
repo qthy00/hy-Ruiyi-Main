@@ -25,7 +25,7 @@ import static cn.iocoder.yudao.module.staticize.enums.ErrorCodeConstants.FREEMAR
  **/
 public abstract class AbstractListTag extends AbstractTag{
 
-    static final int PAGE_SIZE = 10;
+    static final int PAGE_SIZE = 20;
 
     @Override
     public List<TagAttr> getTagAttrs() {

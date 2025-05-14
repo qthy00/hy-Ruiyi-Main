@@ -50,8 +50,8 @@ public class QuestionType extends FixedDictType {
     }
 
 
-    public static String getLabel(String value) {
-        return dictDataApi.getDictDataLabel(TYPE, Integer.valueOf(value));
+    public static String getLabel(Integer value) {
+        return dictDataApi.getDictDataLabel(TYPE, value);
     }
 }
 

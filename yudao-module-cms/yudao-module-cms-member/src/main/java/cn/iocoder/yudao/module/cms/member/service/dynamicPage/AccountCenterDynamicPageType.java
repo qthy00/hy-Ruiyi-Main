@@ -4,12 +4,10 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.member.controller.app.vo.DynamicPageUserRespVO;
 import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_AccountCenterTemplate;
-import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_MemberCenterTemplate;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserRespVO;
-import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
@@ -92,6 +90,7 @@ public class AccountCenterDynamicPageType implements CmsDynamicPageTypeService {
         MemberUserRespVO member = this.memberService.getRespUser(memberId);
         DynamicPageUserRespVO userRespVO = BeanUtils.toBean(member, DynamicPageUserRespVO.class);
         userRespVO.setDisplayName(StringUtils.isNotEmpty(member.getNickname()) ? member.getNickname() : member.getUserName());
+        userRespVO.setUserName(StringUtils.isNotEmpty(member.getUserName()) ? member.getNickname() : member.getUid());
         PayWalletRespDTO wallet = payWalletApi.getWallet(memberId);
         userRespVO.setBalance(wallet.getBalance())
                 .setTotalExpense(wallet.getTotalExpense()/100 + "")

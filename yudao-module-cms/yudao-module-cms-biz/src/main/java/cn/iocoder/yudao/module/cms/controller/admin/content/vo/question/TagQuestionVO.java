@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
 import java.util.Map;
 
 @Schema(description = "管理后台 - 题目 - 正常信息 Response VO")
@@ -22,10 +23,10 @@ public class TagQuestionVO extends TagBaseVO {
     private Long siteId;
 
     @Schema(description = "题目类型")
-    private Integer type;
+    private String type;
 
     @Schema(description = "来源类型")
-    private Integer sourceType;
+    private String sourceType;
 
     @Schema(description = "试题难度")
     private Integer difficulty;
@@ -51,18 +52,24 @@ public class TagQuestionVO extends TagBaseVO {
     @Schema(description = "正确次数")
     private Long correctNum;
 
-    @Schema(description = "父级ID")
-    private Long parentId;
-
-    @Schema(description = "所辖题目类型")
-    private Integer parentSonType;
-
-    @Schema(description = "子题顺序")
-    private Integer parentSonOrder;
-
     @Schema(description = "父题目")
     private String parentQuestion;
 
     @Schema(description = "题目年份")
     private Integer year;
+
+    @Schema(description = "子题目列表")
+    private List<TagChildVO> children;
+
+
+    @Data
+    public static class TagChildVO {
+        private Long id;
+        private Integer order;
+        private String type;
+        private String content;
+        private Map<String, String> options;
+        private String answer;
+        private String analysis;
+    }
 }
