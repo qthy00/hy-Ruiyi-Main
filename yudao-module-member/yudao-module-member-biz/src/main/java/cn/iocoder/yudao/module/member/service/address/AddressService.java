@@ -22,7 +22,7 @@ public interface AddressService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createAddress(Long userId, @Valid AppAddressCreateReqVO createReqVO);
+    MemberAddressDO createAddress(Long userId, @Valid AppAddressCreateReqVO createReqVO);
 
     /**
      * 更新用户收件地址
@@ -30,7 +30,7 @@ public interface AddressService {
      * @param userId 用户编号
      * @param updateReqVO 更新信息
      */
-    void updateAddress(Long userId, @Valid AppAddressUpdateReqVO updateReqVO);
+    MemberAddressDO updateAddress(Long userId, @Valid AppAddressUpdateReqVO updateReqVO);
 
     /**
      * 删除用户收件地址
@@ -64,4 +64,5 @@ public interface AddressService {
      */
     MemberAddressDO getDefaultUserAddress(Long userId);
 
+    void updateAddressDefault(Long userId, Long id);
 }

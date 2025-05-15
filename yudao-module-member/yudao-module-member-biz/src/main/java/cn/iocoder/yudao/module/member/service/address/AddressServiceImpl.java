@@ -30,11 +30,17 @@ public class AddressServiceImpl implements AddressService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long createAddress(Long userId, AppAddressCreateReqVO createReqVO) {
-        // 如果添加的是默认收件地址，则将原默认地址修改为非默认
-        if (Boolean.TRUE.equals(createReqVO.getDefaultStatus())) {
-            List<MemberAddressDO> addresses = memberAddressMapper.selectListByUserIdAndDefaulted(userId, true);
-            addresses.forEach(address -> memberAddressMapper.updateById(new MemberAddressDO().setId(address.getId()).setDefaultStatus(false)));
+    public MemberAddressDO createAddress(Long userId, AppAddressCreateReqVO createReqVO) {
+        // 如果是添加的第一个收件地址，则设置为默认收件地址
+        Long count = memberAddressMapper.selectCount(MemberAddressDO::getUserId, userId);
+        if (count == 0) {
+            createReqVO.setDefaultStatus(true);
+        }else{
+            // 如果添加的是默认收件地址，则将原默认地址修改为非默认
+            if (Boolean.TRUE.equals(createReqVO.getDefaultStatus())) {
+                List<MemberAddressDO> addresses = memberAddressMapper.selectListByUserIdAndDefaulted(userId, true);
+                addresses.forEach(address -> memberAddressMapper.updateById(new MemberAddressDO().setId(address.getId()).setDefaultStatus(false)));
+            }
         }
 
         // 插入
@@ -42,12 +48,12 @@ public class AddressServiceImpl implements AddressService {
         address.setUserId(userId);
         memberAddressMapper.insert(address);
         // 返回
-        return address.getId();
+        return address;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateAddress(Long userId, AppAddressUpdateReqVO updateReqVO) {
+    public MemberAddressDO updateAddress(Long userId, AppAddressUpdateReqVO updateReqVO) {
         // 校验存在,校验是否能够操作
         validAddressExists(userId, updateReqVO.getId());
 
@@ -61,14 +67,35 @@ public class AddressServiceImpl implements AddressService {
         // 更新
         MemberAddressDO updateObj = AddressConvert.INSTANCE.convert(updateReqVO);
         memberAddressMapper.updateById(updateObj);
+
+        return updateObj;
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateAddressDefault(Long userId, Long id) {
+        MemberAddressDO address = memberAddressMapper.selectOne(MemberAddressDO::getUserId, userId, MemberAddressDO::getDefaultStatus, true);
+        memberAddressMapper.updateById(new MemberAddressDO().setId(address.getId()).setDefaultStatus(false));
+        memberAddressMapper.updateById(new MemberAddressDO().setId(id).setDefaultStatus(true));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteAddress(Long userId, Long id) {
-        // 校验存在,校验是否能够操作
-        validAddressExists(userId, id);
+        MemberAddressDO addressDO = getAddress(userId, id);
+        if (addressDO == null) {
+            throw exception(ADDRESS_NOT_EXISTS);
+        }
         // 删除
         memberAddressMapper.deleteById(id);
+        // 如果是默认地址被删除，重新设置一个默认地址
+        if(Boolean.TRUE.equals(addressDO.getDefaultStatus())){
+            List<MemberAddressDO> addresses = memberAddressMapper.selectListByUserIdAndDefaulted(userId, null);
+            if(CollUtil.isNotEmpty(addresses)){
+                MemberAddressDO address = addresses.getFirst();
+                memberAddressMapper.updateById(new MemberAddressDO().setId(address.getId()).setDefaultStatus(true));
+            }
+        }
     }
 
     private void validAddressExists(Long userId, Long id) {
@@ -93,5 +120,7 @@ public class AddressServiceImpl implements AddressService {
         List<MemberAddressDO> addresses = memberAddressMapper.selectListByUserIdAndDefaulted(userId, true);
         return CollUtil.getFirst(addresses);
     }
+
+
 
 }

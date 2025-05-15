@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.member.convert.address;
 
+import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
 import cn.iocoder.yudao.framework.ip.core.utils.AreaUtils;
 import cn.iocoder.yudao.module.member.api.address.dto.MemberAddressRespDTO;
 import cn.iocoder.yudao.module.member.controller.admin.address.vo.AddressRespVO;
@@ -32,6 +33,7 @@ public interface AddressConvert {
     MemberAddressDO convert(AppAddressUpdateReqVO bean);
 
     @Mapping(source = "areaId", target = "areaName",  qualifiedByName = "convertAreaIdToAreaName")
+    @Mapping(source = "mobile", target = "mobile", qualifiedByName = "maskMobile")
     AppAddressRespVO convert(MemberAddressDO bean);
 
     List<AppAddressRespVO> convertList(List<MemberAddressDO> list);
@@ -41,6 +43,36 @@ public interface AddressConvert {
     @Named("convertAreaIdToAreaName")
     default String convertAreaIdToAreaName(Integer areaId) {
         return AreaUtils.format(areaId);
+    }
+
+    @Named("maskMobile")
+    default String maskMobile(String mobile) {
+        if (!ValidationUtils.isMobile(mobile)) {
+            return mobile;
+        }
+
+        // 去除国家码前缀，仅处理纯手机号部分
+        String prefix = "";
+        String pureMobile = mobile;
+
+        if (mobile.startsWith("+86")) {
+            prefix = "+86";
+            pureMobile = mobile.substring(3);
+        } else if (mobile.startsWith("0086")) {
+            prefix = "0086";
+            pureMobile = mobile.substring(4);
+        }
+
+        // 确保纯手机号部分是11位
+        if (pureMobile.length() != 11) {
+            return mobile; // 返回原始字符串，避免格式错误
+        }
+
+        // 构造脱敏手机号
+        return prefix +
+                pureMobile.substring(0, 3) +
+                "****" +
+                pureMobile.substring(7, 11);
     }
 
     List<AddressRespVO> convertList2(List<MemberAddressDO> list);

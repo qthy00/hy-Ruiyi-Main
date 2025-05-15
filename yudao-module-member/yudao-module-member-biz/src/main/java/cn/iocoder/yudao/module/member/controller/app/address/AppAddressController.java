@@ -31,14 +31,23 @@ public class AppAddressController {
 
     @PostMapping("/create")
     @Operation(summary = "创建用户收件地址")
-    public CommonResult<Long> createAddress(@Valid @RequestBody AppAddressCreateReqVO createReqVO) {
-        return success(addressService.createAddress(getLoginUserId(), createReqVO));
+    public CommonResult<AppAddressRespVO> createAddress(@Valid @RequestBody AppAddressCreateReqVO createReqVO) {
+        MemberAddressDO address = addressService.createAddress(getLoginUserId(), createReqVO);
+        return success(AddressConvert.INSTANCE.convert(address));
     }
 
-    @PutMapping("/update")
+    @PostMapping("/update")
     @Operation(summary = "更新用户收件地址")
-    public CommonResult<Boolean> updateAddress(@Valid @RequestBody AppAddressUpdateReqVO updateReqVO) {
-        addressService.updateAddress(getLoginUserId(), updateReqVO);
+    public CommonResult<AppAddressRespVO> updateAddress(@Valid @RequestBody AppAddressUpdateReqVO updateReqVO) {
+        MemberAddressDO address = addressService.updateAddress(getLoginUserId(), updateReqVO);
+        return success(AddressConvert.INSTANCE.convert(address));
+    }
+
+    @GetMapping("/update-default")
+    @Operation(summary = "设置默认地址")
+    @Parameter(name = "id", description = "编号", required = true)
+    public CommonResult<Boolean> updateAddressDefault(@RequestParam("id") Long id) {
+        addressService.updateAddressDefault(getLoginUserId(), id);
         return success(true);
     }
 

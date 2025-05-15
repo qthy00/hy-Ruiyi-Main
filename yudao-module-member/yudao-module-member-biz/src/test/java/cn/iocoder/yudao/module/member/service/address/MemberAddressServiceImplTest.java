@@ -38,11 +38,12 @@ public class MemberAddressServiceImplTest extends BaseDbUnitTest {
         AppAddressCreateReqVO reqVO = randomPojo(AppAddressCreateReqVO.class);
 
         // 调用
-        Long addressId = addressService.createAddress(randomLongId(), reqVO);
+        MemberAddressDO address1 = addressService.createAddress(randomLongId(), reqVO);
+
         // 断言
-        assertNotNull(addressId);
+        assertNotNull(address1);
         // 校验记录的属性是否正确
-        MemberAddressDO address = addressMapper.selectById(addressId);
+        MemberAddressDO address = addressMapper.selectById(address1.getId());
         assertPojoEquals(reqVO, address);
     }
 

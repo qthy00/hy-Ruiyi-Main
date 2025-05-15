@@ -79,4 +79,7 @@ public interface ErrorCodeConstants {
     ErrorCode MEMBER_VIP_NOT_EXISTS = new ErrorCode(1_004_016_001, "会员VIP管理不存在");
     ErrorCode MEMBER_VIP_TYPE_NOT_EXISTS = new ErrorCode(1_004_016_002, "会员VIP类型不存在");
 
+
+    ErrorCode MEMBER_SETTINGS_NOT_EXISTS = new ErrorCode(1_004_016_003, "会员设置配置不存在");
+
 }
