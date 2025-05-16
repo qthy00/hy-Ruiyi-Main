@@ -69,6 +69,24 @@ public class MemberAccountController {
         this.dynamicPageService.generateDynamicPage(AccountSettingDynamicPageType.TYPE,
                 sid, pp, preview, parameters, response);
     }
+
+    @GetMapping(AccountFavoriteDynamicPageType.REQUEST_PATH)
+    @Operation(summary = "会员收藏页")
+    @PermitAll
+    public void accountFavorite(@RequestParam Long sid,
+                                @RequestParam String pp,
+                                @RequestParam(required = false, defaultValue = "false") Boolean preview,
+                                HttpServletResponse response)
+            throws IOException {
+
+        Map<String, String> parameters = ServletUtils.getParameters();
+        String requestURI = Objects.requireNonNull(ServletUtils.getRequest()).getRequestURI();
+        parameters.put("uri", requestURI);
+        String memberId = getMemberId();
+        parameters.put("memberId", memberId);
+        this.dynamicPageService.generateDynamicPage(AccountFavoriteDynamicPageType.TYPE,
+                sid, pp, preview, parameters, response);
+    }
     
     
     @GetMapping(MemberCenterDynamicPageType.REQUEST_PATH)
@@ -136,7 +154,7 @@ public class MemberAccountController {
 
 
 
-    @GetMapping(AccountPasswordDynamicPageType.REQUEST_PATH)
+    @GetMapping(AccountSecurityDynamicPageType.REQUEST_PATH)
     @Operation(summary = "会员修改密码页")
     @PermitAll
     public void accountPassword(@RequestParam Long sid,
@@ -149,7 +167,7 @@ public class MemberAccountController {
         String memberId = getMemberId();
         parameters.put("memberId", memberId);
 
-        this.dynamicPageService.generateDynamicPage(AccountPasswordDynamicPageType.TYPE,
+        this.dynamicPageService.generateDynamicPage(AccountSecurityDynamicPageType.TYPE,
                 sid, pp, preview, parameters, response);
     }
 
@@ -170,6 +188,8 @@ public class MemberAccountController {
         this.dynamicPageService.generateDynamicPage(AccountBindEmailDynamicPageType.TYPE,
                 sid, pp, preview, parameters, response);
     }
+
+
 
 
     @GetMapping(AccountContributeDynamicPageType.REQUEST_PATH)

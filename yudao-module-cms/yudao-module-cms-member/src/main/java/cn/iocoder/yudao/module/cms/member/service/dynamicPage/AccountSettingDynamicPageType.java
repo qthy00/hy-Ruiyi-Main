@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.member.controller.app.vo.DynamicPageUserRespVO;
 import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_MemberSettingTemplate;
+import cn.iocoder.yudao.module.cms.member.utils.CmsMemberUtils;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 
@@ -87,18 +88,6 @@ public class AccountSettingDynamicPageType implements CmsDynamicPageTypeService 
 
     @Override
     public void initTemplateData(Map<String, String> parameters, TemplateContext templateContext) {
-        Long memberId = MapUtils.getLong(parameters, "memberId");
-        MemberUserRespVO member = this.memberService.getRespUser(memberId);
-        DynamicPageUserRespVO userRespVO = BeanUtils.toBean(member, DynamicPageUserRespVO.class);
-        userRespVO.setDisplayName(StringUtils.isNotEmpty(member.getNickname()) ? member.getNickname() : member.getUserName());
-        userRespVO.setUserName(StringUtils.isNotEmpty(member.getUserName()) ? member.getNickname() : member.getUid());
-        PayWalletRespDTO wallet = payWalletApi.getWallet(memberId);
-        userRespVO.setBalance(wallet.getBalance())
-                .setTotalExpense(wallet.getTotalExpense()/100 + "")
-                .setTotalRecharge(wallet.getTotalRecharge()/100 + "");
-        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_USER, userRespVO);
-        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX,
-                MemberUtils.getMemberResourcePrefix(templateContext.isPreview()));
-        templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, parameters);
+        CmsMemberUtils.initMemberTemplateData(parameters, templateContext, this.memberService, payWalletApi);
     }
 }

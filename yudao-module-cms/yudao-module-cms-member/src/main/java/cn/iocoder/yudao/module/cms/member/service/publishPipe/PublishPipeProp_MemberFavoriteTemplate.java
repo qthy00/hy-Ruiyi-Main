@@ -10,14 +10,15 @@ import java.util.Objects;
 
 /**
  * @author Lilia
- * @Description 会员修改密码页模板
- * @date 2025/3/8 02:45
+ * @Description 会员收藏页模板
+ * @date 2025/3/8 02:43
  **/
-@Component(CmsPublishPipeProp.BEAN_PREFIX + PublishPipeProp_MemberPasswordTemplate.KEY)
-public class PublishPipeProp_MemberPasswordTemplate implements CmsPublishPipeProp {
-    public static final String KEY = "memberPasswordTemplate";
+@Component(CmsPublishPipeProp.BEAN_PREFIX + PublishPipeProp_MemberFavoriteTemplate.KEY)
+public class PublishPipeProp_MemberFavoriteTemplate implements CmsPublishPipeProp {
 
-    static final String DEFAULT_VALUE = "account/account_password.template.html";
+    public static final String KEY = "memberFavoriteTemplate";
+
+    public static final String DEFAULT_VALUE = "account/account_favorite.template.html";
 
     @Override
     public String getKey() {
@@ -26,7 +27,7 @@ public class PublishPipeProp_MemberPasswordTemplate implements CmsPublishPipePro
 
     @Override
     public String getName() {
-        return "会员修改密码页模板";
+        return "会员收藏页模板";
     }
 
     @Override
@@ -46,4 +47,3 @@ public class PublishPipeProp_MemberPasswordTemplate implements CmsPublishPipePro
         return DEFAULT_VALUE;
     }
 }
-
