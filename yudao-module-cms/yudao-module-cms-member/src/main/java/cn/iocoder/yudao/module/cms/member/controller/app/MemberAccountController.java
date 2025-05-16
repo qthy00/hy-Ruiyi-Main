@@ -155,7 +155,7 @@ public class MemberAccountController {
 
 
     @GetMapping(AccountSecurityDynamicPageType.REQUEST_PATH)
-    @Operation(summary = "会员修改密码页")
+    @Operation(summary = "会员账户安全页")
     @PermitAll
     public void accountPassword(@RequestParam Long sid,
                                 @RequestParam String pp,
@@ -164,6 +164,8 @@ public class MemberAccountController {
             throws IOException {
 
         Map<String, String> parameters = ServletUtils.getParameters();
+        String requestURI = Objects.requireNonNull(ServletUtils.getRequest()).getRequestURI();
+        parameters.put("uri", requestURI);
         String memberId = getMemberId();
         parameters.put("memberId", memberId);
 
@@ -182,6 +184,8 @@ public class MemberAccountController {
             throws IOException {
 
         Map<String, String> parameters = ServletUtils.getParameters();
+        String requestURI = Objects.requireNonNull(ServletUtils.getRequest()).getRequestURI();
+        parameters.put("uri", requestURI);
         String memberId = getMemberId();
         parameters.put("memberId", memberId);
 
@@ -203,6 +207,8 @@ public class MemberAccountController {
             throws IOException {
 
         Map<String, String> parameters = ServletUtils.getParameters();
+        String requestURI = Objects.requireNonNull(ServletUtils.getRequest()).getRequestURI();
+        parameters.put("uri", requestURI);
         String memberId = getMemberId();
         parameters.put("memberId", memberId);
 

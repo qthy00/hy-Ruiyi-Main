@@ -304,7 +304,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
         // 初始化DynamicPageRequestMapping
         this.dynamicPageMapper.selectList().forEach(dynamicPage -> {
             dynamicPageHelper.updateCache(dynamicPage);
-
+            //System.out.println("Register dynamic page mapping: " + dynamicPage.getPath());
             this.registerDynamicPageMapping(dynamicPage);
         });
     }

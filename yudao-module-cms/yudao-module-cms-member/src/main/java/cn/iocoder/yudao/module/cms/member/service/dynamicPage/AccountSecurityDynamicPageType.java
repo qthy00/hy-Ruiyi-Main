@@ -82,7 +82,7 @@ public class AccountSecurityDynamicPageType implements CmsDynamicPageTypeService
     public void initTemplateData(Map<String, String> parameters, TemplateContext templateContext) {
         Long memberId = MapUtils.getLong(parameters, "memberId");
         MemberUserDO member = this.memberService.getUser(memberId);
-        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER, member);
+        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_USER, member);
         templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX,
                 MemberUtils.getMemberResourcePrefix(templateContext.isPreview()));
         templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, ServletUtils.getParameters());
