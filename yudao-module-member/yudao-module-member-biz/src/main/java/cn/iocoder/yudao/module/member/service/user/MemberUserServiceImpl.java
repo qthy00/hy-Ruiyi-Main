@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.member.controller.admin.deletion.vo.MemberDeletionSaveReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserRespVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserUpdateReqVO;
@@ -17,9 +18,11 @@ import cn.iocoder.yudao.module.member.convert.user.MemberUserConvert;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipTypeDO;
+import cn.iocoder.yudao.module.member.dal.mysql.deletion.MemberDeletionMapper;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
 import cn.iocoder.yudao.module.member.fixed.MemberVipType;
 import cn.iocoder.yudao.module.member.mq.producer.user.MemberUserProducer;
+import cn.iocoder.yudao.module.member.service.deletion.MemberDeletionService;
 import cn.iocoder.yudao.module.member.service.vip.MemberVipService;
 import cn.iocoder.yudao.module.member.service.vip.MemberVipTypeService;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
@@ -78,6 +81,10 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Resource
     private MemberVipTypeService vipTypeService;
+
+    @Resource
+    private MemberDeletionService deletionService;
+
 
     @Override
     public MemberUserDO getUserByMobile(String mobile) {
@@ -388,6 +395,23 @@ public class MemberUserServiceImpl implements MemberUserService {
         return true;
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUser(MemberDeletionSaveReqVO reqVO) {
+        // 校验用户
+        MemberUserDO user = validateUserExists(reqVO.getUserId());
+        // 校验密码
+        boolean passwordMatch = isPasswordMatch(reqVO.getPassword(), user.getPassword());
+        if (!passwordMatch) {
+            throw exception(AUTH_LOGIN_BAD_PASSWORD);
+        }
+        // 校验验证码
+        smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(user.getMobile()).setCode(reqVO.getCode())
+                .setScene(SmsSceneEnum.MEMBER_DELETION.getScene()).setUsedIp(getClientIP()));
+        memberUserMapper.deleteById(reqVO.getUserId());
+        // 记录注销日志
+        deletionService.createDeletion(reqVO);
+    }
 
 
     private static final String PREFIX = "hyid_";

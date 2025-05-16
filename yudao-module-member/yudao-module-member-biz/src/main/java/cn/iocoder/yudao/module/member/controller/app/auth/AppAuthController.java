@@ -12,10 +12,12 @@ import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
+import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.dto.MemberMenuVO;
 import cn.iocoder.yudao.module.member.service.auth.MemberAuthService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
+import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.member.utils.MemberUtils;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialWxJsapiSignatureRespDTO;
@@ -62,6 +64,8 @@ public class AppAuthController {
     private final MemberStatDataService memberStatDataService;
 
     private final TokenAuthenticationFilter authenticationFilter;
+
+    private final MemberUserService userService;
 
 
     @PermitAll
@@ -145,6 +149,7 @@ public class AppAuthController {
         authService.sendSmsCode(getLoginUserId(), reqVO);
         return success(true);
     }
+
 
     @PostMapping("/validate-sms-code")
     @Operation(summary = "校验手机验证码")

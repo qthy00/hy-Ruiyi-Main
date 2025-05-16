@@ -1,4 +1,5 @@
 package cn.iocoder.yudao.module.member.controller.app.address.vo;
+import cn.iocoder.yudao.framework.common.validation.Mobile;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
@@ -19,7 +20,7 @@ public class AppAddressBaseVO {
 
     @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "手机号不能为空")
-    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
+    @Mobile
     private String mobile;
 
     @Schema(description = "地区编号", requiredMode = Schema.RequiredMode.REQUIRED)

@@ -22,7 +22,7 @@ public interface ErrorCodeConstants {
     ErrorCode AUTH_MOBILE_USED = new ErrorCode(1_004_003_007, "手机号已经被使用");
     ErrorCode AUTH_NOT_LOGIN = new ErrorCode(401, "用户未登陆");
     ErrorCode AUTH_MISSING_UUID = new ErrorCode(1_004_003_008, "uuid不能为空");
-
+    ErrorCode AUTH_LOGIN_BAD_PASSWORD = new ErrorCode(1_004_003_000, "登录密码不正确");
     // ========== 用户收件地址 1-004-004-000 ==========
     ErrorCode ADDRESS_NOT_EXISTS = new ErrorCode(1_004_004_000, "用户收件地址不存在");
 
@@ -81,5 +81,7 @@ public interface ErrorCodeConstants {
 
 
     ErrorCode MEMBER_SETTINGS_NOT_EXISTS = new ErrorCode(1_004_016_003, "会员设置配置不存在");
+
+    ErrorCode MEMBER_DELETION_NOT_EXISTS = new ErrorCode(1_004_016_003, "会员注销记录不存在");
 
 }
