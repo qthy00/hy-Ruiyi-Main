@@ -3,9 +3,12 @@ package cn.iocoder.yudao.module.cms.api;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -13,6 +16,8 @@ import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * @author Lilia
@@ -24,6 +29,10 @@ import org.springframework.stereotype.Service;
 public class CmsContentApiImpl implements CmsContentApi {
 
     private final CmsContentService cmsContentService;
+
+    private final CmsArticleMapper articleMapper;
+
+
 
 
     @Override
@@ -44,6 +53,19 @@ public class CmsContentApiImpl implements CmsContentApi {
                         .eq(CmsContentDO::getStatus, status)
                         .eq(CmsContentDO::getCreator, userName)
         );
+    }
+
+    @Override
+    public List<CmsContentDTO> getContentListByCatalogId(Long catalogId) {
+        List<CmsContentDO> list = cmsContentService.selectListByQuery(new LambdaQueryWrapperX<CmsContentDO>()
+                .eq(CmsContentDO::getCatalogId, catalogId));
+        return BeanUtils.toBean(list,  CmsContentDTO.class);
+    }
+
+    @Override
+    public String getContentArticle(Long id) {
+        CmsArticleDO cmsArticleDO = articleMapper.selectOne(CmsArticleDO::getContentId, id);
+        return cmsArticleDO != null ? cmsArticleDO.getContentHtml() : "";
     }
 
 

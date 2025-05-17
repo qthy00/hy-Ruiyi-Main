@@ -82,6 +82,10 @@ public interface ErrorCodeConstants {
 
     ErrorCode MEMBER_SETTINGS_NOT_EXISTS = new ErrorCode(1_004_016_003, "会员设置配置不存在");
 
-    ErrorCode MEMBER_DELETION_NOT_EXISTS = new ErrorCode(1_004_016_003, "会员注销记录不存在");
+    ErrorCode MEMBER_DELETION_NOT_EXISTS = new ErrorCode(1_004_016_004, "会员注销记录不存在");
+
+    ErrorCode MEMBER_AGREEMENT_RECORD_NOT_EXISTS = new ErrorCode(1_004_016_005, "用户签署协议记录不存在");
+    ErrorCode MEMBER_AGREEMENT_RECORD_SIGNED = new ErrorCode(1_004_016_005, "该用户协议已签署");
+
 
 }

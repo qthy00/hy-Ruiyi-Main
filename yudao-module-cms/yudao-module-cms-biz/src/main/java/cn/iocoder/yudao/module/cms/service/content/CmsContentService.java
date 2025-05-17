@@ -60,7 +60,7 @@ public interface CmsContentService {
     String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview);
 
     PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query);
-
+    List<CmsContentDO> selectListByQuery(LambdaQueryWrapper<CmsContentDO> query);
 
     /**
      * 校验重复标题，存在重复标题返回true
@@ -89,7 +89,6 @@ public interface CmsContentService {
     void move(@Valid OpContentReqVO reqVO);
     void moveContent(CmsContentDO content, CmsColumnDO targetCatalog, AdminUserRespDTO operator);
 
-    PageResult<CmsContentDO> selectPage(PageParam pageParam, LambdaQueryWrapper<CmsContentDO> query);
     /**
      * 复制内容
      */

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.api;
 
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.api.catalog.CmsCatalogApi;
 import cn.iocoder.yudao.module.cms.api.catalog.dto.CmsCatalogDTO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -22,6 +23,12 @@ public class CmsCatalogApiImpl implements CmsCatalogApi {
     @Override
     public CmsCatalogDTO getCatalog(Long id) {
         CmsColumnDO catalog = cmsColumnService.getCatalog(id);
+        return BeanUtils.toBean(catalog, CmsCatalogDTO.class);
+    }
+
+    @Override
+    public CmsCatalogDTO getCatalogByAlias(String name) {
+        CmsColumnDO catalog = cmsColumnService.getCatalogByAlias(ServletUtils.getCurrentSite(), name);
         return BeanUtils.toBean(catalog, CmsCatalogDTO.class);
     }
 }

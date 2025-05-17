@@ -10,4 +10,6 @@ import cn.iocoder.yudao.module.cms.api.catalog.dto.CmsCatalogDTO;
 public interface CmsCatalogApi {
 
     CmsCatalogDTO getCatalog(Long id);
+
+    CmsCatalogDTO getCatalogByAlias(String name);
 }

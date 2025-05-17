@@ -192,6 +192,11 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     @Override
+    public List<CmsContentDO> selectListByQuery(LambdaQueryWrapper<CmsContentDO> query) {
+        return contentMapper.selectList(query);
+    }
+
+    @Override
     public boolean checkSameTitle(Long siteId, Long catalogId, Long contentId, String title) {
         CmsSiteDO site = this.siteService.getSite(siteId);
 
@@ -301,11 +306,6 @@ public class CmsContentServiceImpl implements CmsContentService {
         IContent<?> content = ct.loadContent(cmsContent);
         content.setOperator(operator);
         content.moveTo(toCatalog);
-    }
-
-    @Override
-    public PageResult<CmsContentDO> selectPage(PageParam pageParam, LambdaQueryWrapper<CmsContentDO> query) {
-        return contentMapper.selectPage(pageParam, query);
     }
 
     @Override

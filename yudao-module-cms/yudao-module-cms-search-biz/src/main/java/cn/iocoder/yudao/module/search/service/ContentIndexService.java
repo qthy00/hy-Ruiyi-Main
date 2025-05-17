@@ -163,7 +163,7 @@ public class ContentIndexService implements CommandLineRunner {
                             "正在重建栏目【" + catalog.getName() + "】内容索引");
                     AsyncTaskManager.checkInterrupt(); // 允许中断
                     PageParam pageParam = new PageParam().setPageNo(i+1).setPageSize((int) pageSize);
-                    PageResult<CmsContentDO> pageResult = contentService.selectPage(pageParam, queryWrapper);
+                    PageResult<CmsContentDO> pageResult = contentService.getContentPageByQuery(pageParam, queryWrapper);
                     batchContentDoc(site, catalog, pageResult.getList());
                 } catch (IOException e) {
                     log.error("Create es documents fail.", e);

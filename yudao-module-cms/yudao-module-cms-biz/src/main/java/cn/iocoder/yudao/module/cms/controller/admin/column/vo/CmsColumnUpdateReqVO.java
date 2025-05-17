@@ -68,6 +68,9 @@ public class CmsColumnUpdateReqVO {
     @Schema(description = "SEO标题")
     private String seoTitle;
 
+    @Schema(description = "排序")
+    private String myOrder;
+
     @Schema(description = "栏目发布通道数据")
     private List<CmsPublishPipePropVO> publishPipeData;
 

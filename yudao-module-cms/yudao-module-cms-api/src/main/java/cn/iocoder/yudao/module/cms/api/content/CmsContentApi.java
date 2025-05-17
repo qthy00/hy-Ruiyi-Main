@@ -1,5 +1,9 @@
 package cn.iocoder.yudao.module.cms.api.content;
 
+import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
+
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -13,4 +17,7 @@ public interface CmsContentApi {
     Long selectCountBySiteId(Integer contributorId, Long siteId, String userName, String status);
 
 
+    List<CmsContentDTO> getContentListByCatalogId(Long catalogId);
+
+    String getContentArticle(Long id);
 }
