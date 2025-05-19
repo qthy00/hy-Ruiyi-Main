@@ -53,4 +53,6 @@ public interface CmsFaqService {
     PageResult<CmsFaqDO> getFaqPage(CmsFaqPageReqVO pageReqVO);
 
     List<CmsFaqDO> getFaqCommonList();
+
+    void deleteFaqQuestion(Long siteId, String question, Integer category);
 }

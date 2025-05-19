@@ -16,7 +16,6 @@ public class CmsFaqSaveReqVO {
     private Long siteId;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
     private Integer status;
 
     @Schema(description = "问题标题")
@@ -31,7 +30,6 @@ public class CmsFaqSaveReqVO {
     private Integer category;
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "排序不能为空")
     private Integer sort;
 
 }

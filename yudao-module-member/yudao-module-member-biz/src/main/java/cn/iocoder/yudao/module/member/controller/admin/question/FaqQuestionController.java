@@ -16,6 +16,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 import cn.iocoder.yudao.module.member.controller.admin.question.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.question.FaqQuestionDO;
@@ -35,9 +36,22 @@ public class FaqQuestionController {
     @Operation(summary = "更新用户问题反馈")
     @PreAuthorize("@ss.hasPermission('member:faq-question:update')")
     public CommonResult<Boolean> updateFaqQuestion(@Valid @RequestBody FaqQuestionUpdateReqVO updateReqVO) {
+        Long userId = getLoginUserId();
+
+        updateReqVO.setRepliedBy(userId.toString());
         faqQuestionService.updateFaqQuestion(updateReqVO);
         return success(true);
     }
+
+    @PutMapping("/update-public")
+    @Operation(summary = "更新用户问题反馈")
+    @PreAuthorize("@ss.hasPermission('member:faq-question:update')")
+    public CommonResult<Boolean> updateFaqQuestionPublicStatus(@Valid @RequestBody FaqQuestionUpdatePublicReqVO updateReqVO) {
+
+        faqQuestionService.updateFaqQuestionPublicStatus(updateReqVO);
+        return success(true);
+    }
+
 
 
     @GetMapping("/get")

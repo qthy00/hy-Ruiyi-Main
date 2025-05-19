@@ -45,4 +45,5 @@ public interface FaqQuestionService {
      */
     PageResult<FaqQuestionDO> getFaqQuestionPage(FaqQuestionPageReqVO pageReqVO);
 
+    void updateFaqQuestionPublicStatus(@Valid FaqQuestionUpdatePublicReqVO updateReqVO);
 }

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.faq;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ public class CmsFaqServiceImpl implements CmsFaqService {
     public Long createFaq(CmsFaqSaveReqVO createReqVO) {
         // 插入
         CmsFaqDO faq = BeanUtils.toBean(createReqVO, CmsFaqDO.class);
+        faq.setId(IdUtils.getSnowflakeId());
         faqMapper.insert(faq);
         // 返回
         return faq.getId();
@@ -80,6 +82,18 @@ public class CmsFaqServiceImpl implements CmsFaqService {
                 .eq(CmsFaqDO::getSiteId, siteId)
                 .eq(CmsFaqDO::getStatus, 1)
                 .orderByDesc(CmsFaqDO::getSort, CmsFaqDO::getId));
+    }
+
+    @Override
+    public void deleteFaqQuestion(Long siteId, String question, Integer category) {
+        List<CmsFaqDO> list = faqMapper.selectList(new LambdaQueryWrapperX<CmsFaqDO>()
+                .eq(CmsFaqDO::getSiteId, siteId)
+                .eq(CmsFaqDO::getQuestion, question)
+                .eq(CmsFaqDO::getCategory, category));
+        List<Long> ids = list.stream().map(CmsFaqDO::getId).toList();
+        if(!list.isEmpty()){
+            faqMapper.deleteByIds(ids);
+        }
     }
 
 }

@@ -46,15 +46,6 @@ public class AppFaqQuestionController {
     }
 
 
-
-    @GetMapping("/get")
-    @Operation(summary = "获得用户问题反馈")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    public CommonResult<FaqQuestionRespVO> getFaqQuestion(@RequestParam("id") Long id) {
-        FaqQuestionDO faqQuestion = faqQuestionService.getFaqQuestion(id);
-        return success(BeanUtils.toBean(faqQuestion, FaqQuestionRespVO.class));
-    }
-
     @GetMapping("/page")
     @Operation(summary = "获得用户问题反馈分页")
     public CommonResult<PageResult<FaqQuestionRespVO>> getFaqQuestionPage(@Valid FaqQuestionPageReqVO pageReqVO) {
