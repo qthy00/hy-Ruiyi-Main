@@ -87,5 +87,6 @@ public interface ErrorCodeConstants {
     ErrorCode MEMBER_AGREEMENT_RECORD_NOT_EXISTS = new ErrorCode(1_004_016_005, "用户签署协议记录不存在");
     ErrorCode MEMBER_AGREEMENT_RECORD_SIGNED = new ErrorCode(1_004_016_005, "该用户协议已签署");
 
-
+    // ========== 用户问题反馈 1_004_017_000 ==========
+    ErrorCode MEMBER_FAQ_QUESTION_NOT_EXISTS = new ErrorCode(1_004_017_001, "用户问题反馈记录不存在");
 }

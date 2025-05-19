@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,6 +43,10 @@ public class AppDynamicPageController {
 	public void handleDynamicPageRequest(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		Map<String, String> parameters = ServletUtils.getParameters();
 		String token = ServletUtils.getCookie("Authorization");
+		String tenantId = ServletUtils.getCookie("Tenant-Id");
+		if(StringUtils.isNotEmpty(tenantId)){
+			TenantContextHolder.setTenantId(Long.valueOf(tenantId));
+		}
 		Integer userType = UserTypeEnum.MEMBER.getValue();
 		LoginUser loginUser = authenticationFilter.buildLoginUserByToken(token, userType);
 		if (loginUser != null) {

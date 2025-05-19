@@ -58,4 +58,10 @@ public class DictDataApiImpl implements DictDataApi {
         });
     }
 
+    @Override
+    public Map<String, String> getDictDataMap(String dictType) {
+        List<DictDataDO> list = dictDataService.getDictDataListByDictType(dictType);
+        return list.stream().collect(Collectors.toMap(DictDataDO::getValue, DictDataDO::getLabel));
+    }
+
 }

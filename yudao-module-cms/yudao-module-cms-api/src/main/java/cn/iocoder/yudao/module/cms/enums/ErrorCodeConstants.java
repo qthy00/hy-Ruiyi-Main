@@ -213,4 +213,7 @@ public interface ErrorCodeConstants {
 
     ErrorCode BAIDU_NOT_CONFIGURED = new ErrorCode(1_030_018_001, "Baidu push access secret not configured.");
 
+
+    // ========== 常见问题 1_030_019_000 ==========
+    ErrorCode FAQ_NOT_EXISTS = new ErrorCode(1_030_019_001, "该常见问题记录不存在");
 }
