@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.member.controller.admin.deletion.vo.MemberDeletio
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserRespVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserUpdateReqVO;
+import cn.iocoder.yudao.module.member.controller.app.auth.vo.AppRegisterReqVO;
 import cn.iocoder.yudao.module.member.controller.app.user.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 
@@ -29,6 +30,8 @@ public interface MemberUserService {
      * @return 用户对象
      */
     MemberUserDO getUserByMobile(String mobile);
+    MemberUserDO getUserByEmail(String email);
+    MemberUserDO getUserByUsername(String username);
 
     /**
      * 基于用户昵称，模糊匹配用户列表
@@ -64,7 +67,7 @@ public interface MemberUserService {
      * @return 用户对象
      */
     MemberUserDO createUser(String nickname, String avtar, String registerIp, Integer terminal);
-
+    void createUser(AppRegisterReqVO reqVO);
     /**
      * 更新用户的最后登陆信息
      *
@@ -114,6 +117,7 @@ public interface MemberUserService {
      * @param reqVO  请求信息
      */
     void updateUserMobile(Long userId, AppMemberUserUpdateMobileReqVO reqVO);
+
 
     /**
      * 【会员】修改手机，基于微信小程序的授权码
@@ -206,6 +210,7 @@ public interface MemberUserService {
 
 
     void deleteUser(@Valid MemberDeletionSaveReqVO reqVO);
+
 
 
 }

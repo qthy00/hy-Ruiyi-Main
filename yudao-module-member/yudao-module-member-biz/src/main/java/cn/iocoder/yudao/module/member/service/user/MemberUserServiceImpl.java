@@ -7,11 +7,14 @@ import cn.hutool.core.util.*;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.member.controller.admin.deletion.vo.MemberDeletionSaveReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserRespVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserUpdateReqVO;
+import cn.iocoder.yudao.module.member.controller.app.auth.vo.AppRegisterReqVO;
 import cn.iocoder.yudao.module.member.controller.app.user.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
 import cn.iocoder.yudao.module.member.convert.user.MemberUserConvert;
@@ -49,6 +52,7 @@ import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
 /**
@@ -92,6 +96,16 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     @Override
+    public MemberUserDO getUserByEmail(String email) {
+        return memberUserMapper.selectByEmail(email);
+    }
+
+    @Override
+    public MemberUserDO getUserByUsername(String username) {
+        return memberUserMapper.selectByUsername(username);
+    }
+
+    @Override
     public MemberUserDO getUserByUid(String uid) {
         return memberUserMapper.selectByUid(uid);
     }
@@ -130,6 +144,19 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Transactional(rollbackFor = Exception.class)
     public MemberUserDO createUser(String nickname, String avtar, String registerIp, Integer terminal) {
         return createUser(null, nickname, avtar, registerIp, terminal);
+    }
+
+    @Override
+    public void createUser(AppRegisterReqVO reqVO) {
+        MemberUserDO userDO = BeanUtils.toBean(reqVO, MemberUserDO.class);
+        userDO.setId(IdUtils.getSnowflakeId());
+        userDO.setUid(generateUID());
+        userDO.setRegisterIp(ServletUtils.getClientIP());
+        userDO.setRegisterTerminal(getTerminal());
+        userDO.setStatus(CommonStatusEnum.ENABLE.getStatus());
+        userDO.setNickname("用户" + RandomUtil.randomNumbers(6));
+
+        memberUserMapper.insert(userDO);
     }
 
     private MemberUserDO createUser(String mobile, String nickname, String avtar,

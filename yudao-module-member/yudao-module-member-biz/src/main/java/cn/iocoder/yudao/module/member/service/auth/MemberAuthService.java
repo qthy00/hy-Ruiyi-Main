@@ -85,4 +85,6 @@ public interface MemberAuthService {
      */
     AppAuthLoginRespVO refreshToken(String refreshToken);
 
+
+    void register(@Valid AppRegisterReqVO reqVO);
 }

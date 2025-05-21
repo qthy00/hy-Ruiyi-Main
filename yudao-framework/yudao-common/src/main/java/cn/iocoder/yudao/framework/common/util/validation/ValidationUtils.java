@@ -52,4 +52,8 @@ public class ValidationUtils {
         }
     }
 
+    public static boolean isEmail(String account) {
+        return StringUtils.hasText(account)
+                && account.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$");
+    }
 }

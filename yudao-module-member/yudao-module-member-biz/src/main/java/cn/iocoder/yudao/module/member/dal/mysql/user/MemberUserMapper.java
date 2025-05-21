@@ -27,6 +27,14 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
         return selectOne(MemberUserDO::getMobile, mobile);
     }
 
+    default MemberUserDO selectByEmail(String email) {
+        return selectOne(MemberUserDO::getEmail, email);
+    }
+
+    default MemberUserDO selectByUsername(String username) {
+        return selectOne(MemberUserDO::getUserName, username);
+    }
+
     default MemberUserDO selectByUid(String uid){
         return selectOne(MemberUserDO::getUid, uid);
     }

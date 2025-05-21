@@ -18,21 +18,18 @@ import cn.iocoder.yudao.module.member.dto.MemberMenuVO;
 import cn.iocoder.yudao.module.member.service.auth.MemberAuthService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
-import cn.iocoder.yudao.module.member.utils.MemberUtils;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialWxJsapiSignatureRespDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.ServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -66,6 +63,33 @@ public class AppAuthController {
     private final TokenAuthenticationFilter authenticationFilter;
 
     private final MemberUserService userService;
+
+
+    @PermitAll
+    @GetMapping("/check-username")
+    @Operation(summary = "检查用户名是否被占用")
+    @Parameter(name = "username", description = "用户名", required = true)
+    public CommonResult<Boolean> checkUsername(@RequestParam(value = "username") String username) {
+        MemberUserDO user = userService.getUserByUsername(username);
+        if (user != null) {
+            return error(1_004_404_001, "用户名：[" + username + "] 已被占用");
+        }
+        return success(true);
+    }
+
+    @PermitAll
+    @GetMapping("/check-phone")
+    @Operation(summary = "检查手机号是否已注册")
+    @Parameter(name = "phone", description = "手机号", required = true)
+    public CommonResult<Boolean> checkPhone(@RequestParam(value = "phone") String phone) {
+        MemberUserDO user = userService.getUserByMobile(phone);
+        if (user != null) {
+            return error(1_004_404_002, "手机号：[" + phone + "] 已注册，可直接用该手机号登录");
+        }
+        return success(true);
+    }
+
+
 
 
     @PermitAll
@@ -103,10 +127,19 @@ public class AppAuthController {
     }
 
 
+    @PostMapping("/register")
+    @Operation(summary = "用户注册")
+    @PermitAll
+    public CommonResult<Boolean> register(@RequestBody @Valid AppRegisterReqVO reqVO) {
+        authService.register(reqVO);
+        return success(true);
+    }
+
+
 
 
     @PostMapping("/login")
-    @Operation(summary = "使用手机 + 密码登录")
+    @Operation(summary = "使用账户 + 密码登录")
     @PermitAll
     public CommonResult<AppAuthLoginRespVO> login(@RequestBody @Valid AppAuthLoginReqVO reqVO) {
         return success(authService.login(reqVO));
