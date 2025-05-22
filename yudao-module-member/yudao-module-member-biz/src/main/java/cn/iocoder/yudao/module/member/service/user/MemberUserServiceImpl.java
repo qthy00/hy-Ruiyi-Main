@@ -23,6 +23,7 @@ import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipTypeDO;
 import cn.iocoder.yudao.module.member.dal.mysql.deletion.MemberDeletionMapper;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
+import cn.iocoder.yudao.module.member.dal.redis.MemberLoginFailDAO;
 import cn.iocoder.yudao.module.member.dal.redis.MemberLoginIpDAO;
 import cn.iocoder.yudao.module.member.fixed.MemberVipType;
 import cn.iocoder.yudao.module.member.mq.producer.user.MemberUserProducer;
@@ -38,6 +39,7 @@ import cn.iocoder.yudao.module.system.api.social.dto.SocialWxPhoneNumberInfoResp
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.checkerframework.checker.units.qual.K;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -93,6 +95,9 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Resource
     private MemberLoginIpDAO memberLoginIpDAO;
+
+    @Resource
+    private MemberLoginFailDAO memberLoginFailDAO;
 
 
     @Override
@@ -293,13 +298,25 @@ public class MemberUserServiceImpl implements MemberUserService {
         MemberUserDO user = validateUserExists(userId);
         // IP频繁访问检测
         memberLoginIpDAO.validateLoginIp(user.getId(), null);
-        // 校验验证码
-        smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(user.getMobile()).setCode(reqVO.getCode())
-                .setScene(SmsSceneEnum.MEMBER_UPDATE_PASSWORD.getScene()).setUsedIp(getClientIP()));
+        // 用手机验证码修改密码
+        if(StringUtils.isNotEmpty(reqVO.getCode())){
+            // 校验验证码
+            smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(user.getMobile()).setCode(reqVO.getCode())
+                    .setScene(SmsSceneEnum.MEMBER_UPDATE_PASSWORD.getScene()).setUsedIp(getClientIP()));
+        }
+        // 用旧密码修改密码
+        if(StringUtils.isNotEmpty(reqVO.getOldPassword())){
+            // 校验旧密码
+            if (!isPasswordMatch(reqVO.getOldPassword(), user.getPassword())) {
+                throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
+            }
+        }
 
         // 更新用户密码
+        //memberUserMapper.updateById(MemberUserDO.builder().id(userId)
+        //        .password(passwordEncoder.encode(reqVO.getPassword())).build());
         memberUserMapper.updateById(MemberUserDO.builder().id(userId)
-                .password(passwordEncoder.encode(reqVO.getPassword())).build());
+                .password(reqVO.getPassword()).build());
     }
 
 

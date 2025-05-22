@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.member.service.securityScoreConfig;
 
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
+import cn.iocoder.yudao.framework.common.util.number.NumberUtils;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.AppSecurityScoreRespVO;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.MemberSecurityInfo;
 import cn.iocoder.yudao.module.member.dal.dataobject.securityScoreConfig.SecurityScoreConfigDO;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Lilia
@@ -39,12 +41,15 @@ public class SecurityScoreService {
 
         for (SecurityScoreConfigDO config : configs) {
             boolean enabled = evaluateStatusByCode(config.getCode(), info);
+            String[] keyValues = getKeyValues(config.getCode(), info);
             int itemScore = enabled ? config.getScore() : 0;
 
             AppSecurityScoreRespVO.SecurityItemStatus item = new AppSecurityScoreRespVO.SecurityItemStatus();
             item.setItem(config.getName());
             item.setScore(itemScore);
             item.setEnabled(enabled);
+            item.setKey(keyValues[0]);
+            item.setValue(keyValues[1]);
             list.add(item);
 
             total += itemScore;
@@ -72,6 +77,17 @@ public class SecurityScoreService {
         };
     }
 
+    private String[] getKeyValues(String code, MemberSecurityInfo info) {
+        String[] keyValues = new String[2];
+        return switch (code) {
+            case "BIND_MOBILE" -> new String[]{"mobile", NumberUtils.maskMobile(info.getMobile())};
+            case "BIND_EMAIL" -> new String[]{"email", NumberUtils.maskEmail(info.getEmail())};
+            case "REAL_NAME" -> new String[]{"realName", String.valueOf(info.isRealNameVerified())};
+            default -> keyValues;
+        };
+
+    }
+
     private boolean isNoRiskBehavior(Long userId) {
         // 查询高风险事件表
         boolean hasRiskEvent = userRiskEventApi.hasRecentHighRiskEvent(userId, 30);
@@ -85,8 +101,8 @@ public class SecurityScoreService {
     }
 
     private String getLevel(int score) {
-        if (score >= 90) return "高";
-        if (score >= 60) return "中";
+        if (score >= 90) return "优秀";
+        if (score >= 60) return "良好";
         return "低";
     }
 }
