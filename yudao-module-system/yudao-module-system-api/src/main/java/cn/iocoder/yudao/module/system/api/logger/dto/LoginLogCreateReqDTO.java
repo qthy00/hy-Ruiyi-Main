@@ -59,4 +59,13 @@ public class LoginLogCreateReqDTO {
      */
     private String userAgent;
 
+    /**
+     * 登录地点
+     */
+    private String ipRegion;
+    /**
+     * 登录设备ID
+     */
+    private String deviceId;
+
 }

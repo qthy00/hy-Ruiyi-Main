@@ -4,6 +4,8 @@ import cn.iocoder.yudao.module.member.controller.admin.device.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.device.DeviceManagerDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
+import java.util.List;
+
 /**
  * 用户登录设备 Service 接口
  *
@@ -36,4 +38,6 @@ public interface DeviceManagerService {
     PageResult<DeviceManagerDO> getDeviceManagerPage(DeviceManagerPageReqVO pageReqVO);
 
     void recordDeviceInfo(Long userId);
+
+    List<DeviceManagerDO> getDeviceByUserId(Long userId);
 }

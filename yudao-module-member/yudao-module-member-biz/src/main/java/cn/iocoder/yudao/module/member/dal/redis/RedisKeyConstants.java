@@ -12,5 +12,19 @@ public interface RedisKeyConstants {
      * KEY 格式：cms:member:{memberId}
      * VALUE 数据格式
      */
-    String MEMBER_USER = "cms:member:%s";
+    String MEMBER_USER = "member:%s";
+
+    /**
+     * 会员登录失败计数
+     * KEY 格式：member:login:fail:{userId}
+     * VALUE 数据格式
+     */
+    String MEMBER_LOGIN_FAIL = "member:login:fail:%s";
+
+    /**
+     * 会员登录IP计数
+     * KEY 格式：member:login:ip:{userId}
+     * VALUE 数据格式
+     */
+    String MEMBER_LOGIN_IP = "member:login:ip:%s";
 }

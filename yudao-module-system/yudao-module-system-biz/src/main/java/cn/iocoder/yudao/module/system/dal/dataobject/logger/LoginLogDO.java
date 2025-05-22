@@ -65,6 +65,14 @@ public class LoginLogDO extends BaseDO {
      */
     private String userIp;
     /**
+     * 登录地点
+     */
+    private String ipRegion;
+    /**
+     * 登录设备ID
+     */
+    private String deviceId;
+    /**
      * 浏览器 UA
      */
     private String userAgent;

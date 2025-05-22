@@ -1,24 +1,30 @@
 package cn.iocoder.yudao.module.member.service.auth;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.TerminalEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
+import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
-import cn.iocoder.yudao.module.member.dal.dataobject.settings.MemberSettingsDO;
+import cn.iocoder.yudao.module.member.dal.dataobject.device.DeviceManagerDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
+import cn.iocoder.yudao.module.member.dal.redis.MemberLoginFailDAO;
+import cn.iocoder.yudao.module.member.dal.redis.MemberLoginIpDAO;
 import cn.iocoder.yudao.module.member.service.device.DeviceManagerService;
-import cn.iocoder.yudao.module.member.service.settings.MemberSettingsService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.system.api.logger.LoginLogApi;
 import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import cn.iocoder.yudao.module.system.api.oauth2.OAuth2TokenApi;
 import cn.iocoder.yudao.module.system.api.oauth2.dto.OAuth2AccessTokenCreateReqDTO;
 import cn.iocoder.yudao.module.system.api.oauth2.dto.OAuth2AccessTokenRespDTO;
+import cn.iocoder.yudao.module.system.api.riskEvent.UserRiskEventApi;
+import cn.iocoder.yudao.module.system.api.riskEvent.UserRiskEventDTO;
 import cn.iocoder.yudao.module.system.api.sms.SmsCodeApi;
 import cn.iocoder.yudao.module.system.api.sms.dto.code.SmsCodeValidateReqDTO;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
@@ -29,16 +35,17 @@ import cn.iocoder.yudao.module.system.api.social.dto.SocialWxPhoneNumberInfoResp
 import cn.iocoder.yudao.module.system.enums.logger.LoginLogTypeEnum;
 import cn.iocoder.yudao.module.system.enums.logger.LoginResultEnum;
 import cn.iocoder.yudao.module.system.enums.oauth2.OAuth2ClientConstants;
+import cn.iocoder.yudao.module.system.enums.riskEvent.UserRiskTypeEnum;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum;
-import com.xingyuv.captcha.model.common.ResponseModel;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -47,7 +54,6 @@ import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCli
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
-import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.AUTH_REGISTER_CAPTCHA_CODE_ERROR;
 
 /**
  * 会员的认证 Service 接口
@@ -78,6 +84,15 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Resource
     private DeviceManagerService deviceService;
+
+    @Resource
+    private MemberLoginFailDAO memberLoginFailDAO;
+
+    @Resource
+    private MemberLoginIpDAO memberLoginIpDAO;
+
+    @Resource
+    private UserRiskEventApi userRiskEventApi;
 
 
     @Override
@@ -219,16 +234,84 @@ public class MemberAuthServiceImpl implements MemberAuthService {
             createLoginLog(null, account, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
+
+        String ip = getClientIP();
+        String currentRegion = IP2RegionUtils.ip2Region(ip);
+        String userAgent = ServletUtils.getUserAgent();
+        UserRiskEventDTO dto = createRecordDTO(user.getId(), ip, userAgent);
+        // 用户请求频率
+        memberLoginIpDAO.validateLoginIp(user.getId(), dto);
+        // 检验登录失败次数
+        memberLoginFailDAO.validateLoginFailure(user.getId(), dto);
+        // 异地登录识别
+        validateLoginRegion(dto, user.getLoginIp(), currentRegion);
+        // 多设备识别
+        validateLoginDevice(dto);
+        // 检验 User-Agent 是否可疑
+        if(ServletUtils.isSuspiciousUA(userAgent)){
+            dto.setRiskType(UserRiskTypeEnum.SUSPICIOUS_UA);
+            dto.setDescription("可疑 UA 登录尝试");
+            userRiskEventApi.recordRiskEvent(dto);
+        }
+
+
         if (!userService.isPasswordMatch(password, user.getPassword())) {
+            // 登录失败，记录日志
+            memberLoginFailDAO.recordLoginFailure(user.getId());
             createLoginLog(user.getId(), account, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
+
+        // 登录成功，清除登录失败计数
+        memberLoginFailDAO.clearLoginFailure(user.getId());
+        memberLoginIpDAO.clearLoginIp(user.getId());
         // 校验是否禁用
         if (CommonStatusEnum.isDisable(user.getStatus())) {
             createLoginLog(user.getId(), account, logTypeEnum, LoginResultEnum.USER_DISABLED);
             throw exception(AUTH_LOGIN_USER_DISABLED);
         }
         return user;
+    }
+
+    private void validateLoginDevice(UserRiskEventDTO dto) {
+        List<DeviceManagerDO> devices = deviceService.getDeviceByUserId(dto.getUserId());
+        if (CollUtil.isEmpty(devices)) {
+            return;
+        }
+        List<String> deviceIds = devices.stream().map(DeviceManagerDO::getDeviceId).toList();
+
+        if (deviceIds.contains(ServletUtils.getDeviceId())) {
+            return;
+        }
+        // 记录风险事件(设备变更)
+        dto.setRiskType(UserRiskTypeEnum.MULTI_DEVICE);
+        dto.setDescription("新设备登录");
+        userRiskEventApi.recordRiskEvent(dto);
+
+    }
+
+    private void validateLoginRegion(UserRiskEventDTO dto, String lastLoginIp, String currentRegion) {
+        if (StringUtils.isEmpty(currentRegion)) return;
+
+        String lastRegion = IP2RegionUtils.ip2Region(lastLoginIp);
+        if(Objects.equals(lastRegion, currentRegion)) return;
+        // 记录风险事件(IP 地域异常)
+        dto.setRiskType(UserRiskTypeEnum.RISKY_IP);
+        dto.setDescription("异地登录");
+        userRiskEventApi.recordRiskEvent(dto);
+    }
+
+    private UserRiskEventDTO createRecordDTO(Long userId, String ip, String userAgent) {
+        UserRiskEventDTO reqVO = new UserRiskEventDTO();
+        reqVO.setId(IdUtils.getSnowflakeId());
+        reqVO.setUserId(userId);
+        reqVO.setUserType(UserTypeEnum.MEMBER.getValue());
+        reqVO.setRiskType(UserRiskTypeEnum.LOGIN_FAILURE);
+        reqVO.setDescription("连续登录失败");
+        reqVO.setRiskLevel(1);
+        reqVO.setIp(ip);
+        reqVO.setUserAgent(userAgent);
+        return reqVO;
     }
 
     private void createLoginLog(Long userId, String mobile, LoginLogTypeEnum logType, LoginResultEnum loginResult) {
@@ -241,6 +324,8 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         reqDTO.setUsername(mobile);
         reqDTO.setUserAgent(ServletUtils.getUserAgent());
         reqDTO.setUserIp(getClientIP());
+        reqDTO.setIpRegion(IP2RegionUtils.ip2Region(reqDTO.getUserIp()));
+        reqDTO.setDeviceId(ServletUtils.getDeviceId());
         reqDTO.setResult(loginResult.getResult());
         loginLogApi.createLoginLog(reqDTO);
         // 更新最后登录时间
@@ -300,12 +385,19 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
         // 记录登录设备
         deviceService.recordDeviceInfo(getLoginUserId());
+        if(ServletUtils.isSuspiciousUA()){
+            UserRiskEventDTO dto = createRecordDTO(getLoginUserId(), getClientIP(), ServletUtils.getUserAgent());
+            dto.setRiskType(UserRiskTypeEnum.SUSPICIOUS_UA);
+            dto.setDescription("可疑 UA 登录尝试");
+            userRiskEventApi.recordRiskEvent(dto);
+        }
 
         return AuthConvert.INSTANCE.convert(accessTokenDO, null, false);
     }
 
     @Override
     public void register(AppRegisterReqVO reqVO) {
+        memberLoginIpDAO.validateLoginIp(-1L, null);
         // 1. 校验验证码
         SmsCodeValidateReqDTO reqDTO = new SmsCodeValidateReqDTO();
         reqDTO.setMobile(reqVO.getMobile());
@@ -335,6 +427,8 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         reqDTO.setUsername(getMobile(userId));
         reqDTO.setUserAgent(ServletUtils.getUserAgent());
         reqDTO.setUserIp(getClientIP());
+        reqDTO.setIpRegion(IP2RegionUtils.ip2Region(reqDTO.getUserIp()));
+        reqDTO.setDeviceId(ServletUtils.getDeviceId());
         reqDTO.setResult(LoginResultEnum.SUCCESS.getResult());
         loginLogApi.createLoginLog(reqDTO);
     }

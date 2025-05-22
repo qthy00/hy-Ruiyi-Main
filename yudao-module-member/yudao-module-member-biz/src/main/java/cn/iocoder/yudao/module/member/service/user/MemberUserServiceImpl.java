@@ -23,12 +23,14 @@ import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipTypeDO;
 import cn.iocoder.yudao.module.member.dal.mysql.deletion.MemberDeletionMapper;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
+import cn.iocoder.yudao.module.member.dal.redis.MemberLoginIpDAO;
 import cn.iocoder.yudao.module.member.fixed.MemberVipType;
 import cn.iocoder.yudao.module.member.mq.producer.user.MemberUserProducer;
 import cn.iocoder.yudao.module.member.service.deletion.MemberDeletionService;
 import cn.iocoder.yudao.module.member.service.vip.MemberVipService;
 import cn.iocoder.yudao.module.member.service.vip.MemberVipTypeService;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
+import cn.iocoder.yudao.module.system.api.riskEvent.UserRiskEventApi;
 import cn.iocoder.yudao.module.system.api.sms.SmsCodeApi;
 import cn.iocoder.yudao.module.system.api.sms.dto.code.SmsCodeUseReqDTO;
 import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
@@ -88,6 +90,9 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Resource
     private MemberDeletionService deletionService;
+
+    @Resource
+    private MemberLoginIpDAO memberLoginIpDAO;
 
 
     @Override
@@ -286,6 +291,8 @@ public class MemberUserServiceImpl implements MemberUserService {
     public void updateUserPassword(Long userId, AppMemberUserUpdatePasswordReqVO reqVO) {
         // 检测用户是否存在
         MemberUserDO user = validateUserExists(userId);
+        // IP频繁访问检测
+        memberLoginIpDAO.validateLoginIp(user.getId(), null);
         // 校验验证码
         smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(user.getMobile()).setCode(reqVO.getCode())
                 .setScene(SmsSceneEnum.MEMBER_UPDATE_PASSWORD.getScene()).setUsedIp(getClientIP()));
@@ -294,6 +301,8 @@ public class MemberUserServiceImpl implements MemberUserService {
         memberUserMapper.updateById(MemberUserDO.builder().id(userId)
                 .password(passwordEncoder.encode(reqVO.getPassword())).build());
     }
+
+
 
     @Override
     public void resetUserPassword(AppMemberUserResetPasswordReqVO reqVO) {

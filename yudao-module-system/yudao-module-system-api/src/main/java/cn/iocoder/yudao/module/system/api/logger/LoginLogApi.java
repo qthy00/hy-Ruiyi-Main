@@ -1,8 +1,11 @@
 package cn.iocoder.yudao.module.system.api.logger;
 
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
 
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 登录日志的 API 接口
@@ -18,4 +21,7 @@ public interface LoginLogApi {
      */
     void createLoginLog(@Valid LoginLogCreateReqDTO reqDTO);
 
+    LoginLogCreateReqDTO selectLastSuccessLogin(Long userId, Integer userType);
+
+    List<LoginLogCreateReqDTO> selectRecentByUserId(Long userId, int days, UserTypeEnum userType);
 }

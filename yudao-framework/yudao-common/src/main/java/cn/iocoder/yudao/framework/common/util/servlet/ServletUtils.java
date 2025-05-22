@@ -442,5 +442,17 @@ public class ServletUtils {
         return UserAgentUtil.parse(getUserAgent(request));
     }
 
+    public static boolean  isSuspiciousUA () {
+        String userAgent = getUserAgent();
+        return isSuspiciousUA(userAgent);
+    }
+
+    public static boolean  isSuspiciousUA (String ua) {
+        if (ua == null || ua.isEmpty()) return true;
+        String lower = ua.toLowerCase();
+        return lower.contains("curl") || lower.contains("httpclient")
+                || lower.contains("python") || lower.contains("java")
+                || lower.contains("postman") || lower.contains("go-http-client");
+    }
 
 }

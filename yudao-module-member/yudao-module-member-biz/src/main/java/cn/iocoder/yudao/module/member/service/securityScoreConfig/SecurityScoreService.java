@@ -1,12 +1,17 @@
 package cn.iocoder.yudao.module.member.service.securityScoreConfig;
 
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.AppSecurityScoreRespVO;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.MemberSecurityInfo;
 import cn.iocoder.yudao.module.member.dal.dataobject.securityScoreConfig.SecurityScoreConfigDO;
 import cn.iocoder.yudao.module.member.dal.mysql.securityScoreConfig.SecurityScoreConfigMapper;
+import cn.iocoder.yudao.module.system.api.logger.LoginLogApi;
+import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
+import cn.iocoder.yudao.module.system.api.riskEvent.UserRiskEventApi;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +25,12 @@ public class SecurityScoreService {
 
     @Resource
     private SecurityScoreConfigMapper  securityScoreConfigMapper;
+
+    @Resource
+    private UserRiskEventApi userRiskEventApi;
+
+    @Resource
+    private LoginLogApi loginLogApi;
 
     public AppSecurityScoreRespVO calculateDetailedSecurityScore(MemberSecurityInfo info) {
         List<SecurityScoreConfigDO> configs = securityScoreConfigMapper.selectList(SecurityScoreConfigDO::getEnabled, true);
@@ -56,10 +67,17 @@ public class SecurityScoreService {
             case "TWO_FACTOR" -> info.isTwoFactorEnabled();
             case "DEVICE_MANAGEMENT" -> info.getDeviceManagement();
             case "SECURITY_NOTIFICATION" -> info.getSecurityNotify();
-            case "NO_RISK_BEHAVIOR" -> info.hasNoRecentRiskBehavior();
+            case "NO_RISK_BEHAVIOR" -> isNoRiskBehavior(info.getUserId());
             default -> false;
         };
     }
+
+    private boolean isNoRiskBehavior(Long userId) {
+        // 查询高风险事件表
+        boolean hasRiskEvent = userRiskEventApi.hasRecentHighRiskEvent(userId, 30);
+        return !hasRiskEvent;
+    }
+
 
     private boolean isStrongPassword(String password) {
         if (password == null || password.length() < 8) return false;

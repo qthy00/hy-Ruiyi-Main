@@ -1,11 +1,14 @@
 package cn.iocoder.yudao.module.system.service.logger;
 
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import cn.iocoder.yudao.module.system.controller.admin.logger.vo.loginlog.LoginLogPageReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.logger.LoginLogDO;
 
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 登录日志 Service 接口
@@ -27,4 +30,7 @@ public interface LoginLogService {
      */
     void createLoginLog(@Valid LoginLogCreateReqDTO reqDTO);
 
+    LoginLogDO selectLastSuccessLogin(Long userId, Integer userType);
+
+    List<LoginLogDO> selectRecentByUserId(Long userId, int days, UserTypeEnum userType);
 }

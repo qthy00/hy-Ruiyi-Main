@@ -11,6 +11,8 @@ import org.apache.commons.lang3.StringUtils;
 @Data
 public class MemberSecurityInfo {
 
+    private Long userId;
+
     private String password;
 
 
@@ -24,8 +26,6 @@ public class MemberSecurityInfo {
     private Boolean deviceManagement;
 
     private Boolean securityNotify;
-
-    private String riskBehavior;
 
     public boolean hasPassword(){
         return StringUtils.isNotEmpty(password);
@@ -46,11 +46,6 @@ public class MemberSecurityInfo {
 
 
     public boolean isTwoFactorEnabled(){
-        return true;
-    }
-
-
-    public boolean hasNoRecentRiskBehavior(){
         return true;
     }
 

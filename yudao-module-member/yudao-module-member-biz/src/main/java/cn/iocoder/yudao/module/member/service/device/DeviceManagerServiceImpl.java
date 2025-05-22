@@ -105,4 +105,9 @@ public class DeviceManagerServiceImpl implements DeviceManagerService {
         }
     }
 
+    @Override
+    public List<DeviceManagerDO> getDeviceByUserId(Long userId) {
+        return deviceManagerMapper.selectList(DeviceManagerDO::getUserId, userId);
+    }
+
 }

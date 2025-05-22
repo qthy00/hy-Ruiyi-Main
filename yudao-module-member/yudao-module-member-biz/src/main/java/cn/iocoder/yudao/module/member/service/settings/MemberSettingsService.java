@@ -1,11 +1,9 @@
 package cn.iocoder.yudao.module.member.service.settings;
 
-import java.util.*;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.member.controller.admin.settings.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.settings.MemberSettingsDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * 会员设置配置 Service 接口

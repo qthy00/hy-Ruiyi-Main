@@ -168,4 +168,8 @@ public interface ErrorCodeConstants {
     // ========== 异步任务 1-002-029-000 ==========
     ErrorCode ASYNC_TASK_NOT_FOUND = new ErrorCode(1_002_029_001, "模板参数({})缺失");
 
+
+    // ========== 用户风险行为 1_002_030_001 ==========
+    ErrorCode USER_RISK_EVENT_NOT_EXISTS = new ErrorCode(1_002_030_001, "用户风险行为记录不存在");
+
 }

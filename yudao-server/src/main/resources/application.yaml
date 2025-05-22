@@ -342,3 +342,12 @@ yudao:
         customer: E77DF18BE109F454A5CD319E44BF5177
 
 debug: false
+
+
+qthy:
+  security:
+    login:
+      max-fail-count: 5 # 连续登录失败最大次数
+      lock-duration-minutes: 30  #  登录失败次数达到最大限制后，锁定时长 分钟
+      max-ip-count: 20 #  同一个IP 的请求次数
+      ip-duration-minutes: 5  #  同一个IP 的请求次数是基于多少分钟内的
