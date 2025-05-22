@@ -48,6 +48,11 @@ public class MemberSettingsDO extends BaseDO {
      * 是否接收活动通知
      */
     private Boolean activityNotify;
+
+    /**
+     * 是否接收安全通知
+     */
+    private Boolean securityNotify;
     /**
      * 是否通过邮件通知
      */
@@ -76,6 +81,10 @@ public class MemberSettingsDO extends BaseDO {
      * 是否开启行为分析
      */
     private Boolean behaviouralAnalysis;
+    /**
+     * 是否开启设备管理
+     */
+    private Boolean deviceManagement;
     /**
      * 个人信息可见性
      */

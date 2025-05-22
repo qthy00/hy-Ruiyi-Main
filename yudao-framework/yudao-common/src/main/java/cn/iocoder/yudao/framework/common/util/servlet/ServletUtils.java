@@ -144,6 +144,31 @@ public class ServletUtils {
         return getCurrentSite(request);
     }
 
+
+    public static String getDeviceId(HttpServletRequest request) {
+        String deviceId = request.getHeader("X-DEVICE-ID");
+        return Optional.ofNullable(deviceId)
+                .map(s -> {
+                    try {
+                        return s;
+                    } catch (NumberFormatException e) {
+                        return null;
+                    }
+                })
+                .orElse(null);
+    }
+
+    public static String getDeviceId() {
+        HttpServletRequest request = getRequest();
+        if (request == null) {
+            return null;
+        }
+        return getDeviceId(request);
+    }
+
+
+
+
     public static String getClientIP() {
         HttpServletRequest request = getRequest();
         if (request == null) {
@@ -252,6 +277,27 @@ public class ServletUtils {
     public static String getDeviceType(String userAgent) {
         UserAgent agent = UserAgentUtil.parse(userAgent);
         return agent.getPlatform().getName();
+    }
+
+    /**
+     * 根据User-Agent解析客户端浏览器类型
+     *
+     * @return
+     */
+    public static String getBrowserType() {
+        String userAgent = ServletUtils.getUserAgent();
+        return getBrowserType(userAgent);
+    }
+
+    /**
+     * 根据User-Agent解析客户端类型
+     *
+     * @param userAgent
+     * @return
+     */
+    public static String getBrowserType(String userAgent) {
+        UserAgent agent = UserAgentUtil.parse(userAgent);
+        return agent.getBrowser().getName();
     }
 
     /**

@@ -9,7 +9,10 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
+import cn.iocoder.yudao.module.member.dal.dataobject.settings.MemberSettingsDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
+import cn.iocoder.yudao.module.member.service.device.DeviceManagerService;
+import cn.iocoder.yudao.module.member.service.settings.MemberSettingsService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.system.api.logger.LoginLogApi;
 import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
@@ -41,6 +44,7 @@ import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.AUTH_REGISTER_CAPTCHA_CODE_ERROR;
@@ -56,16 +60,25 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Resource
     private MemberUserService userService;
+
     @Resource
     private SmsCodeApi smsCodeApi;
+
     @Resource
     private LoginLogApi loginLogApi;
+
     @Resource
     private SocialUserApi socialUserApi;
+
     @Resource
     private SocialClientApi socialClientApi;
+
     @Resource
     private OAuth2TokenApi oauth2TokenApi;
+
+    @Resource
+    private DeviceManagerService deviceService;
+
 
     @Override
     public AppAuthLoginRespVO login(AppAuthLoginReqVO reqVO) {
@@ -78,6 +91,10 @@ public class MemberAuthServiceImpl implements MemberAuthService {
             openid = socialUserApi.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
                     reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState()));
         }
+
+        // 记录登录设备
+        deviceService.recordDeviceInfo(user.getId());
+
 
         // 创建 Token 令牌，记录登录日志
         return createTokenAfterLoginSuccess(user, reqVO.getAccount(), LoginLogTypeEnum.LOGIN_MOBILE, openid, false);
@@ -280,6 +297,10 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     public AppAuthLoginRespVO refreshToken(String refreshToken) {
         OAuth2AccessTokenRespDTO accessTokenDO = oauth2TokenApi.refreshAccessToken(refreshToken,
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT);
+
+        // 记录登录设备
+        deviceService.recordDeviceInfo(getLoginUserId());
+
         return AuthConvert.INSTANCE.convert(accessTokenDO, null, false);
     }
 

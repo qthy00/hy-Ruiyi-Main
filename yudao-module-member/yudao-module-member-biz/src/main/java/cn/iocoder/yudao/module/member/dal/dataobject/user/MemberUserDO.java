@@ -119,6 +119,12 @@ public class MemberUserDO extends TenantBaseDO {
      */
     private String name;
     /**
+     * 身份证号
+     */
+    private String identification;
+
+
+    /**
      * 性别
      *
      * 枚举 {@link SexEnum}

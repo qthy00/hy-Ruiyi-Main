@@ -36,6 +36,10 @@ public class MemberSettingsRespVO {
     @ExcelProperty("是否接收活动通知")
     private Boolean activityNotify;
 
+    @Schema(description = "是否接收安全通知", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("是否接收安全通知")
+    private Boolean securityNotify;
+
     @Schema(description = "是否通过邮件通知", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("是否通过邮件通知")
     private Boolean viaEmail;
@@ -63,6 +67,10 @@ public class MemberSettingsRespVO {
     @Schema(description = "是否开启行为分析", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("是否开启行为分析")
     private Boolean behaviouralAnalysis;
+
+    @Schema(description = "是否开启设备管理", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("是否开启设备管理")
+    private Boolean deviceManagement;
 
     @Schema(description = "个人信息可见性", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("个人信息可见性")

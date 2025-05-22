@@ -91,4 +91,12 @@ public interface ErrorCodeConstants {
 
     // ========== 用户问题反馈 1_004_017_000 ==========
     ErrorCode MEMBER_FAQ_QUESTION_NOT_EXISTS = new ErrorCode(1_004_017_001, "用户问题反馈记录不存在");
+
+    // ========== 账户安全等级分值配置 1_004_018_001 ==========
+    ErrorCode SECURITY_SCORE_CONFIG_NOT_EXISTS = new ErrorCode(1_004_018_001, "账户安全等级分值配置记录不存在");
+
+
+    // ========== 用户登录设备 1_004_019_001 ==========
+    ErrorCode DEVICE_MANAGER_NOT_EXISTS = new ErrorCode(1_004_019_001, "用户登录设备记录不存在");
+
 }
