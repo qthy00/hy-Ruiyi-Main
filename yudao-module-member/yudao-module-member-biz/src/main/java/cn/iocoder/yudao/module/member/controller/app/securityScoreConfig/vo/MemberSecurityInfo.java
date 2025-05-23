@@ -15,9 +15,7 @@ public class MemberSecurityInfo {
 
     private String password;
 
-
     private String mobile;
-
 
     private String email;
 
@@ -26,6 +24,8 @@ public class MemberSecurityInfo {
     private Boolean deviceManagement;
 
     private Boolean securityNotify;
+
+    private Boolean twoFactor;
 
     public boolean hasPassword(){
         return StringUtils.isNotEmpty(password);
@@ -46,7 +46,7 @@ public class MemberSecurityInfo {
 
 
     public boolean isTwoFactorEnabled(){
-        return true;
+        return twoFactor;
     }
 
 }

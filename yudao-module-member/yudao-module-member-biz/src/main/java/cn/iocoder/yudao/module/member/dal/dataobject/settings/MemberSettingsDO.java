@@ -86,6 +86,10 @@ public class MemberSettingsDO extends BaseDO {
      */
     private Boolean deviceManagement;
     /**
+     * 是否开启两步验证
+     */
+    private Boolean twoFactor;
+    /**
      * 个人信息可见性
      */
     @TableField(typeHandler = JacksonTypeHandler.class)

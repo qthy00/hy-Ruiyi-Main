@@ -1,21 +1,16 @@
 package cn.iocoder.yudao.module.member.service.securityScoreConfig;
 
-import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.number.NumberUtils;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.AppSecurityScoreRespVO;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.MemberSecurityInfo;
 import cn.iocoder.yudao.module.member.dal.dataobject.securityScoreConfig.SecurityScoreConfigDO;
 import cn.iocoder.yudao.module.member.dal.mysql.securityScoreConfig.SecurityScoreConfigMapper;
-import cn.iocoder.yudao.module.system.api.logger.LoginLogApi;
-import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import cn.iocoder.yudao.module.system.api.riskEvent.UserRiskEventApi;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Lilia
@@ -31,8 +26,6 @@ public class SecurityScoreService {
     @Resource
     private UserRiskEventApi userRiskEventApi;
 
-    @Resource
-    private LoginLogApi loginLogApi;
 
     public AppSecurityScoreRespVO calculateDetailedSecurityScore(MemberSecurityInfo info) {
         List<SecurityScoreConfigDO> configs = securityScoreConfigMapper.selectList(SecurityScoreConfigDO::getEnabled, true);
@@ -83,6 +76,9 @@ public class SecurityScoreService {
             case "BIND_MOBILE" -> new String[]{"mobile", NumberUtils.maskMobile(info.getMobile())};
             case "BIND_EMAIL" -> new String[]{"email", NumberUtils.maskEmail(info.getEmail())};
             case "REAL_NAME" -> new String[]{"realName", String.valueOf(info.isRealNameVerified())};
+            case "TWO_FACTOR" -> new String[]{"twoFactor", String.valueOf(info.isTwoFactorEnabled())};
+            case "DEVICE_MANAGEMENT" -> new String[]{"deviceManagement", String.valueOf(info.getDeviceManagement())};
+            case "SECURITY_NOTIFICATION" -> new String[]{"securityNotify", String.valueOf(info.getSecurityNotify())};
             default -> keyValues;
         };
 

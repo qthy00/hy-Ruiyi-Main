@@ -28,4 +28,10 @@ public class AppMemberUserUpdateReqVO {
 
     @Schema(description = "个性签名")
     private String slogan;
+
+    @Schema(description = "真实姓名")
+    private String name;
+
+    @Schema(description = "身份证号")
+    private String identification;
 }

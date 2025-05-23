@@ -101,6 +101,14 @@
             <scope>compile</scope>
         </dependency>
 
+        <!-- 阿里云 实名认证 -->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>cloudauth20190307</artifactId>
+            <version>3.3.0</version>
+        </dependency>
+
+
     </dependencies>
 
 </project>
