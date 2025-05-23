@@ -27,6 +27,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -89,9 +90,6 @@ public class AppAuthController {
         return success(true);
     }
 
-
-
-
     @PermitAll
     @GetMapping("/is_login")
     public CommonResult<MemberCacheVO> checkLogin(@RequestParam(required = false, defaultValue = "false") Boolean preview) {
@@ -135,9 +133,6 @@ public class AppAuthController {
         return success(true);
     }
 
-
-
-
     @PostMapping("/login")
     @Operation(summary = "使用账户 + 密码登录")
     @PermitAll
@@ -180,6 +175,14 @@ public class AppAuthController {
     @PermitAll
     public CommonResult<Boolean> sendSmsCode(@RequestBody @Valid AppAuthSmsSendReqVO reqVO) {
         authService.sendSmsCode(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+    @PostMapping("/send-email-code")
+    @Operation(summary = "发送邮件验证码")
+    @PermitAll
+    public CommonResult<Boolean> sendEmailCode(@RequestBody @Valid AppAuthEmailSendReqVO reqVO) {
+        authService.sendEmailCode(getLoginUserId(), reqVO);
         return success(true);
     }
 

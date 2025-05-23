@@ -62,13 +62,13 @@ public interface MemberAuthService {
     String getSocialAuthorizeUrl(Integer type, String redirectUri);
 
     /**
-     * 给用户发送短信验证码
+     * 给用户发送验证码
      *
      * @param userId 用户编号
      * @param reqVO 发送信息
      */
     void sendSmsCode(Long userId, AppAuthSmsSendReqVO reqVO);
-
+    void sendEmailCode(Long userId, AppAuthEmailSendReqVO reqVO);
     /**
      * 校验短信验证码是否正确
      *
@@ -87,5 +87,6 @@ public interface MemberAuthService {
 
 
     void register(@Valid AppRegisterReqVO reqVO);
+
 
 }

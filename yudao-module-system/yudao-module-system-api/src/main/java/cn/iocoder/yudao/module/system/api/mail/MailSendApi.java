@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.api.mail;
 
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.module.system.api.mail.dto.MailSendSingleToUserReqDTO;
 
 import jakarta.validation.Valid;
@@ -31,4 +32,6 @@ public interface MailSendApi {
      */
     Long sendSingleMailToMember(@Valid MailSendSingleToUserReqDTO reqDTO);
 
+
+    void sendEmailCode(@Valid MailSendSingleToUserReqDTO dto, UserTypeEnum userType);
 }

@@ -23,6 +23,8 @@ public enum SmsSceneEnum implements ArrayValuable<Integer> {
     MEMBER_DELETION(5, "user-deletion", "会员用户 - 注销用户"),
     MEMBER_REGISTER(6, "admin-sms-register", "会员用户 - 用户注册"),
 
+    MEMBER_MAIL(11, "email-code", "会员用户 - 发送邮件验证码"),
+
     ADMIN_MEMBER_LOGIN(21, "admin-sms-login", "后台用户 - 手机号登录"),
     ADMIN_MEMBER_REGISTER(22, "admin-sms-register", "后台用户 - 手机号注册"),
     ADMIN_MEMBER_RESET_PASSWORD(23, "admin-reset-password", "后台用户 - 忘记密码");

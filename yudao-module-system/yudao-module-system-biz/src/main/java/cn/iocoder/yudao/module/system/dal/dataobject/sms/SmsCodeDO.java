@@ -31,6 +31,11 @@ public class SmsCodeDO extends BaseDO {
      * 手机号
      */
     private String mobile;
+
+    /**
+     * 邮箱
+     */
+    private String email;
     /**
      * 验证码
      */

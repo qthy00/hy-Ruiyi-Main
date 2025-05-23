@@ -38,8 +38,11 @@ import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialWxPhoneNumberInfoRespDTO;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import com.google.common.annotations.VisibleForTesting;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.checkerframework.checker.units.qual.A;
 import org.checkerframework.checker.units.qual.K;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -338,6 +341,40 @@ public class MemberUserServiceImpl implements MemberUserService {
                 .password(reqVO.getPassword()).build());
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void bindUserEmail(Long userId, AppMemberUserUpdateEmailReqVO reqVO) {
+
+        // 1.1 检测用户是否存在
+        MemberUserDO user = validateUserExists(userId);
+        // 1.2 校验新邮箱是否已经被绑定
+        validateEmailUnique(null, reqVO.getEmail());
+
+        // 2.2 使用验证码
+        smsCodeApi.useEmailCode(new SmsCodeUseReqDTO().setEmail(reqVO.getEmail())
+                .setCode(reqVO.getCode()).setUsedIp(getClientIP()));
+
+        // 3. 更新用户邮件
+        memberUserMapper.updateById(MemberUserDO.builder().id(userId).email(reqVO.getEmail()).build());
+    }
+
+    private void validateEmailUnique(Long id, String email) {
+        if (StrUtil.isBlank(email)) {
+            return;
+        }
+        MemberUserDO user = memberUserMapper.selectByEmail(email);
+        if (user == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的用户
+        if (id == null) {
+            throw exception(USER_EMAIL_USED, email);
+        }
+        if (!user.getId().equals(id)) {
+            throw exception(USER_EMAIL_USED, email);
+        }
+    }
+
     private MemberUserDO validateUserExists(String mobile) {
         MemberUserDO user = memberUserMapper.selectByMobile(mobile);
         if (user == null) {
@@ -465,6 +502,8 @@ public class MemberUserServiceImpl implements MemberUserService {
         // 记录注销日志
         deletionService.createDeletion(reqVO);
     }
+
+
 
 
     private static final String PREFIX = "hyid_";

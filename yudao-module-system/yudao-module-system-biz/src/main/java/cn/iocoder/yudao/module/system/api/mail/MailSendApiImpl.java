@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.api.mail;
 
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.module.system.api.mail.dto.MailSendSingleToUserReqDTO;
 import cn.iocoder.yudao.module.system.service.mail.MailSendService;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,12 @@ public class MailSendApiImpl implements MailSendApi {
     public Long sendSingleMailToMember(MailSendSingleToUserReqDTO reqDTO) {
         return mailSendService.sendSingleMailToMember(reqDTO.getMail(), reqDTO.getUserId(),
                 reqDTO.getTemplateCode(), reqDTO.getTemplateParams());
+    }
+
+    @Override
+    public void sendEmailCode(MailSendSingleToUserReqDTO reqDTO, UserTypeEnum userType) {
+        mailSendService.sendEmailCode(reqDTO.getMail(), reqDTO.getUserId(), userType,
+                reqDTO.getTemplateCode());
     }
 
 }

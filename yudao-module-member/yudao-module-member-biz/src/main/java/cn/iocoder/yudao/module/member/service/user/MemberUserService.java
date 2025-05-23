@@ -212,5 +212,5 @@ public interface MemberUserService {
     void deleteUser(@Valid MemberDeletionSaveReqVO reqVO);
 
 
-
+    void bindUserEmail(Long loginUserId, AppMemberUserUpdateEmailReqVO reqVO);
 }

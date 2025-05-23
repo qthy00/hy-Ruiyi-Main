@@ -323,6 +323,7 @@ yudao:
       - sms_template
   sms-code: # 短信验证码相关的配置项
     expire-times: 10m
+    email-expire-times: 30m
     send-frequency: 1m
     send-maximum-quantity-per-day: 10
     begin-code: 0001 # 这里配置 9999 的原因是，测试方便。

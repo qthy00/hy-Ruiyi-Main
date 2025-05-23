@@ -1,6 +1,9 @@
 package cn.iocoder.yudao.module.system.service.mail;
 
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.module.system.mq.message.mail.MailSendMessage;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.Map;
 
@@ -57,4 +60,5 @@ public interface MailSendService {
      */
     void doSendMail(MailSendMessage message);
 
+    void sendEmailCode(@Email String mail, Long userId, UserTypeEnum userType, String templateCode);
 }

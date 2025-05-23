@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.system.dal.mysql.sms;
 
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.QueryWrapperX;
 import cn.iocoder.yudao.module.system.dal.dataobject.sms.SmsCodeDO;
 import org.apache.ibatis.annotations.Mapper;
@@ -25,4 +26,11 @@ public interface SmsCodeMapper extends BaseMapperX<SmsCodeDO> {
                 .limitN(1));
     }
 
+    default SmsCodeDO selectLastByEmail(String mail, String code) {
+        return selectOne(new LambdaQueryWrapperX<SmsCodeDO>()
+                .eq(SmsCodeDO::getEmail, mail)
+                .eqIfPresent(SmsCodeDO::getCode, code)
+                .orderByDesc(SmsCodeDO::getId)
+                .last("limit 1"));
+    }
 }

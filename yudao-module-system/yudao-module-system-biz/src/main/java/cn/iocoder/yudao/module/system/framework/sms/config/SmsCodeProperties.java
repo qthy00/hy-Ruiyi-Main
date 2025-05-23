@@ -17,6 +17,11 @@ public class SmsCodeProperties {
      */
     @NotNull(message = "过期时间不能为空")
     private Duration expireTimes;
+
+
+    @NotNull(message = "过期时间不能为空")
+    private Duration emailExpireTimes;
+
     /**
      * 短信发送频率
      */

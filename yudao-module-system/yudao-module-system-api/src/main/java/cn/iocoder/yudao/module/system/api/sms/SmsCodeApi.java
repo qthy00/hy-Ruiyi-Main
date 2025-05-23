@@ -29,6 +29,7 @@ public interface SmsCodeApi {
      * @param reqDTO 使用请求
      */
     void useSmsCode(@Valid SmsCodeUseReqDTO reqDTO);
+    void useEmailCode(SmsCodeUseReqDTO smsCodeUseReqDTO);
 
     /**
      * 检查验证码是否有效
@@ -36,5 +37,6 @@ public interface SmsCodeApi {
      * @param reqDTO 校验请求
      */
     void validateSmsCode(@Valid SmsCodeValidateReqDTO reqDTO);
+
 
 }

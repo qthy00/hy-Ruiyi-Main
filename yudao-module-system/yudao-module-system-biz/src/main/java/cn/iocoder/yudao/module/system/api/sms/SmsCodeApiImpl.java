@@ -32,6 +32,11 @@ public class SmsCodeApiImpl implements SmsCodeApi {
     }
 
     @Override
+    public void useEmailCode(SmsCodeUseReqDTO reqDTO) {
+        smsCodeService.useEmailCode(reqDTO);
+    }
+
+    @Override
     public void validateSmsCode(SmsCodeValidateReqDTO reqDTO) {
         smsCodeService.validateSmsCode(reqDTO);
     }

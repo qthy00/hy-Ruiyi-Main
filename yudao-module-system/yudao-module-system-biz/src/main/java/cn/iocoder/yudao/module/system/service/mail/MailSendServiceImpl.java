@@ -3,9 +3,13 @@ package cn.iocoder.yudao.module.system.service.mail;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.system.dal.dataobject.mail.MailAccountDO;
 import cn.iocoder.yudao.module.system.dal.dataobject.mail.MailTemplateDO;
+import cn.iocoder.yudao.module.system.dal.dataobject.sms.SmsCodeDO;
 import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
+import cn.iocoder.yudao.module.system.dal.mysql.sms.SmsCodeMapper;
+import cn.iocoder.yudao.module.system.framework.sms.config.SmsCodeProperties;
 import cn.iocoder.yudao.module.system.mq.message.mail.MailSendMessage;
 import cn.iocoder.yudao.module.system.mq.producer.mail.MailProducer;
 import cn.iocoder.yudao.module.system.service.member.MemberService;
@@ -13,13 +17,16 @@ import cn.iocoder.yudao.module.system.service.user.AdminUserService;
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.A;
 import org.dromara.hutool.extra.mail.*;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.Map;
 
+import static cn.hutool.core.util.RandomUtil.randomInt;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.date.DateUtils.isToday;
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
@@ -35,18 +42,27 @@ public class MailSendServiceImpl implements MailSendService {
 
     @Resource
     private AdminUserService adminUserService;
+
     @Resource
     private MemberService memberService;
 
     @Resource
     private MailAccountService mailAccountService;
+
     @Resource
     private MailTemplateService mailTemplateService;
 
     @Resource
     private MailLogService mailLogService;
+
     @Resource
     private MailProducer mailProducer;
+
+    @Resource
+    private SmsCodeProperties smsCodeProperties;
+
+    @Resource
+    private SmsCodeMapper smsCodeMapper;
 
     @Override
     public Long sendSingleMailToAdmin(String mail, Long userId,
@@ -114,6 +130,23 @@ public class MailSendServiceImpl implements MailSendService {
             // 3. 更新结果（异常）
             mailLogService.updateMailSendResult(message.getLogId(), null, e);
         }
+    }
+
+    @Override
+    public void sendEmailCode(String mail, Long userId, UserTypeEnum userType, String templateCode) {
+
+        // 创建验证码
+        String code = String.format("%0" + smsCodeProperties.getEndCode().toString().length() + "d",
+                randomInt(smsCodeProperties.getBeginCode(), smsCodeProperties.getEndCode() + 1));
+
+        SmsCodeDO lastEmailCode = smsCodeMapper.selectLastByEmail(mail, null);
+
+        SmsCodeDO newEmailCode = SmsCodeDO.builder().email(mail).code(code)
+                .todayIndex(lastEmailCode != null && isToday(lastEmailCode.getCreateTime()) ? lastEmailCode.getTodayIndex() + 1 : 1)
+                .createIp(ServletUtils.getClientIP()).used(false).build();
+        smsCodeMapper.insert(newEmailCode);
+
+        sendSingleMail(mail, userId, userType.getValue(), templateCode, Map.of("code", code));
     }
 
     private MailAccount buildMailAccount(MailAccountDO account, String nickname) {

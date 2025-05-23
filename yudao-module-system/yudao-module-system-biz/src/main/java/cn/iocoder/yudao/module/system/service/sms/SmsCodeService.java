@@ -37,4 +37,5 @@ public interface SmsCodeService {
      */
     void validateSmsCode(@Valid SmsCodeValidateReqDTO reqDTO);
 
+    void useEmailCode(SmsCodeUseReqDTO reqDTO);
 }

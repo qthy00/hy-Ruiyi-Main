@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.system.dal.dataobject.sms.SmsCodeDO;
 import cn.iocoder.yudao.module.system.dal.mysql.sms.SmsCodeMapper;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import cn.iocoder.yudao.module.system.framework.sms.config.SmsCodeProperties;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -88,6 +89,34 @@ public class SmsCodeServiceImpl implements SmsCodeService {
     @Override
     public void validateSmsCode(SmsCodeValidateReqDTO reqDTO) {
         validateSmsCode0(reqDTO.getMobile(), reqDTO.getCode(), reqDTO.getScene());
+    }
+
+    @Override
+    public void useEmailCode(SmsCodeUseReqDTO reqDTO) {
+        // 检测验证码是否有效
+        SmsCodeDO lastEmailCode = validateEmailCode(reqDTO.getEmail(), reqDTO.getCode());
+        // 使用验证码
+        smsCodeMapper.updateById(SmsCodeDO.builder().id(lastEmailCode.getId())
+                .used(true).usedTime(LocalDateTime.now()).usedIp(reqDTO.getUsedIp()).build());
+    }
+
+    private SmsCodeDO validateEmailCode(String email, String code) {
+        // 校验验证码
+        SmsCodeDO lastEmailCode = smsCodeMapper.selectLastByEmail(email, code);
+        // 若验证码不存在，抛出异常
+        if (lastEmailCode == null) {
+            throw exception(SMS_CODE_NOT_FOUND);
+        }
+        // 超过时间
+        if (LocalDateTimeUtil.between(lastEmailCode.getCreateTime(), LocalDateTime.now()).toMillis()
+                >= smsCodeProperties.getEmailExpireTimes().toMillis()) { // 验证码已过期
+            throw exception(SMS_CODE_EXPIRED);
+        }
+        // 判断验证码是否已被使用
+        if (Boolean.TRUE.equals(lastEmailCode.getUsed())) {
+            throw exception(SMS_CODE_USED);
+        }
+        return lastEmailCode;
     }
 
     private SmsCodeDO validateSmsCode0(String mobile, String code, Integer scene) {

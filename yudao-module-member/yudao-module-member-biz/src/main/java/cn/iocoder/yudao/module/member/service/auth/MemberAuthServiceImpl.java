@@ -21,6 +21,8 @@ import cn.iocoder.yudao.module.member.service.device.DeviceManagerService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.system.api.logger.LoginLogApi;
 import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
+import cn.iocoder.yudao.module.system.api.mail.MailSendApi;
+import cn.iocoder.yudao.module.system.api.mail.dto.MailSendSingleToUserReqDTO;
 import cn.iocoder.yudao.module.system.api.oauth2.OAuth2TokenApi;
 import cn.iocoder.yudao.module.system.api.oauth2.dto.OAuth2AccessTokenCreateReqDTO;
 import cn.iocoder.yudao.module.system.api.oauth2.dto.OAuth2AccessTokenRespDTO;
@@ -46,11 +48,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import static cn.hutool.core.util.RandomUtil.randomInt;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.date.DateUtils.isToday;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal;
@@ -70,6 +75,9 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Resource
     private SmsCodeApi smsCodeApi;
+
+    @Resource
+    private MailSendApi mailSendApi;
 
     @Resource
     private LoginLogApi loginLogApi;
@@ -372,6 +380,18 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
         // 执行发送
         smsCodeApi.sendSmsCode(AuthConvert.INSTANCE.convert(reqVO).setCreateIp(getClientIP()));
+    }
+
+    @Override
+    public void sendEmailCode(Long userId, AppAuthEmailSendReqVO reqVO) {
+        String templateCode = SmsSceneEnum.MEMBER_MAIL.getTemplateCode();
+
+        MailSendSingleToUserReqDTO dto = new MailSendSingleToUserReqDTO()
+                .setUserId(userId)
+                .setMail(reqVO.getEmail())
+                .setTemplateCode(templateCode);
+
+        mailSendApi.sendEmailCode(dto, UserTypeEnum.MEMBER);
     }
 
     @Override

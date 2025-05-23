@@ -59,6 +59,14 @@ public class AppMemberUserController {
         return success(true);
     }
 
+    @PostMapping("/bind-email")
+    @Operation(summary = "修改用户邮箱")
+    public CommonResult<Boolean> bindEmail(@RequestBody @Valid AppMemberUserUpdateEmailReqVO reqVO) {
+        userService.bindUserEmail(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+
     @PutMapping("/update-mobile-by-weixin")
     @Operation(summary = "基于微信小程序的授权码，修改用户手机")
     public CommonResult<Boolean> updateUserMobileByWeixin(@RequestBody @Valid AppMemberUserUpdateMobileByWeixinReqVO reqVO) {
