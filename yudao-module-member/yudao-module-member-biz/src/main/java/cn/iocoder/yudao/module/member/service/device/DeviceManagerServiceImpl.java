@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.member.service.device;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.member.controller.app.device.vo.TrustDeviceRespVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.settings.MemberSettingsDO;
 import cn.iocoder.yudao.module.member.service.settings.MemberSettingsService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -108,6 +110,26 @@ public class DeviceManagerServiceImpl implements DeviceManagerService {
     @Override
     public List<DeviceManagerDO> getDeviceByUserId(Long userId) {
         return deviceManagerMapper.selectList(DeviceManagerDO::getUserId, userId);
+    }
+
+    @Override
+    public DeviceManagerDO getCurrentDevice(Long userId, String deviceId) {
+        if(deviceId == null || userId == null) return null;
+        return deviceManagerMapper.selectOne(DeviceManagerDO::getUserId, userId, DeviceManagerDO::getDeviceId, deviceId);
+    }
+
+    @Override
+    public void trustDevice(TrustDeviceRespVO reqVO) {
+        deviceManagerMapper.updateById(new DeviceManagerDO().setId(reqVO.getId()).setTrusted(reqVO.getTrusted()));
+    }
+
+    @Override
+    public void deleteDeviceManagerAll(Long userId, String deviceId) {
+        deviceManagerMapper.delete(
+                new LambdaQueryWrapperX<DeviceManagerDO>()
+                        .eq(DeviceManagerDO::getUserId, userId)
+                        .ne(DeviceManagerDO::getDeviceId, deviceId)
+        );
     }
 
 }

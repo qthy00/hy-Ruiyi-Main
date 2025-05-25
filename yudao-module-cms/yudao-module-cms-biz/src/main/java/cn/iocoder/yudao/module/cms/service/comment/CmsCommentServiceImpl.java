@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentLikeDO;
@@ -75,7 +76,7 @@ public class CmsCommentServiceImpl implements CmsCommentService {
         comment.setParentId(0L);
         comment.setReplyCount(0);
         comment.setReplyUid(0L);
-        comment.setLocation(IP2RegionUtils.ip2Region(comment.getIp()));
+        comment.setLocation(IPUtils.getArea(comment.getIp()).getName());
         comment.setClientType(ServletUtils.getDeviceType(comment.getUserAgent()));
         // 敏感词过滤
         String content = sensitiveWordService.replaceSensitiveWords(createReqVO.getContent(), null);

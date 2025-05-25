@@ -2,10 +2,14 @@ package cn.iocoder.yudao.module.member.controller.app.device;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import cn.iocoder.yudao.module.member.controller.admin.device.vo.DeviceManagerPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.device.vo.DeviceManagerRespVO;
-import cn.iocoder.yudao.module.member.controller.admin.device.vo.DeviceManagerSaveReqVO;
+import cn.iocoder.yudao.module.member.controller.app.device.vo.TrustDeviceRespVO;
+import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.RealNameRespVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.device.DeviceManagerDO;
 import cn.iocoder.yudao.module.member.service.device.DeviceManagerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,7 +20,11 @@ import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 @Tag(name = "用户APP - 用户登录设备")
 @RestController
@@ -28,7 +36,7 @@ public class AppDeviceManagerController {
     private DeviceManagerService deviceManagerService;
 
 
-    @DeleteMapping("/delete")
+    @GetMapping("/delete")
     @Operation(summary = "删除用户登录设备")
     @Parameter(name = "id", description = "编号", required = true)
     public CommonResult<Boolean> deleteDeviceManager(@RequestParam("id") Long id) {
@@ -36,19 +44,64 @@ public class AppDeviceManagerController {
         return success(true);
     }
 
-    @GetMapping("/get")
-    @Operation(summary = "获得用户登录设备")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    public CommonResult<DeviceManagerRespVO> getDeviceManager(@RequestParam("id") Long id) {
-        DeviceManagerDO deviceManager = deviceManagerService.getDeviceManager(id);
-        return success(BeanUtils.toBean(deviceManager, DeviceManagerRespVO.class));
+    @GetMapping("/delete-all")
+    @Operation(summary = "删除除当前设备以外的所有登录设备")
+    public CommonResult<Boolean> deleteDeviceManager() {
+        String deviceId = ServletUtils.getDeviceId();
+        Long userId = getLoginUserId();
+        deviceManagerService.deleteDeviceManagerAll(userId, deviceId );
+        return success(true);
+    }
+
+    @PostMapping("/trust")
+    @Operation(summary = "信任设备")
+    public CommonResult<Boolean> trustDevice(@RequestBody @Valid TrustDeviceRespVO reqVO) {
+        deviceManagerService.trustDevice(reqVO);
+        return success(true);
+    }
+
+
+    @GetMapping("/current")
+    @Operation(summary = "获得当前登录设备")
+    public CommonResult<DeviceManagerRespVO> getCurrentDevice() {
+        String deviceId = ServletUtils.getDeviceId();
+        Long userId = getLoginUserId();
+        DeviceManagerDO currentDevice = deviceManagerService.getCurrentDevice(userId, deviceId);
+        DeviceManagerRespVO bean = BeanUtils.toBean(currentDevice, DeviceManagerRespVO.class);
+        bean.setArea(IPUtils.getArea(bean.getIp()).getName());
+        bean.setIcon(convertIcon(bean.getOs()));
+
+        return success(bean);
     }
 
     @GetMapping("/page")
     @Operation(summary = "获得用户登录设备分页")
     public CommonResult<PageResult<DeviceManagerRespVO>> getDeviceManagerPage(@Valid DeviceManagerPageReqVO pageReqVO) {
+        String deviceId = ServletUtils.getDeviceId();
+        Long userId = getLoginUserId();
+        if (!IdUtils.validate(userId)) {
+            return success(PageResult.empty());
+        }
+        pageReqVO.setUserId(userId);
+        pageReqVO.setDeviceId(deviceId);
         PageResult<DeviceManagerDO> pageResult = deviceManagerService.getDeviceManagerPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, DeviceManagerRespVO.class));
+        PageResult<DeviceManagerRespVO> result = BeanUtils.toBean(pageResult, DeviceManagerRespVO.class);
+        List<DeviceManagerRespVO> list = result.getList();
+        list.forEach(adv -> {
+            adv.setArea(IPUtils.getArea(adv.getIp()).getName());
+            adv.setIcon(convertIcon(adv.getOs()));
+        });
+
+        return success(new PageResult<>(list, result.getTotal()));
     }
+
+    private String convertIcon(String os) {
+        Map<String, String> map = Map.of("Windows", "fa-solid fa-desktop",
+                "Android", "fa fa-mobile-android",
+                "Mac OS X", "fa-solid fa-laptop",
+                "iOS", "fa-solid fa-mobile-screen-button");
+        return map.get(os);
+    }
+
 
 }

@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.member.service.device;
 
 import cn.iocoder.yudao.module.member.controller.admin.device.vo.*;
+import cn.iocoder.yudao.module.member.controller.app.device.vo.TrustDeviceRespVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.device.DeviceManagerDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -40,4 +42,10 @@ public interface DeviceManagerService {
     void recordDeviceInfo(Long userId);
 
     List<DeviceManagerDO> getDeviceByUserId(Long userId);
+
+    DeviceManagerDO getCurrentDevice(Long userId, String deviceId);
+
+    void trustDevice(TrustDeviceRespVO reqVO);
+
+    void deleteDeviceManagerAll(Long userId, String deviceId);
 }

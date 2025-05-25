@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
+import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import cn.iocoder.yudao.module.system.api.sms.SmsCodeApi;
 import cn.iocoder.yudao.module.system.api.sms.dto.code.SmsCodeUseReqDTO;
@@ -158,7 +159,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         reqDTO.setUsername(username);
         reqDTO.setUserAgent(ServletUtils.getUserAgent());
         reqDTO.setUserIp(ServletUtils.getClientIP());
-        reqDTO.setIpRegion(IP2RegionUtils.ip2Region(reqDTO.getUserIp()));
+        reqDTO.setIpRegion(IPUtils.getArea(reqDTO.getUserIp()).getName());
         reqDTO.setResult(loginResult.getResult());
         loginLogService.createLoginLog(reqDTO);
         // 更新最后登录时间
@@ -248,7 +249,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         }
         reqDTO.setUserAgent(ServletUtils.getUserAgent());
         reqDTO.setUserIp(ServletUtils.getClientIP());
-        reqDTO.setIpRegion(IP2RegionUtils.ip2Region(reqDTO.getUserIp()));
+        reqDTO.setIpRegion(IPUtils.getArea(reqDTO.getUserIp()).getName());
         reqDTO.setResult(LoginResultEnum.SUCCESS.getResult());
         loginLogService.createLoginLog(reqDTO);
     }

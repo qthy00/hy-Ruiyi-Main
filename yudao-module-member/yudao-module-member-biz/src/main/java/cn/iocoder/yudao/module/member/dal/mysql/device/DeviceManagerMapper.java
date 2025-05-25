@@ -1,7 +1,5 @@
 package cn.iocoder.yudao.module.member.dal.mysql.device;
 
-import java.util.*;
-
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
@@ -20,14 +18,11 @@ public interface DeviceManagerMapper extends BaseMapperX<DeviceManagerDO> {
     default PageResult<DeviceManagerDO> selectPage(DeviceManagerPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<DeviceManagerDO>()
                 .eqIfPresent(DeviceManagerDO::getUserId, reqVO.getUserId())
-                .eqIfPresent(DeviceManagerDO::getDeviceId, reqVO.getDeviceId())
-                .eqIfPresent(DeviceManagerDO::getUserAgent, reqVO.getUserAgent())
-                .eqIfPresent(DeviceManagerDO::getOs, reqVO.getOs())
-                .eqIfPresent(DeviceManagerDO::getBrowser, reqVO.getBrowser())
-                .eqIfPresent(DeviceManagerDO::getIp, reqVO.getIp())
+                .likeIfPresent(DeviceManagerDO::getUserAgent, reqVO.getUserAgent())
+                .likeIfPresent(DeviceManagerDO::getOs, reqVO.getOs())
+                .likeIfPresent(DeviceManagerDO::getBrowser, reqVO.getBrowser())
                 .eqIfPresent(DeviceManagerDO::getTrusted, reqVO.getTrusted())
-                .betweenIfPresent(DeviceManagerDO::getLoginTime, reqVO.getLoginTime())
-                .betweenIfPresent(DeviceManagerDO::getCreateTime, reqVO.getCreateTime())
+                .neIfPresent(DeviceManagerDO::getDeviceId, reqVO.getDeviceId())
                 .orderByDesc(DeviceManagerDO::getId));
     }
 

@@ -218,6 +218,11 @@ public class CmsSiteController {
     @Operation(summary = "发布站点")
     @PreAuthorize("@ss.hasPermission('cms:site:publish')")
     public CommonResult<String> publishSite(@Valid @RequestBody CmsPublishSiteReqVO reqVO) throws TemplateException, IOException {
+        if(IdUtils.validate(reqVO.getId())){
+            Long siteId = ServletUtils.getCurrentSite();
+            reqVO.setId(siteId);
+        }
+
         CmsSiteDO site = siteService.getSite(reqVO.getId());
         if(!reqVO.getPublishIndex()){
             AsyncTask task = publishService.publishAll(site, reqVO.getContentStatus());

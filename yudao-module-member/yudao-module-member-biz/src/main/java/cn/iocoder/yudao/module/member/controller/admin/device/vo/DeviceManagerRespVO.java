@@ -40,6 +40,10 @@ public class DeviceManagerRespVO {
     @ExcelProperty("IP地址")
     private String ip;
 
+    @Schema(description = "地区", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("地区")
+    private String area;
+
     @Schema(description = "是否信任设备", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("是否信任设备")
     private Boolean trusted;
@@ -51,5 +55,11 @@ public class DeviceManagerRespVO {
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
+
+    @Schema(description = "更新时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("更新时间")
+    private String icon;
+
+
 
 }

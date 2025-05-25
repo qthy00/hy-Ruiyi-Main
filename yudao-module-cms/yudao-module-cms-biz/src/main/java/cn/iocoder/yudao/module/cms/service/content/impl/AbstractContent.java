@@ -30,10 +30,8 @@ import org.springframework.beans.BeanUtils;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -348,7 +346,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         this.getContentService().dao().updateById(content);
         // 重新发布内容
         if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {
-            this.getPublishService().publishContent(List.of(content.getId()), getOperator() );
+            this.getPublishService().publishContent(content.getSiteId(), List.of(content.getId()), null, null );
         }
         ContentLogUtils.addLog(ContentOpType.TOP, this.getContentEntity());
     }
@@ -364,7 +362,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         this.getContentService().dao().updateById(content);
         // 重新发布内容
         if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {
-            this.getPublishService().publishContent(List.of(content.getId()), getOperator());
+            this.getPublishService().publishContent(content.getSiteId(), List.of(content.getId()), null, null);
         }
         ContentLogUtils.addLog(ContentOpType.CANCEL_TOP, this.getContentEntity());
     }
@@ -408,10 +406,22 @@ public abstract class AbstractContent<T> implements IContent<T> {
             // 重新发布内容所在栏目和父级栏目
             String[] catalogIds = this.getContentEntity().getCatalogAncestors()
                     .split(CatalogUtils.ANCESTORS_SPLITTER);
-            for (String catalogId : catalogIds) {
-                this.getPublishService().publishCatalog(this.getCatalogService().getCatalog(Long.valueOf(catalogId)),
-                        false, false, null);
-            }
+
+            List<Long> catalogIdList = Arrays.stream(catalogIds)
+                    .map(id -> {
+                        try {
+                            return Long.valueOf(id);
+                        } catch (NumberFormatException e) {
+                            log.error("[getFullText][catalogId({}) 格式错误]", id, e);
+                            return null;
+                        }
+                    })
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+
+            this.getPublishService().publishCatalog(catalogIdList,
+                    false, false, null);
+
         }
         ContentLogUtils.addLog(ContentOpType.OFFLINE, this.getContentEntity());
         SpringUtils.publishEvent(new AfterContentOfflineEvent(this, this));

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.publish;
 
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.PublishContentReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -74,13 +75,13 @@ public interface CmsPublishService {
     /**
      * 发布栏目，异步任务
      *
-     * @param catalog
+     * @param CatalogIds 栏目ID
      * @param publishChild  是否发布子栏目
      * @param publishDetail 是否发布详情页
      * @param publishStatus 指定发布内容状态
      * @return
      */
-    AsyncTask publishCatalog(CmsColumnDO catalog, boolean publishChild, boolean publishDetail,
+    AsyncTask publishCatalog(List<Long> CatalogIds, boolean publishChild, boolean publishDetail,
                              String publishStatus);
 
     /**
@@ -106,11 +107,13 @@ public interface CmsPublishService {
      * 发布内容
      *
      * @param contentIds
+     * @param types
+     * @param status
      * @return
      * @throws IOException
      * @throws TemplateException
      */
-    void publishContent(List<Long> contentIds, AdminUserRespDTO operator) ;
+    AsyncTask publishContent(Long siteId, List<Long> contentIds, List<String> types, String status) ;
 
     /**
      * 获取内容扩展模板解析内容

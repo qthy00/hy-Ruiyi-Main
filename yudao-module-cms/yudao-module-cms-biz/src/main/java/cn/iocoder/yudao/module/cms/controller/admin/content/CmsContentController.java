@@ -350,16 +350,18 @@ public class CmsContentController {
     }
 
 
-    @GetMapping("/publish")
+    @PostMapping("/publish")
     @Operation(summary = "发布内容")
-    @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
-    public CommonResult<Boolean> publish(@RequestParam("ids") @NotEmpty List<Long> ids) {
-        Long userId = getLoginUserId();
-        AdminUserRespDTO operator = adminUserApi.getUser(userId);
-        publishService.publishContent(ids, operator);
-        return success(true);
+    public CommonResult<String> publish(@Valid @RequestBody PublishContentReqVO reqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        AsyncTask task = publishService.publishContent(siteId, reqVO.getIds(), reqVO.getTypes(), reqVO.getStatus());
+        return success(task.getTaskId());
     }
+
+
+
+
 
     @PostMapping("/copy")
     @Operation(summary = "复制内容")

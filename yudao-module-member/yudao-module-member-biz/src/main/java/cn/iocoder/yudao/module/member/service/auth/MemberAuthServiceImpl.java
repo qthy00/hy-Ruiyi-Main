@@ -10,6 +10,7 @@ import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
+import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
@@ -245,7 +246,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         }
 
         String ip = getClientIP();
-        String currentRegion = IP2RegionUtils.ip2Region(ip);
+        String currentRegion = IPUtils.getArea(ip).getName();
         String userAgent = ServletUtils.getUserAgent();
         UserRiskEventDTO dto = createRecordDTO(user.getId(), ip, userAgent);
         // 用户请求频率
@@ -302,7 +303,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     private void validateLoginRegion(UserRiskEventDTO dto, String lastLoginIp, String currentRegion) {
         if (StringUtils.isEmpty(currentRegion)) return;
 
-        String lastRegion = IP2RegionUtils.ip2Region(lastLoginIp);
+        String lastRegion = IPUtils.getArea(lastLoginIp).getName();
         if(Objects.equals(lastRegion, currentRegion)) return;
         // 记录风险事件(IP 地域异常)
         dto.setRiskType(UserRiskTypeEnum.RISKY_IP);
@@ -333,7 +334,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         reqDTO.setUsername(mobile);
         reqDTO.setUserAgent(ServletUtils.getUserAgent());
         reqDTO.setUserIp(getClientIP());
-        reqDTO.setIpRegion(IP2RegionUtils.ip2Region(reqDTO.getUserIp()));
+        reqDTO.setIpRegion(IPUtils.getArea(reqDTO.getUserIp()).getName());
         reqDTO.setDeviceId(ServletUtils.getDeviceId());
         reqDTO.setResult(loginResult.getResult());
         loginLogApi.createLoginLog(reqDTO);
@@ -447,7 +448,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         reqDTO.setUsername(getMobile(userId));
         reqDTO.setUserAgent(ServletUtils.getUserAgent());
         reqDTO.setUserIp(getClientIP());
-        reqDTO.setIpRegion(IP2RegionUtils.ip2Region(reqDTO.getUserIp()));
+        reqDTO.setIpRegion(IPUtils.getArea(reqDTO.getUserIp()).getName());
         reqDTO.setDeviceId(ServletUtils.getDeviceId());
         reqDTO.setResult(LoginResultEnum.SUCCESS.getResult());
         loginLogApi.createLoginLog(reqDTO);

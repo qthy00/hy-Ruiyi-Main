@@ -354,13 +354,18 @@ public class CmsColumnController {
     @Operation(summary = "发布栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:publish')")
     public CommonResult<String> publish(@Valid @RequestBody CmsPublishCatalogReqVO reqVO) {
-        CmsColumnDO catalog = cmsColumnService.getCatalog(reqVO.getId());
-        if (!reqVO.getPublishChild() && !reqVO.getPublishDetail() &&
-                (!catalog.isStaticize() || !catalog.isVisible()
-                || catalog.getCatalogType().equals(CatalogType_Link.ID))) {
-            throw exception(CATALOG_CANNOT_PUBLISH);
+        List<Long> ids = reqVO.getIds();
+        if(ids.size() == 1){
+            CmsColumnDO catalog = cmsColumnService.getCatalog(ids.getFirst());
+            if (!reqVO.getPublishChild() && !reqVO.getPublishDetail() &&
+                    (!catalog.isStaticize() || !catalog.isVisible()
+                            || catalog.getCatalogType().equals(CatalogType_Link.ID))) {
+                throw exception(CATALOG_CANNOT_PUBLISH);
+            }
         }
-        AsyncTask task = this.publishService.publishCatalog(catalog, reqVO.getPublishChild(), reqVO.getPublishDetail(),
+
+
+        AsyncTask task = this.publishService.publishCatalog(ids, reqVO.getPublishChild(), reqVO.getPublishDetail(),
                 reqVO.getPublishStatus());
         return success(task.getTaskId());
     }
