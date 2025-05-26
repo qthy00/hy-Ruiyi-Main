@@ -206,9 +206,9 @@ public interface ErrorCodeConstants {
 
 
     // ========== 评论 1_030_017_000 ==========
-    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(1_030_017_001, "评论不存在");
-    ErrorCode COMMENT_LIKE_NOT_EXISTS = new ErrorCode(1_030_017_002, "要点赞的评论不存在");
+    ErrorCode COMMENT_NOT_EXISTS = new ErrorCode(1_030_017_001, "评论记录不存在");
     ErrorCode API_ACCESS_DENY = new ErrorCode(1_030_017_002, "越权操作");
+    ErrorCode COMMENT_REPLY_NOT_EXISTS = new ErrorCode(1_030_017_003, "评论回复记录不存在");
 
 
     ErrorCode BAIDU_NOT_CONFIGURED = new ErrorCode(1_030_018_001, "Baidu push access secret not configured.");

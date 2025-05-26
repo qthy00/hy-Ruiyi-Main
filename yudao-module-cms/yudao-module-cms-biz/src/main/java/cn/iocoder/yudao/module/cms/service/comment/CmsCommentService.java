@@ -5,10 +5,9 @@ import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import jakarta.validation.constraints.Min;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CMS回复 Service 接口
@@ -39,7 +38,7 @@ public interface CmsCommentService {
      * @param id 编号
      * @return CMS回复
      */
-    CommentDO getComment(Long id);
+    CmsCommentDO getComment(Long id);
 
     /**
      * 获得CMS回复分页
@@ -47,8 +46,8 @@ public interface CmsCommentService {
      * @param pageReqVO 分页查询
      * @return CMS回复分页
      */
-    PageResult<CommentDO> getCommentPage(CommentPageReqVO pageReqVO);
-    PageResult<CommentDO> getCommentReplyPage(CommentPageReqVO reqVO);
+    PageResult<CmsCommentDO> getCommentPage(CommentPageReqVO pageReqVO);
+    PageResult<CmsCommentDO> getCommentReplyPage(CommentPageReqVO reqVO);
     /**
      * 审核评论
      */

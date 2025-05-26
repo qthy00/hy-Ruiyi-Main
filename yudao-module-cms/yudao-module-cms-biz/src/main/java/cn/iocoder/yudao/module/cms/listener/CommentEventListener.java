@@ -31,28 +31,28 @@ public class CommentEventListener {
 
 	@EventListener
 	public void beforeCommentSubmit(BeforeCommentSubmitEvent event) {
-		if (!COMMENT_SOURCE_TYPE_CONTENT.equals(event.getComment().getSourceType())) {
-			return;
-		}
-		Optional<CmsContentDO> opt = this.contentService.dao().lambdaQuery()
-				.select(List.of(CmsContentDO::getSiteId))
-				.eq(CmsContentDO::getId, event.getComment().getSourceId())
-				.oneOpt();
-		if (opt.isEmpty()) {
-			throw new RuntimeException("Comment content not found: " + event.getComment().getSourceId());
-		}
-		CmsSiteDO site = this.siteService.getSite(opt.get().getSiteId());
-		if (!EnableCommentAudit.getValue(site.getConfigProps())) {
-			event.getComment().setAuditStatus(CommentAuditStatus.PASSED);
-		}
+		//if (!COMMENT_SOURCE_TYPE_CONTENT.equals(event.getComment().getSourceType())) {
+		//	return;
+		//}
+		//Optional<CmsContentDO> opt = this.contentService.dao().lambdaQuery()
+		//		.select(List.of(CmsContentDO::getSiteId))
+		//		.eq(CmsContentDO::getId, event.getComment().getSourceId())
+		//		.oneOpt();
+		//if (opt.isEmpty()) {
+		//	throw new RuntimeException("Comment content not found: " + event.getComment().getSourceId());
+		//}
+		//CmsSiteDO site = this.siteService.getSite(opt.get().getSiteId());
+		//if (!EnableCommentAudit.getValue(site.getConfigProps())) {
+		//	event.getComment().setAuditStatus(CommentAuditStatus.PASSED);
+		//}
 	}
 
 	@EventListener
 	public void afterCommentSubmit(AfterCommentSubmitEvent event) {
-		if (!COMMENT_SOURCE_TYPE_CONTENT.equals(event.getComment().getSourceType())) {
-			return;
-		}
-		Long contentId = Long.valueOf(event.getComment().getSourceId());
-		this.contentDynamicDataService.increaseCommentCount(contentId);
+	//	if (!COMMENT_SOURCE_TYPE_CONTENT.equals(event.getComment().getSourceType())) {
+	//		return;
+	//	}
+	//	Long contentId = Long.valueOf(event.getComment().getSourceId());
+	//	this.contentDynamicDataService.increaseCommentCount(contentId);
 	}
 }

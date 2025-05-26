@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.template.impl.tag;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentPageReqVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.enums.CommentConstants;
 import cn.iocoder.yudao.module.cms.fixed.dict.CommentAuditStatus;
@@ -56,7 +56,7 @@ public class CmsCommentTag extends AbstractListTag {
 
     @Override
     public TagPageData prepareData(Environment env, Map<String, String> attrs, boolean page, int size, int pageIndex) throws TemplateException {
-        long uid = MapUtils.getLongValue(attrs, ATTR_UID);
+        String uid = MapUtils.getString(attrs, ATTR_UID);
         String sourceType = attrs.get(ATTR_TYPE);
 
         CommentPageReqVO pageReqVO = new CommentPageReqVO()
@@ -64,31 +64,31 @@ public class CmsCommentTag extends AbstractListTag {
                 .setSourceType(sourceType)
                 .setUid(uid);
         pageReqVO.setPageNo(pageIndex).setPageSize(size);
-        PageResult<CommentDO> pageResult = this.cmsCommentService.getCommentPage(pageReqVO);
+        PageResult<CmsCommentDO> pageResult = this.cmsCommentService.getCommentPage(pageReqVO);
         if (pageResult.getList().isEmpty()) {
             return TagPageData.of(List.of(), 0);
         }
-        List<Long> contentIds = pageResult.getList().stream().map(c -> Long.valueOf(c.getSourceId())).toList();
-        Map<String, CmsContentDO> contents = this.contentService.dao()
-                .listByIds(contentIds)
-                .stream()
-                .collect(Collectors.toMap(c -> c.getId().toString(), c -> c));
+        //List<Long> contentIds = pageResult.getList().stream().map(c -> Long.valueOf(c.getSourceId())).toList();
+        //Map<String, CmsContentDO> contents = this.contentService.dao()
+        //        .listByIds(contentIds)
+        //        .stream()
+        //        .collect(Collectors.toMap(c -> c.getId().toString(), c -> c));
         TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
         pageResult.getList().forEach(comment -> {
-            CmsContentDO content = contents.get(comment.getSourceId());
-            if (content != null) {
-                comment.setSourceTitle(content.getTitle());
-                String contentLink = this.contentService.getContentLink(content, 1,
-                        context.getPublishPipeCode(), context.isPreview());
-                comment.setSourceUrl(contentLink);
-            }
+            //CmsContentDO content = contents.get(comment.getSourceId());
+            //if (content != null) {
+            //    comment.setSourceTitle(content.getTitle());
+            //    String contentLink = this.contentService.getContentLink(content, 1,
+            //            context.getPublishPipeCode(), context.isPreview());
+            //    comment.setSourceUrl(contentLink);
+            //}
         });
         return TagPageData.of(pageResult.getList(), pageResult.getTotal());
     }
 
     @Override
-    public Class<CommentDO> getDataClass() {
-        return CommentDO.class;
+    public Class<CmsCommentDO> getDataClass() {
+        return CmsCommentDO.class;
     }
 
     @Override

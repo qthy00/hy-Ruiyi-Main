@@ -71,7 +71,7 @@ public class AppCmsCommentController {
     @PermitAll
     public CommonResult<Long> submitComment(@RequestBody CommentSaveReqVO reqVO) {
         Long userId = getLoginUserId();
-        reqVO.setUid(userId);
+        //reqVO.setUid(userId);
         Long comment = cmsCommentService.createComment(reqVO);
         return success(comment);
     }

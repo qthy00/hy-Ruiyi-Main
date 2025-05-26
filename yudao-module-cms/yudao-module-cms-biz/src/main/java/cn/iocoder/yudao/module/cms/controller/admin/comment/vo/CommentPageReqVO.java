@@ -15,21 +15,44 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @ToString(callSuper = true)
 public class CommentPageReqVO extends PageParam {
 
-    @Schema(description = "评论ID")
-    private String commentId;
+    @Schema(description = "用户唯一ID", example = "6821")
+    private String uid;
 
-    @Schema(description = "评论用户ID", example = "2191")
-    private Long uid;
+    @Schema(description = "帖子ID", example = "5339")
+    private Long postId;
 
-    @Schema(description = "评论对象类型", example = "2")
+    @Schema(description = "是否为员工")
+    private Boolean staff;
+
+    @Schema(description = "图片地址")
+    private String media;
+
+    @Schema(description = "内容")
+    private String content;
+
+    @Schema(description = "排序")
+    private Integer sort;
+
+    @Schema(description = "IP地址")
+    private String ip;
+
+    @Schema(description = "赞同数", example = "5746")
+    private Long likeCount;
+
+    @Schema(description = "不赞同数", example = "6272")
+    private Long dislikeCount;
+
+    @Schema(description = "回复数", example = "29513")
+    private Long replyCount;
+
+    @Schema(description = "状态", example = "2")
+    private Integer status;
+
+    private Integer auditStatus;
     private String sourceType;
 
-    @Schema(description = "评论对象ID", example = "1205")
-    private String sourceId;
-
-    @Schema(description = "评论审核状态", example = "2")
-    private Integer auditStatus;
-
-
+    @Schema(description = "创建时间")
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    private LocalDateTime[] createTime;
 
 }

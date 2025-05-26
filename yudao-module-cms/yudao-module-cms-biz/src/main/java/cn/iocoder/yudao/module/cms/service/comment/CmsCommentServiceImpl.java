@@ -2,15 +2,10 @@ package cn.iocoder.yudao.module.cms.service.comment;
 
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentLikeDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.comment.CommentLikeMapper;
-import cn.iocoder.yudao.module.cms.fixed.dict.CommentAuditStatus;
 import cn.iocoder.yudao.module.cms.listener.event.AfterCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.listener.event.BeforeCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.service.words.CmsSensitiveWordService;
@@ -18,7 +13,6 @@ import cn.iocoder.yudao.module.member.api.expconfig.MemberExpConfigApi;
 import cn.iocoder.yudao.module.member.api.stat.MemberStatDataApi;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RLock;
@@ -29,11 +23,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
-import cn.iocoder.yudao.module.cms.dal.mysql.comment.CommentMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.comment.CmsCommentMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -49,9 +43,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 public class CmsCommentServiceImpl implements CmsCommentService {
 
 
-    private final CommentMapper commentMapper;
-
-    private final CommentLikeMapper commentLikeMapper;
+    private final CmsCommentMapper cmsCommentMapper;
 
     private final MemberStatDataApi memberStatDataService;
 
@@ -67,44 +59,44 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     @Override
     public Long createComment(CommentSaveReqVO createReqVO) {
         // 插入
-        CommentDO comment = BeanUtils.toBean(createReqVO, CommentDO.class);
+        CmsCommentDO comment = BeanUtils.toBean(createReqVO, CmsCommentDO.class);
         comment.setId(IdUtils.getSnowflakeId());
         comment.setIp(ServletUtils.getClientIP());
-        comment.setUserAgent(ServletUtils.getUserAgent());
-        comment.setAuditStatus(CommentAuditStatus.TO_AUDIT);
-        comment.setLikeCount(0);
-        comment.setParentId(0L);
-        comment.setReplyCount(0);
-        comment.setReplyUid(0L);
-        comment.setLocation(IPUtils.getArea(comment.getIp()).getName());
-        comment.setClientType(ServletUtils.getDeviceType(comment.getUserAgent()));
+        //comment.setUserAgent(ServletUtils.getUserAgent());
+        //comment.setAuditStatus(CommentAuditStatus.TO_AUDIT);
+        //comment.setLikeCount(0);
+        //comment.setParentId(0L);
+        //comment.setReplyCount(0);
+        //comment.setReplyUid(0L);
+        //comment.setLocation(IPUtils.getArea(comment.getIp()).getName());
+        //comment.setClientType(ServletUtils.getDeviceType(comment.getUserAgent()));
         // 敏感词过滤
         String content = sensitiveWordService.replaceSensitiveWords(createReqVO.getContent(), null);
         comment.setContent(content);
 
         if (IdUtils.validate(createReqVO.getId())) {
-            CommentDO parent = this.commentMapper.selectById(createReqVO.getId());
-            if (!comment.getSourceType().equals(parent.getSourceType())
-                    || !comment.getSourceId().equals(parent.getSourceId())
-                    || parent.getParentId() != 0) {
-                throw new RuntimeException("Reply comment not found: " + createReqVO.getId());
-            }
-            comment.setReplyUid(createReqVO.getReplyUid());
-            comment.setParentId(createReqVO.getId());
+            CmsCommentDO parent = this.cmsCommentMapper.selectById(createReqVO.getId());
+            //if (!comment.getSourceType().equals(parent.getSourceType())
+            //        || !comment.getSourceId().equals(parent.getSourceId())
+            //        || parent.getParentId() != 0) {
+            //    throw new RuntimeException("Reply comment not found: " + createReqVO.getId());
+            //}
+            //comment.setReplyUid(createReqVO.getReplyUid());
+            //comment.setParentId(createReqVO.getId());
         }
         SpringUtil.publishEvent(new BeforeCommentSubmitEvent(this, comment));
-        commentMapper.insert(comment);
+        cmsCommentMapper.insert(comment);
         SpringUtil.publishEvent(new AfterCommentSubmitEvent(this, comment));
 
         asyncTaskManager.execute(() -> {
             // 更新会员评论数量
-            memberStatDataService.changeMemberStatData(comment.getUid(), CommentMemberStatData.TYPE, 1);
-            // 如果是回复，修改父级评论回复数
-            if (comment.getParentId() > 0) {
-                incrCommentReplyCount(comment.getParentId());
-            }
+            //memberStatDataService.changeMemberStatData(comment.getUid(), CommentMemberStatData.TYPE, 1);
+            //// 如果是回复，修改父级评论回复数
+            //if (comment.getParentId() > 0) {
+            //    incrCommentReplyCount(comment.getParentId());
+            //}
             // 触发会员经验值操作
-            memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
+            //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
         });
 
         // 返回
@@ -121,7 +113,7 @@ public class CmsCommentServiceImpl implements CmsCommentService {
         RLock lock = redissonClient.getLock("Comment-" + commentId);
         lock.lock();
         try {
-            CommentDO comment = this.commentMapper.selectById(commentId);
+            CmsCommentDO comment = this.cmsCommentMapper.selectById(commentId);
             if (Objects.isNull(comment)) {
                 return;
             }
@@ -130,7 +122,7 @@ public class CmsCommentServiceImpl implements CmsCommentService {
             } else {
                 comment.setReplyCount(comment.getReplyCount() - 1);
             }
-            commentMapper.updateById(comment);
+            cmsCommentMapper.updateById(comment);
         } finally {
             lock.unlock();
         }
@@ -144,107 +136,110 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     @Override
     public void deleteComment(List<Long> ids) {
         // 删除
-        commentMapper.deleteByIds(ids);
+        cmsCommentMapper.deleteByIds(ids);
     }
 
     private void validateCommentExists(Long id) {
-        if (commentMapper.selectById(id) == null) {
+        if (cmsCommentMapper.selectById(id) == null) {
             throw exception(COMMENT_NOT_EXISTS);
         }
     }
 
     @Override
-    public CommentDO getComment(Long id) {
-        return commentMapper.selectById(id);
+    public CmsCommentDO getComment(Long id) {
+        return cmsCommentMapper.selectById(id);
     }
 
     @Override
-    public PageResult<CommentDO> getCommentPage(CommentPageReqVO pageReqVO) {
-        return commentMapper.selectPage(pageReqVO);
+    public PageResult<CmsCommentDO> getCommentPage(CommentPageReqVO pageReqVO) {
+        return cmsCommentMapper.selectPage(pageReqVO);
     }
 
     @Override
-    public PageResult<CommentDO> getCommentReplyPage(CommentPageReqVO reqVO) {
-        return commentMapper.selectPage(reqVO, new LambdaQueryWrapperX<CommentDO>()
-                .eqIfPresent(CommentDO::getParentId, reqVO.getCommentId()));
+    public PageResult<CmsCommentDO> getCommentReplyPage(CommentPageReqVO reqVO) {
+        //return cmsCommentMapper.selectPage(reqVO, new LambdaQueryWrapperX<CmsCommentDO>()
+        //        .eqIfPresent(CmsCommentDO::getParentId, reqVO.getCommentId()));
+        return null;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void auditComment(AuditCommentReqVO reqVO) {
-        int auditStatus = YesOrNo.isYes(reqVO.getAuditFlag()) ? CommentAuditStatus.PASSED : CommentAuditStatus.NOT_PASSED;
-        List<CommentDO> list = new ArrayList<>();
-        for (Long commentId : reqVO.getCommentIds()){
-            CommentDO comment = new CommentDO().setId(commentId).setAuditStatus(auditStatus);
-            list.add(comment);
-        }
-        commentMapper.updateById(list);
+        //int auditStatus = YesOrNo.isYes(reqVO.getAuditFlag()) ? CommentAuditStatus.PASSED : CommentAuditStatus.NOT_PASSED;
+        //List<CmsCommentDO> list = new ArrayList<>();
+        //for (Long commentId : reqVO.getCommentIds()){
+        //    CmsCommentDO comment = new CmsCommentDO().setId(commentId).setAuditStatus(auditStatus);
+        //    list.add(comment);
+        //}
+        //cmsCommentMapper.updateById(list);
     }
 
     @Override
     public List<CommentVO> getCommentList(String type, Long dataId, Integer limit, Long offset) {
         PageParam param = new PageParam().setPageNo(1).setPageSize(limit);
-        LambdaQueryWrapper<CommentDO> wrapper = new LambdaQueryWrapperX<CommentDO>()
-                .eq(CommentDO::getSourceId, dataId)
-                .eq(CommentDO::getParentId, 0L)
-                .eq(CommentDO::getAuditStatus, CommentAuditStatus.PASSED)
-                .lt(IdUtils.validate(offset), CommentDO::getId, offset)
-                .orderByDesc(CommentDO::getId);
-        PageResult<CommentDO> page = commentMapper.selectPage(param, wrapper);
-        List<CommentDO> list = page.getList();
-        return list.stream().map(comment -> {
-            CommentVO vo = CommentVO.newInstance(comment);
-            vo.setUser(this.memberStatDataService.getMemberCache(comment.getUid()));
-            if (comment.getReplyCount() > 0) {
-                List<CommentVO> replyList = this.loadCommentReplyList(comment.getId(), 2, 0L)
-                        .stream().map(reply -> {
-                            CommentVO voReply = CommentVO.newInstance(reply);
-                            voReply.setUser(this.memberStatDataService.getMemberCache(reply.getUid()));
-                            if (reply.getReplyUid() > 0) {
-                                voReply.setReplyUser(this.memberStatDataService.getMemberCache(reply.getReplyUid()));
-                            }
-                            return voReply;
-                        }).toList();
-                vo.setReplyList(replyList);
-            }
-            return vo;
-        }).toList();
+        //LambdaQueryWrapper<CmsCommentDO> wrapper = new LambdaQueryWrapperX<CmsCommentDO>()
+        //        .eq(CmsCommentDO::getSourceId, dataId)
+        //        .eq(CmsCommentDO::getParentId, 0L)
+        //        .eq(CmsCommentDO::getAuditStatus, CommentAuditStatus.PASSED)
+        //        .lt(IdUtils.validate(offset), CmsCommentDO::getId, offset)
+        //        .orderByDesc(CmsCommentDO::getId);
+        //PageResult<CmsCommentDO> page = cmsCommentMapper.selectPage(param, wrapper);
+        //List<CmsCommentDO> list = page.getList();
+        //return list.stream().map(comment -> {
+        //    CommentVO vo = CommentVO.newInstance(comment);
+        //    vo.setUser(this.memberStatDataService.getMemberCache(comment.getUid()));
+        //    if (comment.getReplyCount() > 0) {
+        //        List<CommentVO> replyList = this.loadCommentReplyList(comment.getId(), 2, 0L)
+        //                .stream().map(reply -> {
+        //                    CommentVO voReply = CommentVO.newInstance(reply);
+        //                    voReply.setUser(this.memberStatDataService.getMemberCache(reply.getUid()));
+        //                    if (reply.getReplyUid() > 0) {
+        //                        voReply.setReplyUser(this.memberStatDataService.getMemberCache(reply.getReplyUid()));
+        //                    }
+        //                    return voReply;
+        //                }).toList();
+        //        vo.setReplyList(replyList);
+        //    }
+        //    return vo;
+        //}).toList();
+        return null;
 
     }
 
     @Override
     public List<CommentVO> getCommentReplyList(Long commentId, Integer limit, Long offset) {
-        List<CommentDO> list = loadCommentReplyList(commentId, limit, offset);
-        return list.stream().map(reply -> {
-            CommentVO vo = CommentVO.newInstance(reply);
-            vo.setUser(this.memberStatDataService.getMemberCache(reply.getUid()));
-            if (reply.getReplyUid() > 0) {
-                vo.setReplyUser(this.memberStatDataService.getMemberCache(reply.getReplyUid()));
-            }
-            return vo;
-        }).toList();
+        List<CmsCommentDO> list = loadCommentReplyList(commentId, limit, offset);
+        //return list.stream().map(reply -> {
+        //    CommentVO vo = CommentVO.newInstance(reply);
+        //    //vo.setUser(this.memberStatDataService.getMemberCache(reply.getUid()));
+        //    //if (reply.getReplyUid() > 0) {
+        //    //    vo.setReplyUser(this.memberStatDataService.getMemberCache(reply.getReplyUid()));
+        //    //}
+        //    //return vo;
+        //}).toList();
+        return null;
     }
 
     @Override
     public List<CommentVO> getCommentListByMember(String type, Long memberId, Integer limit, Long offset, boolean includeReply) {
         PageParam param = new PageParam().setPageNo(1).setPageSize(limit);
-        LambdaQueryWrapper<CommentDO> wrapper = new LambdaQueryWrapperX<CommentDO>()
-                .eq(CommentDO::getSourceType, type)
-                .eq(CommentDO::getUid, memberId)
-                .eq(!includeReply, CommentDO::getParentId, 0)
-                .eq(CommentDO::getAuditStatus, CommentAuditStatus.PASSED)
-                .lt(IdUtils.validate(offset), CommentDO::getId, offset)
-                .orderByDesc(CommentDO::getId);
-        PageResult<CommentDO> page = commentMapper.selectPage(param, wrapper);
+        LambdaQueryWrapper<CmsCommentDO> wrapper = new LambdaQueryWrapperX<CmsCommentDO>()
+                //.eq(CmsCommentDO::getSourceType, type)
+                //.eq(CmsCommentDO::getUid, memberId)
+                //.eq(!includeReply, CmsCommentDO::getParentId, 0)
+                //.eq(CmsCommentDO::getAuditStatus, CommentAuditStatus.PASSED)
+                .lt(IdUtils.validate(offset), CmsCommentDO::getId, offset)
+                .orderByDesc(CmsCommentDO::getId);
+        PageResult<CmsCommentDO> page = cmsCommentMapper.selectPage(param, wrapper);
 
-        List<CommentDO> list = page.getList();
+        List<CmsCommentDO> list = page.getList();
         MemberCacheVO memberCache = this.memberStatDataService.getMemberCache(memberId);
         return list.stream().map(comment -> {
             CommentVO vo = CommentVO.newInstance(comment);
             vo.setUser(memberCache);
-            if (comment.getReplyUid() > 0) {
-                vo.setReplyUser(this.memberStatDataService.getMemberCache(comment.getReplyUid()));
-            }
+            //if (comment.getReplyUid() > 0) {
+            //    vo.setReplyUser(this.memberStatDataService.getMemberCache(comment.getReplyUid()));
+            //}
             return vo;
         }).toList();
     }
@@ -278,30 +273,30 @@ public class CmsCommentServiceImpl implements CmsCommentService {
         RLock lock = redissonClient.getLock("CommentLike-" + commentId);
         lock.lock();
         try {
-            CommentDO comment = this.commentMapper.selectById(commentId);
+            CmsCommentDO comment = this.cmsCommentMapper.selectById(commentId);
             if (Objects.isNull(comment)) {
                 return;
             }
             if (increase) {
-                Long count = this.commentLikeMapper.selectCount(new LambdaQueryWrapper<CommentLikeDO>()
-                        .eq(CommentLikeDO::getCommentId, comment.getId()).eq(CommentLikeDO::getUid, uid));
-                if (count > 0) {
-                    return;
-                }
+                //Long count = this.commentLikeMapper.selectCount(new LambdaQueryWrapper<CommentLikeDO>()
+                //        .eq(CommentLikeDO::getCommentId, comment.getId()).eq(CommentLikeDO::getUid, uid));
+                //if (count > 0) {
+                //    return;
+                //}
                 comment.setLikeCount(comment.getLikeCount() + 1);
-                commentMapper.updateById(comment);
+                cmsCommentMapper.updateById(comment);
 
-                CommentLikeDO commentLike = new CommentLikeDO();
-                commentLike.setCommentId(comment.getId());
-                commentLike.setUid(uid);
-                this.commentLikeMapper.insert(commentLike);
+                //CommentLikeDO commentLike = new CommentLikeDO();
+                //commentLike.setCommentId(comment.getId());
+                //commentLike.setUid(uid);
+                //this.commentLikeMapper.insert(commentLike);
                 // 触发会员经验值操作
-                memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
+                //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
             } else {
-                this.commentLikeMapper.delete(new LambdaQueryWrapper<CommentLikeDO>()
-                        .eq(CommentLikeDO::getCommentId, comment.getId()).eq(CommentLikeDO::getUid, uid));
+                //this.commentLikeMapper.delete(new LambdaQueryWrapper<CommentLikeDO>()
+                //        .eq(CommentLikeDO::getCommentId, comment.getId()).eq(CommentLikeDO::getUid, uid));
                 comment.setLikeCount(comment.getLikeCount() - 1);
-                commentMapper.updateById(comment);
+                cmsCommentMapper.updateById(comment);
             }
         } finally {
             lock.unlock();
@@ -312,7 +307,7 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteUserComment(Long commentId, Long userId) {
-        CommentDO comment = this.commentMapper.selectById(commentId);
+        CmsCommentDO comment = this.cmsCommentMapper.selectById(commentId);
         if (Objects.isNull(comment)) {
             throw exception(COMMENT_NOT_EXISTS);
         }
@@ -321,11 +316,11 @@ public class CmsCommentServiceImpl implements CmsCommentService {
         }
 
         // 不直接删除，标记为删除状态
-        this.commentMapper.deleteById(commentId);
-        if (IdUtils.validate(comment.getParentId())) {
-            // 修改上级评论回复数
-            this.decrCommentReplyCount(comment.getParentId());
-        }
+        this.cmsCommentMapper.deleteById(commentId);
+        //if (IdUtils.validate(comment.getParentId())) {
+        //    // 修改上级评论回复数
+        //    this.decrCommentReplyCount(comment.getParentId());
+        //}
     }
 
     private void decrCommentReplyCount(Long commentId) {
@@ -333,14 +328,14 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     }
 
 
-    private List<CommentDO> loadCommentReplyList(Long commentId, Integer limit, Long offset) {
+    private List<CmsCommentDO> loadCommentReplyList(Long commentId, Integer limit, Long offset) {
         PageParam param = new PageParam().setPageNo(1).setPageSize(limit);
-        LambdaQueryWrapper<CommentDO> wrapper = new LambdaQueryWrapperX<CommentDO>()
-                .eq(CommentDO::getParentId, commentId)
-                .eq(CommentDO::getAuditStatus, CommentAuditStatus.PASSED)
-                .lt(IdUtils.validate(offset), CommentDO::getId, offset)
-                .orderByDesc(CommentDO::getId);
-        PageResult<CommentDO> page = commentMapper.selectPage(param, wrapper);
+        LambdaQueryWrapper<CmsCommentDO> wrapper = new LambdaQueryWrapperX<CmsCommentDO>()
+                //.eq(CmsCommentDO::getParentId, commentId)
+                //.eq(CmsCommentDO::getAuditStatus, CommentAuditStatus.PASSED)
+                .lt(IdUtils.validate(offset), CmsCommentDO::getId, offset)
+                .orderByDesc(CmsCommentDO::getId);
+        PageResult<CmsCommentDO> page = cmsCommentMapper.selectPage(param, wrapper);
         return page.getList();
     }
 

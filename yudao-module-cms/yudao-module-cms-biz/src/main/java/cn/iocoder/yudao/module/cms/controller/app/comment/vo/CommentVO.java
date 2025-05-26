@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.app.comment.vo;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import lombok.Data;
 
@@ -81,18 +81,18 @@ public class CommentVO {
      */
     private List<CommentVO> replyList;
 
-    public static CommentVO newInstance(CommentDO comment) {
+    public static CommentVO newInstance(CmsCommentDO comment) {
         CommentVO vo = new CommentVO();
         vo.setCommentId(comment.getId());
-        vo.setParentId(comment.getParentId());
-        vo.setDataId(comment.getSourceId());
-        vo.setClientType(comment.getClientType());
+        //vo.setParentId(comment.getParentId());
+        //vo.setDataId(comment.getSourceId());
+        //vo.setClientType(comment.getClientType());
         vo.setCommentTime(comment.getCreateTime().toInstant(ZoneOffset.UTC).toEpochMilli());
         vo.setDeleted(comment.getDeleted());
         vo.setIp(comment.getIp());
-        vo.setLikeCount(comment.getLikeCount());
-        vo.setLocation(comment.getLocation());
-        vo.setReplyCount(comment.getReplyCount());
+        //vo.setLikeCount(comment.getLikeCount());
+        //vo.setLocation(comment.getLocation());
+        //vo.setReplyCount(comment.getReplyCount());
         if (!DataSourceEnum.isDeleted(comment.getDeleted())) {
             vo.setContent(comment.getContent());
         }

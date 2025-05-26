@@ -1,7 +1,5 @@
 package cn.iocoder.yudao.module.cms.controller.admin.comment;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentLikeDO;
-import cn.iocoder.yudao.module.cms.service.comment.CmsCommentLikeService;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -22,10 +20,10 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CommentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentService;
 
-@Tag(name = "管理后台 - 评论")
+@Tag(name = "管理后台 - CMS评论管理")
 @RestController
 @RequestMapping("/cms/comment")
 @Validated
@@ -33,9 +31,6 @@ public class CmsCommentController {
 
     @Resource
     private CmsCommentService cmsCommentService;
-
-    @Resource
-    private CmsCommentLikeService cmsCommentLikeService;
 
 
     @PostMapping("/create")
@@ -51,7 +46,7 @@ public class CmsCommentController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:comment:query')")
     public CommonResult<CommentRespVO> getComment(@RequestParam("id") Long id) {
-        CommentDO comment = cmsCommentService.getComment(id);
+        CmsCommentDO comment = cmsCommentService.getComment(id);
         return success(BeanUtils.toBean(comment, CommentRespVO.class));
     }
 
@@ -60,7 +55,7 @@ public class CmsCommentController {
     @Operation(summary = "获得评论列表")
     @PreAuthorize("@ss.hasPermission('cms:comment:query')")
     public CommonResult<PageResult<CommentRespVO>> getCommentPage(@Valid CommentPageReqVO pageReqVO) {
-        PageResult<CommentDO> pageResult = cmsCommentService.getCommentPage(pageReqVO);
+        PageResult<CmsCommentDO> pageResult = cmsCommentService.getCommentPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CommentRespVO.class));
     }
 
@@ -69,7 +64,7 @@ public class CmsCommentController {
     @Operation(summary = "评论回复列表")
     @PreAuthorize("@ss.hasPermission('cms:comment:query')")
     public CommonResult<PageResult<CommentRespVO>> getCommentReplyList(@Valid CommentPageReqVO reqVO) {
-        PageResult<CommentDO> pageResult = cmsCommentService.getCommentReplyPage(reqVO);
+        PageResult<CmsCommentDO> pageResult = cmsCommentService.getCommentReplyPage(reqVO);
         return success(BeanUtils.toBean(pageResult, CommentRespVO.class));
     }
 
@@ -77,9 +72,9 @@ public class CmsCommentController {
     @GetMapping("/like/page")
     @Operation(summary = "点赞评论列表")
     @PreAuthorize("@ss.hasPermission('cms:comment:query')")
-    public CommonResult<PageResult<CommentLikeRespVO>> getCommentLikeList(@Valid CommentPageReqVO reqVO) {
-        PageResult<CommentLikeDO> pageResult = cmsCommentLikeService.getCommentLikePage(reqVO);
-        return success(BeanUtils.toBean(pageResult, CommentLikeRespVO.class));
+    public CommonResult<?> getCommentLikeList(@Valid CommentPageReqVO reqVO) {
+
+        return success(null);
     }
 
 

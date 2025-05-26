@@ -12,61 +12,53 @@ import com.alibaba.excel.annotation.*;
 @ExcelIgnoreUnannotated
 public class CommentRespVO {
 
-    @Schema(description = "ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "29151")
-    @ExcelProperty("ID")
+    @Schema(description = "索引ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "6945")
+    @ExcelProperty("索引ID")
     private Long id;
 
-    @Schema(description = "评论用户ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "2191")
-    @ExcelProperty("评论用户ID")
-    private Long uid;
+    @Schema(description = "用户唯一ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "6821")
+    @ExcelProperty("用户唯一ID")
+    private String uid;
 
-    @Schema(description = "父级评论ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "23393")
-    @ExcelProperty("父级评论ID")
-    private Long parentId;
+    @Schema(description = "帖子ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "5339")
+    @ExcelProperty("帖子ID")
+    private Long postId;
 
-    @Schema(description = "回复用户ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "8642")
-    @ExcelProperty("回复用户ID")
-    private Long replyUid;
+    @Schema(description = "是否为员工", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("是否为员工")
+    private Boolean staff;
 
-    @Schema(description = "回复数", requiredMode = Schema.RequiredMode.REQUIRED, example = "16313")
-    @ExcelProperty("回复数")
-    private Integer replyCount;
+    @Schema(description = "图片地址", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("图片地址")
+    private String media;
 
-    @Schema(description = "评论对象类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @ExcelProperty("评论对象类型")
-    private String sourceType;
-
-    @Schema(description = "评论对象ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "1205")
-    @ExcelProperty("评论对象ID")
-    private String sourceId;
-
-    @Schema(description = "评论内容", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("评论内容")
+    @Schema(description = "内容", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("内容")
     private String content;
 
-    @Schema(description = "评论点赞数", requiredMode = Schema.RequiredMode.REQUIRED, example = "7703")
-    @ExcelProperty("评论点赞数")
-    private Integer likeCount;
-
-    @Schema(description = "评论审核状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @ExcelProperty("评论审核状态")
-    private Integer auditStatus;
+    @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("排序")
+    private Integer sort;
 
     @Schema(description = "IP地址", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("IP地址")
     private String ip;
 
-    @Schema(description = "属地")
-    @ExcelProperty("属地")
-    private String location;
+    @Schema(description = "赞同数", requiredMode = Schema.RequiredMode.REQUIRED, example = "5746")
+    @ExcelProperty("赞同数")
+    private Long likeCount;
 
-    @Schema(description = "客户端类型", example = "1")
-    @ExcelProperty("客户端类型")
-    private String clientType;
+    @Schema(description = "不赞同数", requiredMode = Schema.RequiredMode.REQUIRED, example = "6272")
+    @ExcelProperty("不赞同数")
+    private Long dislikeCount;
 
-    @Schema(description = "User-Agent")
-    @ExcelProperty("User-Agent")
-    private String userAgent;
+    @Schema(description = "回复数", requiredMode = Schema.RequiredMode.REQUIRED, example = "29513")
+    @ExcelProperty("回复数")
+    private Long replyCount;
+
+    @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @ExcelProperty("状态")
+    private Integer status;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
