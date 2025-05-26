@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.cms.template.impl.tag;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.TagQuestionVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
@@ -27,6 +26,9 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.INVALID_ATTR_VALUE;
 
 /**
  * @author Lilia
@@ -59,53 +61,49 @@ public class CmsQuestionTag extends AbstractTag {
     public Map<String, TemplateModel> execute0(Environment env, Map<String, String> attrs)
             throws TemplateException {
         long contentId = MapUtils.getLongValue(attrs, ATTR_CONTENT_ID, 0);
-        if (contentId <= 0) {
-            throw new TemplateException("Invalid contentId: " + contentId, env);
+        if (!IdUtils.validate(contentId)) {
+            throw exception(INVALID_ATTR_VALUE, getTagName(), ATTR_CONTENT_ID, String.valueOf(contentId));
         }
 
-        LambdaQueryWrapper<CmsQuestionDO> q = new LambdaQueryWrapper<CmsQuestionDO>();
-        
-        if (IdUtils.validate(contentId)) {
-            CmsContentDO c = this.contentService.dao().getById(contentId);
-            if (ContentCopyType.isMapping(c.getCopyType())) {
-                contentId = c.getCopyId();
-            }
-            q.eq(CmsQuestionDO::getContentId, contentId);
+        CmsContentDO c = this.contentService.dao().getById(contentId);
+        if (ContentCopyType.isMapping(c.getCopyType())) {
+            contentId = c.getCopyId();
         }
-        q.orderByAsc(CmsQuestionDO::getParentSonOrder);
+
+        LambdaQueryWrapper<CmsQuestionDO> q = new LambdaQueryWrapper<CmsQuestionDO>()
+                .eq(CmsQuestionDO::getContentId, contentId)
+                .orderByAsc(CmsQuestionDO::getParentSonOrder);
 
         List<CmsQuestionDO> list = this.questionService.dao().list(q);
 
         TagQuestionVO questionVO = new TagQuestionVO();
-        if(CollUtil.isNotEmpty(list)){
+        if (CollUtil.isNotEmpty(list)) {
             CmsQuestionDO first = list.getFirst();
             questionVO = BeanUtils.toBean(first, TagQuestionVO.class);
             questionVO.setType(QuestionType.getLabel(first.getType()));
-            if(list.size() > 1) {
+            if (list.size() > 1) {
                 List<TagQuestionVO.TagChildVO> children = list.stream()
-                                .map(item -> {
-                                    TagQuestionVO.TagChildVO child = new TagQuestionVO.TagChildVO();
-                                    child.setId(item.getId());
-                                    child.setOrder(item.getParentSonOrder());
-                                    child.setType(QuestionType.getLabel(item.getParentSonType()));
-                                    child.setContent(item.getContent());
-                                    child.setOptions(item.getOptions());
-                                    child.setAnswer(item.getAnswer());
-                                    child.setAnalysis(item.getAnalysis());
+                        .map(item -> {
+                            TagQuestionVO.TagChildVO child = new TagQuestionVO.TagChildVO();
+                            child.setId(item.getId());
+                            child.setOrder(item.getParentSonOrder());
+                            child.setType(QuestionType.getLabel(item.getParentSonType()));
+                            child.setContent(item.getContent());
+                            child.setOptions(item.getOptions());
+                            child.setAnswer(item.getAnswer());
+                            child.setAnalysis(item.getAnalysis());
 
-                                    return child;
-                                })
-                                .toList();
+                            return child;
+                        })
+                        .toList();
                 questionVO.setChildren(children);
-                if(StringUtils.isNotBlank(first.getParentQuestion())) {
+                if (StringUtils.isNotBlank(first.getParentQuestion())) {
                     questionVO.setContent(first.getParentQuestion());
                 }
             }
-
-
         }
 
-        return  Map.of(StaticizeConstants.TemplateVariable_Data, this.wrap(env, questionVO)
+        return Map.of(StaticizeConstants.TemplateVariable_Data, this.wrap(env, questionVO)
         );
     }
 

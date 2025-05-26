@@ -13,6 +13,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.util.List;
@@ -59,4 +60,7 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
 
     @MapKey("sectionId")
     Map<Long, AppCmsSectionTotal> selectTotalCountBySectionIds(@Param("sectionIds") List<Long> sectionIds);
+
+    @Select("select * from cms_models_question where type in(0,1,2) and `options` = '{}' ")
+    List<CmsQuestionDO> selectListByCustom();
 }

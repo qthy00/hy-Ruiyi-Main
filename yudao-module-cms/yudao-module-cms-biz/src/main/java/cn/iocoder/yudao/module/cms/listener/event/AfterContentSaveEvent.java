@@ -16,10 +16,12 @@ public class AfterContentSaveEvent extends ApplicationEvent {
 	private final IContent<?> content;
 
 	private final boolean add;
+	private final Long tenantId;
 	
-	public AfterContentSaveEvent(Object source, IContent<?> content, boolean add) {
+	public AfterContentSaveEvent(Object source, IContent<?> content, boolean add, Long tenantId) {
 		super(source);
 		this.content = content;
 		this.add = add;
+		this.tenantId = tenantId;
 	}
 }

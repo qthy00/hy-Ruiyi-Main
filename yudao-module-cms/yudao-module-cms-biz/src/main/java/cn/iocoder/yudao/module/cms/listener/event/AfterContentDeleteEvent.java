@@ -14,9 +14,12 @@ public class AfterContentDeleteEvent extends ApplicationEvent {
 	private static final long serialVersionUID = 1L;
 	
 	private final IContent<?> content;
+
+	private final Long tenantId;
 	
-	public AfterContentDeleteEvent(Object source, IContent<?> content) {
+	public AfterContentDeleteEvent(Object source, IContent<?> content, Long tenantId) {
 		super(source);
 		this.content = content;
+		this.tenantId = tenantId;
 	}
 }

@@ -1,6 +1,10 @@
 package cn.iocoder.yudao.module.cms.utils;
 
 import cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants;
 import cn.iocoder.yudao.module.cms.service.column.ICatalogType;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
@@ -11,10 +15,12 @@ import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.template.ITemplateType;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author Lilia
@@ -113,4 +119,30 @@ public class ContentCoreUtils {
     public static Collection<CmsDynamicPageTypeService> getDynamicPageTypes() {
         return DynamicPageTypes.values();
     }
+
+
+    // 获取静态化文件地址
+    public static String getContentStaticPath(CmsSiteDO site, CmsColumnDO catalog, CmsContentDO content) {
+        String classUrl = catalog.getClassUrl();
+        String detailRule = catalog.getDetailNameRule();
+
+        // 1. 优先使用命名规则对象
+        IContentPathRule rule = getContentPathRule(detailRule);
+        if (rule != null) {
+            String rulePath = rule.getDirectory(site, catalog, content);
+            return StrUtils.ensureTrailingSlash(rulePath);
+        }
+
+        // 2. 若规则字符串非空但找不到对应的规则实现，按字符串解析
+        if (StringUtils.isNotEmpty(detailRule)) {
+            // 清除首斜杠，避免路径错误拼接
+            String cleaned = detailRule.startsWith("/") ? detailRule.substring(1) : detailRule;
+            return StrUtils.ensureTrailingSlash(cleaned);
+        }
+
+        // 3. 默认使用 classUrl
+        return StrUtils.ensureTrailingSlash(classUrl);
+    }
+
+
 }

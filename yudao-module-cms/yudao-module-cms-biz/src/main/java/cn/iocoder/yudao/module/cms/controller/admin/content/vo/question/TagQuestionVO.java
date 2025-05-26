@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo.question;
 
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.TagBaseVO;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -61,6 +62,8 @@ public class TagQuestionVO extends TagBaseVO {
     @Schema(description = "子题目列表")
     private List<TagChildVO> children;
 
+    @Schema(description = "所属栏目信息")
+    private List<CmsClassificationsReqVO> classifications;
 
     @Data
     public static class TagChildVO {

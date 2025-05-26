@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -96,7 +97,7 @@ public class MemberContributeApiController {
 		AdminUserRespDTO user = adminUserApi.getUser(userId);
 		content.setOperator(user);
 		content.delete();
-		SpringUtil.publishEvent(new AfterContentDeleteEvent(this, content));
+		SpringUtil.publishEvent(new AfterContentDeleteEvent(this, content, TenantContextHolder.getTenantId()));
 		return success("");
 	}
 
@@ -154,7 +155,7 @@ public class MemberContributeApiController {
 			content.setOperator(user);
 			SpringUtil.publishEvent(new BeforeContentSaveEvent(this, content, false));
 			content.save();
-			SpringUtil.publishEvent(new AfterContentSaveEvent(this, content, false));
+			SpringUtil.publishEvent(new AfterContentSaveEvent(this, content, false, TenantContextHolder.getTenantId()));
 		} else {
 			CmsContentDO contentEntity = new CmsContentDO();
 			contentEntity.setContentType(ArticleContentType.ID);
@@ -190,7 +191,7 @@ public class MemberContributeApiController {
 			content.setOperator(user);
 			SpringUtil.publishEvent(new BeforeContentSaveEvent(this, content, true));
 			content.add();
-			SpringUtil.publishEvent(new AfterContentSaveEvent(this, content, true));
+			SpringUtil.publishEvent(new AfterContentSaveEvent(this, content, true, TenantContextHolder.getTenantId()));
 		}
 		return success("");
 	}

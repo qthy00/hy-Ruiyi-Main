@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -173,7 +174,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         // 栏目内容数+1
         this.getCatalogService().changeContentCount(catalog.getId(), 1);
         ContentLogUtils.addLog(ContentOpType.ADD, this.getContentEntity());
-        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, true));
+        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, true, TenantContextHolder.getTenantId()));
         return this.getContentEntity().getId();
     }
 
@@ -227,7 +228,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         contentService.dao().updateById(this.getContentEntity());
         this.save0();
         ContentLogUtils.addLog(ContentOpType.UPDATE, this.getContentEntity());
-        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, false));
+        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, false, TenantContextHolder.getTenantId()));
         return this.getContentEntity().getId();
     }
 
@@ -246,7 +247,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         // 栏目内容数-1
         this.getCatalogService().changeContentCount(getCatalogId(), -1);
         ContentLogUtils.addLog(ContentOpType.DELETE, this.getContentEntity());
-        SpringUtils.publishEvent(new AfterContentDeleteEvent(this, this));
+        SpringUtils.publishEvent(new AfterContentDeleteEvent(this, this, TenantContextHolder.getTenantId()));
     }
 
     protected abstract void delete0();
@@ -424,7 +425,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
         }
         ContentLogUtils.addLog(ContentOpType.OFFLINE, this.getContentEntity());
-        SpringUtils.publishEvent(new AfterContentOfflineEvent(this, this));
+        SpringUtils.publishEvent(new AfterContentOfflineEvent(this, this, TenantContextHolder.getTenantId()));
     }
 
     @Override
@@ -434,7 +435,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
             this.getContentService().dao().updateById(this.getContentEntity());
         }
         ContentLogUtils.addLog(ContentOpType.TO_PUBLISH, this.getContentEntity());
-        SpringUtils.publishEvent(new AfterContentToPublishEvent(this, this));
+        SpringUtils.publishEvent(new AfterContentToPublishEvent(this, this, TenantContextHolder.getTenantId()));
     }
 
     @Override

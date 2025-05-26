@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.statistic;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.api.catalog.CmsCatalogApi;
 import cn.iocoder.yudao.module.cms.api.catalog.dto.CmsCatalogDTO;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
@@ -88,11 +89,13 @@ public class CatalogContentCountByStatus implements CommandLineRunner {
     }
 
     @PreDestroy
+    @TenantIgnore
     public void preDestroy() {
         this.update();
     }
 
     @Override
+    @TenantIgnore
     public void run(String... args) throws Exception {
         threadPoolTaskScheduler.schedule(this::update, new PeriodicTrigger(Duration.ofSeconds(300)));
     }

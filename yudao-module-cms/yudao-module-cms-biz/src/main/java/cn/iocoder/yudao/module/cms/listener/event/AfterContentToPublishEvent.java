@@ -15,8 +15,11 @@ public class AfterContentToPublishEvent extends ApplicationEvent {
 
 	private final IContent<?> content;
 
-	public AfterContentToPublishEvent(Object source, IContent<?> content) {
+	private final Long tenantId;
+
+	public AfterContentToPublishEvent(Object source, IContent<?> content, Long tenantId) {
 		super(source);
 		this.content = content;
+		this.tenantId = tenantId;
 	}
 }

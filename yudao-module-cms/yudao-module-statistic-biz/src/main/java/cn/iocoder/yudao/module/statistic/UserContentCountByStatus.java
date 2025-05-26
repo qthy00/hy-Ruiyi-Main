@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.statistic;
 
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.statistic.dal.dataobject.userContentStat.CmsUserContentStatDO;
@@ -96,11 +97,13 @@ public class UserContentCountByStatus implements CommandLineRunner {
     }
 
     @PreDestroy
+    @TenantIgnore
     public void preDestroy() {
         this.update();
     }
 
     @Override
+    @TenantIgnore
     public void run(String... args) throws Exception {
         threadPoolTaskScheduler.schedule(this::update, new PeriodicTrigger(Duration.ofSeconds(300)));
     }

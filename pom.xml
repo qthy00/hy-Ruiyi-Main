@@ -26,6 +26,7 @@
         <module>yudao-module-ai</module>
         <module>yudao-module-iot</module>
         <module>yudao-module-cms</module>
+        <module>yudao-module-bbs</module>
         <module>yudao-module-spider</module>
         <module>yudao-module-search</module>
         <module>yudao-module-stat</module>

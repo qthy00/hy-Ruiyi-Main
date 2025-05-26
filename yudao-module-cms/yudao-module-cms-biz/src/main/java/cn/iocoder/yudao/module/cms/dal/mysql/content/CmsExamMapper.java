@@ -297,4 +297,8 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
     void updateParentId(@Param("id")Long id, @Param("parentId")Long parentId);
 
     CmsExamDO queryContentById();
+
+    @Select("SELECT * FROM cms_info_exam WHERE content = #{content} AND pattern = #{type} ")
+    List<CmsExamDO> selectCustom(@Param("content") String content,
+                                 @Param("type") Integer type);
 }

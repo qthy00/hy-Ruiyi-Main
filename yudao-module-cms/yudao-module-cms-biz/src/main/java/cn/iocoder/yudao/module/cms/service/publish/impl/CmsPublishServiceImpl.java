@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.PublishContentReqVO;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentPublishEvent;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
@@ -397,11 +398,12 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     @Override
     public AsyncTask publishContent(Long siteId, List<Long> contentIds, List<String> types, String status) {
 
-
+        Long tenantId = TenantContextHolder.getTenantId();
         AsyncTask asyncTask = new AsyncTask() {
 
             @Override
             public void run0() {
+                TenantContextHolder.setTenantId(tenantId);
                 try {
                     if (CollUtil.isEmpty(contentIds)) {
                         publishByQuery(types, status, siteId);
@@ -454,7 +456,8 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
             catalogIds.add(cmsContent.getCatalogId());
             if (content.publish()) {
-                SpringUtil.publishEvent(new AfterContentPublishEvent(contentType, content));
+                Long tenantId = TenantContextHolder.getTenantId();
+                SpringUtil.publishEvent(new AfterContentPublishEvent(contentType, content, tenantId));
             }
 
             checkInterrupt();

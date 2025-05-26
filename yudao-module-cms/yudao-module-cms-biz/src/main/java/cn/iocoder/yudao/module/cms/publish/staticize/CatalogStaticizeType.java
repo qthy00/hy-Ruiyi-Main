@@ -113,7 +113,8 @@ public class CatalogStaticizeType implements IStaticizeType {
             return;
         }
         String siteRoot = SiteUtils.getSiteRoot(site, publishPipeCode);
-        String dirPath = siteRoot + catalog.getClassUrl();
+        String path = catalog.getClassUrl().endsWith("/") ? catalog.getClassUrl() : catalog.getClassUrl() + "/";
+        String dirPath = siteRoot + path;
         FileExUtils.mkdirs(dirPath);
         String staticSuffix = site.getStaticSuffix(publishPipeCode); // 静态化文件类型
 

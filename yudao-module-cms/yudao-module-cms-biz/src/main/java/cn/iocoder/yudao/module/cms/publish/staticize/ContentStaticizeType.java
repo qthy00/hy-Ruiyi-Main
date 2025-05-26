@@ -122,6 +122,9 @@ public class ContentStaticizeType implements IStaticizeType {
             setContentStaticPath(site, catalog, content, templateContext);
             // 静态化
             staticizeService.process(templateContext);
+
+
+
             logger.debug("[ {} ]内容详情页模板解析[ {}#{} ]：{}，耗时：{}ms", publishPipeCode, site.getName(),
                     catalog.getName(), content.getTitle(), (System.currentTimeMillis() - s));
         } catch (TemplateException | IOException e) {
@@ -155,8 +158,7 @@ public class ContentStaticizeType implements IStaticizeType {
             context.setFirstFileName(filename);
             context.setOtherFileName(name + "_" + TemplateContext.PlaceHolder_PageNo + suffix);
         } else {
-            IContentPathRule rule = ContentCoreUtils.getContentPathRule(catalog.getDetailNameRule());
-            String path = Objects.isNull(rule) ? catalog.getClassUrl() : rule.getDirectory(site, catalog, content);
+            String path = ContentCoreUtils.getContentStaticPath(site, catalog, content);
             context.setDirectory(siteRoot + path);
             String suffix = site.getStaticSuffix(context.getPublishPipeCode());
             context.setFirstFileName(content.getId() + StrUtils.DOT + suffix);
@@ -197,8 +199,7 @@ public class ContentStaticizeType implements IStaticizeType {
             templateType.initTemplateData(content.getId(), templateContext);
             // 静态化文件地址
             String siteRoot = SiteUtils.getSiteRoot(site, publishPipeCode);
-            IContentPathRule rule = ContentCoreUtils.getContentPathRule(catalog.getDetailNameRule());
-            String dir = rule.getDirectory(site, catalog, content);
+            String dir = ContentCoreUtils.getContentStaticPath(site, catalog, content);
             templateContext.setDirectory(siteRoot + dir);
             String fileName = ContentUtils.getContextExFileName(content.getId(), site.getStaticSuffix(publishPipeCode));
             templateContext.setFirstFileName(fileName);
