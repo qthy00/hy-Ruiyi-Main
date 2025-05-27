@@ -1,21 +1,14 @@
 package cn.iocoder.yudao.module.cms.listener;
 
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.fixed.dict.CommentAuditStatus;
 import cn.iocoder.yudao.module.cms.listener.event.AfterCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.listener.event.BeforeCommentSubmitEvent;
 import cn.iocoder.yudao.module.cms.service.ContentDynamicDataService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.service.property.impl.EnableCommentAudit;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor

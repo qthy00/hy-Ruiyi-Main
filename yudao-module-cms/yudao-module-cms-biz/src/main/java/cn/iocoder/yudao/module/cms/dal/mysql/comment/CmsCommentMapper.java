@@ -15,21 +15,16 @@ import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
 @Mapper
 public interface CmsCommentMapper extends BaseMapperX<CmsCommentDO> {
 
-    default PageResult<CmsCommentDO> selectPage(CommentPageReqVO reqVO) {
+    default PageResult<CmsCommentDO> selectPage(CmsCommentPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsCommentDO>()
+                .eqIfPresent(CmsCommentDO::getSiteId, reqVO.getSiteId())
                 .eqIfPresent(CmsCommentDO::getUid, reqVO.getUid())
                 .eqIfPresent(CmsCommentDO::getPostId, reqVO.getPostId())
                 .eqIfPresent(CmsCommentDO::getStaff, reqVO.getStaff())
-                .eqIfPresent(CmsCommentDO::getMedia, reqVO.getMedia())
-                .eqIfPresent(CmsCommentDO::getContent, reqVO.getContent())
-                .eqIfPresent(CmsCommentDO::getSort, reqVO.getSort())
-                .eqIfPresent(CmsCommentDO::getIp, reqVO.getIp())
-                .eqIfPresent(CmsCommentDO::getLikeCount, reqVO.getLikeCount())
-                .eqIfPresent(CmsCommentDO::getDislikeCount, reqVO.getDislikeCount())
-                .eqIfPresent(CmsCommentDO::getReplyCount, reqVO.getReplyCount())
+                .likeIfPresent(CmsCommentDO::getContent, reqVO.getContent())
                 .eqIfPresent(CmsCommentDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(CmsCommentDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(CmsCommentDO::getId));
+                .orderByDesc(CmsCommentDO::getSort, CmsCommentDO::getId));
     }
 
 }

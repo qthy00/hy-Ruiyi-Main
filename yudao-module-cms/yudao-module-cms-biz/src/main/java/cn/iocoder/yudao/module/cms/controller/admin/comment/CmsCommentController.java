@@ -1,7 +1,12 @@
 package cn.iocoder.yudao.module.cms.controller.admin.comment;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.property.impl.EnableCommentAudit;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,10 +32,24 @@ import cn.iocoder.yudao.module.cms.service.comment.CmsCommentService;
 @RestController
 @RequestMapping("/cms/comment")
 @Validated
+@RequiredArgsConstructor
 public class CmsCommentController {
 
-    @Resource
-    private CmsCommentService cmsCommentService;
+
+    private final CmsCommentService cmsCommentService;
+
+    private final CmsSiteService siteService;
+
+
+    @GetMapping("/config")
+    @Operation(summary = "获取评论全局设置")
+    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
+    public CommonResult<Boolean> getCommentConfig() {
+        Long siteId = ServletUtils.getCurrentSite();
+        CmsSiteDO site = siteService.getSite(siteId);
+        boolean value = EnableCommentAudit.getValue(site.getConfigProps());
+        return success(value);
+    }
 
 
     @PostMapping("/create")
@@ -40,6 +59,20 @@ public class CmsCommentController {
         return success(cmsCommentService.createComment(createReqVO));
     }
 
+    @GetMapping("/page")
+    @Operation(summary = "获得评论列表")
+    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
+    public CommonResult<PageResult<CommentRespVO>> getCommentPage(@Valid CmsCommentPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
+        PageResult<CmsCommentDO> pageResult = cmsCommentService.getCommentPage(pageReqVO);
+
+        pageResult.getList().forEach(comment -> {
+            comment.setArea(IPUtils.getArea(comment.getIp()).getName());
+        });
+        return success(BeanUtils.toBean(pageResult, CommentRespVO.class));
+    }
+
 
     @GetMapping("/get")
     @Operation(summary = "获得评论")
@@ -47,46 +80,23 @@ public class CmsCommentController {
     @PreAuthorize("@ss.hasPermission('cms:comment:query')")
     public CommonResult<CommentRespVO> getComment(@RequestParam("id") Long id) {
         CmsCommentDO comment = cmsCommentService.getComment(id);
+        comment.setArea(IPUtils.getArea(comment.getIp()).getName());
         return success(BeanUtils.toBean(comment, CommentRespVO.class));
     }
 
-
-    @GetMapping("/page")
-    @Operation(summary = "获得评论列表")
-    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
-    public CommonResult<PageResult<CommentRespVO>> getCommentPage(@Valid CommentPageReqVO pageReqVO) {
-        PageResult<CmsCommentDO> pageResult = cmsCommentService.getCommentPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CommentRespVO.class));
-    }
-
-
-    @GetMapping("/reply/page")
-    @Operation(summary = "评论回复列表")
-    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
-    public CommonResult<PageResult<CommentRespVO>> getCommentReplyList(@Valid CommentPageReqVO reqVO) {
-        PageResult<CmsCommentDO> pageResult = cmsCommentService.getCommentReplyPage(reqVO);
-        return success(BeanUtils.toBean(pageResult, CommentRespVO.class));
-    }
-
-
-    @GetMapping("/like/page")
-    @Operation(summary = "点赞评论列表")
-    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
-    public CommonResult<?> getCommentLikeList(@Valid CommentPageReqVO reqVO) {
-
-        return success(null);
-    }
 
 
     @PutMapping("/audit")
     @Operation(summary = "审核评论")
     @PreAuthorize("@ss.hasPermission('cms:comment:audit')")
-    public CommonResult<Boolean> auditComment(@Valid AuditCommentReqVO reqVO) {
+    public CommonResult<Boolean> auditComment(@Valid @RequestBody AuditCommentReqVO reqVO) {
         Long userId = getLoginUserId();
         reqVO.setUserId(userId);
         cmsCommentService.auditComment(reqVO);
         return success(true);
     }
+
+
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除评论")

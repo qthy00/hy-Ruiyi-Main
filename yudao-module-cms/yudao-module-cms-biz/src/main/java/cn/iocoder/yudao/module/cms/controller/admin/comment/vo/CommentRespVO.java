@@ -20,8 +20,12 @@ public class CommentRespVO {
     @ExcelProperty("用户唯一ID")
     private String uid;
 
-    @Schema(description = "帖子ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "5339")
-    @ExcelProperty("帖子ID")
+    @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "赵六")
+    @ExcelProperty("用户昵称")
+    private String nickname;
+
+    @Schema(description = "信息ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "5339")
+    @ExcelProperty("信息ID")
     private Long postId;
 
     @Schema(description = "是否为员工", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -30,10 +34,10 @@ public class CommentRespVO {
 
     @Schema(description = "图片地址", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("图片地址")
-    private String media;
+    private List<String> media;
 
-    @Schema(description = "内容", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("内容")
+    @Schema(description = "评论内容", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("评论内容")
     private String content;
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -43,6 +47,10 @@ public class CommentRespVO {
     @Schema(description = "IP地址", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("IP地址")
     private String ip;
+
+    @Schema(description = "属地", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("属地")
+    private String area;
 
     @Schema(description = "赞同数", requiredMode = Schema.RequiredMode.REQUIRED, example = "5746")
     @ExcelProperty("赞同数")

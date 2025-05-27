@@ -1,11 +1,10 @@
 package cn.iocoder.yudao.module.cms.template.impl.tag;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CmsCommentPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.enums.CommentConstants;
-import cn.iocoder.yudao.module.cms.fixed.dict.CommentAuditStatus;
+import cn.iocoder.yudao.module.cms.fixed.dict.CommentStatusType;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author Lilia
@@ -56,12 +54,10 @@ public class CmsCommentTag extends AbstractListTag {
 
     @Override
     public TagPageData prepareData(Environment env, Map<String, String> attrs, boolean page, int size, int pageIndex) throws TemplateException {
-        String uid = MapUtils.getString(attrs, ATTR_UID);
-        String sourceType = attrs.get(ATTR_TYPE);
+        Long uid = MapUtils.getLongValue(attrs, ATTR_UID);
 
-        CommentPageReqVO pageReqVO = new CommentPageReqVO()
-                .setAuditStatus(CommentAuditStatus.PASSED)
-                .setSourceType(sourceType)
+        CmsCommentPageReqVO pageReqVO = new CmsCommentPageReqVO()
+                .setStatus(CommentStatusType.PASSED)
                 .setUid(uid);
         pageReqVO.setPageNo(pageIndex).setPageSize(size);
         PageResult<CmsCommentDO> pageResult = this.cmsCommentService.getCommentPage(pageReqVO);

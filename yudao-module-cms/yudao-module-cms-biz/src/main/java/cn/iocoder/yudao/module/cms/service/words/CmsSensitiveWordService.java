@@ -62,7 +62,7 @@ public interface CmsSensitiveWordService {
      * 替换敏感词
      *
      * @param text
-     * @param replaceStr
+     * @param replacement
      * @return
      */
     String replaceSensitiveWords(String text, String replacement);

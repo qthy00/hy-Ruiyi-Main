@@ -1,16 +1,18 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.comment;
 
+import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+
+import java.util.List;
 
 /**
  * CMS回复 DO
  *
  * @author Lilia
  */
-@TableName("cms_comment")
-@KeySequence("cms_comment_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName(value = "cms_comment", autoResultMap = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -25,9 +27,17 @@ public class CmsCommentDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 用户唯一ID
+     * 用户ID
      */
-    private String uid;
+    private Long uid;
+    /**
+     * 用户昵称
+     */
+    private String nickname;
+    /**
+     * 站点ID
+     */
+    private Long siteId;
     /**
      * 帖子ID
      */
@@ -39,7 +49,8 @@ public class CmsCommentDO extends BaseDO {
     /**
      * 图片地址
      */
-    private String media;
+    @TableField(typeHandler = StringListTypeHandler.class)
+    private List<String> media;
     /**
      * 内容
      */
@@ -52,6 +63,9 @@ public class CmsCommentDO extends BaseDO {
      * IP地址
      */
     private String ip;
+
+    @TableField(exist = false)
+    private String area;
     /**
      * 赞同数
      */

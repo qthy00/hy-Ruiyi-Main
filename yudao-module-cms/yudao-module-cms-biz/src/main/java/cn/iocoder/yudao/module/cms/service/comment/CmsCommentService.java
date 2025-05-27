@@ -46,8 +46,8 @@ public interface CmsCommentService {
      * @param pageReqVO 分页查询
      * @return CMS回复分页
      */
-    PageResult<CmsCommentDO> getCommentPage(CommentPageReqVO pageReqVO);
-    PageResult<CmsCommentDO> getCommentReplyPage(CommentPageReqVO reqVO);
+    PageResult<CmsCommentDO> getCommentPage(CmsCommentPageReqVO pageReqVO);
+    PageResult<CmsCommentDO> getCommentReplyPage(CmsCommentPageReqVO reqVO);
     /**
      * 审核评论
      */

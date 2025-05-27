@@ -1,18 +1,17 @@
 package cn.iocoder.yudao.module.cms.service.comment;
 
-import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
-import cn.iocoder.yudao.module.cms.listener.event.AfterCommentSubmitEvent;
-import cn.iocoder.yudao.module.cms.listener.event.BeforeCommentSubmitEvent;
+import cn.iocoder.yudao.module.cms.fixed.dict.CommentStatusType;
 import cn.iocoder.yudao.module.cms.service.words.CmsSensitiveWordService;
 import cn.iocoder.yudao.module.member.api.expconfig.MemberExpConfigApi;
 import cn.iocoder.yudao.module.member.api.stat.MemberStatDataApi;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RLock;
@@ -61,47 +60,57 @@ public class CmsCommentServiceImpl implements CmsCommentService {
         // 插入
         CmsCommentDO comment = BeanUtils.toBean(createReqVO, CmsCommentDO.class);
         comment.setId(IdUtils.getSnowflakeId());
+        comment.setUid(-1L);
+        comment.setSiteId(ServletUtils.getCurrentSite());
         comment.setIp(ServletUtils.getClientIP());
-        //comment.setUserAgent(ServletUtils.getUserAgent());
-        //comment.setAuditStatus(CommentAuditStatus.TO_AUDIT);
-        //comment.setLikeCount(0);
-        //comment.setParentId(0L);
-        //comment.setReplyCount(0);
-        //comment.setReplyUid(0L);
-        //comment.setLocation(IPUtils.getArea(comment.getIp()).getName());
-        //comment.setClientType(ServletUtils.getDeviceType(comment.getUserAgent()));
+        comment.setStaff(true);
         // 敏感词过滤
         String content = sensitiveWordService.replaceSensitiveWords(createReqVO.getContent(), null);
         comment.setContent(content);
-
-        if (IdUtils.validate(createReqVO.getId())) {
-            CmsCommentDO parent = this.cmsCommentMapper.selectById(createReqVO.getId());
-            //if (!comment.getSourceType().equals(parent.getSourceType())
-            //        || !comment.getSourceId().equals(parent.getSourceId())
-            //        || parent.getParentId() != 0) {
-            //    throw new RuntimeException("Reply comment not found: " + createReqVO.getId());
-            //}
-            //comment.setReplyUid(createReqVO.getReplyUid());
-            //comment.setParentId(createReqVO.getId());
-        }
-        SpringUtil.publishEvent(new BeforeCommentSubmitEvent(this, comment));
         cmsCommentMapper.insert(comment);
-        SpringUtil.publishEvent(new AfterCommentSubmitEvent(this, comment));
-
-        asyncTaskManager.execute(() -> {
-            // 更新会员评论数量
-            //memberStatDataService.changeMemberStatData(comment.getUid(), CommentMemberStatData.TYPE, 1);
-            //// 如果是回复，修改父级评论回复数
-            //if (comment.getParentId() > 0) {
-            //    incrCommentReplyCount(comment.getParentId());
-            //}
-            // 触发会员经验值操作
-            //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
-        });
-
         // 返回
         return comment.getId();
     }
+
+    //@Override
+    //public Long submitComment(CommentSaveReqVO createReqVO) {
+    //    // 插入
+    //    CmsCommentDO comment = BeanUtils.toBean(createReqVO, CmsCommentDO.class);
+    //    comment.setId(IdUtils.getSnowflakeId());
+    //    comment.setIp(ServletUtils.getClientIP());
+    //    //comment.setLocation(IPUtils.getArea(comment.getIp()).getName());
+    //    // 敏感词过滤
+    //    String content = sensitiveWordService.replaceSensitiveWords(createReqVO.getContent(), null);
+    //    comment.setContent(content);
+    //
+    //    if (IdUtils.validate(createReqVO.getId())) {
+    //        CmsCommentDO parent = this.cmsCommentMapper.selectById(createReqVO.getId());
+    //        //if (!comment.getSourceType().equals(parent.getSourceType())
+    //        //        || !comment.getSourceId().equals(parent.getSourceId())
+    //        //        || parent.getParentId() != 0) {
+    //        //    throw new RuntimeException("Reply comment not found: " + createReqVO.getId());
+    //        //}
+    //        //comment.setReplyUid(createReqVO.getReplyUid());
+    //        //comment.setParentId(createReqVO.getId());
+    //    }
+    //    SpringUtil.publishEvent(new BeforeCommentSubmitEvent(this, comment));
+    //    cmsCommentMapper.insert(comment);
+    //    SpringUtil.publishEvent(new AfterCommentSubmitEvent(this, comment));
+    //
+    //    asyncTaskManager.execute(() -> {
+    //        // 更新会员评论数量
+    //        //memberStatDataService.changeMemberStatData(comment.getUid(), CommentMemberStatData.TYPE, 1);
+    //        //// 如果是回复，修改父级评论回复数
+    //        //if (comment.getParentId() > 0) {
+    //        //    incrCommentReplyCount(comment.getParentId());
+    //        //}
+    //        // 触发会员经验值操作
+    //        //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
+    //    });
+    //
+    //    // 返回
+    //    return comment.getId();
+    //}
 
     /**
      * 修改评论回复数+1/-1
@@ -151,12 +160,12 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     }
 
     @Override
-    public PageResult<CmsCommentDO> getCommentPage(CommentPageReqVO pageReqVO) {
+    public PageResult<CmsCommentDO> getCommentPage(CmsCommentPageReqVO pageReqVO) {
         return cmsCommentMapper.selectPage(pageReqVO);
     }
 
     @Override
-    public PageResult<CmsCommentDO> getCommentReplyPage(CommentPageReqVO reqVO) {
+    public PageResult<CmsCommentDO> getCommentReplyPage(CmsCommentPageReqVO reqVO) {
         //return cmsCommentMapper.selectPage(reqVO, new LambdaQueryWrapperX<CmsCommentDO>()
         //        .eqIfPresent(CmsCommentDO::getParentId, reqVO.getCommentId()));
         return null;
@@ -165,13 +174,13 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void auditComment(AuditCommentReqVO reqVO) {
-        //int auditStatus = YesOrNo.isYes(reqVO.getAuditFlag()) ? CommentAuditStatus.PASSED : CommentAuditStatus.NOT_PASSED;
-        //List<CmsCommentDO> list = new ArrayList<>();
-        //for (Long commentId : reqVO.getCommentIds()){
-        //    CmsCommentDO comment = new CmsCommentDO().setId(commentId).setAuditStatus(auditStatus);
-        //    list.add(comment);
-        //}
-        //cmsCommentMapper.updateById(list);
+        int auditStatus = YesOrNo.isYes(reqVO.getAuditFlag()) ? CommentStatusType.PASSED : CommentStatusType.NOT_PASSED;
+        List<CmsCommentDO> list = new ArrayList<>();
+        for (Long commentId : reqVO.getIds()){
+            CmsCommentDO comment = new CmsCommentDO().setId(commentId).setStatus(auditStatus);
+            list.add(comment);
+        }
+        cmsCommentMapper.updateById(list);
     }
 
     @Override
