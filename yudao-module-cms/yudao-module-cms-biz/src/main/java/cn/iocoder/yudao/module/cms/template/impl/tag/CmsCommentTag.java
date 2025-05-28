@@ -57,7 +57,7 @@ public class CmsCommentTag extends AbstractListTag {
         Long uid = MapUtils.getLongValue(attrs, ATTR_UID);
 
         CmsCommentPageReqVO pageReqVO = new CmsCommentPageReqVO()
-                .setStatus(CommentStatusType.PASSED)
+                //.setStatus(CommentStatusType.PASSED)
                 .setUid(uid);
         pageReqVO.setPageNo(pageIndex).setPageSize(size);
         PageResult<CmsCommentDO> pageResult = this.cmsCommentService.getCommentPage(pageReqVO);

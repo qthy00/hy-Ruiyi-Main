@@ -1,15 +1,18 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.comment;
 
+import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+
+import java.util.List;
 
 /**
  * 论坛回复 DO
  *
  * @author Lilia
  */
-@TableName("cms_comment_reply")
+@TableName(value = "cms_comment_reply", autoResultMap = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -32,15 +35,14 @@ public class CmsCommentReplyDO extends BaseDO {
      */
     private Long uid;
 
-    @TableField(exist = false)
     private String  nickname;
     /**
      * 被回复用户ID
      */
     private Long toUid;
 
-    @TableField(exist = false)
-    private String  toNickname;
+
+    private String toNickname;
     /**
      * 评论ID
      */
@@ -57,7 +59,8 @@ public class CmsCommentReplyDO extends BaseDO {
     /**
      * 图片地址
      */
-    private String media;
+    @TableField(typeHandler = StringListTypeHandler.class)
+    private List<String> media;
     /**
      * 内容
      */
@@ -70,6 +73,9 @@ public class CmsCommentReplyDO extends BaseDO {
      * IP地址
      */
     private String ip;
+
+    @TableField(exist = false)
+    private String area;
     /**
      * 赞同数
      */

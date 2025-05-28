@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
@@ -20,6 +21,9 @@ public class CmsCommentPageReqVO extends PageParam {
     @Schema(description = "帖子ID", example = "5339")
     private Long postId;
 
+    @Schema(description = "评论ID", example = "5339")
+    private Long commentId;
+
     @Schema(description = "站点ID", example = "5339")
     private Long siteId;
 
@@ -30,7 +34,7 @@ public class CmsCommentPageReqVO extends PageParam {
     private String content;
 
     @Schema(description = "状态", example = "2")
-    private Integer status;
+    private List<Integer> status;
 
     @Schema(description = "创建时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)

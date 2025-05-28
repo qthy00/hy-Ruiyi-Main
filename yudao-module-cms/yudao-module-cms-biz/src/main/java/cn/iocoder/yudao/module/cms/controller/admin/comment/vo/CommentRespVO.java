@@ -18,7 +18,7 @@ public class CommentRespVO {
 
     @Schema(description = "用户唯一ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "6821")
     @ExcelProperty("用户唯一ID")
-    private String uid;
+    private Long uid;
 
     @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "赵六")
     @ExcelProperty("用户昵称")

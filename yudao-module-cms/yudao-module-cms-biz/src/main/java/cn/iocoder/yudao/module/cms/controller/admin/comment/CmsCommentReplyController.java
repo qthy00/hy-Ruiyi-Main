@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.comment;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -23,6 +25,7 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentReplyDO;
@@ -37,29 +40,28 @@ public class CmsCommentReplyController {
     @Resource
     private CmsCommentReplyService cmsCommentReplyService;
 
+
     @PostMapping("/create")
-    @Operation(summary = "创建论坛回复")
-    @PreAuthorize("@ss.hasPermission('cms:comment-reply:create')")
-    public CommonResult<Long> createCommentReply(@Valid @RequestBody CommentReplySaveReqVO createReqVO) {
+    @Operation(summary = "创建评论回复")
+    @PreAuthorize("@ss.hasPermission('cms:comment:create')")
+    public CommonResult<Long> createComment(@Valid @RequestBody CommentReplySaveReqVO createReqVO) {
         return success(cmsCommentReplyService.createCommentReply(createReqVO));
     }
 
-    @PutMapping("/update")
-    @Operation(summary = "更新论坛回复")
-    @PreAuthorize("@ss.hasPermission('cms:comment-reply:update')")
-    public CommonResult<Boolean> updateCommentReply(@Valid @RequestBody CommentReplySaveReqVO updateReqVO) {
-        cmsCommentReplyService.updateCommentReply(updateReqVO);
-        return success(true);
+    @GetMapping("/page")
+    @Operation(summary = "获得论坛回复分页")
+    @PreAuthorize("@ss.hasPermission('cms:comment-reply:query')")
+    public CommonResult<PageResult<CommentReplyRespVO>> getCommentReplyPage(@Valid CmsCommentPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
+        PageResult<CmsCommentReplyDO> pageResult = cmsCommentReplyService.getCommentReplyPage(pageReqVO);
+        pageResult.getList().forEach(comment -> {
+            comment.setArea(IPUtils.getArea(comment.getIp()).getName());
+        });
+        return success(BeanUtils.toBean(pageResult, CommentReplyRespVO.class));
     }
 
-    @DeleteMapping("/delete")
-    @Operation(summary = "删除论坛回复")
-    @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('cms:comment-reply:delete')")
-    public CommonResult<Boolean> deleteCommentReply(@RequestParam("id") Long id) {
-        cmsCommentReplyService.deleteCommentReply(id);
-        return success(true);
-    }
+
 
     @GetMapping("/get")
     @Operation(summary = "获得论坛回复")
@@ -67,28 +69,34 @@ public class CmsCommentReplyController {
     @PreAuthorize("@ss.hasPermission('cms:comment-reply:query')")
     public CommonResult<CommentReplyRespVO> getCommentReply(@RequestParam("id") Long id) {
         CmsCommentReplyDO commentReply = cmsCommentReplyService.getCommentReply(id);
+        commentReply.setArea(IPUtils.getArea(commentReply.getIp()).getName());
         return success(BeanUtils.toBean(commentReply, CommentReplyRespVO.class));
     }
 
-    @GetMapping("/page")
-    @Operation(summary = "获得论坛回复分页")
-    @PreAuthorize("@ss.hasPermission('cms:comment-reply:query')")
-    public CommonResult<PageResult<CommentReplyRespVO>> getCommentReplyPage(@Valid CommentReplyPageReqVO pageReqVO) {
-        PageResult<CmsCommentReplyDO> pageResult = cmsCommentReplyService.getCommentReplyPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, CommentReplyRespVO.class));
+
+    @PutMapping("/audit")
+    @Operation(summary = "审核评论")
+    @PreAuthorize("@ss.hasPermission('cms:comment:audit')")
+    public CommonResult<Boolean> auditComment(@Valid @RequestBody AuditCommentReqVO reqVO) {
+        Long userId = getLoginUserId();
+        reqVO.setUserId(userId);
+        cmsCommentReplyService.auditComment(reqVO);
+        return success(true);
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出论坛回复 Excel")
-    @PreAuthorize("@ss.hasPermission('cms:comment-reply:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportCommentReplyExcel(@Valid CommentReplyPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CmsCommentReplyDO> list = cmsCommentReplyService.getCommentReplyPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "论坛回复.xls", "数据", CommentReplyRespVO.class,
-                        BeanUtils.toBean(list, CommentReplyRespVO.class));
+
+
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除论坛回复")
+    @Parameter(name = "id", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:comment:delete')")
+    public CommonResult<Boolean> deleteCommentReply(@RequestParam("ids") List<Long> ids) {
+        cmsCommentReplyService.deleteCommentReply(ids);
+        return success(true);
     }
+
+
+
+
 
 }

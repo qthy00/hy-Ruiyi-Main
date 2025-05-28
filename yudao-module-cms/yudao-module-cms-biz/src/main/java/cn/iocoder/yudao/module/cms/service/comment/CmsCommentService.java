@@ -31,6 +31,13 @@ public interface CmsCommentService {
      * @param ids 编号
      */
     void deleteComment(List<Long> ids);
+    /**
+     * 删除指定用户评论
+     *
+     * @param userId
+     * @param commentId
+     */
+    void deleteUserComment(Long commentId, Long userId);
 
     /**
      * 获得CMS回复
@@ -47,7 +54,6 @@ public interface CmsCommentService {
      * @return CMS回复分页
      */
     PageResult<CmsCommentDO> getCommentPage(CmsCommentPageReqVO pageReqVO);
-    PageResult<CmsCommentDO> getCommentReplyPage(CmsCommentPageReqVO reqVO);
     /**
      * 审核评论
      */
@@ -72,18 +78,8 @@ public interface CmsCommentService {
      * 评论点赞
      *
      * @param commentId
-     * @param uid
      */
-    void likeComment(Long commentId, long uid);
-    void cancelLikeComment(Long commentId, long uid);
+    void likeComment(Long commentId, Boolean isLike);
 
-    /**
-     * 删除指定用户评论
-     *
-     * @param userId
-     * @param commentId
-     */
-    void deleteUserComment(@Min(1) Long commentId, Long userId);
-
-
+    void dislikeComment(Long id, Boolean isDislike);
 }

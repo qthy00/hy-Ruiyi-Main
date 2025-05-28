@@ -5,6 +5,8 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentReplyDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.comment.CmsCommentReplyMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.CommentStatusType;
 import cn.iocoder.yudao.module.cms.service.words.CmsSensitiveWordService;
 import cn.iocoder.yudao.module.member.api.expconfig.MemberExpConfigApi;
@@ -43,6 +45,8 @@ public class CmsCommentServiceImpl implements CmsCommentService {
 
 
     private final CmsCommentMapper cmsCommentMapper;
+
+    private final CmsCommentReplyMapper cmsCommentReplyMapper;
 
     private final MemberStatDataApi memberStatDataService;
 
@@ -112,41 +116,44 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     //    return comment.getId();
     //}
 
-    /**
-     * 修改评论回复数+1/-1
-     *
-     * @param commentId 评论ID
-     * @param increase  是否增加
-     */
-    private void changeCommentReplyCount(Long commentId, boolean increase) {
-        RLock lock = redissonClient.getLock("Comment-" + commentId);
-        lock.lock();
-        try {
-            CmsCommentDO comment = this.cmsCommentMapper.selectById(commentId);
-            if (Objects.isNull(comment)) {
-                return;
-            }
-            if (increase) {
-                comment.setReplyCount(comment.getReplyCount() + 1);
-            } else {
-                comment.setReplyCount(comment.getReplyCount() - 1);
-            }
-            cmsCommentMapper.updateById(comment);
-        } finally {
-            lock.unlock();
-        }
-    }
 
-    private void incrCommentReplyCount(Long commentId) {
-        this.changeCommentReplyCount(commentId, true);
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteComment(List<Long> ids) {
+        List<CmsCommentReplyDO> list = cmsCommentReplyMapper.selectList(
+                new LambdaQueryWrapper<CmsCommentReplyDO>()
+                        .in(CmsCommentReplyDO::getCommentId, ids)
+        );
+        if(!list.isEmpty()){
+            throw exception(COMMENT_REPLY_EXISTS);
+        }
+
+        List<CmsCommentDO> commentList = cmsCommentMapper.selectByIds(ids);
+        if (commentList.isEmpty()) {
+            return;
+        }
+        commentList.forEach(comment -> comment.setStatus(CommentStatusType.ADMIN_DELETE));
+        // 删除
+        cmsCommentMapper.updateBatch(commentList);
     }
 
 
     @Override
-    public void deleteComment(List<Long> ids) {
-        // 删除
-        cmsCommentMapper.deleteByIds(ids);
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUserComment(Long commentId, Long userId) {
+        CmsCommentDO comment = this.cmsCommentMapper.selectById(commentId);
+        if (Objects.isNull(comment)) {
+            throw exception(COMMENT_NOT_EXISTS);
+        }
+        if (!Objects.equals(comment.getUid(), userId)) {
+            throw exception(API_ACCESS_DENY);
+        }
+        // 不直接删除，标记为删除状态
+        comment.setStatus(CommentStatusType.USER_DELETE);
+        cmsCommentMapper.updateById(comment);
     }
+
+
 
     private void validateCommentExists(Long id) {
         if (cmsCommentMapper.selectById(id) == null) {
@@ -156,7 +163,11 @@ public class CmsCommentServiceImpl implements CmsCommentService {
 
     @Override
     public CmsCommentDO getComment(Long id) {
-        return cmsCommentMapper.selectById(id);
+        CmsCommentDO comment = cmsCommentMapper.selectById(id);
+        if (comment == null) {
+            throw exception(COMMENT_NOT_EXISTS);
+        }
+        return comment;
     }
 
     @Override
@@ -164,12 +175,6 @@ public class CmsCommentServiceImpl implements CmsCommentService {
         return cmsCommentMapper.selectPage(pageReqVO);
     }
 
-    @Override
-    public PageResult<CmsCommentDO> getCommentReplyPage(CmsCommentPageReqVO reqVO) {
-        //return cmsCommentMapper.selectPage(reqVO, new LambdaQueryWrapperX<CmsCommentDO>()
-        //        .eqIfPresent(CmsCommentDO::getParentId, reqVO.getCommentId()));
-        return null;
-    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -254,87 +259,55 @@ public class CmsCommentServiceImpl implements CmsCommentService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void likeComment(Long commentId, long uid) {
-        validateCommentExists(commentId);
-        this.incrCommentLikeCount(commentId, uid);
+    public void likeComment(Long commentId, Boolean isLike) {
+        changeCommentLikeCount(commentId, isLike);
     }
-
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void cancelLikeComment(Long commentId, long uid) {
-        validateCommentExists(commentId);
-
-        this.decrCommentLikeCount(commentId, uid);
-    }
-
-    private void incrCommentLikeCount(Long commentId, long uid) {
-        this.changeCommentLikeCount(commentId, uid, true);
-    }
-
-    private void decrCommentLikeCount(Long commentId, long uid) {
-        this.changeCommentLikeCount(commentId, uid, false);
+    public void dislikeComment(Long id, Boolean isDislike) {
+        changeCommentDislikeCount(id, isDislike);
     }
 
 
-    private void changeCommentLikeCount(Long commentId, long uid, boolean increase) {
+    private void changeCommentLikeCount(Long commentId, boolean increase) {
         RLock lock = redissonClient.getLock("CommentLike-" + commentId);
         lock.lock();
         try {
-            CmsCommentDO comment = this.cmsCommentMapper.selectById(commentId);
-            if (Objects.isNull(comment)) {
-                return;
-            }
+            CmsCommentDO comment = getComment(commentId);
             if (increase) {
-                //Long count = this.commentLikeMapper.selectCount(new LambdaQueryWrapper<CommentLikeDO>()
-                //        .eq(CommentLikeDO::getCommentId, comment.getId()).eq(CommentLikeDO::getUid, uid));
-                //if (count > 0) {
-                //    return;
-                //}
                 comment.setLikeCount(comment.getLikeCount() + 1);
-                cmsCommentMapper.updateById(comment);
-
-                //CommentLikeDO commentLike = new CommentLikeDO();
-                //commentLike.setCommentId(comment.getId());
-                //commentLike.setUid(uid);
-                //this.commentLikeMapper.insert(commentLike);
                 // 触发会员经验值操作
                 //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
             } else {
-                //this.commentLikeMapper.delete(new LambdaQueryWrapper<CommentLikeDO>()
-                //        .eq(CommentLikeDO::getCommentId, comment.getId()).eq(CommentLikeDO::getUid, uid));
                 comment.setLikeCount(comment.getLikeCount() - 1);
-                cmsCommentMapper.updateById(comment);
             }
+            cmsCommentMapper.updateById(comment);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void changeCommentDislikeCount(Long commentId, boolean increase) {
+        RLock lock = redissonClient.getLock("CommentDislike-" + commentId);
+        lock.lock();
+        try {
+            CmsCommentDO comment = getComment(commentId);
+            if (increase) {
+                comment.setDislikeCount(comment.getDislikeCount() + 1);
+                // 触发会员经验值操作
+                //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
+            } else {
+                comment.setDislikeCount(comment.getDislikeCount() - 1);
+            }
+            cmsCommentMapper.updateById(comment);
         } finally {
             lock.unlock();
         }
     }
 
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteUserComment(Long commentId, Long userId) {
-        CmsCommentDO comment = this.cmsCommentMapper.selectById(commentId);
-        if (Objects.isNull(comment)) {
-            throw exception(COMMENT_NOT_EXISTS);
-        }
-        if (Objects.equals(comment.getUid(), userId)) {
-            throw exception(API_ACCESS_DENY);
-        }
 
-        // 不直接删除，标记为删除状态
-        this.cmsCommentMapper.deleteById(commentId);
-        //if (IdUtils.validate(comment.getParentId())) {
-        //    // 修改上级评论回复数
-        //    this.decrCommentReplyCount(comment.getParentId());
-        //}
-    }
 
-    private void decrCommentReplyCount(Long commentId) {
-        this.changeCommentReplyCount(commentId, false);
-    }
 
 
     private List<CmsCommentDO> loadCommentReplyList(Long commentId, Integer limit, Long offset) {

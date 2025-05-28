@@ -100,8 +100,8 @@ public class CmsCommentController {
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除评论")
-    @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:comment:delete')")
+    @Parameter(name = "ids", required = true, description = "编号数组", example = "1024,2048")
     public CommonResult<Boolean> deleteComment(@RequestParam("ids") List<Long> ids) {
         cmsCommentService.deleteComment(ids);
         return success(true);

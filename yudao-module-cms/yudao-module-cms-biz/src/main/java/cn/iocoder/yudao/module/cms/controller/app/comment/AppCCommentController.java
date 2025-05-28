@@ -8,9 +8,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.constraints.Min;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,10 +28,11 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
 @RestController
 @RequestMapping("/cms/comment")
 @Validated
-public class AppCmsCommentController {
+@RequiredArgsConstructor
+public class AppCCommentController {
 
-    @Resource
-    private CmsCommentService cmsCommentService;
+    private final CmsCommentService cmsCommentService;
+
 
     @GetMapping("/{type}/{dataId}")
     @Operation(summary = "评论列表，按时间（ID）倒序")
@@ -49,6 +50,9 @@ public class AppCmsCommentController {
         List<CommentVO> list = this.cmsCommentService.getCommentList(type, dataId, limit, offset);
         return success(list);
     }
+
+
+
 
     @GetMapping("/reply/{commentId}")
     @Operation(summary = "获取评论回复列表，按时间（ID）倒序")
@@ -76,14 +80,6 @@ public class AppCmsCommentController {
         return success(comment);
     }
 
-    @PutMapping("/like/{commentId}")
-    @Operation(summary = "点赞评论")
-    @PermitAll
-    public CommonResult<Boolean> likeComment(@PathVariable @Min(1) Long commentId) {
-        Long userId = getLoginUserId();
-        cmsCommentService.likeComment(commentId, userId);
-        return success(true);
-    }
 
     @DeleteMapping("/{commentId}")
     @Operation(summary = "删除评论")
