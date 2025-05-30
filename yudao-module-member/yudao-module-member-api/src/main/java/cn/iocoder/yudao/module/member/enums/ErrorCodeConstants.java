@@ -74,6 +74,8 @@ public interface ErrorCodeConstants {
     ErrorCode FOLLOW_NOT_EXISTS = new ErrorCode(1_004_015_001, "用户关注表不存在");
     ErrorCode LIKE_NOT_EXISTS = new ErrorCode(1_004_015_002, "用户点赞表不存在");
     ErrorCode FAVORITE_NOT_EXISTS = new ErrorCode(1_004_015_003, "用户收藏表不存在");
+    ErrorCode UNSUPPORTED_DATATYPE = new ErrorCode(1_004_015_004, "不支持的数据类型：{}");
+    ErrorCode REPEAT_OPERATION = new ErrorCode(1_004_015_004, "重复操作，请稍后再试");
 
 
 

@@ -1,12 +1,8 @@
 package cn.iocoder.yudao.module.bbs.dal.dataobject.reply;
 
 import lombok.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
-import org.checkerframework.checker.units.qual.A;
 
 /**
  * 论坛回复 DO
@@ -21,7 +17,7 @@ import org.checkerframework.checker.units.qual.A;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ReplyDO extends BaseDO {
+public class ForumReplyDO extends BaseDO {
 
     /**
      * 索引ID

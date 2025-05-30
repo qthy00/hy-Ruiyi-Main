@@ -5,15 +5,14 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.bbs.controller.admin.comment.vo.ForumCommentSaveReqVO;
 import cn.iocoder.yudao.module.bbs.controller.admin.reply.vo.ReplySaveReqVO;
-import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentLikeReqVO;
 import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentPageReqVO;
 import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentPageVO;
 import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumReplyPageVO;
 import cn.iocoder.yudao.module.bbs.convert.comment.ForumCommentConvert;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.comment.ForumCommentDO;
-import cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ReplyDO;
+import cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ForumReplyDO;
 import cn.iocoder.yudao.module.bbs.service.comment.ForumCommentService;
-import cn.iocoder.yudao.module.bbs.service.reply.ReplyService;
+import cn.iocoder.yudao.module.bbs.service.reply.ForumReplyService;
 import cn.iocoder.yudao.module.member.api.like.MemberLikeApi;
 import cn.iocoder.yudao.module.member.api.like.dto.MemberLikeDTO;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
@@ -49,7 +48,7 @@ public class AppForumCommentController {
     private ForumCommentService forumCommentService;
 
     @Resource
-    private ReplyService replyService;
+    private ForumReplyService forumReplyService;
 
     @Resource
     private MemberUserApi memberUserApi;
@@ -66,7 +65,7 @@ public class AppForumCommentController {
     @PostMapping("/reply")
     @Operation(summary = "回复帖子")
     public CommonResult<Long> createReply(@RequestBody ReplySaveReqVO reqVO){
-        return success(replyService.createReply(reqVO, getClientIP()));
+        return success(forumReplyService.createReply(reqVO, getClientIP()));
     }
 
     @GetMapping("/page")
@@ -78,13 +77,13 @@ public class AppForumCommentController {
             return success(PageResult.empty(pageResult.getTotal()));
         }
         //获取回复列表
-        List<ReplyDO> replyList = replyService.getReplyByCommentIds(
+        List<ForumReplyDO> replyList = forumReplyService.getReplyByCommentIds(
                 convertSet(pageResult.getList(), ForumCommentDO::getId)
         );
         // 拼接数据
         Set<String> uids = convertSet(pageResult.getList(), ForumCommentDO::getUid);
-        uids.addAll(convertSet(replyList, ReplyDO::getUid));
-        uids.addAll(convertSet(replyList, ReplyDO::getToUid));
+        uids.addAll(convertSet(replyList, ForumReplyDO::getUid));
+        uids.addAll(convertSet(replyList, ForumReplyDO::getToUid));
         List<MemberUserRespDTO> userList = memberUserApi.getUserListByUid(uids);
 
         List<MemberLikeDTO> likeStatus = memberLikeApi.getLikeStatus(List.of(1, 2, 3, 4), getLoginUserId());
@@ -96,14 +95,14 @@ public class AppForumCommentController {
     @Operation(summary = "获取回复分页")
     @Parameter(name = "id", description = "帖子ID", required = true, example = "1")
     public CommonResult<PageResult<AppForumReplyPageVO>> getReplyList(@Valid AppForumCommentPageReqVO pageReqVO) {
-        PageResult<ReplyDO> pageResult = replyService.getReplyPageByCommentId(pageReqVO);
+        PageResult<ForumReplyDO> pageResult = forumReplyService.getReplyPageByCommentId(pageReqVO);
         if (CollUtil.isEmpty(pageResult.getList())) {
             return success(PageResult.empty(pageResult.getTotal()));
         }
 
         // 拼接数据
-        Set<String> uids = convertSet(pageResult.getList(), ReplyDO::getUid);
-        uids.addAll(convertSet(pageResult.getList(), ReplyDO::getToUid));
+        Set<String> uids = convertSet(pageResult.getList(), ForumReplyDO::getUid);
+        uids.addAll(convertSet(pageResult.getList(), ForumReplyDO::getToUid));
         List<MemberUserRespDTO> userList = memberUserApi.getUserListByUid(uids);
 
         List<MemberLikeDTO> likeStatus = memberLikeApi.getLikeStatus(List.of(3, 4), getLoginUserId());
@@ -112,15 +111,5 @@ public class AppForumCommentController {
     }
 
 
-    @GetMapping("/like")
-    @Operation(summary = "赞同评论")
-    public CommonResult<Long> updateCommentLike(@Valid AppForumCommentLikeReqVO reqVO) {
-        return success(forumCommentService.updateCommentLike(reqVO));
-    }
 
-    @GetMapping("/like-reply")
-    @Operation(summary = "赞同回复")
-    public CommonResult<Long> updateReplyLike(@Valid AppForumCommentLikeReqVO reqVO) {
-        return success(replyService.updateReplyLike(reqVO));
-    }
 }

@@ -15,10 +15,11 @@ import cn.iocoder.yudao.module.cms.member.domain.vo.FavoriteContentVO;
 import cn.iocoder.yudao.module.cms.service.ContentDynamicDataService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
-import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
+import cn.iocoder.yudao.module.member.dal.dataobject.like.MemberLikeDO;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
 import cn.iocoder.yudao.module.member.service.favorite.FavoriteService;
-import cn.iocoder.yudao.module.member.service.like.LikeService;
+import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,7 +41,7 @@ public class MemberContentApiController {
 
 	private final FavoriteService memberFavoritesService;
 
-	private final LikeService memberLikeService;
+	private final MemberLikeService memberLikeService;
 
 	private final CmsContentService contentService;
 
@@ -116,9 +117,9 @@ public class MemberContentApiController {
 			@PathVariable("uid") Long memberId,
 			@RequestParam(required = false, defaultValue = "16") @Min(1) Integer limit,
 			@RequestParam(required = false, defaultValue = "0") @Min(0) Long offset) {
-		List<LikeDO> memberLikes = this.memberLikeService
-				.getMemberLikes(memberId, CmsMemberConstants.MEMBER_LIKE_DATA_TYPE, limit, offset);
-		List<Long> contentIds = memberLikes.stream().map(LikeDO::getDataId).toList();
+		List<MemberLikeDO> memberLikes = this.memberLikeService
+				.getMemberLikes(memberId, MemberLikeDataTypeEnum.CMS_CONTENT.getCode(), limit, offset);
+		List<Long> contentIds = memberLikes.stream().map(MemberLikeDO::getDataId).toList();
 		List<FavoriteContentVO> contents = this.contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds)
 				.list().stream().map(FavoriteContentVO::newInstance).toList();
 		return success(new PageResult<>(contents, (long) contentIds.size()));

@@ -49,6 +49,7 @@ public class YudaoRabbitMQAutoConfiguration {
         DefaultJackson2JavaTypeMapper typeMapper = new DefaultJackson2JavaTypeMapper();
         typeMapper.setTrustedPackages("cn.iocoder.yudao.module.system.mq.message.sms",
                 "cn.iocoder.yudao.module.spider.mq.message.collection",
+                "cn.iocoder.yudao.module.member.mq.message",
                 "cn.iocoder.yudao.module.cms.mq.message",
                 "cn.iocoder.yudao.module.cms.mq");
 

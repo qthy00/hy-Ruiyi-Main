@@ -9,8 +9,6 @@ public interface CmsMemberConstants {
 
     String MEMBER_FAVORITES_DATA_TYPE = "cms_content";
 
-    String MEMBER_LIKE_DATA_TYPE = "cms_content";
-
     /**
      * 模板变量：会员信息
      */

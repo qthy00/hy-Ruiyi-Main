@@ -1,21 +1,14 @@
 package cn.iocoder.yudao.module.bbs.service.comment;
 
-import cn.iocoder.yudao.framework.ip.core.Area;
-import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
-import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentLikeReqVO;
 import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentPageReqVO;
-import cn.iocoder.yudao.module.member.api.like.MemberLikeApi;
+import cn.iocoder.yudao.module.member.utils.VoteCounter;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 import cn.iocoder.yudao.module.bbs.controller.admin.comment.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.comment.ForumCommentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.bbs.dal.mysql.comment.ForumCommentMapper;
@@ -34,13 +27,6 @@ public class ForumCommentServiceImpl implements ForumCommentService {
 
     @Resource
     private ForumCommentMapper forumCommentMapper;
-
-    @Resource
-    private MemberLikeApi memberLikeApi;
-
-    // 定义常量
-    final String TYPE_UP = "up";
-    final int STATUS_ACTIVE = 1;
 
     @Override
     public Long createForumComment(ForumCommentSaveReqVO createReqVO, String userIp) {
@@ -77,7 +63,11 @@ public class ForumCommentServiceImpl implements ForumCommentService {
 
     @Override
     public ForumCommentDO getForumComment(Long id) {
-        return forumCommentMapper.selectById(id);
+        ForumCommentDO commentDO = forumCommentMapper.selectById(id);
+        if (commentDO == null) {
+            throw exception(FORUM_COMMENT_NOT_EXISTS);
+        }
+        return commentDO;
     }
 
     @Override
@@ -95,31 +85,16 @@ public class ForumCommentServiceImpl implements ForumCommentService {
         forumCommentMapper.incrementCommentReplyCount(commentId);
     }
 
+
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Long updateCommentLike(AppForumCommentLikeReqVO reqVO) {
+    public void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType) {
+        ForumCommentDO comment = getForumComment(dataId);
+        VoteCounter counter = new VoteCounter(comment.getLikeCount(), comment.getDislikeCount());
+        counter.applyVoteChange(oldVoteType, voteType);
 
-        boolean isLikeOperation = this.TYPE_UP.equals(reqVO.getType());
-        boolean isActive = reqVO.getStatus() == this.STATUS_ACTIVE;
-
-        if (isLikeOperation) {
-            if (isActive) {
-                forumCommentMapper.incrementCommentLikeCount(reqVO.getId());
-                memberLikeApi.addLike(reqVO.getId(), 1);
-            } else {
-                forumCommentMapper.decrementCommentLikeCount(reqVO.getId());
-                memberLikeApi.removeLike(reqVO.getId(), 1);
-            }
-        } else {
-            if (isActive) {
-                forumCommentMapper.incrementCommentDislikeCount(reqVO.getId());
-                memberLikeApi.addLike(reqVO.getId(), 2);
-            } else {
-                forumCommentMapper.decrementCommentDislikeCount(reqVO.getId());
-                memberLikeApi.removeLike(reqVO.getId(), 2);
-            }
-        }
-        return isLikeOperation ? forumCommentMapper.selectById(reqVO.getId()).getLikeCount() : 0L;
+        comment.setLikeCount(counter.getLikeCount());
+        comment.setDislikeCount(counter.getDislikeCount());
+        forumCommentMapper.updateById(comment);
     }
 
 }

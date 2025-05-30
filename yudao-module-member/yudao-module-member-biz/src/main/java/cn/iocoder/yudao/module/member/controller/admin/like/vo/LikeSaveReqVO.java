@@ -12,17 +12,19 @@ import lombok.Data;
 @Data
 public class LikeSaveReqVO {
 
-    @Schema(description = "索引id", requiredMode = Schema.RequiredMode.REQUIRED, example = "9995")
-    private Long id;
-
     @Schema(description = "会员ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "18783")
     private Long userId;
 
     @Schema(description = "类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    private Integer type;
+    @NotNull(message = "类型不能为空")
+    private String dataType;
 
     @Schema(description = "点赞信息ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "13173")
     @NotNull(message = "点赞信息ID不能为空")
     private Long dataId;
+
+    @Schema(description = "点赞状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "点赞状态不能为空")
+    private Integer voteType;
 
 }

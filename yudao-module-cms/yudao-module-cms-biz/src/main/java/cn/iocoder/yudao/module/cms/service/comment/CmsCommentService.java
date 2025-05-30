@@ -74,12 +74,6 @@ public interface CmsCommentService {
 
     List<CommentVO> getCommentListByMember(String type, Long memberId, Integer limit, Long offset, boolean includeReply);
 
-    /**
-     * 评论点赞
-     *
-     * @param commentId
-     */
-    void likeComment(Long commentId, Boolean isLike);
 
-    void dislikeComment(Long id, Boolean isDislike);
+    void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
 }

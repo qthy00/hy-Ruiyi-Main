@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.comment.CmsCommentMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.CommentStatusType;
+import cn.iocoder.yudao.module.member.utils.VoteCounter;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -153,53 +154,15 @@ public class CmsCommentReplyServiceImpl implements CmsCommentReplyService {
     }
 
     @Override
-    public void likeComment(Long id, Boolean isLike) {
-        changeCommentLikeCount(id, isLike);
+    public void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType) {
+        CmsCommentReplyDO reply = getCommentReply(dataId);
+        VoteCounter counter = new VoteCounter(reply.getLikeCount(), reply.getDislikeCount());
+        counter.applyVoteChange(oldVoteType, voteType);
+
+        reply.setLikeCount(counter.getLikeCount());
+        reply.setDislikeCount(counter.getDislikeCount());
+        cmsCommentReplyMapper.updateById(reply);
     }
-
-    @Override
-    public void dislikeComment(Long id, Boolean isDislike) {
-        changeCommentDislikeCount(id, isDislike);
-    }
-
-    private void changeCommentLikeCount(Long id, boolean isLike) {
-        RLock lock = redissonClient.getLock("CommentReplyLike-" + id);
-        lock.lock();
-        try {
-            CmsCommentReplyDO reply = getCommentReply(id);
-            if (isLike) {
-                reply.setLikeCount(reply.getLikeCount() + 1);
-                // 触发会员经验值操作
-                //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
-            } else {
-                reply.setLikeCount(reply.getLikeCount() - 1);
-            }
-            cmsCommentReplyMapper.updateById(reply);
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    private void changeCommentDislikeCount(Long id, boolean isDislike) {
-        RLock lock = redissonClient.getLock("CommentReplyLike-" + id);
-        lock.lock();
-        try {
-            CmsCommentReplyDO reply = getCommentReply(id);
-            if (isDislike) {
-                reply.setDislikeCount(reply.getDislikeCount() + 1);
-                // 触发会员经验值操作
-                //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
-            } else {
-                reply.setDislikeCount(reply.getDislikeCount() - 1);
-            }
-            cmsCommentReplyMapper.updateById(reply);
-        } finally {
-            lock.unlock();
-        }
-    }
-
-
-
 
     /**
      * 修改评论回复数+1/-1

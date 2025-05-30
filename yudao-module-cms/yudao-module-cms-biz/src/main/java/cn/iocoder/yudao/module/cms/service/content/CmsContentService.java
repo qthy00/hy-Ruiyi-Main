@@ -137,4 +137,6 @@ public interface CmsContentService {
     void recoverContents(List<Long> backupIds, Long userId);
 
     void deleteRecycleContents(List<Long> contentIds);
+
+    void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
 }

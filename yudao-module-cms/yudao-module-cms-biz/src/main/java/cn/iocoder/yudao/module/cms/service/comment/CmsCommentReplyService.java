@@ -57,7 +57,5 @@ public interface CmsCommentReplyService {
 
     List<CmsCommentReplyDO> getCommentReplyListByCommentIds(List<Long> commentIds);
 
-    void likeComment(Long id, Boolean isLike);
-
-    void dislikeComment(Long id, Boolean isDislike);
+    void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
 }

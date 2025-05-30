@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.member.enums.like.MemberLikeVoteTypeEnum;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -66,6 +67,13 @@ public class CmsContentApiImpl implements CmsContentApi {
     public String getContentArticle(Long id) {
         CmsArticleDO cmsArticleDO = articleMapper.selectOne(CmsArticleDO::getContentId, id);
         return cmsArticleDO != null ? cmsArticleDO.getContentHtml() : "";
+    }
+
+    @Override
+    public void updateArticleLikeCount(Long dataId, Integer voteType, Integer oldVoteType) {
+        cmsContentService.updateLikeCount(dataId, voteType, oldVoteType);
+
+
     }
 
 

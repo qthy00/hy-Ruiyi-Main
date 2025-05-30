@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.member.listener.event;
 
-import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
+import cn.iocoder.yudao.module.member.dal.dataobject.like.MemberLikeDO;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
@@ -17,9 +17,9 @@ public class AfterMemberCancelLikeEvent extends ApplicationEvent {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final LikeDO memberLike;
+    private final MemberLikeDO memberLike;
 
-    public AfterMemberCancelLikeEvent(Object source, LikeDO memberLike) {
+    public AfterMemberCancelLikeEvent(Object source, MemberLikeDO memberLike) {
         super(source);
         this.memberLike = memberLike;
     }

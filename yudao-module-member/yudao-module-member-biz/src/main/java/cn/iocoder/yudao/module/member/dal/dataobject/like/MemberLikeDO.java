@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.member.dal.dataobject.like;
 
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
+import cn.iocoder.yudao.module.member.enums.like.MemberLikeVoteTypeEnum;
 import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -19,7 +21,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class LikeDO extends BaseDO {
+public class MemberLikeDO extends BaseDO {
 
     /**
      * 索引id
@@ -32,11 +34,20 @@ public class LikeDO extends BaseDO {
     private Long userId;
     /**
      * 点赞信息类型: 0 论坛帖子
+     * {@link MemberLikeDataTypeEnum}
      */
-    private String type;
+    private String dataType;
     /**
      * 点赞信息ID
      */
     private Long dataId;
+
+    /**
+     * 操作类型 0 撤销 1 点赞 2 点踩
+     * {@link MemberLikeVoteTypeEnum}
+     */
+    private Integer voteType;
+
+
 
 }

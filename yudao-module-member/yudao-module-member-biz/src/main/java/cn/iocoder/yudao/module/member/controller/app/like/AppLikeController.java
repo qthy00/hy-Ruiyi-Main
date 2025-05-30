@@ -1,17 +1,18 @@
 package cn.iocoder.yudao.module.member.controller.app.like;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.module.member.service.like.LikeService;
+import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikeSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.redis.MemberLikeDAO;
+import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
@@ -27,7 +28,10 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
 public class AppLikeController {
 
     @Resource
-    private LikeService likeService;
+    private MemberLikeService memberLikeService;
+
+    @Resource
+    private MemberLikeDAO memberLikeDAO;
 
     @GetMapping("/status")
     @Operation(summary = "查询用户是否已点赞")
@@ -35,25 +39,21 @@ public class AppLikeController {
     @Parameter(name = "type", description = "类型", required = true)
     public CommonResult<Boolean> getLikeStatus(@RequestParam("dataId") Long dataId,
                                                @RequestParam("type") Long type) {
-        return success(likeService.getLikeStatus(dataId, type, getLoginUserId()));
+        return success(memberLikeService.getLikeStatus(dataId, type, getLoginUserId()));
     }
 
-    //@PostMapping("/add")
-    //@Operation(summary = "创建用户点赞记录")
-    //
-    //public CommonResult<Long> createLike(@Valid @RequestBody LikeSaveReqVO reqVO) {
-    //    reqVO.setUserId(getLoginUserId());
-    //    return success(likeService.createLike(reqVO));
-    //}
+    @PostMapping("/vote")
+    @Operation(summary = "用户点赞记录")
+    public CommonResult<Boolean> createLike(@Valid @RequestBody LikeSaveReqVO reqVO) {
+        Long userId = getLoginUserId();
+        if (userId == null){
+            return error(404, "用户未登录");
+        }
+        memberLikeDAO.vote(userId, reqVO.getDataType(), reqVO.getDataId(), reqVO.getVoteType());
+        return success(true);
+    }
 
 
-    //@PutMapping("/update")
-    //@Operation(summary = "更新点赞记录")
-    //@PreAuthorize("@ss.hasPermission('member:like:update')")
-    //public CommonResult<Boolean> updateLike(@Valid @RequestBody LikeSaveReqVO reqVO) {
-    //    likeService.updateLike(reqVO);
-    //    return success(true);
-    //}
 
 
 }

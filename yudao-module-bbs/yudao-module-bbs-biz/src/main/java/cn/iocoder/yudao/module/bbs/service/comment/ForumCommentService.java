@@ -1,14 +1,10 @@
 package cn.iocoder.yudao.module.bbs.service.comment;
 
-import java.util.*;
-
-import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentLikeReqVO;
 import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentPageReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.bbs.controller.admin.comment.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.comment.ForumCommentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * 论坛评论 Service 接口
@@ -59,5 +55,5 @@ public interface ForumCommentService {
 
     void incrementCommentReplyCount(Long commentId);
 
-    Long updateCommentLike(AppForumCommentLikeReqVO reqVO);
+    void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
 }

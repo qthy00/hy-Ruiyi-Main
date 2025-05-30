@@ -2,20 +2,18 @@ package cn.iocoder.yudao.module.bbs.service.reply;
 
 import java.util.*;
 
-import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentLikeReqVO;
 import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentPageReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.bbs.controller.admin.reply.vo.*;
-import cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ReplyDO;
+import cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ForumReplyDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * 论坛回复 Service 接口
  *
  * @author Lilia
  */
-public interface ReplyService {
+public interface ForumReplyService {
 
     /**
      * 创建论坛回复
@@ -45,7 +43,7 @@ public interface ReplyService {
      * @param id 编号
      * @return 论坛回复
      */
-    ReplyDO getReply(Long id);
+    ForumReplyDO getReply(Long id);
 
     /**
      * 获得论坛回复分页
@@ -53,11 +51,11 @@ public interface ReplyService {
      * @param pageReqVO 分页查询
      * @return 论坛回复分页
      */
-    PageResult<ReplyDO> getReplyPage(ReplyPageReqVO pageReqVO);
+    PageResult<ForumReplyDO> getReplyPage(ReplyPageReqVO pageReqVO);
 
-    List<ReplyDO> getReplyByCommentIds(Set<Long> longs);
+    List<ForumReplyDO> getReplyByCommentIds(Set<Long> longs);
 
-    PageResult<ReplyDO> getReplyPageByCommentId(AppForumCommentPageReqVO pageReqVO);
+    PageResult<ForumReplyDO> getReplyPageByCommentId(AppForumCommentPageReqVO pageReqVO);
 
-    Long updateReplyLike(AppForumCommentLikeReqVO reqVO);
+    void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
 }

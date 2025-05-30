@@ -9,7 +9,8 @@ import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
-import cn.iocoder.yudao.module.cms.utils.ContentLogUtils;
+import cn.iocoder.yudao.module.cms.utils.*;
+import cn.iocoder.yudao.module.member.utils.VoteCounter;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
@@ -25,13 +26,9 @@ import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Conten
 import cn.iocoder.yudao.module.cms.service.property.impl.RepeatTitleCheckProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
-import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
-import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -148,7 +145,11 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Override
     public CmsContentDO getContent(Long id) {
-        return contentMapper.selectById(id);
+        CmsContentDO contentDO = contentMapper.selectById(id);
+        if (Objects.isNull(contentDO)) {
+            throw exception(DATA_NOT_FOUND_BY_ID, "contentId", id);
+        }
+        return contentDO;
     }
 
     @Override
@@ -465,6 +466,18 @@ public class CmsContentServiceImpl implements CmsContentService {
             IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
             contentType.deleteBackups(backupContent.getId());
         }
+    }
+
+    @Override
+    public void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType) {
+        CmsContentDO content = getContent(dataId);
+
+        VoteCounter counter = new VoteCounter(content.getLikeCount(), content.getDislikeCount());
+        counter.applyVoteChange(oldVoteType, voteType);
+
+        content.setLikeCount(counter.getLikeCount());
+        content.setDislikeCount(counter.getDislikeCount());
+        contentMapper.updateById(content);
     }
 
 

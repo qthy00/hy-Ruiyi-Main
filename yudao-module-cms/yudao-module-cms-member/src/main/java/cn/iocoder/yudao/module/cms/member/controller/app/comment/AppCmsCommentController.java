@@ -14,7 +14,6 @@ import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentReplyDO;
 import cn.iocoder.yudao.module.cms.fixed.dict.CommentStatusType;
-import cn.iocoder.yudao.module.cms.member.controller.app.comment.vo.AppCmsCommentOpReqVO;
 import cn.iocoder.yudao.module.cms.member.controller.app.comment.vo.AppCommentReplyRespVO;
 import cn.iocoder.yudao.module.cms.member.controller.app.comment.vo.AppCommentRespVO;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentReplyService;
@@ -138,32 +137,6 @@ public class AppCmsCommentController {
 
         return success(new PageResult<>(voList, pageResult.getTotal()));
     }
-
-    @PostMapping("/like")
-    @Operation(summary = "点赞评论")
-    @PermitAll
-    public CommonResult<Boolean> likeComment(@Valid @RequestBody AppCmsCommentOpReqVO reqVO) {
-        if("reply".equals(reqVO.getType())){
-            cmsCommentReplyService.likeComment(reqVO.getId(), reqVO.getStatus());
-        }else{
-            cmsCommentService.likeComment(reqVO.getId(), reqVO.getStatus());
-        }
-        return success(true);
-    }
-
-    @PostMapping("/dislike")
-    @Operation(summary = "点踩评论")
-    @PermitAll
-    public CommonResult<Boolean> dislikeComment(@Valid @RequestBody AppCmsCommentOpReqVO reqVO) {
-        if("reply".equals(reqVO.getType())){
-            cmsCommentReplyService.dislikeComment(reqVO.getId(), reqVO.getStatus());
-        }else{
-            cmsCommentService.dislikeComment(reqVO.getId(), reqVO.getStatus());
-        }
-        return success(true);
-    }
-
-
 
 
     @GetMapping("/{type}/{dataId}")

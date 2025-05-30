@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentReplyDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.comment.CmsCommentReplyMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.CommentStatusType;
 import cn.iocoder.yudao.module.cms.service.words.CmsSensitiveWordService;
+import cn.iocoder.yudao.module.member.utils.VoteCounter;
 import cn.iocoder.yudao.module.member.api.expconfig.MemberExpConfigApi;
 import cn.iocoder.yudao.module.member.api.stat.MemberStatDataApi;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
@@ -258,56 +259,17 @@ public class CmsCommentServiceImpl implements CmsCommentService {
         }).toList();
     }
 
-    @Override
-    public void likeComment(Long commentId, Boolean isLike) {
-        changeCommentLikeCount(commentId, isLike);
-    }
 
     @Override
-    public void dislikeComment(Long id, Boolean isDislike) {
-        changeCommentDislikeCount(id, isDislike);
+    public void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType) {
+        CmsCommentDO comment = getComment(dataId);
+        VoteCounter counter = new VoteCounter(comment.getLikeCount(), comment.getDislikeCount());
+        counter.applyVoteChange(oldVoteType, voteType);
+
+        comment.setLikeCount(counter.getLikeCount());
+        comment.setDislikeCount(counter.getDislikeCount());
+        cmsCommentMapper.updateById(comment);
     }
-
-
-    private void changeCommentLikeCount(Long commentId, boolean increase) {
-        RLock lock = redissonClient.getLock("CommentLike-" + commentId);
-        lock.lock();
-        try {
-            CmsCommentDO comment = getComment(commentId);
-            if (increase) {
-                comment.setLikeCount(comment.getLikeCount() + 1);
-                // 触发会员经验值操作
-                //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
-            } else {
-                comment.setLikeCount(comment.getLikeCount() - 1);
-            }
-            cmsCommentMapper.updateById(comment);
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    private void changeCommentDislikeCount(Long commentId, boolean increase) {
-        RLock lock = redissonClient.getLock("CommentDislike-" + commentId);
-        lock.lock();
-        try {
-            CmsCommentDO comment = getComment(commentId);
-            if (increase) {
-                comment.setDislikeCount(comment.getDislikeCount() + 1);
-                // 触发会员经验值操作
-                //memberExpConfigApi.triggerExpOperation(CommentExpOperation.ID, comment.getUid());
-            } else {
-                comment.setDislikeCount(comment.getDislikeCount() - 1);
-            }
-            cmsCommentMapper.updateById(comment);
-        } finally {
-            lock.unlock();
-        }
-    }
-
-
-
-
 
 
     private List<CmsCommentDO> loadCommentReplyList(Long commentId, Integer limit, Long offset) {

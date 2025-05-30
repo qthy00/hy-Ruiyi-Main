@@ -8,7 +8,7 @@ import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumCommentPageVO;
 import cn.iocoder.yudao.module.bbs.controller.app.comment.vo.AppForumReplyPageVO;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.comment.ForumCommentDO;
-import cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ReplyDO;
+import cn.iocoder.yudao.module.bbs.dal.dataobject.reply.ForumReplyDO;
 import cn.iocoder.yudao.module.member.api.like.dto.MemberLikeDTO;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import org.mapstruct.Mapper;
@@ -30,7 +30,7 @@ public interface ForumCommentConvert {
 
     default PageResult<AppForumCommentPageVO> convertPage(PageResult<ForumCommentDO> page,
                                                           List<MemberUserRespDTO> userList,
-                                                          List<ReplyDO> replyList,
+                                                          List<ForumReplyDO> replyList,
                                                           List<MemberLikeDTO> likeStatus){
 
         // 如果用户列表为空，直接返回空的页面结果
@@ -41,7 +41,7 @@ public interface ForumCommentConvert {
         Map<Long,ForumCommentDO> commentMap = CollectionUtils.convertMap(page.getList(), ForumCommentDO::getId);
         Map<String, MemberUserRespDTO> userMap = CollectionUtils.convertMap(userList, MemberUserRespDTO::getUid);
         Map<Long, MemberLikeDTO> likeMap = CollectionUtils.convertMap(likeStatus, MemberLikeDTO::getDataId);
-        Map<Long, List<ReplyDO>> replyMap = replyList.stream().collect(Collectors.groupingBy(ReplyDO::getCommentId));
+        Map<Long, List<ForumReplyDO>> replyMap = replyList.stream().collect(Collectors.groupingBy(ForumReplyDO::getCommentId));
 
 
         PageResult<AppForumCommentPageVO> voPageResult = BeanUtils.toBean(page,AppForumCommentPageVO.class);
@@ -59,7 +59,7 @@ public interface ForumCommentConvert {
                 if (!"全球".equals(area.getName())) {
                     vo.setArea(area.getName());
                 }
-                List<ReplyDO> replies = replyMap.get(vo.getId());
+                List<ForumReplyDO> replies = replyMap.get(vo.getId());
                 if(replies != null){
                     vo.setReplies(convertReply(replies, userMap, likeMap));
                 }
@@ -73,15 +73,15 @@ public interface ForumCommentConvert {
         return voPageResult;
     }
 
-    default List<AppForumReplyPageVO> convertReply(List<ReplyDO> replies,
+    default List<AppForumReplyPageVO> convertReply(List<ForumReplyDO> replies,
                                                    Map<String, MemberUserRespDTO> userMap,
                                                    Map<Long, MemberLikeDTO> likeMap) {
-        Map<Long,ReplyDO> replyMap = CollectionUtils.convertMap(replies, ReplyDO::getId);
+        Map<Long, ForumReplyDO> replyMap = CollectionUtils.convertMap(replies, ForumReplyDO::getId);
 
         List<AppForumReplyPageVO> voResult = BeanUtils.toBean(replies, AppForumReplyPageVO.class);
 
         voResult.forEach(vo -> {
-            ReplyDO reply = replyMap.get(vo.getId());
+            ForumReplyDO reply = replyMap.get(vo.getId());
             MemberUserRespDTO user = userMap.get(vo.getUid());
             MemberUserRespDTO toUser = userMap.get(reply.getToUid());
             MemberLikeDTO like = likeMap.get(vo.getId());
@@ -106,7 +106,7 @@ public interface ForumCommentConvert {
     }
 
 
-    default PageResult<AppForumReplyPageVO> convertReplyPage(PageResult<ReplyDO> page,
+    default PageResult<AppForumReplyPageVO> convertReplyPage(PageResult<ForumReplyDO> page,
                                                              List<MemberUserRespDTO> userList,
                                                              List<MemberLikeDTO> likeStatus){
         // 转换为 Map，以便快速查找

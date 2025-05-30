@@ -4,10 +4,7 @@ import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.infra.tools.string.SimHashUtil;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * @author Lilia
@@ -64,4 +61,6 @@ public class CmsCommonUtils {
         text = cleanedText.toString();
         return SimHashUtil.computeSimHash(text);
     }
+
+
 }

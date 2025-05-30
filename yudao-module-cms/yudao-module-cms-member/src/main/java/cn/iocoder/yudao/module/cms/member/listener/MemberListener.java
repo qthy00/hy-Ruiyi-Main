@@ -73,29 +73,4 @@ public class MemberListener {
         }
     }
 
-    @EventListener
-    public void beforeMemberLike(BeforeMemberLikeEvent event) {
-        if (CmsMemberConstants.MEMBER_LIKE_DATA_TYPE.equals(event.getDataType())) {
-            CmsContentDO content = this.contentService.dao().getById(event.getDataId());
-            if(Objects.isNull(content)){
-                throw exception(DATA_NOT_FOUND_BY_ID, "dataId", event.getDataId());
-            }
-        }
-    }
-
-    @EventListener
-    public void afterMemberLike(AfterMemberLikeEvent event) {
-        if (CmsMemberConstants.MEMBER_LIKE_DATA_TYPE.equals(event.getMemberLike().getType())) {
-            // 内容点赞数+1
-            this.contentDynamicDataService.increaseLikeCount(event.getMemberLike().getDataId());
-        }
-    }
-
-    @EventListener
-    public void afterCancelMemberFavorite(AfterMemberCancelLikeEvent event) {
-        if (CmsMemberConstants.MEMBER_LIKE_DATA_TYPE.equals(event.getMemberLike().getType())) {
-            // 内容点赞数-1
-            this.contentDynamicDataService.decreaseLikeCount(event.getMemberLike().getDataId());
-        }
-    }
 }

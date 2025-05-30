@@ -27,4 +27,27 @@ public interface RedisKeyConstants {
      * VALUE 数据格式
      */
     String MEMBER_LOGIN_IP = "member:login:ip:%s";
+
+
+    /**
+     * 会员点赞缓存
+     * KEY 格式：member:like:{dataType}:{dataId}
+     * VALUE 数据格式
+     */
+    String MEMBER_LIKE = "member:like:%s:%s";
+
+
+    /**
+     * 会员点赞防刷
+     * KEY 格式：member:user_like:{userId}:{dataType}:{dataId}
+     * VALUE 数据格式
+     */
+    String MEMBER_USER_LIKE = "member:user_like:%s:%s:%s";
+
+    /**
+     * 会员点赞榜
+     * KEY 格式：member:like_rank:{dataType}
+     * VALUE 数据格式
+     */
+    String MEMBER_LIKE_RANK = "member:like_rank:%s";
 }

@@ -3,8 +3,8 @@ package cn.iocoder.yudao.module.member.api.like;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.member.api.like.dto.MemberLikeDTO;
 import cn.iocoder.yudao.module.member.controller.admin.like.vo.LikeSaveReqVO;
-import cn.iocoder.yudao.module.member.dal.dataobject.like.LikeDO;
-import cn.iocoder.yudao.module.member.service.like.LikeService;
+import cn.iocoder.yudao.module.member.dal.dataobject.like.MemberLikeDO;
+import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -22,7 +22,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 @Validated
 public class MemberLikeApiImpl implements MemberLikeApi {
     @Resource
-    private LikeService likeService;
+    private MemberLikeService memberLikeService;
 
     @Override
     public void addLike(Long dataId, Integer type) {
@@ -30,9 +30,9 @@ public class MemberLikeApiImpl implements MemberLikeApi {
                 .setUserId(getLoginUserId())
                 .setDataId(dataId);
         if(type != null){
-            reqVO.setType(type);
+            reqVO.setDataType(String.valueOf(type));
         }
-        likeService.createLike(reqVO);
+        memberLikeService.createLike(reqVO);
     }
 
     @Override
@@ -40,12 +40,12 @@ public class MemberLikeApiImpl implements MemberLikeApi {
         if(type == null){
             type = 0;
         }
-        likeService.deleteLikeByDataId(dataId, type, getLoginUserId());
+        memberLikeService.deleteLikeByDataId(dataId, type, getLoginUserId());
     }
 
     @Override
     public List<MemberLikeDTO> getLikeStatus(List<Integer> type, Long userId) {
-        List<LikeDO> likes = likeService.getLikeStatusByUserId(type, userId);
+        List<MemberLikeDO> likes = memberLikeService.getLikeStatusByUserId(type, userId);
         return BeanUtils.toBean(likes, MemberLikeDTO.class);
     }
 }

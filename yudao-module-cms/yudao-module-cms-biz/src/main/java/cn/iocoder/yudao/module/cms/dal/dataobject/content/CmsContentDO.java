@@ -218,6 +218,10 @@ public class CmsContentDO extends BaseNoDelDO implements IBackupable<BCmsContent
      */
     private Long likeCount;
     /**
+     * 不喜欢数
+     */
+    private Long dislikeCount;
+    /**
      * 评论数
      */
     private Long commentCount;

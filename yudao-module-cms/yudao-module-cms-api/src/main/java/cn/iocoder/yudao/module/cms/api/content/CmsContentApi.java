@@ -20,4 +20,6 @@ public interface CmsContentApi {
     List<CmsContentDTO> getContentListByCatalogId(Long catalogId);
 
     String getContentArticle(Long id);
+
+    void updateArticleLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
 }
