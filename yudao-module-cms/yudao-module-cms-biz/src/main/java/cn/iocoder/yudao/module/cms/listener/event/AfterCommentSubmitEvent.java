@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.listener.event;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
@@ -18,10 +17,10 @@ public class AfterCommentSubmitEvent extends ApplicationEvent {
 	@Serial
 	private static final long serialVersionUID = 1L;
 
-	private final CmsCommentDO comment;
+	private final Long contentId;
 
-	public AfterCommentSubmitEvent(Object source, CmsCommentDO comment) {
+	public AfterCommentSubmitEvent(Object source, Long contentId) {
 		super(source);
-		this.comment = comment;
+		this.contentId = contentId;
 	}
 }

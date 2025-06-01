@@ -32,8 +32,6 @@ public class MemberUserDAO {
 
     private final MemberUserMapper memberUserMapper;
 
-    private final PayWalletApi payWalletApi;
-
     private final MemberStatDataMapper statDataMapper;
 
     private final Map<String, IMemberStatData> memberStatDataTypes;
@@ -79,8 +77,8 @@ public class MemberUserDAO {
                     memberCache.getStat().put(memberStatData.getType(), value);
                 });
             }
-            PayWalletRespDTO wallet = payWalletApi.getWallet(memberId);
-            memberCache.setBalance(wallet.getBalance());
+            //PayWalletRespDTO wallet = payWalletApi.getWallet(memberId);
+            //memberCache.setBalance(wallet.getBalance());
             set(memberId, memberCache);
             return memberCache;
         }

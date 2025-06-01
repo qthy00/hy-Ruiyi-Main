@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.member.service.like;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -17,7 +18,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.LIKE_NOT_EXISTS;
@@ -161,6 +166,24 @@ public class MemberLikeServiceImpl implements MemberLikeService {
                 throw exception(UNSUPPORTED_DATATYPE ,dataType);
         }
 
+    }
+
+    @Override
+    public List<MemberLikeDO> getLikeListByCurrentUser(Long userId, String dateType, List<Long> commentIds) {
+        if(CollUtil.isEmpty(commentIds)) return new ArrayList<>();
+        return memberLikeMapper.selectList(
+                new LambdaQueryWrapperX<MemberLikeDO>()
+                        .eq(MemberLikeDO::getUserId, userId)
+                        .eq(MemberLikeDO::getDataType, dateType)
+                        .in(MemberLikeDO::getDataId, commentIds)
+        );
+    }
+
+    @Override
+    public Map<Long, Integer> getUserLikeStatusMap(Long userId, String dataType, List<Long> dataIds) {
+        List<MemberLikeDO> likeList = getLikeListByCurrentUser(userId, dataType, dataIds);
+        if( likeList.isEmpty()) return Collections.emptyMap();
+        return likeList.stream().collect(Collectors.toMap(MemberLikeDO::getDataId, MemberLikeDO::getVoteType));
     }
 
 }

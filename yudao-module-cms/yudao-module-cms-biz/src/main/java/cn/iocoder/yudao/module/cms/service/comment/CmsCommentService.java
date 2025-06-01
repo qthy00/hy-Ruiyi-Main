@@ -1,9 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.comment;
 
 import java.util.*;
-
-import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
-import jakarta.validation.*;
+import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentVO;
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -22,8 +20,8 @@ public interface CmsCommentService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createComment(@Valid CommentSaveReqVO createReqVO);
-
+    Long createComment(CommentSaveReqVO createReqVO);
+    void submitComment(CommentSubmitReqVO reqVO);
 
     /**
      * 删除CMS回复
@@ -62,18 +60,16 @@ public interface CmsCommentService {
     /**
      * 获取评论列表
      *
-     * @param type
-     * @param dataId
      * @param limit
      * @param offset
      * @return
      */
-    List<CommentVO> getCommentList(String type, Long dataId, Integer limit, Long offset);
-
     List<CommentVO> getCommentReplyList(@Min(1) Long commentId, Integer limit, Long offset);
 
     List<CommentVO> getCommentListByMember(String type, Long memberId, Integer limit, Long offset, boolean includeReply);
 
 
     void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
+
+
 }

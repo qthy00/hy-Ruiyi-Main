@@ -174,7 +174,11 @@ public class ServletUtils {
         if (request == null) {
             return null;
         }
-        return JakartaServletUtil.getClientIP(request);
+        String ip = JakartaServletUtil.getClientIP(request);
+        if ("0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip)) {
+            return "127.0.0.1";
+        }
+        return ip;
     }
 
     public static boolean isJsonRequest(ServletRequest request) {

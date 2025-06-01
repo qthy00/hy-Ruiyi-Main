@@ -9,17 +9,18 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.ip.core.Area;
 import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CmsCommentPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentSaveReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.comment.vo.CommentVO;
+import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentSubmitReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentReplyDO;
 import cn.iocoder.yudao.module.cms.fixed.dict.CommentStatusType;
-import cn.iocoder.yudao.module.cms.member.controller.app.comment.vo.AppCommentReplyRespVO;
-import cn.iocoder.yudao.module.cms.member.controller.app.comment.vo.AppCommentRespVO;
+import cn.iocoder.yudao.module.cms.member.controller.app.comment.vo.*;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentReplyService;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentService;
-import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
-import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
+import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
+import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
+import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -28,12 +29,14 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
@@ -51,7 +54,9 @@ public class AppCmsCommentController {
 
     private final CmsCommentService cmsCommentService;
 
-    private final MemberUserMapper memberUserMapper;
+    private final MemberLikeService memberLikeService;
+
+    private final MemberStatDataService memberStatDataService;
 
     private final CmsCommentReplyService cmsCommentReplyService;
 
@@ -59,78 +64,39 @@ public class AppCmsCommentController {
     @GetMapping("/page")
     @Operation(summary = "获得评论列表")
     public CommonResult<PageResult<AppCommentRespVO>> getCommentPage(@Valid CmsCommentPageReqVO reqVO) {
+        Long userId = getLoginUserId();
+        if( userId == null) {
+            return error( 404, "用户未登录");
+        }
         // 1. 初始化参数
         reqVO.setSiteId(ServletUtils.getCurrentSite());
         if (CollUtil.isEmpty(reqVO.getStatus())) {
             reqVO.setStatus(List.of(CommentStatusType.AUTO_PASSED, CommentStatusType.PASSED));
         }
-        // 2. 查询分页评论数据
+        // 2. 获取评论数据
         PageResult<CmsCommentDO> pageResult = cmsCommentService.getCommentPage(reqVO);
         List<CmsCommentDO> commentList = pageResult.getList();
         if (CollUtil.isEmpty(commentList)) {
             return success(PageResult.empty());
         }
-        // 3. 批量获取相关 ID
         List<Long> commentIds = commentList.stream().map(CmsCommentDO::getId).toList();
-        Set<Long> userIds = commentList.stream().map(CmsCommentDO::getUid).filter(Objects::nonNull).collect(Collectors.toSet());
-        // 4. 查询回复数据
+        Map<Long, Integer> commentLikeMap = memberLikeService.getUserLikeStatusMap(userId, MemberLikeDataTypeEnum.CMS_COMMENT.getCode(), commentIds);
+
+
+
+        // 3. 获取回复及其点赞状态
         List<CmsCommentReplyDO> replyList = cmsCommentReplyService.getCommentReplyListByCommentIds(commentIds);
-        Set<Long> replyUserIds = replyList.stream().map(CmsCommentReplyDO::getUid).filter(Objects::nonNull).collect(Collectors.toSet());
-        Set<Long> toUserIds = replyList.stream().map(CmsCommentReplyDO::getToUid).filter(Objects::nonNull).collect(Collectors.toSet());
+        Map<Long, List<AppCommentReplyRespVO>> replyMap = buildReplyMap(replyList, userId);
 
-        userIds.addAll(replyUserIds);
-        userIds.addAll(toUserIds);
-        // 5. 查询用户信息
-        Map<Long, MemberUserDO> userMap = userIds.isEmpty()
-                ? Collections.emptyMap()
-                : memberUserMapper.selectByIds(userIds)
-                .stream()
-                .collect(Collectors.toMap(MemberUserDO::getId, user -> user));
-        // 6. 构建回复 VO 并分组
+        // 4. 构建主评论 VO 列表
         Map<String, String> ipAreaCache = new HashMap<>();
-        List<AppCommentReplyRespVO> replies = BeanUtils.toBean(replyList, AppCommentReplyRespVO.class);
-        replies.forEach(reply -> {
-            MemberUserDO fromUser = userMap.get(reply.getUid());
-            MemberUserDO toUser = userMap.get(reply.getUid());
-            if (fromUser != null) {
-                reply.setNickname(fromUser.getNickname());
-                reply.setAvatar(fromUser.getAvatar());
-            }
-            if (toUser != null) {
-                reply.setToNickname(toUser.getNickname());
-            }
-            String ip = reply.getIp();
-            if (StrUtil.isNotBlank(ip)) {
-                String area = ipAreaCache.computeIfAbsent(ip, ipStr ->
-                        Optional.ofNullable(IPUtils.getArea(ipStr))
-                                .map(Area::getName)
-                                .orElse("未知"));
-                reply.setArea(area);
-            }
-        });
-
-        Map<Long, List<AppCommentReplyRespVO>> replyMap = replies.stream()
-                .collect(Collectors.groupingBy(AppCommentReplyRespVO::getCommentId));
-
-        // 7. 构建主评论 VO 列表
         List<AppCommentRespVO> voList = commentList.stream().map(comment  -> {
                     AppCommentRespVO vo = BeanUtils.toBean(comment , AppCommentRespVO.class);
                     // 设置用户昵称和头像
-                    MemberUserDO member = userMap.get(vo.getUid());
-                    if (member != null) {
-                        vo.setNickname(member.getNickname());
-                        vo.setAvatar(member.getAvatar());
-                    }
-                    String ip = vo.getIp();
-                    if (StrUtil.isNotBlank(ip)) {
-                        String area = ipAreaCache.computeIfAbsent(ip, ipStr ->
-                                Optional.ofNullable(IPUtils.getArea(ipStr))
-                                .map(Area::getName)
-                                .orElse("未知"));
-                        vo.setArea(area);
-                    }
-                    // 设置回复列表
+                    loadMemberInfo(vo, vo.getUid());
+                    vo.setArea(resolveIpArea(vo.getIp(), ipAreaCache));
                     vo.setReplyList(replyMap.get(vo.getId()));
+                    setLikeStatus(vo, commentLikeMap.get(vo.getId()));
                     return vo;
                 })
                 .toList();
@@ -138,22 +104,73 @@ public class AppCmsCommentController {
         return success(new PageResult<>(voList, pageResult.getTotal()));
     }
 
+    private Map<Long, List<AppCommentReplyRespVO>> buildReplyMap(List<CmsCommentReplyDO> replyList, Long userId) {
+        // Step 1: 按 commentId 分组，并保留每组最多 3 条（按 ID 倒序）
+        Map<Long, List<CmsCommentReplyDO>> topRepliesGrouped = replyList.stream()
+                .collect(Collectors.groupingBy(CmsCommentReplyDO::getCommentId,
+                        Collectors.collectingAndThen(
+                                Collectors.toList(),
+                                list -> list.stream()
+                                        .sorted(Comparator.comparing(CmsCommentReplyDO::getLikeCount).reversed())
+                                        .limit(3)
+                                        .toList()
+                        )
+                ));
 
-    @GetMapping("/{type}/{dataId}")
-    @Operation(summary = "评论列表，按时间（ID）倒序")
-    @Parameters({
-            @Parameter(name = "type", description = "类型", required = true, example = "1"),
-            @Parameter(name = "dataId", description = "数据ID", required = true, example = "1"),
-            @Parameter(name = "limit", description = "每页条数", required = false, example = "10"),
-            @Parameter(name = "offset", description = "偏移量", required = false, example = "0")
-    })
+        // Step 2: 展平成待处理列表
+        List<CmsCommentReplyDO> topReplies = topRepliesGrouped.values().stream()
+                .flatMap(List::stream)
+                .toList();
+        // Step 3: 获取点赞映射
+        List<Long> replyIds = topReplies.stream().map(CmsCommentReplyDO::getId).toList();
+        Map<Long, Integer> replyLikeMap = memberLikeService.getUserLikeStatusMap(userId, MemberLikeDataTypeEnum.CMS_COMMENT_REPLY.getCode(), replyIds);
+        Map<String, String> ipAreaCache = new HashMap<>();
+        // Step 4: 构建 VO + 设置状态
+        List<AppCommentReplyRespVO> replies = BeanUtils.toBean(topReplies, AppCommentReplyRespVO.class);
+        for (AppCommentReplyRespVO reply : replies) {
+            loadMemberInfo(reply, reply.getUid());
+            reply.setToNickname(Optional.ofNullable(memberStatDataService.getMemberCache(reply.getToUid()))
+                    .map(MemberCacheVO::getDisplayName).orElse("匿名"));
+            reply.setArea(resolveIpArea(reply.getIp(), ipAreaCache));
+            setLikeStatus(reply, replyLikeMap.get(reply.getId()));
+        }
+        // Step 5: 再按 commentId 分组返回
+        return replies.stream().collect(Collectors.groupingBy(AppCommentReplyRespVO::getCommentId));
+    }
+
+    private void setLikeStatus(AbstractCommentLikeVO vo, Integer status) {
+        vo.setLikedByCurrentUser(status != null && status == 1);
+        vo.setDislikedByCurrentUser(status != null && status == 2);
+    }
+
+    private void loadMemberInfo(AbstractCommentUserVO vo, Long uid) {
+        MemberCacheVO user = memberStatDataService.getMemberCache(uid);
+        if (user != null) {
+            vo.setNickname(user.getDisplayName());
+            vo.setAvatar(user.getAvatar());
+        }
+    }
+
+    private String resolveIpArea(String ip, Map<String, String> cache) {
+        if (StrUtil.isBlank(ip)) return null;
+        return cache.computeIfAbsent(ip, ipStr ->
+                Optional.ofNullable(IPUtils.getArea(ipStr))
+                        .map(Area::getName)
+                        .orElse("未知"));
+    }
+
+
+
+    @PostMapping("/submit")
+    @Operation(summary = "提交评论")
     @PermitAll
-    public CommonResult<List<CommentVO>> getCommentList(@PathVariable("type") String type,
-                                                        @PathVariable("dataId") Long dataId,
-                                                        @RequestParam(value = "limit", required = false, defaultValue = "10") Integer limit,
-                                                        @RequestParam(value = "offset", defaultValue = "0") Long offset) {
-        List<CommentVO> list = this.cmsCommentService.getCommentList(type, dataId, limit, offset);
-        return success(list);
+    public CommonResult<Boolean> submitComment(@RequestBody CommentSubmitReqVO reqVO) {
+        Long userId = getLoginUserId();
+        Long siteId = ServletUtils.getCurrentSite();
+        reqVO.setUid(userId);
+        reqVO.setSiteId(siteId);
+        cmsCommentService.submitComment(reqVO);
+        return success(true);
     }
 
 
@@ -175,16 +192,6 @@ public class AppCmsCommentController {
     }
 
 
-    @PostMapping("/submit")
-    @Operation(summary = "提交评论")
-    @PermitAll
-    public CommonResult<Long> submitComment(@RequestBody CommentSaveReqVO reqVO) {
-        Long userId = getLoginUserId();
-        //reqVO.setUid(userId);
-        Long comment = cmsCommentService.createComment(reqVO);
-        return success(comment);
-    }
-
 
 
     @DeleteMapping("/{commentId}")
@@ -195,6 +202,11 @@ public class AppCmsCommentController {
         cmsCommentService.deleteUserComment(commentId, userId);
         return success(true);
     }
+
+
+
+
+
 
     @GetMapping("/user/{uid}")
     @Operation(summary = "获取用户评论列表")
@@ -212,5 +224,4 @@ public class AppCmsCommentController {
         List<CommentVO> list = this.cmsCommentService.getCommentListByMember(type, uid, limit, offset, false);
         return success(list);
     }
-
 }

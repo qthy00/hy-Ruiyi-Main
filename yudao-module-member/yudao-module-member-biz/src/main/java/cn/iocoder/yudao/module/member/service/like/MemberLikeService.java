@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.member.dal.dataobject.like.MemberLikeDO;
 import jakarta.validation.Valid;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 用户点赞表 Service 接口
@@ -62,4 +63,7 @@ public interface MemberLikeService {
      */
     void handleLikeOrDislike(String dataType, Long dataId, Integer voteType, Long memberId);
 
+    List<MemberLikeDO> getLikeListByCurrentUser(Long userId, String code, List<Long> commentIds);
+
+    Map<Long, Integer> getUserLikeStatusMap(Long userId, String code, List<Long> commentIds);
 }

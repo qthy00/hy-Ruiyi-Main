@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.controller.app.comment.vo;
+package cn.iocoder.yudao.module.cms.controller.admin.comment.vo;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;

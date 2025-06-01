@@ -1,12 +1,17 @@
 package cn.iocoder.yudao.module.cms.service;
 
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.HashOperations;
@@ -30,14 +35,10 @@ public class ContentDynamicDataService {
      * 内容浏览次数缓存KEY
      */
     private static final String CONTENT_DYNAMIC_DATA_CACHE = "cms:content:dynamic";
-
-    private final CmsContentService contentService;
-
-    private final StringRedisTemplate stringRedisTemplate;
-
-    private final RedissonClient redissonClient;
-
     private static final ConcurrentHashMap<Long, ContentDynamicDataVO> dynamicUpdates = new ConcurrentHashMap<>();
+    private final CmsContentService contentService;
+    private final StringRedisTemplate stringRedisTemplate;
+    private final RedissonClient redissonClient;
 
     public void increaseFavoriteCount(Long contentId) {
         this.updateContentDynamicData(contentId, ContentDynamicDataVO.DynamicDataType.Favorite, true);
@@ -67,20 +68,20 @@ public class ContentDynamicDataService {
         this.updateContentDynamicData(contentId, ContentDynamicDataVO.DynamicDataType.View, true);
     }
 
-    public List<Object> getMultiCacheMapValue(final String key, final Collection<String> hKeys){
+    public List<Object> getMultiCacheMapValue(final String key, final Collection<String> hKeys) {
         HashOperations<String, Object, Object> opsForHash = stringRedisTemplate.opsForHash();
         return opsForHash.multiGet(key, Collections.singleton(hKeys));
     }
 
-    public <T> T getCacheMapValue(final String key, final String hKey) {
-        HashOperations<String, String, T> opsForHash = stringRedisTemplate.opsForHash();
+    public String getCacheMapValue(final String key, final String hKey) {
+        HashOperations<String, String, String> opsForHash = stringRedisTemplate.opsForHash();
         return opsForHash.get(key, hKey);
     }
 
-    public void setCacheMapValue(final String key, final String hKey, final ContentDynamicDataVO value){
-        stringRedisTemplate.opsForHash().put(key, hKey, value);
+    public void setCacheMapValue(final String key, final String hKey, final ContentDynamicDataVO value) {
+        String jsonValue = JsonUtils.toJsonString(value);
+        stringRedisTemplate.opsForHash().put(key, hKey, jsonValue);
     }
-
 
 
     public List<ContentDynamicDataVO> getContentDynamicDataList(List<String> contentIds) {
@@ -123,13 +124,16 @@ public class ContentDynamicDataService {
         RLock lock = redissonClient.getLock("ContentView-" + contentId);
         lock.lock();
         try {
-            ContentDynamicDataVO data = this.getCacheMapValue(CONTENT_DYNAMIC_DATA_CACHE, contentId.toString());
-            if (Objects.isNull(data)) {
+            ContentDynamicDataVO data;
+            String json = this.getCacheMapValue(CONTENT_DYNAMIC_DATA_CACHE, contentId.toString());
+            if (Objects.isNull(json)) {
                 CmsContentDO content = this.contentService.dao().getById(contentId);
                 if (Objects.isNull(content)) {
                     return;
                 }
                 data = new ContentDynamicDataVO(content);
+            }else{
+                data = JsonUtils.parseObject(json, new TypeReference<ContentDynamicDataVO>() {});
             }
             if (increase) {
                 data.increase(type);

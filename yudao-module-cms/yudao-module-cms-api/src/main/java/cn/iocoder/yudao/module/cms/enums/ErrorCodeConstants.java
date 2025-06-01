@@ -210,6 +210,7 @@ public interface ErrorCodeConstants {
     ErrorCode COMMENT_REPLY_EXISTS = new ErrorCode(1_030_017_002, "所选评论下存在回复，请先删除回复再重新尝试");
     ErrorCode API_ACCESS_DENY = new ErrorCode(1_030_017_003, "越权操作");
     ErrorCode COMMENT_REPLY_NOT_EXISTS = new ErrorCode(1_030_017_004, "评论回复记录不存在");
+    ErrorCode COMMENT_SUBMIT_ERROR = new ErrorCode(1_030_017_005, "评论类型有误");
 
 
     ErrorCode BAIDU_NOT_CONFIGURED = new ErrorCode(1_030_018_001, "Baidu push access secret not configured.");

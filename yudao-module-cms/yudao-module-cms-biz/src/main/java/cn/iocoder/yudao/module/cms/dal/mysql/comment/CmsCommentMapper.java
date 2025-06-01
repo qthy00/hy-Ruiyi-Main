@@ -24,7 +24,7 @@ public interface CmsCommentMapper extends BaseMapperX<CmsCommentDO> {
                 .likeIfPresent(CmsCommentDO::getContent, reqVO.getContent())
                 .inIfPresent(CmsCommentDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(CmsCommentDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(CmsCommentDO::getSort, CmsCommentDO::getId));
+                .orderByDesc(CmsCommentDO::getReplyCount, CmsCommentDO::getId));
     }
 
 }

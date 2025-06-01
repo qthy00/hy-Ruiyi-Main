@@ -11,7 +11,7 @@ import java.util.List;
 @Schema(description = "管理后台 - CMS回复 Response VO")
 @Data
 @ExcelIgnoreUnannotated
-public class AppCommentReplyRespVO {
+public class AppCommentReplyRespVO implements AbstractCommentLikeVO, AbstractCommentUserVO {
 
     @Schema(description = "索引ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "6945")
     @ExcelProperty("索引ID")
@@ -65,13 +65,38 @@ public class AppCommentReplyRespVO {
     @ExcelProperty("赞同数")
     private Long likeCount;
 
+    @Schema(description = "当前用户是否点赞", requiredMode = Schema.RequiredMode.REQUIRED, example = "31542")
+    private Boolean likedByCurrentUser;
+
     @Schema(description = "不赞同数", requiredMode = Schema.RequiredMode.REQUIRED, example = "6272")
     @ExcelProperty("不赞同数")
     private Long dislikeCount;
+
+    @Schema(description = "当前用户是否点踩", requiredMode = Schema.RequiredMode.REQUIRED, example = "31542")
+    private Boolean dislikedByCurrentUser;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 
 
+    @Override
+    public void setLikedByCurrentUser(boolean liked) {
+        this.likedByCurrentUser = liked;
+    }
+
+    @Override
+    public void setDislikedByCurrentUser(boolean disliked) {
+        this.dislikedByCurrentUser = disliked;
+    }
+
+     @Override
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+     @Override
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
 }
