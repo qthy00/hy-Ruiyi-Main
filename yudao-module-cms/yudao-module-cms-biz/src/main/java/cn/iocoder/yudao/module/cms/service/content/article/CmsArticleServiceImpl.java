@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.article;
 
+import cn.iocoder.yudao.module.cms.dal.dao.BCmsArticleDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsArticleDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.BCmsArticle;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
@@ -28,6 +29,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 @RequiredArgsConstructor
 public class CmsArticleServiceImpl implements CmsArticleService {
 
+    private final BCmsArticleDAO backupDAO;
+
     private final CmsArticleMapper articleMapper;
 
     private final BCmsArticleMapper backupMapper;
@@ -37,7 +40,7 @@ public class CmsArticleServiceImpl implements CmsArticleService {
 
     @Override
     public CmsArticleDAO dao() {
-        return new CmsArticleDAO(articleMapper, backupMapper);
+        return new CmsArticleDAO(articleMapper, backupMapper, backupDAO);
     }
 
     @Override

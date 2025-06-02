@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.dal.dto;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -128,7 +129,7 @@ public class ContentDTO implements InitByContent {
     private String redirectUrl;
 
     /**
-     * 指定标识
+     * 置顶标识
      */
     private Long topFlag;
 
@@ -286,6 +287,7 @@ public class ContentDTO implements InitByContent {
             }
         } else {
             contentEntity = new CmsContentDO();
+            contentEntity.setId(IdUtils.getSnowflakeId());
         }
         BeanUtils.copyProperties(this, contentEntity);
         // 所属站点

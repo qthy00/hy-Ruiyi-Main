@@ -117,7 +117,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
     protected void delete0() {
         if (this.hasExtendEntity()) {
             this.getArticleService().dao()
-                    .deleteByIdAndBackup(this.getExtendEntity(), this.getOperatorUName());
+                    .deleteByContentIdAndBackup(this.getExtendEntity().getContentId(), this.getOperatorUName());
         }
     }
 

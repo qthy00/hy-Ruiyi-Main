@@ -126,7 +126,6 @@ public class ArticleContentType implements IContentType {
         CmsColumnDO catalog;
         ArticleVO vo;
         if (IdUtils.validate(contentId)) {
-
             CmsContentDO contentEntity = this.contentService.dao().getById(contentId);
             if(contentEntity == null){
                 throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
