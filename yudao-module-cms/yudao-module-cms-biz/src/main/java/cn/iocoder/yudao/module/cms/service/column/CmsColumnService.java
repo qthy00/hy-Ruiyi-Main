@@ -5,7 +5,6 @@ import java.util.*;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
-import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
@@ -13,7 +12,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * 栏目管理 Service 接口
@@ -51,13 +49,6 @@ public interface CmsColumnService {
      */
     void deleteColumnManager(Long id, Long userId);
 
-    /**
-     * 获得栏目管理
-     *
-     * @param id 编号
-     * @return 栏目管理
-     */
-    CmsColumnRespVO getColumnManager(Long id, Long siteId);
 
     /**
      * 获得栏目管理列表
@@ -67,15 +58,6 @@ public interface CmsColumnService {
      */
     List<CmsColumnDO> getColumnManagerList(CmsColumnListReqVO listReqVO);
 
-    /**
-     * 修改状态
-     *
-     * @param id     栏目编号
-     * @param status 状态
-     */
-    void updateColumnStatus(Long id, Integer status);
-
-    List<Long> extractIdsFromString(String input);
 
     /**
      * 批量导入栏目

@@ -34,7 +34,7 @@ public interface CmsColumnMapper extends BaseMapperX<CmsColumnDO> {
                 .eqIfPresent(CmsColumnDO::getIsChecked, reqVO.getIsChecked())
                 .eqIfPresent(CmsColumnDO::getIsOpenComment, reqVO.getIsOpenComment())
                 .eqIfPresent(CmsColumnDO::getIsOpenContribute, reqVO.getIsOpenContribute())
-                .eqIfPresent(CmsColumnDO::getStatus, reqVO.getStatus())
+                .eqIfPresent(CmsColumnDO::getVisibleFlag , reqVO.getVisibleFlag())
                 .betweenIfPresent(CmsColumnDO::getCreateTime, reqVO.getCreateTime())
                 .orderByAsc(CmsColumnDO::getMyOrder));
 

@@ -57,8 +57,6 @@ public class CmsColumnRespVO {
     @ExcelProperty("栏目引导图显示地址")
     private String logoSrc;
 
-
-
     @Schema(description = "父栏目id合集【逗号分割】")
     @ExcelProperty("父栏目id合集【逗号分割】")
     private String parentList;
@@ -75,7 +73,6 @@ public class CmsColumnRespVO {
     @ExcelProperty("科目")
     private List<CmsSubjectSimpleRespVO> subjects;
 
-
     @Schema(description = "栏目点击数", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目点击数")
     private Long onclick;
@@ -91,7 +88,6 @@ public class CmsColumnRespVO {
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("排序")
     private Long myOrder;
-
 
     @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty(value = "是否为终极栏目", converter = DictConvert.class)
@@ -112,11 +108,6 @@ public class CmsColumnRespVO {
     @ExcelProperty(value = "是否开放投稿", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean isOpenContribute;
-
-    @Schema(description = "状态")
-    @ExcelProperty(value = "状态", converter = DictConvert.class)
-    @DictFormat("common_status") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
-    private Integer status;
 
     @Schema(description = "创建时间")
     @ExcelProperty("创建时间")

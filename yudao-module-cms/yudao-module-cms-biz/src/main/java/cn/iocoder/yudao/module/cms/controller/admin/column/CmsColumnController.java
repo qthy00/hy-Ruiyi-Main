@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column;
 
-import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
@@ -88,8 +87,6 @@ public class CmsColumnController {
     private final AdminUserApi adminUserApi;
 
 
-
-
     @GetMapping("/types")
     @Operation(summary = "获得栏目类型数据")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
@@ -146,21 +143,6 @@ public class CmsColumnController {
         return success(true);
     }
 
-    @PostMapping("/update-status")
-    @Operation(summary = "修改栏目状态")
-    @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
-    public CommonResult<Boolean> updateColumnStatus(@Valid @RequestBody CmsColumnUpdateStatusReqVO reqVO) {
-        cmsColumnService.updateColumnStatus(reqVO.getId(), reqVO.getStatus());
-        CmsColumnRespVO columnManager = cmsColumnService.getColumnManager(reqVO.getId(), reqVO.getSiteId());
-        String sonList = columnManager.getSonList();
-        if (sonList != null) {
-            List<Long> sonIdList = cmsColumnService.extractIdsFromString(sonList);
-            for (Long sonId : sonIdList) {
-                cmsColumnService.updateColumnStatus(sonId, reqVO.getStatus());
-            }
-        }
-        return success(true);
-    }
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除栏目管理")
@@ -238,8 +220,10 @@ public class CmsColumnController {
         reqVO.setSiteId(siteId);
         if ("used".equals(type)) {
             reqVO.setIsLast(false);
+        } else if ("show".equals(type)) {
+            reqVO.setVisibleFlag(true);
         }
-        reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
+
         List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(reqVO);
         list.forEach(item -> {
             String internalUrl = InternalUrlUtils.getInternalUrl(InternalDataType_Catalog.ID, item.getId());
@@ -355,7 +339,7 @@ public class CmsColumnController {
     @PreAuthorize("@ss.hasPermission('cms:column-manager:publish')")
     public CommonResult<String> publish(@Valid @RequestBody CmsPublishCatalogReqVO reqVO) {
         List<Long> ids = reqVO.getIds();
-        if(ids.size() == 1){
+        if (ids.size() == 1) {
             CmsColumnDO catalog = cmsColumnService.getCatalog(ids.getFirst());
             if (!reqVO.getPublishChild() && !reqVO.getPublishDetail() &&
                     (!catalog.isStaticize() || !catalog.isVisible()
@@ -402,7 +386,7 @@ public class CmsColumnController {
         // 目标栏目不能是源栏目的子栏目或自身，且目标栏目不是当前栏目的父级栏目
         boolean isSelfOfChild = toCatalog.getParentList().startsWith(fromCatalog.getParentList())
                 || toCatalog.getId().equals(fromCatalog.getParentId());
-        if(isSelfOfChild){
+        if (isSelfOfChild) {
             throw exception(CATALOG_MOVE_TO_SELF_OR_CHILD);
         }
 
@@ -451,7 +435,7 @@ public class CmsColumnController {
     @Operation(summary = "保存栏目扩展配置")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
     public CommonResult<Boolean> saveCatalogExtends(@PathVariable("catalogId") Long catalogId,
-                                                   @RequestBody @NotNull Map<String, String> configs) {
+                                                    @RequestBody @NotNull Map<String, String> configs) {
         cmsColumnService.saveCatalogExtends(catalogId, configs);
         return success(true);
     }

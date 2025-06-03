@@ -15,7 +15,6 @@ import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
@@ -61,8 +60,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
@@ -340,20 +337,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         SpringUtil.publishEvent(new AfterCatalogDeleteEvent(this, deleteObj));
     }
 
-    @Override
-    public CmsColumnRespVO getColumnManager(Long id, Long siteId) {
-        CmsColumnDO column = cmsColumnMapper.selectById(id);
-        CmsColumnRespVO respVO = BeanUtils.toBean(column, CmsColumnRespVO.class);
-        if (column.getIsLast()) {
-            // 批量查询标签并提取标签名
-            List<CmsSubjectSimpleRespVO> subjectList = cmsSubjectService.getSubjectsByCateId(id).stream()
-                    .map(subject -> new CmsSubjectSimpleRespVO()
-                            .setId(subject.getId())
-                            .setName(subject.getName())).collect(Collectors.toList());
-            respVO.setSubjects(subjectList);
-        }
-        return respVO;
-    }
 
     @Override
     public CmsColumnDO getCatalog(Long id) {
@@ -770,30 +753,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
     @Override
-    public void updateColumnStatus(Long id, Integer status) {
-        // 校验存在
-        validateColumnManagerExists(id);
-        // 更新
-        CmsColumnDO updateObj = new CmsColumnDO();
-        updateObj.setId(id);
-        updateObj.setStatus(status);
-        cmsColumnMapper.updateById(updateObj);
-    }
-
-    @Override
-    public List<Long> extractIdsFromString(String input) {
-        List<Long> idList = new ArrayList<>();
-        Pattern pattern = Pattern.compile("\\d+");
-        Matcher matcher = pattern.matcher(input);
-        while (matcher.find()) {
-            String match = matcher.group();
-            Long id = Long.parseLong(match);
-            idList.add(id);
-        }
-        return idList;
-    }
-
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public CmsColumnImportRespVO importColumnList(List<CmsColumnImportExcelVO> importColumns,
                                                   CmsColumnImportReqVO importReqVO) {
@@ -1010,39 +969,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
 
     // ======================= 校验相关 =======================
-
-    private Long getParentIdByName(String parentName) {
-        //如果parentName为空，则为顶级栏目
-        if (StrUtil.isEmpty(parentName)) {
-            return CmsColumnDO.PARENT_ID_ROOT;
-        }
-        String[] parentNameList = parentName.split("#");
-        //如果parentNameList长度为1，则为一级栏目
-        if (parentNameList.length == 1) {
-            //查询顶级栏目中是否有存在其父级栏目
-            CmsColumnDO col = cmsColumnMapper.selectByColumnName(parentNameList[0], CmsColumnDO.PARENT_ID_ROOT);
-            if (col != null) {
-                return col.getId();
-            } else {
-                throw exception(COLUMN_MANAGER_PARENT_NOT_EXITS);
-            }
-        } else if (parentNameList.length > 1) {
-            String lastParentName = parentNameList[parentNameList.length - 1];
-            List<CmsColumnDO> colList = cmsColumnMapper.selectList(new LambdaQueryWrapperX<CmsColumnDO>()
-                    .eq(CmsColumnDO::getName, lastParentName));
-            if (!colList.isEmpty()) {
-                for (CmsColumnDO col : colList) {
-                    //如何祖栏目名和二级栏目相同，则返回该栏目ID
-                    if (parentNameList[parentNameList.length - 2].equals(cmsColumnMapper.selectById(col.getParentId()).getName())) {
-                        return col.getId();
-                    } else {
-                        throw exception(COLUMN_MANAGER_PARENT_NOT_EXITS);
-                    }
-                }
-            }
-        }
-        throw exception(COLUMN_MANAGER_PARENT_NOT_EXITS);
-    }
 
     /**
      * 记录导入客户时的操作日志

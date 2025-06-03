@@ -42,7 +42,7 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
                 .likeIfPresent(CmsQuestionDO::getPoint, reqVO.getPoint())
                 .likeIfPresent(CmsQuestionDO::getAnswer, reqVO.getAnswer())
                 .eqIfPresent(CmsQuestionDO::getSubjected, reqVO.getSubjected())
-                .orderByDesc(CmsQuestionDO::getContent);
+                .orderByDesc(CmsQuestionDO::getContentId);
         query.groupBy(CmsQuestionDO::getContentId);
         if(reqVO.getCategoryId() != null){
             query.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsQuestionDO::getContentId)

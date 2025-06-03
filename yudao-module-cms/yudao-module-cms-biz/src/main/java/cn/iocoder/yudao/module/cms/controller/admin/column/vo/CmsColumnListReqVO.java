@@ -39,8 +39,8 @@ public class CmsColumnListReqVO {
     @Schema(description = "是否开放投稿")
     private Boolean isOpenContribute;
 
-    @Schema(description = "状态")
-    private Integer status;
+    @Schema(description = "是否可见")
+    private Boolean visibleFlag;
 
     @Schema(description = "创建时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
