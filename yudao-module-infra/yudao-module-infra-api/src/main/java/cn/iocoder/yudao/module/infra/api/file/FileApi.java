@@ -63,6 +63,5 @@ public interface FileApi {
      * @param name     文件名
      * @return 服务器文件路径
      */
-    String downloadFile(String uri, String localPath, String name);
     String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) throws IOException, NoSuchAlgorithmException;
 }

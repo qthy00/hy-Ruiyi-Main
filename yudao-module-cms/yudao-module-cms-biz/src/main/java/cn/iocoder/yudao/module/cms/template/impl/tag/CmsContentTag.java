@@ -139,7 +139,7 @@ public class CmsContentTag extends AbstractListTag {
 
         String status = MapUtils.getString(attrs, ATTR_STATUS, ContentStatus.PUBLISHED);
 
-        LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
+        LambdaQueryWrapper<CmsContentDO>  q= new LambdaQueryWrapper<CmsContentDO>()
                 .eq(CmsContentDO::getSiteId, siteId)
                 .eq(!"-1".equals(status), CmsContentDO::getStatus, status);
 

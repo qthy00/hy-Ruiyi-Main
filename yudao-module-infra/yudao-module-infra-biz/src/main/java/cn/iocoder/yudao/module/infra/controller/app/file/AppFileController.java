@@ -12,10 +12,12 @@ import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "用户 App - 文件存储")
@@ -32,6 +34,7 @@ public class AppFileController {
     @Operation(summary = "上传文件")
     @PermitAll
     public CommonResult<String> uploadFile(AppFileUploadReqVO uploadReqVO) throws Exception {
+        if(uploadReqVO.getFile() == null) return error(1_001_003_001, "请选择要上传的文件");
         MultipartFile file = uploadReqVO.getFile();
         String path = uploadReqVO.getPath();
         return success(fileService.createFile(file.getOriginalFilename(), path, IoUtil.readBytes(file.getInputStream()), uploadReqVO.getCategory()));
@@ -49,6 +52,20 @@ public class AppFileController {
     @PermitAll
     public CommonResult<Long> createFile(@Valid @RequestBody FileCreateReqVO createReqVO) {
         return success(fileService.createFile(createReqVO));
+    }
+
+    @PostMapping("/upload-urls")
+    @Operation(summary = "上传文件(通过url)")
+    @PermitAll
+    public CommonResult<String> uploadFileUrls(AppFileUploadReqVO reqVO){
+        String url = reqVO.getPath();
+        if(StringUtils.isEmpty(url)) return error(1_001_003_001, "请输入要上传文件的URL地址");
+        String fileName = url.substring(url.lastIndexOf("/") + 1);
+        String category = reqVO.getCategory();
+        if(StringUtils.isEmpty(category)){
+            category = "spider";
+        }
+        return success(fileService.downloadFile(url, category, fileName));
     }
 
 }

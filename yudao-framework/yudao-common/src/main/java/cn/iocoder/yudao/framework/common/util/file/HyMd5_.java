@@ -1,13 +1,10 @@
-package cn.iocoder.yudao.module.infra.tools.ryption;
+package cn.iocoder.yudao.framework.common.util.file;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -16,48 +13,8 @@ import java.security.NoSuchAlgorithmException;
  * @author hy-yfd
  * @date 2024年09月18日 3:49
  */
-@Component
 @Slf4j
 public class HyMd5_ {
-
-    // 调用方法，用于演示计算MD5哈希值。
-    public static void main(String[] args) throws NoSuchAlgorithmException {
-
-        long statTime = System.currentTimeMillis();
-        String filePath = "D:\\temp\\f5e07408f6de79d35259c56e38daea84.png";
-        try {
-
-            File file = new File(filePath); // 文件内容11 + 字符长度2 = "112"
-            String md5Hash1 = getMd5(file);
-            System.out.println("文件 MD5: " + md5Hash1);
-
-            // 读取文件为字节数组
-            byte[] fileContent = Files.readAllBytes(Paths.get(filePath));
-            // 调用 getMd5 方法计算 MD5 哈希值
-            String md5Hash2 = getMd5(fileContent);
-            // 输出结果
-            System.out.println("内容 MD5: " + md5Hash2);
-
-
-            String contentString = "yqrycz8ye";
-            String md5StringHash = getMd5(contentString);
-            System.out.println("文本 MD5:  " + md5StringHash);
-
-        } catch (IOException | NoSuchAlgorithmException e) {
-            e.printStackTrace();
-        }
-
-        long endTime = System.currentTimeMillis();
-
-        long executionTime = endTime - statTime;
-        System.out.println("执行代码耗时：" + executionTime + " 毫秒");
-
-
-//        String s = getMd5("66666666666666766666666686");
-//
-//        System.out.println("MD5值：" + s);
-    }
-
 
     /**
      * 获取文件的MD5哈希值
@@ -144,8 +101,6 @@ public class HyMd5_ {
         }
         // 添加内容长度到MD5哈希中
         messageDigest.update(Long.toString(contentLength).getBytes());
-//// 添加内容长度到MD5哈希中
-//        messageDigest.update(ByteBuffer.allocate(Long.BYTES).putLong(content.length).array());
 
         // 计算MD5哈希值
         byte[] digest = messageDigest.digest();

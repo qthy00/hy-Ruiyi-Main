@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.resource.impl;
 
 import cn.hutool.core.io.file.FileNameUtil;
+import cn.iocoder.yudao.framework.common.util.file.HyMd5_;
 import cn.iocoder.yudao.framework.common.util.image.ImageHelper;
 import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
 import cn.iocoder.yudao.framework.common.util.image.enums.WatermarkPosition;
@@ -12,25 +13,15 @@ import cn.iocoder.yudao.module.cms.service.property.impl.*;
 import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
-import cn.iocoder.yudao.module.cms.utils.SiteUtils;
-import cn.iocoder.yudao.module.infra.api.file.FileApi;
-import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileUploadRespVO;
-import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileConfigDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
-import cn.iocoder.yudao.module.infra.framework.file.core.client.FileClientConfig;
-import cn.iocoder.yudao.module.infra.framework.file.core.client.local.LocalFileClientConfig;
-import cn.iocoder.yudao.module.infra.framework.file.core.enums.FileStorageEnum;
-import cn.iocoder.yudao.module.infra.service.file.FileConfigService;
 import cn.iocoder.yudao.module.infra.service.file.FileService;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
@@ -38,9 +29,6 @@ import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -69,8 +57,6 @@ public class ResourceType_Image implements IResourceType {
     private final AsyncTaskManager asyncTaskManager;
 
     private final FileService fileService;
-
-    private final HyMd5Api hyMd5Api;
 
 
     @Override
@@ -157,7 +143,7 @@ public class ResourceType_Image implements IResourceType {
 
         resource.setFileSize(tempFile.length());
 
-        String md5 = hyMd5Api.getMd5(bytes);
+        String md5 = HyMd5_.getMd5(bytes);
         FileMgrDO waterFile = new FileMgrDO()
                 .setId(resource.getFileId())
                 .setMMd5(md5)

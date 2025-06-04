@@ -2,30 +2,24 @@ package cn.iocoder.yudao.module.cms.service.resource.impl;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.util.file.HyMd5_;
 import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
-import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageArgsProperty;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceStat;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
-import cn.iocoder.yudao.module.infra.framework.file.core.client.FileClient;
-import cn.iocoder.yudao.module.infra.service.file.FileConfigService;
 import cn.iocoder.yudao.module.infra.service.file.FileService;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Resource;
 import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageTypeProperty;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.*;
-import cn.iocoder.yudao.module.infra.api.file.FileApi;
-import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -73,8 +67,6 @@ public class CmsResourceServiceImpl implements CmsResourceService {
 
     private final FileService fileService;
 
-    private final HyMd5Api hyMd5Api;
-
     private final List<CmsResourceStat> resourceStats;
 
     /**
@@ -89,7 +81,7 @@ public class CmsResourceServiceImpl implements CmsResourceService {
             throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE,suffix);
         }
         byte[] bytes = reqVO.getFile().getBytes();
-        String md5 = hyMd5Api.getMd5(bytes);
+        String md5 = HyMd5_.getMd5(bytes);
 
         CmsResourceDO resource = getResourceByMd5(md5);
         if(resource != null && resource.getDeleted()) {
@@ -191,7 +183,7 @@ public class CmsResourceServiceImpl implements CmsResourceService {
             throw exception(CMS_RESOURCE_REQUEST_FAILED,url);
         }
 
-        String md5 = hyMd5Api.getMd5(imageBytes);
+        String md5 = HyMd5_.getMd5(imageBytes);
         String fileName = md5 + StrUtils.DOT + suffix;
 
         CmsResourceDO resource = new CmsResourceDO();

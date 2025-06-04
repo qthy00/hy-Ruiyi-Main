@@ -53,12 +53,6 @@ public class FileApiImpl implements FileApi {
         return fileService.getFileContent(configId, path);
     }
 
-
-    @Override
-    public String downloadFile(String uri, String localPath, String name) {
-        return fileService.downloadFile(uri, localPath, name);
-    }
-
     @Override
     public String downloadFile(String uri, String localPath, String name, FilePropertiesVO properties) throws IOException, NoSuchAlgorithmException {
         return fileService.downloadFile(uri, localPath, name, properties);
