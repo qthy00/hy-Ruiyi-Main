@@ -5,13 +5,13 @@ import cn.hutool.core.io.FileTypeUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.file.FileNameUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.file.HyMd5_;
 import cn.iocoder.yudao.framework.common.util.image.ImageHelper;
 import cn.iocoder.yudao.framework.common.util.image.enums.WatermarkPosition;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
-import cn.iocoder.yudao.framework.common.util.io.FileUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FileCreateReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.file.vo.file.FilePageReqVO;
@@ -31,7 +31,6 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import net.coobird.thumbnailator.geometry.Positions;
 import org.apache.commons.io.FilenameUtils;
-import org.checkerframework.checker.units.qual.N;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -43,7 +42,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Optional;
@@ -298,6 +296,7 @@ public class FileServiceImpl implements FileService {
 
     private String processImageWatermark(byte[] fileBytes, String newName, String type, String category,
                                        FileMgrDO fileDO, FileClient client) {
+        String extName = FileNameUtil.extName(newName);
         try {
             BufferedImage image = ImageIO.read(new ByteArrayInputStream(fileBytes));
             if (image == null) {
@@ -305,7 +304,7 @@ public class FileServiceImpl implements FileService {
                 return fileDO.getUrl();
             }
 
-            File tempFile = FileUtils.createTempFile(fileBytes);
+            File tempFile = createTempFile(fileBytes, extName);
             if (applyWatermark(image, tempFile)) {
                 String mName = "wm_" + newName;
                 byte[] wmBytes = Files.readAllBytes(tempFile.toPath());
@@ -324,6 +323,16 @@ public class FileServiceImpl implements FileService {
 
         return fileDO.getUrl();
     }
+
+    @SneakyThrows
+    private File createTempFile(byte[] data, String extension) {
+        File file = File.createTempFile(IdUtil.simpleUUID(), "." + extension);
+        // 写入内容
+        FileUtil.writeBytes(data, file);
+        file.deleteOnExit();
+        return file;
+    }
+
 
     private boolean applyWatermark(BufferedImage image, File output) {
         File watermarkImageFile = new File(this.watermark);
