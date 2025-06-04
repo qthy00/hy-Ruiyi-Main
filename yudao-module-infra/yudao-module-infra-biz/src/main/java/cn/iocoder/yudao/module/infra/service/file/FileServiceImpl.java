@@ -262,6 +262,7 @@ public class FileServiceImpl implements FileService {
         url = originResp.getUrl();
         // Step 4: 构建数据库记录
         FileMgrDO fileDO = new FileMgrDO()
+                .setConfigId(client.getId())
                 .setName(name)
                 .setMd5(md5)
                 .setPath(originResp.getPath())
@@ -413,7 +414,8 @@ public class FileServiceImpl implements FileService {
         }
 
         // 4. 将字节数组保存到本地文件
-        saveFileToLocal(fileBytes, mFileBytes, localPath, newName, mName, file);
+        FileClient client = fileConfigService.getMasterFileClient();
+        saveFileToLocal(client, fileBytes, mFileBytes, localPath, newName, mName, file);
 
         // 5. 返回文件 URL
         url = path.replace(this.rootDir, this.accessUrl);
@@ -421,7 +423,7 @@ public class FileServiceImpl implements FileService {
 
         // 6. 保存文件信息到数据库
         if (file == null) {
-            saveFileToDatabase(name, md5, path, url, type, fileBytes.length, mMd5, mPath, mUrl, mFileBytes);
+            saveFileToDatabase(client, name, md5, path, url, type, fileBytes.length, mMd5, mPath, mUrl, mFileBytes);
         } else if (mFileBytes != null) {
             updateFileToDatabase(file.getId(), name, mMd5, mPath, mUrl, mFileBytes);
         }
@@ -529,9 +531,8 @@ public class FileServiceImpl implements FileService {
         return getNewName(name, md5, content, null);
     }
 
-    private void saveFileToLocal(byte[] fileBytes, byte[] mFileBytes, String localPath, String name, String mName, FileMgrDO existingFile) {
+    private void saveFileToLocal(FileClient client, byte[] fileBytes, byte[] mFileBytes, String localPath, String name, String mName, FileMgrDO existingFile) {
         if ("local".equals(this.env)) {
-            FileClient client = fileConfigService.getMasterFileClient();
             Assert.notNull(client, "客户端(master) 不能为空");
             try {
                 if (existingFile == null) {
@@ -555,9 +556,10 @@ public class FileServiceImpl implements FileService {
         }
     }
 
-    private void saveFileToDatabase(String name, String md5, String path, String url, String type, int size,
+    private void saveFileToDatabase(FileClient client, String name, String md5, String path, String url, String type, int size,
                                     String mMd5, String mPath, String mUrl, byte[] mFileBytes) {
         FileMgrDO fileDO = new FileMgrDO()
+                .setConfigId(client.getId())
                 .setName(name)
                 .setMd5(md5)
                 .setPath(path)
