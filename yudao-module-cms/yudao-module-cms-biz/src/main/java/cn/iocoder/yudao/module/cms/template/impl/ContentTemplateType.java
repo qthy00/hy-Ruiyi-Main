@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.ContentTagConvert;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.template.ITemplateType;
 import cn.iocoder.yudao.module.cms.utils.ReflectASMUtils;
@@ -57,6 +58,7 @@ public class ContentTemplateType implements ITemplateType {
                 context.getPublishPipeCode(), context.isPreview());
         contentMap.put(TemplateUtils.TemplateVariable_OBJ_Link, link);
         contentMap.put("attributes", ContentAttribute.convertStr(content.getAttributes()));
+        contentMap.put("tags", ContentTagConvert.convertTag(content.getTags()));
         context.getVariables().put(TemplateUtils.TemplateVariable_Content, contentMap);
 
         CmsSiteDO site = this.siteService.getSite(content.getSiteId());

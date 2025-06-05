@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.bbs.controller.app.post.vo.AppForumPostPageReqVO;
 import cn.iocoder.yudao.module.bbs.service.topic.TopicService;
 import cn.iocoder.yudao.module.member.api.favorite.MemberFavoriteApi;
 import cn.iocoder.yudao.module.member.api.like.MemberLikeApi;
+import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
 import org.apache.poi.ss.formula.functions.T;
 import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
@@ -148,10 +149,10 @@ public class ForumPostServiceImpl implements ForumPostService {
         // status 0 取消点赞 1 点赞
         if(status == 1){
             forumPostMapper.incrementPostCollect(id);
-            memberFavoriteApi.addFavorite(id, 0);
+            memberFavoriteApi.addFavorite(id, MemberLikeDataTypeEnum.POST.getCode());
         }else{
             forumPostMapper.decrementPostCollect(id);
-            memberFavoriteApi.removeFavorite(id, 0);
+            memberFavoriteApi.removeFavorite(id, MemberLikeDataTypeEnum.POST.getCode());
         }
         ForumPostDO postDO = forumPostMapper.selectById(id);
         return postDO.getCollectCount();

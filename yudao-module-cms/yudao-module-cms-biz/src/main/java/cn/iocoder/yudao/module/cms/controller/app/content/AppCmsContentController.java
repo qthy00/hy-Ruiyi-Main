@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.app.content;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
@@ -8,6 +9,7 @@ import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
+import com.github.xingfudeshi.knife4j.annotations.Ignore;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -53,4 +55,20 @@ public class AppCmsContentController {
         return success(task.getTaskId());
     }
 
+
+
+    @PostMapping("/custom_delete")
+    @Operation(summary = "归档待审核表信息")
+    @PermitAll
+    @TenantIgnore
+    @Parameters({
+            @Parameter(name = "tableName", description = "数据表名", required = true),
+            @Parameter(name = "id", description = "数据ID", required = true)
+    })
+    public CommonResult<Boolean> customDeleteContent(@RequestParam("tableName") String tableName,
+                                                    @RequestParam("id") Long id) {
+
+        contentService.customDeleteContent(tableName, id);
+        return success(true);
+    }
 }

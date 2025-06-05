@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoritePageR
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 用户收藏表 Mapper
@@ -25,6 +26,6 @@ public interface FavoriteMapper extends BaseMapperX<FavoriteDO> {
                 .orderByDesc(FavoriteDO::getId));
     }
 
-    @Delete("DELETE FROM `member_favorites` WHERE `data_id` = #{dataId} AND `type` = #{type} AND `user_id` = #{loginUserId}")
-    void deleteFavoriteByDataId(Long dataId, Integer type, Long loginUserId);
+    @Delete("DELETE FROM `member_favorites` WHERE `data_id` = #{dataId} AND `type` = #{type} AND `user_id` = #{userId}")
+    void deleteFavoriteByDataId(@Param("dataId") Long dataId, @Param("type") String type, @Param("userId") Long userId);
 }

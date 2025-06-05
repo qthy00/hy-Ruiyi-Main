@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.member.controller.admin.question.vo.FaqQuestionPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.question.vo.FaqQuestionRespVO;
 import cn.iocoder.yudao.module.member.controller.app.question.vo.FaqQuestionSaveReqVO;
+import cn.iocoder.yudao.module.member.controller.app.question.vo.FaqReportSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.question.FaqQuestionDO;
 import cn.iocoder.yudao.module.member.service.question.FaqQuestionService;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
@@ -42,6 +44,21 @@ public class AppFaqQuestionController {
         createReqVO.setUserId(userId);
         Long siteId  = ServletUtils.getCurrentSite();
         createReqVO.setSiteId(siteId);
+        return success(faqQuestionService.createFaqQuestion(createReqVO));
+    }
+
+    @PostMapping("/report")
+    @Operation(summary = "用户举报反馈")
+    public CommonResult<Long> reportFaqQuestion(@Valid @RequestBody FaqReportSaveReqVO reqVO) {
+        Long userId = getLoginUserId();
+        if(userId == null) {
+            return error(404, "请先登录");
+        }
+        FaqQuestionSaveReqVO createReqVO = BeanUtils.toBean(reqVO, FaqQuestionSaveReqVO.class);
+        createReqVO.setUserId(userId);
+        Long siteId  = ServletUtils.getCurrentSite();
+        createReqVO.setSiteId(siteId);
+        createReqVO.setCategory(2);
         return success(faqQuestionService.createFaqQuestion(createReqVO));
     }
 

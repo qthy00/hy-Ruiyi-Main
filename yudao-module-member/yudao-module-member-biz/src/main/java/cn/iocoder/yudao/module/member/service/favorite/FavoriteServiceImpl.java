@@ -73,13 +73,16 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
-    public void deleteFavoriteByDataId(Long dataId, Integer type, Long loginUserId) {
+    public void deleteFavoriteByDataId(Long dataId, String type, Long loginUserId) {
         favoriteMapper.deleteFavoriteByDataId(dataId, type, loginUserId);
     }
 
     @Override
-    public Boolean getCollectStatus(Long dataId, Long type, Long loginUserId) {
-        FavoriteDO favoriteDO = favoriteMapper.selectOne(FavoriteDO::getDataId, dataId, FavoriteDO::getType, type, FavoriteDO::getUserId, loginUserId);
+    public Boolean getCollectStatus(Long dataId, String type, Long loginUserId) {
+        FavoriteDO favoriteDO = favoriteMapper.selectOne(
+                FavoriteDO::getDataId, dataId,
+                FavoriteDO::getType, type,
+                FavoriteDO::getUserId, loginUserId);
         return favoriteDO != null;
     }
 

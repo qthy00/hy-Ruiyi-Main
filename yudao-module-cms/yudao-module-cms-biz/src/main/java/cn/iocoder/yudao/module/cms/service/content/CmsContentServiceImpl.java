@@ -1,8 +1,11 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
@@ -478,6 +481,20 @@ public class CmsContentServiceImpl implements CmsContentService {
         content.setLikeCount(counter.getLikeCount());
         content.setDislikeCount(counter.getDislikeCount());
         contentMapper.updateById(content);
+    }
+
+    @Override
+    @TenantIgnore
+    @Transactional(rollbackFor = Exception.class)
+    public void customDeleteContent(String tableName, Long id) {
+        if (StringUtils.isEmpty(tableName) || !IdUtils.validate(id)) {
+            throw exception(FILE_PATH_PARAM_ERROR,  "tableName/id");
+        }
+        Map<String, Object> map = contentMapper.customGetContent(tableName, id);
+        contentMapper.customDeleteContent(tableName, id);
+        // 归档
+        String jsonString = JsonUtils.toJsonString(map);
+        contentMapper.customInsertContent(id, tableName, jsonString);
     }
 
 

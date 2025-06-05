@@ -19,14 +19,14 @@ public interface FaqQuestionService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createFaqQuestion(@Valid FaqQuestionSaveReqVO createReqVO);
+    Long createFaqQuestion(FaqQuestionSaveReqVO createReqVO);
 
     /**
      * 更新用户问题反馈
      *
      * @param updateReqVO 更新信息
      */
-    void updateFaqQuestion(@Valid FaqQuestionUpdateReqVO updateReqVO);
+    void updateFaqQuestion(FaqQuestionUpdateReqVO updateReqVO);
 
 
     /**

@@ -25,6 +25,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
 @RequestMapping("/member/collect")
 @Validated
 public class AppMemberFavoriteController {
+
     @Resource
     private FavoriteService favoriteService;
 
@@ -32,7 +33,8 @@ public class AppMemberFavoriteController {
     @Operation(summary = "查询用户是否已收藏")
     @Parameter(name = "dataId", description = "信息编号", required = true)
     @Parameter(name = "type", description = "类型", required = true)
-    public CommonResult<Boolean> getCollectStatus(@RequestParam("dataId") Long dataId, @RequestParam("type") Long type) {
+    public CommonResult<Boolean> getCollectStatus(@RequestParam("dataId") Long dataId,
+                                                  @RequestParam("type") String type) {
         return success(favoriteService.getCollectStatus(dataId, type, getLoginUserId()));
     }
 

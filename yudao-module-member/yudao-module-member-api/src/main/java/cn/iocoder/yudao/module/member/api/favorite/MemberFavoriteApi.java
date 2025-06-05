@@ -13,7 +13,7 @@ public interface MemberFavoriteApi {
      * @param type 类型
      * @param dataId 帖子id
      */
-    void addFavorite(Long dataId, Integer type);
+    void addFavorite(Long dataId, String type);
 
     /**
      * 取消收藏
@@ -21,5 +21,5 @@ public interface MemberFavoriteApi {
      * @param type 类型
      * @param dataId 帖子id
      */
-    void removeFavorite(Long dataId, Integer type);
+    void removeFavorite(Long dataId, String type);
 }

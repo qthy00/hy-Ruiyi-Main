@@ -6,14 +6,14 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.contentRela.vo.CmsContentRelaPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteStatServiceImpl;
-import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
+import org.checkerframework.checker.units.qual.C;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 内容信息 Mapper
@@ -58,4 +58,15 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 			</script>
 			""")
     List<SiteStatServiceImpl.SiteStatData> countContentGroupByType(@Param("siteId") Long siteId);
+
+
+    @Delete("DELETE FROM ${tableName} WHERE id = #{id}")
+    void customDeleteContent(@Param("tableName") String tableName, @Param("id") Long id);
+
+
+    @Select("SELECT * FROM ${tableName} WHERE id = #{id}")
+    Map<String, Object> customGetContent(@Param("tableName") String tableName, @Param("id") Long id);
+
+    @Insert("INSERT INTO cms_uncertain_archiving (archived_id, source_table, archived_data) VALUES (#{dataId}, #{tableName}, #{jsonString})")
+    void customInsertContent(@Param("dataId") Long dataId, @Param("tableName") String tableName, @Param("jsonString") String jsonString);
 }

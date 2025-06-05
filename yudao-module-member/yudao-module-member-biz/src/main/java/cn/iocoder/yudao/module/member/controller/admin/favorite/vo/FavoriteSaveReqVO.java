@@ -19,10 +19,13 @@ public class FavoriteSaveReqVO {
     private Long userId;
 
     @Schema(description = "收藏类型: 0 论坛帖子", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    private Integer type;
+    private String type;
 
     @Schema(description = "收藏信息ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "12933")
     @NotNull(message = "收藏信息ID不能为空")
     private Long dataId;
+
+    @Schema(description = "是否收藏")
+    private Boolean isFavorite;
 
 }

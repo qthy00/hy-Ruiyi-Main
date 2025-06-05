@@ -294,7 +294,7 @@ public class CmsExamInfoTag extends AbstractListTag {
     }
 
     public static List<TagExamInfoVO> filterLatestByName(List<TagExamInfoVO> list, Map<String, String> attrs) {
-        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         LocalDateTime today = LocalDateTime.now();
 
         Boolean groupByName = MapUtils.getBoolean(attrs, ATTR_GROUP);
@@ -302,26 +302,35 @@ public class CmsExamInfoTag extends AbstractListTag {
             // 不分组
             return list;
         }
-        // 分组：每个 name 取 examTime 最早的一条
-        return list.stream()
-                .filter(e -> {
+
+        // 预处理：过滤出 examTime 不为空且早于 today 的，加一年并设置回对象
+        List<TagExamInfoVO> adjustedList = list.stream()
+                .map(e -> {
                     try {
-                        return e.getExamTime() != null &&
-                                LocalDateTime.parse(e.getExamTime(), inputFormatter).toLocalDate().isAfter(ChronoLocalDate.from(today));
-                    } catch (DateTimeParseException ex) {
-                        return false; // 忽略格式错误的数据
-                    }
+                        if (e.getExamTime() != null) {
+                            LocalDateTime original = LocalDateTime.parse(e.getExamTime(), formatter);
+                            if (original.isBefore(today)) {
+                                // 加一年并更新对象（如不想改原对象，可克隆一份）
+                                LocalDateTime updated = original.plusYears(1);
+                                e.setExamTime(updated.format(formatter));
+                                return e;
+                            }
+                        }
+                    } catch (DateTimeParseException ignore) {}
+                    return null;
                 })
+                .filter(Objects::nonNull)
+                .toList();
+
+        // 按 name 分组，取最早的一条（基于加一年后的时间）
+        return new ArrayList<>(adjustedList.stream()
                 .collect(Collectors.groupingBy(TagExamInfoVO::getName,
                         Collectors.collectingAndThen(
                                 Collectors.minBy(Comparator.comparing(e ->
-                                        LocalDateTime.parse(e.getExamTime(), inputFormatter))),
+                                        LocalDateTime.parse(e.getExamTime(), formatter))),
                                 optional -> optional.orElse(null)
                         )
                 ))
-                .values()
-                .stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+                .values());
     }
 }

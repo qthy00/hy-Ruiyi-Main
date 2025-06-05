@@ -56,9 +56,9 @@ public interface FavoriteService {
      */
     PageResult<FavoriteDO> getFavoritePage(FavoritePageReqVO pageReqVO);
 
-    void deleteFavoriteByDataId(Long dataId, Integer type, Long loginUserId);
+    void deleteFavoriteByDataId(Long dataId, String type, Long userId);
 
-    Boolean getCollectStatus(Long dataId, Long type, Long loginUserId);
+    Boolean getCollectStatus(Long dataId, String type, Long userId);
 
     PageResult<FavoriteDO> selectPageByQuery(PageParam pageParam, LambdaQueryWrapperX<FavoriteDO> wrapper);
 

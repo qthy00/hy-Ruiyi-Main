@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.member.api.favorite;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoriteSaveReqVO;
 import cn.iocoder.yudao.module.member.service.favorite.FavoriteService;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -22,7 +24,7 @@ public class MemberFavoriteApiImpl implements MemberFavoriteApi {
 
 
     @Override
-    public void addFavorite(Long dataId, Integer type) {
+    public void addFavorite(Long dataId, String type) {
         FavoriteSaveReqVO reqVO = new FavoriteSaveReqVO()
                 .setUserId(getLoginUserId())
                 .setDataId(dataId);
@@ -33,9 +35,9 @@ public class MemberFavoriteApiImpl implements MemberFavoriteApi {
     }
 
     @Override
-    public void removeFavorite(Long dataId, Integer type) {
-        if(type == null){
-            type = 0;
+    public void removeFavorite(Long dataId, String type) {
+        if(StringUtils.isEmpty(type) || !IdUtils.validate(dataId)){
+           return;
         }
         favoriteService.deleteFavoriteByDataId(dataId, type, getLoginUserId());
     }

@@ -138,4 +138,6 @@ public interface CmsContentService {
     void deleteRecycleContents(List<Long> contentIds);
 
     void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
+
+    void customDeleteContent(String tableName, Long id);
 }
