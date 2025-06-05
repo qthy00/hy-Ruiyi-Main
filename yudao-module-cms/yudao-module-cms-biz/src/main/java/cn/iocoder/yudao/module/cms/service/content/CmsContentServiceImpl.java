@@ -36,6 +36,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
@@ -491,7 +492,13 @@ public class CmsContentServiceImpl implements CmsContentService {
             throw exception(FILE_PATH_PARAM_ERROR,  "tableName/id");
         }
         Map<String, Object> map = contentMapper.customGetContent(tableName, id);
-        contentMapper.customDeleteContent(tableName, id);
+        if(ObjectUtils.isEmpty(map)){
+            throw exception(CONTENT_NOT_EXISTS);
+        }
+        int i = contentMapper.customDeleteContent(tableName, id);
+        if(i != 1){
+            throw exception(CONTENT_DELETE_FAIL);
+        }
         // 归档
         String jsonString = JsonUtils.toJsonString(map);
         contentMapper.customInsertContent(id, tableName, jsonString);

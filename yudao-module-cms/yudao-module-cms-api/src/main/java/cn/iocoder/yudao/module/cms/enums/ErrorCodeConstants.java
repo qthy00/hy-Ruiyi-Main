@@ -218,4 +218,5 @@ public interface ErrorCodeConstants {
 
     // ========== 常见问题 1_030_019_000 ==========
     ErrorCode FAQ_NOT_EXISTS = new ErrorCode(1_030_019_001, "该常见问题记录不存在");
+    ErrorCode CONTENT_DELETE_FAIL = new ErrorCode(1_030_019_002, "删除失败");
 }

@@ -61,7 +61,7 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
 
     @Delete("DELETE FROM ${tableName} WHERE id = #{id}")
-    void customDeleteContent(@Param("tableName") String tableName, @Param("id") Long id);
+    int customDeleteContent(@Param("tableName") String tableName, @Param("id") Long id);
 
 
     @Select("SELECT * FROM ${tableName} WHERE id = #{id}")
