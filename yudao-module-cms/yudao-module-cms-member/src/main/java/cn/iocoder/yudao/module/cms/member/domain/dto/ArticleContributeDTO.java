@@ -39,7 +39,7 @@ public class ArticleContributeDTO {
     /**
      * 文章标签
      */
-    private List<String> tags;
+    private List<Long> tags;
 
     /**
      * 正文内容

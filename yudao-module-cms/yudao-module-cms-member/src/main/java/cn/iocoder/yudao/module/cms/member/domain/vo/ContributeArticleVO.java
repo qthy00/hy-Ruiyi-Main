@@ -6,6 +6,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description 投稿文章数据
@@ -23,7 +25,7 @@ public class ContributeArticleVO {
 
     private String summary;
 
-    private String[] tags;
+    private List<Long> tags;
 
     private String logo;
 

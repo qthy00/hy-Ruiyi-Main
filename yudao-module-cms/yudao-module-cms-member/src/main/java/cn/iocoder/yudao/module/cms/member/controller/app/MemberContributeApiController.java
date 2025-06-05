@@ -27,7 +27,6 @@ import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContent;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContentType;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
@@ -68,8 +67,6 @@ public class MemberContributeApiController {
 	private final AdminUserApi adminUserApi;
 
 	private final CmsContentService contentService;
-
-	private final CmsSiteService siteService;
 
 	private final CmsColumnService catalogService;
 
@@ -131,7 +128,7 @@ public class MemberContributeApiController {
 			} else {
 				cmsContent.setImages(List.of());
 			}
-			cmsContent.setTags(dto.getTags().toArray(String[]::new));
+			cmsContent.setTags(dto.getTags());
 			// 重置发布状态
 			cmsContent.setStatus(ContentStatus.DRAFT);
 			if (!dto.getCatalogId().equals(cmsContent.getCatalogId())) {
@@ -172,7 +169,7 @@ public class MemberContributeApiController {
 				contentEntity.setImages(List.of());
 			}
 			if (StrUtils.isNotEmpty(dto.getTags())) {
-				contentEntity.setTags(dto.getTags().toArray(String[]::new));
+				contentEntity.setTags(dto.getTags());
 			}
 			contentEntity.setContributorId(userId);
 

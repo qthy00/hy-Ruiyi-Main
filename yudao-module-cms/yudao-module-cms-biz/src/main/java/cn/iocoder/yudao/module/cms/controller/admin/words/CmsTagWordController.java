@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.cms.controller.admin.words;
 
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import io.swagger.v3.oas.annotations.Parameters;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -13,20 +12,13 @@ import io.swagger.v3.oas.annotations.Operation;
 
 import jakarta.validation.constraints.*;
 import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
-import java.io.IOException;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import java.util.*;
+
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
@@ -51,9 +43,9 @@ public class CmsTagWordController {
     @PostMapping("/batch-create")
     @Operation(summary = "批量创建标签词")
     @PreAuthorize("@ss.hasPermission('cms:tag-word:create')")
-    public CommonResult<Boolean> createTagWordBatch(@Valid @RequestBody CmsTagWordBatchSaveReqVO createReqVO) {
-        tagWordService.batchAddTagWord(createReqVO);
-        return success(true);
+    public CommonResult<List<CmsTagWordRespVO>> createTagWordBatch(@Valid @RequestBody CmsTagWordBatchSaveReqVO createReqVO) {
+        List<CmsTagWordDO> respVO = tagWordService.batchAddTagWord(createReqVO);
+        return success(BeanUtils.toBean(respVO, CmsTagWordRespVO.class));
     }
 
     @PutMapping("/update")

@@ -2,12 +2,14 @@ package cn.iocoder.yudao.module.cms.dal.dto;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.ContentTagConvert;
 import cn.iocoder.yudao.module.cms.service.content.InitByContent;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
@@ -146,7 +148,7 @@ public class ContentDTO implements InitByContent {
     /**
      * TAG
      */
-    private String[] tags;
+    private List<CmsTagsRespVO> tags;
 
     /**
      * 发布时间
@@ -278,6 +280,11 @@ public class ContentDTO implements InitByContent {
         this.imagesSrc = imagesSrc;
     }
 
+    @Override
+    public void setTags(List<CmsTagsRespVO> tags){
+        this.tags = tags;
+    }
+
     public CmsContentDO convertToContentEntity(CmsColumnService catalogService, CmsContentService contentService) {
         CmsContentDO contentEntity;
         if (ContentOpType.UPDATE.equals(this.getOpType())) {
@@ -294,6 +301,7 @@ public class ContentDTO implements InitByContent {
         CmsColumnDO catalog = catalogService.getCatalog(this.getCatalogId());
         contentEntity.setSiteId(catalog.getSiteId());
         contentEntity.setAttributes(ContentAttribute.convertInt(this.getAttributes()));
+        contentEntity.setTags(ContentTagConvert.convertTagId(this.getTags()));
         // 发布通道配置
         Map<String, Map<String, Object>> publishPipProps = new HashMap<>();
 

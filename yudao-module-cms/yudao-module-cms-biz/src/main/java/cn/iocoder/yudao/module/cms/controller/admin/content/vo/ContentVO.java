@@ -1,11 +1,11 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.service.content.InitByContent;
 import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -157,7 +157,7 @@ public class ContentVO implements InitByContent {
     /**
      * TAG
      */
-    private String[] tags;
+    private List<CmsTagsRespVO> tags;
 
     /**
      * 是否锁定
@@ -279,6 +279,11 @@ public class ContentVO implements InitByContent {
     @Override
     public void setImagesSrc(List<String> imagesSrc) {
         this.imagesSrc = imagesSrc;
+    }
+
+    @Override
+    public void setTags(List<CmsTagsRespVO> tags){
+        this.tags = tags;
     }
     //
     //public static CmsContentVO newInstance(CmsContentDO cmsContent) {

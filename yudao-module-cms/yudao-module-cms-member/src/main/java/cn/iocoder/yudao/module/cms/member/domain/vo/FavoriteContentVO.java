@@ -46,7 +46,7 @@ public class FavoriteContentVO {
 
     private Long topFlag;
 
-    private String[] tags;
+    private List<Long> tags;
 
     private String[] keywords;
 

@@ -25,7 +25,7 @@ public interface CmsTagWordService {
      */
     Long createTagWord(@Valid CmsTagWordSaveReqVO createReqVO);
     void createTagWord(CmsTagWordDO createReqVO);
-    void batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO);
+    List<CmsTagWordDO> batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO);
 
     /**
      * 更新标签词
@@ -48,7 +48,7 @@ public interface CmsTagWordService {
      * @return 标签词
      */
     CmsTagWordDO getTagWord(Long id);
-
+    List<CmsTagWordDO> getTagWords(List<Long> tagIds);
     /**
      * 获得标签词分页
      *

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.member.domain.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.service.content.InitByContent;
 import lombok.Getter;
@@ -154,7 +155,7 @@ public class MemberContentVO implements InitByContent {
     /**
      * TAG
      */
-    private String[] tags;
+    private List<CmsTagsRespVO> tags;
 
     /**
      * 是否锁定
@@ -274,6 +275,11 @@ public class MemberContentVO implements InitByContent {
     @Override
     public void setImagesSrc(List<String> imagesSrc) {
         this.imagesSrc = imagesSrc;
+    }
+
+    @Override
+    public void setTags(List<CmsTagsRespVO> tags){
+        this.tags = tags;
     }
 	
 	public static MemberContentVO newInstance(CmsContentDO cmsContent) {

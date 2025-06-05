@@ -73,9 +73,10 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
 
 
     @Override
-    public void batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO) {
+    public List<CmsTagWordDO> batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO) {
         RLock lock = redissonClient.getLock("TagWord");
         lock.lock();
+        List<CmsTagWordDO> list;
         try {
             CmsTagWordGroupDO group = tagWordGroupService.getTagWordGroup(reqVO.getGroupId());
 
@@ -83,7 +84,7 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
                 checkUnique(reqVO.getGroupId(), null, word);
             }
 
-            List<CmsTagWordDO> list = reqVO.getWords().stream().filter(StringUtils::isNotBlank).map(word -> {
+            list = reqVO.getWords().stream().filter(StringUtils::isNotBlank).map(word -> {
                 CmsTagWordDO tagWord = new CmsTagWordDO();
                 tagWord.setGroupId(reqVO.getGroupId());
                 tagWord.setOwner(group.getOwner());
@@ -98,6 +99,7 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
         } finally {
             lock.unlock();
         }
+        return list;
     }
 
     @Override
@@ -146,6 +148,11 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
             throw exception(TAG_WORD_NOT_EXISTS);
         }
         return wordDO;
+    }
+
+    @Override
+    public List<CmsTagWordDO> getTagWords(List<Long> tagIds) {
+        return tagWordMapper.selectByIds(tagIds);
     }
 
     @Override

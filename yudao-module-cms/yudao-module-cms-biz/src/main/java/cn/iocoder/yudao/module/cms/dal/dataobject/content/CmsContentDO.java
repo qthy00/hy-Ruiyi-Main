@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content;
 
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseNoDelDO;
+import cn.iocoder.yudao.framework.mybatis.core.type.LongListTypeHandler;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -160,8 +161,8 @@ public class CmsContentDO extends BaseNoDelDO implements IBackupable<BCmsContent
     /**
      * TAGs
      */
-    @TableField(typeHandler = JacksonTypeHandler.class)
-    private String[] tags;
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> tags;
     /**
      * 复制类型
      */
