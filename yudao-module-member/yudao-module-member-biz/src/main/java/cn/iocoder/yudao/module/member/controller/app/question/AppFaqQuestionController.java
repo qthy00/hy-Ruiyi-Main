@@ -58,7 +58,6 @@ public class AppFaqQuestionController {
         createReqVO.setUserId(userId);
         Long siteId  = ServletUtils.getCurrentSite();
         createReqVO.setSiteId(siteId);
-        createReqVO.setCategory(2);
         return success(faqQuestionService.createFaqQuestion(createReqVO));
     }
 

@@ -46,6 +46,11 @@ public class FaqQuestionDO extends BaseDO {
      * 用户邮箱
      */
     private String email;
+
+    /**
+     * 信息ID
+     */
+    private Long dataId;
     /**
      * 问题标题
      */
@@ -87,5 +92,10 @@ public class FaqQuestionDO extends BaseDO {
      * 回复人
      */
     private String repliedBy;
+
+    /**
+     * 备注
+     */
+    private String remark;
 
 }

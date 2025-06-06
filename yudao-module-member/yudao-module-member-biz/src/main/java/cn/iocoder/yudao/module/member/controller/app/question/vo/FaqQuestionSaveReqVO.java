@@ -24,6 +24,9 @@ public class FaqQuestionSaveReqVO {
     @Email(message = "用户邮箱格式不正确")
     private String email;
 
+    @Schema(description = "信息ID")
+    private Long dataId;
+
     @Schema(description = "问题标题")
     private String question;
 
@@ -36,5 +39,7 @@ public class FaqQuestionSaveReqVO {
     @Schema(description = "附件")
     private List<String> attachments;
 
+    @Schema(description = "备注")
+    private String remark;
 
 }
