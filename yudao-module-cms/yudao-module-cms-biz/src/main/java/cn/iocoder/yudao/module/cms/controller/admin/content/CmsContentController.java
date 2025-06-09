@@ -29,6 +29,8 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
@@ -210,9 +212,18 @@ public class CmsContentController {
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
     public CommonResult<PageResult<CmsContentRespVO>> getContentPage(@Valid CmsContentPageReqVO pageReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
-        pageReqVO.setSiteId(siteId);
         Long userId = getLoginUserId();
+        pageReqVO.setSiteId(siteId);
+        pageReqVO.setUserId(userId);
         String contentType = pageReqVO.getContentType();
+
+        if(StringUtils.isEmpty(contentType)){
+            List<String> allowedContentTypes = this.getAllowedContentTypes(pageReqVO.getCatalogId());
+            if(CollUtil.isNotEmpty(allowedContentTypes) && allowedContentTypes.size() == 1 &&
+                    allowedContentTypes.getFirst().equals(QuestionContentType.ID)){
+                contentType = QuestionContentType.ID;
+            }
+        }
 
         // 处理题目内容分页逻辑
         if(QuestionContentType.ID.equals(contentType)){
@@ -220,9 +231,7 @@ public class CmsContentController {
         }
 
         // 普通内容分页逻辑
-        LambdaQueryWrapperX<CmsContentDO> wrapper = buildContentQueryWrapper(pageReqVO, siteId, userId);
-        PageParam param = new PageParam().setPageNo(pageReqVO.getPageNo()).setPageSize(pageReqVO.getPageSize());
-        PageResult<CmsContentDO> pageResult = contentService.getContentPageByQuery(param, wrapper);
+        PageResult<CmsContentDO> pageResult = contentService.getContentPage(pageReqVO);
 
         List<CmsContentRespVO> list = pageResult.getList().stream().map(CmsContentRespVO::newInstance).toList();
         return success(new PageResult<>(list, pageResult.getTotal()));
@@ -270,35 +279,6 @@ public class CmsContentController {
         });
 
         return success(new PageResult<>(list, questionPage.getTotal()));
-    }
-
-    private LambdaQueryWrapperX<CmsContentDO> buildContentQueryWrapper(CmsContentPageReqVO reqVO, Long siteId, Long userId) {
-        LambdaQueryWrapperX<CmsContentDO> wrapper = new LambdaQueryWrapperX<CmsContentDO>()
-                .eq(CmsContentDO::getSiteId, siteId)
-                .eqIfPresent(CmsContentDO::getContentType, reqVO.getContentType())
-                .likeIfPresent(CmsContentDO::getTitle, reqVO.getTitle())
-                .eqIfPresent(CmsContentDO::getStatus, reqVO.getStatus())
-                .betweenIfPresent(CmsContentDO::getCreateTime, reqVO.getCreateTime());
-
-        CmsColumnDO catalog = catalogService.getCatalog(reqVO.getCatalogId());
-        boolean includeChild = IncludeChildContentPreference.getValue(userId);
-        if (includeChild) {
-            wrapper.like(CmsContentDO::getCatalogAncestors, catalog.getParentList());
-        } else {
-            wrapper.eq(CmsContentDO::getCatalogId, reqVO.getCatalogId());
-        }
-
-        List<SortOrder> orders = SortOrder.build(reqVO.getSorts());
-        if (!CollUtil.isEmpty(orders)) {
-            for (SortOrder order : orders) {
-                SFunction<CmsContentDO, ?> func = CmsContentDO.getSFunction(order.getColumn());
-                wrapper.orderBy(true, order.getDirection() == Sort.Direction.ASC, func);
-            }
-        } else {
-            wrapper.orderByDesc(CmsContentDO::getTopFlag).orderByDesc(CmsContentDO::getSortFlag);
-        }
-
-        return wrapper;
     }
 
 

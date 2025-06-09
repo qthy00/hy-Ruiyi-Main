@@ -15,11 +15,17 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @ToString(callSuper = true)
 public class CmsContentPageReqVO extends PageParam {
 
+    @Schema(description = "用户ID", example = "31999")
+    private Long userId;
+
     @Schema(description = "所属站点", example = "31999")
     private Long siteId;
 
     @Schema(description = "所属栏目ID", example = "31999")
     private Long catalogId;
+
+    @Schema(description = "父级栏目", example = "2")
+    private String catalogAncestors;
 
     @Schema(description = "内容类型", example = "2")
     private String contentType;

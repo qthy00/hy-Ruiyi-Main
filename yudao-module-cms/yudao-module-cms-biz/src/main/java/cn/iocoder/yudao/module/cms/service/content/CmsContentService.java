@@ -59,6 +59,7 @@ public interface CmsContentService {
     String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview);
 
     PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query);
+
     List<CmsContentDO> selectListByQuery(LambdaQueryWrapper<CmsContentDO> query);
 
     /**
@@ -140,4 +141,6 @@ public interface CmsContentService {
     void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
 
     void customDeleteContent(String tableName, Long id);
+
+    void test(AdminUserRespDTO user);
 }

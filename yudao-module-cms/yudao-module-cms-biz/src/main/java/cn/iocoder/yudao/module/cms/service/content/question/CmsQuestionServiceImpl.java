@@ -99,7 +99,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
                 CmsSubjectDO subjects = cmsSubjectService.getSubjects(vo.getSubjectId());
                 List<CmsColumnDO> list = cmsColumnService.selectListByQuery(
                         new LambdaQueryWrapperX<CmsColumnDO>()
-                                .in(CmsColumnDO::getSiteId, subjects.getCategoryIds())
+                                .in(CmsColumnDO::getId, subjects.getCategoryIds())
                 );
 
                 if (CollUtil.isNotEmpty(list)) {

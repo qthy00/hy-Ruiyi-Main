@@ -148,7 +148,7 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
         delete(tName, id);
     }
 
-    @Delete("DELETE FROM ${tableName} WHERE parent_id = #{id}")
+    @Delete("DELETE FROM ${tableName} WHERE id = #{id}")
     void delete(@Param("tableName") String tableName, @Param("id") Long id);
 
 
@@ -298,7 +298,6 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
 
     CmsExamDO queryContentById();
 
-    @Select("SELECT * FROM cms_info_exam WHERE content = #{content} AND pattern = #{type} ")
-    List<CmsExamDO> selectCustom(@Param("content") String content,
-                                 @Param("type") Integer type);
+    @Select("SELECT * FROM cms_info_exam c LEFT JOIN cms_info_exam_assign_copy1 j ON c.id = j.info_id WHERE c.content LIKE '%${content}%' AND c.pattern = #{type}")
+    List<CmsExamDO> selectCustom(@Param("content") String content, @Param("type") int type);
 }

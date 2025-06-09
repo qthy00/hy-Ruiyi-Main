@@ -42,9 +42,9 @@ public interface CmsExamQuestionUncheckedMapper extends BaseMapperX<CmsExamQuest
                 .orderByDesc(CmsExamQuestionUncheckedDO::getId));
     }
 
-    default void archive(Long id, String tableName) {
-        String target = "cms_info_" + tableName + "_archive";
-        String source = "cms_info_" + tableName + "_uncertain";
+    default void archive(Long id) {
+        String target = "cms_info_exam_archive";
+        String source = "cms_info_exam_uncertain";
         String insertColumns = buildInsertColumns();
         String insertSql = "INSERT INTO " + target +
                 "( " + insertColumns + " )" +

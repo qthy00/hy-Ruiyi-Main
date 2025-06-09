@@ -61,6 +61,6 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
     @MapKey("sectionId")
     Map<Long, AppCmsSectionTotal> selectTotalCountBySectionIds(@Param("sectionIds") List<Long> sectionIds);
 
-    @Select("select * from cms_models_question where type in(0,1,2) and `options` = '{}' ")
+    @Select("SELECT * FROM `cms_models_question` WHERE parent_son_type IN (0, 1, 2) AND type = 8 AND `options` NOT LIKE '%\"A\":%' ")
     List<CmsQuestionDO> selectListByCustom();
 }

@@ -122,6 +122,10 @@ public class CmsQuestionDO implements IBackupable<BCmsQuestionDO> {
     @TableField(exist = false)
     private List<CmsClassificationsReqVO> classifications;
 
+
+    @TableField(exist = false)
+    private Long uncheckId;
+
     @Override
     public BCmsQuestionDO toBackupEntity() {
         BCmsQuestionDO backupEntity = new BCmsQuestionDO();

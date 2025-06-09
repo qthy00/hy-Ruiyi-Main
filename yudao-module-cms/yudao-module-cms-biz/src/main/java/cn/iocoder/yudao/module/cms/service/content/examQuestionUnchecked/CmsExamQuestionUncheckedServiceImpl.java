@@ -99,7 +99,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         List<CmsClassificationsReqVO> classifications = updateReqVO.getClassifications();
         cmsExamService.insertClassifications(classifications, id, getTenantId());
         // 归档
-        examQuestionUncheckedMapper.archive(updateReqVO.getId(), "exam");
+        examQuestionUncheckedMapper.archive(updateReqVO.getId());
         //删除原记录
         examQuestionUncheckedMapper.deleteCompletelyById(updateReqVO.getId());
     }
@@ -109,7 +109,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         // 校验存在
         validateExamQuestionUncheckedExists(id);
         // 归档
-        examQuestionUncheckedMapper.archive(id, "exam");
+        examQuestionUncheckedMapper.archive(id);
         //删除记录
         examQuestionUncheckedMapper.deleteCompletelyById(id);
     }
@@ -183,9 +183,28 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         }
         examQuestionUncheckedMapper.updateById(uncheckedDO);
         // 归档
-        examQuestionUncheckedMapper.archive(createReqVO.getId(), "exam");
+        examQuestionUncheckedMapper.archive(createReqVO.getId());
         //删除原记录
         examQuestionUncheckedMapper.deleteCompletelyById(createReqVO.getId());
+    }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void archive(Long id, String answer) {
+        CmsExamQuestionUncheckedDO uncheckedDO = examQuestionUncheckedMapper.selectById(id);
+        // 校验存在
+        if (uncheckedDO == null) {
+            throw exception(EXAM_QUESTION_UNCHECKED_NOT_EXISTS);
+        }
+        // 更新
+        uncheckedDO.setIsChecked(true);
+        uncheckedDO.setAnswer(answer);
+        examQuestionUncheckedMapper.updateById(uncheckedDO);
+        // 归档
+        examQuestionUncheckedMapper.archive(id);
+        //删除原记录
+        examQuestionUncheckedMapper.deleteCompletelyById(id);
     }
 
 

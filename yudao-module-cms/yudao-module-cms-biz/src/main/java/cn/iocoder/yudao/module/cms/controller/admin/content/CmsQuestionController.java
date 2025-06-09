@@ -3,9 +3,22 @@ package cn.iocoder.yudao.module.cms.controller.admin.content;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionSaveDTO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.IContent;
+import cn.iocoder.yudao.module.cms.service.content.IContentType;
+import cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked.CmsExamQuestionUncheckedService;
+import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContent;
+import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
+import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,7 +26,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+import java.util.List;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 /**
  * @author Lilia
@@ -28,7 +45,13 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 public class CmsQuestionController {
 
 
-    private final CmsQuestionService cmsExamService;
+    //private final CmsQuestionService questionService;
+
+    private final AdminUserApi adminUserApi;
+
+    private final CmsContentService contentService;
+
+    private final CmsExamQuestionUncheckedService cmsQuestionUncheckedService;
 
 
     @PostMapping("/create")
@@ -42,9 +65,21 @@ public class CmsQuestionController {
     @PostMapping("/checked")
     @Operation(summary = "审核题目")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
-    @Transactional(rollbackFor = Exception.class)
-    public CommonResult<Boolean> createQuestionFromUncheck(@Valid @RequestBody CmsQuestionSaveDTO createReqVO) throws IllegalAccessException {
+    @Parameter(name = "uncheckId", description = "待审核Id", required = true)
+    public CommonResult<Boolean> createQuestionFromUncheck(HttpServletRequest request) throws IOException {
+        Long userId = getLoginUserId();
+        AdminUserRespDTO user = adminUserApi.getUser(userId);
+        IContentType ct = ContentCoreUtils.getContentType(QuestionContentType.ID);
+        IContent<?> content = ct.readFrom(request.getInputStream());
+        content.setOperator(user);
+        AsyncTask task = this.contentService.addContent(content);
 
+        //归档
+        QuestionContent questionContent = (QuestionContent) content;
+        List<CmsQuestionDO> questionList = questionContent.getExtendEntity();
+        for (CmsQuestionDO question : questionList) {
+            cmsQuestionUncheckedService.archive(question.getUncheckId(), question.getAnswer());
+        }
         return success(true);
     }
 

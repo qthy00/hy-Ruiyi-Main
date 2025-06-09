@@ -8,6 +8,8 @@ import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsDynamicPageTypeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.ContentPathRuleVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.column.ICatalogType;
+import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.file.CmsFileService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -66,6 +68,8 @@ public class CoreController {
     private final CmsTemplateService templateService;
 
     private final StaticizeService staticizeService;
+
+
 
     @GetMapping("/dynamic-page-types")
     @Operation(summary = "获取系统动态模板")

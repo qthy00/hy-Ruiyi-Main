@@ -9,7 +9,6 @@ import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
-import com.github.xingfudeshi.knife4j.annotations.Ignore;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -71,4 +70,21 @@ public class AppCmsContentController {
         contentService.customDeleteContent(tableName, id);
         return success(true);
     }
+
+
+
+
+    @GetMapping("/test")
+    @Operation(summary = "测试")
+    public CommonResult<Boolean> test() {
+
+        AdminUserRespDTO user = adminUserApi.getUser(1L);
+        contentService.test(user);
+
+        return success(true);
+    }
+
+
+
+
 }

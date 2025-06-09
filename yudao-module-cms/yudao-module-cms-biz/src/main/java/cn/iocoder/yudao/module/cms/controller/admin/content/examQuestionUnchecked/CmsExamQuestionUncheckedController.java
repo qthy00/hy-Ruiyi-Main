@@ -63,7 +63,7 @@ public class CmsExamQuestionUncheckedController {
 
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除网站友链配置")
+    @Operation(summary = "删除待审核信息")
     @Parameter(name = "id", description = "编号", required = true)
     public CommonResult<Boolean> deleteContent(@RequestParam("id") Long id) {
         examQuestionUncheckedService.deleteContent(id);

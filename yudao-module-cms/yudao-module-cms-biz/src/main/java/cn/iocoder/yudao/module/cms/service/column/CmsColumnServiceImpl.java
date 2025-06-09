@@ -13,10 +13,14 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContent;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -101,7 +105,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     private final AdminUserApi adminUserApi;
 
     private final AsyncTaskManager asyncTaskManager;
-    private final CmsQuestionMapper questionMapper;
 
     /**
      * 初始化客户的通用字段
@@ -1068,17 +1071,19 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         return SpringUtil.getBean(getClass());
     }
 
+
+
+
+
     @Override
     public void test() {
 
-
-        List<CmsQuestionDO> list = questionMapper.selectListByCustom();
-        List<Long> ids = list.stream().map(CmsQuestionDO::getContentId).toList();
-        String idsStr = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
-
-        int total = list.size();
-        System.out.println("总共有"+total+"条数据");
-        System.out.println(idsStr);
+        //List<CmsQuestionDO> list = questionMapper.selectListByCustom();
+        //List<Long> ids = list.stream().map(CmsQuestionDO::getContentId).toList();
+        //String idsStr = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
+        //
+        //int total = list.size();
+        //System.out.println("总共有"+total+"条数据");
         //
         //for (int i = 0; i < list.size(); i++) {
         //    CmsQuestionDO item = list.get(i);
@@ -1088,20 +1093,18 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         //        String optionBox = examDO.getOptionBox();
         //        System.out.println("===" + optionBox);
         //        if (!optionBox.isEmpty()) {
-        //            System.out.println(optionBox);
-        //            //if(optionBox.contains("###") && optionBox.startsWith("A")){
-        //            //    Map<String, String> newOption = new HashMap<>();
-        //            //    String[] options = optionBox.split("###");
-        //            //    for (String option : options) {
-        //            //        String[] split = option.split("．");
-        //            //        if (split.length == 2) {
-        //            //            newOption.put(split[0], split[1].trim());
-        //            //            item.setOptions(newOption);
-        //            //            questionMapper.updateById(item);
-        //            //        }
-        //            //    }
-        //            //
-        //            //}
+        //            if(optionBox.contains("###") && optionBox.startsWith("A")){
+        //                Map<String, String> newOption = new HashMap<>();
+        //                String[] options = optionBox.split("###");
+        //                for (String option : options) {
+        //                    String[] split = option.split("．");
+        //                    if (split.length == 2) {
+        //                        newOption.put(split[0], split[1].trim());
+        //                    }
+        //                }
+        //                item.setOptions(newOption);
+        //                questionMapper.updateById(item);
+        //            }
         //
         //        }
         //    }

@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsQuestionSaveRe
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.examQuestionUnchecked.CmsExamQuestionUncheckedDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 试题-待确认答案表（采集数据） Service 接口
@@ -58,4 +59,6 @@ public interface CmsExamQuestionUncheckedService {
     CmsExamQuestionUncheckedRespVO getExamQuestionUncheckedOneMore(Long id, String type);
 
 
+    @Transactional(rollbackFor = Exception.class)
+    void archive(Long id, String answer);
 }

@@ -273,7 +273,7 @@ public class CmsExamServiceImpl implements CmsExamService {
             // 归档审核数据：标记已审核、更新数据库状态、归档记录、删除原记录
             uncheckedDO.setIsChecked(true);
             examQuestionUncheckedMapper.updateById(uncheckedDO);
-            examQuestionUncheckedMapper.archive(uncheckedDO.getId(), "exam");
+            examQuestionUncheckedMapper.archive(uncheckedDO.getId());
             examQuestionUncheckedMapper.deleteCompletelyById(uncheckedDO.getId());
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
