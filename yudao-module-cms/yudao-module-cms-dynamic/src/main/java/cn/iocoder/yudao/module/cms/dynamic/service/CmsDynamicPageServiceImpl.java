@@ -177,7 +177,7 @@ public class CmsDynamicPageServiceImpl implements CmsDynamicPageService, Command
         }
         long s = System.currentTimeMillis();
         try {
-            // 生成静态页面
+            // 生成动态页面
             // 模板ID = 通道:站点目录:模板文件名
             String templateKey = SiteUtils.getTemplateKey(site.getPath(), publishPipeCode, templatePath);
             TemplateContext templateContext = new TemplateContext(templateKey, preview, publishPipeCode);

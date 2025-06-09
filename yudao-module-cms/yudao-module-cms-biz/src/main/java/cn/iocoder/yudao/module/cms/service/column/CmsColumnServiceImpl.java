@@ -421,11 +421,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public void changeVisible(Long id, Boolean visible) {
-        CmsColumnDO catalog = getCatalog(id);
+        CmsColumnDO catalog = cmsColumnMapper.selectById(id);
         if (visible.equals(catalog.getVisibleFlag())) {
             return;
         }
-        catalog.setVisibleFlag(YesOrNo.isYes(visible) ? YesOrNo.YES : YesOrNo.NO);
+        catalog.setVisibleFlag(visible);
         cmsColumnMapper.updateById(catalog);
         catalogCache.delete(catalog);
     }

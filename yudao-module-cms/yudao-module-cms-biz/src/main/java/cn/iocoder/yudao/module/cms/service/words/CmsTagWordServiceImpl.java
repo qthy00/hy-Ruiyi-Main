@@ -56,6 +56,7 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
             if (Objects.isNull(tagWord.getSortFlag())) {
                 tagWord.setSortFlag(SortUtils.getDefaultSortValue());
             }
+            tagWord.setId(IdUtils.getSnowflakeId());
             tagWordMapper.insert(tagWord);
             group.setWordTotal(group.getWordTotal() + 1);
             tagWordGroupService.updateTagWordGroup(group);
@@ -68,6 +69,7 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
 
     @Override
     public void createTagWord(CmsTagWordDO createReqVO) {
+        createReqVO.setId(IdUtils.getSnowflakeId());
         tagWordMapper.insert(createReqVO);
     }
 
@@ -86,6 +88,7 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
 
             list = reqVO.getWords().stream().filter(StringUtils::isNotBlank).map(word -> {
                 CmsTagWordDO tagWord = new CmsTagWordDO();
+                tagWord.setId(IdUtils.getSnowflakeId());
                 tagWord.setGroupId(reqVO.getGroupId());
                 tagWord.setOwner(group.getOwner());
                 tagWord.setWord(word);

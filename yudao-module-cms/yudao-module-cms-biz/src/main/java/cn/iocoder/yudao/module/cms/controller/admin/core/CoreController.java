@@ -146,7 +146,8 @@ public class CoreController {
             @Parameter(name = "t", description = "模板文件名", required = true, example = "index.html"),
             @Parameter(name = "pi", description = "页码", required = true, example = "1")
     })
-    public void getSSIVirtualContent(@RequestParam("sid") Long siteId, @RequestParam("pp") String publishPipeCode,
+    public void getSSIVirtualContent(@RequestParam("sid") Long siteId,
+                                     @RequestParam("pp") String publishPipeCode,
                                      @RequestParam("t") String template,
                                      @RequestParam(value = "pi", required = false, defaultValue = "1") Integer pageIndex,
                                      @RequestParam Map<String, Object> params) {
@@ -171,8 +172,6 @@ public class CoreController {
                 ITemplateType templateType = this.templateService.getTemplateType(SiteTemplateType.TypeId);
                 templateType.initTemplateData(siteId, templateContext);
                 templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, params);
-                // TODO 兼容历史版本，下个大版本移除IncludeRequest模板变量
-                templateContext.getVariables().put(TemplateUtils.TemplateVariable_IncludeRequest, params);
                 templateContext.getVariables().put(TemplateUtils.TemplateVariable_ClientType, ServletUtils.getDeviceType());
                 // staticize
                 response.setCharacterEncoding(Charset.defaultCharset().displayName());

@@ -57,12 +57,9 @@ public class AppDynamicPageController {
 		String requestURI = request.getRequestURI();
 		parameters.put("uri", requestURI);
 		String newStr = requestURI.replace(CmsDynamicPageService.DYNAMIC_PATH_PREFIX, "");
-		// TODO 传入登录用户信息、租户ID
 		Long siteId = MapUtils.getLong(parameters, "sid", 0L);
 		String publishPipeCode = parameters.get("pp");
 		boolean preview = MapUtils.getBoolean(parameters, "preview", false);
-
-
 
 		this.dynamicPageService.generateDynamicPage(newStr,
 				siteId, publishPipeCode, preview, parameters, response);

@@ -73,6 +73,7 @@ public class CmsContentTag extends AbstractListTag {
     public final static String ATTR_USAGE_NO_ATTRIBUTE = "不包含内容属性，多个属性英文逗号分隔";
 
     public final static String ATTR_USAGE_STATUS = "状态，'-1'表示不限制状态";
+    public final static String ATTR_OPTION_STATUS_ALL = "不限状态";
     public final static String ATTR_OPTION_STATUS_DRAFT = "初稿";
     public final static String ATTR_OPTION_STATUS_TO_PUBLISH = "待发布";
     public final static String ATTR_OPTION_STATUS_PUBLISHED = "已发布";
@@ -80,6 +81,7 @@ public class CmsContentTag extends AbstractListTag {
     public final static String ATTR_OPTION_STATUS_EDITED = "重新编辑";
 
     public final static String ATTR_USAGE_TOP_FLAG = "是否允许置顶";
+    public final static String ATTR_USAGE_TAGS = "标签ID";
 
     public final static String ATTR_CATALOG_ID = "catalogId";
     public final static String ATTR_CATALOG_ALIAS = "catalogAlias";
@@ -90,6 +92,7 @@ public class CmsContentTag extends AbstractListTag {
     public final static String ATTR_NO_ATTRIBUTE = "noAttr";
     public final static String ATTR_STATUS = "status";
     public final static String ATTR_TOP_FLAG = "top";
+    public final static String ATTR_TAGS = "tagIds";
 
 
     private final CmsContentService contentService;
@@ -113,6 +116,7 @@ public class CmsContentTag extends AbstractListTag {
                 StatusTagAttr.toTagAttrOptions(), StatusTagAttr.Published.value));
         tagAttrs.add(new TagAttr(ATTR_TOP_FLAG, false, TagAttrDataType.BOOLEAN, ATTR_USAGE_TOP_FLAG,
                 Boolean.TRUE.toString()));
+        tagAttrs.add(new TagAttr(ATTR_TAGS, false, TagAttrDataType.STRING, ATTR_USAGE_TAGS));
         return tagAttrs;
     }
 
@@ -172,6 +176,16 @@ public class CmsContentTag extends AbstractListTag {
                 int bit = ContentAttribute.bit(attr);
                 q.apply(bit > 0, "attributes&{0}<>{1}", attrTotal, bit);
             }
+        }
+
+        String attrsTagIds = MapUtils.getString(attrs, ATTR_TAGS);
+        if (StringUtils.isNotEmpty(attrsTagIds)) {
+            String[] tags = attrsTagIds.split(",");
+            List<Long> tagIds = new ArrayList<>();
+            for (String tagId : tags) {
+                tagIds.add(Long.valueOf(tagId));
+            }
+            q.in(CmsContentDO::getTags, tagIds);
         }
 
         q.apply(SafeConditionParser.isSafe(condition), condition);
@@ -335,6 +349,7 @@ public class CmsContentTag extends AbstractListTag {
 
     public enum StatusTagAttr {
 
+        ALL(ATTR_OPTION_STATUS_ALL, "-1"),
         Draft(ATTR_OPTION_STATUS_DRAFT, ContentStatus.DRAFT),
         ToPublish(ATTR_OPTION_STATUS_TO_PUBLISH, ContentStatus.TO_PUBLISHED),
         Published(ATTR_OPTION_STATUS_PUBLISHED, ContentStatus.PUBLISHED),
@@ -352,6 +367,7 @@ public class CmsContentTag extends AbstractListTag {
 
         public static List<TagAttrOption> toTagAttrOptions() {
             return List.of(
+                    new TagAttrOption(ALL.value, ALL.desc),
                     new TagAttrOption(Draft.value, Draft.desc),
                     new TagAttrOption(ToPublish.value, ToPublish.desc),
                     new TagAttrOption(Published.value, Published.desc),
