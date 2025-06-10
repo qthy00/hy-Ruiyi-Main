@@ -82,7 +82,8 @@ public interface ErrorCodeConstants {
     ErrorCode PARAMS_NOT_EXISTS = new ErrorCode(1_030_004_009, "参数【{}】不能为空");
     ErrorCode CONTENT_CANNOT_DELETE = new ErrorCode(1_030_004_009, "只能删除初稿或已下线内容");
 
-    ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_051, "试题-待确认答案表（采集数据）不存在");
+    ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_051, "试题-待确认答案表（采集数据）缺失");
+    ErrorCode EXAM_QUESTION_UNCHECKED_NOT_FOUND = new ErrorCode(1_030_004_052, "试题-待确认答案表（采集数据）未找到ID：{}");
 
     ErrorCode DUPLICATE_PAGE_FLAG = new ErrorCode(1_030_004_101, "标签分页属性`page`不能被多次设置为true。");
     ErrorCode PAGE_INDEX_OUT_OF_BOUNDS = new ErrorCode(1_030_004_101, "分页页码`{}`超出最大页码`{}`。");

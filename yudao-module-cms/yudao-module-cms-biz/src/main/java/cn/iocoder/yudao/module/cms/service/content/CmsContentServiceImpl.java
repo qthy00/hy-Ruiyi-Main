@@ -80,6 +80,8 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     private final CmsColumnService catalogService;
 
+    private final CmsQuestionService questionService;
+
     private final CmsPublishPipeService publishPipeService;
 
     private final CmsQuestionAssignMapper questionAssignMapper;
@@ -87,6 +89,7 @@ public class CmsContentServiceImpl implements CmsContentService {
     private final AsyncTaskManager asyncTaskManager;
 
     private final CmsExamMapper examMapper;
+
 
     @Override
     public CmsContentDAO dao() {
@@ -513,7 +516,6 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
 
-    private final CmsQuestionService questionService;
 
     @Override
     public void test(AdminUserRespDTO user) {

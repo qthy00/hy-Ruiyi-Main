@@ -119,6 +119,5 @@ public interface CmsExamService {
 
     void updateDuplicationStatus(@Valid List<Long> ids);
 
-    void batchCheckQuestion(@Valid CmsQuestionSaveReqVO reqVO);
 
 }

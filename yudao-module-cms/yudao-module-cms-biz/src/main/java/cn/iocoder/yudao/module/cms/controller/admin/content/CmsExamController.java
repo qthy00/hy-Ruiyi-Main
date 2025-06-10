@@ -1,10 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.service.content.exam.CmsExamService;
-import cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked.CmsExamQuestionUncheckedService;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -39,8 +36,6 @@ public class CmsExamController {
 
     @Resource
     private CmsExamService cmsExamService;
-    @Resource
-    private CmsExamQuestionUncheckedService cmsQuestionUncheckedService;
 
     @PostMapping("/create")
     @Operation(summary = "创建信息")
@@ -55,38 +50,6 @@ public class CmsExamController {
         return success(true);
     }
 
-    @PostMapping("/checked")
-    @Operation(summary = "审核题目")
-    @PreAuthorize("@ss.hasPermission('cms:content:create')")
-    @Transactional(rollbackFor = Exception.class)
-    public CommonResult<Boolean> createQuestionFromUncheck(@Valid @RequestBody CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
-        boolean isPatternBatch = createReqVO.getType().equals(8);
-        Long id = createReqVO.getId();
-        if (isPatternBatch) {
-            cmsExamService.createQuestionBatch(createReqVO.setId(null));
-
-            if (CollUtil.isNotEmpty(createReqVO.getQuestionList())) {
-                createReqVO.getQuestionList().stream()
-                        .map(question -> BeanUtils.toBean(question, CmsQuestionSaveReqVO.class))
-                        .forEach(vo -> {
-                            cmsQuestionUncheckedService.archiveQuestion(vo, true);
-                        });
-            }
-        } else {
-            cmsExamService.createQuestion(createReqVO.setId(null));
-            cmsQuestionUncheckedService.archiveQuestion(createReqVO.setId(id), true);
-        }
-        return success(true);
-    }
-
-    @PostMapping("/batch-checked")
-    @Operation(summary = "批量审核题目")
-    @PreAuthorize("@ss.hasPermission('cms:content:create')")
-    @Transactional(rollbackFor = Exception.class)
-    public CommonResult<Boolean> createQuestionFromUncheckBatch(@Valid @RequestBody CmsQuestionSaveReqVO reqVO) {
-        cmsExamService.batchCheckQuestion(reqVO);
-        return success(true);
-    }
 
 
     @PutMapping("/update")
