@@ -56,6 +56,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -168,7 +169,14 @@ public class CmsContentServiceImpl implements CmsContentService {
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
         CmsColumnDO catalog = catalogService.getCatalog(pageReqVO.getCatalogId());
         pageReqVO.setCatalogAncestors(catalog.getParentList());
-        return contentMapper.selectPage(pageReqVO);
+        PageResult<CmsContentDO> pageResult = contentMapper.selectPage(pageReqVO);
+        List<CmsContentDO> distinctList = pageResult.getList().stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toMap(CmsContentDO::getId, Function.identity(), (a, b) -> a),
+                        map -> new ArrayList<>(map.values())
+                ));
+        return new PageResult<>(distinctList, pageResult.getTotal());
     }
 
     @Override
