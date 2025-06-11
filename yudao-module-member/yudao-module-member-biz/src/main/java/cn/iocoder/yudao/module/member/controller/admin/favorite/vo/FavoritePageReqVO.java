@@ -23,11 +23,5 @@ public class FavoritePageReqVO extends PageParam {
     @Schema(description = "收藏类型: 0 论坛帖子", example = "1")
     private Integer type;
 
-    @Schema(description = "收藏信息ID", example = "12933")
-    private Long dataId;
-
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
 
 }

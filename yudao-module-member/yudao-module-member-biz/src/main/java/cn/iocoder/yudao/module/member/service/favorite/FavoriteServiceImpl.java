@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoriteSaveR
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import cn.iocoder.yudao.module.member.dal.mysql.favorite.FavoriteMapper;
 import jakarta.annotation.Resource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -25,10 +26,15 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.FAVORITE_N
  */
 @Service
 @Validated
+@RequiredArgsConstructor
 public class FavoriteServiceImpl implements FavoriteService {
 
-    @Resource
-    private FavoriteMapper favoriteMapper;
+
+    private final FavoriteMapper favoriteMapper;
+
+
+
+
 
     @Override
     public Long createFavorite(FavoriteSaveReqVO createReqVO) {
@@ -69,8 +75,14 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     @Override
     public PageResult<FavoriteDO> getFavoritePage(FavoritePageReqVO pageReqVO) {
+
+
         return favoriteMapper.selectPage(pageReqVO);
     }
+
+
+
+
 
     @Override
     public void deleteFavoriteByDataId(Long dataId, String type, Long loginUserId) {
@@ -92,15 +104,20 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
-    public List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Integer limit, Long offset) {
-        return favoriteMapper.selectList(
-                new LambdaQueryWrapperX<FavoriteDO>()
-                        .eq(FavoriteDO::getType, dataType)
-                        .eq(FavoriteDO::getUserId, memberId)
-                        .lt(IdUtils.validate(offset), FavoriteDO::getId, offset)
-                        .orderByDesc(FavoriteDO::getId)
-                        .last("limit " + limit)
-        );
+    public List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Long offset, Integer limit) {
+        LambdaQueryWrapperX<FavoriteDO> wrapper = new LambdaQueryWrapperX<FavoriteDO>()
+                .eq(FavoriteDO::getUserId, memberId)
+                .eq(FavoriteDO::getType, dataType)
+                .ltIfPresent(FavoriteDO::getDataId, offset)
+                .orderByDesc(FavoriteDO::getDataId);
+
+        // 安全地拼接 limit
+        if (limit != null && limit > 0) {
+            wrapper.last("LIMIT " + limit);
+        }
+
+        return favoriteMapper.selectList(wrapper);
     }
+
 
 }

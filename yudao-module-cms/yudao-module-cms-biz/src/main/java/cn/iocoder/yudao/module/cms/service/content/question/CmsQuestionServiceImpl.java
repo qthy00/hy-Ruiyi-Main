@@ -22,6 +22,9 @@ import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -132,6 +135,23 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     @Override
     public List<CmsQuestionDO> getQuestionList(Long contentId) {
         return questionMapper.selectList(CmsQuestionDO::getContentId, contentId);
+    }
+
+    @Override
+    public PageResult<CmsQuestionDO> getQuestionList(CmsQuestionPageReqVO reqVO) {
+
+        Page<Long> page = new Page<>(reqVO.getPageNo(), reqVO.getPageSize());
+        IPage<Long> idPage = questionMapper.selectPagedContentIds(page, reqVO);
+        if (CollUtil.isEmpty(idPage.getRecords())) {
+            return new PageResult<>(Collections.emptyList(), 0L);
+        }
+
+        List<CmsQuestionDO> list = questionMapper.selectList(
+                new LambdaQueryWrapperX<CmsQuestionDO>()
+                        .in(CmsQuestionDO::getId, idPage.getRecords())
+                        .orderByDesc(CmsQuestionDO::getContentId)
+        );
+        return new PageResult<>(list, idPage.getTotal());
     }
 
     private CmsQuestionAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {

@@ -10,6 +10,8 @@ import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -63,4 +65,6 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
 
     @Select("SELECT * FROM `cms_models_question` WHERE parent_son_type IN (0, 1, 2) AND type = 8 AND `options` NOT LIKE '%\"A\":%' ")
     List<CmsQuestionDO> selectListByCustom();
+
+    IPage<Long> selectPagedContentIds(Page<Long> page, @Param("reqVO") CmsQuestionPageReqVO reqVO);
 }

@@ -1,13 +1,19 @@
 package cn.iocoder.yudao.module.cms.member.controller.app;
 
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
+import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
+import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
+import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.MemberFavoritePageReqVO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.ContentDynamicDataWithContributorVO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.ContributorVO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.FavoriteContentVO;
@@ -23,11 +29,11 @@ import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -49,6 +55,8 @@ public class MemberContentApiController {
     private final MemberLikeService memberLikeService;
 
     private final CmsContentService contentService;
+
+    private final CmsQuestionService questionService;
 
     private final MemberStatDataService memberStatDataService;
 
@@ -105,7 +113,7 @@ public class MemberContentApiController {
             @RequestParam(required = false, defaultValue = "16") @Min(1) Integer limit,
             @RequestParam(required = false, defaultValue = "0") @Min(0) Long offset) {
         List<FavoriteDO> memberFavorites = this.memberFavoritesService
-                .getMemberFavorites(memberId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, limit, offset);
+                .getMemberFavorites(memberId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, offset, limit);
         List<Long> contentIds = memberFavorites.stream().map(FavoriteDO::getDataId).toList();
         List<FavoriteContentVO> contents = this.contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds)
                 .list().stream().map(FavoriteContentVO::newInstance).toList();
@@ -113,14 +121,52 @@ public class MemberContentApiController {
         return success(new PageResult<>(contents, (long) contentIds.size()));
     }
 
+
     /**
      * 收藏内容列表
+     */
+    @GetMapping("/favorites/list")
+    @Operation(summary = "收藏内容列表")
+    public CommonResult<PageResult<?>> getMemberFavorites(@Valid MemberFavoritePageReqVO reqVO) {
+        Long memberId = getLoginUserId();
+        reqVO.setUserId(memberId);
+
+        List<FavoriteDO> memberFavorites = this.memberFavoritesService
+                .getMemberFavorites(memberId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, reqVO.getOffset(), null);
+        List<Long> contentIds = memberFavorites.stream().map(FavoriteDO::getDataId).toList();
+
+        List<CmsContentDO> contents = this.contentService.dao().lambdaQuery()
+                .in(CmsContentDO::getId, contentIds)
+                .like(StringUtils.isNoneEmpty(reqVO.getContent()), CmsContentDO::getTitle, reqVO.getContent())
+                .eq(reqVO.getContentType() != null, CmsContentDO::getContentType, reqVO.getContentType())
+                .list();
+
+        contentIds = contents.stream().map(CmsContentDO::getId).toList();
+        if(QuestionContentType.ID.equals(reqVO.getContentType()) && CollUtil.isNotEmpty(contentIds)){
+            CmsQuestionPageReqVO request = new CmsQuestionPageReqVO()
+                .setContentIds(contentIds)
+                .setType(reqVO.getQuestionType())
+                .setSourceType(reqVO.getSourceType());
+            request.setPageSize(reqVO.getLimit());
+            PageResult<CmsQuestionDO> questionList = questionService.getQuestionList(request);
+            return success(questionList);
+        }
+
+        return success(new PageResult<>(contents, (long) contentIds.size()));
+    }
+
+
+
+
+    /**
+     * 收藏内容
      */
     @GetMapping("/favorites")
     @Operation(summary = "收藏内容")
     @Parameter(name = "dataId", description = "编号", required = true, example = "1024")
     @Parameter(name = "type", description = "类型", required = true)
-    public CommonResult<Boolean> getMemberFavoritesStatus(@RequestParam("dataId") Long dataId, @RequestParam("type") String type) {
+    public CommonResult<Boolean> getMemberFavoritesStatus(@RequestParam("dataId") Long dataId,
+                                                          @RequestParam("type") String type) {
         Long userId = getLoginUserId();
         if (!IdUtils.validate(userId)) {
             return error(404, "用户未登录");
@@ -129,7 +175,7 @@ public class MemberContentApiController {
     }
 
     /**
-     * 收藏内容列表
+     * 收藏内容
      */
     @PostMapping("/favorites")
     @Operation(summary = "收藏内容")

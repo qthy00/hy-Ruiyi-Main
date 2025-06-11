@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoritePageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.FavoriteSaveReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.MemberFavoritePageReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -56,6 +57,8 @@ public interface FavoriteService {
      */
     PageResult<FavoriteDO> getFavoritePage(FavoritePageReqVO pageReqVO);
 
+
+
     void deleteFavoriteByDataId(Long dataId, String type, Long userId);
 
     Boolean getCollectStatus(Long dataId, String type, Long userId);
@@ -71,6 +74,5 @@ public interface FavoriteService {
      * @param offset
      * @return
      */
-    List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Integer limit, Long offset);
-
+    List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Long offset, Integer limit);
 }

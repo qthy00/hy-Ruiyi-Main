@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -16,6 +18,10 @@ import lombok.ToString;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class CmsQuestionPageReqVO extends PageParam {
+
+
+    @Schema(description = "内容ID")
+    private List<Long> contentIds;
 
     @Schema(description = "栏站点id")
     private Long siteId;

@@ -42,4 +42,25 @@
         GROUP BY iea.section_id
     </select>
 
+    <select id="selectPagedContentIds" resultType="java.lang.Long">
+        SELECT id
+        FROM cms_models_question
+        <where>
+            <if test="reqVO.contentIds != null and !reqVO.contentIds.isEmpty()">
+                AND content_id IN
+                <foreach collection="reqVO.contentIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="reqVO.type != null">
+                AND type = #{reqVO.type}
+            </if>
+            <if test="reqVO.sourceType != null">
+                AND source_type = #{reqVO.sourceType}
+            </if>
+        </where>
+        GROUP BY content_id
+        ORDER BY content_id DESC
+    </select>
+
 </mapper>

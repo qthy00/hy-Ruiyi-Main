@@ -26,6 +26,8 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
 
     List<CmsQuestionDO> getQuestionList(Long contentId);
 
+    PageResult<CmsQuestionDO> getQuestionList(CmsQuestionPageReqVO reqVO);
+
     void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId);
 
     void progressQuestionInfo(CmsQuestionDO question, Long contentId, boolean isUpdate);
