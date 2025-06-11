@@ -336,6 +336,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         cmsColumnMapper.deleteById(deleteObj);
         catalogCache.delete(deleteObj);
         cmsSubjectService.updateSubjectCategoryIds(id);
+        System.out.println("======================");
         // 删除后事件发布
         SpringUtil.publishEvent(new AfterCatalogDeleteEvent(this, deleteObj));
     }

@@ -150,7 +150,7 @@ public class CmsColumnController {
     @PreAuthorize("@ss.hasPermission('cms:column-manager:delete')")
     public CommonResult<String> deleteColumnManager(@RequestParam("id") Long id) {
         Long userId = getLoginUserId();
-        AsyncTask task = new AsyncTask("Catalog-" + id) {
+        AsyncTask task = new AsyncTask("DeleteCatalog-" + id) {
 
             @Override
             public void run0() {

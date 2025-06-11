@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.chapter;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
@@ -71,6 +72,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
         // 插入
         if (existingChapter == null) {
             CmsChapterDO chapterDO = BeanUtils.toBean(createReqVO, CmsChapterDO.class);
+            chapterDO.setId(IdUtils.getSnowflakeId());
             cmsChapterMapper.insert(chapterDO);
             return chapterDO.getId();
         } else {

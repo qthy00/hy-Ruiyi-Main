@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.section;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
@@ -65,7 +66,11 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     @Transactional(rollbackFor = Exception.class)
     public Boolean createSectionBatch(List<CmsSectionSaveReqVO> createReqVO) {
         try {
-            cmsSectionMapper.insertBatch(BeanUtils.toBean(createReqVO, CmsSectionDO.class));
+            List<CmsSectionDO> inserts = BeanUtils.toBean(createReqVO, CmsSectionDO.class);
+            for (CmsSectionDO item : inserts) {
+                item.setId(IdUtils.getSnowflakeId());
+            }
+            cmsSectionMapper.insertBatch(inserts);
         }catch (Exception e){
             log.error("批量插入失败: {}", e.getMessage());
             throw exception(CMS_SECTION_EXISTS);

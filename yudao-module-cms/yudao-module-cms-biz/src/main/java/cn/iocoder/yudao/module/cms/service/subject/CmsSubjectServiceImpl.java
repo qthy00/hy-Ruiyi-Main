@@ -79,6 +79,9 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     @Override
     public void updateSubjectCategoryIds(Long categoryId) {
         List<CmsSubjectDO> list = getSubjectsByCateId(categoryId);
+        if (CollUtil.isEmpty(list)) {
+            return;
+        }
         for (CmsSubjectDO subject : list){
             List<Long> ids = subject.getCategoryIds();
             if (ids != null) {
