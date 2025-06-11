@@ -27,6 +27,7 @@ import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -51,12 +52,16 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
+import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.ASYNC_TASK_NOT_FOUND;
+
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -84,6 +89,8 @@ public class CmsContentController {
     private final CmsQuestionService questionService;
 
     private final ApplicationContext applicationContext;
+
+    private final AsyncTaskManager asyncTaskManager;
 
 
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
@@ -199,11 +206,20 @@ public class CmsContentController {
     @Operation(summary = "删除内容信息")
     @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:content:delete')")
-    public CommonResult<Boolean> deleteContent(@RequestParam("ids") @NotEmpty List<Long> ids) {
+    public CommonResult<String> deleteContent(@RequestParam("ids") @NotEmpty List<Long> ids) {
         Long userId = getLoginUserId();
         AdminUserRespDTO operator = adminUserApi.getUser(userId);
-        contentService.deleteContent(ids, operator);
-        return success(true);
+        String taskId = UUID.randomUUID().toString();
+        contentService.deleteContent(taskId, ids, operator);
+        return success(taskId);
+    }
+
+
+    @GetMapping("/progress/{taskId}")
+    @Operation(summary = "删除内容信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:delete')")
+    public CommonResult<DeleteProgressVO> deleteContentProgress(@PathVariable("taskId") String taskId) {
+        return success(contentService.getDeleteProgress(taskId));
     }
 
 

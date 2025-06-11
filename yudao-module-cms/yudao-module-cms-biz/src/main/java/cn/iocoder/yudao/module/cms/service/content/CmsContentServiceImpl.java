@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -39,11 +41,13 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import jdk.jfr.Percentage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
@@ -56,6 +60,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -91,6 +96,8 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     private final CmsExamMapper examMapper;
 
+    private final Map<String, DeleteProgressVO> progressMap = new ConcurrentHashMap<>();
+
 
     @Override
     public CmsContentDAO dao() {
@@ -98,7 +105,6 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public AsyncTask addContent(IContent<?> content) {
         AsyncTask task = new AsyncTask() {
 
@@ -118,7 +124,6 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public AsyncTask saveContent(IContent<?> content) {
         AsyncTask task = new AsyncTask() {
 
@@ -137,23 +142,47 @@ public class CmsContentServiceImpl implements CmsContentService {
         AsyncTaskManager.setTaskPercent(100);
     }
 
+    @Async
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteContent(List<Long> ids, AdminUserRespDTO operator) {
-        for (Long id : ids) {
-            CmsContentDO xContent = this.dao().getById(id);
-            if (Objects.isNull(xContent)) {
-                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", id);
+    @Transactional
+    public void deleteContent(String taskId, List<Long> ids, AdminUserRespDTO operator) {
+        if (CollUtil.isEmpty(ids)) return;
+
+        int total = ids.size();
+        DeleteProgressVO progress = new DeleteProgressVO();
+        progress.setTotal(total);
+        progress.setProgressInfo("正在删除内容：[0/" + total + "]");
+        progressMap.put(taskId, progress);
+
+        List<Long> deleted = new ArrayList<>();
+        List<Long> failed = new ArrayList<>();
+
+        List<CmsContentDO> contentList = contentMapper.selectByIds(ids);
+        Set<Long> foundIds = contentList.stream().map(CmsContentDO::getId).collect(Collectors.toSet());
+        List<Long> notFound = new ArrayList<>(ids.stream().filter(id -> !foundIds.contains(id)).toList());
+
+        int processed = 0;
+        for (CmsContentDO content : contentList) {
+            processed++;
+
+            try {
+                if (ContentStatus.isDraft(content.getStatus()) || ContentStatus.isOffline(content.getStatus())) {
+                    IContentType type = ContentCoreUtils.getContentType(content.getContentType());
+                    IContent<?> contentEntity = type.loadContent(content);
+                    contentEntity.setOperator(operator);
+                    contentEntity.delete();
+                    deleted.add(content.getId());
+                } else {
+                    failed.add(content.getId());
+                }
+            } catch (Exception e) {
+                log.error("删除内容失败：{}", e.getMessage(), e);
+                failed.add(content.getId());
             }
-            boolean canDelete = ContentStatus.isDraft(xContent.getStatus()) || ContentStatus.isOffline(xContent.getStatus());
-            if (!canDelete) {
-                throw exception(CONTENT_CANNOT_DELETE);
-            }
-            IContentType contentType = ContentCoreUtils.getContentType(xContent.getContentType());
-            IContent<?> content = contentType.loadContent(xContent);
-            content.setOperator(operator);
-            content.delete();
+            String info = String.format("正在删除内容：[%s/%s]", processed, total);
+            progress.updateProgress(processed, info, deleted, notFound, failed);
         }
+        progress.setCompleted(true);
     }
 
     @Override
@@ -701,6 +730,11 @@ public class CmsContentServiceImpl implements CmsContentService {
         //});
         //
 
+    }
+
+    @Override
+    public DeleteProgressVO getDeleteProgress(String taskId) {
+        return progressMap.getOrDefault(taskId, new DeleteProgressVO());
     }
 
 

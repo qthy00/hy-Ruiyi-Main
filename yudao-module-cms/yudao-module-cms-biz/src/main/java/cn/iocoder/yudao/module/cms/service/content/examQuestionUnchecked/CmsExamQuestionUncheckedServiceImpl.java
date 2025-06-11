@@ -246,7 +246,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
             question.setSourceType(sourceType);
             question.setDifficulty(exam.getDifficulty());
             question.setContent(exam.getContent());
-            question.setAnswer(exam.getAnswer());
+            question.setAnswer(exam.getAnswerAcq());
             question.setAnalysis(exam.getAnswerAnaly());
             question.setPoint(exam.getAnswerPoint());
             question.setOrigin(exam.getOrigin());

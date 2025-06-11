@@ -38,7 +38,7 @@ public interface CmsContentService {
      *
      * @param ids 编号
      */
-    void deleteContent(List<Long> ids, AdminUserRespDTO operator);
+    void deleteContent(String taskId, List<Long> ids, AdminUserRespDTO operator);
 
     /**
      * 获得内容信息
@@ -143,4 +143,6 @@ public interface CmsContentService {
     void customDeleteContent(String tableName, Long id);
 
     void test(AdminUserRespDTO user);
+
+    DeleteProgressVO getDeleteProgress(String taskId);
 }

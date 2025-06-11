@@ -28,6 +28,7 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -235,6 +236,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
     protected abstract void save0();
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void delete() {
         this.checkLock();
         // 删除到备份表
