@@ -1,6 +1,9 @@
 
 package cn.iocoder.yudao.module.cms.listener;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsHotWordDO;
@@ -11,6 +14,7 @@ import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.listener.event.BeforeContentSaveEvent;
 import cn.iocoder.yudao.module.cms.listener.event.BeforeSiteDeleteEvent;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
+import cn.iocoder.yudao.module.cms.service.content.impl.ApplicationContentType;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContentType;
 import cn.iocoder.yudao.module.cms.service.property.impl.HotWordGroupsProperty;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -19,10 +23,11 @@ import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import java.util.Objects;
+import java.util.*;
 
 @Slf4j
 @Component
@@ -46,21 +51,70 @@ public class WordEventListener {
 	@EventListener
 	public void beforeContentSave(BeforeContentSaveEvent event) {
 		IContent<?> content = event.getContent();
-		if (ArticleContentType.ID.equals(content.getContentType()) && !content.getContentEntity().isLinkContent()
-				&& !ContentCopyType.isMapping(content.getContentEntity().getCopyType())) {
+		Map<Long, CmsColumnDO> catalogMap = event.getCatalogMap();
+		// 跳过链接内容或映射内容
+		if (content.getContentEntity().isLinkContent()
+				|| ContentCopyType.isMapping(content.getContentEntity().getCopyType())) {
+			return;
+		}
+
+		// 获取内容 HTML，并处理
+		if (ArticleContentType.ID.equals(content.getContentType())) {
 			CmsArticleDO articleDetail = (CmsArticleDO) content.getExtendEntity();
-			String contentHtml = articleDetail.getContentHtml();
-			// 敏感词处理
-			contentHtml = sensitiveWordService.replaceSensitiveWords(contentHtml, null);
-			// 易错词处理
-			contentHtml = errorProneWordService.replaceErrorProneWords(contentHtml);
-			// 热词处理
-			CmsSiteDO site = siteService.getSite(content.getSiteId());
-			String[] groupCodes = HotWordGroupsProperty.getHotWordGroupCodes(content.getCatalog().getConfigProps(), site.getConfigProps());
-			if (Objects.nonNull(groupCodes) && groupCodes.length > 0) {
-				contentHtml = hotWordService.replaceHotWords(contentHtml, site.getId().toString(), groupCodes, null, null);
+			String processedHtml = processContentHtml(content, articleDetail.getContentHtml(), catalogMap);
+			articleDetail.setContentHtml(processedHtml);
+		}
+
+		if (ApplicationContentType.ID.equals(content.getContentType())) {
+			CmsApplicationDO applicationDO = (CmsApplicationDO) content.getExtendEntity();
+			String processedHtml = processContentHtml(content, applicationDO.getContentHtml(), catalogMap);
+			applicationDO.setContentHtml(processedHtml);
+		}
+	}
+
+	private String processContentHtml(IContent<?> content, String contentHtml, Map<Long, CmsColumnDO> catalogMap) {
+		// 敏感词处理
+		contentHtml = sensitiveWordService.replaceSensitiveWords(contentHtml, null);
+		// 易错词处理
+		contentHtml = errorProneWordService.replaceErrorProneWords(contentHtml);
+		// 热词处理
+		CmsSiteDO site = siteService.getSite(content.getSiteId());
+		Set<String> groupCodeSet = extractHotWordGroupCodes(catalogMap, site);
+
+		if (CollUtil.isNotEmpty(groupCodeSet)) {
+			contentHtml = hotWordService.replaceHotWords(
+					contentHtml, site.getId().toString(), groupCodeSet, null, null);
+		}
+
+		return contentHtml;
+	}
+
+	private Set<String> extractHotWordGroupCodes(Map<Long, CmsColumnDO> catalogMap, CmsSiteDO site) {
+		Set<String> groupCodeSet = new HashSet<>();
+
+		if (catalogMap == null || catalogMap.isEmpty()) {
+			String[] groupCodes = HotWordGroupsProperty.getHotWordGroupCodes(
+					null,
+					site.getConfigProps());
+			mergeGroupCodes(groupCodeSet, groupCodes);
+		} else {
+			for (CmsColumnDO catalog : catalogMap.values()) {
+				String[] groupCodes = HotWordGroupsProperty.getHotWordGroupCodes(
+						catalog.getConfigProps(),
+						site.getConfigProps());
+				mergeGroupCodes(groupCodeSet, groupCodes);
 			}
-			articleDetail.setContentHtml(contentHtml);
+		}
+		return groupCodeSet;
+	}
+
+	private void mergeGroupCodes(Set<String> groupCodeSet, String[] groupCodes) {
+		if (groupCodes != null) {
+			for (String code : groupCodes) {
+				if (StringUtils.isNotBlank(code)) {
+					groupCodeSet.add(code);
+				}
+			}
 		}
 	}
 

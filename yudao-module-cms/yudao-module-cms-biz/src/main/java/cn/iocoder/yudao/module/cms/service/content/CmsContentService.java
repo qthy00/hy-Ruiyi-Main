@@ -27,7 +27,6 @@ public interface CmsContentService {
      *
      */
     AsyncTask addContent(IContent<?> content);
-    void addContent0(IContent<?> content);
     /**
      * 更新内容信息
      *

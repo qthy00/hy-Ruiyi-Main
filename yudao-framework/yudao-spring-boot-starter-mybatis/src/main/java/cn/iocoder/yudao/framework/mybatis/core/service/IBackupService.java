@@ -32,8 +32,15 @@ public interface IBackupService<T, B> extends IService<T> {
         deleteByIdAndBackup(entity, DataSourceEnum.BACKUP_REMARK_DELETE);
     }
 
+    void backupBatch(List<T> entities, String backupRemark);
+
     @Transactional(rollbackFor = Exception.class)
     void deleteByIdAndBackup(T entity, String backupRemark);
+
+
+    @Transactional(rollbackFor = Exception.class)
+    void deleteByIdsAndBackup(List<T> entities);
+
 
     default void deleteAndBackup(Wrapper<T> wrapper) {
         deleteAndBackup(wrapper,  DataSourceEnum.BACKUP_REMARK_DELETE);

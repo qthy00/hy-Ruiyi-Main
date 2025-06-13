@@ -48,6 +48,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -114,7 +116,7 @@ public class CmsContentServiceImpl implements CmsContentService {
                 addContent0(content);
             }
         };
-        task.setType("SaveContent-" + content.getContentEntity().getId());
+        task.setType("AddContent-" + content.getContentEntity().getId());
         asyncTaskManager.execute(task);
         return task;
     }
@@ -163,28 +165,53 @@ public class CmsContentServiceImpl implements CmsContentService {
         List<Long> notFound = new ArrayList<>(ids.stream().filter(id -> !foundIds.contains(id)).toList());
 
         int processed = 0;
-        for (CmsContentDO content : contentList) {
-            processed++;
+
+        // 批量删除
+        // 按内容类型分组
+        Map<String, List<CmsContentDO>> typeMap = contentList.stream()
+                .collect(Collectors.groupingBy(CmsContentDO::getContentType));
+        for (Map.Entry<String, List<CmsContentDO>> entry : typeMap.entrySet()) {
+            String contentType = entry.getKey();
+            List<CmsContentDO> contents = entry.getValue();
 
             try {
-                if (ContentStatus.isDraft(content.getStatus()) || ContentStatus.isOffline(content.getStatus())) {
-                    IContentType type = ContentCoreUtils.getContentType(content.getContentType());
-                    IContent<?> contentEntity = type.loadContent(content);
-                    contentEntity.setOperator(operator);
-                    contentEntity.delete();
-                    deleted.add(content.getId());
-                } else {
-                    failed.add(content.getId());
-                }
+                IContentType type = ContentCoreUtils.getContentType(contentType);
+                List<IContent<?>> contentEntities = type.loadContentList(contents, operator);
+                // 批量删除
+                type.deleteBatch(contentEntities);
+                // 成功的添加到 deleted 列表
+                deleted.addAll(contents.stream().map(CmsContentDO::getId).toList());
             } catch (Exception e) {
-                log.error("删除内容失败：{}", e.getMessage(), e);
-                failed.add(content.getId());
+                log.error("批量删除内容类型 [{}] 失败：{}", contentType, e.getMessage(), e);
+                failed.addAll(contents.stream().map(CmsContentDO::getId).toList());
             }
-            String info = String.format("正在删除内容：[%s/%s]", processed, total);
-            progress.updateProgress(processed, info, deleted, notFound, failed);
+            processed += contents.size();
+            progress.updateProgress(processed, "正在删除内容：" + processed + "/" + total, deleted, notFound, failed);
         }
+
+        //for (CmsContentDO content : contentList) {
+        //    processed++;
+        //
+        //    try {
+        //        if (ContentStatus.canDelete(content.getStatus())) {
+        //            IContentType type = ContentCoreUtils.getContentType(content.getContentType());
+        //            IContent<?> contentEntity = type.loadContent(content);
+        //            contentEntity.setOperator(operator);
+        //            contentEntity.delete();
+        //            deleted.add(content.getId());
+        //        } else {
+        //            failed.add(content.getId());
+        //        }
+        //    } catch (Exception e) {
+        //        log.error("删除内容失败：{}", e.getMessage(), e);
+        //        failed.add(content.getId());
+        //    }
+        //    String info = String.format("正在删除内容：[%s/%s]", processed, total);
+        //    progress.updateProgress(processed, info, deleted, notFound, failed);
+        //}
         progress.setCompleted(true);
     }
+
 
     @Override
     public CmsContentDO getContent(Long id) {

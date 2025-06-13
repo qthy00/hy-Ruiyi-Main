@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.framework.mybatis.core.service;
 
+import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupEntity;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
@@ -68,11 +69,30 @@ public class BackupServiceImpl<M extends BaseMapper<T>,
     }
 
     @Override
+    public void backupBatch(List<T> entities, String backupRemark) {
+        List<B> backupEntities = entities.stream().map(t -> {
+            B backupEntity = t.toBackupEntity();
+            backupEntity.setBackupRemark(backupRemark);
+            return backupEntity;
+        }).toList();
+        backupMapper.insert(backupEntities);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIdAndBackup(T entity, String backupRemark) {
         this.removeById(entity);
         this.backup(entity, backupRemark);
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByIdsAndBackup(List<T> entities) {
+        this.removeByIds(entities);
+        this.backupBatch(entities, DataSourceEnum.BACKUP_REMARK_DELETE);
+    }
+
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)

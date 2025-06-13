@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
@@ -24,6 +25,7 @@ import cn.iocoder.yudao.module.cms.service.content.media.CmsAudioService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +34,10 @@ import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
@@ -92,6 +96,34 @@ public class AudioContentType implements IContentType {
     }
 
     @Override
+    public List<IContent<?>> loadContentList(List<CmsContentDO> xContentList, AdminUserRespDTO operator) {
+        if (CollUtil.isEmpty(xContentList)) {
+            return Collections.emptyList();
+        }
+
+        List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
+        // 批量查询扩展表
+        List<CmsAudioDO> audios = this.audioService.dao().lambdaQuery()
+                .in(CmsAudioDO::getContentId, contentIds)
+                .list();
+
+        // 构建 contentId -> List<CmsAudioDO> 映射，便于快速查找
+        Map<Long, List<CmsAudioDO>> audioMap = audios.stream()
+                .collect(Collectors.groupingBy(CmsAudioDO::getContentId));
+        // 封装结果
+        return xContentList.stream().map(content -> {
+            AudioContent audioContent = new AudioContent();
+            audioContent.setOperator(operator);
+            audioContent.setContentEntity(content);
+            audioContent.setExtendEntity(
+                    audioMap.getOrDefault(content.getId(), Collections.emptyList())
+            );
+            return audioContent;
+        }).collect(Collectors.toList());
+    }
+
+
+    @Override
     public IContent<?> readFrom(InputStream is) {
         AudioAlbumDTO dto = JsonUtils.parseInputStream(is, AudioAlbumDTO.class);
         return readFrom0(dto);
@@ -99,7 +131,7 @@ public class AudioContentType implements IContentType {
 
     private AudioContent readFrom0(AudioAlbumDTO dto) {
         // 内容基础信息
-        CmsContentDO contentEntity = dto.convertToContentEntity(this.catalogService, this.contentService);
+        CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
         // 音频扩展信息
         List<CmsAudioDO> audioList = dto.getAudioList();
 
@@ -179,5 +211,24 @@ public class AudioContentType implements IContentType {
         this.audioService.dao().deleteBackups(new LambdaQueryWrapper<BCmsAudio>()
                 .eq(BCmsAudio::getContentId, contentId)
                 .eq(BCmsAudio::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
+    }
+
+    @Override
+    public void deleteBatch(List<IContent<?>> contentEntityList) {
+        String operatorUName = contentEntityList.getFirst().getOperatorUName();
+        // 提取主表实体
+        List<CmsContentDO> contentEntities = contentEntityList.stream()
+                .map(IContent::getContentEntity).toList();
+
+        // 提取扩展表实体，并安全转换为 CmsApplicationDO
+        List<Long> audioIds = contentEntityList.stream()
+                .filter(e -> e instanceof AudioContent)
+                .map(e -> (AudioContent) e)
+                .flatMap(qc -> qc.getExtendEntity().stream())
+                .map(CmsAudioDO::getId)
+                .toList();
+
+        this.contentService.dao().deleteByIdsAndBackup(contentEntities);
+        this.audioService.dao().deleteByContentIdAndBackup(audioIds,  operatorUName);
     }
 }

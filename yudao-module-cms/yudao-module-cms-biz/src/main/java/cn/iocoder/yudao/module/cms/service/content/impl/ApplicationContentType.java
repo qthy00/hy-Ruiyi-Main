@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
@@ -26,6 +27,7 @@ import cn.iocoder.yudao.module.cms.service.property.impl.DownloadRemoteImage;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -34,10 +36,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
@@ -96,6 +97,32 @@ public class ApplicationContentType implements IContentType {
     }
 
     @Override
+    public List<IContent<?>> loadContentList(List<CmsContentDO> xContentList, AdminUserRespDTO operator) {
+        if (CollUtil.isEmpty(xContentList)) {
+            return Collections.emptyList();
+        }
+
+        List<Long> ids = xContentList.stream().map(CmsContentDO::getId).toList();
+        List<CmsApplicationDO> applications = this.applicationService.dao().listByIds(ids);
+        // 构建 ID -> Application 映射，便于快速查找
+        Map<Long, CmsApplicationDO> appMap = applications.stream()
+                .collect(Collectors.toMap(CmsApplicationDO::getContentId, Function.identity()));
+
+        List<IContent<?>> list = new ArrayList<>();
+        for (CmsContentDO content : xContentList) {
+            CmsApplicationDO app = appMap.get(content.getId());
+            ApplicationContent content0 = new ApplicationContent();
+            content0.setOperator(operator);
+            content0.setContentEntity(content);
+            if (app != null) {
+                content0.setExtendEntity(app);
+            }
+            list.add(content0);
+        }
+        return list;
+    }
+
+    @Override
     public IContent<?> readFrom(InputStream is) {
         ApplicationDTO dto = JsonUtils.parseInputStream(is, ApplicationDTO.class);
         return readFrom0(dto);
@@ -103,7 +130,7 @@ public class ApplicationContentType implements IContentType {
 
     private ApplicationContent readFrom0(ApplicationDTO dto) {
         // 内容基础信息
-        CmsContentDO contentEntity = dto.convertToContentEntity(this.catalogService, this.contentService);
+        CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
         // 文章扩展信息
         CmsApplicationDO extendEntity = new CmsApplicationDO();
         if (ContentOpType.UPDATE.equals(dto.getOpType())) {
@@ -188,4 +215,21 @@ public class ApplicationContentType implements IContentType {
                 .eq(BCmsApplicationDO::getContentId, contentId)
                 .eq(BCmsApplicationDO::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
     }
+
+    @Override
+    public void deleteBatch(List<IContent<?>> contentEntityList) {
+        // 提取主表实体
+        List<CmsContentDO> contentEntities = contentEntityList.stream()
+                .map(IContent::getContentEntity).toList();
+        // 提取扩展表实体，并安全转换为 CmsApplicationDO
+        List<CmsApplicationDO> extendEntities = contentEntityList.stream()
+                .map(IContent::getExtendEntity)
+                .filter(e -> e instanceof CmsApplicationDO)
+                .map(e -> (CmsApplicationDO) e)
+                .toList();
+
+        this.contentService.dao().deleteByIdsAndBackup(contentEntities);
+        this.applicationService.dao().deleteByIdsAndBackup(extendEntities);
+    }
+
 }

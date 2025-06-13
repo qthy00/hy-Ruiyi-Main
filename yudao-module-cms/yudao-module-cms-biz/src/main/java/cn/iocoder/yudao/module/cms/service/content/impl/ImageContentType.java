@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
@@ -24,6 +25,7 @@ import cn.iocoder.yudao.module.cms.service.content.media.CmsImageService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +34,10 @@ import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
@@ -92,6 +96,33 @@ public class ImageContentType implements IContentType {
     }
 
     @Override
+    public List<IContent<?>> loadContentList(List<CmsContentDO> xContentList, AdminUserRespDTO operator) {
+        if (CollUtil.isEmpty(xContentList)) {
+            return Collections.emptyList();
+        }
+
+        List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
+        // 批量查询扩展表
+        List<CmsImageDO> images = this.imageService.dao().lambdaQuery()
+                .in(CmsImageDO::getContentId, contentIds)
+                .list();
+
+        // 构建 contentId -> List<CmsImageDO> 映射，便于快速查找
+        Map<Long, List<CmsImageDO>> imageMap = images.stream()
+                .collect(Collectors.groupingBy(CmsImageDO::getContentId));
+        // 封装结果
+        return xContentList.stream().map(content -> {
+            ImageContent imageContent = new ImageContent();
+            imageContent.setOperator(operator);
+            imageContent.setContentEntity(content);
+            imageContent.setExtendEntity(
+                    imageMap.getOrDefault(content.getId(), Collections.emptyList())
+            );
+            return imageContent;
+        }).collect(Collectors.toList());
+    }
+
+    @Override
     public IContent<?> readFrom(InputStream is) {
         ImageAlbumDTO dto = JsonUtils.parseInputStream(is, ImageAlbumDTO.class);
         return readFrom0(dto);
@@ -99,7 +130,7 @@ public class ImageContentType implements IContentType {
 
     private ImageContent readFrom0(ImageAlbumDTO dto) {
         // 内容基础信息
-        CmsContentDO contentEntity = dto.convertToContentEntity(this.catalogService, this.contentService);
+        CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
         // 图集扩展信息
         List<CmsImageDO> imageList = dto.getImageList();
 
@@ -180,5 +211,24 @@ public class ImageContentType implements IContentType {
         this.imageService.dao().deleteBackups(new LambdaQueryWrapper<BCmsImage>()
                 .eq(BCmsImage::getContentId, contentId)
                 .eq(BCmsImage::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
+    }
+
+    @Override
+    public void deleteBatch(List<IContent<?>> contentEntityList) {
+        String operatorUName = contentEntityList.getFirst().getOperatorUName();
+        // 提取主表实体
+        List<CmsContentDO> contentEntities = contentEntityList.stream()
+                .map(IContent::getContentEntity).toList();
+
+        // 提取扩展表实体，并安全转换为 CmsApplicationDO
+        List<Long> imageIds = contentEntityList.stream()
+                .filter(e -> e instanceof ImageContent)
+                .map(e -> (ImageContent) e)
+                .flatMap(qc -> qc.getExtendEntity().stream())
+                .map(CmsImageDO::getId)
+                .toList();
+
+        this.contentService.dao().deleteByIdsAndBackup(contentEntities);
+        this.imageService.dao().deleteByContentIdAndBackup(imageIds, operatorUName);
     }
 }

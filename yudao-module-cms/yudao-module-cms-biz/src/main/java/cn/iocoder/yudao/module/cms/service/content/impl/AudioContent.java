@@ -102,7 +102,8 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
     @Override
     protected void delete0() {
         if (this.hasExtendEntity()) {
-            this.getAudioService().dao().deleteByContentIdAndBackup(this.getContentEntity().getId());
+            this.getAudioService().dao()
+                    .deleteByContentIdAndBackup(this.getContentEntity().getId(), this.getOperatorUName());
         }
     }
 

@@ -12,15 +12,12 @@ import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContent;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -61,6 +58,7 @@ import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
@@ -76,6 +74,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.cms.enums.LogRecordConstants.*;
+import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 
 /**
  * 栏目管理 Service 实现类
@@ -98,6 +97,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     private final CmsSubjectService cmsSubjectService;
 
+    private final CmsQuestionAssignMapper cmsQuestionAssignMapper;
+
     private final ProductSpuApi productSpuApi;
 
     private final CatalogMonitoredDAO catalogCache;
@@ -105,6 +106,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     private final AdminUserApi adminUserApi;
 
     private final AsyncTaskManager asyncTaskManager;
+
+
 
     /**
      * 初始化客户的通用字段
@@ -318,7 +321,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         // 校验存在
         CmsColumnDO deleteObj = validateColumnManagerExists(id);
         // 校验是否有子栏目管理
-        if (cmsColumnMapper.selectCountByParentId(id) > 0) {
+        if (cmsColumnMapper.selectCount(CmsColumnDO::getParentId, id) > 0) {
             throw exception(COLUMN_MANAGER_EXITS_CHILDREN);
         }
         // 删除前事件发布
@@ -418,6 +421,17 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             CmsColumnDO catalog = getCatalog(catalogId);
             catalog.setContentCount(catalog.getContentCount() + delta);
             cmsColumnMapper.updateById(catalog);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void changeContentCount(Set<Long> catalogIds, int delta) {
+        RLock lock = redissonClient.getLock("Catalog-" + catalogIds.toString());
+        lock.lock();
+        try {
+            cmsColumnMapper.updateContentCount(catalogIds, delta);
         } finally {
             lock.unlock();
         }
@@ -876,7 +890,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public List<CmsColumnDO> getEnableCategoryList() {
-        return cmsColumnMapper.selectListByStatus(CommonStatusEnum.ENABLE.getStatus());
+        return cmsColumnMapper.selectList(CmsColumnDO::getStatus, CommonStatusEnum.ENABLE.getStatus());
     }
 
     @Override
@@ -1061,6 +1075,89 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         }
         List<CmsColumnDO> list = cmsColumnMapper.selectList(CmsColumnDO::getId, allCategoryIds);
         return CollUtil.isEmpty(list) ? Collections.emptyMap() : list.stream().collect(Collectors.toMap(CmsColumnDO::getId, v -> v));
+    }
+
+    @Override
+    public void handleClassifications(List<CmsClassificationsReqVO> classifications, Long contentId, boolean isUpdate) {
+        Set<Long> oldCategoryIds = Collections.emptySet();
+        if (isUpdate) {
+            oldCategoryIds = getCategoryIdsByClassifications(contentId);
+            // 删除旧分类
+            deleteClassifications(contentId);
+        }
+
+        // 插入新分类并提取新的栏目 ID
+        Set<Long> newCategoryIds = insertClassifications(classifications, contentId, getTenantId());
+
+        // 如果是更新，则比较新旧分类，处理栏目内容数变更
+        if (isUpdate) {
+            Set<Long> added = new HashSet<>(newCategoryIds);
+            added.removeAll(oldCategoryIds);
+
+            Set<Long> removed = new HashSet<>(oldCategoryIds);
+            removed.removeAll(newCategoryIds);
+
+            if (!added.isEmpty()) {
+                changeContentCount(added, 1);
+            }
+            if (!removed.isEmpty()) {
+                changeContentCount(removed, -1);
+            }
+        }else{
+            changeContentCount(newCategoryIds, 1);
+        }
+    }
+
+    private Set<Long> insertClassifications(List<CmsClassificationsReqVO> classifications, Long contentId, Long tenantId) {
+        //空列表检查
+        if (CollectionUtils.isEmpty(classifications)) {
+            return Collections.emptySet();
+        }
+
+        Set<CmsQuestionAssignDO> assignList = new HashSet<>();
+        Set<Long> newCategoryIds = new HashSet<>();
+
+        for (CmsClassificationsReqVO vo : classifications) {
+            //如果SubjectId不为空则检查是否为公共科目
+            if (IdUtils.validate(vo.getSubjectId())) {
+                CmsSubjectDO subjects = cmsSubjectService.getSubjects(vo.getSubjectId());
+                List<CmsColumnDO> list = cmsColumnMapper.selectList(CmsColumnDO::getId, subjects.getCategoryIds());
+
+                if (CollUtil.isNotEmpty(list)) {
+                    for (CmsColumnDO item : list) {
+                        CmsQuestionAssignDO assignDO = createAssignDO(vo, contentId, tenantId);
+                        assignDO.setCategoryId(item.getId());
+                        assignDO.setCategoryName(item.getName());
+                        assignList.add(assignDO);
+                        newCategoryIds.add(item.getId());
+                    }
+                }
+            } else {
+                CmsQuestionAssignDO assignDO = createAssignDO(vo, contentId, tenantId);
+                assignList.add(assignDO);
+                newCategoryIds.add(vo.getCategoryId());
+            }
+        }
+        //批量插入
+        cmsQuestionAssignMapper.insertBatch(assignList);
+        return newCategoryIds;
+    }
+
+    private CmsQuestionAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
+        CmsQuestionAssignDO assignDO = BeanUtils.toBean(vo, CmsQuestionAssignDO.class);
+        assignDO.setInfoId(infoId);
+        assignDO.setTenantId(tenantId);
+        return assignDO;
+    }
+
+    @Override
+    public Set<Long> getCategoryIdsByClassifications(Long contentId) {
+        List<Long> categoryIds = cmsQuestionAssignMapper.getCategoryIdsByContentId(contentId);
+        return CollUtil.isEmpty(categoryIds) ? Collections.emptySet() : new HashSet<>(categoryIds);
+    }
+
+    private void deleteClassifications(Long contentId) {
+        cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, contentId);
     }
 
     /**

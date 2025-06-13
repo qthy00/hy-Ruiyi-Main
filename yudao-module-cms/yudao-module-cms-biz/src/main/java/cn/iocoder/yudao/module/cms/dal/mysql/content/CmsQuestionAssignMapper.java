@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -28,4 +29,6 @@ public interface CmsQuestionAssignMapper extends BaseMapperX<CmsQuestionAssignDO
                 .eqIfPresent(CmsQuestionAssignDO::getSectionId, sectionId));
     }
 
+    @Select("select category_id from cms_info_exam_assign where content_id = #{contentId}")
+    List<Long> getCategoryIdsByContentId(@Param("contentId") Long contentId);
 }

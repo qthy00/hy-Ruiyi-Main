@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -134,57 +136,128 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
     @Override
     public Long add() {
-        CmsColumnDO catalog = this.getCatalogService().getCatalog(this.getCatalogId());
-        if (catalog == null) {
-            throw exception(COLUMN_MANAGER_NOT_EXISTS);
-        }
-        if (this.getContentService().checkSameTitle(catalog.getSiteId(), catalog.getId(),
-                this.getContentEntity().getId(), this.getContentEntity().getTitle())) {
-            throw exception(CONTENT_TITLE_REPEATED);
-        }
+
         checkRedirectUrl();
 
-        SpringUtils.publishEvent(new BeforeContentSaveEvent(this, this, true));
+        Map<Long, CmsColumnDO> catalogMap = validateCatalogAndTitle();
+
+        SpringUtils.publishEvent(new BeforeContentSaveEvent(this, this, true, catalogMap));
+
+        initContentDefaults();
+
+        this.getContentService().dao().save(this.getContentEntity());
+        this.add0();
+        // 分类关联 & 内容数更新
+        this.getCatalogService().handleClassifications(this.getContentEntity().getClassifications(),
+                this.getContentEntity().getId(), false);
+
+        ContentLogUtils.addLog(ContentOpType.ADD, this.getContentEntity());
+        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, true, TenantContextHolder.getTenantId()));
+
+        return this.getContentEntity().getId();
+    }
+
+    protected abstract void add0();
+
+    @Override
+    public Long save() {
+        checkLock();
+        checkRedirectUrl();
+
+        Map<Long, CmsColumnDO> catalogMap = validateCatalogAndTitle();
+
+        if (ContentStatus.isPublished(content.getStatus())) {
+            boolean editPublishedContent = PublishedContentEditProperty.getValue(this.getSite().getConfigProps());
+            if (!editPublishedContent) {
+                throw exception(CANNOT_EDIT_PUBLISHED_CONTENT);
+            }
+        }
+
+        SpringUtils.publishEvent(new BeforeContentSaveEvent(this, this, false, catalogMap));
+        if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
+            content.setStatus(ContentStatus.EDITING);
+        }
+        contentService.dao().updateById(this.getContentEntity());
+        this.save0();
+
+        // 信息分配到栏目
+        this.getCatalogService().handleClassifications(this.getContentEntity().getClassifications(),
+                this.getContentEntity().getId(), true);
+
+        ContentLogUtils.addLog(ContentOpType.UPDATE, this.getContentEntity());
+        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, false, TenantContextHolder.getTenantId()));
+
+        return this.getContentEntity().getId();
+    }
+
+    protected abstract void save0();
 
 
-        content.setSiteId(catalog.getSiteId());
-        content.setCatalogAncestors(catalog.getParentList());
-        content.setTopCatalog(CatalogUtils.getTopCatalog(catalog));
-        content.setDeptId(Objects.requireNonNullElse(this.getOperator().getDeptId(), 0L));
+    private Map<Long, CmsColumnDO> validateCatalogAndTitle() {
+        Set<Long> categoryIds = extractCategoryIds();
+        Map<Long, CmsColumnDO> catalogMap = validateAndFetchCatalogs(categoryIds);
+        checkTitleDuplicate(catalogMap);
+        return catalogMap;
+    }
+
+    private Set<Long> extractCategoryIds() {
+        return getContentEntity().getClassifications().stream()
+                .map(CmsClassificationsReqVO::getCategoryId)
+                .collect(Collectors.toSet());
+    }
+
+    private Map<Long, CmsColumnDO> validateAndFetchCatalogs(Set<Long> categoryIds) {
+        Map<Long, CmsColumnDO> catalogMap = getCatalogService().getCatalogMap(categoryIds);
+        Set<Long> foundIds = catalogMap.keySet();
+
+        List<Long> notFound = categoryIds.stream()
+                .filter(id -> !foundIds.contains(id))
+                .toList();
+
+        if (CollUtil.isNotEmpty(notFound)) {
+            throw exception(COLUMN_MANAGER_NOT_EXISTS, notFound.toString());
+        }
+        return catalogMap;
+    }
+
+    private void checkTitleDuplicate(Map<Long, CmsColumnDO> catalogMap) {
+        for (CmsColumnDO catalog : catalogMap.values()) {
+            if (getContentService().checkSameTitle(
+                    catalog.getSiteId(),
+                    catalog.getId(),
+                    getContentEntity().getId(),
+                    getContentEntity().getTitle())) {
+                throw exception(CONTENT_TITLE_REPEATED);
+            }
+        }
+    }
+
+    private void initContentDefaults() {
+
+        content.setDeptId(Optional.ofNullable(this.getOperator().getDeptId()).orElse(0L));
         content.setContentType(this.getContentType());
-
         content.setStatus(ContentStatus.DRAFT);
         content.setSortFlag(SortUtils.getDefaultSortValue());
         content.setIsLock(YesOrNo.NO);
 
-        if(!Objects.isNull(content.getKeywords())){
-            //SEO信息
-            content.setSeoTitle(defaultIfBlank(content.getSeoTitle(), content.getTitle()));
+        content.setSeoTitle(defaultIfBlank(content.getSeoTitle(), content.getTitle()));
+        content.setSeoDescription(defaultIfBlank(content.getSeoDescription(), content.getSummary()));
+        if (content.getKeywords() != null && content.getKeywords().length > 0) {
             content.setSeoKeywords(defaultIfBlank(content.getSeoKeywords(), String.join(",", content.getKeywords())));
-            content.setSeoDescription(defaultIfBlank(content.getSeoDescription(), content.getSummary()));
         }
 
-        if (Objects.isNull(content.getLinkFlag())) {
+        if (content.getLinkFlag() == null) {
             content.setLinkFlag(YesOrNo.NO);
         }
-        if (Objects.isNull(content.getCopyType())) {
+
+        if (content.getCopyType() == null) {
             content.setCopyType(ContentCopyType.NONE);
         }
-        this.getContentService().dao().save(this.getContentEntity());
-        this.add0();
-        // 栏目内容数+1
-        this.getCatalogService().changeContentCount(catalog.getId(), 1);
-        ContentLogUtils.addLog(ContentOpType.ADD, this.getContentEntity());
-        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, true, TenantContextHolder.getTenantId()));
-        return this.getContentEntity().getId();
     }
-
 
     public static String defaultIfBlank(String value, String defaultValue) {
         return StringUtils.isNotBlank(value) ? value : defaultValue;
     }
-
-    protected abstract void add0();
 
     void checkLock() {
         boolean lockContent = content.isLock() && StringUtils.isNotEmpty(content.getLockUser())
@@ -208,34 +281,6 @@ public abstract class AbstractContent<T> implements IContent<T> {
     }
 
     @Override
-    public Long save() {
-        checkLock();
-        if (this.getContentService().checkSameTitle(this.getContentEntity().getSiteId(),
-                this.getContentEntity().getCatalogId(), this.getContentEntity().getId(),
-                this.getContentEntity().getTitle())) {
-            throw exception(CONTENT_TITLE_REPEATED);
-        }
-        if (ContentStatus.isPublished(content.getStatus())) {
-            boolean editPublishedContent = PublishedContentEditProperty.getValue(this.getSite().getConfigProps());
-            if (!editPublishedContent) {
-                throw exception(CANNOT_EDIT_PUBLISHED_CONTENT);
-            }
-        }
-        checkRedirectUrl();
-        SpringUtils.publishEvent(new BeforeContentSaveEvent(this, this, false));
-        if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
-            content.setStatus(ContentStatus.EDITING);
-        }
-        contentService.dao().updateById(this.getContentEntity());
-        this.save0();
-        ContentLogUtils.addLog(ContentOpType.UPDATE, this.getContentEntity());
-        SpringUtils.publishEvent(new AfterContentSaveEvent(this, this, false, TenantContextHolder.getTenantId()));
-        return this.getContentEntity().getId();
-    }
-
-    protected abstract void save0();
-
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete() {
         this.checkLock();
@@ -247,7 +292,8 @@ public abstract class AbstractContent<T> implements IContent<T> {
                 .eq(CmsContentDO::getCopyType, ContentCopyType.Mapping)
                 .eq(CmsContentDO::getCopyId, this.getContentEntity().getId()));
         // 栏目内容数-1
-        this.getCatalogService().changeContentCount(getCatalogId(), -1);
+        Set<Long> categoryIds = this.getCatalogService().getCategoryIdsByClassifications(this.getContentEntity().getId());
+        this.getCatalogService().changeContentCount(categoryIds, -1);
         ContentLogUtils.addLog(ContentOpType.DELETE, this.getContentEntity());
         SpringUtils.publishEvent(new AfterContentDeleteEvent(this, this, TenantContextHolder.getTenantId()));
     }

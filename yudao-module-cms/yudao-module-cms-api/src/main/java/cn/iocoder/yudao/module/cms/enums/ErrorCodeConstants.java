@@ -33,7 +33,7 @@ public interface ErrorCodeConstants {
 
 
     //========== 栏目配置 1_030_003_000 ==========
-    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "该栏目不存在");
+    ErrorCode COLUMN_MANAGER_NOT_EXISTS = new ErrorCode(1_030_003_001, "该栏目不存在: {}");
     ErrorCode COLUMN_MANAGER_EXITS_CHILDREN = new ErrorCode(1_030_003_002, "栏目存在子栏目管理，无法删除");
     ErrorCode COLUMN_MANAGER_PARENT_NOT_EXITS = new ErrorCode(1_030_003_003,"父级栏目不存在");
     ErrorCode COLUMN_IMPORT_LIST_IS_EMPTY = new ErrorCode(1_030_003_007, "导入栏目数据不能为空！");

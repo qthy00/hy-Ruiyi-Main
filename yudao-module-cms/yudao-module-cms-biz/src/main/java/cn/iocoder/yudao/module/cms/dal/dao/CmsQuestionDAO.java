@@ -40,6 +40,19 @@ public class CmsQuestionDAO extends BackupServiceImpl<CmsQuestionMapper, CmsQues
         List<CmsQuestionDO> entities = this.lambdaQuery()
                 .eq(CmsQuestionDO::getContentId, contentId)
                 .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByContentIdAndBackup(List<Long> contentIds, String operator) {
+        List<CmsQuestionDO> entities = this.lambdaQuery()
+                .in(CmsQuestionDO::getContentId, contentIds)
+                .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+    private void deleteBatchAndBackup(String operator, List<CmsQuestionDO> entities) {
         List<BCmsQuestionDO> backupEntities = entities.stream()
                 .map(entity -> {
                     BCmsQuestionDO backupEntity = BeanUtils.toBean(entity, BCmsQuestionDO.class);

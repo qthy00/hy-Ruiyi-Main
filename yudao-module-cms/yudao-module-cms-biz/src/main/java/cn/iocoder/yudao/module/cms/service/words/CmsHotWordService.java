@@ -71,7 +71,7 @@ public interface CmsHotWordService {
      * @param target 热词链接跳转方式
      * @param replacementTemplate 自定义替换模板
      */
-    String replaceHotWords(String text, String owner, String[] groupCodes, String target, String replacementTemplate);
+    String replaceHotWords(String text, String owner, Set<String> groupCodes, String target, String replacementTemplate);
 
     List<CmsHotWordDO> selectListBySiteId(Long siteId);
 

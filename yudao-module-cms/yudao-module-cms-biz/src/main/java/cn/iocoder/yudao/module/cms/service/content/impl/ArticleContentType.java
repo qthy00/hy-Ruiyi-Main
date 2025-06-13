@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
@@ -8,6 +9,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.article.ArticleVO;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.BCmsArticle;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
@@ -26,6 +28,7 @@ import cn.iocoder.yudao.module.cms.service.property.impl.DownloadRemoteImage;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -34,10 +37,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
@@ -96,6 +98,32 @@ public class ArticleContentType implements IContentType {
     }
 
     @Override
+    public List<IContent<?>> loadContentList(List<CmsContentDO> xContentList, AdminUserRespDTO operator) {
+        if (CollUtil.isEmpty(xContentList)) {
+            return Collections.emptyList();
+        }
+
+        List<Long> ids = xContentList.stream().map(CmsContentDO::getId).toList();
+        List<CmsArticleDO> articles = this.articleService.dao().listByIds(ids);
+        // 构建 ID -> Article 映射，便于快速查找
+        Map<Long, CmsArticleDO> articleMap = articles.stream()
+                .collect(Collectors.toMap(CmsArticleDO::getContentId, Function.identity()));
+
+        List<IContent<?>> list = new ArrayList<>();
+        for (CmsContentDO content : xContentList) {
+            CmsArticleDO article = articleMap.get(content.getId());
+            ArticleContent content0 = new ArticleContent();
+            content0.setOperator(operator);
+            content0.setContentEntity(content);
+            if (article != null) {
+                content0.setExtendEntity(article);
+            }
+            list.add(content0);
+        }
+        return list;
+    }
+
+    @Override
     public IContent<?> readFrom(InputStream is) {
         ArticleDTO dto = JsonUtils.parseInputStream(is, ArticleDTO.class);
         return readFrom0(dto);
@@ -103,7 +131,7 @@ public class ArticleContentType implements IContentType {
 
     private ArticleContent readFrom0(ArticleDTO dto) {
         // 内容基础信息
-        CmsContentDO contentEntity = dto.convertToContentEntity(this.catalogService, this.contentService);
+        CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
         // 文章扩展信息
         CmsArticleDO extendEntity = new CmsArticleDO();
         if (ContentOpType.UPDATE.equals(dto.getOpType())) {
@@ -188,5 +216,21 @@ public class ArticleContentType implements IContentType {
         this.articleService.dao().deleteBackups(new LambdaQueryWrapper<BCmsArticle>()
                 .eq(BCmsArticle::getContentId, contentId)
                 .eq(BCmsArticle::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
+    }
+
+    @Override
+    public void deleteBatch(List<IContent<?>> contentEntityList) {
+        // 提取主表实体
+        List<CmsContentDO> contentEntities = contentEntityList.stream()
+                .map(IContent::getContentEntity).toList();
+        // 提取扩展表实体，并安全转换为 CmsApplicationDO
+        List<CmsArticleDO> extendEntities = contentEntityList.stream()
+                .map(IContent::getExtendEntity)
+                .filter(e -> e instanceof CmsArticleDO)
+                .map(e -> (CmsArticleDO) e)
+                .toList();
+
+        this.contentService.dao().deleteByIdsAndBackup(contentEntities);
+        this.articleService.dao().deleteByIdsAndBackup(extendEntities);
     }
 }

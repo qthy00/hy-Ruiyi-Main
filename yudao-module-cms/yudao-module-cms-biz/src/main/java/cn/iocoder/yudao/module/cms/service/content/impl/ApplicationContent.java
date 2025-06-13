@@ -118,6 +118,9 @@ public class ApplicationContent extends AbstractContent<CmsApplicationDO>{
     }
 
 
+
+
+
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
         if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {

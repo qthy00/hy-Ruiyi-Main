@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
@@ -24,6 +25,7 @@ import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -32,8 +34,10 @@ import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
@@ -92,6 +96,34 @@ public class QuestionContentType implements IContentType {
     }
 
     @Override
+    public List<IContent<?>> loadContentList(List<CmsContentDO> xContentList, AdminUserRespDTO operator) {
+        if (CollUtil.isEmpty(xContentList)) {
+            return Collections.emptyList();
+        }
+
+        List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
+        // 批量查询扩展表
+        List<CmsQuestionDO> questions = this.questionService.dao().lambdaQuery()
+                .in(CmsQuestionDO::getContentId, contentIds)
+                .list();
+
+        // 构建 contentId -> List<CmsQuestionDO> 映射，便于快速查找
+        Map<Long, List<CmsQuestionDO>> questionMap = questions.stream()
+                .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
+        // 封装结果
+        return xContentList.stream().map(content -> {
+            QuestionContent questionContent = new QuestionContent();
+            questionContent.setOperator(operator);
+            questionContent.setContentEntity(content);
+            questionContent.setExtendEntity(
+                    questionMap.getOrDefault(content.getId(), Collections.emptyList())
+            );
+            return questionContent;
+        }).collect(Collectors.toList());
+    }
+
+
+    @Override
     public IContent<?> readFrom(InputStream is) {
         CmsQuestionSaveDTO dto = JsonUtils.parseInputStream(is, CmsQuestionSaveDTO.class);
         return readFrom0(dto);
@@ -99,7 +131,7 @@ public class QuestionContentType implements IContentType {
 
     private QuestionContent readFrom0(CmsQuestionSaveDTO dto) {
         // 内容基础信息
-        CmsContentDO contentEntity = dto.convertToContentEntity(this.catalogService, this.contentService);
+        CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
         // 题目扩展信息
         List<CmsQuestionDO> questionList = dto.getQuestionList();
 
@@ -181,6 +213,25 @@ public class QuestionContentType implements IContentType {
                 .eq(BCmsQuestionDO::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
 
         this.questionService.deleteClassifications(contentId);
+    }
+
+    @Override
+    public void deleteBatch(List<IContent<?>> contentEntityList) {
+        String operatorUName = contentEntityList.getFirst().getOperatorUName();
+        // 提取主表实体
+        List<CmsContentDO> contentEntities = contentEntityList.stream()
+                .map(IContent::getContentEntity).toList();
+
+        // 提取扩展表实体，并安全转换为 CmsApplicationDO
+        List<Long> questionIds = contentEntityList.stream()
+                .filter(e -> e instanceof QuestionContent)
+                .map(e -> (QuestionContent) e)
+                .flatMap(qc -> qc.getExtendEntity().stream())
+                .map(CmsQuestionDO::getId)
+                .toList();
+
+        this.contentService.dao().deleteByIdsAndBackup(contentEntities);
+        this.questionService.dao().deleteByContentIdAndBackup(questionIds, operatorUName);
     }
 
 }

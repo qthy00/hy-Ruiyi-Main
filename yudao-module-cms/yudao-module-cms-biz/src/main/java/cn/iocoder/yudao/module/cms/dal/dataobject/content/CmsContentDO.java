@@ -4,6 +4,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseNoDelDO;
 import cn.iocoder.yudao.framework.mybatis.core.type.LongListTypeHandler;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -267,6 +268,8 @@ public class CmsContentDO extends BaseNoDelDO implements IBackupable<BCmsContent
      */
     private String prop4;
 
+    @TableField(exist = false)
+    private List<CmsClassificationsReqVO> classifications;
 
     public boolean isLock() {
         return YesOrNo.isYes(getIsLock());

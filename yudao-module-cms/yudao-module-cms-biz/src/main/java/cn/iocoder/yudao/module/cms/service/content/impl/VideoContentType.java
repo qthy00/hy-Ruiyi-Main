@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
@@ -12,6 +13,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsVideo;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dto.VideoAlbumDTO;
@@ -25,16 +27,20 @@ import cn.iocoder.yudao.module.cms.service.content.media.CmsVideoService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.springframework.stereotype.Component;
+import org.thymeleaf.expression.Ids;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
@@ -93,6 +99,34 @@ public class VideoContentType implements IContentType {
     }
 
     @Override
+    public List<IContent<?>> loadContentList(List<CmsContentDO> xContentList, AdminUserRespDTO operator) {
+        if (CollUtil.isEmpty(xContentList)) {
+            return Collections.emptyList();
+        }
+
+        List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
+        // 批量查询扩展表
+        List<CmsVideoDO> videos = this.videoService.dao().lambdaQuery()
+                .in(CmsVideoDO::getContentId, contentIds)
+                .list();
+
+        // 构建 contentId -> List<CmsVideoDO> 映射，便于快速查找
+        Map<Long, List<CmsVideoDO>> audioMap = videos.stream()
+                .collect(Collectors.groupingBy(CmsVideoDO::getContentId));
+        // 封装结果
+        return xContentList.stream().map(content -> {
+            VideoContent videoContent = new VideoContent();
+            videoContent.setOperator(operator);
+            videoContent.setContentEntity(content);
+            videoContent.setExtendEntity(
+                    audioMap.getOrDefault(content.getId(), Collections.emptyList())
+            );
+            return videoContent;
+        }).collect(Collectors.toList());
+    }
+
+
+    @Override
     public IContent<?> readFrom(InputStream is) {
         VideoAlbumDTO dto = JsonUtils.parseInputStream(is, VideoAlbumDTO.class);
         return readFrom0(dto);
@@ -100,7 +134,7 @@ public class VideoContentType implements IContentType {
 
     private VideoContent readFrom0(VideoAlbumDTO dto) {
         // 内容基础信息
-        CmsContentDO contentEntity = dto.convertToContentEntity(this.catalogService, this.contentService);
+        CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
         // 视频扩展信息
         List<CmsVideoDO> videoList = dto.getVideoList();
 
@@ -182,5 +216,24 @@ public class VideoContentType implements IContentType {
         this.videoService.dao().deleteBackups(new LambdaQueryWrapper<BCmsVideo>()
                 .eq(BCmsVideo::getContentId, contentId)
                 .eq(BCmsVideo::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
+    }
+
+    @Override
+    public void deleteBatch(List<IContent<?>> contentEntityList) {
+        String operatorUName = contentEntityList.getFirst().getOperatorUName();
+        // 提取主表实体
+        List<CmsContentDO> contentEntities = contentEntityList.stream()
+                .map(IContent::getContentEntity).toList();
+
+        // 提取扩展表实体，并安全转换为 CmsApplicationDO
+        List<Long> videoIds = contentEntityList.stream()
+                .filter(e -> e instanceof VideoContent)
+                .map(e -> (VideoContent) e)
+                .flatMap(qc -> qc.getExtendEntity().stream())
+                .map(CmsVideoDO::getId)
+                .toList();
+
+        this.contentService.dao().deleteByIdsAndBackup(contentEntities);
+        this.videoService.dao().deleteByContentIdAndBackup(videoIds, operatorUName);
     }
 }

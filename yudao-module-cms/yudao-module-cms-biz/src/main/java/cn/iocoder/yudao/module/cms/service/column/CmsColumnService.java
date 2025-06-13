@@ -4,6 +4,7 @@ import java.util.*;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
@@ -138,6 +139,7 @@ public interface CmsColumnService {
      * @param delta 变更数量
      */
     void changeContentCount(Long catalogId, int delta);
+    void changeContentCount(Set<Long> catalogIds, int delta);
     /**
      * 改变栏目显示状态
      *
@@ -198,9 +200,27 @@ public interface CmsColumnService {
 
     void deleteByQuery(LambdaQueryWrapper<CmsColumnDO> query);
 
-    void test();
+
 
     Map<Long, CmsColumnDO> getCatalogMap(Set<Long> allCategoryIds);
 
 
+    /**
+     * 处理栏目分类信息
+     *
+     * @param classifications 分类信息
+     * @param contentId 信息ID
+     * @param isUpdate 是否更新
+     */
+    void handleClassifications(List<CmsClassificationsReqVO> classifications, Long contentId, boolean isUpdate);
+
+    /**
+     * 获取分类信息的栏目ID列表
+     *
+     * @param contentId
+     * @return
+     */
+    Set<Long> getCategoryIdsByClassifications(Long contentId);
+
+    void test();
 }

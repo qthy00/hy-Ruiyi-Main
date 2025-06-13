@@ -12,9 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 /**
  * @author Lilia
@@ -61,6 +59,7 @@ public class ReplaceHotWord extends AbstractFunc {
             return text;
         }
         ArrayList<String> hotGroupCodes = getHotGroupCodes(args[1]);
+        Set<String> hotGroupCodeSet = new HashSet<>(hotGroupCodes);
         Long siteId = TemplateUtils.evalSiteId(Environment.getCurrentEnvironment());
 
         String replacementTemplate = null;
@@ -68,7 +67,7 @@ public class ReplaceHotWord extends AbstractFunc {
             replacementTemplate = ObjectUtils.toStr(args[2]);
         }
         return this.hotWordService.replaceHotWords(text, siteId.toString(),
-                hotGroupCodes.toArray(String[]::new), null, replacementTemplate);
+                hotGroupCodeSet, null, replacementTemplate);
     }
 
     private ArrayList<String> getHotGroupCodes(Object arg) throws TemplateModelException {

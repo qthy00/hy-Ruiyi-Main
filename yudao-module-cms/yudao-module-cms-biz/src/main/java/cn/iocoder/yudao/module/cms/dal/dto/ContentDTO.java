@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.dal.dto;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -33,6 +35,11 @@ public class ContentDTO implements InitByContent {
      * 操作类型
      */
     private String opType;
+
+    /**
+     * 信息分类信息
+     */
+    private List<CmsClassificationsReqVO> classifications;
 
     /**
      * 内容ID
@@ -260,6 +267,8 @@ public class ContentDTO implements InitByContent {
      */
     private String prop4;
 
+
+
     @Override
     public void setImages(List<String> images) {
         this.images = images;
@@ -285,7 +294,7 @@ public class ContentDTO implements InitByContent {
         this.tags = tags;
     }
 
-    public CmsContentDO convertToContentEntity(CmsColumnService catalogService, CmsContentService contentService) {
+    public CmsContentDO convertToContentEntity(CmsContentService contentService) {
         CmsContentDO contentEntity;
         if (ContentOpType.UPDATE.equals(this.getOpType())) {
             contentEntity = contentService.dao().getById(this.getId());
@@ -297,9 +306,7 @@ public class ContentDTO implements InitByContent {
             contentEntity.setId(IdUtils.getSnowflakeId());
         }
         BeanUtils.copyProperties(this, contentEntity);
-        // 所属站点
-        CmsColumnDO catalog = catalogService.getCatalog(this.getCatalogId());
-        contentEntity.setSiteId(catalog.getSiteId());
+        contentEntity.setSiteId(ServletUtils.getCurrentSite());
         contentEntity.setAttributes(ContentAttribute.convertInt(this.getAttributes()));
         contentEntity.setTags(ContentTagConvert.convertTagId(this.getTags()));
         // 发布通道配置

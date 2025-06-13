@@ -35,15 +35,28 @@ public class CmsAudioDAO extends BackupServiceImpl<CmsAudioMapper, CmsAudioDO, B
 
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteByContentIdAndBackup(Long contentId) {
+    public void deleteByContentIdAndBackup(Long contentId, String operator) {
         List<CmsAudioDO> entities = this.lambdaQuery()
                 .eq(CmsAudioDO::getContentId, contentId)
                 .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByContentIdAndBackup(List<Long> contentIds, String operator) {
+        List<CmsAudioDO> entities = this.lambdaQuery()
+                .in(CmsAudioDO::getContentId, contentIds)
+                .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+    private void deleteBatchAndBackup(String operator, List<CmsAudioDO> entities) {
         List<BCmsAudio> backupEntities = entities.stream()
                 .map(entity -> {
                     BCmsAudio backupEntity = BeanUtils.toBean(entity, BCmsAudio.class);
                     backupEntity.setBackupTime(LocalDateTime.now());
                     backupEntity.setBackupRemark(DataSourceEnum.BACKUP_REMARK_DELETE);
+                    backupEntity.setBackupBy(operator);
                     return backupEntity;
                 })
                 .toList();

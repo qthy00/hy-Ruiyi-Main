@@ -86,6 +86,18 @@ public class CmsArticleDAO extends BackupServiceImpl<CmsArticleMapper, CmsArticl
         List<CmsArticleDO> entities = this.lambdaQuery()
                 .eq(CmsArticleDO::getContentId, contentId)
                 .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByContentIdAndBackup(List<Long> contentIds, String operator) {
+        List<CmsArticleDO> entities = this.lambdaQuery()
+                .in(CmsArticleDO::getContentId, contentIds)
+                .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+    private void deleteBatchAndBackup(String operator, List<CmsArticleDO> entities) {
         List<BCmsArticle> backupEntities = entities.stream()
                 .map(entity -> {
                     BCmsArticle backupEntity = BeanUtils.toBean(entity, BCmsArticle.class);
@@ -101,4 +113,5 @@ public class CmsArticleDAO extends BackupServiceImpl<CmsArticleMapper, CmsArticl
         this.backupDAO.saveBatch(backupEntities);
         this.removeByIds(entities);
     }
+
 }

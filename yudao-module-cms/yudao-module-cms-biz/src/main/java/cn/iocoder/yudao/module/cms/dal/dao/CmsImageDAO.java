@@ -38,6 +38,20 @@ public class CmsImageDAO extends BackupServiceImpl<CmsImageMapper, CmsImageDO, B
         List<CmsImageDO> entities = this.lambdaQuery()
                 .eq(CmsImageDO::getContentId, contentId)
                 .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByContentIdAndBackup(List<Long> contentIds, String operator) {
+        List<CmsImageDO> entities = this.lambdaQuery()
+                .in(CmsImageDO::getContentId, contentIds)
+                .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+
+    private void deleteBatchAndBackup(String operator, List<CmsImageDO> entities) {
         List<BCmsImage> backupEntities = entities.stream()
                 .map(entity -> {
                     BCmsImage backupEntity = BeanUtils.toBean(entity, BCmsImage.class);
