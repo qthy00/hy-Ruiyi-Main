@@ -201,4 +201,6 @@ public interface CmsColumnService {
     void test();
 
     Map<Long, CmsColumnDO> getCatalogMap(Set<Long> allCategoryIds);
+
+
 }

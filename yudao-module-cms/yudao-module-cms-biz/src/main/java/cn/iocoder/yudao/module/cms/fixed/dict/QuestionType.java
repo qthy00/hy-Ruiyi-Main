@@ -5,7 +5,9 @@ import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -29,20 +31,24 @@ public class QuestionType extends FixedDictType {
     public static final String COMPOUND = "7";
     public static final String COMPOSITE = "8";
 
+    private static final Map<String, String> LABEL_MAP = new HashMap<>();
+    static {
+        LABEL_MAP.put(SINGLE, "单选题");
+        LABEL_MAP.put(MULTIPLE, "多选题");
+        LABEL_MAP.put(UNDEFINED, "不定项");
+        LABEL_MAP.put(JUDGMENT, "判断题");
+        LABEL_MAP.put(FILL_IN, "填空题");
+        LABEL_MAP.put(SHORT_ANSWER, "简答题");
+        LABEL_MAP.put(CASE, "案例题");
+        LABEL_MAP.put(COMPOUND, "论述题");
+        LABEL_MAP.put(COMPOSITE, "复合题");
+    }
 
     private static final DictDataApi dictDataApi = SpringUtils.getBean(DictDataApi.class);
 
     public QuestionType() {
         super(TYPE, "题目类型");
-        super.addDictData("单选题", SINGLE, 1);
-        super.addDictData("多选题", MULTIPLE, 2);
-        super.addDictData("不定项", UNDEFINED, 3);
-        super.addDictData("判断题", JUDGMENT, 4);
-        super.addDictData("填空题", FILL_IN, 5);
-        super.addDictData("简答题", SHORT_ANSWER, 6);
-        super.addDictData("案例题", CASE, 7);
-        super.addDictData("论述题", COMPOUND, 8);
-        super.addDictData("复合题", COMPOSITE, 9);
+        LABEL_MAP.forEach((value, label) -> super.addDictData(label, value, Integer.parseInt(value) + 1));
     }
 
     public static <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
@@ -51,7 +57,11 @@ public class QuestionType extends FixedDictType {
 
 
     public static String getLabel(Integer value) {
-        return dictDataApi.getDictDataLabel(TYPE, value);
+        String label = LABEL_MAP.getOrDefault(value.toString(), "未知类型");
+        if ("未知类型".equals(label)) {
+            label = dictDataApi.getDictDataLabel(TYPE, value);
+        }
+        return label;
     }
 }
 

@@ -53,10 +53,10 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
 
     @Override
     public void handleUncheckedBatch(CmsQuestionCheckDTO reqVO, Long siteId, AdminUserRespDTO user) {
-        int page = 1;
+        int count = 1;
         while (true) {
             Set<Long> archiveIds = new HashSet<>();
-            List<CmsExamQuestionUncheckedDO> batch = getUncheckedList(reqVO, page);
+            List<CmsExamQuestionUncheckedDO> batch = getUncheckedList(reqVO, count);
             if (CollUtil.isEmpty(batch)) {
                 break;
             }
@@ -85,17 +85,17 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
             }
 
             archiveBatch(new ArrayList<>(archiveIds));
-            page++;
+            count++;
         }
     }
 
-    private List<CmsExamQuestionUncheckedDO> getUncheckedList(CmsQuestionCheckDTO reqVO, int page) {
+    private List<CmsExamQuestionUncheckedDO> getUncheckedList(CmsQuestionCheckDTO reqVO, int count) {
         if ("all".equals(reqVO.getRange())) {
             CmsExamQuestionUncheckedPageReqVO pageReqVO = new CmsExamQuestionUncheckedPageReqVO();
-            pageReqVO.setPageNo(page);
-            pageReqVO.setPageSize(300);
+            pageReqVO.setPageNo(1);
+            pageReqVO.setPageSize(1000);
             return examQuestionUncheckedMapper.selectPage(pageReqVO).getList();
-        } else if (CollUtil.isNotEmpty(reqVO.getIds()) && page == 1) {
+        } else if (CollUtil.isNotEmpty(reqVO.getIds()) && count == 1) {
             return examQuestionUncheckedMapper.selectList(CmsExamQuestionUncheckedDO::getId, reqVO.getIds());
         }
         return List.of();

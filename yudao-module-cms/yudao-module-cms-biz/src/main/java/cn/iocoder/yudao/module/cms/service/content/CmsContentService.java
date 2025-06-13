@@ -145,4 +145,6 @@ public interface CmsContentService {
     void test(AdminUserRespDTO user);
 
     DeleteProgressVO getDeleteProgress(String taskId);
+
+    List<CmsClassificationsRespVO> getClassifications(Long contentId);
 }

@@ -5,12 +5,20 @@ import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.TagQuestionVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.fixed.dict.QuestionCreateType;
+import cn.iocoder.yudao.module.cms.fixed.dict.QuestionType;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.MemberFavoritePageReqVO;
@@ -27,6 +35,7 @@ import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
 import cn.iocoder.yudao.module.member.service.favorite.FavoriteService;
 import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +45,8 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
@@ -53,6 +63,8 @@ public class MemberContentApiController {
     private final FavoriteService memberFavoritesService;
 
     private final MemberLikeService memberLikeService;
+
+    private final CmsColumnService catalogService;
 
     private final CmsContentService contentService;
 
@@ -131,27 +143,77 @@ public class MemberContentApiController {
         Long memberId = getLoginUserId();
         reqVO.setUserId(memberId);
 
+        // Step 1: 查询收藏记录
         List<FavoriteDO> memberFavorites = this.memberFavoritesService
                 .getMemberFavorites(memberId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, reqVO.getOffset(), null);
-        List<Long> contentIds = memberFavorites.stream().map(FavoriteDO::getDataId).toList();
 
+        if (CollUtil.isEmpty(memberFavorites)) {
+            return success(PageResult.empty());
+        }
+
+        List<Long> contentIds = memberFavorites.stream().map(FavoriteDO::getDataId).toList();
+        // Step 2: 查询内容
         List<CmsContentDO> contents = this.contentService.dao().lambdaQuery()
                 .in(CmsContentDO::getId, contentIds)
                 .like(StringUtils.isNoneEmpty(reqVO.getContent()), CmsContentDO::getTitle, reqVO.getContent())
                 .eq(reqVO.getContentType() != null, CmsContentDO::getContentType, reqVO.getContentType())
                 .list();
 
-        contentIds = contents.stream().map(CmsContentDO::getId).toList();
-        if(QuestionContentType.ID.equals(reqVO.getContentType()) && CollUtil.isNotEmpty(contentIds)){
+        if (CollUtil.isEmpty(contents)) {
+            return success(PageResult.empty());
+        }
+
+        // Step 3: 题目内容处理
+        if(QuestionContentType.ID.equals(reqVO.getContentType())){
+            Map<Long, Long> contentToCatalogMap = contents.stream()
+                    .collect(Collectors.toMap(CmsContentDO::getId, CmsContentDO::getCatalogId));
+            List<Long> filteredContentIds = contents.stream().map(CmsContentDO::getId).toList();
+
             CmsQuestionPageReqVO request = new CmsQuestionPageReqVO()
-                .setContentIds(contentIds)
+                .setContentIds(filteredContentIds)
                 .setType(reqVO.getQuestionType())
                 .setSourceType(reqVO.getSourceType());
             request.setPageSize(reqVO.getLimit());
-            PageResult<CmsQuestionDO> questionList = questionService.getQuestionList(request);
-            return success(questionList);
+
+            PageResult<CmsQuestionDO> questionPage = questionService.getQuestionList(request);
+            List<CmsQuestionDO> questions = questionPage.getList();
+            if(CollUtil.isEmpty(questions)){
+                return success(PageResult.empty());
+            }
+
+            Map<Long, CmsQuestionDO> questionMap  = questions.stream()
+                    .collect(Collectors.toMap(CmsQuestionDO::getContentId, q -> q));
+            // Step 4: 获取题目对应的栏目
+            Set<Long> catalogIds = questions.stream()
+                    .map(q -> contentToCatalogMap.get(q.getContentId()))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+
+            Map<Long, String> catalogNameMap = new HashMap<>();
+            if (CollUtil.isNotEmpty(catalogIds)) {
+                List<CmsColumnDO> catalogs = catalogService.selectListByQuery(
+                        new LambdaQueryWrapperX<CmsColumnDO>().in(CmsColumnDO::getId, catalogIds)
+                );
+                Map<Long, String> idToName = catalogs.stream()
+                        .collect(Collectors.toMap(CmsColumnDO::getId, CmsColumnDO::getName));
+                for (CmsQuestionDO q : questions) {
+                    Long catalogId = contentToCatalogMap.get(q.getContentId());
+                    catalogNameMap.put(q.getContentId(), idToName.getOrDefault(catalogId, ""));
+                }
+            }
+            // Step 5: 构造结果 VO
+            List<TagQuestionVO> voList = BeanUtils.toBean(questions, TagQuestionVO.class);
+            voList.forEach(q -> {
+                CmsQuestionDO questionDO = questionMap.get(q.getContentId());
+                q.setType(QuestionType.getLabel(questionDO.getType()));
+                q.setSourceType(QuestionCreateType.getLabel(questionDO.getSourceType()));
+                q.setCategoryName(catalogNameMap.get(q.getContentId()));
+            });
+
+            return success(new PageResult<>(voList, questionPage.getTotal()));
         }
 
+        // Step 6: 非题目内容，直接返回内容
         return success(new PageResult<>(contents, (long) contentIds.size()));
     }
 

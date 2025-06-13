@@ -21,11 +21,12 @@ public interface CmsExamQuestionUncheckedMapper extends BaseMapperX<CmsExamQuest
 
     default PageResult<CmsExamQuestionUncheckedDO> selectPage(CmsExamQuestionUncheckedPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsExamQuestionUncheckedDO>()
+                .likeIfPresent(CmsExamQuestionUncheckedDO::getContent, reqVO.getContent())
                 .likeIfPresent(CmsExamQuestionUncheckedDO::getCatalog, reqVO.getCatalog())
                 .likeIfPresent(CmsExamQuestionUncheckedDO::getCategory, reqVO.getCategory())
-                .eqIfPresent(CmsExamQuestionUncheckedDO::getType, reqVO.getType())
-                .eqIfPresent(CmsExamQuestionUncheckedDO::getSource, reqVO.getSource())
-                .eqIfPresent(CmsExamQuestionUncheckedDO::getAnswerPoint, reqVO.getAnswerPoint())
+                .likeIfPresent(CmsExamQuestionUncheckedDO::getType, reqVO.getType())
+                .likeIfPresent(CmsExamQuestionUncheckedDO::getSource, reqVO.getSource())
+                .likeIfPresent(CmsExamQuestionUncheckedDO::getAnswerPoint, reqVO.getAnswerPoint())
                 .orderByDesc(CmsExamQuestionUncheckedDO::getId));
     }
 

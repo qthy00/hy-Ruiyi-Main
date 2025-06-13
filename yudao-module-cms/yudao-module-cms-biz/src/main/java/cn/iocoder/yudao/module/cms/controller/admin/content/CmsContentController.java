@@ -73,7 +73,6 @@ import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 @RequiredArgsConstructor
 public class CmsContentController {
 
-
     private final CmsSiteService siteService;
 
     private final CmsContentService contentService;
@@ -89,8 +88,6 @@ public class CmsContentController {
     private final CmsQuestionService questionService;
 
     private final ApplicationContext applicationContext;
-
-    private final AsyncTaskManager asyncTaskManager;
 
 
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
@@ -116,9 +113,6 @@ public class CmsContentController {
 
         // 事件扩展
         this.applicationContext.publishEvent(new AfterContentEditorInitEvent(this, vo));
-
-
-
 
         return success(vo);
     }
@@ -360,9 +354,6 @@ public class CmsContentController {
     }
 
 
-
-
-
     @PostMapping("/copy")
     @Operation(summary = "复制内容")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
@@ -373,6 +364,7 @@ public class CmsContentController {
         contentService.copy(reqVO);
         return success(true);
     }
+
 
     @PostMapping("/move")
     @Operation(summary = "转移内容")

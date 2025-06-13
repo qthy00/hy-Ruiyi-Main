@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
@@ -257,7 +258,7 @@ public class CmsContentServiceImpl implements CmsContentService {
 
         LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
                 .eq(CmsContentDO::getTitle, title)
-                .ne(contentId != null && contentId > 0, CmsContentDO::getId, contentId);
+                .ne(IdUtils.validate(contentId), CmsContentDO::getId, contentId);
 
         if (StringUtils.isNotEmpty(repeatTitleCheckType)) {
             if (RepeatTitleCheckProperty.CheckType_Site.equals(repeatTitleCheckType)) {
@@ -332,27 +333,25 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Transactional(rollbackFor = Exception.class)
     public void move(OpContentReqVO reqVO) {
         List<Long> contentIds = reqVO.getIds();
-        for (Long contentId : contentIds) {
-            CmsContentDO cmsContent = this.dao().getById(contentId);
-            if (Objects.isNull(cmsContent)) {
-                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
-            }
-            CmsColumnDO catalog = this.catalogService.getCatalog(reqVO.getCatalogId());
-            if (Objects.isNull(catalog)) {
-                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
-            }
-            moveContent(cmsContent, catalog, reqVO.getOperator());
+        if(contentIds.isEmpty()) return;
+        CmsColumnDO catalog = this.catalogService.getCatalog(reqVO.getCatalogId());
+        if (Objects.isNull(catalog)) {
+            throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", reqVO.getCatalogId());
+        }
+        List<CmsContentDO> list = contentMapper.selectList(CmsContentDO::getId, contentIds);
+        for (CmsContentDO content : list) {
+            moveContent(content, catalog, reqVO.getOperator());
         }
     }
 
     @Override
     public void moveContent(CmsContentDO cmsContent, CmsColumnDO toCatalog, AdminUserRespDTO operator) {
         if (cmsContent.getCatalogId().equals(toCatalog.getId())) {
-            log.warn("Cannot move content to source catalog!");
+            log.warn("不能向源栏目移动!");
             return;
         }
         if (!toCatalog.getCatalogType().equals(CatalogType_Common.ID)) {
-            log.warn("Cannot move content to catalog which type is not common!");
+            log.warn("不能向非Common类型的栏目移动!");
             return;
         }
         IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
@@ -557,48 +556,71 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public void test(AdminUserRespDTO user) {
 
-        List<CmsContentDO> list = contentMapper.getUnclassification();
+        List<CmsContentDO> list = contentMapper.selectList(
+                new LambdaQueryWrapperX<CmsContentDO>()
+                        .ne(CmsContentDO::getContentType, "question")
+        );
+        Set<Long> catalogIds = list.stream().map(CmsContentDO::getCatalogId).collect(Collectors.toSet());
+        Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
 
-        List<Long> ids = list.stream().map(CmsContentDO::getId).toList();
-        List<CmsQuestionDO> questionList = questionService.dao().list(
-                new LambdaQueryWrapper<CmsQuestionDO>()
-                .in(CmsQuestionDO::getContentId, ids));
-
-
-
-        int total = list.size();
-        System.out.println("总共有" + total + "条数据");
-
-        int total2 = questionList.size();
-        System.out.println("总共有" + total2 + "条数据");
-
-
-        Map<Long, List<CmsQuestionDO>> groupedList = questionList.stream()
-                .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
-
-        groupedList.forEach((contentId, examList) -> {
-            if (examList.size() > 1) {
-                System.out.println("找到复合题");
-                //CmsQuestionDO question = examList.getFirst();
-                //List<CmsExamDO> exams = examMapper.selectCustom(question.getParentQuestion(),  question.getParentSonType());
-                //
-                //    CmsExamDO examDO = exams.getFirst();
-                //    List<CmsClassificationsReqVO> classifications = examMapper.getClassifications(examDO.getId(), "cms_info_exam");
-                //    questionService.insertClassifications(classifications, question.getContentId(), 1L);
-
+        List<CmsQuestionAssignDO> batch  = new ArrayList<>();
+        list.forEach(c -> {
+            CmsColumnDO catalog = catalogMap.get(c.getCatalogId());
+            if(catalog != null) {
+                CmsQuestionAssignDO questionAssign = new CmsQuestionAssignDO();
+                questionAssign.setInfoId(c.getId());
+                questionAssign.setCategoryId(c.getCatalogId());
+                questionAssign.setCategoryName(catalog.getName());
+                batch.add(questionAssign);
             }else{
-                System.out.println("找到一个 ID："+ examList.getFirst().getId());
-                CmsQuestionDO question = examList.getFirst();
-                List<CmsExamDO> exams = examMapper.selectCustom(question.getContent(),  question.getType());
-
-
-                    CmsExamDO examDO = exams.getFirst();
-                    List<CmsClassificationsReqVO> classifications = examMapper.getClassifications(examDO.getId(), "cms_info_exam");
-                    questionService.insertClassifications(classifications, question.getContentId(), 1L);
-
+                System.out.println("没有找到栏目: " + c.getCatalogId() + "，信息Id：" + c.getId());
             }
 
         });
+
+        System.out.println("批量插入" + batch.size());
+        questionAssignMapper.insertBatch(batch);
+
+        //List<Long> ids = list.stream().map(CmsContentDO::getId).toList();
+        //List<CmsQuestionDO> questionList = questionService.dao().list(
+        //        new LambdaQueryWrapper<CmsQuestionDO>()
+        //        .in(CmsQuestionDO::getContentId, ids));
+        //
+        //
+        //
+        //int total = list.size();
+        //System.out.println("总共有" + total + "条数据");
+        //
+        //int total2 = questionList.size();
+        //System.out.println("总共有" + total2 + "条数据");
+        //
+        //
+        //Map<Long, List<CmsQuestionDO>> groupedList = questionList.stream()
+        //        .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
+        //
+        //groupedList.forEach((contentId, examList) -> {
+        //    if (examList.size() > 1) {
+        //        System.out.println("找到复合题");
+        //        //CmsQuestionDO question = examList.getFirst();
+        //        //List<CmsExamDO> exams = examMapper.selectCustom(question.getParentQuestion(),  question.getParentSonType());
+        //        //
+        //        //    CmsExamDO examDO = exams.getFirst();
+        //        //    List<CmsClassificationsReqVO> classifications = examMapper.getClassifications(examDO.getId(), "cms_info_exam");
+        //        //    questionService.insertClassifications(classifications, question.getContentId(), 1L);
+        //
+        //    }else{
+        //        System.out.println("找到一个 ID："+ examList.getFirst().getId());
+        //        CmsQuestionDO question = examList.getFirst();
+        //        List<CmsExamDO> exams = examMapper.selectCustom(question.getContent(),  question.getType());
+        //
+        //
+        //            CmsExamDO examDO = exams.getFirst();
+        //            List<CmsClassificationsReqVO> classifications = examMapper.getClassifications(examDO.getId(), "cms_info_exam");
+        //            questionService.insertClassifications(classifications, question.getContentId(), 1L);
+        //
+        //    }
+        //
+        //});
 
 
 
@@ -735,6 +757,16 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public DeleteProgressVO getDeleteProgress(String taskId) {
         return progressMap.getOrDefault(taskId, new DeleteProgressVO());
+    }
+
+    @Override
+    public List<CmsClassificationsRespVO> getClassifications(Long contentId) {
+        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, contentId);
+
+        return list.stream().map(c -> new CmsClassificationsRespVO()
+                .setCategoryId(c.getCategoryId())
+                .setCategoryName(c.getCategoryName()))
+                .toList();
     }
 
 

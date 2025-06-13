@@ -23,16 +23,6 @@ public class ContentVO implements InitByContent {
     private Long id;
 
     /**
-     * 栏目ID
-     */
-    private Long catalogId;
-
-    /**
-     * 栏目名称
-     */
-    private String catalogName;
-
-    /**
      * 内容类型
      */
     private String contentType;
@@ -260,6 +250,11 @@ public class ContentVO implements InitByContent {
      * 自定义参数
      */
     private Map<String, Object> params;
+
+    /**
+     * 栏目归属
+     */
+    private List<CmsClassificationsRespVO> classifications;
 
     @Override
     public void setImages(List<String> images) {

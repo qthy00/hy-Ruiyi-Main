@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.listener;
 
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -20,9 +21,8 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -92,11 +92,20 @@ public class ModelEventListener {
 	@EventListener
 	public void afterContentEditorInit(AfterContentEditorInitEvent event) {
 		ContentVO vo = event.getContentVO();
-		CmsColumnDO catalog = this.catalogService.getCatalog(vo.getCatalogId());
-		String modelId = ContentExtendModelProperty.getValue(catalog.getConfigProps());
-		if (NumberUtils.isDigits(modelId)) {
-			vo.getCatalogConfigProps().put(ContentExtendModelProperty.ID, modelId);
-		}
+		List<CmsClassificationsRespVO> classifications = vo.getClassifications();
+		Set<Long> catalogIds = classifications.stream()
+				.map(CmsClassificationsRespVO::getCategoryId).collect(Collectors.toSet());
+
+		Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
+		Set<Long> modelIds = new HashSet<>();
+
+		catalogMap.values().forEach(catalog -> {
+			String modelId = ContentExtendModelProperty.getValue(catalog.getConfigProps());
+			if (NumberUtils.isDigits(modelId)) {
+				modelIds.add(Long.valueOf(modelId));
+			}
+		});
+		vo.getCatalogConfigProps().put(ContentExtendModelProperty.ID, modelIds);
 	}
 
 

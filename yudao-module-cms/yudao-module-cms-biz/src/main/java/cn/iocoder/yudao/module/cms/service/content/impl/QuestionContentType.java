@@ -33,6 +33,7 @@ import org.springframework.stereotype.Component;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
@@ -111,47 +112,34 @@ public class QuestionContentType implements IContentType {
 
     @Override
     public ContentVO initEditor(Long catalogId, Long contentId) {
-        CmsColumnDO catalog;
         CmsQuestionVO vo;
         List<CmsClassificationsRespVO> subjectList = new ArrayList<>();
-        if (IdUtils.validate(contentId)) {
+        Map<String, Map<String, Object>> props = null;
 
+        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
+        if (catalog == null) {
+            throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
+        }
+
+        if (IdUtils.validate(contentId)) {
             CmsContentDO contentEntity = this.contentService.dao().getById(contentId);
             if (contentEntity == null) {
                 throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
             }
-            catalog = this.catalogService.getCatalog(contentEntity.getCatalogId());
-            if (catalog == null) {
-                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", contentEntity.getCatalogId());
-            }
-
             List<CmsQuestionDO> list = this.questionService.dao().lambdaQuery()
                     .eq(CmsQuestionDO::getContentId, contentId)
                     .orderByAsc(CmsQuestionDO::getParentSonOrder)
                     .list();
             vo = CmsQuestionVO.newInstance(contentEntity, list);
-            // 发布通道模板数据
-            List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
-                    CmsPublishPipeProp.PublishPipePropUseType.Content, contentEntity.getPublishPipeProps());
-            vo.setPublishPipeProps(publishPipeProps);
-
+            props = contentEntity.getPublishPipeProps();
             subjectList = questionService.getClassifications(contentId);
         } else {
-            catalog = this.catalogService.getCatalog(catalogId);
-            if (catalog == null) {
-                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
-            }
             vo = new CmsQuestionVO();
             vo.setId(IdUtils.getSnowflakeId());
-            vo.setCatalogId(catalog.getId());
             vo.setContentType(ID);
             // 发布通道初始数据
             List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(catalog.getSiteId());
             vo.setPublishPipe(publishPipes.stream().map(CmsPublishPipeDO::getCode).toArray(String[]::new));
-            // 发布通道模板数据
-            List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
-                    CmsPublishPipeProp.PublishPipePropUseType.Content, null);
-            vo.setPublishPipeProps(publishPipeProps);
 
             CmsColumnSubjectTreeVO subjectInfo = catalogService.getSubjectInfo(catalogId);
             CmsClassificationsRespVO subject = new CmsClassificationsRespVO()
@@ -160,8 +148,11 @@ public class QuestionContentType implements IContentType {
                     .setSubjectTree(subjectInfo.getSubjectTree());
             subjectList.add(subject);
         }
+        // 发布通道模板数据
+        List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
+                CmsPublishPipeProp.PublishPipePropUseType.Content, props);
+        vo.setPublishPipeProps(publishPipeProps);
         vo.setClassifications(subjectList);
-        vo.setCatalogName(catalog.getName());
         return vo;
     }
 

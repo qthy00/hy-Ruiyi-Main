@@ -322,7 +322,6 @@ public abstract class AbstractContent<T> implements IContent<T> {
                 this.getContentEntity().getTitle())) {
             throw exception(CONTENT_TITLE_REPEATED);
         }
-        // TODO 校验权限，需要同时拥有目标栏目的新建权限和源栏目的转移权限
         CmsColumnDO fromCatalog = this.getCatalogService().getCatalog(content.getCatalogId());
         // 重置内容信息
         content.setSiteId(toCatalog.getSiteId());
@@ -340,6 +339,10 @@ public abstract class AbstractContent<T> implements IContent<T> {
         this.getCatalogService().changeContentCount(toCatalog.getId(), 1);
         // 源栏目内容数量-1
         this.getCatalogService().changeContentCount(fromCatalog.getId(), -1);
+        // 如果内容类型是题目，更新题目分配表
+        if(content.getContentType().equals(QuestionContentType.ID) ){
+
+        }
     }
 
     @Override

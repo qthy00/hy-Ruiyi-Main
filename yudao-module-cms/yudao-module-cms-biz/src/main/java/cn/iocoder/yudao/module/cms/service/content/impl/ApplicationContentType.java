@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.application.ApplicationVO;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
@@ -33,7 +34,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -123,45 +126,44 @@ public class ApplicationContentType implements IContentType {
 
     @Override
     public ContentVO initEditor(Long catalogId, Long contentId) {
-        CmsColumnDO catalog;
         ApplicationVO vo;
-        if (IdUtils.validate(contentId)) {
 
+        List<CmsClassificationsRespVO> classifications = new ArrayList<>();
+        Map<String, Map<String, Object>> props = null;
+
+        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
+        if (catalog == null) {
+            throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
+        }
+
+        if (IdUtils.validate(contentId)) {
             CmsContentDO contentEntity = this.contentService.dao().getById(contentId);
             if(contentEntity == null){
                 throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
             }
-            catalog = this.catalogService.getCatalog(contentEntity.getCatalogId());
-            if (catalog == null) {
-                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", contentEntity.getCatalogId());
-            }
             CmsApplicationDO extendEntity = this.applicationService.dao().getById(contentId);
-
             vo = ApplicationVO.newInstance(contentEntity, extendEntity);
-            // 发布通道模板数据
-            List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
-                    CmsPublishPipeProp.PublishPipePropUseType.Content, contentEntity.getPublishPipeProps());
-            vo.setPublishPipeProps(publishPipeProps);
+            props = contentEntity.getPublishPipeProps();
+            classifications = this.contentService.getClassifications(contentId);
         } else {
-            catalog = this.catalogService.getCatalog(catalogId);
-            if (catalog == null) {
-                throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", catalogId);
-            }
             vo = new ApplicationVO();
             vo.setId(IdUtils.getSnowflakeId());
-            vo.setCatalogId(catalog.getId());
             vo.setContentType(ID);
             CmsSiteDO site = siteService.getSite(catalog.getSiteId());
             vo.setDownloadRemoteImage(DownloadRemoteImage.getValue(site.getConfigProps()));
             // 发布通道初始数据
             List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(catalog.getSiteId());
             vo.setPublishPipe(publishPipes.stream().map(CmsPublishPipeDO::getCode).toArray(String[]::new));
-            // 发布通道模板数据
-            List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
-                    CmsPublishPipeProp.PublishPipePropUseType.Content, null);
-            vo.setPublishPipeProps(publishPipeProps);
+            CmsClassificationsRespVO classification = new CmsClassificationsRespVO()
+                    .setCategoryId(catalog.getId())
+                    .setCategoryName(catalog.getName());
+            classifications.add(classification);
         }
-        vo.setCatalogName(catalog.getName());
+        // 发布通道模板数据
+        List<CmsPublishPipePropVO> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
+                CmsPublishPipeProp.PublishPipePropUseType.Content, props);
+        vo.setPublishPipeProps(publishPipeProps);
+        vo.setClassifications(classifications);
         return vo;
     }
 

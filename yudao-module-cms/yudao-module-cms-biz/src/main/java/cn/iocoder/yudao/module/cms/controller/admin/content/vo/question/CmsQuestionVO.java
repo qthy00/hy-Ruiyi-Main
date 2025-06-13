@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo.question;
 
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
@@ -16,9 +15,6 @@ import java.util.List;
 public class CmsQuestionVO extends ContentVO {
 
     private List<CmsQuestionDO> questionList;
-
-    @Schema(description = "栏目科目信息")
-    private List<CmsClassificationsRespVO> classifications;
 
     public static CmsQuestionVO newInstance(CmsContentDO content, List<CmsQuestionDO> questionList) {
         CmsQuestionVO vo = new CmsQuestionVO();

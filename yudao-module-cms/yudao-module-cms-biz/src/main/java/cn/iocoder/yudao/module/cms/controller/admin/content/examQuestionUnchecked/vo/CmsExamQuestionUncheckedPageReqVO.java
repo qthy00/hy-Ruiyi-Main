@@ -10,6 +10,9 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 @ToString(callSuper = true)
 public class CmsExamQuestionUncheckedPageReqVO extends PageParam {
 
+    @Schema(description = "题目")
+    private String content;
+
     @Schema(description = "列表栏目(大类目)")
     private String catalog;
 
