@@ -3,7 +3,9 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.application.ApplicationVO;
@@ -11,11 +13,13 @@ import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPip
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.BCmsApplicationDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dto.ApplicationDTO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -32,7 +36,6 @@ import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -67,6 +70,9 @@ public class ApplicationContentType implements IContentType {
 
     private final CmsContentService contentService;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
+
     @Override
     public String getId() {
         return ID;
@@ -89,6 +95,10 @@ public class ApplicationContentType implements IContentType {
 
     @Override
     public IContent<?> loadContent(CmsContentDO xContent) {
+        List<CmsQuestionAssignDO> classifications = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, xContent.getId());
+        xContent.setClassifications(BeanUtils.toBean(classifications, CmsClassificationsReqVO.class));
+
         ApplicationContent applicationContent = new ApplicationContent();
         applicationContent.setContentEntity(xContent);
         CmsApplicationDO application = this.applicationService.dao().getById(xContent.getId());
@@ -103,23 +113,29 @@ public class ApplicationContentType implements IContentType {
         }
 
         List<Long> ids = xContentList.stream().map(CmsContentDO::getId).toList();
-        List<CmsApplicationDO> applications = this.applicationService.dao().listByIds(ids);
-        // 构建 ID -> Application 映射，便于快速查找
-        Map<Long, CmsApplicationDO> appMap = applications.stream()
+        // 查询栏目分类信息，并按内容ID分组
+        Map<Long, List<CmsQuestionAssignDO>> classificationMap = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, ids)
+                .stream()
+                .collect(Collectors.groupingBy(CmsQuestionAssignDO::getInfoId));
+
+        // 查询扩展应用数据并构建映射
+        Map<Long, CmsApplicationDO> appMap = applicationService.dao()
+                .listByIds(ids)
+                .stream()
                 .collect(Collectors.toMap(CmsApplicationDO::getContentId, Function.identity()));
 
-        List<IContent<?>> list = new ArrayList<>();
-        for (CmsContentDO content : xContentList) {
-            CmsApplicationDO app = appMap.get(content.getId());
-            ApplicationContent content0 = new ApplicationContent();
-            content0.setOperator(operator);
-            content0.setContentEntity(content);
-            if (app != null) {
-                content0.setExtendEntity(app);
-            }
-            list.add(content0);
-        }
-        return list;
+        // 构建结果列表
+        return xContentList.stream().map(content -> {
+            List<CmsQuestionAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
+            content.setClassifications(BeanUtils.toBean(assigns, CmsClassificationsReqVO.class));
+
+            ApplicationContent contentWrapper = new ApplicationContent();
+            contentWrapper.setOperator(operator);
+            contentWrapper.setContentEntity(content);
+            contentWrapper.setExtendEntity(appMap.get(content.getId())); // 可能为 null，无需判断
+            return contentWrapper;
+        }).collect(Collectors.toList());
     }
 
     @Override
@@ -199,7 +215,8 @@ public class ApplicationContentType implements IContentType {
         this.contentService.dao().recover(backupContent);
 
         if (!YesOrNo.isYes(backupContent.getLinkFlag()) && !ContentCopyType.isMapping(backupContent.getCopyType())) {
-            BCmsApplicationDO backupArticle = this.applicationService.dao().getOneBackup(new LambdaQueryWrapper<BCmsApplicationDO>()
+            BCmsApplicationDO backupArticle = this.applicationService.dao()
+                    .getOneBackup(new LambdaQueryWrapper<BCmsApplicationDO>()
                     .eq(BCmsApplicationDO::getContentId, backupContent.getId())
                     .eq(BCmsApplicationDO::getBackupRemark, DataSourceEnum.BACKUP_REMARK_DELETE));
             this.applicationService.dao().recover(backupArticle);

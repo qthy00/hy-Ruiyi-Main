@@ -8,15 +8,21 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Catalog;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * @author Lilia
  * @Description
  * @date 2025/2/17 23:51
  **/
+@Slf4j
 public class CatalogUtils {
     /**
      * 栏目父级ID分隔符
@@ -44,6 +50,23 @@ public class CatalogUtils {
 
     public static String getCatalogAncestors(CmsColumnDO parent, Long catalogId) {
         return getCatalogAncestors(Objects.isNull(parent) ? null : parent.getParentList(), catalogId);
+    }
+
+    public static Set<Long> parseAncestorIds(Collection<String> parentListStrs) {
+        return parentListStrs.stream()
+                .filter(StringUtils::isNotBlank)
+                .flatMap(str -> Arrays.stream(str.split(CatalogUtils.ANCESTORS_SPLITTER)))
+                .filter(StringUtils::isNotBlank)
+                .map(idStr -> {
+                    try {
+                        return Long.valueOf(idStr);
+                    } catch (NumberFormatException e) {
+                        log.error("[parseAncestorIds] catalogId({}) 格式错误", idStr, e);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
     }
 
     /**

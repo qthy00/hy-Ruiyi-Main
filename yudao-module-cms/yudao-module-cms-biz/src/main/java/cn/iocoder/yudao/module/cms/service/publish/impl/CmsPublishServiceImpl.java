@@ -1,13 +1,18 @@
 package cn.iocoder.yudao.module.cms.service.publish.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.collection.MapUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 
+import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.module.cms.controller.admin.staticize.vo.PublishContentQueryParam;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentPublishEvent;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
@@ -45,6 +50,7 @@ import cn.iocoder.yudao.module.staticize.StaticizeService;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import freemarker.template.TemplateException;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +66,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
@@ -111,7 +119,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         TemplateUtils.initGlobalVariables(site, context);
         Map<String, String> params = requestData.getParams();
         context.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
-        if(context.isPreview()){
+        if (context.isPreview()) {
             context.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
             context.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
         }
@@ -132,12 +140,11 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     public void publishSiteIndex(CmsSiteDO site) {
         // 发布所有通道页面
         List<CmsPublishPipeDO> publishPipes = publishPipeService.getPublishPipeList(site.getId());
-        if(publishPipes.isEmpty()){
+        if (publishPipes.isEmpty()) {
             throw exception(PUBLISH_PIPE_NOT_AVAILABLE);
         }
         asyncPublishSite(site);
     }
-
 
 
     @Override
@@ -150,8 +157,12 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
                 templateService.clearSiteAllTemplateStaticContentCache(site.getId(), site.getPath());
 
                 List<CmsColumnDO> catalogList = catalogService.selectListBySiteId(site.getId());
+                Set<Long> catalogIds = catalogList.stream().map(CmsColumnDO::getId).collect(Collectors.toSet());
                 // 发布内容
-                publishAllContent(catalogList, contentStatus);
+                publishContentByQuery(PublishContentQueryParam.builder()
+                        .catalogIds(catalogIds)
+                        .status(contentStatus)
+                        .build());
                 // 发布栏目
                 publishAllCatalogs(catalogList);
                 // 发布站点
@@ -232,35 +243,48 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     }
 
     @Override
-    public AsyncTask publishCatalog(List<Long> CatalogIds, boolean publishChild, boolean publishDetail,
+    public AsyncTask publishCatalog(Set<Long> catalogIds, boolean publishChild, boolean publishDetail,
                                     final String publishStatus) {
-        List<CmsColumnDO> columnList = catalogService.selectListByQuery(new LambdaQueryWrapper<CmsColumnDO>()
-                .in(CmsColumnDO::getId, CatalogIds));
-        if(columnList.isEmpty()){
+        Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
+        if (MapUtil.isEmpty(catalogMap)) {
             throw exception(COLUMN_MANAGER_NOT_EXISTS);
         }
-        CmsColumnDO first = columnList.getFirst();
+        List<CmsColumnDO> catalogList = new ArrayList<>(catalogMap.values());
+        CmsColumnDO first = catalogList.getFirst();
         Long siteId = first.getSiteId();
         List<CmsPublishPipeDO> publishPipes = publishPipeService.getPublishPipeList(siteId);
-        if(publishPipes.isEmpty()){
+        if (publishPipes.isEmpty()) {
             throw exception(PUBLISH_PIPE_NOT_AVAILABLE);
         }
-        
+
         AsyncTask asyncTask = new AsyncTask() {
 
             @Override
             public void run0() throws InterruptedException {
-                Set<CmsColumnDO> allCatalogs = collectAllCatalogs(columnList, publishChild);
+                setProgressInfo(5, "开始收集栏目");
+
+                Set<CmsColumnDO> allCatalogs = collectAllCatalogs(catalogList, publishChild);
                 List<CmsColumnDO> allCatalogList = new ArrayList<>(allCatalogs);
+                Set<Long> allCatalogIds = allCatalogs.stream().map(CmsColumnDO::getId).collect(Collectors.toSet());
+
+                int totalSteps = publishDetail ? 3 : 2;
+                int step = 1;
+
                 // 先发布内容
                 if (publishDetail) {
-                    publishAllContent(allCatalogList, publishStatus);
+                    setProgressInfo(getPercentage(step++, totalSteps), "开始发布内容");
+                    publishContentByQuery(PublishContentQueryParam.builder()
+                            .catalogIds(allCatalogIds)
+                            .status(publishStatus)
+                            .build());
                 }
                 // 再发布栏目
+                setProgressInfo(getPercentage(step++, totalSteps), "开始发布栏目");
                 publishAllCatalogs(allCatalogList);
                 // 发布站点
-                setPercent(99);
+                setProgressInfo(getPercentage(step, totalSteps), "开始发布站点");
                 asyncPublishSite(siteService.getSite(siteId));
+
                 setProgressInfo(100, "发布完成");
             }
         };
@@ -272,6 +296,9 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         return asyncTask;
     }
 
+    private int getPercentage(int step, int totalSteps) {
+        return (int) Math.round(100.0 * step / totalSteps);
+    }
 
     private Set<CmsColumnDO> collectAllCatalogs(List<CmsColumnDO> baseCatalogs, boolean includeChildren) {
         Set<CmsColumnDO> result = new HashSet<>(baseCatalogs);
@@ -287,25 +314,6 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             result.addAll(children);
         }
         return result;
-    }
-
-    private void publishAllContent(List<CmsColumnDO> catalogs, String status) throws InterruptedException {
-        for (CmsColumnDO catalog : catalogs) {
-            LambdaQueryWrapper<CmsContentDO> query = new LambdaQueryWrapper<CmsContentDO>()
-                    .eq(CmsContentDO::getCatalogId, catalog.getId())
-                    .eq(CmsContentDO::getStatus, status)
-                    .ne(CmsContentDO::getLinkFlag, YesOrNo.YES);
-
-            long total = contentService.dao().lambdaQuery()
-                    .eq(CmsContentDO::getCatalogId, catalog.getId())
-                    .eq(CmsContentDO::getStatus, status)
-                    .ne(CmsContentDO::getLinkFlag, YesOrNo.YES)
-                    .count();
-
-            if (total > 0) {
-                publishContentByPagedQuery(query, total, catalog.getName());
-            }
-        }
     }
 
     private void publishAllCatalogs(List<CmsColumnDO> catalogs) throws InterruptedException {
@@ -354,8 +362,8 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         // 查找模板
         final String detailTemplate = getDetailTemplate(site, catalog, content, requestData.getPublishPipeCode());
         File templateFile = templateService.findTemplateFile(site, detailTemplate, requestData.getPublishPipeCode());
-        
-        if(Objects.isNull(templateFile) || !templateFile.exists()){
+
+        if (Objects.isNull(templateFile) || !templateFile.exists()) {
             return "模板文件不存在";
         }
         long s = System.currentTimeMillis();
@@ -369,7 +377,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             // init template data mode
             TemplateUtils.initGlobalVariables(site, templateContext);
             Map<String, String> params = requestData.getParams();
-            if(templateContext.isPreview()){
+            if (templateContext.isPreview()) {
                 templateContext.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
                 templateContext.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
             }
@@ -403,9 +411,13 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
                 TenantContextHolder.setTenantId(tenantId);
                 try {
                     if (CollUtil.isEmpty(contentIds)) {
-                        publishByQuery(types, status, siteId);
+                        publishContentByQuery(PublishContentQueryParam.builder()
+                                .contentTypes(types)
+                                .siteId(siteId)
+                                .status(status)
+                                .build());
                     } else {
-                        publishByIds(contentIds);
+                        publishContentByIds(contentIds);
                     }
                     setProgressInfo(100, "发布完成");
                 } catch (Exception e) {
@@ -421,51 +433,51 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         asyncTaskManager.execute(asyncTask);
         return asyncTask;
 
-    };
+    }
 
-    private void publishByQuery(List<String> types, String status, Long siteId) throws InterruptedException {
-        LambdaQueryWrapper<CmsContentDO> query = new LambdaQueryWrapper<CmsContentDO>()
-                .eq(CmsContentDO::getSiteId, siteId)
-                .eq(CmsContentDO::getStatus, status)
-                .in(CmsContentDO::getContentType, types)
-                .ne(CmsContentDO::getLinkFlag, YesOrNo.YES);
+    private void publishContentByQuery(PublishContentQueryParam param) throws InterruptedException {
+        MPJLambdaWrapper<CmsContentDO> query = new MPJLambdaWrapper<CmsContentDO>()
+                .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                .eqIfExists(CmsContentDO::getSiteId, param.getSiteId())
+                .in(CollUtil.isNotEmpty(param.getContentTypes()), CmsContentDO::getContentType, param.getContentTypes())
+                .in(CollUtil.isNotEmpty(param.getCatalogIds()), CmsQuestionAssignDO::getCategoryId, param.getCatalogIds())
+                .eqIfExists(CmsContentDO::getStatus, param.getStatus())
+                .ne(CmsContentDO::getLinkFlag, YesOrNo.YES); // 默认排除链接内容
 
-        long total = contentService.dao().lambdaQuery()
-                .eq(CmsContentDO::getSiteId, siteId)
-                .eq(CmsContentDO::getStatus, status)
-                .in(CmsContentDO::getContentType, types)
-                .ne(CmsContentDO::getLinkFlag, YesOrNo.YES)
-                .count();
-
+        long total = contentService.getContentCountByQuery(query);
         if (total > 0) {
-            publishContentByPagedQuery(query, total, "");
+            publishContentByPagedQuery(query, total);
         }
     }
 
-    private void publishByIds(List<Long> contentIds) throws InterruptedException {
+    private void publishContentByIds(List<Long> contentIds) throws InterruptedException {
         List<CmsContentDO> list = contentService.dao().listByIds(contentIds);
         if (CollUtil.isEmpty(list)) return;
 
+
         Set<Long> catalogIds = new HashSet<>();
+        int count = 1;
+        int total = list.size();
         for (CmsContentDO cmsContent : list) {
             IContentType contentType = ContentCoreUtils.getContentType(cmsContent.getContentType());
             IContent<?> content = contentType.loadContent(cmsContent);
 
-            catalogIds.add(cmsContent.getCatalogId());
+            String INFO_STRING = "正在发布内容：[%s/%s]";
+            setTaskProgressInfo((count * 100 / total), String.format(INFO_STRING, count, total));
+
+            catalogIds.addAll(content.getCatalogIds());
             if (content.publish()) {
                 Long tenantId = TenantContextHolder.getTenantId();
                 SpringUtil.publishEvent(new AfterContentPublishEvent(contentType, content, tenantId));
             }
-
             checkInterrupt();
+            count++;
         }
 
         // 发布栏目及其父级栏目
-        Map<Long, CmsColumnDO> catalogMap = new HashMap<>();
-        for (Long catalogId : catalogIds) {
-            CmsColumnDO catalog = catalogService.getCatalog(catalogId);
+        Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
+        for (CmsColumnDO catalog : catalogMap.values()) {
             if (catalog == null) continue;
-            catalogMap.put(catalog.getId(), catalog);
 
             long parentId = catalog.getParentId();
             while (parentId > 0) {
@@ -477,9 +489,17 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         }
 
         // 发布栏目
-        catalogMap.values().forEach(this::asyncPublishCatalog);
+        AtomicInteger finalCount = new AtomicInteger(1);
+        int finalTotal = catalogMap.size() + list.size() + 1;
+        catalogMap.values().forEach(catalog -> {
+            String INFO_STRING = "正在发布栏目：[%s/%s]";
+            setTaskProgressInfo((finalCount.get() * 100 / finalTotal), String.format(INFO_STRING, finalCount, finalTotal));
+            asyncPublishCatalog(catalog);
+            finalCount.getAndIncrement();
+        });
 
         // 发布站点首页
+        setTaskProgressInfo((finalTotal - 1) * 100 / finalTotal, "正在发布站点首页");
         CmsSiteDO site = siteService.getSite(list.getFirst().getSiteId());
         asyncPublishSite(site);
     }
@@ -487,25 +507,22 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     /**
      * 通用分页发布内容方法
      */
-    private void publishContentByPagedQuery(LambdaQueryWrapper<CmsContentDO> baseQuery, long total,
-                                            String catalogName)
-            throws InterruptedException {
+    private void publishContentByPagedQuery(MPJLambdaWrapper<CmsContentDO> baseQuery, long total) throws InterruptedException {
 
-        final int pageSize = 100;
+        final int pageSize = 500;
         long lastContentId = 0L;
         int count = 1;
 
         while (true) {
-            LambdaQueryWrapper<CmsContentDO> query = baseQuery.clone()
-                    .gt(CmsContentDO::getId, lastContentId)
-                    .orderByAsc(CmsContentDO::getId);
+
+            baseQuery.gt(CmsContentDO::getId, lastContentId).orderByAsc(CmsContentDO::getId);
 
             PageParam pageParam = new PageParam().setPageNo(1).setPageSize(pageSize);
-            PageResult<CmsContentDO> page = contentService.getContentPageByQuery(pageParam, query);
+            PageResult<CmsContentDO> page = contentService.getContentPageByQuery(pageParam, baseQuery);
 
             for (CmsContentDO contentDO : page.getList()) {
-                String INFO_STRING = "正在发布内容：%s[%s/%s]";
-                setTaskProgressInfo((int) (count * 100 / total), String.format(INFO_STRING, catalogName, count, total));
+                String INFO_STRING = "正在发布内容：[%s/%s]";
+                setTaskProgressInfo((int) (count * 100 / total), String.format(INFO_STRING, count, total));
                 lastContentId = contentDO.getId();
 
                 IContentType contentType = ContentCoreUtils.getContentType(contentDO.getContentType());
@@ -523,10 +540,12 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
     @Override
     public void asyncPublishContent(IContent<?> content) {
-        CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
+        List<CmsColumnDO> catalogs = content.getCatalogs();
         // 栏目如果没有开启静态化，则不发布
-        if (!catalog.isStaticize()) {
-            return;
+        for (CmsColumnDO catalog : catalogs) {
+            if (!catalog.isStaticize()) {
+                return;
+            }
         }
         // 如果没有发布通道，则不发布
         List<CmsPublishPipeDO> publishPipeCodes = publishPipeService.getPublishPipeList(content.getSiteId());
@@ -549,7 +568,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             throws IOException, TemplateException {
         CmsSiteDO site = siteService.getSite(content.getSiteId());
         CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
-        if (!catalog.isStaticize() ) {
+        if (!catalog.isStaticize()) {
             throw new RuntimeException("栏目设置不静态化：" + content.getTitle());
         }
         if (content.isLinkContent()) {
@@ -558,7 +577,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         String exTemplate = ContentUtils.getContentExTemplate(content, catalog, publishPipeCode);
         // 查找模板
         File templateFile = templateService.findTemplateFile(site, exTemplate, publishPipeCode);
-        if(Objects.isNull(templateFile) || !templateFile.exists()){
+        if (Objects.isNull(templateFile) || !templateFile.exists()) {
             throw exception(TEMPLATE_EMPTY, exTemplate);
         }
 
@@ -588,7 +607,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         CmsSiteDO site = siteService.getSite(pageWidget.getSiteId());
         File templateFile = templateService.findTemplateFile(site, pageWidget.getTemplate(),
                 pageWidget.getPublishPipeCode());
-        if(Objects.isNull(templateFile) || !templateFile.exists()){
+        if (Objects.isNull(templateFile) || !templateFile.exists()) {
             return "模板文件不存在";
         }
 

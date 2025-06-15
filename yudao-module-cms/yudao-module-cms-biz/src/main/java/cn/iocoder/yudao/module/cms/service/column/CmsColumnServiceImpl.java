@@ -1160,6 +1160,28 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, contentId);
     }
 
+    @Override
+    public void deleteClassificationsByCategoryId(Long contentId, Long categoryId) {
+        int delete = cmsQuestionAssignMapper.delete(new LambdaQueryWrapperX<CmsQuestionAssignDO>()
+                .eq(CmsQuestionAssignDO::getInfoId, contentId)
+                .eq(CmsQuestionAssignDO::getCategoryId, categoryId));
+        if(delete > 0){
+            changeContentCount(categoryId, -delete);
+        }
+
+    }
+
+    @Override
+    public void addClassificationsByCategoryId(Long id, CmsColumnDO toCatalog) {
+        CmsQuestionAssignDO assignDO = new CmsQuestionAssignDO();
+        assignDO.setInfoId(id);
+        assignDO.setCategoryId(toCatalog.getId());
+        assignDO.setCategoryName(toCatalog.getName());
+        cmsQuestionAssignMapper.insert(assignDO);
+
+        changeContentCount(toCatalog.getId(), 1);
+    }
+
     /**
      * 获得自身的代理对象，解决 AOP 生效问题
      *

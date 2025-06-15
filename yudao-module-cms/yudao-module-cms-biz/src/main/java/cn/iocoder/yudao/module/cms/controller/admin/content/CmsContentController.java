@@ -256,7 +256,6 @@ public class CmsContentController {
         reqVO.setChapterId(pageReqVO.getChapterId());
         reqVO.setSectionId(pageReqVO.getSectionId());
 
-
         PageResult<CmsQuestionDO> questionPage;
         if(isRecycle){
             questionPage = questionService.getQuestionRecyclePage(reqVO);
@@ -280,7 +279,7 @@ public class CmsContentController {
         Map<Long, List<CmsQuestionDO>> questionMap = questionPage.getList().stream()
                 .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
         list.forEach(c -> {
-            CmsQuestionDO q = questionMap.get(c.getId()).get(0);
+            CmsQuestionDO q = questionMap.get(c.getId()).getFirst();
             if (q != null) {
                 c.setProp1(String.valueOf(q.getNum()));
                 c.setProp2(String.valueOf(q.getCorrectNum()));
@@ -399,16 +398,16 @@ public class CmsContentController {
         return success(true);
     }
 
-    @PostMapping("/sort")
-    @Operation(summary = "内容排序")
-    @PreAuthorize("@ss.hasPermission('cms:content:update')")
-    public CommonResult<Boolean> cancelTop(@Valid @RequestBody SortContentReqVO reqVO) {
-        Long userId = getLoginUserId();
-        AdminUserRespDTO operator = adminUserApi.getUser(userId);
-        reqVO.setOperator(operator);
-        contentService.sort(reqVO);
-        return success(true);
-    }
+    //@PostMapping("/sort")
+    //@Operation(summary = "内容排序")
+    //@PreAuthorize("@ss.hasPermission('cms:content:update')")
+    //public CommonResult<Boolean> cancelTop(@Valid @RequestBody SortContentReqVO reqVO) {
+    //    Long userId = getLoginUserId();
+    //    AdminUserRespDTO operator = adminUserApi.getUser(userId);
+    //    reqVO.setOperator(operator);
+    //    contentService.sort(reqVO);
+    //    return success(true);
+    //}
 
     @GetMapping("/offline")
     @Operation(summary = "下线内容")
@@ -474,7 +473,7 @@ public class CmsContentController {
     }
 
     @PostMapping("/unlock/{contentId}")
-    @Operation(summary = "锁定内容")
+    @Operation(summary = "取消锁定内容")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
     @Parameter(name = "contentId", description = "编号", required = true)
     public CommonResult<Boolean> unLock(@PathVariable("contentId") Long contentId) {

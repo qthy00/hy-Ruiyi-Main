@@ -123,7 +123,7 @@ public class ApplicationContent extends AbstractContent<CmsApplicationDO>{
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             CmsApplicationDO newApplication = new CmsApplicationDO();
             BeanUtils.copyProperties(this.getExtendEntity(), newApplication, "contentId");
             newApplication.setContentId(newContent.getId());
@@ -143,4 +143,7 @@ public class ApplicationContent extends AbstractContent<CmsApplicationDO>{
         }
         return super.getFullText() + StringUtils.SPACE + HtmlUtil.clean(this.getExtendEntity().getContentHtml());
     }
+
+    @Override
+    public void moveTo0() {}
 }

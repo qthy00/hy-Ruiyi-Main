@@ -24,9 +24,6 @@ public class CmsContentPageReqVO extends PageParam {
     @Schema(description = "所属栏目ID", example = "31999")
     private Long catalogId;
 
-    @Schema(description = "父级栏目", example = "2")
-    private String catalogAncestors;
-
     @Schema(description = "内容类型", example = "2")
     private String contentType;
 

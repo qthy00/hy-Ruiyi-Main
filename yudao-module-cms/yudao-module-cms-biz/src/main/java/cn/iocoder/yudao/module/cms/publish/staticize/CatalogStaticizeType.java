@@ -34,6 +34,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 
+import static cn.iocoder.yudao.module.system.async.AsyncTaskManager.addErrMessage;
+
 /**
  * @author Lilia
  * @Description CatalogStaticizeType
@@ -43,16 +45,16 @@ import java.util.Objects;
 @Component(IStaticizeType.BEAN_PREFIX + CatalogStaticizeType.TYPE)
 public class CatalogStaticizeType implements IStaticizeType {
     public static final String TYPE = "catalog";
-    @Resource
-    private CmsSiteService siteService;
-    @Resource
-    private CmsColumnService catalogService;
-    @Resource
-    private CmsPublishPipeService publishPipeService;
-    @Resource
-    private CmsTemplateService templateService;
-    @Resource
-    private StaticizeService staticizeService;
+
+    private final CmsSiteService siteService;
+
+    private final CmsColumnService catalogService;
+
+    private final CmsPublishPipeService publishPipeService;
+
+    private final CmsTemplateService templateService;
+
+    private final StaticizeService staticizeService;
 
     @Override
     public String getType() {
@@ -77,9 +79,6 @@ public class CatalogStaticizeType implements IStaticizeType {
     }
 
     public void catalogStaticize(CmsColumnDO catalog, int pageMax) {
-        if (!catalog.isStaticize() || !catalog.isVisible() || CatalogType_Link.ID.equals(catalog.getCatalogType())) {
-            return;
-        }
         List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(catalog.getSiteId());
         for (CmsPublishPipeDO pp : publishPipes) {
             this.doCatalogStaticize(catalog, pp.getCode(), pageMax);
@@ -89,17 +88,27 @@ public class CatalogStaticizeType implements IStaticizeType {
     private void doCatalogStaticize(CmsColumnDO catalog, String publishPipeCode, int pageMax) {
         CmsSiteDO site = this.siteService.getSite(catalog.getSiteId());
         if (!catalog.isStaticize()) {
-            logger.warn("【{}】未启用静态化的栏目跳过静态化：{}", publishPipeCode, catalog.getName());
+            String msg = StrUtils.messageFormat("【{0}】未启用静态化的栏目跳过静态化：{1}",
+                    publishPipeCode, catalog.getName());
+            logger.warn(msg);
+            addErrMessage(msg);
             return;
         }
         if (!catalog.isVisible()) {
-            logger.warn("【{}】不可见状态的栏目跳过静态化：{}", publishPipeCode, catalog.getName());
+            String msg = StrUtils.messageFormat("【{0}】不可见状态的栏目跳过静态化：{1}",
+                    publishPipeCode, catalog.getName());
+            logger.warn(msg);
+            addErrMessage(msg);
             return;
         }
         if (CatalogType_Link.ID.equals(catalog.getCatalogType())) {
-            logger.warn("【{}】链接类型栏目跳过静态化：{}", publishPipeCode, catalog.getName());
+            String msg = StrUtils.messageFormat("【{0}】链接类型栏目跳过静态化：{1}",
+                    publishPipeCode, catalog.getName());
+            logger.warn(msg);
+            addErrMessage(msg);
             return;
         }
+
         String indexTemplate = PublishPipeProp_IndexTemplate.getValue(publishPipeCode, catalog.getPublishPipeProps());
         String listTemplate = PublishPipeProp_ListTemplate.getValue(publishPipeCode, catalog.getPublishPipeProps());
         if (StringUtils.isEmpty(listTemplate)) {
@@ -107,11 +116,15 @@ public class CatalogStaticizeType implements IStaticizeType {
         }
         File indexTemplateFile = this.templateService.findTemplateFile(site, indexTemplate, publishPipeCode);
         File listTemplateFile = this.templateService.findTemplateFile(site, listTemplate, publishPipeCode);
+
         if (indexTemplateFile == null && listTemplateFile == null) {
-            logger.warn(AsyncTaskManager.addErrMessage(StrUtils.messageFormat("[{0}]栏目首页模板和列表页模板未配置或不存在：{1}",
-                    publishPipeCode, catalog.getId() + "#" + catalog.getName())));
+            String msg = StrUtils.messageFormat("[{0}]栏目首页模板和列表页模板未配置或不存在：{1}",
+                    publishPipeCode, catalog.getId() + "#" + catalog.getName());
+            logger.warn(msg);
+            addErrMessage(msg);
             return;
         }
+
         String siteRoot = SiteUtils.getSiteRoot(site, publishPipeCode);
         String path = catalog.getClassUrl().endsWith("/") ? catalog.getClassUrl() : catalog.getClassUrl() + "/";
         String dirPath = siteRoot + path;
@@ -135,8 +148,10 @@ public class CatalogStaticizeType implements IStaticizeType {
                 this.staticizeService.process(templateContext);
                 logger.debug("[{}]栏目首页模板解析：{}，耗时：{}ms", publishPipeCode, catalog.getId() + "#" + catalog.getName(), (System.currentTimeMillis() - s));
             } catch (IOException | TemplateException e) {
-                logger.error(AsyncTaskManager.addErrMessage(StrUtils.messageFormat("[{0}]栏目首页解析失败：{1}",
-                        publishPipeCode, catalog.getId() + "#" + catalog.getName())), e);
+                String msg = StrUtils.messageFormat("[{0}]栏目首页解析失败：[{1}]",
+                        publishPipeCode, catalog.getId() + "#" + catalog.getName());
+                logger.error(msg, e);
+                addErrMessage(msg);
             }
         }
         // 发布栏目列表页
@@ -160,8 +175,10 @@ public class CatalogStaticizeType implements IStaticizeType {
                 this.staticizeService.process(templateContext);
                 logger.debug("[{}]栏目列表模板解析：{}，耗时：{}ms", publishPipeCode, catalog.getId() + "#" + catalog.getName(), (System.currentTimeMillis() - s));
             } catch (Exception e1) {
-                logger.error(AsyncTaskManager.addErrMessage(StrUtils.messageFormat("[{0}]栏目列表页解析失败：{1}",
-                        publishPipeCode, catalog.getId() + "#" + catalog.getName())), e1);
+                String msg = StrUtils.messageFormat("[{0}]栏目列表页解析失败：[{1}]",
+                        publishPipeCode, catalog.getId() + "#" + catalog.getName());
+                logger.error(msg, e1);
+                addErrMessage(msg);
             }
         }
     }

@@ -7,8 +7,10 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.enums.SysConstants;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author Lilia
@@ -16,6 +18,8 @@ import java.util.Objects;
  * @date 2025/2/26 18:13
  **/
 public interface IContent<T> {
+
+
 
     /**
      * 获取站点ID
@@ -48,13 +52,11 @@ public interface IContent<T> {
     /**
      * 获取栏目ID
      */
-    Long getCatalogId();
-
+    Set<Long> getCatalogIds();
     /**
-     * 获取所属栏目
+     * 获取栏目信息
      */
-    CmsColumnDO getCatalog();
-
+    List<CmsColumnDO> getCatalogs();
     /**
      * 获取内容类型
      */
@@ -98,12 +100,12 @@ public interface IContent<T> {
      *
      * @return
      */
-    CmsContentDO copyTo(CmsColumnDO catalog, Integer copyType);
+    void copyTo(CmsColumnDO catalog, Integer copyType);
 
     /**
      * 转移内容到指定栏目
      */
-    void moveTo(CmsColumnDO catalog);
+    void moveTo(CmsColumnDO fromCatalog, CmsColumnDO catalog);
 
     /**
      * 自定义参数，扩展用

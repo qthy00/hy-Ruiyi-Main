@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 @Component
 @RequiredArgsConstructor
 public class CmsStatEventListener {
@@ -19,11 +21,13 @@ public class CmsStatEventListener {
 
 	private final UserContentCountByStatus userContentCountByStatus;
 
-	private void triggerStatUpdate(CmsContentDO content, Long tenantId) {
+	private void triggerStatUpdate(CmsContentDO content, Set<Long> catalogIds, Long tenantId) {
 		TenantContextHolder.setTenantId(tenantId);
 
 		// 更新栏目内容统计数据
-		catalogContentCountByStatus.triggerChange(content.getCatalogId());
+		for (Long catalogId : catalogIds) {
+			catalogContentCountByStatus.triggerChange(catalogId);
+		}
 		if (!IdUtils.validate(content.getContributorId())) {
 			// 更新用户内容统计数据
 			userContentCountByStatus.triggerChange(content.getCreator(), content.getSiteId());
@@ -32,26 +36,26 @@ public class CmsStatEventListener {
 
 	@EventListener
 	public void afterContentSave(AfterContentSaveEvent event) {
-		triggerStatUpdate(event.getContent().getContentEntity(), event.getTenantId());
+		triggerStatUpdate(event.getContent().getContentEntity(), event.getContent().getCatalogIds(), event.getTenantId());
 	}
 
 	@EventListener
 	public void afterContentDelete(AfterContentDeleteEvent event) {
-		triggerStatUpdate(event.getContent().getContentEntity(), event.getTenantId());
+		triggerStatUpdate(event.getContent().getContentEntity(), event.getContent().getCatalogIds(), event.getTenantId());
 	}
 
 	@EventListener
 	public void afterContentToPublish(AfterContentToPublishEvent event) {
-		triggerStatUpdate(event.getContent().getContentEntity(), event.getTenantId());
+		triggerStatUpdate(event.getContent().getContentEntity(), event.getContent().getCatalogIds(), event.getTenantId());
 	}
 
 	@EventListener
 	public void afterContentPublish(AfterContentPublishEvent event) {
-		triggerStatUpdate(event.getContent().getContentEntity(), event.getTenantId());
+		triggerStatUpdate(event.getContent().getContentEntity(), event.getContent().getCatalogIds(), event.getTenantId());
 	}
 
 	@EventListener
 	public void afterContentOffline(AfterContentOfflineEvent event) {
-		triggerStatUpdate(event.getContent().getContentEntity(), event.getTenantId());
+		triggerStatUpdate(event.getContent().getContentEntity(), event.getContent().getCatalogIds(), event.getTenantId());
 	}
 }

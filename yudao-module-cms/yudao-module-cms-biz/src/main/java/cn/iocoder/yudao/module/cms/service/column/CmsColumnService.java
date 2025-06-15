@@ -222,5 +222,10 @@ public interface CmsColumnService {
      */
     Set<Long> getCategoryIdsByClassifications(Long contentId);
 
+    void deleteClassificationsByCategoryId(Long contentId, Long categoryId);
+    void addClassificationsByCategoryId(Long id, CmsColumnDO toCatalog);
+
     void test();
+
+
 }

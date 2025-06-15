@@ -16,6 +16,7 @@ import jakarta.validation.constraints.NotEmpty;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Lilia
@@ -81,7 +82,7 @@ public interface CmsPublishService {
      * @param publishStatus 指定发布内容状态
      * @return
      */
-    AsyncTask publishCatalog(List<Long> CatalogIds, boolean publishChild, boolean publishDetail,
+    AsyncTask publishCatalog(Set<Long> CatalogIds, boolean publishChild, boolean publishDetail,
                              String publishStatus);
 
     /**

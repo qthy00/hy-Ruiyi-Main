@@ -3,7 +3,9 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.ImageAlbumVO;
@@ -11,10 +13,12 @@ import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPip
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsImage;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dto.ImageAlbumDTO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsImageMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -63,6 +67,8 @@ public class ImageContentType implements IContentType {
 
     private final CmsPublishPipeService publishPipeService;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
     @Override
     public String getId() {
         return ID;
@@ -90,8 +96,17 @@ public class ImageContentType implements IContentType {
 
     @Override
     public IContent<?> loadContent(CmsContentDO xContent) {
+        List<CmsQuestionAssignDO> classifications = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, xContent.getId());
+        xContent.setClassifications(BeanUtils.toBean(classifications, CmsClassificationsReqVO.class));
         ImageContent imageContent = new ImageContent();
         imageContent.setContentEntity(xContent);
+
+        List<CmsImageDO> list = imageService.dao().lambdaQuery()
+                .eq(CmsImageDO::getContentId, xContent.getId())
+                .orderByAsc(CmsImageDO::getSortFlag)
+                .list();
+        imageContent.setExtendEntity(list);
         return imageContent;
     }
 
@@ -102,22 +117,28 @@ public class ImageContentType implements IContentType {
         }
 
         List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
+
+        // 查询栏目分类信息，并按内容ID分组
+        Map<Long, List<CmsQuestionAssignDO>> classificationMap = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, contentIds)
+                .stream()
+                .collect(Collectors.groupingBy(CmsQuestionAssignDO::getInfoId));
         // 批量查询扩展表
         List<CmsImageDO> images = this.imageService.dao().lambdaQuery()
                 .in(CmsImageDO::getContentId, contentIds)
                 .list();
-
         // 构建 contentId -> List<CmsImageDO> 映射，便于快速查找
         Map<Long, List<CmsImageDO>> imageMap = images.stream()
                 .collect(Collectors.groupingBy(CmsImageDO::getContentId));
         // 封装结果
         return xContentList.stream().map(content -> {
+            List<CmsQuestionAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
+            content.setClassifications(BeanUtils.toBean(assigns, CmsClassificationsReqVO.class));
+
             ImageContent imageContent = new ImageContent();
             imageContent.setOperator(operator);
             imageContent.setContentEntity(content);
-            imageContent.setExtendEntity(
-                    imageMap.getOrDefault(content.getId(), Collections.emptyList())
-            );
+            imageContent.setExtendEntity(imageMap.get(content.getId()));
             return imageContent;
         }).collect(Collectors.toList());
     }

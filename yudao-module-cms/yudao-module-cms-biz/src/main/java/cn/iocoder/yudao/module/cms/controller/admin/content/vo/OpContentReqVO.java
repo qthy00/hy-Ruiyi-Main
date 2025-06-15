@@ -30,6 +30,9 @@ public class OpContentReqVO {
     @Schema(description = "目标栏目ID")
     public Long catalogId;
 
+    @Schema(description = "源栏目ID")
+    public Long fromCatalogId;
+
     @Schema(description = "操作人")
     private AdminUserRespDTO operator;
 

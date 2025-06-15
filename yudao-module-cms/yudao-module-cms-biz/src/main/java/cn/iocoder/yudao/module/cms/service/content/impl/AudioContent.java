@@ -109,7 +109,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsAudioDO> audioList = this.getAudioService().getAlbumAudioList(this.getContentEntity().getId());
             for (CmsAudioDO audio : audioList) {
                 audio.setContentId(newContent.getId());
@@ -124,4 +124,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
         }
         return this.audioService;
     }
+
+    @Override
+    public void moveTo0() {}
 }

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
@@ -53,9 +54,11 @@ public abstract class AbstractContent<T> implements IContent<T> {
     @Setter
     private T extendEntity;
 
+    private Set<Long> categoryIds;
+
     private CmsSiteDO site;
 
-    private CmsColumnDO catalog;
+    private List<CmsColumnDO> catalogs;
 
     private CmsSiteService siteService;
 
@@ -67,8 +70,11 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
     private Map<String, Object> params;
 
-
     private AdminUserRespDTO operator;
+
+    public static String defaultIfBlank(String value, String defaultValue) {
+        return StringUtils.isNotBlank(value) ? value : defaultValue;
+    }
 
     @Override
     public AdminUserRespDTO getOperator() {
@@ -80,7 +86,6 @@ public abstract class AbstractContent<T> implements IContent<T> {
         this.operator = operator;
     }
 
-
     @Override
     public CmsSiteDO getSite() {
         if (this.site == null) {
@@ -90,11 +95,22 @@ public abstract class AbstractContent<T> implements IContent<T> {
     }
 
     @Override
-    public CmsColumnDO getCatalog() {
-        if (this.catalog == null) {
-            this.catalog = this.getCatalogService().getCatalog(this.getCatalogId());
+    public Set<Long> getCatalogIds() {
+        if (CollUtil.isEmpty(this.categoryIds)) {
+            this.categoryIds = this.getContentEntity().getClassifications().stream()
+                    .map(CmsClassificationsReqVO::getCategoryId)
+                    .collect(Collectors.toSet());
         }
-        return this.catalog;
+        return this.categoryIds;
+    }
+
+    @Override
+    public List<CmsColumnDO> getCatalogs() {
+        if (CollUtil.isEmpty(this.catalogs)) {
+            Map<Long, CmsColumnDO> catalogMap = this.getCatalogService().getCatalogMap(this.getCatalogIds());
+            this.catalogs = new ArrayList<>(catalogMap.values());
+        }
+        return this.catalogs;
     }
 
     @Override
@@ -102,10 +118,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         return this.getContentEntity().getSiteId();
     }
 
-    @Override
-    public Long getCatalogId() {
-        return this.getContentEntity().getCatalogId();
-    }
+
 
     @Override
     public String getContentType() {
@@ -126,7 +139,6 @@ public abstract class AbstractContent<T> implements IContent<T> {
     public T getExtendEntity() {
         return this.extendEntity;
     }
-
 
     @Override
     public boolean hasExtendEntity() {
@@ -192,7 +204,6 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
     protected abstract void save0();
 
-
     private Map<Long, CmsColumnDO> validateCatalogAndTitle() {
         Set<Long> categoryIds = extractCategoryIds();
         Map<Long, CmsColumnDO> catalogMap = validateAndFetchCatalogs(categoryIds);
@@ -255,14 +266,10 @@ public abstract class AbstractContent<T> implements IContent<T> {
         }
     }
 
-    public static String defaultIfBlank(String value, String defaultValue) {
-        return StringUtils.isNotBlank(value) ? value : defaultValue;
-    }
-
     void checkLock() {
         boolean lockContent = content.isLock() && StringUtils.isNotEmpty(content.getLockUser())
                 && !content.getLockUser().equals(this.getOperatorUName());
-        if(lockContent){
+        if (lockContent) {
             throw exception(CONTENT_LOCKED, content.getLockUser());
         }
     }
@@ -273,7 +280,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
             InternalURL internalURL = InternalUrlUtils.parseInternalUrl(content.getRedirectUrl());
             if (Objects.nonNull(internalURL)) {
                 IInternalDataType idt = ContentCoreUtils.getInternalDataType(internalURL.getType());
-                if(idt.isLinkData(internalURL.getId())){
+                if (idt.isLinkData(internalURL.getId())) {
                     throw exception(DENY_LINK_TO_LINK_INTERNAL_DATA);
                 }
             }
@@ -325,19 +332,18 @@ public abstract class AbstractContent<T> implements IContent<T> {
     }
 
     @Override
-    public CmsContentDO copyTo(CmsColumnDO toCatalog, Integer copyType) {
+    public void copyTo(CmsColumnDO toCatalog, Integer copyType) {
         checkLock();
         if (this.getContentService().checkSameTitle(toCatalog.getSiteId(), toCatalog.getId(), null,
                 this.getContentEntity().getTitle())) {
             throw exception(CONTENT_TITLE_REPEATED);
         }
-        // TODO 校验权限，需要同时拥有目标栏目的新建权限和源栏目的复制权限
+
         CmsContentDO newContent = new CmsContentDO();
-        BeanUtils.copyProperties(this.getContentEntity(), newContent, "contentId", "template", "staticPath", "topFlag",
-                "topDate", "isLock", "lockUser");
-        newContent.setCatalogId(toCatalog.getId());
-        newContent.setCatalogAncestors(toCatalog.getParentList());
-        newContent.setTopCatalog(CatalogUtils.getTopCatalog(toCatalog));
+        BeanUtils.copyProperties(this.getContentEntity(), newContent,
+                "contentId", "template", "staticPath", "topFlag", "topDate", "isLock", "lockUser");
+
+        newContent.setId(IdUtils.getSnowflakeId());
         newContent.setSortFlag(SortUtils.getDefaultSortValue());
         newContent.setCopyType(copyType);
         if (content.getCopyId() > 0 && ContentCopyType.isMapping(content.getCopyType())) {
@@ -345,35 +351,36 @@ public abstract class AbstractContent<T> implements IContent<T> {
         } else {
             newContent.setCopyId(content.getId());
         }
-        if (ContentCopyType.isIndependency(copyType)) {
+        if (ContentCopyType.isIndependence(copyType)) {
             newContent.setStatus(ContentStatus.DRAFT);
             newContent.setPublishDate(null);
             newContent.setOfflineDate(null);
         }
         this.getContentService().dao().save(newContent);
         copyTo0(newContent, copyType);
-        // 栏目内容数+1
-        this.getCatalogService().changeContentCount(toCatalog.getId(), 1);
+        // 栏目内容数
+        CmsClassificationsReqVO classification = new CmsClassificationsReqVO();
+        classification.setCategoryId(toCatalog.getId());
+        classification.setCategoryName(toCatalog.getName());
 
-        SpringUtils.publishEvent(new AfterContentCopyEvent(this, this.getContentEntity(), newContent));
-        return newContent;
+        this.getCatalogService().handleClassifications(List.of(classification), newContent.getId(), false);
+
+        SpringUtils.publishEvent(new AfterContentCopyEvent(this, this.getContentEntity(), newContent, toCatalog));
+
+
     }
 
     protected abstract void copyTo0(CmsContentDO newContent, Integer copyType);
 
     @Override
-    public void moveTo(CmsColumnDO toCatalog) {
+    public void moveTo(CmsColumnDO fromCatalog, CmsColumnDO toCatalog) {
         checkLock();
         if (this.getContentService().checkSameTitle(toCatalog.getSiteId(), toCatalog.getId(), null,
                 this.getContentEntity().getTitle())) {
             throw exception(CONTENT_TITLE_REPEATED);
         }
-        CmsColumnDO fromCatalog = this.getCatalogService().getCatalog(content.getCatalogId());
         // 重置内容信息
         content.setSiteId(toCatalog.getSiteId());
-        content.setCatalogId(toCatalog.getId());
-        content.setCatalogAncestors(toCatalog.getParentList());
-        content.setTopCatalog(CatalogUtils.getTopCatalog(toCatalog));
         content.setSortFlag(SortUtils.getDefaultSortValue());
         content.setTopFlag(0L);
         content.setPublishPipe(null);
@@ -381,68 +388,67 @@ public abstract class AbstractContent<T> implements IContent<T> {
         // 重置发布状态
         content.setStatus(ContentStatus.DRAFT);
         this.getContentService().dao().updateById(content);
-        // 目标栏目内容数量+1
-        this.getCatalogService().changeContentCount(toCatalog.getId(), 1);
-        // 源栏目内容数量-1
-        this.getCatalogService().changeContentCount(fromCatalog.getId(), -1);
-        // 如果内容类型是题目，更新题目分配表
-        if(content.getContentType().equals(QuestionContentType.ID) ){
-
-        }
+        // 目标栏目内容数量+
+        this.getCatalogService().addClassificationsByCategoryId(content.getId(), toCatalog);
+        // 源栏目内容数量-
+        this.getCatalogService().deleteClassificationsByCategoryId(content.getId(), fromCatalog.getId());
+        this.moveTo0();
     }
+
+    protected abstract void moveTo0();
 
     @Override
     public void setTop(LocalDateTime topEndTime) {
         content.setTopFlag(Instant.now().toEpochMilli());
         content.setTopDate(topEndTime);
-        this.getContentService().dao().updateById(content);
-        // 重新发布内容
-        if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {
-            this.getPublishService().publishContent(content.getSiteId(), List.of(content.getId()), null, null );
-        }
-        ContentLogUtils.addLog(ContentOpType.TOP, this.getContentEntity());
+        updateAndRepublish(ContentOpType.TOP);
     }
 
     @Override
     public void cancelTop() {
-        if (content.getTopFlag() <= 0L) {
-            return;
-        }
+        if (content.getTopFlag() <= 0L) return;
+
         content.setTopFlag(0L);
         content.setTopDate(null);
+        updateAndRepublish(ContentOpType.CANCEL_TOP);
+    }
 
+    private void updateAndRepublish(String opType) {
         this.getContentService().dao().updateById(content);
-        // 重新发布内容
+
         if (ContentStatus.isPublished(this.getContentEntity().getStatus())) {
             this.getPublishService().publishContent(content.getSiteId(), List.of(content.getId()), null, null);
         }
-        ContentLogUtils.addLog(ContentOpType.CANCEL_TOP, this.getContentEntity());
+
+        ContentLogUtils.addLog(opType, this.getContentEntity());
     }
 
     @Override
     public void sort(Long targetContentId) {
-        if (targetContentId.equals(this.getContentEntity().getId())) {
-            return;
-        }
-        checkLock();
-        CmsContentDO next = this.getContentService().dao().getById(targetContentId);
-        if (next.getTopFlag() > 0 && this.getContentEntity().getTopFlag() == 0) {
-            this.content.setTopFlag(next.getTopFlag() + 1); // 非置顶内容排到置顶内容前需要置顶
-        } else if (this.getContentEntity().getTopFlag() > 0 && next.getTopFlag() == 0) {
-            this.content.setTopFlag(0L); // 置顶内容排到非置顶内容前取消置顶
-            this.content.setTopDate(null);
-        }
-        LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
-                .eq(CmsContentDO::getCatalogId, next.getCatalogId()).gt(CmsContentDO::getSortFlag, next.getSortFlag())
-                .orderByAsc(CmsContentDO::getSortFlag).last("limit 1");
-        CmsContentDO prev = this.getContentService().dao().getOne(q);
-        if (prev == null) {
-            this.content.setSortFlag(SortUtils.getDefaultSortValue());
-        } else {
-            this.content.setSortFlag((next.getSortFlag() + prev.getSortFlag()) / 2);
-        }
-        this.getContentService().dao().updateById(content);
-        ContentLogUtils.addLog(ContentOpType.SORT, this.getContentEntity());
+        //if (targetContentId.equals(this.getContentEntity().getId())) {
+        //    return;
+        //}
+        //checkLock();
+        //CmsContentDO next = this.getContentService().dao().getById(targetContentId);
+        //if (next.getTopFlag() > 0 && this.getContentEntity().getTopFlag() == 0) {
+        //    this.content.setTopFlag(next.getTopFlag() + 1); // 非置顶内容排到置顶内容前需要置顶
+        //} else if (this.getContentEntity().getTopFlag() > 0 && next.getTopFlag() == 0) {
+        //    this.content.setTopFlag(0L); // 置顶内容排到非置顶内容前取消置顶
+        //    this.content.setTopDate(null);
+        //}
+        //LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
+        //        .eq(CmsContentDO::getCatalogId, next.getCatalogId())
+        //        .gt(CmsContentDO::getSortFlag, next.getSortFlag())
+        //        .orderByAsc(CmsContentDO::getSortFlag)
+        //        .last("limit 1");
+        //CmsContentDO prev = this.getContentService().dao().getOne(q);
+        //if (prev == null) {
+        //    this.content.setSortFlag(SortUtils.getDefaultSortValue());
+        //} else {
+        //    this.content.setSortFlag((next.getSortFlag() + prev.getSortFlag()) / 2);
+        //}
+        //this.getContentService().dao().updateById(content);
+        //ContentLogUtils.addLog(ContentOpType.SORT, this.getContentEntity());
     }
 
     @Override
@@ -453,26 +459,16 @@ public abstract class AbstractContent<T> implements IContent<T> {
             this.getContentService().dao().updateById(this.getContentEntity());
         }
         if (ContentStatus.isPublished(status)) {
+            List<CmsColumnDO> catalogs = this.getCatalogs();
             // 已发布内容删除静态页面
-            this.getContentService().deleteStaticFiles(this.getContentEntity());
+            this.getContentService().deleteStaticFiles(this.getContentEntity(), catalogs);
             // 重新发布内容所在栏目和父级栏目
-            String[] catalogIds = this.getContentEntity().getCatalogAncestors()
-                    .split(CatalogUtils.ANCESTORS_SPLITTER);
+            Set<String> parentListStrs = catalogs.stream()
+                    .map(CmsColumnDO::getParentList).collect(Collectors.toSet());
 
-            List<Long> catalogIdList = Arrays.stream(catalogIds)
-                    .map(id -> {
-                        try {
-                            return Long.valueOf(id);
-                        } catch (NumberFormatException e) {
-                            log.error("[getFullText][catalogId({}) 格式错误]", id, e);
-                            return null;
-                        }
-                    })
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
+            Set<Long> catalogIds = CatalogUtils.parseAncestorIds(parentListStrs);
 
-            this.getPublishService().publishCatalog(catalogIdList,
-                    false, false, null);
+            this.getPublishService().publishCatalog(catalogIds, false, false, null);
 
         }
         ContentLogUtils.addLog(ContentOpType.OFFLINE, this.getContentEntity());
@@ -524,7 +520,9 @@ public abstract class AbstractContent<T> implements IContent<T> {
     @Override
     public void setParams(Map<String, Object> params) {
         this.params = params;
-    };
+    }
+
+    ;
 
     public CmsSiteService getSiteService() {
         if (this.siteService == null) {

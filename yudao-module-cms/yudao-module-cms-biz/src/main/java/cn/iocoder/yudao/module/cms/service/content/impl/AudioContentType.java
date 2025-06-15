@@ -3,7 +3,9 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.AudioAlbumVO;
@@ -11,10 +13,12 @@ import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPip
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsAudio;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dto.AudioAlbumDTO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsAudioMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -63,6 +67,8 @@ public class AudioContentType implements IContentType {
 
     private final CmsPublishPipeService publishPipeService;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
     @Override
     public String getId() {
         return ID;
@@ -90,8 +96,18 @@ public class AudioContentType implements IContentType {
 
     @Override
     public IContent<?> loadContent(CmsContentDO xContent) {
+        List<CmsQuestionAssignDO> classifications = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, xContent.getId());
+        xContent.setClassifications(BeanUtils.toBean(classifications, CmsClassificationsReqVO.class));
+
         AudioContent audioContent = new AudioContent();
         audioContent.setContentEntity(xContent);
+
+        List<CmsAudioDO> list = audioService.dao().lambdaQuery()
+                .eq(CmsAudioDO::getContentId, xContent.getId())
+                .orderByAsc(CmsAudioDO::getSortFlag)
+                .list();
+        audioContent.setExtendEntity(list);
         return audioContent;
     }
 
@@ -102,22 +118,31 @@ public class AudioContentType implements IContentType {
         }
 
         List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
+
+        // 查询栏目分类信息，并按内容ID分组
+        Map<Long, List<CmsQuestionAssignDO>> classificationMap = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, contentIds)
+                .stream()
+                .collect(Collectors.groupingBy(CmsQuestionAssignDO::getInfoId));
+
         // 批量查询扩展表
         List<CmsAudioDO> audios = this.audioService.dao().lambdaQuery()
                 .in(CmsAudioDO::getContentId, contentIds)
                 .list();
-
         // 构建 contentId -> List<CmsAudioDO> 映射，便于快速查找
         Map<Long, List<CmsAudioDO>> audioMap = audios.stream()
                 .collect(Collectors.groupingBy(CmsAudioDO::getContentId));
+
         // 封装结果
         return xContentList.stream().map(content -> {
+            List<CmsQuestionAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
+            content.setClassifications(BeanUtils.toBean(assigns, CmsClassificationsReqVO.class));
+
             AudioContent audioContent = new AudioContent();
             audioContent.setOperator(operator);
             audioContent.setContentEntity(content);
-            audioContent.setExtendEntity(
-                    audioMap.getOrDefault(content.getId(), Collections.emptyList())
-            );
+            audioContent.setExtendEntity(audioMap.get(content.getId()));
+
             return audioContent;
         }).collect(Collectors.toList());
     }

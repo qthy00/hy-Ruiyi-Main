@@ -34,6 +34,9 @@ public class BCmsContent extends BackupBaseEntity<CmsContentDO> {
     /**
      * 所属栏目ID
      */
+    @TableField(exist = false)
+    private Long categoryId;
+
     private Long catalogId;
     /**
      * 所属栏目祖级IDs

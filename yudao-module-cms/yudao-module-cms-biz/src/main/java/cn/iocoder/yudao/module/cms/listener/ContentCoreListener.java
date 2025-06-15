@@ -4,12 +4,14 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.contentRela.CmsContentRelaDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.siteProperty.CmsSitePropertyDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.template.CmsTemplateDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.listener.event.*;
@@ -38,7 +40,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -64,6 +70,8 @@ public class ContentCoreListener {
 	private final CmsContentRelaService contentRelaService;
 
 	private final AsyncTaskManager asyncTaskManager;
+
+	private final CmsQuestionAssignMapper questionAssignMapper;
 
 	@EventListener
 	public void beforeSiteDelete(BeforeSiteDeleteEvent event) {
@@ -241,7 +249,7 @@ public class ContentCoreListener {
 					for (CmsContentDO content : page.getRecords()) {
 						AsyncTaskManager.setTaskProgressInfo((int) (count * 100 / total),
 								"正在合并内容：" + mergeCatalog.getName() + "[" + count + " / " + total + "]");
-						this.contentService.moveContent(content, BeanUtils.toBean(targetCatalog, CmsColumnDO.class), event.getOperator());
+						this.contentService.moveContent(content,null, BeanUtils.toBean(targetCatalog, CmsColumnDO.class), event.getOperator());
 						count++;
 					}
 					lastContentId = page.getRecords().get(page.getRecords().size() - 1).getId();
@@ -263,28 +271,44 @@ public class ContentCoreListener {
 		final Long contentId = event.getContent().getContentEntity().getId();
 		final String operator = event.getContent().getOperatorUName();
 		asyncTaskManager.execute(() -> {
+			List<CmsContentDO> toUpdateList = new ArrayList<>();
 			// 映射关联内容同步下线
 			List<CmsContentDO> mappingList = contentService.dao().lambdaQuery()
 					.gt(CmsContentDO::getCopyType, ContentCopyType.Mapping)
-					.eq(CmsContentDO::getCopyId, contentId).list();
+					.eq(CmsContentDO::getCopyId, contentId)
+					.list();
+
 			for (CmsContentDO c : mappingList) {
 				if (ContentStatus.PUBLISHED.equals(c.getStatus())) {
-					contentService.deleteStaticFiles(c);
+					List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, c.getId());
+					Set<Long> catalogIds = list.stream().map(CmsQuestionAssignDO::getCategoryId).collect(Collectors.toSet());
+					if (!catalogIds.isEmpty()) {
+						Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
+						List<CmsColumnDO> catalogs = new ArrayList<>(catalogMap.values());
+						contentService.deleteStaticFiles(c, catalogs);
+					}
 				}
 				c.setStatus(ContentStatus.OFFLINE);
 				c.setUpdater(operator);
+				toUpdateList.add(c);
 			}
-			contentService.dao().updateBatchById(mappingList);
+
 			// 标题内容同步下线
 			String internalUrl = InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, contentId);
-			List<CmsContentDO> linkList = contentService.dao().lambdaQuery().eq(CmsContentDO::getLinkFlag, YesOrNo.YES)
-					.eq(CmsContentDO::getRedirectUrl, internalUrl).list();
+			List<CmsContentDO> linkList = contentService.dao().lambdaQuery()
+					.eq(CmsContentDO::getLinkFlag, YesOrNo.YES)
+					.eq(CmsContentDO::getRedirectUrl, internalUrl)
+					.list();
+
 			for (CmsContentDO c : linkList) {
 				c.setStatus(ContentStatus.OFFLINE);
 				c.setUpdater(operator);
+				toUpdateList.add(c);
 			}
-			mappingList.addAll(linkList);
-			contentService.dao().updateBatchById(mappingList);
+			// 一次性批量更新
+			if (!toUpdateList.isEmpty()) {
+				contentService.dao().updateBatchById(toUpdateList);
+			}
 		});
 	}
 

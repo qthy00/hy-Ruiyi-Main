@@ -3,8 +3,10 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.VideoAlbumVO;
@@ -12,11 +14,12 @@ import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPip
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsVideo;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dto.VideoAlbumDTO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsVideoMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -33,7 +36,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.springframework.stereotype.Component;
-import org.thymeleaf.expression.Ids;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -66,6 +68,8 @@ public class VideoContentType implements IContentType {
 
     private final CmsPublishPipeService publishPipeService;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
     @Override
     public String getId() {
         return ID;
@@ -93,8 +97,18 @@ public class VideoContentType implements IContentType {
 
     @Override
     public IContent<?> loadContent(CmsContentDO xContent) {
+        List<CmsQuestionAssignDO> classifications = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, xContent.getId());
+        xContent.setClassifications(BeanUtils.toBean(classifications, CmsClassificationsReqVO.class));
+
         VideoContent videoContent = new VideoContent();
         videoContent.setContentEntity(xContent);
+
+        List<CmsVideoDO> list = videoService.dao().lambdaQuery()
+                .eq(CmsVideoDO::getContentId, xContent.getId())
+                .orderByAsc(CmsVideoDO::getSortFlag)
+                .list();
+        videoContent.setExtendEntity(list);
         return videoContent;
     }
 
@@ -105,6 +119,12 @@ public class VideoContentType implements IContentType {
         }
 
         List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
+
+        // 查询栏目分类信息，并按内容ID分组
+        Map<Long, List<CmsQuestionAssignDO>> classificationMap = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, contentIds)
+                .stream()
+                .collect(Collectors.groupingBy(CmsQuestionAssignDO::getInfoId));
         // 批量查询扩展表
         List<CmsVideoDO> videos = this.videoService.dao().lambdaQuery()
                 .in(CmsVideoDO::getContentId, contentIds)
@@ -115,12 +135,14 @@ public class VideoContentType implements IContentType {
                 .collect(Collectors.groupingBy(CmsVideoDO::getContentId));
         // 封装结果
         return xContentList.stream().map(content -> {
+            List<CmsQuestionAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
+            content.setClassifications(BeanUtils.toBean(assigns, CmsClassificationsReqVO.class));
+
             VideoContent videoContent = new VideoContent();
             videoContent.setOperator(operator);
             videoContent.setContentEntity(content);
-            videoContent.setExtendEntity(
-                    audioMap.getOrDefault(content.getId(), Collections.emptyList())
-            );
+            videoContent.setExtendEntity(audioMap.get(content.getId()));
+
             return videoContent;
         }).collect(Collectors.toList());
     }

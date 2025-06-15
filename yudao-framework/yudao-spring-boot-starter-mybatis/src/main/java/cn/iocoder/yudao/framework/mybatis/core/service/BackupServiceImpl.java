@@ -3,10 +3,12 @@ package cn.iocoder.yudao.framework.mybatis.core.service;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupEntity;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
+import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import jakarta.annotation.Resource;
 import lombok.Getter;
 import org.springframework.transaction.annotation.Transactional;
@@ -142,4 +144,8 @@ public class BackupServiceImpl<M extends BaseMapper<T>,
     }
 
 
+    @Override
+    public List<B> getBackupByQueryWithCatalog(MPJLambdaWrapper<B> wrapper) {
+        return this.backupMapper.selectList(wrapper);
+    }
 }

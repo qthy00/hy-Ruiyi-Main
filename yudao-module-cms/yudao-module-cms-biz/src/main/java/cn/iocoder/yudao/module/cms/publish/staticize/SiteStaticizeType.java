@@ -21,6 +21,8 @@ import org.springframework.stereotype.Component;
 import java.io.File;
 import java.util.Objects;
 
+import static cn.iocoder.yudao.module.system.async.AsyncTaskManager.addErrMessage;
+
 /**
  * @author Lilia
  * @Description SiteStaticizeType
@@ -65,14 +67,17 @@ public class SiteStaticizeType implements IStaticizeType {
 
     private void doSiteStaticize(CmsSiteDO site, String publishPipeCode) {
         try {
-            AsyncTaskManager
-                    .setTaskMessage(StrUtils.messageFormat("[{0}]正在发布站点首页：{1}", publishPipeCode, site.getName()));
+            AsyncTaskManager.setTaskMessage(StrUtils.messageFormat("[{0}]正在发布站点首页：{1}",
+                    publishPipeCode, site.getName()));
 
             String indexTemplate = site.getIndexTemplate(publishPipeCode);
             File templateFile = this.templateService.findTemplateFile(site, indexTemplate, publishPipeCode);
+
             if (Objects.isNull(templateFile)) {
-                logger.warn(AsyncTaskManager.addErrMessage(StrUtils.messageFormat("[{0}]站点首页模板未配置或不存在：{1}",
-                        publishPipeCode, site.getId() + "#" + site.getName())));
+                String msg = StrUtils.messageFormat("[{0}]站点首页模板未配置或不存在[{1}",
+                        publishPipeCode, site.getId() + "#" + site.getName());
+                logger.warn(msg);
+                addErrMessage(msg);
                 return;
             }
             // 模板ID = 通道:站点目录:模板文件名
@@ -90,8 +95,10 @@ public class SiteStaticizeType implements IStaticizeType {
             staticizeService.process(context);
             logger.debug("[{}]首页模板解析：{}，耗时：{}ms", publishPipeCode, site.getName(), (System.currentTimeMillis() - s));
         } catch (Exception e) {
-            logger.error(AsyncTaskManager.addErrMessage(StrUtils.messageFormat("[{0}][{1}]站点首页解析失败：{2}",
-                    publishPipeCode, site.getName(), e.getMessage())), e);
+            String msg = StrUtils.messageFormat("[{0}]{1}站点首页解析失败：{2}",
+                    publishPipeCode, site.getName(), e.getMessage());
+            logger.error(msg, e);
+            addErrMessage(msg);
         }
     }
 }

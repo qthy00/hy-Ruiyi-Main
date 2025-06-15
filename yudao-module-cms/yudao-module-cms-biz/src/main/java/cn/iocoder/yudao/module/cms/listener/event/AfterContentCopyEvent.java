@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.listener.event;
 
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
@@ -16,11 +17,14 @@ public class AfterContentCopyEvent extends ApplicationEvent {
 
 	private final CmsContentDO copyContent;
 
+	private final CmsColumnDO copyCatalog;
+
 	private boolean add;
 
-	public AfterContentCopyEvent(Object source, CmsContentDO sourceContent, CmsContentDO copyContent) {
+	public AfterContentCopyEvent(Object source, CmsContentDO sourceContent, CmsContentDO copyContent, CmsColumnDO copyCatalog) {
 		super(source);
 		this.sourceContent = sourceContent;
 		this.copyContent = copyContent;
+		this.copyCatalog = copyCatalog;
 	}
 }

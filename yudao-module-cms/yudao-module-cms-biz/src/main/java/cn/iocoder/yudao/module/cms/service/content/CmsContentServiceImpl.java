@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -10,17 +9,11 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
-import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
-import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContent;
-import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
-import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.member.utils.VoteCounter;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
@@ -42,14 +35,12 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import jdk.jfr.Percentage;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.formula.functions.T;
-import org.checkerframework.checker.units.qual.N;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -89,15 +80,11 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     private final CmsColumnService catalogService;
 
-    private final CmsQuestionService questionService;
-
     private final CmsPublishPipeService publishPipeService;
 
     private final CmsQuestionAssignMapper questionAssignMapper;
 
     private final AsyncTaskManager asyncTaskManager;
-
-    private final CmsExamMapper examMapper;
 
     private final Map<String, DeleteProgressVO> progressMap = new ConcurrentHashMap<>();
 
@@ -181,6 +168,7 @@ public class CmsContentServiceImpl implements CmsContentService {
                 type.deleteBatch(contentEntities);
                 // 成功的添加到 deleted 列表
                 deleted.addAll(contents.stream().map(CmsContentDO::getId).toList());
+
             } catch (Exception e) {
                 log.error("批量删除内容类型 [{}] 失败：{}", contentType, e.getMessage(), e);
                 failed.addAll(contents.stream().map(CmsContentDO::getId).toList());
@@ -188,7 +176,18 @@ public class CmsContentServiceImpl implements CmsContentService {
             processed += contents.size();
             progress.updateProgress(processed, "正在删除内容：" + processed + "/" + total, deleted, notFound, failed);
         }
-
+        // 更新栏目内容数据
+        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, ids);
+        Map<Long, Integer> catalogContentDecr = list.stream()
+                .collect(Collectors.groupingBy(
+                        CmsQuestionAssignDO::getCategoryId,
+                        Collectors.collectingAndThen(
+                                Collectors.counting(),
+                                count -> -count.intValue()
+                        )
+                ));
+        catalogContentDecr.forEach(this.catalogService::changeContentCount);
+        progress.updateProgress(processed, "删除完毕，正在更新栏目内容数量", deleted, notFound, failed);
         //for (CmsContentDO content : contentList) {
         //    processed++;
         //
@@ -222,10 +221,9 @@ public class CmsContentServiceImpl implements CmsContentService {
         return contentDO;
     }
 
+
     @Override
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
-        CmsColumnDO catalog = catalogService.getCatalog(pageReqVO.getCatalogId());
-        pageReqVO.setCatalogAncestors(catalog.getParentList());
         PageResult<CmsContentDO> pageResult = contentMapper.selectPage(pageReqVO);
         List<CmsContentDO> distinctList = pageResult.getList().stream()
                 .filter(Objects::nonNull)
@@ -235,6 +233,8 @@ public class CmsContentServiceImpl implements CmsContentService {
                 ));
         return new PageResult<>(distinctList, pageResult.getTotal());
     }
+
+
 
     @Override
     public String getContentLink(CmsContentDO content, int pageIndex, String publishPipeCode, boolean isPreview) {
@@ -271,6 +271,16 @@ public class CmsContentServiceImpl implements CmsContentService {
         return contentMapper.selectPage(page, query);
     }
 
+    @Override
+    public PageResult<CmsContentDO> getContentPageByQuery(PageParam page, MPJLambdaWrapper<CmsContentDO> query) {
+        return contentMapper.selectPage(page, query);
+    }
+
+    @Override
+    public Long getContentCountByQuery(MPJLambdaWrapper<CmsContentDO> query) {
+        return contentMapper.selectCount(query);
+    }
+
 
     @Override
     public List<CmsContentDO> selectListByQuery(LambdaQueryWrapper<CmsContentDO> query) {
@@ -305,30 +315,73 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     @Override
-    public void deleteStaticFiles(CmsContentDO content) {
-        if (content.isLinkContent()) {
+    public void deleteStaticFiles(CmsContentDO content, List<CmsColumnDO> catalogs) {
+        if (content == null || content.getSiteId() == null || content.isLinkContent() || catalogs.isEmpty()) {
+            return ;
+        }
+        CmsSiteDO site = this.siteService.getSite(content.getSiteId());
+        // 提前查询发布管道列表
+        List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(site.getId());
+        if (publishPipes.isEmpty()) {
             return;
         }
-        CmsColumnDO catalog = this.catalogService.getCatalog(content.getCatalogId());
-        String path = content.getStaticPath();
-        if (StringUtils.isEmpty(path)) {
-            path = catalog.getClassUrl() + content.getId() + StrUtils.DOT;
+
+        boolean hasMultipleCatalogs = catalogs.size() > 1;
+        String contentStaticPath = content.getStaticPath();
+        boolean hasFileExtension = false;
+
+        if(StringUtils.isNotBlank(contentStaticPath)){
+            int slashIndex = contentStaticPath.lastIndexOf('/');
+            int dotIndex = contentStaticPath.lastIndexOf('.');
+            hasFileExtension = dotIndex > slashIndex;
         }
 
-        CmsSiteDO site = this.siteService.getSite(content.getSiteId());
-        List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(site.getId());
-        for (CmsPublishPipeDO publishPipe : publishPipes) {
-            String siteRoot = SiteUtils.getSiteRoot(site, publishPipe.getCode());
-            String filePath = siteRoot + path + site.getStaticSuffix(publishPipe.getCode());
-            File file = new File(filePath);
-            if (file.exists()) {
-                try {
-                    FileUtils.delete(file);
-                } catch (IOException e) {
-                    log.error("Delete file failed: {}", filePath, e);
+        for (CmsColumnDO catalog : catalogs) {
+
+            String basePath = buildBasePath(content, catalog, site, hasMultipleCatalogs);
+            if (basePath == null) {
+                continue;
+            }
+
+            for (CmsPublishPipeDO publishPipe : publishPipes) {
+                String filePath = buildFilePath(site, publishPipe, basePath, hasFileExtension);
+                File file = new File(filePath);
+                if (file.exists()) {
+                    try {
+                        FileUtils.delete(file);
+                    } catch (IOException e) {
+                        log.error("Failed to delete file for contentId: {}, catalogId: {}, path: {}",
+                                content.getId(), catalog.getId(), filePath, e);
+                    }
                 }
             }
         }
+    }
+
+    private String buildBasePath(CmsContentDO content, CmsColumnDO catalog, CmsSiteDO site, boolean hasMultipleCatalogs) {
+        String contentStaticPath = content.getStaticPath();
+        if (StringUtils.isBlank(contentStaticPath)) {
+            String name = content.getId().toString();
+            if (hasMultipleCatalogs) {
+                name = safeAlias(catalog) + name;
+            }
+            return ContentCoreUtils.getContentStaticPath(site, catalog, content) + name;
+        } else if (hasMultipleCatalogs) {
+            int index = contentStaticPath.lastIndexOf('/');
+            String filename = index >= 0 ? contentStaticPath.substring(index + 1) : contentStaticPath;
+            return safeAlias(catalog) + filename;
+        }
+        return contentStaticPath;
+    }
+
+    private String buildFilePath(CmsSiteDO site, CmsPublishPipeDO publishPipe, String basePath, boolean hasFileExtension) {
+        String siteRoot = SiteUtils.getSiteRoot(site, publishPipe.getCode());
+        String suffix = site.getStaticSuffix(publishPipe.getCode());
+        return hasFileExtension ? siteRoot + basePath : siteRoot + basePath + StrUtils.DOT + suffix;
+    }
+
+    private String safeAlias(CmsColumnDO catalog) {
+        return catalog != null && catalog.getAlias() != null ? catalog.getAlias() : "";
     }
 
     @Override
@@ -361,49 +414,75 @@ public class CmsContentServiceImpl implements CmsContentService {
     public void move(OpContentReqVO reqVO) {
         List<Long> contentIds = reqVO.getIds();
         if(contentIds.isEmpty()) return;
+
+        if (reqVO.getCatalogId().equals(reqVO.getFromCatalogId())) {
+            log.warn("不能向源栏目移动!");
+            return;
+        }
+
         CmsColumnDO catalog = this.catalogService.getCatalog(reqVO.getCatalogId());
         if (Objects.isNull(catalog)) {
             throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", reqVO.getCatalogId());
         }
-        List<CmsContentDO> list = contentMapper.selectList(CmsContentDO::getId, contentIds);
-        for (CmsContentDO content : list) {
-            moveContent(content, catalog, reqVO.getOperator());
+        CmsColumnDO sourceCatalog = this.catalogService.getCatalog(reqVO.getFromCatalogId());
+        if (Objects.isNull(sourceCatalog)) {
+            throw exception(DATA_NOT_FOUND_BY_ID, "catalogId", reqVO.getFromCatalogId());
+        }
+
+        List<CmsContentDO> contentList = contentMapper.selectByIds(contentIds);
+        // 校验是否存在未查询到的内容
+        validateContentExistence(contentIds, contentList);
+
+        for (CmsContentDO content : contentList) {
+            moveContent(content, sourceCatalog, catalog, reqVO.getOperator());
         }
     }
 
     @Override
-    public void moveContent(CmsContentDO cmsContent, CmsColumnDO toCatalog, AdminUserRespDTO operator) {
-        if (cmsContent.getCatalogId().equals(toCatalog.getId())) {
-            log.warn("不能向源栏目移动!");
-            return;
-        }
+    public void moveContent(CmsContentDO cmsContent, CmsColumnDO fromCatalog,
+                            CmsColumnDO toCatalog,AdminUserRespDTO operator) {
         if (!toCatalog.getCatalogType().equals(CatalogType_Common.ID)) {
             log.warn("不能向非Common类型的栏目移动!");
             return;
         }
+
         IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
         IContent<?> content = ct.loadContent(cmsContent);
         content.setOperator(operator);
-        content.moveTo(toCatalog);
+        content.moveTo(fromCatalog, toCatalog);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void copy(OpContentReqVO reqVO) {
         List<Long> contentIds = reqVO.getIds();
-        for (Long contentId : contentIds) {
-            CmsContentDO cmsContent = this.dao().getById(contentId);
-            if (Objects.isNull(cmsContent)) {
-                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", contentId);
-            }
-            for (Long catalogId : reqVO.getCatalogIds()) {
-                CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
-                if (catalog == null) {
-                    continue; // 目标栏目错误直接跳过
+
+        List<CmsContentDO> contentList = contentMapper.selectByIds(contentIds);
+        // 校验是否存在未查询到的内容
+        validateContentExistence(contentIds, contentList);
+
+        Set<Long> foundIds = contentList.stream()
+                .map(CmsContentDO::getId)
+                .collect(Collectors.toSet());
+
+        // 获取目标栏目
+        Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(new HashSet<>(reqVO.getCatalogIds()));
+
+        if(ContentCopyType.isLink(reqVO.getCopyType())){
+            doLinkCopy(foundIds, catalogMap.values());
+        }else{
+            doEntityCopy(contentList, catalogMap.values(), reqVO);
+        }
+
+    }
+
+    private void doEntityCopy(List<CmsContentDO> contentList, Collection<CmsColumnDO> catalogs, OpContentReqVO reqVO) {
+        for (CmsContentDO cmsContent : contentList) {
+            for (CmsColumnDO catalog : catalogs) {
+                if (!CatalogType_Common.ID.equals(catalog.getCatalogType())) {
+                    continue; // 非普通栏目不支持实体复制
                 }
-                if (!catalog.getCatalogType().equals(CatalogType_Common.ID)) {
-                    continue; // 非普通栏目不能复制
-                }
+
                 IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
                 IContent<?> content = ct.loadContent(cmsContent);
                 content.setOperator(reqVO.getOperator());
@@ -412,15 +491,47 @@ public class CmsContentServiceImpl implements CmsContentService {
         }
     }
 
+    private void doLinkCopy(Set<Long> contentIds, Collection<CmsColumnDO> catalogs) {
+        List<CmsQuestionAssignDO> insertList = new ArrayList<>();
+        for (Long contentId : contentIds) {
+            for (CmsColumnDO catalog : catalogs) {
+                CmsQuestionAssignDO assign = new CmsQuestionAssignDO();
+                assign.setInfoId(contentId);
+                assign.setCategoryId(catalog.getId());
+                assign.setCategoryName(catalog.getName());
+                insertList.add(assign);
+            }
+        }
+        questionAssignMapper.insertBatch(insertList);
+    }
+
+    private void validateContentExistence(List<Long> requestedIds, List<CmsContentDO> foundList) {
+        Set<Long> foundIds = foundList.stream()
+                .map(CmsContentDO::getId)
+                .collect(Collectors.toSet());
+
+        String notFound = requestedIds.stream()
+                .filter(id -> !foundIds.contains(id))
+                .map(String::valueOf)
+                .collect(Collectors.joining(","));
+
+        if (StringUtils.isNotBlank(notFound)) {
+            throw exception(DATA_NOT_FOUND_BY_ID, "contentId", notFound);
+        }
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setTop(OpContentReqVO reqVO) {
         List<CmsContentDO> contents = this.dao().listByIds(reqVO.getIds());
-        for (CmsContentDO c : contents) {
-            IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
-            IContent<?> content = ct.loadContent(c);
-            content.setOperator(reqVO.getOperator());
-            content.setTop(reqVO.getTopEndTime());
+        Map<String, List<CmsContentDO>> map = contents.stream().collect(Collectors.groupingBy(CmsContentDO::getContentType));
+        for (String  contentType : map.keySet()) {
+            IContentType ct = ContentCoreUtils.getContentType(contentType);
+            List<IContent<?>> iContents = ct.loadContentList(map.get(contentType), reqVO.getOperator());
+
+            for (IContent<?> content : iContents) {
+                content.setTop(reqVO.getTopEndTime());
+            }
         }
     }
 
@@ -428,11 +539,14 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Transactional(rollbackFor = Exception.class)
     public void cancelTop(OpContentReqVO reqVO) {
         List<CmsContentDO> contents = this.dao().listByIds(reqVO.getIds());
-        for (CmsContentDO c : contents) {
-            IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
-            IContent<?> content = ct.loadContent(c);
-            content.setOperator(reqVO.getOperator());
-            content.cancelTop();
+        Map<String, List<CmsContentDO>> map = contents.stream().collect(Collectors.groupingBy(CmsContentDO::getContentType));
+        for (String  contentType : map.keySet()) {
+            IContentType ct = ContentCoreUtils.getContentType(contentType);
+            List<IContent<?>> iContents = ct.loadContentList(map.get(contentType), reqVO.getOperator());
+
+            for (IContent<?> content : iContents) {
+                content.cancelTop();
+            }
         }
     }
 
@@ -450,11 +564,14 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Transactional(rollbackFor = Exception.class)
     public void offline(List<Long> ids, AdminUserRespDTO operator) {
         List<CmsContentDO> contents = this.dao().listByIds(ids);
-        for (CmsContentDO c : contents) {
-            IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
-            IContent<?> content = ct.loadContent(c);
-            content.setOperator(operator);
-            content.offline();
+        Map<String, List<CmsContentDO>> map = contents.stream().collect(Collectors.groupingBy(CmsContentDO::getContentType));
+        for (String  contentType : map.keySet()) {
+            IContentType ct = ContentCoreUtils.getContentType(contentType);
+            List<IContent<?>> iContents = ct.loadContentList(map.get(contentType), operator);
+
+            for (IContent<?> content : iContents) {
+                content.offline();
+            }
         }
     }
 
@@ -462,11 +579,14 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Transactional(rollbackFor = Exception.class)
     public void toPublish(List<Long> ids, AdminUserRespDTO operator) {
         List<CmsContentDO> contents = this.dao().listByIds(ids);
-        for (CmsContentDO c : contents) {
-            IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
-            IContent<?> content = ct.loadContent(c);
-            content.setOperator(operator);
-            content.toPublish();
+        Map<String, List<CmsContentDO>> map = contents.stream().collect(Collectors.groupingBy(CmsContentDO::getContentType));
+        for (String  contentType : map.keySet()) {
+            IContentType ct = ContentCoreUtils.getContentType(contentType);
+            List<IContent<?>> iContents = ct.loadContentList(map.get(contentType), operator);
+
+            for (IContent<?> content : iContents) {
+                content.toPublish();
+            }
         }
     }
 
@@ -517,19 +637,26 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void recoverContents(List<Long> contentIds, Long userId) {
-        Map<Long, Integer> catalogContentIncr = new HashMap<>();
+
         LambdaQueryWrapper<BCmsContent> q = new LambdaQueryWrapper<BCmsContent>()
                 .in(BCmsContent::getId, contentIds);
         List<BCmsContent> backupContents = this.dao().getBackupByQuery(q);
+
         for (BCmsContent backupContent : backupContents) {
             IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
             contentType.recover(backupContent);
 
-            catalogContentIncr.put(
-                    backupContent.getCatalogId(),
-                    catalogContentIncr.getOrDefault(backupContent.getCatalogId(), 0) + 1
-            );
         }
+        // 更新栏目内容数据
+        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, contentIds);
+        Map<Long, Integer> catalogContentIncr = list.stream()
+                .collect(Collectors.groupingBy(
+                        CmsQuestionAssignDO::getCategoryId,
+                        Collectors.collectingAndThen(
+                                Collectors.counting(),
+                                Long::intValue
+                        )
+                ));
         catalogContentIncr.forEach(this.catalogService::changeContentCount);
     }
 
@@ -540,10 +667,13 @@ public class CmsContentServiceImpl implements CmsContentService {
                 BCmsContent::getId,
                 BCmsContent::getContentType
         ));
+        // 删除信息
         for (BCmsContent backupContent : backupContents) {
             IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
             contentType.deleteBackups(backupContent.getId());
         }
+        // 删除栏目分配信息
+        questionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, contentIds);
     }
 
     @Override
@@ -578,6 +708,21 @@ public class CmsContentServiceImpl implements CmsContentService {
         contentMapper.customInsertContent(id, tableName, jsonString);
     }
 
+
+    @Override
+    public DeleteProgressVO getDeleteProgress(String taskId) {
+        return progressMap.getOrDefault(taskId, new DeleteProgressVO());
+    }
+
+    @Override
+    public List<CmsClassificationsRespVO> getClassifications(Long contentId) {
+        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, contentId);
+
+        return list.stream().map(c -> new CmsClassificationsRespVO()
+                        .setCategoryId(c.getCategoryId())
+                        .setCategoryName(c.getCategoryName()))
+                .toList();
+    }
 
 
     @Override
@@ -781,20 +926,6 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     }
 
-    @Override
-    public DeleteProgressVO getDeleteProgress(String taskId) {
-        return progressMap.getOrDefault(taskId, new DeleteProgressVO());
-    }
-
-    @Override
-    public List<CmsClassificationsRespVO> getClassifications(Long contentId) {
-        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, contentId);
-
-        return list.stream().map(c -> new CmsClassificationsRespVO()
-                .setCategoryId(c.getCategoryId())
-                .setCategoryName(c.getCategoryName()))
-                .toList();
-    }
 
 
 }

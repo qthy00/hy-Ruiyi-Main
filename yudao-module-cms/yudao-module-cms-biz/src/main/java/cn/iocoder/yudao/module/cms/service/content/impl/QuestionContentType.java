@@ -3,8 +3,10 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionSaveDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
@@ -13,9 +15,11 @@ import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPip
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.BCmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -63,6 +67,8 @@ public class QuestionContentType implements IContentType {
 
     private final CmsContentService contentService;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
     @Override
     public String getId() {
         return ID;
@@ -85,6 +91,10 @@ public class QuestionContentType implements IContentType {
 
     @Override
     public IContent<?> loadContent(CmsContentDO xContent) {
+        List<CmsQuestionAssignDO> classifications = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, xContent.getId());
+        xContent.setClassifications(BeanUtils.toBean(classifications, CmsClassificationsReqVO.class));
+
         QuestionContent questionContent = new QuestionContent();
         questionContent.setContentEntity(xContent);
         List<CmsQuestionDO> list = this.questionService.dao().lambdaQuery()
@@ -102,22 +112,29 @@ public class QuestionContentType implements IContentType {
         }
 
         List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
+
+        // 查询栏目分类信息，并按内容ID分组
+        Map<Long, List<CmsQuestionAssignDO>> classificationMap = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, contentIds)
+                .stream()
+                .collect(Collectors.groupingBy(CmsQuestionAssignDO::getInfoId));
         // 批量查询扩展表
         List<CmsQuestionDO> questions = this.questionService.dao().lambdaQuery()
                 .in(CmsQuestionDO::getContentId, contentIds)
                 .list();
-
         // 构建 contentId -> List<CmsQuestionDO> 映射，便于快速查找
         Map<Long, List<CmsQuestionDO>> questionMap = questions.stream()
                 .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
         // 封装结果
         return xContentList.stream().map(content -> {
+            List<CmsQuestionAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
+            content.setClassifications(BeanUtils.toBean(assigns, CmsClassificationsReqVO.class));
+
             QuestionContent questionContent = new QuestionContent();
             questionContent.setOperator(operator);
             questionContent.setContentEntity(content);
-            questionContent.setExtendEntity(
-                    questionMap.getOrDefault(content.getId(), Collections.emptyList())
-            );
+            questionContent.setExtendEntity(questionMap.get(content.getId()));
+
             return questionContent;
         }).collect(Collectors.toList());
     }

@@ -207,9 +207,7 @@ public class ContentIndexService implements CommandLineRunner {
         data.put("contentId", content.getContentEntity().getId());
         data.put("contentType", content.getContentEntity().getContentType());
         data.put("siteId", content.getSiteId());
-        data.put("catalogId", content.getCatalogId());
-        data.put("catalogAncestors", content.getContentEntity().getCatalogAncestors());
-        data.put("topCatalog", Long.valueOf(content.getCatalog().getParentList().split(":")[0]));
+        data.put("catalogIds", content.getCatalogIds());
         data.put("author", content.getContentEntity().getAuthor());
         data.put("editor", content.getContentEntity().getEditor());
         data.put("keywords", content.getContentEntity().getKeywords());
@@ -242,11 +240,14 @@ public class ContentIndexService implements CommandLineRunner {
         CmsSiteDO site = siteService.getSite(content.getSiteId());
         createIndex(content.getSiteId());
         // 判断栏目/站点配置是否生成索引
-        Boolean enableIndex = EnableIndexProperty.getValue(content.getCatalog().getConfigProps(),
-                content.getSite().getConfigProps());
-        if (YesOrNo.isNo(enableIndex)) {
-            return;
+        List<CmsColumnDO> catalogs = content.getCatalogs();
+        for (CmsColumnDO catalog : catalogs){
+            Boolean enableIndex = EnableIndexProperty.getValue(catalog.getConfigProps(), content.getSite().getConfigProps());
+            if (YesOrNo.isNo(enableIndex)) {
+                return;
+            }
         }
+
         try {
             esClient.update(fn -> fn
                     .index(CmsSearchConstant.indexName(content.getSiteId().toString()))

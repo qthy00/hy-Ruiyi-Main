@@ -124,7 +124,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             CmsArticleDO newArticleDetail = new CmsArticleDO();
             BeanUtils.copyProperties(this.getExtendEntity(), newArticleDetail, "contentId");
             newArticleDetail.setContentId(newContent.getId());
@@ -144,4 +144,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
         }
         return super.getFullText() + StringUtils.SPACE + HtmlUtil.clean(this.getExtendEntity().getContentHtml());
     }
+
+    @Override
+    public void moveTo0() {}
 }

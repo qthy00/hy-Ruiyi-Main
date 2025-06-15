@@ -125,13 +125,23 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsQuestionDO> newQuestion = this.getQuestionService().getQuestionList(this.getContentEntity().getId());
             for (CmsQuestionDO question : newQuestion) {
                 question.setContentId(newContent.getId());
                 this.getQuestionService().dao().save(question);
             }
         }
+    }
+
+
+    @Override
+    public void moveTo0() {
+        List<CmsQuestionDO> questionList = this.getExtendEntity();
+        for (CmsQuestionDO question : questionList) {
+            question.setSubjected(0);
+        }
+        this.getQuestionService().dao().saveBatch(questionList);
     }
 
     @Override

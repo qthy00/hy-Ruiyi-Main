@@ -89,7 +89,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsImageDO> albumImages = this.getImageService().getAlbumImages(this.getContentEntity().getId());
             for (CmsImageDO image : albumImages) {
                 image.setContentId(newContent.getId());
@@ -104,4 +104,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
         }
         return this.imageService;
     }
+
+    @Override
+    public void moveTo0() {}
 }

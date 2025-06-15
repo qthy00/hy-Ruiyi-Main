@@ -3,13 +3,15 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.article.ArticleVO;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.BCmsArticle;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
@@ -17,6 +19,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dto.ArticleDTO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -33,7 +36,6 @@ import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -68,6 +70,8 @@ public class ArticleContentType implements IContentType {
 
     private final CmsContentService contentService;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
     @Override
     public String getId() {
         return ID;
@@ -90,6 +94,10 @@ public class ArticleContentType implements IContentType {
 
     @Override
     public IContent<?> loadContent(CmsContentDO xContent) {
+        List<CmsQuestionAssignDO> classifications = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, xContent.getId());
+        xContent.setClassifications(BeanUtils.toBean(classifications, CmsClassificationsReqVO.class));
+
         ArticleContent articleContent = new ArticleContent();
         articleContent.setContentEntity(xContent);
         CmsArticleDO articleDetail = this.articleService.dao().getById(xContent.getId());
@@ -104,23 +112,30 @@ public class ArticleContentType implements IContentType {
         }
 
         List<Long> ids = xContentList.stream().map(CmsContentDO::getId).toList();
-        List<CmsArticleDO> articles = this.articleService.dao().listByIds(ids);
+
+        // 查询栏目分类信息，并按内容ID分组
+        Map<Long, List<CmsQuestionAssignDO>> classificationMap = questionAssignMapper
+                .selectList(CmsQuestionAssignDO::getInfoId, ids)
+                .stream()
+                .collect(Collectors.groupingBy(CmsQuestionAssignDO::getInfoId));
+
         // 构建 ID -> Article 映射，便于快速查找
-        Map<Long, CmsArticleDO> articleMap = articles.stream()
+        Map<Long, CmsArticleDO> articleMap = this.articleService.dao()
+                .listByIds(ids)
+                .stream()
                 .collect(Collectors.toMap(CmsArticleDO::getContentId, Function.identity()));
 
-        List<IContent<?>> list = new ArrayList<>();
-        for (CmsContentDO content : xContentList) {
-            CmsArticleDO article = articleMap.get(content.getId());
+        // 构建结果列表
+        return xContentList.stream().map(content -> {
+            List<CmsQuestionAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
+            content.setClassifications(BeanUtils.toBean(assigns, CmsClassificationsReqVO.class));
+
             ArticleContent content0 = new ArticleContent();
             content0.setOperator(operator);
             content0.setContentEntity(content);
-            if (article != null) {
-                content0.setExtendEntity(article);
-            }
-            list.add(content0);
-        }
-        return list;
+            content0.setExtendEntity(articleMap.get(content.getId()));
+            return content0;
+        }).collect(Collectors.toList());
     }
 
     @Override

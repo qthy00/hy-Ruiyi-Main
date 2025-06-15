@@ -4,8 +4,6 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.mybatis.core.service.BackupServiceImpl;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.BCmsArticle;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsVideo;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsVideoMapper;

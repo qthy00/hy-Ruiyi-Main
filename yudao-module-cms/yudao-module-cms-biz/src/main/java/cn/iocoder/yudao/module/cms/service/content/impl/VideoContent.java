@@ -122,7 +122,7 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsVideoDO> videoList = this.getVideoService().getAlbumVideoList(this.getContentEntity().getId());
             for (CmsVideoDO video : videoList) {
                 video.setId(IdUtils.getSnowflakeId());
@@ -138,4 +138,7 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
         }
         return this.videoService;
     }
+
+    @Override
+    public void moveTo0() {}
 }

@@ -2,11 +2,13 @@ package cn.iocoder.yudao.module.cms.service.content;
 
 import java.util.*;
 
+import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -59,6 +61,10 @@ public interface CmsContentService {
 
     PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query);
 
+    PageResult<CmsContentDO> getContentPageByQuery(PageParam page, MPJLambdaWrapper<CmsContentDO> query);
+
+    Long getContentCountByQuery(MPJLambdaWrapper<CmsContentDO> query);
+
     List<CmsContentDO> selectListByQuery(LambdaQueryWrapper<CmsContentDO> query);
 
     /**
@@ -77,7 +83,7 @@ public interface CmsContentService {
     /**
      * 删除指定内容静态文件
      */
-    void deleteStaticFiles(CmsContentDO content);
+    void deleteStaticFiles(CmsContentDO content, List<CmsColumnDO> catalogs);
     /**
      * 删除指定栏目内容
      */
@@ -86,7 +92,7 @@ public interface CmsContentService {
      * 转移内容
      */
     void move(@Valid OpContentReqVO reqVO);
-    void moveContent(CmsContentDO content, CmsColumnDO targetCatalog, AdminUserRespDTO operator);
+    void moveContent(CmsContentDO content, CmsColumnDO sourceCatalog, CmsColumnDO targetCatalog, AdminUserRespDTO operator);
 
     /**
      * 复制内容

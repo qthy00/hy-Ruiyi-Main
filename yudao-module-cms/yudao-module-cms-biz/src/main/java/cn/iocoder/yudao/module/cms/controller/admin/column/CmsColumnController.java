@@ -349,7 +349,7 @@ public class CmsColumnController {
         }
 
 
-        AsyncTask task = this.publishService.publishCatalog(ids, reqVO.getPublishChild(), reqVO.getPublishDetail(),
+        AsyncTask task = this.publishService.publishCatalog(new HashSet<>(ids), reqVO.getPublishChild(), reqVO.getPublishDetail(),
                 reqVO.getPublishStatus());
         return success(task.getTaskId());
     }
