@@ -54,14 +54,17 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
         List<CmsQuestionDO> questionList = this.getExtendEntity();
         if (CollUtil.isEmpty(questionList)) return;
 
-        Long contentId = this.getContentEntity().getId();
-        Long siteId = this.getContentEntity().getSiteId();
+        CmsContentDO content = this.getContentEntity();
+        Long contentId = content.getId();
+        Long siteId = content.getSiteId();
         boolean hasMultipleQuestions = questionList.size() > 1;
+        int hasSubject = hasSubject(content.getClassifications()) ? 1 : 0;
+
 
         for (int i = 0; i < questionList.size(); i++) {
             CmsQuestionDO question = questionList.get(i);
             question.setId(IdUtils.getSnowflakeId());
-            populateCommonFields(question, i, contentId, siteId, hasMultipleQuestions);
+            populateCommonFields(question, i, contentId, siteId, hasMultipleQuestions, hasSubject);
             this.getQuestionService().setQuestionFingerprint(question);
         }
         this.getQuestionService().dao().saveBatch(questionList);
@@ -70,11 +73,20 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
 
     @Override
     protected void save0() {
-        Long contentId = this.getContentEntity().getId();
+        CmsContentDO content = this.getContentEntity();
+        Long contentId = content.getId();
+        Long siteId = content.getSiteId();
+        int hasSubject = hasSubject(content.getClassifications()) ? 1 : 0;
+
+        Long copyId = contentId;
+        if(IdUtils.validate(copyId) && ContentCopyType.isMapping(content.getCopyType())){
+            copyId = content.getCopyId();
+        }
+
         // 链接或映射内容直接删除所有数据
         if (!this.hasExtendEntity()) {
             this.getQuestionService().dao().remove(new LambdaQueryWrapper<CmsQuestionDO>()
-                    .eq(CmsQuestionDO::getContentId, this.getContentEntity().getId()));
+                    .eq(CmsQuestionDO::getContentId, copyId));
             return;
         }
         List<CmsQuestionDO> questionList = this.getExtendEntity();
@@ -86,27 +98,26 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
 
         this.getQuestionService().dao()
                 .remove(new LambdaQueryWrapper<CmsQuestionDO>()
-                        .eq(CmsQuestionDO::getContentId, contentId)
+                        .eq(CmsQuestionDO::getContentId, copyId)
                         .notIn(!validIds.isEmpty(), CmsQuestionDO::getId, validIds));
         // 查找需要修改的数据
         Map<Long, CmsQuestionDO> existingMap = this.getQuestionService().dao().lambdaQuery()
-                .eq(CmsQuestionDO::getContentId, contentId)
+                .eq(CmsQuestionDO::getContentId, copyId)
                 .list()
                 .stream()
                 .collect(Collectors.toMap(CmsQuestionDO::getId, q -> q));
 
-        Long siteId = this.getContentEntity().getSiteId();
         boolean hasMultipleQuestions = questionList.size() > 1;
 
         for (int i = 0; i < questionList.size(); i++) {
             CmsQuestionDO question = questionList.get(i);
             if (IdUtils.validate(question.getId()) && existingMap.containsKey(question.getId())) {
                 CmsQuestionDO dbQuestion = existingMap.get(question.getId());
-                updateExistingQuestion(dbQuestion, question, i, contentId, hasMultipleQuestions);
+                updateExistingQuestion(dbQuestion, question, i, copyId, hasMultipleQuestions, hasSubject);
                 this.getQuestionService().dao().updateById(dbQuestion);
             } else {
                 question.setId(IdUtils.getSnowflakeId());
-                populateCommonFields(question, i, contentId, siteId, hasMultipleQuestions);
+                populateCommonFields(question, i, copyId, siteId, hasMultipleQuestions, hasSubject);
                 this.getQuestionService().setQuestionFingerprint(question);
                 this.getQuestionService().dao().save(question);
             }
@@ -128,7 +139,9 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsQuestionDO> newQuestion = this.getQuestionService().getQuestionList(this.getContentEntity().getId());
             for (CmsQuestionDO question : newQuestion) {
+                question.setId(IdUtils.getSnowflakeId());
                 question.setContentId(newContent.getId());
+                question.setSubjected(0);
                 this.getQuestionService().dao().save(question);
             }
         }
@@ -141,7 +154,7 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
         for (CmsQuestionDO question : questionList) {
             question.setSubjected(0);
         }
-        this.getQuestionService().dao().saveBatch(questionList);
+        this.getQuestionService().dao().updateBatchById(questionList);
     }
 
     @Override
@@ -151,16 +164,16 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
 
 
     // 公共字段赋值
-    private void populateCommonFields(CmsQuestionDO question, int index, Long contentId, Long siteId, boolean hasMultiple) {
+    private void populateCommonFields(CmsQuestionDO question, int index, Long contentId, Long siteId, boolean hasMultiple, int hasSubject) {
         question.setContentId(contentId);
         question.setParentId(hasMultiple ? contentId : 0L);
         question.setSiteId(siteId);
-        question.setSubjected(hasSubject(question.getClassifications()) ? 1 : 0);
+        question.setSubjected(hasSubject);
         question.setParentSonOrder(question.getParentSonOrder() == null ? index : question.getParentSonOrder());
     }
 
     // 更新已有题目
-    private void updateExistingQuestion(CmsQuestionDO target, CmsQuestionDO source, int index, Long contentId, boolean hasMultiple) {
+    private void updateExistingQuestion(CmsQuestionDO target, CmsQuestionDO source, int index, Long contentId, boolean hasMultiple, int hasSubject) {
         target.setType(source.getType());
         target.setSourceType(source.getSourceType());
         target.setDifficulty(source.getDifficulty());
@@ -173,7 +186,7 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
         target.setParentSonOrder(source.getParentSonOrder() == null ? index : source.getParentSonOrder());
         target.setParentQuestion(source.getParentQuestion());
         target.setYear(source.getYear());
-        target.setSubjected(hasSubject(source.getClassifications()) ? 1 : 0);
+        target.setSubjected(hasSubject);
         this.getQuestionService().setQuestionFingerprint(target);
     }
 

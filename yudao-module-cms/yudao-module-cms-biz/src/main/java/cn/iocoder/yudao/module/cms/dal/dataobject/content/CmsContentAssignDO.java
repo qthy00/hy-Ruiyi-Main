@@ -5,7 +5,7 @@ import lombok.*;
 
 /**
  * @author Lilia
- * @Description 题目分配表 DO
+ * @Description 信息分配表 DO
  * @date 2024-06-27 13:53
  **/
 @TableName("cms_info_exam_assign")
@@ -14,7 +14,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsQuestionAssignDO {
+public class CmsContentAssignDO {
     /**
      * 题目ID
      */

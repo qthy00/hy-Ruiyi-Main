@@ -3,11 +3,10 @@ package cn.iocoder.yudao.module.cms.controller.app.content;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.article.ArticleApiVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
@@ -15,13 +14,8 @@ import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.template.impl.tag.CmsCatalogTag;
 import cn.iocoder.yudao.module.cms.template.impl.tag.CmsContentTag;
-import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -73,9 +67,9 @@ public class AppCmsArticleController {
             return error(1_030_404_011,"Catalog not found: " + catalogId);
         }
         MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<>();
-        q.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId);
+        q.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId);
         q.eq(CmsContentDO::getSiteId, siteId).eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED);
-        q.eq(CmsQuestionAssignDO::getCategoryId, catalogId);
+        q.eq(CmsContentAssignDO::getCategoryId, catalogId);
 
         if (StrUtils.isNotEmpty(hasAttributes)) {
             int attrTotal = ContentAttribute.convertInt(hasAttributes.split(","));

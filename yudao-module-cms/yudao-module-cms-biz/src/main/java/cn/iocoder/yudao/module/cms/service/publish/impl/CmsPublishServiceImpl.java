@@ -5,15 +5,13 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.collection.MapUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 
-import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.staticize.vo.PublishContentQueryParam;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentPublishEvent;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
@@ -104,7 +102,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
     private final IPublishStrategy publishStrategy;
 
-    private final CmsQuestionAssignMapper questionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
 
     @Override
@@ -358,7 +356,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     public String getContentPageData(CmsContentDO content, IInternalDataType.RequestData requestData)
             throws IOException, TemplateException {
         CmsSiteDO site = siteService.getSite(content.getSiteId());
-        List<Long> catalogIds = questionAssignMapper.getCategoryIdsByContentId(content.getId());
+        List<Long> catalogIds = cmsContentAssignMapper.getCategoryIdsByContentId(content.getId());
         if(CollUtil.isEmpty(catalogIds)){
             return "该信息尚未分配栏目";
         }
@@ -445,10 +443,10 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
     private void publishContentByQuery(PublishContentQueryParam param) throws InterruptedException {
         MPJLambdaWrapper<CmsContentDO> query = new MPJLambdaWrapper<CmsContentDO>()
-                .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
                 .eqIfExists(CmsContentDO::getSiteId, param.getSiteId())
                 .in(CollUtil.isNotEmpty(param.getContentTypes()), CmsContentDO::getContentType, param.getContentTypes())
-                .in(CollUtil.isNotEmpty(param.getCatalogIds()), CmsQuestionAssignDO::getCategoryId, param.getCatalogIds())
+                .in(CollUtil.isNotEmpty(param.getCatalogIds()), CmsContentAssignDO::getCategoryId, param.getCatalogIds())
                 .eqIfExists(CmsContentDO::getStatus, param.getStatus())
                 .ne(CmsContentDO::getLinkFlag, YesOrNo.YES); // 默认排除链接内容
 
@@ -576,7 +574,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             throws IOException, TemplateException {
         CmsSiteDO site = siteService.getSite(content.getSiteId());
 
-        List<Long> catalogIds = questionAssignMapper.getCategoryIdsByContentId(content.getId());
+        List<Long> catalogIds = cmsContentAssignMapper.getCategoryIdsByContentId(content.getId());
         if(CollUtil.isEmpty(catalogIds)){
             return "该信息尚未分配栏目";
         }

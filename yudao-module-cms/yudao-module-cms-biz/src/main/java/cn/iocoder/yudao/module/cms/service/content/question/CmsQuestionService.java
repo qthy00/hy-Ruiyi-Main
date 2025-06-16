@@ -28,16 +28,12 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
 
     PageResult<CmsQuestionDO> getQuestionList(CmsQuestionPageReqVO reqVO);
 
-    void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId);
-
-    void progressQuestionInfo(CmsQuestionDO question, Long contentId, boolean isUpdate);
-
-    // 指纹生成
-    void setQuestionFingerprint(CmsQuestionDO question);
-
     PageResult<CmsQuestionDO> getQuestionPage(CmsQuestionPageReqVO reqVO);
 
     PageResult<CmsQuestionDO> getQuestionRecyclePage(CmsQuestionPageReqVO reqVO);
 
     void deleteClassifications(Long contentId);
+
+    // 指纹生成
+    void setQuestionFingerprint(CmsQuestionDO question);
 }

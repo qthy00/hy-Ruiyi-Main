@@ -14,6 +14,7 @@ import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.ContentTagConvert;
 import cn.iocoder.yudao.module.cms.service.content.InitByContent;
 import lombok.Data;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDateTime;
@@ -266,7 +267,6 @@ public class ContentDTO implements InitByContent {
      * 备用字段4
      */
     private String prop4;
-
 
 
     @Override

@@ -8,10 +8,10 @@ import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
@@ -26,7 +26,6 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
-import org.yaml.snakeyaml.events.Event;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -60,7 +59,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     private CmsSectionService cmsSectionService;
 
     @Resource
-    private CmsQuestionAssignMapper cmsQuestionAssignMapper;
+    private CmsContentAssignMapper cmsContentAssignMapper;
 
     @Override
     public Long createChapter(CmsChapterSaveReqVO createReqVO) {
@@ -131,7 +130,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     }
 
     private void validateContentExists(Long id){
-        List<CmsQuestionAssignDO> objects = cmsQuestionAssignMapper.selectLists(null, null, id, null);
+        List<CmsContentAssignDO> objects = cmsContentAssignMapper.selectLists(null, null, id, null);
         if (CollUtil.isNotEmpty(objects)) {
             throw exception(CMS_CHAPTER_HAS_CONTENT);
         }

@@ -9,10 +9,10 @@ import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
@@ -52,7 +52,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
     private final CmsSectionService cmsSectionService;
 
-    private final CmsQuestionAssignMapper cmsQuestionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -121,11 +121,11 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
         // 处理信息分配
         if (changed) {
-            List<CmsQuestionAssignDO> assigns = cmsQuestionAssignMapper.selectList(CmsQuestionAssignDO::getSubjectId, subject.getId());
-            for (CmsQuestionAssignDO assign : assigns){
+            List<CmsContentAssignDO> assigns = cmsContentAssignMapper.selectList(CmsContentAssignDO::getSubjectId, subject.getId());
+            for (CmsContentAssignDO assign : assigns){
                 assign.setSubjectName(updateObj.getName());
             }
-            cmsQuestionAssignMapper.updateBatch(assigns);
+            cmsContentAssignMapper.updateBatch(assigns);
         }
 
         // 处理信息分配
@@ -141,10 +141,10 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
             return;
         }
 
-        List<CmsQuestionAssignDO> questionAssigns = cmsQuestionAssignMapper.selectList(
-                new LambdaQueryWrapperX<CmsQuestionAssignDO>()
-                        .eq(CmsQuestionAssignDO::getCategoryId, cateId)
-                        .eq(CmsQuestionAssignDO::getSubjectId, subjectId));
+        List<CmsContentAssignDO> questionAssigns = cmsContentAssignMapper.selectList(
+                new LambdaQueryWrapperX<CmsContentAssignDO>()
+                        .eq(CmsContentAssignDO::getCategoryId, cateId)
+                        .eq(CmsContentAssignDO::getSubjectId, subjectId));
 
         if (CollUtil.isEmpty(questionAssigns)) {
             return;
@@ -155,10 +155,10 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
             return;
         }
 
-        List<CmsQuestionAssignDO> toInsert = new ArrayList<>();
+        List<CmsContentAssignDO> toInsert = new ArrayList<>();
         for (CmsColumnDO column : columnList){
-            for (CmsQuestionAssignDO original : questionAssigns){
-                CmsQuestionAssignDO copy = new CmsQuestionAssignDO();
+            for (CmsContentAssignDO original : questionAssigns){
+                CmsContentAssignDO copy = new CmsContentAssignDO();
                 BeanUtils.copyProperties(original, copy);
                 copy.setCategoryId(column.getId());
                 copy.setCategoryName(column.getName());
@@ -167,14 +167,14 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
         // 批量插入
         if (CollUtil.isNotEmpty(toInsert)) {
-            cmsQuestionAssignMapper.insertBatch(toInsert);
+            cmsContentAssignMapper.insertBatch(toInsert);
         }
     }
 
     // 批量删除旧的关联关系和信息分配
     private void deleteOldAssociations(Long subjectId, Set<Long> categoryIds) {
         for (Long categoryId : categoryIds) {
-            cmsQuestionAssignMapper.deleteByCateIdAndSubjectId(categoryId, subjectId);
+            cmsContentAssignMapper.deleteByCateIdAndSubjectId(categoryId, subjectId);
         }
     }
 
@@ -213,7 +213,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     }
 
     private void validateContentExists(Long id) {
-        List<CmsQuestionAssignDO> objects = cmsQuestionAssignMapper.selectList(CmsQuestionAssignDO::getSubjectId, id);
+        List<CmsContentAssignDO> objects = cmsContentAssignMapper.selectList(CmsContentAssignDO::getSubjectId, id);
         if (CollUtil.isNotEmpty(objects)) {
             throw exception(CMS_SUBJECT_HAS_CONTENT);
         }
@@ -243,16 +243,16 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
         CmsColumnDO column = cmsColumnMapper.selectById(categoryId);
 
-        List<CmsQuestionAssignDO> assignList  = cmsQuestionAssignMapper.selectList(
-                new LambdaQueryWrapperX<CmsQuestionAssignDO>()
-                        .eq(CmsQuestionAssignDO::getCategoryId, categoryId)
-                        .in(CmsQuestionAssignDO::getSubjectId, subjectIds));
+        List<CmsContentAssignDO> assignList  = cmsContentAssignMapper.selectList(
+                new LambdaQueryWrapperX<CmsContentAssignDO>()
+                        .eq(CmsContentAssignDO::getCategoryId, categoryId)
+                        .in(CmsContentAssignDO::getSubjectId, subjectIds));
 
-        for (CmsQuestionAssignDO vo : assignList ) {
+        for (CmsContentAssignDO vo : assignList ) {
             vo.setCategoryId(categoryId);
             vo.setCategoryName(column.getName());
         }
-        cmsQuestionAssignMapper.insertBatch(assignList);
+        cmsContentAssignMapper.insertBatch(assignList);
     }
 
 

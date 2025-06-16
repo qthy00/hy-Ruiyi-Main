@@ -6,7 +6,7 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.cms.dal.SortOrder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteStatServiceImpl;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import org.apache.ibatis.annotations.*;
@@ -30,14 +30,14 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
 
     default PageResult<CmsContentDO> selectPage(CmsContentPageReqVO reqVO) {
         MPJLambdaWrapperX<CmsContentDO> wrapper = new MPJLambdaWrapperX<CmsContentDO>()
+                .selectAll(CmsContentDO.class)
                 .eqIfPresent(CmsContentDO::getSiteId, reqVO.getSiteId())
                 .eqIfPresent(CmsContentDO::getContentType, reqVO.getContentType())
                 .likeIfPresent(CmsContentDO::getTitle, reqVO.getTitle())
                 .likeIfPresent(CmsContentDO::getSubTitle, reqVO.getSubTitle())
                 .eqIfPresent(CmsContentDO::getStatus, reqVO.getStatus())
                 .eqIfPresent(CmsContentDO::getOriginal, reqVO.getOriginal())
-                .betweenIfPresent(CmsContentDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(CmsContentDO::getId);
+                .betweenIfPresent(CmsContentDO::getCreateTime, reqVO.getCreateTime());
 
         List<SortOrder> orders = SortOrder.build(reqVO.getSorts());
         if (!CollUtil.isEmpty(orders)) {
@@ -50,7 +50,9 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
         }
 
         if(reqVO.getCatalogId() != null){
-            wrapper.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId);
+            wrapper.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                    .eq(CmsContentAssignDO::getCategoryId, reqVO.getCatalogId())
+                    .select(CmsContentAssignDO::getCategoryId);
         }
 
         return selectPage(reqVO, wrapper);
@@ -59,9 +61,9 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
     default List<CmsContentDO> selectByIdsWithCatalog(List<Long> ids) {
         return selectList(new MPJLambdaWrapperX<CmsContentDO>()
                 .selectAll(CmsContentDO.class)
-                .select(CmsQuestionAssignDO::getCategoryId)
+                .select(CmsContentAssignDO::getCategoryId)
                 .in(CmsContentDO::getId, ids)
-                .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
         );
 
     }

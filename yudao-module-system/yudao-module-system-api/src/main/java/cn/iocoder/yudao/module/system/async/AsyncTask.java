@@ -127,9 +127,6 @@ public abstract class AsyncTask implements Runnable {
             } else {
                 this.setStatus(TaskStatus.FAILED);
                 String err = e.getMessage();
-                //if (e instanceof GlobalException ge && ge.getErrorCode() != null) {
-                //    err = I18nUtils.get(ge.getErrorCode().value(), LocaleContextHolder.getLocale(), ge.getErrArgs());
-                //}
                 this.addErrorMessage(err);
             }
             this.setPercent(100);

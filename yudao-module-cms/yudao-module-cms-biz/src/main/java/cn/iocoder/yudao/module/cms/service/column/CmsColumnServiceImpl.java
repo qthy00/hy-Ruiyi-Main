@@ -14,9 +14,9 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
@@ -25,9 +25,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPip
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.CatalogMonitoredDAO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
@@ -48,7 +46,6 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.RequiredArgsConstructor;
@@ -95,7 +92,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     private final CmsSubjectService cmsSubjectService;
 
-    private final CmsQuestionAssignMapper cmsQuestionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
     private final ProductSpuApi productSpuApi;
 
@@ -323,7 +320,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             throw exception(COLUMN_MANAGER_EXITS_CHILDREN);
         }
 
-        List<CmsQuestionAssignDO> list = cmsQuestionAssignMapper.selectList(CmsQuestionAssignDO::getCategoryId, id);
+        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getCategoryId, id);
         if(CollUtil.isNotEmpty( list)){
             throw exception(COLUMN_MANAGER_EXITS_CONTENT);
         }
@@ -1110,7 +1107,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             return Collections.emptySet();
         }
 
-        Set<CmsQuestionAssignDO> assignList = new HashSet<>();
+        Set<CmsContentAssignDO> assignList = new HashSet<>();
         Set<Long> newCategoryIds = new HashSet<>();
 
         for (CmsClassificationsReqVO vo : classifications) {
@@ -1121,7 +1118,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
                 if (CollUtil.isNotEmpty(list)) {
                     for (CmsColumnDO item : list) {
-                        CmsQuestionAssignDO assignDO = createAssignDO(vo, contentId, tenantId);
+                        CmsContentAssignDO assignDO = createAssignDO(vo, contentId, tenantId);
                         assignDO.setCategoryId(item.getId());
                         assignDO.setCategoryName(item.getName());
                         assignList.add(assignDO);
@@ -1129,18 +1126,18 @@ public class CmsColumnServiceImpl implements CmsColumnService {
                     }
                 }
             } else {
-                CmsQuestionAssignDO assignDO = createAssignDO(vo, contentId, tenantId);
+                CmsContentAssignDO assignDO = createAssignDO(vo, contentId, tenantId);
                 assignList.add(assignDO);
                 newCategoryIds.add(vo.getCategoryId());
             }
         }
         //批量插入
-        cmsQuestionAssignMapper.insertBatch(assignList);
+        cmsContentAssignMapper.insertBatch(assignList);
         return newCategoryIds;
     }
 
-    private CmsQuestionAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
-        CmsQuestionAssignDO assignDO = BeanUtils.toBean(vo, CmsQuestionAssignDO.class);
+    private CmsContentAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
+        CmsContentAssignDO assignDO = BeanUtils.toBean(vo, CmsContentAssignDO.class);
         assignDO.setInfoId(infoId);
         assignDO.setTenantId(tenantId);
         return assignDO;
@@ -1148,19 +1145,19 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public Set<Long> getCategoryIdsByClassifications(Long contentId) {
-        List<Long> categoryIds = cmsQuestionAssignMapper.getCategoryIdsByContentId(contentId);
+        List<Long> categoryIds = cmsContentAssignMapper.getCategoryIdsByContentId(contentId);
         return CollUtil.isEmpty(categoryIds) ? Collections.emptySet() : new HashSet<>(categoryIds);
     }
 
     private void deleteClassifications(Long contentId) {
-        cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, contentId);
+        cmsContentAssignMapper.delete(CmsContentAssignDO::getInfoId, contentId);
     }
 
     @Override
     public void deleteClassificationsByCategoryId(Long contentId, Long categoryId) {
-        int delete = cmsQuestionAssignMapper.delete(new LambdaQueryWrapperX<CmsQuestionAssignDO>()
-                .eq(CmsQuestionAssignDO::getInfoId, contentId)
-                .eq(CmsQuestionAssignDO::getCategoryId, categoryId));
+        int delete = cmsContentAssignMapper.delete(new LambdaQueryWrapperX<CmsContentAssignDO>()
+                .eq(CmsContentAssignDO::getInfoId, contentId)
+                .eq(CmsContentAssignDO::getCategoryId, categoryId));
         if(delete > 0){
             changeContentCount(categoryId, -delete);
         }
@@ -1169,11 +1166,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public void addClassificationsByCategoryId(Long id, CmsColumnDO toCatalog) {
-        CmsQuestionAssignDO assignDO = new CmsQuestionAssignDO();
+        CmsContentAssignDO assignDO = new CmsContentAssignDO();
         assignDO.setInfoId(id);
         assignDO.setCategoryId(toCatalog.getId());
         assignDO.setCategoryName(toCatalog.getName());
-        cmsQuestionAssignMapper.insert(assignDO);
+        cmsContentAssignMapper.insert(assignDO);
 
         changeContentCount(toCatalog.getId(), 1);
     }
@@ -1193,43 +1190,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public void test() {
-
-        //List<CmsQuestionDO> list = questionMapper.selectListByCustom();
-        //List<Long> ids = list.stream().map(CmsQuestionDO::getContentId).toList();
-        //String idsStr = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
-        //
-        //int total = list.size();
-        //System.out.println("总共有"+total+"条数据");
-        //
-        //for (int i = 0; i < list.size(); i++) {
-        //    CmsQuestionDO item = list.get(i);
-        //    List<CmsExamDO> exams = examMapper.selectCustom(item.getContent(), item.getType());
-        //    if (!exams.isEmpty()) {
-        //        CmsExamDO examDO = exams.getFirst();
-        //        String optionBox = examDO.getOptionBox();
-        //        System.out.println("===" + optionBox);
-        //        if (!optionBox.isEmpty()) {
-        //            if(optionBox.contains("###") && optionBox.startsWith("A")){
-        //                Map<String, String> newOption = new HashMap<>();
-        //                String[] options = optionBox.split("###");
-        //                for (String option : options) {
-        //                    String[] split = option.split("．");
-        //                    if (split.length == 2) {
-        //                        newOption.put(split[0], split[1].trim());
-        //                    }
-        //                }
-        //                item.setOptions(newOption);
-        //                questionMapper.updateById(item);
-        //            }
-        //
-        //        }
-        //    }
-        //    System.out.println("已完成" + (i + 1) + "/" + total + "条数据");
-        //}
-
-
-
-
 
     }
 

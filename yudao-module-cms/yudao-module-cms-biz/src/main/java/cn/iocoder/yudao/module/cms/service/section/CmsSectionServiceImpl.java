@@ -4,9 +4,9 @@ import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -41,7 +41,7 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     private CmsExamMapper cmsExamMapper;
 
     @Resource
-    private CmsQuestionAssignMapper cmsQuestionAssignMapper;
+    private CmsContentAssignMapper cmsContentAssignMapper;
 
 
     @Override
@@ -114,7 +114,7 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     }
 
     private void validateContentExists(Long id){
-        List<CmsQuestionAssignDO> objects = cmsQuestionAssignMapper.selectLists(null, null, null, id);
+        List<CmsContentAssignDO> objects = cmsContentAssignMapper.selectLists(null, null, null, id);
         if (CollUtil.isNotEmpty(objects)) {
             throw exception(CMS_SECTION_HAS_CONTENT);
         }

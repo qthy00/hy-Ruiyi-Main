@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
@@ -31,7 +31,6 @@ import co.elastic.clients.elasticsearch._types.mapping.TypeMapping;
 import co.elastic.clients.elasticsearch.core.GetResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import co.elastic.clients.elasticsearch.indices.CreateIndexResponse;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
@@ -150,8 +149,8 @@ public class ContentIndexService implements CommandLineRunner {
         if (YesOrNo.isYes(enableIndex)) {
 
             MPJLambdaWrapper<CmsContentDO> queryWrapper = new MPJLambdaWrapper<CmsContentDO>()
-                    .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
-                    .eq(CmsQuestionAssignDO::getCategoryId, catalog.getId())
+                    .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                    .eq(CmsContentAssignDO::getCategoryId, catalog.getId())
                     .ne(CmsContentDO::getCopyType, ContentCopyType.Mapping)
                     .eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED)
                     .ne(CmsContentDO::getLinkFlag, YesOrNo.YES);

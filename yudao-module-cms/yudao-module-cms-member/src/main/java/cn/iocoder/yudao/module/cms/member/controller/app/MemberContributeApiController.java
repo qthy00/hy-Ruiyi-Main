@@ -10,15 +10,13 @@ import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentDeleteEvent;
-import cn.iocoder.yudao.module.cms.listener.event.AfterContentSaveEvent;
-import cn.iocoder.yudao.module.cms.listener.event.BeforeContentSaveEvent;
 import cn.iocoder.yudao.module.cms.member.domain.dto.ArticleContributeDTO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.MemberContentVO;
 import cn.iocoder.yudao.module.cms.member.properties.EnableContributeProperty;
@@ -30,7 +28,6 @@ import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContent;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContentType;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
@@ -79,7 +76,7 @@ public class MemberContributeApiController {
 
 	private final CmsArticleService articleService;
 
-	private final CmsQuestionAssignMapper questionAssignMapper;
+	private final CmsContentAssignMapper cmsContentAssignMapper;
 
 	@Operation(summary = "删除投稿")
 	@DeleteMapping
@@ -136,8 +133,8 @@ public class MemberContributeApiController {
 			cmsContent.setTags(dto.getTags());
 			// 重置发布状态
 			cmsContent.setStatus(ContentStatus.DRAFT);
-			List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, cmsContent.getId());
-			Set<Long> catalogIds = list.stream().map(CmsQuestionAssignDO::getCategoryId).collect(Collectors.toSet());
+			List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, cmsContent.getId());
+			Set<Long> catalogIds = list.stream().map(CmsContentAssignDO::getCategoryId).collect(Collectors.toSet());
 
 			if (!catalogIds.contains(dto.getCatalogId())) {
 				cmsContent.setSortFlag(getDefaultSortValue());

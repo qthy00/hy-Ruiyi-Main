@@ -92,6 +92,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsImageDO> albumImages = this.getImageService().getAlbumImages(this.getContentEntity().getId());
             for (CmsImageDO image : albumImages) {
+                image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(newContent.getId());
                 this.getImageService().dao().save(image);
             }

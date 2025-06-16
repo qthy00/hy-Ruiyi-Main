@@ -13,13 +13,13 @@ import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPip
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.BCmsApplicationDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dto.ApplicationDTO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -70,7 +70,7 @@ public class ApplicationContentType implements IContentType {
 
     private final CmsContentService contentService;
 
-    private final CmsQuestionAssignMapper questionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
 
     @Override
@@ -95,8 +95,8 @@ public class ApplicationContentType implements IContentType {
 
     @Override
     public IContent<?> loadContent(CmsContentDO xContent) {
-        List<CmsQuestionAssignDO> classifications = questionAssignMapper
-                .selectList(CmsQuestionAssignDO::getInfoId, xContent.getId());
+        List<CmsContentAssignDO> classifications = cmsContentAssignMapper
+                .selectList(CmsContentAssignDO::getInfoId, xContent.getId());
         xContent.setClassifications(BeanUtils.toBean(classifications, CmsClassificationsReqVO.class));
 
         ApplicationContent applicationContent = new ApplicationContent();
@@ -114,10 +114,10 @@ public class ApplicationContentType implements IContentType {
 
         List<Long> ids = xContentList.stream().map(CmsContentDO::getId).toList();
         // 查询栏目分类信息，并按内容ID分组
-        Map<Long, List<CmsQuestionAssignDO>> classificationMap = questionAssignMapper
-                .selectList(CmsQuestionAssignDO::getInfoId, ids)
+        Map<Long, List<CmsContentAssignDO>> classificationMap = cmsContentAssignMapper
+                .selectList(CmsContentAssignDO::getInfoId, ids)
                 .stream()
-                .collect(Collectors.groupingBy(CmsQuestionAssignDO::getInfoId));
+                .collect(Collectors.groupingBy(CmsContentAssignDO::getInfoId));
 
         // 查询扩展应用数据并构建映射
         Map<Long, CmsApplicationDO> appMap = applicationService.dao()
@@ -127,7 +127,7 @@ public class ApplicationContentType implements IContentType {
 
         // 构建结果列表
         return xContentList.stream().map(content -> {
-            List<CmsQuestionAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
+            List<CmsContentAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
             content.setClassifications(BeanUtils.toBean(assigns, CmsClassificationsReqVO.class));
 
             ApplicationContent contentWrapper = new ApplicationContent();

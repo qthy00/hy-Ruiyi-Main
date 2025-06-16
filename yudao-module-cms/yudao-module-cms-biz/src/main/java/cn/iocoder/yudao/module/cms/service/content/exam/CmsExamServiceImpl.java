@@ -12,10 +12,10 @@ import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqV
 import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
 import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -65,7 +65,7 @@ public class CmsExamServiceImpl implements CmsExamService {
     private CmsSubjectService cmsSubjectService;
 
     @Resource
-    private CmsQuestionAssignMapper cmsQuestionAssignMapper;
+    private CmsContentAssignMapper cmsContentAssignMapper;
 
     @Resource
     private CmsCacheService cmsCacheService;
@@ -248,7 +248,7 @@ public class CmsExamServiceImpl implements CmsExamService {
 
     private void updateClassifications(CmsQuestionSaveReqVO updateReqVO) {
         //清空原有标签
-        cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, updateReqVO.getId());
+        cmsContentAssignMapper.delete(CmsContentAssignDO::getInfoId, updateReqVO.getId());
         //更新标签
         insertClassifications(updateReqVO.getClassifications(), updateReqVO.getId(), getTenantId());
     }
@@ -274,7 +274,7 @@ public class CmsExamServiceImpl implements CmsExamService {
             // 删除
             cmsExamMapper.deleteRecycleContent(id, "exam");
             //清空相关标签
-            cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, id);
+            cmsContentAssignMapper.delete(CmsContentAssignDO::getInfoId, id);
         }
     }
 
@@ -352,7 +352,7 @@ public class CmsExamServiceImpl implements CmsExamService {
             return;
         }
 
-        Set<CmsQuestionAssignDO> assignList = new HashSet<>();
+        Set<CmsContentAssignDO> assignList = new HashSet<>();
         //检查科目是否为公共科目
         for (CmsClassificationsReqVO vo : classifications) {
             //如果SubjectId不为空则检查是否为公共科目
@@ -365,23 +365,23 @@ public class CmsExamServiceImpl implements CmsExamService {
 
                 if (CollUtil.isNotEmpty(list)) {
                     for (CmsColumnDO item : list) {
-                        CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
+                        CmsContentAssignDO assignDO = createAssignDO(vo, id, tenantId);
                         assignDO.setCategoryId(item.getId());
                         assignDO.setCategoryName(item.getName());
                         assignList.add(assignDO);
                     }
                 }
             } else {
-                CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
+                CmsContentAssignDO assignDO = createAssignDO(vo, id, tenantId);
                 assignList.add(assignDO);
             }
         }
         //批量插入
-        cmsQuestionAssignMapper.insertBatch(assignList);
+        cmsContentAssignMapper.insertBatch(assignList);
     }
 
-    private CmsQuestionAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
-        CmsQuestionAssignDO assignDO = BeanUtils.toBean(vo, CmsQuestionAssignDO.class);
+    private CmsContentAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
+        CmsContentAssignDO assignDO = BeanUtils.toBean(vo, CmsContentAssignDO.class);
         assignDO.setInfoId(infoId);
         assignDO.setTenantId(tenantId);
         return assignDO;
@@ -537,7 +537,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         }
 
         //// ================== 更新分配表中的科目章节小节名 ===============
-        //List<CmsQuestionAssignDO> list = cmsQuestionAssignMapper.selectList();
+        //List<CmsQuestionAssignDO> list = cmscmsContentAssignMapper.selectList();
         //System.out.println("总计数量: " + list.size());
         //// 提取 Set<Long> subjectIds
         //Set<Long> subjectIds = list.stream()
@@ -573,7 +573,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //            LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
         //            updateWrapper.eq(CmsQuestionAssignDO::getSubjectId, id)
         //                    .set(CmsQuestionAssignDO::getSubjectName, subject.getName());
-        //            cmsQuestionAssignMapper.update(null, updateWrapper);
+        //            cmscmsContentAssignMapper.update(null, updateWrapper);
         //    }
         //}
         //
@@ -585,7 +585,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //        LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
         //        updateWrapper.eq(CmsQuestionAssignDO::getChapterId, id)
         //                .set(CmsQuestionAssignDO::getChapterName, chapter.getName());
-        //        cmsQuestionAssignMapper.update(null, updateWrapper);
+        //        cmscmsContentAssignMapper.update(null, updateWrapper);
         //    }
         //}
         //
@@ -597,7 +597,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //        LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
         //        updateWrapper.eq(CmsQuestionAssignDO::getSectionId, id)
         //                .set(CmsQuestionAssignDO::getSectionName, section.getName());
-        //        cmsQuestionAssignMapper.update(null, updateWrapper);
+        //        cmscmsContentAssignMapper.update(null, updateWrapper);
         //    }
         //}
         //
@@ -623,7 +623,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //System.out.println("缺失的小节：" + result0);
         //
         ////    查询
-        //List<CmsQuestionAssignDO> infoByIdsSection = cmsQuestionAssignMapper.getInfoByIds(null, null, missingSection, null);
+        //List<CmsQuestionAssignDO> infoByIdsSection = cmscmsContentAssignMapper.getInfoByIds(null, null, missingSection, null);
         //System.out.println("缺失小节的文档数量：" + infoByIdsSection.size());
         //
         //
@@ -632,7 +632,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //    updateWrapper.eq(CmsQuestionAssignDO::getInfoId, info.getInfoId())
         //            .set(CmsQuestionAssignDO::getSectionId, 0L)
         //            .set(CmsQuestionAssignDO::getSectionName, "");
-        //    cmsQuestionAssignMapper.update(null, updateWrapper);
+        //    cmscmsContentAssignMapper.update(null, updateWrapper);
         //}
 
         //Set<Long> idsChapter = cmsContentMapper.getChapterIds();
@@ -653,7 +653,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //System.out.println("缺失的章节：" + result);
         //
         ////    查询
-        //List<CmsQuestionAssignDO> infoByIdsChapter = cmsQuestionAssignMapper.getInfoByIds(null, missingChapter, null, null);
+        //List<CmsQuestionAssignDO> infoByIdsChapter = cmscmsContentAssignMapper.getInfoByIds(null, missingChapter, null, null);
         //System.out.println("缺失章节的文档数量：" + infoByIdsChapter.size());
 
         //for (CmsQuestionAssignDO info : infoByIdsChapter) {
@@ -663,7 +663,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //            .set(CmsQuestionAssignDO::getChapterName, "")
         //            .set(CmsQuestionAssignDO::getSectionId, 0L)
         //            .set(CmsQuestionAssignDO::getSectionName, "");
-        //    cmsQuestionAssignMapper.update(null, updateWrapper);
+        //    cmscmsContentAssignMapper.update(null, updateWrapper);
         //}
 
 
@@ -685,7 +685,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //System.out.println("缺失的科目：" + result2);
         //
         ////    查询
-        //List<CmsQuestionAssignDO> infoByIdsSubject = cmsQuestionAssignMapper.getInfoByIds(missingSubject, null, null, null);
+        //List<CmsQuestionAssignDO> infoByIdsSubject = cmscmsContentAssignMapper.getInfoByIds(missingSubject, null, null, null);
         //System.out.println("缺失科目的文档数量：" + infoByIdsSubject.size());
         //System.out.println("缺失科目的文档最小ID：" + infoByIdsSubject.get(0).getInfoId());
         //System.out.println("缺失科目的文档最大ID：" + infoByIdsSubject.getLast().getInfoId());
@@ -700,7 +700,7 @@ public class CmsExamServiceImpl implements CmsExamService {
         //            .set(CmsQuestionAssignDO::getChapterName, "")
         //            .set(CmsQuestionAssignDO::getSectionId, 0L)
         //            .set(CmsQuestionAssignDO::getSectionName, "");
-        //    cmsQuestionAssignMapper.update(null, updateWrapper);
+        //    cmscmsContentAssignMapper.update(null, updateWrapper);
         //    infoIds.add(info.getInfoId());
         //}
         //cmsContentMapper.updateSubjectedStatus(infoIds, 0);
@@ -721,14 +721,14 @@ public class CmsExamServiceImpl implements CmsExamService {
         //System.out.println("缺失的信息数量：" + missingInfo.size());
         //System.out.println("缺失的信息ID：" + result3);
         //
-        //List<CmsQuestionAssignDO> infoByIdsInfo= cmsQuestionAssignMapper.getInfoByIds(null,null,null, missingInfo);
+        //List<CmsQuestionAssignDO> infoByIdsInfo= cmscmsContentAssignMapper.getInfoByIds(null,null,null, missingInfo);
         //System.out.println("缺失信息的文档数量：" + infoByIdsInfo.size());
         // //删除信息
         //for (CmsQuestionAssignDO infoB : infoByIdsInfo ){
-        //    cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, infoB.getInfoId());
+        //    cmscmsContentAssignMapper.delete(CmsQuestionAssignDO::getInfoId, infoB.getInfoId());
         //}
         //
-        //List<CmsQuestionAssignDO> infoByIdsInfo2= cmsQuestionAssignMapper.getInfoByIds(null,null,null, missingInfo);
+        //List<CmsQuestionAssignDO> infoByIdsInfo2= cmscmsContentAssignMapper.getInfoByIds(null,null,null, missingInfo);
         //System.out.println("重新查询缺失信息的文档数量：" + infoByIdsInfo2.size());
 
 

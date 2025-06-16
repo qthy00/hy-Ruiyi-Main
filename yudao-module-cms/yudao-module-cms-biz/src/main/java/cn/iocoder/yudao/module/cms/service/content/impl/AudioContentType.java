@@ -13,12 +13,12 @@ import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPip
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsAudio;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dto.AudioAlbumDTO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsAudioMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -67,7 +67,7 @@ public class AudioContentType implements IContentType {
 
     private final CmsPublishPipeService publishPipeService;
 
-    private final CmsQuestionAssignMapper questionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
     @Override
     public String getId() {
@@ -96,8 +96,8 @@ public class AudioContentType implements IContentType {
 
     @Override
     public IContent<?> loadContent(CmsContentDO xContent) {
-        List<CmsQuestionAssignDO> classifications = questionAssignMapper
-                .selectList(CmsQuestionAssignDO::getInfoId, xContent.getId());
+        List<CmsContentAssignDO> classifications = cmsContentAssignMapper
+                .selectList(CmsContentAssignDO::getInfoId, xContent.getId());
         xContent.setClassifications(BeanUtils.toBean(classifications, CmsClassificationsReqVO.class));
 
         AudioContent audioContent = new AudioContent();
@@ -120,10 +120,10 @@ public class AudioContentType implements IContentType {
         List<Long> contentIds  = xContentList.stream().map(CmsContentDO::getId).toList();
 
         // 查询栏目分类信息，并按内容ID分组
-        Map<Long, List<CmsQuestionAssignDO>> classificationMap = questionAssignMapper
-                .selectList(CmsQuestionAssignDO::getInfoId, contentIds)
+        Map<Long, List<CmsContentAssignDO>> classificationMap = cmsContentAssignMapper
+                .selectList(CmsContentAssignDO::getInfoId, contentIds)
                 .stream()
-                .collect(Collectors.groupingBy(CmsQuestionAssignDO::getInfoId));
+                .collect(Collectors.groupingBy(CmsContentAssignDO::getInfoId));
 
         // 批量查询扩展表
         List<CmsAudioDO> audios = this.audioService.dao().lambdaQuery()
@@ -135,7 +135,7 @@ public class AudioContentType implements IContentType {
 
         // 封装结果
         return xContentList.stream().map(content -> {
-            List<CmsQuestionAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
+            List<CmsContentAssignDO> assigns = classificationMap.getOrDefault(content.getId(), Collections.emptyList());
             content.setClassifications(BeanUtils.toBean(assigns, CmsClassificationsReqVO.class));
 
             AudioContent audioContent = new AudioContent();

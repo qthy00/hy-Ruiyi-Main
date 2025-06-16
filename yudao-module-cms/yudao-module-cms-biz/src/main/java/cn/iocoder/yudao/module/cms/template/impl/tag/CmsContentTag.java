@@ -7,11 +7,10 @@ import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
 
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
@@ -22,7 +21,6 @@ import cn.iocoder.yudao.module.staticize.tag.TagAttr;
 import cn.iocoder.yudao.module.staticize.tag.TagAttrOption;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import freemarker.core.Environment;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
@@ -152,12 +150,12 @@ public class CmsContentTag extends AbstractListTag {
 
 
         if (Objects.nonNull(catalog)) {
-            q.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId);
+            q.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId);
 
             catalogId = catalog.getId();
 
             if (LevelTagAttr.isCurrent(level)) {
-                q.eq(CmsQuestionAssignDO::getCategoryId, catalog.getId());
+                q.eq(CmsContentAssignDO::getCategoryId, catalog.getId());
             } else if (LevelTagAttr.isChild(level) || LevelTagAttr.isCurrentAndChild(level)) {
                 Set<Long> catalogIds = new HashSet<>();
 
@@ -177,7 +175,7 @@ public class CmsContentTag extends AbstractListTag {
                 }
 
                 if (!catalogIds.isEmpty()) {
-                    q.in(CmsQuestionAssignDO::getCategoryId, catalogIds);
+                    q.in(CmsContentAssignDO::getCategoryId, catalogIds);
                 }
             }
         }

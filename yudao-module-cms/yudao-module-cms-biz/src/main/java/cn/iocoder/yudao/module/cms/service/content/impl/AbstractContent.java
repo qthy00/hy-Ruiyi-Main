@@ -142,8 +142,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
     @Override
     public boolean hasExtendEntity() {
-        return !this.getContentEntity().isLinkContent()
-                && !ContentCopyType.isMapping(this.getContentEntity().getCopyType());
+        return !this.getContentEntity().isLinkContent();
     }
 
     @Override

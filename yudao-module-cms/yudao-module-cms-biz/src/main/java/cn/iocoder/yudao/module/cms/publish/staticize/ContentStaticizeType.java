@@ -4,10 +4,10 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.cms.publish.IStaticizeType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -24,7 +24,6 @@ import cn.iocoder.yudao.module.cms.utils.ContentUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import cn.iocoder.yudao.module.staticize.StaticizeService;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
-import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import freemarker.template.TemplateException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -61,7 +60,7 @@ public class ContentStaticizeType implements IStaticizeType {
 
     private final CmsContentService contentService;
 
-    private final CmsQuestionAssignMapper questionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
     
 
     @Override
@@ -101,7 +100,7 @@ public class ContentStaticizeType implements IStaticizeType {
             return;
         }
 
-        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, content.getId());
+        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, content.getId());
         if (list.isEmpty()) {
             String msg = StrUtils.messageFormat("[{0}]标题内容无有效栏目[{1}]：{2}",
                     publishPipeCode, site.getName(), content.getTitle());
@@ -110,7 +109,7 @@ public class ContentStaticizeType implements IStaticizeType {
             return;
         }
 
-        Set<Long> categoryIds = list.stream().map(CmsQuestionAssignDO::getCategoryId).collect(Collectors.toSet());
+        Set<Long> categoryIds = list.stream().map(CmsContentAssignDO::getCategoryId).collect(Collectors.toSet());
         List<CmsColumnDO> catalogs = catalogService.getCatalogMap(categoryIds).values().stream().toList();
         boolean isMultiple = catalogs.size() > 1;
 
@@ -203,7 +202,7 @@ public class ContentStaticizeType implements IStaticizeType {
             return;
         }
 
-        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, content.getId());
+        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, content.getId());
         if (list.isEmpty()) {
             String msg = StrUtils.messageFormat("[{0}]标题内容无有效栏目[{1}]：{2}",
                     publishPipeCode, site.getName(), content.getTitle());
@@ -212,7 +211,7 @@ public class ContentStaticizeType implements IStaticizeType {
             return;
         }
 
-        Set<Long> categoryIds = list.stream().map(CmsQuestionAssignDO::getCategoryId).collect(Collectors.toSet());
+        Set<Long> categoryIds = list.stream().map(CmsContentAssignDO::getCategoryId).collect(Collectors.toSet());
         List<CmsColumnDO> catalogs = catalogService.getCatalogMap(categoryIds).values().stream().toList();
         boolean isMultiple = catalogs.size() > 1;
 

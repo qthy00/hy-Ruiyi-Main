@@ -112,6 +112,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsAudioDO> audioList = this.getAudioService().getAlbumAudioList(this.getContentEntity().getId());
             for (CmsAudioDO audio : audioList) {
+                audio.setId(IdUtils.getSnowflakeId());
                 audio.setContentId(newContent.getId());
                 this.getAudioService().dao().save(audio);
             }

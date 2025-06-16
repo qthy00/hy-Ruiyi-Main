@@ -6,7 +6,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import org.apache.ibatis.annotations.Mapper;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
@@ -29,7 +29,8 @@ public interface BCmsContentMapper extends BaseMapperX<BCmsContent> {
                 .orderByDesc(BCmsContent::getId);
 
         if(reqVO.getCatalogId() != null){
-            wrapper.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId);
+            wrapper.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                    .eq(CmsContentAssignDO::getCategoryId, reqVO.getCatalogId());
         }
 
         return selectPage(reqVO, wrapper);

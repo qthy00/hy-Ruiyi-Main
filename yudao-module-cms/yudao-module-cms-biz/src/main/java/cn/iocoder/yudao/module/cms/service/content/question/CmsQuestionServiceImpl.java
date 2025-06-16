@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.cms.service.content.question;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
@@ -11,30 +10,24 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuest
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.dal.dao.BCmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.BCmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
 
 /**
  * 考试类信息主表 Service 实现类
@@ -55,9 +48,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 
     private final CmsSubjectService cmsSubjectService;
 
-    private final CmsColumnService cmsColumnService;
-
-    private final CmsQuestionAssignMapper cmsQuestionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
     @Override
     public CmsQuestionDAO dao() {
@@ -67,7 +58,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     @Override
     public List<CmsClassificationsRespVO> getClassifications(Long contentId) {
 
-        List<CmsQuestionAssignDO> list = cmsQuestionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, contentId);
+        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, contentId);
         List<CmsClassificationsReqVO> classificationsVO = BeanUtils.toBean(list, CmsClassificationsReqVO.class);
 
         return classificationsVO.stream().map(c -> {
@@ -87,50 +78,6 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         }).collect(Collectors.toList());
     }
 
-    @Override
-    public void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId) {
-        //空列表检查
-        if (CollectionUtils.isEmpty(classifications)) {
-            return;
-        }
-
-        Set<CmsQuestionAssignDO> assignList = new HashSet<>();
-        //检查科目是否为公共科目
-        for (CmsClassificationsReqVO vo : classifications) {
-            //如果SubjectId不为空则检查是否为公共科目
-            if (IdUtils.validate(vo.getSubjectId())) {
-                CmsSubjectDO subjects = cmsSubjectService.getSubjects(vo.getSubjectId());
-                List<CmsColumnDO> list = cmsColumnService.selectListByQuery(
-                        new LambdaQueryWrapperX<CmsColumnDO>()
-                                .in(CmsColumnDO::getId, subjects.getCategoryIds())
-                );
-
-                if (CollUtil.isNotEmpty(list)) {
-                    for (CmsColumnDO item : list) {
-                        CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
-                        assignDO.setCategoryId(item.getId());
-                        assignDO.setCategoryName(item.getName());
-                        assignList.add(assignDO);
-                    }
-                }
-            } else {
-                CmsQuestionAssignDO assignDO = createAssignDO(vo, id, tenantId);
-                assignList.add(assignDO);
-            }
-        }
-        //批量插入
-        cmsQuestionAssignMapper.insertBatch(assignList);
-    }
-
-    @Override
-    public void progressQuestionInfo(CmsQuestionDO question, Long contentId, boolean isUpdate) {
-        if(isUpdate){
-            //清空原有标签
-            deleteClassifications(contentId);
-        }
-        // 关联栏目和章节信息
-        insertClassifications(question.getClassifications(), contentId, getTenantId());
-    }
 
     @Override
     public List<CmsQuestionDO> getQuestionList(Long contentId) {
@@ -154,8 +101,8 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         return new PageResult<>(list, idPage.getTotal());
     }
 
-    private CmsQuestionAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
-        CmsQuestionAssignDO assignDO = BeanUtils.toBean(vo, CmsQuestionAssignDO.class);
+    private CmsContentAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
+        CmsContentAssignDO assignDO = BeanUtils.toBean(vo, CmsContentAssignDO.class);
         assignDO.setInfoId(infoId);
         assignDO.setTenantId(tenantId);
         return assignDO;
@@ -190,12 +137,6 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         return questionMapper.selectPage(reqVO);
     }
 
-    //List<Long> getQuestionIds(CmsQuestionPageReqVO reqVO) {
-    //    return questionMapper.selectList(reqVO).stream()
-    //            .map(CmsQuestionDO::getContentId)
-    //            .toList();
-    //}
-
 
     @Override
     public PageResult<CmsQuestionDO> getQuestionRecyclePage(CmsQuestionPageReqVO reqVO) {
@@ -205,6 +146,6 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 
     @Override
     public void deleteClassifications(Long contentId) {
-        cmsQuestionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, contentId);
+        cmsContentAssignMapper.delete(CmsContentAssignDO::getInfoId, contentId);
     }
 }

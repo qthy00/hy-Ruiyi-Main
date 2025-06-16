@@ -3,19 +3,18 @@ package cn.iocoder.yudao.module.cms.dal.mysql.content.question;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.util.List;
@@ -34,26 +33,28 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
     List<CmsClassificationsReqVO> getClassifications(@Param("contentId") Long contentId);
 
     default PageResult<CmsQuestionDO> selectPage(CmsQuestionPageReqVO reqVO) {
-        MPJLambdaWrapperX<CmsQuestionDO> query = new MPJLambdaWrapperX<CmsQuestionDO>()
-                .eqIfPresent(CmsQuestionDO::getSiteId, reqVO.getSiteId())
-                .eqIfPresent(CmsQuestionDO::getType, reqVO.getType())
-                .eqIfPresent(CmsQuestionDO::getSourceType, reqVO.getSourceType())
-                .likeIfPresent(CmsQuestionDO::getContent, reqVO.getContent())
-                .likeIfPresent(CmsQuestionDO::getOptions, reqVO.getOptions())
-                .likeIfPresent(CmsQuestionDO::getAnalysis, reqVO.getAnalysis())
-                .likeIfPresent(CmsQuestionDO::getPoint, reqVO.getPoint())
-                .likeIfPresent(CmsQuestionDO::getAnswer, reqVO.getAnswer())
-                .eqIfPresent(CmsQuestionDO::getSubjected, reqVO.getSubjected())
+        MPJLambdaWrapper<CmsQuestionDO> query = new MPJLambdaWrapper<CmsQuestionDO>()
+                .select(CmsQuestionDO::getContentId, CmsQuestionDO::getNum, CmsQuestionDO::getCorrectNum, CmsQuestionDO::getType)
+                .eqIfExists(CmsQuestionDO::getSiteId, reqVO.getSiteId())
+                .eqIfExists(CmsQuestionDO::getType, reqVO.getType())
+                .eqIfExists(CmsQuestionDO::getSourceType, reqVO.getSourceType())
+                .likeIfExists(CmsQuestionDO::getContent, reqVO.getContent())
+                .likeIfExists(CmsQuestionDO::getOptions, reqVO.getOptions())
+                .likeIfExists(CmsQuestionDO::getAnalysis, reqVO.getAnalysis())
+                .likeIfExists(CmsQuestionDO::getPoint, reqVO.getPoint())
+                .likeIfExists(CmsQuestionDO::getAnswer, reqVO.getAnswer())
+                .eqIfExists(CmsQuestionDO::getSubjected, reqVO.getSubjected())
+                .groupBy(CmsQuestionDO::getContentId)
                 .orderByDesc(CmsQuestionDO::getContentId);
-        query.groupBy(CmsQuestionDO::getContentId);
+
         if(reqVO.getCategoryId() != null){
-            query.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsQuestionDO::getContentId)
-                    .eqIfExists(CmsQuestionAssignDO::getCategoryId, reqVO.getCategoryId())
-                    .eqIfExists(CmsQuestionAssignDO::getSubjectId, reqVO.getSubjectId())
-                    .eqIfExists(CmsQuestionAssignDO::getChapterId, reqVO.getChapterId())
-                    .eqIfExists(CmsQuestionAssignDO::getSectionId, reqVO.getSectionId());
+            query.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsQuestionDO::getContentId)
+                    .eq(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId())
+                    .eqIfExists(CmsContentAssignDO::getSubjectId, reqVO.getSubjectId())
+                    .eqIfExists(CmsContentAssignDO::getChapterId, reqVO.getChapterId())
+                    .eqIfExists(CmsContentAssignDO::getSectionId, reqVO.getSectionId());
         }
-        return selectJoinPage(reqVO, CmsQuestionDO.class, query);
+        return selectPage(reqVO, query);
     }
 
     @MapKey("chapterId")
@@ -63,8 +64,6 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
     @MapKey("sectionId")
     Map<Long, AppCmsSectionTotal> selectTotalCountBySectionIds(@Param("sectionIds") List<Long> sectionIds);
 
-    @Select("SELECT * FROM `cms_models_question` WHERE parent_son_type IN (0, 1, 2) AND type = 8 AND `options` NOT LIKE '%\"A\":%' ")
-    List<CmsQuestionDO> selectListByCustom();
 
     IPage<Long> selectPagedContentIds(Page<Long> page, @Param("reqVO") CmsQuestionPageReqVO reqVO);
 }

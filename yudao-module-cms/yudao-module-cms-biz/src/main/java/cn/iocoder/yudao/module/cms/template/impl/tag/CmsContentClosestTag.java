@@ -6,7 +6,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
@@ -15,8 +15,6 @@ import cn.iocoder.yudao.module.staticize.enums.TagAttrDataType;
 import cn.iocoder.yudao.module.staticize.tag.AbstractListTag;
 import cn.iocoder.yudao.module.staticize.tag.TagAttr;
 import cn.iocoder.yudao.module.staticize.tag.TagAttrOption;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import freemarker.core.Environment;
 import freemarker.template.TemplateException;
@@ -67,8 +65,8 @@ public class CmsContentClosestTag extends AbstractListTag {
         Assert.notNull(content, () -> new TemplateException(StrUtils.messageFormat("Tag attr[contentid={0}] data not found.", contentId), env));
 
         MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<CmsContentDO>()
-                .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
-                .eq(CmsQuestionAssignDO::getCategoryId, catalogId)
+                .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                .eq(CmsContentAssignDO::getCategoryId, catalogId)
                 .eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED);
         if (CmsContentTag.SortTagAttr.isRecent(sort)) {
             q.gt(isNext, CmsContentDO::getPublishDate, content.getPublishDate());

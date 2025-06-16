@@ -1,11 +1,11 @@
 package cn.iocoder.yudao.module.cms.api;
 
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -31,11 +31,12 @@ public class CmsContentApiImpl implements CmsContentApi {
 
 
     @Override
+    @TenantIgnore
     public Long selectCountByCatalogIdAndStatus(Long catalogId, String status) {
         return cmsContentService.getContentCountByQuery(
                 new MPJLambdaWrapper<CmsContentDO>()
-                        .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
-                        .eq(CmsQuestionAssignDO::getCategoryId, catalogId)
+                        .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                        .eq(CmsContentAssignDO::getCategoryId, catalogId)
                         .eq(CmsContentDO::getStatus, status)
         );
     }
@@ -54,8 +55,8 @@ public class CmsContentApiImpl implements CmsContentApi {
     @Override
     public List<CmsContentDTO> getContentListByCatalogId(Long catalogId) {
         List<CmsContentDO> list = cmsContentService.getContentListByQuery(new MPJLambdaWrapper<CmsContentDO>()
-                .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
-                .eq(CmsQuestionAssignDO::getCategoryId, catalogId));
+                .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                .eq(CmsContentAssignDO::getCategoryId, catalogId));
         return BeanUtils.toBean(list,  CmsContentDTO.class);
     }
 

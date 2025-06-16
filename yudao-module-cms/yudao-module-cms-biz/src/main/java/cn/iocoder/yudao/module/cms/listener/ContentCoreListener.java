@@ -6,14 +6,14 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.contentRela.CmsContentRelaDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.siteProperty.CmsSitePropertyDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.template.CmsTemplateDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.listener.event.*;
@@ -74,7 +74,7 @@ public class ContentCoreListener {
 
 	private final AsyncTaskManager asyncTaskManager;
 
-	private final CmsQuestionAssignMapper questionAssignMapper;
+	private final CmsContentAssignMapper cmsContentAssignMapper;
 
 	@EventListener
 	public void beforeSiteDelete(BeforeSiteDeleteEvent event) {
@@ -234,19 +234,19 @@ public class ContentCoreListener {
 		CmsColumnDO targetCatalog = event.getTargetCatalog();
 		int pageSize = 200;
 		MPJLambdaWrapper<CmsContentDO> wrapper = new MPJLambdaWrapper<CmsContentDO>()
-				.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId);
+				.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId);
 
 		for (CmsColumnDO mergeCatalog : event.getMergeCatalogs()) {
 			long lastContentId = 0;
 			long count = 0;
 			long total = contentService.getContentCountByQuery(
-					wrapper.eq(CmsQuestionAssignDO::getCategoryId, mergeCatalog.getId())
+					wrapper.eq(CmsContentAssignDO::getCategoryId, mergeCatalog.getId())
 			);
 			if (total == 0) {
 				continue;
 			}
 			while (true) {
-				wrapper.eq(CmsQuestionAssignDO::getCategoryId, mergeCatalog.getId())
+				wrapper.eq(CmsContentAssignDO::getCategoryId, mergeCatalog.getId())
 						.gt(CmsContentDO::getId, lastContentId)
 						.orderByAsc(CmsContentDO::getId);
 				PageParam pageParam = new PageParam().setPageNo(1).setPageSize(pageSize);
@@ -286,8 +286,8 @@ public class ContentCoreListener {
 
 			for (CmsContentDO c : mappingList) {
 				if (ContentStatus.PUBLISHED.equals(c.getStatus())) {
-					List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, c.getId());
-					Set<Long> catalogIds = list.stream().map(CmsQuestionAssignDO::getCategoryId).collect(Collectors.toSet());
+					List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, c.getId());
+					Set<Long> catalogIds = list.stream().map(CmsContentAssignDO::getCategoryId).collect(Collectors.toSet());
 					if (!catalogIds.isEmpty()) {
 						Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
 						List<CmsColumnDO> catalogs = new ArrayList<>(catalogMap.values());

@@ -7,20 +7,17 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.TagQuestionVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.QuestionCreateType;
 import cn.iocoder.yudao.module.cms.fixed.dict.QuestionType;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
-import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.MemberFavoritePageReqVO;
@@ -37,7 +34,6 @@ import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
 import cn.iocoder.yudao.module.member.service.favorite.FavoriteService;
 import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -76,7 +72,7 @@ public class MemberContentApiController {
 
     private final ContentDynamicDataService contentDynamicDataService;
 
-    private final CmsQuestionAssignMapper questionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
     /**
      * 内容动态数据，评论数、点赞数、收藏数、浏览数
@@ -187,11 +183,11 @@ public class MemberContentApiController {
             Map<Long, CmsQuestionDO> questionMap  = questions.stream()
                     .collect(Collectors.toMap(CmsQuestionDO::getContentId, q -> q));
             // Step 4: 获取题目对应的栏目名
-            List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, filteredContentIds);
+            List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, filteredContentIds);
             Map<Long, List<String>> contentToCatalogMap = list.stream()
                     .collect(Collectors.groupingBy(
-                            CmsQuestionAssignDO::getInfoId,
-                            Collectors.mapping(CmsQuestionAssignDO::getCategoryName, Collectors.toList())
+                            CmsContentAssignDO::getInfoId,
+                            Collectors.mapping(CmsContentAssignDO::getCategoryName, Collectors.toList())
                     ));
 
             // Step 5: 构造结果 VO

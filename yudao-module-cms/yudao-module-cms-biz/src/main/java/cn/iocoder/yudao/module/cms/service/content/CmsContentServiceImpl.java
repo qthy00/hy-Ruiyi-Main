@@ -6,14 +6,12 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.member.utils.VoteCounter;
@@ -35,7 +33,6 @@ import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -83,7 +80,7 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     private final CmsPublishPipeService publishPipeService;
 
-    private final CmsQuestionAssignMapper questionAssignMapper;
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
     private final AsyncTaskManager asyncTaskManager;
 
@@ -178,10 +175,10 @@ public class CmsContentServiceImpl implements CmsContentService {
             progress.updateProgress(processed, "正在删除内容：" + processed + "/" + total, deleted, notFound, failed);
         }
         // 更新栏目内容数据
-        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, ids);
+        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, ids);
         Map<Long, Integer> catalogContentDecr = list.stream()
                 .collect(Collectors.groupingBy(
-                        CmsQuestionAssignDO::getCategoryId,
+                        CmsContentAssignDO::getCategoryId,
                         Collectors.collectingAndThen(
                                 Collectors.counting(),
                                 count -> -count.intValue()
@@ -226,6 +223,7 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
         PageResult<CmsContentDO> pageResult = contentMapper.selectPage(pageReqVO);
+
         List<CmsContentDO> distinctList = pageResult.getList().stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.collectingAndThen(
@@ -299,18 +297,19 @@ public class CmsContentServiceImpl implements CmsContentService {
 
         String repeatTitleCheckType = RepeatTitleCheckProperty.getValue(site.getConfigProps());
 
-        MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<CmsContentDO>()
-                .eq(CmsContentDO::getTitle, title)
-                .ne(IdUtils.validate(contentId), CmsContentDO::getId, contentId);
-
         if (StringUtils.isNotEmpty(repeatTitleCheckType)) {
+            MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<CmsContentDO>()
+                    .eq(CmsContentDO::getTitle, title)
+                    .ne(IdUtils.validate(contentId), CmsContentDO::getId, contentId);
+
             if (RepeatTitleCheckProperty.CheckType_Site.equals(repeatTitleCheckType)) {
                 q.eq(CmsContentDO::getSiteId, siteId);
+                return contentMapper.selectCount(q) > 0;
             } else if (RepeatTitleCheckProperty.CheckType_Catalog.equals(repeatTitleCheckType)) {
-                q.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
-                        .eq(CmsQuestionAssignDO::getCategoryId, catalogId);
+                q.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                        .eq(CmsContentAssignDO::getCategoryId, catalogId);
+                return contentMapper.selectCount(q) > 0;
             }
-            return contentMapper.selectCount(q) > 0;
         }
 
         return false;
@@ -396,8 +395,8 @@ public class CmsContentServiceImpl implements CmsContentService {
         int pageSize = 100;
 
         MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<CmsContentDO>()
-                .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
-                .eq(CmsQuestionAssignDO::getCategoryId, catalogId);
+                .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                .eq(CmsContentAssignDO::getCategoryId, catalogId);
 
         long total = this.contentMapper.selectCount(q);
 
@@ -424,7 +423,7 @@ public class CmsContentServiceImpl implements CmsContentService {
                 }
             }
         }
-        questionAssignMapper.delete(CmsQuestionAssignDO::getCategoryId, catalogId);
+        cmsContentAssignMapper.delete(CmsContentAssignDO::getCategoryId, catalogId);
 
     }
 
@@ -511,17 +510,17 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     private void doLinkCopy(Set<Long> contentIds, Collection<CmsColumnDO> catalogs) {
-        List<CmsQuestionAssignDO> insertList = new ArrayList<>();
+        List<CmsContentAssignDO> insertList = new ArrayList<>();
         for (Long contentId : contentIds) {
             for (CmsColumnDO catalog : catalogs) {
-                CmsQuestionAssignDO assign = new CmsQuestionAssignDO();
+                CmsContentAssignDO assign = new CmsContentAssignDO();
                 assign.setInfoId(contentId);
                 assign.setCategoryId(catalog.getId());
                 assign.setCategoryName(catalog.getName());
                 insertList.add(assign);
             }
         }
-        questionAssignMapper.insertBatch(insertList);
+        cmsContentAssignMapper.insertBatch(insertList);
     }
 
     private void validateContentExistence(List<Long> requestedIds, List<CmsContentDO> foundList) {
@@ -667,10 +666,10 @@ public class CmsContentServiceImpl implements CmsContentService {
 
         }
         // 更新栏目内容数据
-        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, contentIds);
+        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, contentIds);
         Map<Long, Integer> catalogContentIncr = list.stream()
                 .collect(Collectors.groupingBy(
-                        CmsQuestionAssignDO::getCategoryId,
+                        CmsContentAssignDO::getCategoryId,
                         Collectors.collectingAndThen(
                                 Collectors.counting(),
                                 Long::intValue
@@ -692,7 +691,7 @@ public class CmsContentServiceImpl implements CmsContentService {
             contentType.deleteBackups(backupContent.getId());
         }
         // 删除栏目分配信息
-        questionAssignMapper.delete(CmsQuestionAssignDO::getInfoId, contentIds);
+        cmsContentAssignMapper.deleteByContentIds(contentIds);
     }
 
     @Override
@@ -735,7 +734,7 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Override
     public List<CmsClassificationsRespVO> getClassifications(Long contentId) {
-        List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, contentId);
+        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, contentId);
 
         return list.stream().map(c -> new CmsClassificationsRespVO()
                         .setCategoryId(c.getCategoryId())
@@ -747,201 +746,6 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public void test(AdminUserRespDTO user) {
 
-        //List<CmsContentDO> list = contentMapper.selectList(
-        //        new LambdaQueryWrapperX<CmsContentDO>()
-        //                .ne(CmsContentDO::getContentType, "question")
-        //);
-        //Set<Long> catalogIds = list.stream().map(CmsContentDO::getCatalogId).collect(Collectors.toSet());
-        //Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
-        //
-        //List<CmsQuestionAssignDO> batch  = new ArrayList<>();
-        //list.forEach(c -> {
-        //    CmsColumnDO catalog = catalogMap.get(c.getCatalogId());
-        //    if(catalog != null) {
-        //        CmsQuestionAssignDO questionAssign = new CmsQuestionAssignDO();
-        //        questionAssign.setInfoId(c.getId());
-        //        questionAssign.setCategoryId(c.getCatalogId());
-        //        questionAssign.setCategoryName(catalog.getName());
-        //        batch.add(questionAssign);
-        //    }else{
-        //        System.out.println("没有找到栏目: " + c.getCatalogId() + "，信息Id：" + c.getId());
-        //    }
-        //
-        //});
-        //
-        //System.out.println("批量插入" + batch.size());
-        //questionAssignMapper.insertBatch(batch);
-
-        //List<Long> ids = list.stream().map(CmsContentDO::getId).toList();
-        //List<CmsQuestionDO> questionList = questionService.dao().list(
-        //        new LambdaQueryWrapper<CmsQuestionDO>()
-        //        .in(CmsQuestionDO::getContentId, ids));
-        //
-        //
-        //
-        //int total = list.size();
-        //System.out.println("总共有" + total + "条数据");
-        //
-        //int total2 = questionList.size();
-        //System.out.println("总共有" + total2 + "条数据");
-        //
-        //
-        //Map<Long, List<CmsQuestionDO>> groupedList = questionList.stream()
-        //        .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
-        //
-        //groupedList.forEach((contentId, examList) -> {
-        //    if (examList.size() > 1) {
-        //        System.out.println("找到复合题");
-        //        //CmsQuestionDO question = examList.getFirst();
-        //        //List<CmsExamDO> exams = examMapper.selectCustom(question.getParentQuestion(),  question.getParentSonType());
-        //        //
-        //        //    CmsExamDO examDO = exams.getFirst();
-        //        //    List<CmsClassificationsReqVO> classifications = examMapper.getClassifications(examDO.getId(), "cms_info_exam");
-        //        //    questionService.insertClassifications(classifications, question.getContentId(), 1L);
-        //
-        //    }else{
-        //        System.out.println("找到一个 ID："+ examList.getFirst().getId());
-        //        CmsQuestionDO question = examList.getFirst();
-        //        List<CmsExamDO> exams = examMapper.selectCustom(question.getContent(),  question.getType());
-        //
-        //
-        //            CmsExamDO examDO = exams.getFirst();
-        //            List<CmsClassificationsReqVO> classifications = examMapper.getClassifications(examDO.getId(), "cms_info_exam");
-        //            questionService.insertClassifications(classifications, question.getContentId(), 1L);
-        //
-        //    }
-        //
-        //});
-
-
-
-
-
-
-
-        //groupedList.forEach((parentId, examList) -> {
-        //
-        //
-        //    if (IdUtils.validate(parentId)) {
-        //        //    复合题
-        //        CmsExamDO examDO = examList.getFirst();
-        //        CmsContentDO contentEntity = new CmsContentDO();
-        //        contentEntity.setId(IdUtils.getSnowflakeId());
-        //        contentEntity.setTitle(examDO.getContent().replaceAll("<[^>]*>", ""));
-        //        contentEntity.setCatalogId(examDO.getCategoryId());
-        //        contentEntity.setContentType(QuestionContentType.ID);
-        //        contentEntity.setSiteId(4L);
-        //
-        //        List<CmsQuestionDO> questionList = new ArrayList<>();
-        //
-        //        for (CmsExamDO exam : examList) {
-        //            CmsQuestionDO question = new CmsQuestionDO();
-        //            question.setId(IdUtils.getSnowflakeId());
-        //            question.setContentId(contentEntity.getId());
-        //            question.setSiteId(4L);
-        //            question.setType(exam.getPattern());
-        //            question.setSourceType(exam.getQuestionType());
-        //            question.setDifficulty(exam.getDifficulty());
-        //            question.setContent(exam.getContent());
-        //            question.setAnswer(exam.getAnswer());
-        //            question.setAnalysis(exam.getAnalysis());
-        //            question.setPoint(exam.getPoint());
-        //            question.setOrigin(exam.getOrigin());
-        //            question.setNum(exam.getNum());
-        //            question.setCorrectNum(exam.getCorrectNum());
-        //            question.setParentId(contentEntity.getId());
-        //            question.setParentQuestion(exam.getParentQuestion());
-        //            question.setParentSonType(exam.getParentSonPattern());
-        //            question.setParentSonOrder(exam.getParentSonOrder());
-        //
-        //            question.setYear(exam.getQuestionYear());
-        //
-        //            String optionBox = exam.getOptionBox();
-        //            if (StringUtils.isNotEmpty(optionBox)) {
-        //                Map<String, String> newOption = new HashMap<>();
-        //                String[] options = optionBox.split("###");
-        //                for (String option : options) {
-        //                    String[] split = option.split("．");
-        //                    if (split.length == 2) {
-        //                        newOption.put(split[0], split[1].trim());
-        //                    }
-        //                }
-        //                question.setOptions(newOption);
-        //            }
-        //
-        //            List<CmsClassificationsReqVO> classifications = examMapper.getClassifications(examDO.getId(), "cms_info_exam");
-        //            question.setClassifications(classifications);
-        //
-        //            questionList.add(question);
-        //            examMapper.delete("cms_info_exam",  exam.getId());
-        //        }
-        //
-        //
-        //        QuestionContent content = new QuestionContent();
-        //        content.setContentEntity(contentEntity);
-        //        content.setExtendEntity(questionList);
-        //        content.setOperator(user);
-        //
-        //        this.addContent(content);
-        //
-        //        System.out.println("添加成功");
-        //    } else {
-        //        //普通题
-        //        for (CmsExamDO exam0 : examList) {
-        //            CmsContentDO contentEntity = new CmsContentDO();
-        //            contentEntity.setId(IdUtils.getSnowflakeId());
-        //            contentEntity.setTitle(exam0.getContent().replaceAll("<[^>]*>", ""));
-        //            contentEntity.setCatalogId(exam0.getCategoryId());
-        //            contentEntity.setContentType(QuestionContentType.ID);
-        //            contentEntity.setSiteId(4L);
-        //
-        //            List<CmsQuestionDO> questionList = new ArrayList<>();
-        //            CmsQuestionDO question = new CmsQuestionDO();
-        //            question.setId(IdUtils.getSnowflakeId());
-        //            question.setContentId(contentEntity.getId());
-        //            question.setSiteId(4L);
-        //            question.setType(exam0.getPattern());
-        //            question.setSourceType(exam0.getQuestionType());
-        //            question.setDifficulty(exam0.getDifficulty());
-        //            question.setContent(exam0.getContent());
-        //            question.setAnswer(exam0.getAnswer());
-        //            question.setAnalysis(exam0.getAnalysis());
-        //            question.setPoint(exam0.getPoint());
-        //            question.setOrigin(exam0.getOrigin());
-        //            question.setNum(exam0.getNum());
-        //            question.setCorrectNum(exam0.getCorrectNum());
-        //            question.setParentId(parentId);
-        //            question.setYear(exam0.getQuestionYear());
-        //
-        //            List<CmsClassificationsReqVO> classifications = examMapper.getClassifications(exam0.getId(), "cms_info_exam");
-        //            question.setClassifications(classifications);
-        //
-        //            String optionBox = exam0.getOptionBox();
-        //            if (StringUtils.isNotEmpty(optionBox)) {
-        //                Map<String, String> newOption = new HashMap<>();
-        //                String[] options = optionBox.split("###");
-        //                for (String option : options) {
-        //                    String[] split = option.split("．");
-        //                    if (split.length == 2) {
-        //                        newOption.put(split[0], split[1].trim());
-        //                    }
-        //                }
-        //                question.setOptions(newOption);
-        //            }
-        //            examMapper.delete("cms_info_exam",  exam0.getId());
-        //            questionList.add(question);
-        //            QuestionContent content = new QuestionContent();
-        //            content.setContentEntity(contentEntity);
-        //            content.setExtendEntity(questionList);
-        //            content.setOperator(user);
-        //
-        //            this.addContent(content);
-        //            System.out.println("添加成功");
-        //        }
-        //    }
-        //
-        //});
-        //
 
     }
 
