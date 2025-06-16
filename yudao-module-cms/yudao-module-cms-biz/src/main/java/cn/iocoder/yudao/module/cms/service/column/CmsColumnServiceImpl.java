@@ -89,8 +89,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     private final CmsSiteService siteService;
 
-    private final CmsContentMapper contentMapper;
-
     private final RedissonClient redissonClient;
 
     private final CmsColumnMapper cmsColumnMapper;
@@ -324,9 +322,15 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         if (cmsColumnMapper.selectCount(CmsColumnDO::getParentId, id) > 0) {
             throw exception(COLUMN_MANAGER_EXITS_CHILDREN);
         }
+
+        List<CmsQuestionAssignDO> list = cmsQuestionAssignMapper.selectList(CmsQuestionAssignDO::getCategoryId, id);
+        if(CollUtil.isNotEmpty( list)){
+            throw exception(COLUMN_MANAGER_EXITS_CONTENT);
+        }
         // 删除前事件发布
-        AdminUserRespDTO user = adminUserApi.getUser(userId);
-        SpringUtil.publishEvent(new BeforeCatalogDeleteEvent(this, deleteObj, user));
+        //AdminUserRespDTO user = adminUserApi.getUser(userId);
+        // 删除栏目前会先删除栏目下的内容和页面部件（暂时不删）
+        //SpringUtil.publishEvent(new BeforeCatalogDeleteEvent(this, deleteObj, user));
 
         AsyncTaskManager.setTaskMessage("正在删除栏目数据");
         if (deleteObj.getParentId() > 0) {
@@ -690,14 +694,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         invokedCatalogs.values().forEach(catalogCache::delete);
         // 7、更新除目标栏目外的所有栏目内容数据
         AsyncTaskManager.setTaskProgressInfo(40, "更新转移栏目及其子栏目内容");
-        invokedCatalogs.values().forEach(catalog -> {
-            if (toCatalog == null || !Objects.equals(catalog.getId(), toCatalog.getId())) {
-                new LambdaUpdateChainWrapper<>(contentMapper)
-                        .set(CmsContentDO::getCatalogAncestors, catalog.getParentList())
-                        .eq(CmsContentDO::getCatalogId, catalog.getId())
-                        .update();
-            }
-        });
         // 8、其他扩展，例如：重建栏目内容索引
         SpringUtil.publishEvent(new AfterCatalogMoveEvent(this, fromCatalog, toCatalog, children));
     }

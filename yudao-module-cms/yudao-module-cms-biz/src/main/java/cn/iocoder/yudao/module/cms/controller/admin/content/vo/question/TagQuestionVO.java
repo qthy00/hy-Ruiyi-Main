@@ -21,7 +21,7 @@ public class TagQuestionVO extends TagBaseVO {
     private Long contentId;
 
     @Schema(description = "所属栏目")
-    private String categoryName;
+    private List<String> categoryNames;
 
     @Schema(description = "所属站点ID")
     private Long siteId;

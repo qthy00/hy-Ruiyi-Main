@@ -7,11 +7,14 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentDeleteEvent;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentSaveEvent;
@@ -49,6 +52,8 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
@@ -73,6 +78,8 @@ public class MemberContributeApiController {
 	private final CmsResourceService resourceService;
 
 	private final CmsArticleService articleService;
+
+	private final CmsQuestionAssignMapper questionAssignMapper;
 
 	@Operation(summary = "删除投稿")
 	@DeleteMapping
@@ -105,12 +112,10 @@ public class MemberContributeApiController {
 	@PostMapping
 	public CommonResult<String> articleContribute(@RequestBody @Validated ArticleContributeDTO dto) {
 		CmsColumnDO catalog = this.catalogService.getCatalog(dto.getCatalogId());
-		if (catalog == null) {
+		if (catalog == null || !EnableContributeProperty.getValue(catalog.getConfigProps())) {
 			return error(1_030_404_003,"参数`catalogId`错误：" + dto.getCatalogId());
 		}
-		if (!EnableContributeProperty.getValue(catalog.getConfigProps())) {
-			return error(1_030_404_004,"参数`catalogId`异常：" + dto.getCatalogId());
-		}
+
 		Long userId = WebFrameworkUtils.getLoginUserId();
 		AdminUserRespDTO user = adminUserApi.getUser(userId);
 		if (IdUtils.validate(dto.getContentId())) {
@@ -131,18 +136,16 @@ public class MemberContributeApiController {
 			cmsContent.setTags(dto.getTags());
 			// 重置发布状态
 			cmsContent.setStatus(ContentStatus.DRAFT);
-			if (!dto.getCatalogId().equals(cmsContent.getCatalogId())) {
-				CmsColumnDO fromCatalog = this.catalogService.getCatalog(cmsContent.getCatalogId());
-				CmsColumnDO toCatalog = this.catalogService.getCatalog(dto.getCatalogId());
-				cmsContent.setCatalogId(toCatalog.getId());
-				cmsContent.setCatalogAncestors(toCatalog.getParentList());
-				cmsContent.setTopCatalog(CatalogUtils.getTopCatalog(toCatalog));
+			List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, cmsContent.getId());
+			Set<Long> catalogIds = list.stream().map(CmsQuestionAssignDO::getCategoryId).collect(Collectors.toSet());
+
+			if (!catalogIds.contains(dto.getCatalogId())) {
 				cmsContent.setSortFlag(getDefaultSortValue());
-				// 目标栏目内容数量+1
-				this.catalogService.changeContentCount(toCatalog.getId(), 1);
-				// 源栏目内容数量-1
-				this.catalogService.changeContentCount(fromCatalog.getId(), -1);
 			}
+			CmsClassificationsReqVO classification = new CmsClassificationsReqVO()
+					.setCategoryId(dto.getCatalogId())
+					.setCategoryName(catalog.getName());
+			cmsContent.setClassifications(List.of(classification));
 			CmsArticleDO articleDetail = this.articleService.dao().getById(cmsContent.getId());
 			articleDetail.setContentHtml(dto.getContentHtml());
 
@@ -150,14 +153,11 @@ public class MemberContributeApiController {
 			content.setContentEntity(cmsContent);
 			content.setExtendEntity(articleDetail);
 			content.setOperator(user);
-			SpringUtil.publishEvent(new BeforeContentSaveEvent(this, content, false));
 			content.save();
-			SpringUtil.publishEvent(new AfterContentSaveEvent(this, content, false, TenantContextHolder.getTenantId()));
 		} else {
 			CmsContentDO contentEntity = new CmsContentDO();
 			contentEntity.setContentType(ArticleContentType.ID);
 			contentEntity.setId(IdUtils.getSnowflakeId());
-			contentEntity.setCatalogId(dto.getCatalogId());
 			contentEntity.setTitle(dto.getTitle());
 			contentEntity.setSummary(dto.getSummary());
 			contentEntity.setSiteId(catalog.getSiteId());
@@ -172,6 +172,10 @@ public class MemberContributeApiController {
 				contentEntity.setTags(dto.getTags());
 			}
 			contentEntity.setContributorId(userId);
+			CmsClassificationsReqVO classification = new CmsClassificationsReqVO()
+					.setCategoryId(dto.getCatalogId())
+					.setCategoryName(catalog.getName());
+			contentEntity.setClassifications(List.of(classification));
 
 			CmsArticleDO extendEntity = new CmsArticleDO();
 			extendEntity.setContentId(contentEntity.getId());
@@ -186,9 +190,7 @@ public class MemberContributeApiController {
 				throw exception(PARAMS_NOT_EXISTS, "contentHtml");
 			}
 			content.setOperator(user);
-			SpringUtil.publishEvent(new BeforeContentSaveEvent(this, content, true));
 			content.add();
-			SpringUtil.publishEvent(new AfterContentSaveEvent(this, content, true, TenantContextHolder.getTenantId()));
 		}
 		return success("");
 	}

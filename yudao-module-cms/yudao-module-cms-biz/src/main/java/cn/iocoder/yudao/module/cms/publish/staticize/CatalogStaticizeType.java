@@ -143,7 +143,7 @@ public class CatalogStaticizeType implements IStaticizeType {
                 TemplateUtils.initGlobalVariables(site, templateContext);
                 // init templateType variables
                 ITemplateType templateType = templateService.getTemplateType(CatalogTemplateType.TypeId);
-                templateType.initTemplateData(catalog.getId(), templateContext);
+                templateType.initTemplateData(catalog.getId(), templateContext, null);
                 // staticize
                 this.staticizeService.process(templateContext);
                 logger.debug("[{}]栏目首页模板解析：{}，耗时：{}ms", publishPipeCode, catalog.getId() + "#" + catalog.getName(), (System.currentTimeMillis() - s));
@@ -170,7 +170,7 @@ public class CatalogStaticizeType implements IStaticizeType {
                 TemplateUtils.initGlobalVariables(site, templateContext);
                 // init templateType variables
                 ITemplateType templateType = templateService.getTemplateType(CatalogTemplateType.TypeId);
-                templateType.initTemplateData(catalog.getId(), templateContext);
+                templateType.initTemplateData(catalog.getId(), templateContext, null);
                 // staticize
                 this.staticizeService.process(templateContext);
                 logger.debug("[{}]栏目列表模板解析：{}，耗时：{}ms", publishPipeCode, catalog.getId() + "#" + catalog.getName(), (System.currentTimeMillis() - s));

@@ -1,10 +1,13 @@
 package cn.iocoder.yudao.module.cms.template.impl.tag;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -17,8 +20,10 @@ import cn.iocoder.yudao.module.staticize.enums.TagAttrDataType;
 import cn.iocoder.yudao.module.staticize.tag.AbstractListTag;
 import cn.iocoder.yudao.module.staticize.tag.TagAttr;
 import cn.iocoder.yudao.module.staticize.tag.TagAttrOption;
+import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import freemarker.core.Environment;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import lombok.RequiredArgsConstructor;
@@ -26,10 +31,8 @@ import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.MISSION_TAG_CATALOG;
@@ -143,17 +146,39 @@ public class CmsContentTag extends AbstractListTag {
 
         String status = MapUtils.getString(attrs, ATTR_STATUS, ContentStatus.PUBLISHED);
 
-        LambdaQueryWrapper<CmsContentDO>  q= new LambdaQueryWrapper<CmsContentDO>()
+        MPJLambdaWrapper<CmsContentDO> q= new MPJLambdaWrapper<CmsContentDO>()
                 .eq(CmsContentDO::getSiteId, siteId)
                 .eq(!"-1".equals(status), CmsContentDO::getStatus, status);
 
+
         if (Objects.nonNull(catalog)) {
+            q.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId);
+
+            catalogId = catalog.getId();
+
             if (LevelTagAttr.isCurrent(level)) {
-                q.eq(CmsContentDO::getCatalogId, catalog.getId());
-            } else if (LevelTagAttr.isChild(level)) {
-                q.likeLeft(CmsContentDO::getCatalogAncestors, catalog.getParentList() + CatalogUtils.ANCESTORS_SPLITTER);
-            } else if (LevelTagAttr.isCurrentAndChild(level)) {
-                q.likeLeft(CmsContentDO::getCatalogAncestors, catalog.getParentList());
+                q.eq(CmsQuestionAssignDO::getCategoryId, catalog.getId());
+            } else if (LevelTagAttr.isChild(level) || LevelTagAttr.isCurrentAndChild(level)) {
+                Set<Long> catalogIds = new HashSet<>();
+
+                if (!catalog.getIsLast()) {
+                    List<CmsColumnDO> subCatalogs = catalogService.selectListByQuery(new LambdaQueryWrapper<CmsColumnDO>()
+                            .like(CmsColumnDO::getParentList, catalogId)
+                            .eq(CmsColumnDO::getVisibleFlag, YesOrNo.YES)
+                            .eq(CmsColumnDO::getIsLast, YesOrNo.YES));
+
+                    catalogIds.addAll(subCatalogs.stream()
+                            .map(CmsColumnDO::getId)
+                            .collect(Collectors.toSet()));
+                }
+
+                if (LevelTagAttr.isCurrentAndChild(level)) {
+                    catalogIds.add(catalogId);
+                }
+
+                if (!catalogIds.isEmpty()) {
+                    q.in(CmsQuestionAssignDO::getCategoryId, catalogIds);
+                }
             }
         }
 
@@ -201,11 +226,13 @@ public class CmsContentTag extends AbstractListTag {
         }
 
         TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
-        Page<CmsContentDO> pageResult = this.contentService.dao().page(new Page<>(pageIndex, size, page), q);
+        PageParam pageParam = new PageParam().setPageNo(pageIndex).setPageSize(size);
+        PageResult<CmsContentDO> pageResult = this.contentService.getContentPageByQuery(pageParam, q);
         List<CmsContentRespVO> list = new ArrayList<>();
-        pageResult.getRecords().forEach(c -> {
+        long finalCatalogId = catalogId;
+        pageResult.getList().forEach(c -> {
             CmsContentRespVO dto = CmsContentRespVO.newInstance(c, context.getPublishPipeCode(), context.isPreview());
-            dto.setLink(this.contentService.getContentLink(c, 1, context.getPublishPipeCode(), context.isPreview()));
+            dto.setLink(this.contentService.getContentLink(c, 1, context.getPublishPipeCode(), context.isPreview(), finalCatalogId));
             list.add(dto);
         });
         return TagPageData.of(list, pageResult.getTotal());

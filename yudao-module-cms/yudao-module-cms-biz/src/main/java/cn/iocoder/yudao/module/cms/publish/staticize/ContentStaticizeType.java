@@ -278,7 +278,7 @@ public class ContentStaticizeType implements IStaticizeType {
             // 初始化上下文
             TemplateUtils.initGlobalVariables(site, context);
             ITemplateType templateType = templateService.getTemplateType(ContentTemplateType.TypeId);
-            templateType.initTemplateData(content.getId(), context);
+            templateType.initTemplateData(content.getId(), context, catalog.getId());
 
             // 自定义输出路径与文件名
             contextCustomizer.accept(context);

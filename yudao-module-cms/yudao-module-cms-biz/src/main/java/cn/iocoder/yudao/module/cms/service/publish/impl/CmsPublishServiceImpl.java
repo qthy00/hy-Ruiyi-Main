@@ -13,6 +13,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.staticize.vo.PublishContentQueryParam;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentPublishEvent;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
@@ -103,6 +104,8 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
 
     private final IPublishStrategy publishStrategy;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
 
     @Override
     public String getSitePageData(CmsSiteDO site, IInternalDataType.RequestData requestData)
@@ -125,7 +128,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         }
         // init templateType data to data mode
         ITemplateType templateType = templateService.getTemplateType(SiteTemplateType.TypeId);
-        templateType.initTemplateData(site.getId(), context);
+        templateType.initTemplateData(site.getId(), context, null);
 
         long s = System.currentTimeMillis();
         try (StringWriter writer = new StringWriter()) {
@@ -226,7 +229,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
         // init templateType variables
         ITemplateType templateType = templateService.getTemplateType(CatalogTemplateType.TypeId);
-        templateType.initTemplateData(catalog.getId(), templateContext);
+        templateType.initTemplateData(catalog.getId(), templateContext, null);
         // 分页链接
         if (listFlag) {
             String catalogLink = catalogService.getCatalogListLink(catalog, 1, requestData.getPublishPipeCode(), requestData.isPreview());
@@ -355,7 +358,12 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     public String getContentPageData(CmsContentDO content, IInternalDataType.RequestData requestData)
             throws IOException, TemplateException {
         CmsSiteDO site = siteService.getSite(content.getSiteId());
-        CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
+        List<Long> catalogIds = questionAssignMapper.getCategoryIdsByContentId(content.getId());
+        if(CollUtil.isEmpty(catalogIds)){
+            return "该信息尚未分配栏目";
+        }
+        Long catalogId = catalogIds.getFirst();
+        CmsColumnDO catalog = catalogService.getCatalog(catalogId);
         if (content.isLinkContent()) {
             throw new RuntimeException("标题内容：" + content.getTitle() + "，跳转链接：" + content.getRedirectUrl());
         }
@@ -384,9 +392,9 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
             // init templateType data to data mode
             ITemplateType templateType = templateService.getTemplateType(ContentTemplateType.TypeId);
-            templateType.initTemplateData(content.getId(), templateContext);
+            templateType.initTemplateData(content.getId(), templateContext, catalogId);
             // 分页链接
-            String contentLink = contentService.getContentLink(content, 1, requestData.getPublishPipeCode(), requestData.isPreview());
+            String contentLink = contentService.getContentLink(content, 1, requestData.getPublishPipeCode(), requestData.isPreview(), catalogId);
             templateContext.setFirstFileName(contentLink);
             templateContext.setOtherFileName(contentLink + "&pi=" + TemplateContext.PlaceHolder_PageNo);
             // staticize
@@ -567,7 +575,14 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     public String getContentExPageData(CmsContentDO content, String publishPipeCode, boolean isPreview)
             throws IOException, TemplateException {
         CmsSiteDO site = siteService.getSite(content.getSiteId());
-        CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
+
+        List<Long> catalogIds = questionAssignMapper.getCategoryIdsByContentId(content.getId());
+        if(CollUtil.isEmpty(catalogIds)){
+            return "该信息尚未分配栏目";
+        }
+        Long catalogId = catalogIds.getFirst();
+
+        CmsColumnDO catalog = catalogService.getCatalog(catalogId);
         if (!catalog.isStaticize()) {
             throw new RuntimeException("栏目设置不静态化：" + content.getTitle());
         }
@@ -592,7 +607,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             TemplateUtils.initGlobalVariables(site, templateContext);
             // init templateType data to data mode
             ITemplateType templateType = templateService.getTemplateType(ContentTemplateType.TypeId);
-            templateType.initTemplateData(content.getId(), templateContext);
+            templateType.initTemplateData(content.getId(), templateContext, catalogId);
             // staticize
             staticizeService.process(templateContext, writer);
             log.debug("[{}][{}]内容扩展模板解析：{}，耗时：{}", publishPipeCode, contentType.getId(), content.getTitle(),
@@ -624,7 +639,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             templateContext.getVariables().put(TemplateUtils.TemplateVariable_PageWidget, pageWidget);
             // init templateType data to data mode
             ITemplateType templateType = templateService.getTemplateType(SiteTemplateType.TypeId);
-            templateType.initTemplateData(site.getId(), templateContext);
+            templateType.initTemplateData(site.getId(), templateContext, null);
             // staticize
             staticizeService.process(templateContext, writer);
             log.debug("[{}]页面部件【{}#{}】模板解析耗时：{}ms", pageWidget.getPublishPipeCode(), pageWidget.getName(),
@@ -659,7 +674,7 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
             templateContext.getVariables().put(TemplateUtils.TemplateVariable_PageWidget, pw);
             // init templateType data to data mode
             ITemplateType templateType = templateService.getTemplateType(SiteTemplateType.TypeId);
-            templateType.initTemplateData(site.getId(), templateContext);
+            templateType.initTemplateData(site.getId(), templateContext, null);
             // staticize
             staticizeService.process(templateContext);
             log.debug("[{}]页面部件模板解析：{}，耗时：{}ms", pw.getPublishPipeCode(), pw.getCode(), System.currentTimeMillis() - s);

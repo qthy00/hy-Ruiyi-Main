@@ -231,10 +231,9 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
         CmsContentDO contentEntity = new CmsContentDO();
         contentEntity.setId(IdUtils.getSnowflakeId());
         contentEntity.setTitle(title);
-        contentEntity.setCatalogId(classifications.getFirst().getCategoryId());
         contentEntity.setContentType(QuestionContentType.ID);
         contentEntity.setSiteId(siteId);
-
+        contentEntity.setClassifications(classifications);
         List<CmsQuestionDO> questionList = new ArrayList<>();
 
         for (CmsExamQuestionUncheckedDO exam : uncheckedList) {
@@ -252,7 +251,6 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
             question.setOrigin(exam.getOrigin());
             question.setParentId(0L);
             question.setYear(exam.getQuestionYear());
-            question.setClassifications(classifications);
 
             if(isCompound){
                 question.setParentId(contentEntity.getId());

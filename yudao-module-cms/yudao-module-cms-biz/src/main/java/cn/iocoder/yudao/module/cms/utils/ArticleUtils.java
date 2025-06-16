@@ -51,7 +51,7 @@ public class ArticleUtils {
      * 替换为ssi引用标签
      * </p>
      */
-    public static String dealContentEx(String articleBody, String publishPipeCode, boolean isPreview) {
+    public static String dealContentEx(String articleBody, long catalogId, String publishPipeCode, boolean isPreview) {
         if (StringUtils.isBlank(articleBody)) {
             return articleBody;
         }
@@ -68,7 +68,7 @@ public class ArticleUtils {
                 CmsContentDO _content = contentService.dao().getById(contentId);
                 if (_content != null) {
                     CmsSiteDO site = siteService.getSite(_content.getSiteId());
-                    CmsColumnDO catalog = catalogService.getCatalog(_content.getCatalogId());
+                    CmsColumnDO catalog = catalogService.getCatalog(catalogId);
                     if (isPreview) {
                         // 获取预览内容
                         placeholderImgTag = publishService.getContentExPageData(_content, publishPipeCode, true);
@@ -112,44 +112,44 @@ public class ArticleUtils {
         if (StringUtils.isBlank(articleBody)) {
             return articleBody;
         }
-        CmsSiteDO site = siteService.getSite(content.getSiteId());
-        CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
-        Matcher matcher = PageWidgetImgHtmlTagPattern.matcher(articleBody);
-        int lastEndIndex = 0;
+        //CmsSiteDO site = siteService.getSite(content.getSiteId());
+        //CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
+        //Matcher matcher = PageWidgetImgHtmlTagPattern.matcher(articleBody);
+        //int lastEndIndex = 0;
         StringBuilder sb = new StringBuilder();
-        while (matcher.find(lastEndIndex)) {
-            int s = matcher.start();
-            sb.append(articleBody, lastEndIndex, s);
-
-            String placeholderImgTag = matcher.group();
-            String pageWidgetCode = matcher.group(1);
-            try {
-                CmsPageWidgetDO pw = pageWidgetService.getPageWidget(site.getId(), pageWidgetCode);
-                if (pw != null) {
-                    if (isPreview) {
-                        IInternalDataType internalDataType = ContentCoreUtils.getInternalDataType(InternalDataType_PageWidget.ID);
-                        placeholderImgTag = internalDataType.getPageData(new IInternalDataType.RequestData(pw.getId(),
-                                1, pw.getPublishPipeCode(), true, null));
-                    } else {
-                        boolean ssiEnabled = EnableSSIProperty.getValue(site.getConfigProps());
-                        if (catalog.isStaticize() && ssiEnabled) {
-                            String staticFileName = PageWidgetUtils.getStaticFileName(pw, site.getStaticSuffix(pw.getPublishPipeCode()));
-                            String staticFilePath = pw.getPath() + staticFileName;
-                            placeholderImgTag = StrUtils.messageFormat(CmsIncludeTag.SSI_INCLUDE_TAG, "/" + staticFilePath);
-                        } else {
-                            IInternalDataType internalDataType = ContentCoreUtils.getInternalDataType(InternalDataType_PageWidget.ID);
-                            placeholderImgTag = internalDataType.getPageData(new IInternalDataType.RequestData(pw.getId(),
-                                    1, pw.getPublishPipeCode(), false, null));
-                        }
-                    }
-                }
-            } catch (Exception e1) {
-                AsyncTaskManager.addErrMessage("Replace page widget placeholder failed: " + pageWidgetCode);
-            }
-            sb.append(placeholderImgTag);
-            lastEndIndex = matcher.end();
-        }
-        sb.append(articleBody.substring(lastEndIndex));
+        //while (matcher.find(lastEndIndex)) {
+        //    int s = matcher.start();
+        //    sb.append(articleBody, lastEndIndex, s);
+        //
+        //    String placeholderImgTag = matcher.group();
+        //    String pageWidgetCode = matcher.group(1);
+        //    try {
+        //        CmsPageWidgetDO pw = pageWidgetService.getPageWidget(site.getId(), pageWidgetCode);
+        //        if (pw != null) {
+        //            if (isPreview) {
+        //                IInternalDataType internalDataType = ContentCoreUtils.getInternalDataType(InternalDataType_PageWidget.ID);
+        //                placeholderImgTag = internalDataType.getPageData(new IInternalDataType.RequestData(pw.getId(),
+        //                        1, pw.getPublishPipeCode(), true, null));
+        //            } else {
+        //                boolean ssiEnabled = EnableSSIProperty.getValue(site.getConfigProps());
+        //                if (catalog.isStaticize() && ssiEnabled) {
+        //                    String staticFileName = PageWidgetUtils.getStaticFileName(pw, site.getStaticSuffix(pw.getPublishPipeCode()));
+        //                    String staticFilePath = pw.getPath() + staticFileName;
+        //                    placeholderImgTag = StrUtils.messageFormat(CmsIncludeTag.SSI_INCLUDE_TAG, "/" + staticFilePath);
+        //                } else {
+        //                    IInternalDataType internalDataType = ContentCoreUtils.getInternalDataType(InternalDataType_PageWidget.ID);
+        //                    placeholderImgTag = internalDataType.getPageData(new IInternalDataType.RequestData(pw.getId(),
+        //                            1, pw.getPublishPipeCode(), false, null));
+        //                }
+        //            }
+        //        }
+        //    } catch (Exception e1) {
+        //        AsyncTaskManager.addErrMessage("Replace page widget placeholder failed: " + pageWidgetCode);
+        //    }
+        //    sb.append(placeholderImgTag);
+        //    lastEndIndex = matcher.end();
+        //}
+        //sb.append(articleBody.substring(lastEndIndex));
         return sb.toString();
     }
 }

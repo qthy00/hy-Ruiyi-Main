@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.model.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
@@ -67,7 +68,7 @@ public class ModelDataServiceImpl implements IModelDataService {
         List<CmsModelDataRespVO> list = new ArrayList<>();
         metaModel.getFields().forEach(f -> {
             Object fv = data.get(f.getCode());
-            if(Objects.isNull(fv)) {
+            if (Objects.isNull(fv)) {
                 fv = ObjectUtils.nonNullOrElseAsString(f.getDefaultValue(), Object::toString);
             }
             CmsModelDataRespVO dto = new CmsModelDataRespVO();
@@ -85,13 +86,20 @@ public class ModelDataServiceImpl implements IModelDataService {
     }
 
     @Override
-    public List<CmsModelDataRespVO> getModelData(CmsContentDO content) {
-        CmsColumnDO catalog = this.catalogService.getCatalog(content.getCatalogId());
-        String modelId = ContentExtendModelProperty.getValue(catalog.getConfigProps());
-        if (!NumberUtils.isCreatable(modelId)) {
-            return List.of();
+    public List<CmsModelDataRespVO> getModelData(CmsContentDO content, List<CmsColumnDO> catalogs) {
+        if (CollUtil.isEmpty(catalogs)) return List.of();
+
+        List<CmsModelDataRespVO> list = new ArrayList<>();
+        for (CmsColumnDO catalog : catalogs) {
+            String modelId = ContentExtendModelProperty.getValue(catalog.getConfigProps());
+            if (!NumberUtils.isCreatable(modelId)) {
+                return List.of();
+            }
+            List<CmsModelDataRespVO> modelData = this.getModelData(Long.valueOf(modelId), ModelDataType.CONTENT, content.getId());
+            list.addAll(modelData);
         }
-        return this.getModelData(Long.valueOf(modelId), ModelDataType.CONTENT, content.getId());
+
+        return list;
     }
 
     @Override
@@ -158,7 +166,7 @@ public class ModelDataServiceImpl implements IModelDataService {
             MetaModelField pkField = primaryKeys.get(i);
             Object fieldValue = data.get(pkField.getCode());
             if (Objects.isNull(fieldValue)) {
-                throw new RuntimeException("Meta model primary key `"+pkField.getCode()+"` value cannot be null.");
+                throw new RuntimeException("Meta model primary key `" + pkField.getCode() + "` value cannot be null.");
             }
             sqlBuilder.eq(pkField.getFieldName(), fieldValue);
         }
@@ -220,14 +228,13 @@ public class ModelDataServiceImpl implements IModelDataService {
                 MetaModelField pkField = primaryKeys.get(i);
                 String fieldValue = pkValue.get(pkField.getCode());
                 if (Objects.isNull(fieldValue)) {
-                    throw new RuntimeException("Primary key `"+pkField.getCode()+"` cannot be null!");
+                    throw new RuntimeException("Primary key `" + pkField.getCode() + "` cannot be null!");
                 }
                 sqlBuilder.eq(pkField.getFieldName(), fieldValue);
             }
             sqlBuilder.executeDelete();
         });
     }
-
 
 
     @Override

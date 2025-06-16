@@ -13,6 +13,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
+import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.member.utils.VoteCounter;
@@ -237,7 +238,7 @@ public class CmsContentServiceImpl implements CmsContentService {
 
 
     @Override
-    public String getContentLink(CmsContentDO content, int pageIndex, String publishPipeCode, boolean isPreview) {
+    public String getContentLink(CmsContentDO content, int pageIndex, String publishPipeCode, boolean isPreview, Long catalogId) {
         if (content.isLinkContent()) {
             return InternalUrlUtils.getActualUrl(content.getRedirectUrl(), publishPipeCode, isPreview);
         }
@@ -247,7 +248,7 @@ public class CmsContentServiceImpl implements CmsContentService {
             return BackendContext.getValue() + previewPath;
         }
         CmsSiteDO site = siteService.getSite(content.getSiteId());
-        CmsColumnDO catalog = catalogService.getCatalog(content.getCatalogId());
+        CmsColumnDO catalog = catalogService.getCatalog(catalogId);
         if (catalog.isStaticize()) {
             String contentPath = content.getStaticPath();
             if (StringUtils.isEmpty(contentPath)) {
@@ -277,6 +278,11 @@ public class CmsContentServiceImpl implements CmsContentService {
     }
 
     @Override
+    public List<CmsContentDO> getContentListByQuery(MPJLambdaWrapper<CmsContentDO> query) {
+        return contentMapper.selectList(query);
+    }
+
+    @Override
     public Long getContentCountByQuery(MPJLambdaWrapper<CmsContentDO> query) {
         return contentMapper.selectCount(query);
     }
@@ -293,19 +299,20 @@ public class CmsContentServiceImpl implements CmsContentService {
 
         String repeatTitleCheckType = RepeatTitleCheckProperty.getValue(site.getConfigProps());
 
-        LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
+        MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<CmsContentDO>()
                 .eq(CmsContentDO::getTitle, title)
                 .ne(IdUtils.validate(contentId), CmsContentDO::getId, contentId);
 
         if (StringUtils.isNotEmpty(repeatTitleCheckType)) {
             if (RepeatTitleCheckProperty.CheckType_Site.equals(repeatTitleCheckType)) {
                 q.eq(CmsContentDO::getSiteId, siteId);
-                return this.dao().count(q) > 0;
             } else if (RepeatTitleCheckProperty.CheckType_Catalog.equals(repeatTitleCheckType)) {
-                q.eq(CmsContentDO::getCatalogId, catalogId);
-                return this.dao().count(q) > 0;
+                q.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                        .eq(CmsQuestionAssignDO::getCategoryId, catalogId);
             }
+            return contentMapper.selectCount(q) > 0;
         }
+
         return false;
     }
 
@@ -386,24 +393,36 @@ public class CmsContentServiceImpl implements CmsContentService {
 
     @Override
     public void deleteContentsByCatalog(Long catalogId, String ancestors, boolean includeChild, AdminUserRespDTO operator) {
-        long pageSize = 100;
-        long total = this.dao().lambdaQuery()
-                .eq(!includeChild, CmsContentDO::getCatalogId, catalogId)
-                .likeRight(includeChild, CmsContentDO::getCatalogAncestors, ancestors)
-                .count();
+        int pageSize = 100;
 
-        for (int i = 0; i * pageSize < total; i++) {
+        MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<CmsContentDO>()
+                .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                .eq(CmsQuestionAssignDO::getCategoryId, catalogId);
+
+        long total = this.contentMapper.selectCount(q);
+
+        for (int i = 0; (long) i * pageSize < total; i++) {
             AsyncTaskManager.setTaskProgressInfo((int) (i * pageSize / total),
                     "正在删除栏目下的内容：" + (i * pageSize) + " / " + total);
-            this.dao().lambdaQuery()
-                    .eq(!includeChild, CmsContentDO::getCatalogId, catalogId)
-                    .likeRight(includeChild, CmsContentDO::getCatalogAncestors, ancestors)
-                    .page(new Page<>(i, pageSize, false)).getRecords().forEach(content -> {
-                        IContentType contentType = ContentCoreUtils.getContentType(content.getContentType());
-                        IContent<?> icontent = contentType.loadContent(content);
-                        icontent.setOperator(operator);
-                        icontent.delete();
-                    });
+
+            PageParam pageParam = new PageParam().setPageNo(i + 1).setPageSize(pageSize);
+            PageResult<CmsContentDO> pageResult = this.getContentPageByQuery(pageParam, q);
+
+            Map<String, List<CmsContentDO>> typeMap = pageResult.getList().stream()
+                    .collect(Collectors.groupingBy(CmsContentDO::getContentType));
+            for (Map.Entry<String, List<CmsContentDO>> entry : typeMap.entrySet()) {
+                String contentType = entry.getKey();
+                List<CmsContentDO> contents = entry.getValue();
+
+                try {
+                    IContentType type = ContentCoreUtils.getContentType(contentType);
+                    List<IContent<?>> contentEntities = type.loadContentList(contents, operator);
+                    // 批量删除
+                    type.deleteBatch(contentEntities);
+                } catch (Exception e) {
+                    log.error("批量删除内容类型 [{}] 失败：{}", contentType, e.getMessage(), e);
+                }
+            }
         }
         questionAssignMapper.delete(CmsQuestionAssignDO::getCategoryId, catalogId);
 
@@ -728,30 +747,30 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public void test(AdminUserRespDTO user) {
 
-        List<CmsContentDO> list = contentMapper.selectList(
-                new LambdaQueryWrapperX<CmsContentDO>()
-                        .ne(CmsContentDO::getContentType, "question")
-        );
-        Set<Long> catalogIds = list.stream().map(CmsContentDO::getCatalogId).collect(Collectors.toSet());
-        Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
-
-        List<CmsQuestionAssignDO> batch  = new ArrayList<>();
-        list.forEach(c -> {
-            CmsColumnDO catalog = catalogMap.get(c.getCatalogId());
-            if(catalog != null) {
-                CmsQuestionAssignDO questionAssign = new CmsQuestionAssignDO();
-                questionAssign.setInfoId(c.getId());
-                questionAssign.setCategoryId(c.getCatalogId());
-                questionAssign.setCategoryName(catalog.getName());
-                batch.add(questionAssign);
-            }else{
-                System.out.println("没有找到栏目: " + c.getCatalogId() + "，信息Id：" + c.getId());
-            }
-
-        });
-
-        System.out.println("批量插入" + batch.size());
-        questionAssignMapper.insertBatch(batch);
+        //List<CmsContentDO> list = contentMapper.selectList(
+        //        new LambdaQueryWrapperX<CmsContentDO>()
+        //                .ne(CmsContentDO::getContentType, "question")
+        //);
+        //Set<Long> catalogIds = list.stream().map(CmsContentDO::getCatalogId).collect(Collectors.toSet());
+        //Map<Long, CmsColumnDO> catalogMap = catalogService.getCatalogMap(catalogIds);
+        //
+        //List<CmsQuestionAssignDO> batch  = new ArrayList<>();
+        //list.forEach(c -> {
+        //    CmsColumnDO catalog = catalogMap.get(c.getCatalogId());
+        //    if(catalog != null) {
+        //        CmsQuestionAssignDO questionAssign = new CmsQuestionAssignDO();
+        //        questionAssign.setInfoId(c.getId());
+        //        questionAssign.setCategoryId(c.getCatalogId());
+        //        questionAssign.setCategoryName(catalog.getName());
+        //        batch.add(questionAssign);
+        //    }else{
+        //        System.out.println("没有找到栏目: " + c.getCatalogId() + "，信息Id：" + c.getId());
+        //    }
+        //
+        //});
+        //
+        //System.out.println("批量插入" + batch.size());
+        //questionAssignMapper.insertBatch(batch);
 
         //List<Long> ids = list.stream().map(CmsContentDO::getId).toList();
         //List<CmsQuestionDO> questionList = questionService.dao().list(

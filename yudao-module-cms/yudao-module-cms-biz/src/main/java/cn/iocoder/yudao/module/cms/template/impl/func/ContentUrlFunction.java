@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.template.impl.func;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
@@ -34,6 +36,8 @@ public class ContentUrlFunction extends AbstractFunc {
 
     private final CmsContentService contentService;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
     @Override
     public String getFuncName() {
         return FUNC_NAME;
@@ -56,7 +60,14 @@ public class ContentUrlFunction extends AbstractFunc {
         }
         String publishPipeCode = ((SimpleScalar) args[1]).getAsString();
         TemplateContext context = FreeMarkerUtils.getTemplateContext(Environment.getCurrentEnvironment());
-        return contentService.getContentLink(content, 1, publishPipeCode, context.isPreview());
+
+        List<Long> catalogIds = questionAssignMapper.getCategoryIdsByContentId(content.getId());
+        if(CollUtil.isEmpty(catalogIds)){
+            return "该信息尚未分配栏目";
+        }
+        Long catalogId = catalogIds.getFirst();
+
+        return contentService.getContentLink(content, 1, publishPipeCode, context.isPreview(), catalogId);
     }
 
     @Override

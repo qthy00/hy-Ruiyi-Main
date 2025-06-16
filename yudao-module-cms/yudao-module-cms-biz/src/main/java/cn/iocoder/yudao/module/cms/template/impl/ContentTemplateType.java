@@ -48,21 +48,21 @@ public class ContentTemplateType implements ITemplateType {
     }
 
     @Override
-    public void initTemplateData(Object dataId, TemplateContext context) {
+    public void initTemplateData(Object dataId, TemplateContext context, Long catalogId) {
         CmsContentDO content = contentService.dao().getById(ObjectUtils.toLong(dataId));
         if (StrUtils.isNotEmpty(content.getImages())) {
-            content.setLogo(content.getImages().get(0));
+            content.setLogo(content.getImages().getFirst());
         }
         Map<String, Object> contentMap = ReflectASMUtils.beanToMap(content);
         String link = contentService.getContentLink(content, 1,
-                context.getPublishPipeCode(), context.isPreview());
+                context.getPublishPipeCode(), context.isPreview(),catalogId);
         contentMap.put(TemplateUtils.TemplateVariable_OBJ_Link, link);
         contentMap.put("attributes", ContentAttribute.convertStr(content.getAttributes()));
         contentMap.put("tags", ContentTagConvert.convertTag(content.getTags()));
         context.getVariables().put(TemplateUtils.TemplateVariable_Content, contentMap);
 
         CmsSiteDO site = this.siteService.getSite(content.getSiteId());
-        CmsColumnDO catalog = this.catalogService.getCatalog(content.getCatalogId());
+        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
         TemplateUtils.addCatalogVariables(site, catalog, context);
     }
 }

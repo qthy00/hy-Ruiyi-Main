@@ -22,8 +22,6 @@ public class FavoriteContentVO {
 
     private Long siteId;
 
-    private Long catalogId;
-
     private String contentType;
 
     private String title;
@@ -62,7 +60,6 @@ public class FavoriteContentVO {
         FavoriteContentVO vo = new FavoriteContentVO();
         vo.setContentId(content.getId());
         vo.setSiteId(content.getSiteId());
-        vo.setCatalogId(content.getCatalogId());
         vo.setContentType(content.getContentType());
         vo.setTitle(content.getTitle());
         vo.setShortTitle(content.getShortTitle());

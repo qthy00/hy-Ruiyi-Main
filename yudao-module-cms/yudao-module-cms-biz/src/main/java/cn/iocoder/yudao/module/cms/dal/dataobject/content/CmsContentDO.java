@@ -60,17 +60,17 @@ public class CmsContentDO extends BaseNoDelDO implements IBackupable<BCmsContent
     @TableField(exist = false)
     private Long categoryId;
 
-    private Long catalogId;
+    //private Long catalogId;
 
 
     /**
      * 所属栏目祖级IDs
      */
-    private String catalogAncestors;
+    //private String catalogAncestors;
     /**
      * 所属顶级栏目ID
      */
-    private Long topCatalog;
+    //private Long topCatalog;
     /**
      * 部门ID
      */

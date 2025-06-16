@@ -174,7 +174,7 @@ public class CoreController {
                 TemplateUtils.initGlobalVariables(site, templateContext);
                 // init templateType data to data mode
                 ITemplateType templateType = this.templateService.getTemplateType(SiteTemplateType.TypeId);
-                templateType.initTemplateData(siteId, templateContext);
+                templateType.initTemplateData(siteId, templateContext, null);
                 templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, params);
                 templateContext.getVariables().put(TemplateUtils.TemplateVariable_ClientType, ServletUtils.getDeviceType());
                 // staticize

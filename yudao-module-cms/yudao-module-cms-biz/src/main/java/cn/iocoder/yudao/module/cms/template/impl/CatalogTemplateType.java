@@ -36,7 +36,7 @@ public class CatalogTemplateType implements ITemplateType {
     }
 
     @Override
-    public void initTemplateData(Object dataId, TemplateContext context) {
+    public void initTemplateData(Object dataId, TemplateContext context, Long catalogId) {
         CmsColumnDO catalog = catalogService.getCatalog(ObjectUtils.toLong(dataId));
         CmsSiteDO site = siteService.getSite(catalog.getSiteId());
         TemplateUtils.addCatalogVariables(site, catalog, context);

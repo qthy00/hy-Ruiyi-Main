@@ -50,7 +50,7 @@ public interface ErrorCodeConstants {
     ErrorCode CATALOG_MERGE_IS_EMPTY = new ErrorCode(1_030_003_020, "被合并栏目不能为空。");
     ErrorCode CATALOG_MERGE_CHILD_EXISTS = new ErrorCode(1_030_003_021, "不能合并包含子栏目的栏目。");
     ErrorCode CATALOG_MOVE_TO_SELF_OR_CHILD = new ErrorCode(1_030_003_022, "栏目不能转移到自身或子栏目。");
-
+    ErrorCode COLUMN_MANAGER_EXITS_CONTENT = new ErrorCode(1_030_003_023, "栏目下存在信息，无法删除，请先删除相应信息");
     // ========== 科目 编号 1_030_003_200 ==========
     ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(1_030_003_201, "科目不存在！");
     ErrorCode CMS_SUBJECT_NAME_EXISTS = new ErrorCode(1_030_003_202, "已存在同名科目，请更换科目名后重试。");

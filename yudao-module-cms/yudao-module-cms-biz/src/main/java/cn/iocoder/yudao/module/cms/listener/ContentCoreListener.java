@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.listener;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
@@ -31,6 +33,7 @@ import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -230,31 +233,34 @@ public class ContentCoreListener {
 	public void onCatalogMergeEvent(OnCatalogMergeEvent event) {
 		CmsColumnDO targetCatalog = event.getTargetCatalog();
 		int pageSize = 200;
+		MPJLambdaWrapper<CmsContentDO> wrapper = new MPJLambdaWrapper<CmsContentDO>()
+				.leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId);
+
 		for (CmsColumnDO mergeCatalog : event.getMergeCatalogs()) {
 			long lastContentId = 0;
 			long count = 0;
-			long total = contentService.dao().lambdaQuery()
-					.eq(CmsContentDO::getCatalogId, mergeCatalog.getId())
-					.count();
+			long total = contentService.getContentCountByQuery(
+					wrapper.eq(CmsQuestionAssignDO::getCategoryId, mergeCatalog.getId())
+			);
 			if (total == 0) {
 				continue;
 			}
 			while (true) {
-				LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
-						.eq(CmsContentDO::getCatalogId, mergeCatalog.getId())
+				wrapper.eq(CmsQuestionAssignDO::getCategoryId, mergeCatalog.getId())
 						.gt(CmsContentDO::getId, lastContentId)
 						.orderByAsc(CmsContentDO::getId);
-				Page<CmsContentDO> page = contentService.dao().page(new Page<>(0, pageSize, false), q);
-				if (!page.getRecords().isEmpty()) {
-					for (CmsContentDO content : page.getRecords()) {
+				PageParam pageParam = new PageParam().setPageNo(1).setPageSize(pageSize);
+				PageResult<CmsContentDO> page = contentService.getContentPageByQuery(pageParam, wrapper);
+				if (!page.getList().isEmpty()) {
+					for (CmsContentDO content : page.getList()) {
 						AsyncTaskManager.setTaskProgressInfo((int) (count * 100 / total),
 								"正在合并内容：" + mergeCatalog.getName() + "[" + count + " / " + total + "]");
 						this.contentService.moveContent(content,null, BeanUtils.toBean(targetCatalog, CmsColumnDO.class), event.getOperator());
 						count++;
 					}
-					lastContentId = page.getRecords().get(page.getRecords().size() - 1).getId();
+					lastContentId = page.getList().get(page.getList().size() - 1).getId();
 				}
-				if (page.getRecords().size() < pageSize) {
+				if (page.getList().size() < pageSize) {
 					break;
 				}
 			}

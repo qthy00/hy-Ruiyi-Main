@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
@@ -32,6 +33,7 @@ import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import co.elastic.clients.elasticsearch.indices.CreateIndexResponse;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -147,14 +149,14 @@ public class ContentIndexService implements CommandLineRunner {
         Boolean enableIndex = EnableIndexProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
         if (YesOrNo.isYes(enableIndex)) {
 
-            LambdaQueryWrapper<CmsContentDO> queryWrapper = new LambdaQueryWrapper<CmsContentDO>()
+            MPJLambdaWrapper<CmsContentDO> queryWrapper = new MPJLambdaWrapper<CmsContentDO>()
+                    .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                    .eq(CmsQuestionAssignDO::getCategoryId, catalog.getId())
                     .ne(CmsContentDO::getCopyType, ContentCopyType.Mapping)
                     .eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED)
-                    .ne(CmsContentDO::getLinkFlag, YesOrNo.YES)
-                    .eq(!includeChild, CmsContentDO::getCatalogId, catalog.getId())
-                    .likeRight(includeChild, CmsContentDO::getCatalogAncestors, catalog.getParentList());
+                    .ne(CmsContentDO::getLinkFlag, YesOrNo.YES);
 
-            Long total = contentService.selectCount(queryWrapper);
+            Long total = contentService.getContentCountByQuery(queryWrapper);
             long pageSize = 200;
             int count = 1;
             for (int i = 0; i * pageSize < total; i++) {
@@ -203,6 +205,7 @@ public class ContentIndexService implements CommandLineRunner {
     }
 
     private Map<String, Object> newESContentDoc(IContent<?> content) {
+
         Map<String, Object> data = new HashMap<>();
         data.put("contentId", content.getContentEntity().getId());
         data.put("contentType", content.getContentEntity().getContentType());
@@ -221,7 +224,7 @@ public class ContentIndexService implements CommandLineRunner {
         data.put("summary", content.getContentEntity().getSummary());
         data.put("fullText", content.getFullText());
         // 扩展模型数据
-        this.extendModelService.getModelData(content.getContentEntity()).forEach(fd -> {
+        this.extendModelService.getModelData(content.getContentEntity(), content.getCatalogs()).forEach(fd -> {
             switch (fd.getValue()) {
                 case LocalDateTime date -> data.put(fd.getFieldName(), date.toInstant(ZoneOffset.UTC).toEpochMilli());
                 case LocalDate date ->

@@ -13,7 +13,9 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuest
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.TagQuestionVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.QuestionCreateType;
 import cn.iocoder.yudao.module.cms.fixed.dict.QuestionType;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
@@ -73,6 +75,8 @@ public class MemberContentApiController {
     private final MemberStatDataService memberStatDataService;
 
     private final ContentDynamicDataService contentDynamicDataService;
+
+    private final CmsQuestionAssignMapper questionAssignMapper;
 
     /**
      * 内容动态数据，评论数、点赞数、收藏数、浏览数
@@ -165,8 +169,7 @@ public class MemberContentApiController {
 
         // Step 3: 题目内容处理
         if(QuestionContentType.ID.equals(reqVO.getContentType())){
-            Map<Long, Long> contentToCatalogMap = contents.stream()
-                    .collect(Collectors.toMap(CmsContentDO::getId, CmsContentDO::getCatalogId));
+
             List<Long> filteredContentIds = contents.stream().map(CmsContentDO::getId).toList();
 
             CmsQuestionPageReqVO request = new CmsQuestionPageReqVO()
@@ -183,31 +186,21 @@ public class MemberContentApiController {
 
             Map<Long, CmsQuestionDO> questionMap  = questions.stream()
                     .collect(Collectors.toMap(CmsQuestionDO::getContentId, q -> q));
-            // Step 4: 获取题目对应的栏目
-            Set<Long> catalogIds = questions.stream()
-                    .map(q -> contentToCatalogMap.get(q.getContentId()))
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toSet());
+            // Step 4: 获取题目对应的栏目名
+            List<CmsQuestionAssignDO> list = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, filteredContentIds);
+            Map<Long, List<String>> contentToCatalogMap = list.stream()
+                    .collect(Collectors.groupingBy(
+                            CmsQuestionAssignDO::getInfoId,
+                            Collectors.mapping(CmsQuestionAssignDO::getCategoryName, Collectors.toList())
+                    ));
 
-            Map<Long, String> catalogNameMap = new HashMap<>();
-            if (CollUtil.isNotEmpty(catalogIds)) {
-                List<CmsColumnDO> catalogs = catalogService.selectListByQuery(
-                        new LambdaQueryWrapperX<CmsColumnDO>().in(CmsColumnDO::getId, catalogIds)
-                );
-                Map<Long, String> idToName = catalogs.stream()
-                        .collect(Collectors.toMap(CmsColumnDO::getId, CmsColumnDO::getName));
-                for (CmsQuestionDO q : questions) {
-                    Long catalogId = contentToCatalogMap.get(q.getContentId());
-                    catalogNameMap.put(q.getContentId(), idToName.getOrDefault(catalogId, ""));
-                }
-            }
             // Step 5: 构造结果 VO
             List<TagQuestionVO> voList = BeanUtils.toBean(questions, TagQuestionVO.class);
             voList.forEach(q -> {
                 CmsQuestionDO questionDO = questionMap.get(q.getContentId());
                 q.setType(QuestionType.getLabel(questionDO.getType()));
                 q.setSourceType(QuestionCreateType.getLabel(questionDO.getSourceType()));
-                q.setCategoryName(catalogNameMap.get(q.getContentId()));
+                q.setCategoryNames(contentToCatalogMap.get(q.getContentId()));
             });
 
             return success(new PageResult<>(voList, questionPage.getTotal()));

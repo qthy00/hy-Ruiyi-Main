@@ -1,20 +1,16 @@
 package cn.iocoder.yudao.module.cms.api;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
-import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.member.enums.like.MemberLikeVoteTypeEnum;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -34,13 +30,12 @@ public class CmsContentApiImpl implements CmsContentApi {
     private final CmsArticleMapper articleMapper;
 
 
-
-
     @Override
     public Long selectCountByCatalogIdAndStatus(Long catalogId, String status) {
-        return cmsContentService.selectCount(
-                new LambdaQueryWrapper<CmsContentDO>()
-                        .eq(CmsContentDO::getCatalogId, catalogId)
+        return cmsContentService.getContentCountByQuery(
+                new MPJLambdaWrapper<CmsContentDO>()
+                        .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                        .eq(CmsQuestionAssignDO::getCategoryId, catalogId)
                         .eq(CmsContentDO::getStatus, status)
         );
     }
@@ -58,8 +53,9 @@ public class CmsContentApiImpl implements CmsContentApi {
 
     @Override
     public List<CmsContentDTO> getContentListByCatalogId(Long catalogId) {
-        List<CmsContentDO> list = cmsContentService.selectListByQuery(new LambdaQueryWrapperX<CmsContentDO>()
-                .eq(CmsContentDO::getCatalogId, catalogId));
+        List<CmsContentDO> list = cmsContentService.getContentListByQuery(new MPJLambdaWrapper<CmsContentDO>()
+                .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                .eq(CmsQuestionAssignDO::getCategoryId, catalogId));
         return BeanUtils.toBean(list,  CmsContentDTO.class);
     }
 

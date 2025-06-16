@@ -36,7 +36,6 @@ public class ContributeArticleVO {
     public static ContributeArticleVO newInstance(CmsContentDO content, CmsArticleDO articleDetail) {
         ContributeArticleVO vo = new ContributeArticleVO();
         vo.setContentId(content.getId());
-        vo.setCatalogId(content.getCatalogId());
         vo.setTitle(content.getTitle());
         vo.setSummary(content.getSummary());
         vo.setTags(content.getTags());

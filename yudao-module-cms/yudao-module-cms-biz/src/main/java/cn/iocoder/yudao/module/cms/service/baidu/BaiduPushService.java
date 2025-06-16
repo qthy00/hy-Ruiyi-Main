@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.property.impl.BaiduPushAccessSecretProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
@@ -38,6 +39,8 @@ public class BaiduPushService {
 
     private final CmsPublishPipeService publishPipeService;
 
+    private final CmsQuestionAssignMapper questionAssignMapper;
+
     private static final String API = "http://data.zz.baidu.com/urls?site={0}&token={1}";
 
     public List<BaiduPushResult> pushContents(CmsSiteDO site, List<Long> contentIds) {
@@ -57,8 +60,13 @@ public class BaiduPushService {
                 domain = StringUtils.substringAfter(domain, "://");
             }
             List<CmsContentDO> list = contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds).list();
-            List<String> urls = list.stream().map(content -> contentService
-                    .getContentLink(content, 1, pp.getCode(), false)).toList();
+            List<String> urls = list.stream().map(content -> {
+                List<Long> categoryIds = questionAssignMapper.getCategoryIdsByContentId(content.getId());
+                if(categoryIds.isEmpty()){
+                    return "";
+                }
+                return contentService.getContentLink(content, 1, pp.getCode(), false, categoryIds.getFirst());
+            }).toList();
 
             String apiUrl = StrUtils.messageFormat(API, domain, secret);
             String body = StringUtils.join(urls, "\n");

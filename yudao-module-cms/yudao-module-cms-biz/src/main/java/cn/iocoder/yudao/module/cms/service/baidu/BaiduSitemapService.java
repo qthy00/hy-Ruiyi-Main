@@ -1,9 +1,12 @@
 package cn.iocoder.yudao.module.cms.service.baidu;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
@@ -22,6 +25,7 @@ import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -139,25 +143,27 @@ public class BaiduSitemapService {
         for (CmsColumnDO catalog : catalogs) {
             long lastContentId = 0;
             while (true) {
-                LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<CmsContentDO>()
-                        .eq(CmsContentDO::getCatalogId, catalog.getId())
+                MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<CmsContentDO>()
+                        .leftJoin(CmsQuestionAssignDO.class, CmsQuestionAssignDO::getInfoId, CmsContentDO::getId)
+                        .eq(CmsQuestionAssignDO::getCategoryId, catalog.getId())
                         .eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED)
                         .eq(CmsContentDO::getCopyType, 0)
                         .ne(CmsContentDO::getLinkFlag, YesOrNo.YES)
                         .gt(CmsContentDO::getId, lastContentId)
                         .orderByAsc(CmsContentDO::getId);
-                Page<CmsContentDO> page = contentService.dao().page(new Page<>(0, pageSize, false), q);
-                for (CmsContentDO content : page.getRecords()) {
+                PageParam pageParam = new PageParam().setPageNo(1).setPageSize(pageSize);
+                PageResult<CmsContentDO> page = this.contentService.getContentPageByQuery(pageParam, q);
+                for (CmsContentDO content : page.getList()) {
                     lastContentId = content.getId();
                     String lastmod = content.getPublishDate().format(FORMAT);
                     creatorMap.forEach((code, creator) -> {
-                        String url = contentService.getContentLink(content, 1, code, false);
+                        String url = contentService.getContentLink(content, 1, code, false, catalog.getId());
                         creator.append(url, "0.8", lastmod);
                     });
                     count++;
                     AsyncTaskManager.setTaskProgressInfo(count * 90 / total.intValue(), content.getTitle());
                 }
-                if (page.getRecords().size() < pageSize) {
+                if (page.getList().size() < pageSize) {
                     break;
                 }
             }

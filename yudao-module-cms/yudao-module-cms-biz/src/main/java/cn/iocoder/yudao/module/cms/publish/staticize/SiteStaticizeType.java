@@ -87,7 +87,7 @@ public class SiteStaticizeType implements IStaticizeType {
             TemplateUtils.initGlobalVariables(site, context);
             // init templateType data to data mode
             ITemplateType templateType = templateService.getTemplateType(SiteTemplateType.TypeId);
-            templateType.initTemplateData(site.getId(), context);
+            templateType.initTemplateData(site.getId(), context, null);
 
             long s = System.currentTimeMillis();
             context.setDirectory(SiteUtils.getSiteRoot(site, publishPipeCode));

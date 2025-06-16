@@ -1,20 +1,26 @@
 package cn.iocoder.yudao.module.cms.service.site.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.contentRela.CmsContentRelaDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.siteProperty.CmsSitePropertyDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
@@ -41,10 +47,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author Lilia
@@ -65,6 +73,8 @@ public class SiteThemeService {
     private final CmsSitePropertyService sitePropertyService;
 
     private final CmsColumnService catalogService;
+
+    private final CmsQuestionAssignMapper questionAssignMapper;
 
     private final CmsPageWidgetService pageWidgetService;
 
@@ -242,17 +252,14 @@ public class SiteThemeService {
                                 if (!contentTypes.containsKey(IContentType.BEAN_NAME_PREFIX + content.getContentType())) {
                                     throw new RuntimeException("Unsupported content type: " + content.getContentType());
                                 }
-                                CmsColumnDO catalog = catalogService.getCatalog(context.getCatalogIdMap().get(content.getCatalogId()));
-                                if (Objects.isNull(catalog)) {
+
+                                List<CmsClassificationsReqVO> classifications = content.getClassifications();
+                                if (CollUtil.isEmpty(classifications)) {
                                     throw new RuntimeException("Catalog is missing.");
                                 }
 
                                 content.setId(IdUtils.getSnowflakeId());
                                 content.setSiteId(site.getId());
-                                content.setCatalogId(catalog.getId());
-                                content.setCatalogAncestors(catalog.getParentList());
-                                String topCatalogIdStr = catalog.getParentList().split(CatalogUtils.ANCESTORS_SPLITTER)[0];
-                                content.setTopCatalog(Long.valueOf(topCatalogIdStr));
                                 content.setDeptId(0L);
                                 content.setDeptCode(StringUtils.EMPTY);
                                 content.setCreator(operator.toString());
@@ -268,6 +275,8 @@ public class SiteThemeService {
                                 if (content.isLinkContent()) {
                                     linkContents.add(content);
                                 }
+                                // 添加栏目关系
+                                questionAssignMapper.insertBatch(BeanUtils.toBean(classifications, CmsQuestionAssignDO.class));
                             } catch (Exception e) {
                                 this.addErrorMessage("导入内容数据`" + sourceContentId + "`失败：" + e.getMessage());
                                 log.error("Import content `{}` failed: {}", sourceContentId, e.getMessage(), e);

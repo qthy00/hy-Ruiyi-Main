@@ -57,13 +57,16 @@ public interface CmsContentService {
      */
     PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO);
 
-    String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview);
+    String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview, Long catalogId);
 
     PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query);
 
     PageResult<CmsContentDO> getContentPageByQuery(PageParam page, MPJLambdaWrapper<CmsContentDO> query);
 
+    List<CmsContentDO> getContentListByQuery(MPJLambdaWrapper<CmsContentDO> query);
+
     Long getContentCountByQuery(MPJLambdaWrapper<CmsContentDO> query);
+
 
     List<CmsContentDO> selectListByQuery(LambdaQueryWrapper<CmsContentDO> query);
 

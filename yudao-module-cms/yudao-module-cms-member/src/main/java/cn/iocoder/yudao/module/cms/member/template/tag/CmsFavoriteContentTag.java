@@ -5,6 +5,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.TagContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
@@ -23,6 +25,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -38,6 +41,8 @@ public class CmsFavoriteContentTag extends AbstractListTag {
 	private final CmsContentService contentService;
 
 	private final FavoriteService memberFavoritesService;
+
+	private final CmsQuestionAssignMapper questionAssignMapper;
 	
 	@Override
 	public List<TagAttr> getTagAttrs() {
@@ -64,10 +69,18 @@ public class CmsFavoriteContentTag extends AbstractListTag {
 		List<Long> contentIds = pageResult.getList().stream().map(FavoriteDO::getDataId).toList();
 		List<CmsContentDO> contents = this.contentService.dao().listByIds(contentIds);
 
+		List<CmsQuestionAssignDO> assignDOS = questionAssignMapper.selectList(CmsQuestionAssignDO::getInfoId, contentIds);
+		Map<Long, List<Long>> contentToCatalogMap = assignDOS.stream()
+				.collect(Collectors.groupingBy(
+						CmsQuestionAssignDO::getInfoId,
+						Collectors.mapping(CmsQuestionAssignDO::getCategoryId, Collectors.toList())
+				));
+
 		TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
 		List<TagContentVO> list = contents.stream().map(c -> {
+			Long catalogId = contentToCatalogMap.get(c.getId()) != null ? contentToCatalogMap.get(c.getId()).getFirst() : null;
 			TagContentVO dto = TagContentVO.newInstance(c, context.getPublishPipeCode(), context.isPreview());
-			dto.setLink(this.contentService.getContentLink(c, 1, context.getPublishPipeCode(), context.isPreview()));
+			dto.setLink(this.contentService.getContentLink(c, 1, context.getPublishPipeCode(), context.isPreview(), catalogId));
 			return dto;
 		}).toList();
 		return TagPageData.of(list, pageResult.getTotal());

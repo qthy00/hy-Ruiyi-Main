@@ -208,7 +208,7 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
             TemplateUtils.initGlobalVariables(site, templateContext);
             // init templateType data to data mode
             ITemplateType templateType = this.templateService.getTemplateType(SiteTemplateType.TypeId);
-            templateType.initTemplateData(form.getSiteId(), templateContext);
+            templateType.initTemplateData(form.getSiteId(), templateContext,null);
             templateContext.getVariables().put(CustomFormConsts.TemplateVariable_CustomForm,
                     CustomFormConsts.getCustomFormVariables(form, site, publishPipeCode));
             // 静态化文件地址
