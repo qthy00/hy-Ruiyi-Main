@@ -98,7 +98,7 @@ public class ContentAttribute extends FixedDictType {
             return 0;
         }
         Map<String, String> map = dictDataApi.getDictDataList(TYPE).stream()
-                .collect(Collectors.toMap(DictDataRespDTO::getValue, DictDataRespDTO::getRemark));
+                .collect(Collectors.toMap(DictDataRespDTO::getLabel, DictDataRespDTO::getRemark));
         int v = 0;
         for (String attr : attributes) {
             String bit = map.get(attr);
@@ -120,7 +120,7 @@ public class ContentAttribute extends FixedDictType {
             return ArrayUtils.EMPTY_STRING_ARRAY;
         }
         Map<Integer, String> map = dictDataApi.getDictDataList(TYPE).stream()
-                .collect(Collectors.toMap(d -> Integer.parseInt(d.getRemark()), DictDataRespDTO::getValue));
+                .collect(Collectors.toMap(d -> Integer.parseInt(d.getRemark()), DictDataRespDTO::getLabel));
         ArrayList<Integer> binaryList = NumberUtils.getBinaryList(attributes);
         return binaryList.stream().map(map::get).toArray(String[]::new);
     }
