@@ -464,4 +464,16 @@ public class StrUtils{
         return path.endsWith("/") ? path : path + "/";
     }
 
+
+    /**
+     * 截取字符串
+     */
+    public static String truncate(String input, int maxLength) {
+        if (input == null) return "";
+        return input.length() <= maxLength ? input : input.substring(0, maxLength);
+    }
+
+    public static String truncate(String input) {
+        return truncate(input, 350);
+    }
 }

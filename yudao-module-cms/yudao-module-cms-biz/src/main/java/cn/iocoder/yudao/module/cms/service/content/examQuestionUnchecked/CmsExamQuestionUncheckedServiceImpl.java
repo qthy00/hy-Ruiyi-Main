@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
@@ -129,11 +130,12 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
     }
 
     private CmsExamQuestionUncheckedRespVO getExamQuestionUncheckedRespVO(CmsExamQuestionUncheckedDO uncheckedDO) {
+        if(uncheckedDO == null) return null;
         // 转换成响应VO
         CmsExamQuestionUncheckedRespVO respVO = BeanUtils.toBean(uncheckedDO, CmsExamQuestionUncheckedRespVO.class);
         respVO.setPattern(getCodeByPatternName(respVO.getType()));
         // 判断是否为复合题
-        if (uncheckedDO != null && IdUtils.validate(uncheckedDO.getParentId())) {
+        if (IdUtils.validate(uncheckedDO.getParentId())) {
             respVO.setPattern(8);
             // 查询复合题
             List<CmsExamQuestionUncheckedDO> uncheckedList = examQuestionUncheckedMapper.selectListByParentId(uncheckedDO.getParentId());
@@ -218,11 +220,12 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
                                                  Long siteId,
                                                  AdminUserRespDTO user,
                                                  Integer sourceType) {
-        if(CollUtil.isEmpty(uncheckedList))
-            return null;
+        if(CollUtil.isEmpty(uncheckedList)) return null;
 
         boolean isCompound = uncheckedList.size() > 1;
+
         CmsExamQuestionUncheckedDO unchecked  = uncheckedList.getFirst();
+
         String title = Jsoup.parse(unchecked.getContent()).text();
         if(isCompound){
             title = Jsoup.parse(unchecked.getParentQuestion()).text();
@@ -230,7 +233,7 @@ public class CmsExamQuestionUncheckedServiceImpl implements CmsExamQuestionUnche
 
         CmsContentDO contentEntity = new CmsContentDO();
         contentEntity.setId(IdUtils.getSnowflakeId());
-        contentEntity.setTitle(title);
+        contentEntity.setTitle(StrUtils.truncate(title));
         contentEntity.setContentType(QuestionContentType.ID);
         contentEntity.setSiteId(siteId);
         contentEntity.setClassifications(classifications);

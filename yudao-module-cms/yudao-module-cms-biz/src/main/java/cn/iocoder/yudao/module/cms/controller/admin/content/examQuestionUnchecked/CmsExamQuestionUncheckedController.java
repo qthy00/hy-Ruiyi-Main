@@ -38,6 +38,7 @@ public class CmsExamQuestionUncheckedController {
     @Operation(summary = "获得试题-待确认答案表（采集数据）")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<CmsExamQuestionUncheckedRespVO> getExamQuestionUnchecked(@RequestParam("id") Long id) {
+
         return success(examQuestionUncheckedService.getExamQuestionUnchecked(id));
     }
 

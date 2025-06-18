@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
@@ -34,6 +35,7 @@ import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 
+import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Jsoup;
 import org.springframework.stereotype.Component;
 
@@ -157,11 +159,14 @@ public class QuestionContentType implements IContentType {
             throw exception(CONTENT_NOT_EXISTS_QUESTION);
         }
 
-        String title = Jsoup.parse(questionList.getFirst().getContent()).text();
-        if(questionList.size()>1){
-            title = Jsoup.parse(questionList.getFirst().getParentQuestion()).text();
+        if(StringUtils.isNotBlank(contentEntity.getTitle())){
+            String title = Jsoup.parse(questionList.getFirst().getContent()).text();
+            if(questionList.size()>1){
+                title = Jsoup.parse(questionList.getFirst().getParentQuestion()).text();
+            }
+            contentEntity.setTitle(StrUtils.truncate(title));
         }
-        contentEntity.setTitle(title);
+
         QuestionContent content = new QuestionContent();
         content.setContentEntity(contentEntity);
         content.setExtendEntity(questionList);
