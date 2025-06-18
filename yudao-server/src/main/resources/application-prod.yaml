@@ -359,9 +359,9 @@ qthy:
     watermark: /wwwqthy/102/hyserver/image/042506/16d97d34a6580a6279560762e37a88b8.png
   cms: # CMS配置
     server: 60.190.126.126  #后台访问地址
-    resource-root: /wwwqthy/102/web/   #资源根目录
+    resource-root: /www/wwwroot/web/   #资源根目录
   freemarker:
-    templateLoaderPath: /wwwqthy/102/web
+    templateLoaderPath: /www/wwwroot/web
 bt:
   panel-url: https://bt.qthy.cc:49498/
   api-key: Mo5yhy8onV5mvKnZDq7nHiW48vO8LnNp

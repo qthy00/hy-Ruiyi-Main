@@ -10,7 +10,6 @@ import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterRe
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
@@ -48,9 +47,6 @@ public class CmsChapterServiceImpl implements CmsChapterService {
 
     @Resource
     private CmsSectionMapper cmsSectionMapper;
-
-    @Resource
-    private CmsExamMapper cmsExamMapper;
 
     @Resource
     private CmsQuestionMapper questionMapper;
@@ -103,7 +99,9 @@ public class CmsChapterServiceImpl implements CmsChapterService {
         CmsChapterDO updateObj = BeanUtils.toBean(updateReqVO, CmsChapterDO.class);
         cmsChapterMapper.updateById(updateObj);
         // 同步更新信息分配表中的章节名
-        cmsExamMapper.updateChapterName(updateReqVO.getId(), updateReqVO.getName());
+        if (!updateReqVO.getName().equals(updateObj.getName())) {
+            cmsContentAssignMapper.updateChapterName(updateReqVO.getId(), updateReqVO.getName());
+        }
     }
 
     @Override
@@ -130,8 +128,8 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     }
 
     private void validateContentExists(Long id){
-        List<CmsContentAssignDO> objects = cmsContentAssignMapper.selectLists(null, null, id, null);
-        if (CollUtil.isNotEmpty(objects)) {
+        Long count = cmsContentAssignMapper.selectCount(CmsContentAssignDO::getChapterId, id);
+        if (count > 0) {
             throw exception(CMS_CHAPTER_HAS_CONTENT);
         }
     }

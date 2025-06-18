@@ -48,11 +48,6 @@ public class ContentDTO implements InitByContent {
     private Long id;
 
     /**
-     * 栏目ID
-     */
-    private Long catalogId;
-
-    /**
      * 内容类型
      */
     private String contentType;

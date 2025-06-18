@@ -98,8 +98,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     private final CatalogMonitoredDAO catalogCache;
 
-    private final AdminUserApi adminUserApi;
-
     private final AsyncTaskManager asyncTaskManager;
 
 
@@ -277,7 +275,11 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         updateObj.setPublishPipeProps(publishPipeProps);
 
         cmsColumnMapper.updateById(updateObj);
-        catalogCache.delete(catalog);
+        clearCache(catalog);
+        // 同步更新信息分配表中的栏目名
+        if (!updateReqVO.getName().equals(catalog.getName())) {
+            cmsContentAssignMapper.updateCatalogName(updateObj.getId(), updateObj.getName());
+        }
         SpringUtil.publishEvent(new AfterCatalogSaveEvent(this, catalog, oldPath, updateReqVO.getParams()));
     }
 
@@ -338,7 +340,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         // 删除
         deleteObj.setUpdater(userId.toString());
         cmsColumnMapper.deleteById(deleteObj);
-        catalogCache.delete(deleteObj);
+        clearCache(deleteObj);
         cmsSubjectService.updateSubjectCategoryIds(id);
         System.out.println("======================");
         // 删除后事件发布
@@ -410,8 +412,8 @@ public class CmsColumnServiceImpl implements CmsColumnService {
                 .set(CmsColumnDO::getMyOrder, targetCatalog.getMyOrder()));
 
         // 清除缓存
-        catalogs.forEach(catalogCache::delete);
-        catalogCache.delete(catalog);
+        catalogs.forEach(this::clearCache);
+        clearCache(catalog);
     }
 
     @Override
@@ -446,7 +448,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         }
         catalog.setVisibleFlag(visible);
         cmsColumnMapper.updateById(catalog);
-        catalogCache.delete(catalog);
+        clearCache(catalog);
     }
 
     @Override
@@ -480,7 +482,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
                         cmsColumnMapper.updateById(parentCatalog);
                     }
                     cmsColumnMapper.deleteById(mergeCatalog);
-                    catalogCache.delete(mergeCatalog);
+                    clearCache(mergeCatalog);
                 }
                 AsyncTaskManager.completed();
             }
@@ -569,7 +571,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         ConfigPropertyUtils.filterConfigProps(configs, catalog.getConfigProps(), CmsPropertyService.UseType.Catalog);
         catalog.setConfigProps(configs);
         cmsColumnMapper.updateById(catalog);
-        catalogCache.delete(catalog);
+        clearCache(catalog);
     }
 
     @Override
@@ -594,7 +596,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         }
         if (!toCatalogs.isEmpty()) {
             cmsColumnMapper.updateBatch(toCatalogs);
-            toCatalogs.forEach(catalogCache::delete);
+            toCatalogs.forEach(this::clearCache);
         }
     }
 
@@ -613,7 +615,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         }
         if (!toCatalogs.isEmpty()) {
             cmsColumnMapper.updateBatch(toCatalogs);
-            toCatalogs.forEach(catalogCache::delete);
+            toCatalogs.forEach(this::clearCache);
         }
     }
 
@@ -688,7 +690,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         invokedCatalogs.values().forEach(cmsColumnMapper::updateById);
         AsyncTaskManager.setTaskPercent(30);
         // 6、更新缓存
-        invokedCatalogs.values().forEach(catalogCache::delete);
+        invokedCatalogs.values().forEach(this::clearCache);
         // 7、更新除目标栏目外的所有栏目内容数据
         AsyncTaskManager.setTaskProgressInfo(40, "更新转移栏目及其子栏目内容");
         // 8、其他扩展，例如：重建栏目内容索引

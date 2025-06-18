@@ -106,8 +106,6 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
             throw exception(CMS_SUBJECT_NAME_EXISTS);
         }
 
-        boolean changed = !updateReqVO.getName().equals(subject.getName());
-
         // 获取关联的类别ID
         List<Long> older = subject.getCategoryIds();
         List<Long> newer = updateReqVO.getCategoryIds();
@@ -120,12 +118,8 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
 
         // 处理信息分配
-        if (changed) {
-            List<CmsContentAssignDO> assigns = cmsContentAssignMapper.selectList(CmsContentAssignDO::getSubjectId, subject.getId());
-            for (CmsContentAssignDO assign : assigns){
-                assign.setSubjectName(updateObj.getName());
-            }
-            cmsContentAssignMapper.updateBatch(assigns);
+        if (!updateReqVO.getName().equals(subject.getName())) {
+            cmsContentAssignMapper.updateSubjectName(updateObj.getId(), updateObj.getName());
         }
 
         // 处理信息分配

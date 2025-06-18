@@ -24,8 +24,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.context.ServerPortInfoApplicationContextInitializer;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,8 +85,8 @@ public class CmsSiteServiceImpl implements CmsSiteService {
             site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
         }
         siteMapper.insert(site);
-        siteDAO.delete(site.getId());
         this.applicationContext.publishEvent(new AfterSiteAddEvent(this, site, reqVO));
+        clearCache(site.getId());
         // 返回
         return site.getId();
     }
@@ -151,7 +149,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         this.applicationContext.publishEvent(new AfterSiteSaveEvent(this, site, reqVO));
         // 更新
         siteMapper.updateById(site);
-        siteDAO.delete(site.getId());
+        clearCache(site.getId());
     }
 
     /**
@@ -222,7 +220,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         AsyncTaskManager.setTaskMessage("正在删除站点数据");
 
         siteMapper.deleteById(siteId);
-        siteDAO.delete(siteId);
+        clearCache(siteId);
 
         if (EnableSiteDeleteBackupProperty.getValue(site.getConfigProps())) {
             // 备份站点资源目录
@@ -251,7 +249,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
 
     @Override
     public CmsSiteDO getSite(Long id) {
-        CmsSiteDO siteDO = siteMapper.selectById(id);
+        CmsSiteDO siteDO =  siteDAO.get(id);
         if(Objects.isNull(siteDO)){
             throw exception(SITE_NOT_EXISTS);
         }
@@ -290,7 +288,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         ConfigPropertyUtils.filterConfigProps(configs, site.getConfigProps(), CmsPropertyService.UseType.Site);
         site.setConfigProps(configs);
         siteMapper.updateById(site);
-        siteDAO.delete(siteId);
+        clearCache(siteId);
     }
 
     @Override
@@ -308,7 +306,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         }
         this.updateById(site);
 
-        siteDAO.delete(site.getId());
+        clearCache(site.getId());
     }
 
     @Override
