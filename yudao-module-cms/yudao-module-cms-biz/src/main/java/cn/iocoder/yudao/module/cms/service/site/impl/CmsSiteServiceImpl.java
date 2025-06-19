@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
 import cn.iocoder.yudao.module.cms.listener.event.*;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.service.BtApiService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_AppId;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_AppName;
@@ -69,6 +70,8 @@ public class CmsSiteServiceImpl implements CmsSiteService {
 
     private final BtApiService btApiService;
 
+    private final CmsElasticProducer elasticProducer;
+
     @Override
     public Long createSite(CmsSiteSaveReqVO reqVO) {
         checkSiteUnique(reqVO.getName(), reqVO.getPath(), 0L);
@@ -85,7 +88,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
             site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
         }
         siteMapper.insert(site);
-        this.applicationContext.publishEvent(new AfterSiteAddEvent(this, site, reqVO));
+        elasticProducer.sendAfterSiteAddMessage(site.getId());
         clearCache(site.getId());
         // 返回
         return site.getId();
@@ -238,6 +241,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         }
 
         applicationContext.publishEvent(new AfterSiteDeleteEvent(this, site));
+        elasticProducer.sendAfterSiteDeleteMessage(site.getId());
     }
 
 

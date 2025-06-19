@@ -318,21 +318,19 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     }
 
     private void publishAllCatalogs(List<CmsColumnDO> catalogs) throws InterruptedException {
-        for (int i = 0; i < catalogs.size(); i++) {
+
+        List<CmsColumnDO> filteredList = catalogs.stream()
+                .filter(c -> !CatalogType_Link.ID.equals(c.getCatalogType())) // 链接栏目直接跳过
+                .toList();
+
+        for (int i = 0; i < filteredList.size(); i++) {
             CmsColumnDO catalog = catalogs.get(i);
             setTaskProgressInfo((i * 100) / catalogs.size(), "正在发布栏目：" + catalog.getName());
-            asyncPublishCatalog(catalog);
+            publishStrategy.publish(CatalogStaticizeType.TYPE, catalog.getId().toString());
             checkInterrupt();
         }
     }
 
-
-    public void asyncPublishCatalog(final CmsColumnDO catalog) {
-        if (CatalogType_Link.ID.equals(catalog.getCatalogType())) {
-            return; // 链接栏目直接跳过
-        }
-        publishStrategy.publish(CatalogStaticizeType.TYPE, catalog.getId().toString());
-    }
 
     private String getDetailTemplate(CmsSiteDO site, CmsColumnDO catalog, CmsContentDO content, String publishPipeCode) {
         String detailTemplate = PublishPipeProp_ContentTemplate.getValue(publishPipeCode,
@@ -495,16 +493,9 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
         }
 
         // 发布栏目
-        AtomicInteger finalCount = new AtomicInteger(1);
         int finalTotal = catalogMap.size() + list.size() + 1;
-        catalogMap.values().forEach(catalog -> {
-            String INFO_STRING = "正在发布栏目：[%s/%s]";
-            setTaskProgressInfo((finalCount.get() * 100 / finalTotal), String.format(INFO_STRING, finalCount, finalTotal));
-            asyncPublishCatalog(catalog);
-            finalCount.getAndIncrement();
-        });
-
-        // 发布站点首页
+        publishAllCatalogs(new ArrayList<>(catalogMap.values()));
+         //发布站点首页
         setTaskProgressInfo((finalTotal - 1) * 100 / finalTotal, "正在发布站点首页");
         CmsSiteDO site = siteService.getSite(list.getFirst().getSiteId());
         asyncPublishSite(site);

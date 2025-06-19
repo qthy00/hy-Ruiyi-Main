@@ -20,6 +20,7 @@ import cn.iocoder.yudao.module.cms.listener.event.AfterContentDeleteEvent;
 import cn.iocoder.yudao.module.cms.member.domain.dto.ArticleContributeDTO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.MemberContentVO;
 import cn.iocoder.yudao.module.cms.member.properties.EnableContributeProperty;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
@@ -78,6 +79,8 @@ public class MemberContributeApiController {
 
 	private final CmsContentAssignMapper cmsContentAssignMapper;
 
+	private final CmsElasticProducer elasticProducer;
+
 	@Operation(summary = "删除投稿")
 	@DeleteMapping
 	public CommonResult<String> deleteContribute(@RequestParam("cid") Long contentId) {
@@ -99,6 +102,7 @@ public class MemberContributeApiController {
 		content.setOperator(user);
 		content.delete();
 		SpringUtil.publishEvent(new AfterContentDeleteEvent(this, content, TenantContextHolder.getTenantId()));
+		elasticProducer.sendAfterContentDeleteMessage(content.getSiteId(), contentId);
 		return success("");
 	}
 

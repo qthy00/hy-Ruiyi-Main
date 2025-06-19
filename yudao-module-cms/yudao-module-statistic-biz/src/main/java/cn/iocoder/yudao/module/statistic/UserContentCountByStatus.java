@@ -10,12 +10,8 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
-import org.springframework.scheduling.support.PeriodicTrigger;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -27,7 +23,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class UserContentCountByStatus implements CommandLineRunner {
+public class UserContentCountByStatus {
 
     private final CmsContentApi contentService;
 
@@ -35,7 +31,7 @@ public class UserContentCountByStatus implements CommandLineRunner {
 
     private final CmsUserContentStatMapper userContentStatMapper;
 
-    private final ThreadPoolTaskScheduler threadPoolTaskScheduler;
+    //private final ThreadPoolTaskScheduler threadPoolTaskScheduler;
 
     /**
      * <userName, List<siteId>>
@@ -62,6 +58,7 @@ public class UserContentCountByStatus implements CommandLineRunner {
         return collect;
     }
 
+    @TenantIgnore
     private void update() {
         Map<String, Set<Long>> map = getChangeUserIdsAndClear();
         if (Objects.nonNull(map) && !map.isEmpty()) {
@@ -102,9 +99,9 @@ public class UserContentCountByStatus implements CommandLineRunner {
         this.update();
     }
 
-    @Override
-    @TenantIgnore
-    public void run(String... args) throws Exception {
-        threadPoolTaskScheduler.schedule(this::update, new PeriodicTrigger(Duration.ofSeconds(300)));
-    }
+    //@Override
+    //@TenantIgnore
+    //public void run(String... args) throws Exception {
+    //    threadPoolTaskScheduler.schedule(this::update, new PeriodicTrigger(Duration.ofSeconds(300)));
+    //}
 }

@@ -18,6 +18,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -100,7 +101,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     private final AsyncTaskManager asyncTaskManager;
 
-
+    private final CmsElasticProducer elasticProducer;
 
     /**
      * 初始化客户的通用字段
@@ -694,7 +695,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         // 7、更新除目标栏目外的所有栏目内容数据
         AsyncTaskManager.setTaskProgressInfo(40, "更新转移栏目及其子栏目内容");
         // 8、其他扩展，例如：重建栏目内容索引
-        SpringUtil.publishEvent(new AfterCatalogMoveEvent(this, fromCatalog, toCatalog, children));
+        elasticProducer.sendAfterCatalogMoveMessage(fromCatalog, toCatalog, children);
     }
 
     /**

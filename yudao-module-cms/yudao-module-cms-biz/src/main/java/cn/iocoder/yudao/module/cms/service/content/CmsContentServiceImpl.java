@@ -186,27 +186,8 @@ public class CmsContentServiceImpl implements CmsContentService {
                 ));
         catalogContentDecr.forEach(this.catalogService::changeContentCount);
         progress.updateProgress(processed, "删除完毕，正在更新栏目内容数量", deleted, notFound, failed);
-        //for (CmsContentDO content : contentList) {
-        //    processed++;
-        //
-        //    try {
-        //        if (ContentStatus.canDelete(content.getStatus())) {
-        //            IContentType type = ContentCoreUtils.getContentType(content.getContentType());
-        //            IContent<?> contentEntity = type.loadContent(content);
-        //            contentEntity.setOperator(operator);
-        //            contentEntity.delete();
-        //            deleted.add(content.getId());
-        //        } else {
-        //            failed.add(content.getId());
-        //        }
-        //    } catch (Exception e) {
-        //        log.error("删除内容失败：{}", e.getMessage(), e);
-        //        failed.add(content.getId());
-        //    }
-        //    String info = String.format("正在删除内容：[%s/%s]", processed, total);
-        //    progress.updateProgress(processed, info, deleted, notFound, failed);
-        //}
         progress.setCompleted(true);
+
     }
 
 

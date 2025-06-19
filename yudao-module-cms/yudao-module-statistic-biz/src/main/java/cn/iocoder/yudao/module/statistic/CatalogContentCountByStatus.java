@@ -11,12 +11,8 @@ import cn.iocoder.yudao.module.statistic.dal.mysql.catalogContentStat.CmsCatalog
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
-import org.springframework.scheduling.support.PeriodicTrigger;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -31,13 +27,13 @@ import java.util.Set;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class CatalogContentCountByStatus implements CommandLineRunner {
+public class CatalogContentCountByStatus {
 
     private static final Set<Long> changeCatalogIds = new HashSet<>();
     private final CmsCatalogApi catalogService;
     private final CmsContentApi contentService;
     private final CmsCatalogContentStatMapper catalogContentStatMapper;
-    private final ThreadPoolTaskScheduler threadPoolTaskScheduler;
+    //private final ThreadPoolTaskScheduler threadPoolTaskScheduler;
 
     public synchronized void triggerChange(Long catalogId) {
         if (IdUtils.validate(catalogId)) {
@@ -94,9 +90,9 @@ public class CatalogContentCountByStatus implements CommandLineRunner {
         this.update();
     }
 
-    @Override
-    @TenantIgnore
-    public void run(String... args) throws Exception {
-        threadPoolTaskScheduler.schedule(this::update, new PeriodicTrigger(Duration.ofSeconds(300)));
-    }
+    //@Override
+    //@TenantIgnore
+    //public void run(String... args) throws Exception {
+    //    threadPoolTaskScheduler.schedule(this::update, new PeriodicTrigger(Duration.ofSeconds(300)));
+    //}
 }

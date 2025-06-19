@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.listener.event.*;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -67,6 +68,8 @@ public abstract class AbstractContent<T> implements IContent<T> {
     private CmsContentService contentService;
 
     private CmsPublishService publishService;
+
+    private CmsElasticProducer elasticProducer;
 
     private Map<String, Object> params;
 
@@ -302,6 +305,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         this.getCatalogService().changeContentCount(categoryIds, -1);
         ContentLogUtils.addLog(ContentOpType.DELETE, this.getContentEntity());
         SpringUtils.publishEvent(new AfterContentDeleteEvent(this, this, TenantContextHolder.getTenantId()));
+        getElasticProducer().sendAfterContentDeleteMessage(content.getSiteId(), content.getId());
     }
 
     protected abstract void delete0();
@@ -472,6 +476,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
         }
         ContentLogUtils.addLog(ContentOpType.OFFLINE, this.getContentEntity());
         SpringUtils.publishEvent(new AfterContentOfflineEvent(this, this, TenantContextHolder.getTenantId()));
+        getElasticProducer().sendAfterContentOfflineMessage(content.getSiteId(), content.getId());
     }
 
     @Override
@@ -549,5 +554,12 @@ public abstract class AbstractContent<T> implements IContent<T> {
             this.publishService = SpringUtils.getBean(CmsPublishService.class);
         }
         return this.publishService;
+    }
+
+    public CmsElasticProducer getElasticProducer() {
+        if (this.elasticProducer == null) {
+            this.elasticProducer = SpringUtils.getBean(CmsElasticProducer.class);
+        }
+        return this.elasticProducer;
     }
 }
