@@ -23,6 +23,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
@@ -72,6 +73,8 @@ public class QuestionContentType implements IContentType {
     private final CmsContentService contentService;
 
     private final CmsContentAssignMapper cmsContentAssignMapper;
+
+    private final CmsElasticProducer elasticProducer;
 
     @Override
     public String getId() {
@@ -256,6 +259,7 @@ public class QuestionContentType implements IContentType {
     @Override
     public void deleteBatch(List<IContent<?>> contentEntityList) {
         String operatorUName = contentEntityList.getFirst().getOperatorUName();
+        Long siteId = contentEntityList.getFirst().getSiteId();
         // 提取主表实体
         List<CmsContentDO> contentEntities = contentEntityList.stream()
                 .map(IContent::getContentEntity).toList();
@@ -274,7 +278,8 @@ public class QuestionContentType implements IContentType {
         this.contentService.dao().deleteByIdsAndBackup(contentEntities);
 
         if(CollUtil.isNotEmpty(questionIds)){
-            this.questionService.dao().deleteByContentIdAndBackup(questionIds, operatorUName);
+            this.questionService.dao().deleteByIdAndBackup(questionIds, operatorUName);
+            elasticProducer.sendAfterQuestionDeleteMessage(questionIds, siteId);
         }
     }
 

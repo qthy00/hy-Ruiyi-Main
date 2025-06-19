@@ -74,4 +74,13 @@ public class CmsElasticProducer {
 
     }
 
+
+    public void sendAfterQuestionDeleteMessage(List<Long> questionIds, Long siteId) {
+        CmsElasticMessage message = new CmsElasticMessage()
+                .setSiteId(siteId)
+                .setMessageType(CmsElasticMessage.TYPE_AFTER_QUESTION_DELETE)
+                .setQuestionIds(questionIds);
+
+        rabbitTemplate.convertAndSend(CmsElasticMessage.EXCHANGE, CmsElasticMessage.QUEUE, message);
+    }
 }

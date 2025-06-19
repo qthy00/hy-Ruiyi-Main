@@ -293,6 +293,12 @@ public abstract class AbstractContent<T> implements IContent<T> {
     @Transactional(rollbackFor = Exception.class)
     public void delete() {
         this.checkLock();
+        String status = this.getContentEntity().getStatus();
+        if (ContentStatus.isPublished(status)) {
+            List<CmsColumnDO> catalogs = this.getCatalogs();
+            // 已发布内容删除静态页面
+            this.getContentService().deleteStaticFiles(this.getContentEntity(), catalogs);
+        }
         // 删除到备份表
         this.getContentService().dao().deleteByIdAndBackup(this.getContentEntity());
         this.delete0();
@@ -465,13 +471,13 @@ public abstract class AbstractContent<T> implements IContent<T> {
             List<CmsColumnDO> catalogs = this.getCatalogs();
             // 已发布内容删除静态页面
             this.getContentService().deleteStaticFiles(this.getContentEntity(), catalogs);
-            // 重新发布内容所在栏目和父级栏目
-            Set<String> parentListStrs = catalogs.stream()
-                    .map(CmsColumnDO::getParentList).collect(Collectors.toSet());
-
-            Set<Long> catalogIds = CatalogUtils.parseAncestorIds(parentListStrs);
-
-            this.getPublishService().publishCatalog(catalogIds, false, false, null);
+            // 重新发布内容所在栏目和父级栏目(需手动更新)
+            //Set<String> parentListStrs = catalogs.stream()
+            //        .map(CmsColumnDO::getParentList).collect(Collectors.toSet());
+            //
+            //Set<Long> catalogIds = CatalogUtils.parseAncestorIds(parentListStrs);
+            //
+            //this.getPublishService().publishCatalog(catalogIds, false, false, null);
 
         }
         ContentLogUtils.addLog(ContentOpType.OFFLINE, this.getContentEntity());

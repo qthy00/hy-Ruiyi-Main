@@ -45,9 +45,9 @@ public class CmsQuestionDAO extends BackupServiceImpl<CmsQuestionMapper, CmsQues
 
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteByContentIdAndBackup(List<Long> contentIds, String operator) {
+    public void deleteByIdAndBackup(List<Long> contentIds, String operator) {
         List<CmsQuestionDO> entities = this.lambdaQuery()
-                .in(CmsQuestionDO::getContentId, contentIds)
+                .in(CmsQuestionDO::getId, contentIds)
                 .list();
         deleteBatchAndBackup(operator, entities);
     }

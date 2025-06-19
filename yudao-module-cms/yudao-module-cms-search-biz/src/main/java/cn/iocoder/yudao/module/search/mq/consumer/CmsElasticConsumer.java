@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.mq.message.CmsElasticMessage;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.search.service.ContentIndexService;
+import cn.iocoder.yudao.module.search.service.QuestionIndexService;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,8 @@ import java.util.List;
 public class CmsElasticConsumer {
 
     private final ContentIndexService contentIndexService;
+
+    private final QuestionIndexService questionIndexService;
 
     @RabbitHandler
     public void onMessage(CmsElasticMessage message) throws IOException {
@@ -56,6 +59,9 @@ public class CmsElasticConsumer {
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
                 }
+                break;
+            case CmsElasticMessage.TYPE_AFTER_QUESTION_DELETE:
+                questionIndexService.bulkDeleteQuestions(message.getQuestionIds(), message.getSiteId());
                 break;
             default:
                 log.error("[onMessage][消息内容({})]", message);

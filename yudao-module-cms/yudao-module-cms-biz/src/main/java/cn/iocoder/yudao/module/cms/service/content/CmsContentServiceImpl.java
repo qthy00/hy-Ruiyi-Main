@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
+import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
 import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.member.utils.VoteCounter;
@@ -144,17 +145,43 @@ public class CmsContentServiceImpl implements CmsContentService {
 
         List<Long> deleted = new ArrayList<>();
         List<Long> failed = new ArrayList<>();
-
+        int processed = 0;
+        // 查询内容
         List<CmsContentDO> contentList = contentMapper.selectByIds(ids);
         Set<Long> foundIds = contentList.stream().map(CmsContentDO::getId).collect(Collectors.toSet());
         List<Long> notFound = new ArrayList<>(ids.stream().filter(id -> !foundIds.contains(id)).toList());
 
-        int processed = 0;
+        // 拿到内容指派记录
+        List<CmsContentAssignDO> assignList = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, ids);
 
-        // 批量删除
-        // 按内容类型分组
+        // 按内容分组 → 指定栏目列表
+        Map<Long, List<Long>> assignMap = assignList.stream()
+                .collect(Collectors.groupingBy(
+                        CmsContentAssignDO::getInfoId,
+                        Collectors.mapping(CmsContentAssignDO::getCategoryId, Collectors.toList())
+                ));
+
+        // 转换目录 DO 列表
+        Map<Long, List<CmsColumnDO>> contentToCatalogsMap = assignMap.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> new ArrayList<>(catalogService.getCatalogMap(new HashSet<>(entry.getValue())).values())
+                ));
+
+        // 删除静态文件（仅已发布内容）
+        contentList.stream()
+                .filter(content -> ContentStatus.isPublished(content.getStatus()))
+                .forEach(content -> {
+                    List<CmsColumnDO> catalogs = contentToCatalogsMap.get(content.getId());
+                    if (CollUtil.isNotEmpty(catalogs)) {
+                        this.deleteStaticFiles(content, catalogs);
+                    }
+                });
+
+        // 内容类型分组删除
         Map<String, List<CmsContentDO>> typeMap = contentList.stream()
                 .collect(Collectors.groupingBy(CmsContentDO::getContentType));
+
         for (Map.Entry<String, List<CmsContentDO>> entry : typeMap.entrySet()) {
             String contentType = entry.getKey();
             List<CmsContentDO> contents = entry.getValue();
@@ -175,16 +202,14 @@ public class CmsContentServiceImpl implements CmsContentService {
             progress.updateProgress(processed, "正在删除内容：" + processed + "/" + total, deleted, notFound, failed);
         }
         // 更新栏目内容数据
-        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, ids);
-        Map<Long, Integer> catalogContentDecr = list.stream()
+        Map<Long, Integer> catalogContentDecr = assignList.stream()
                 .collect(Collectors.groupingBy(
                         CmsContentAssignDO::getCategoryId,
-                        Collectors.collectingAndThen(
-                                Collectors.counting(),
-                                count -> -count.intValue()
-                        )
+                        Collectors.collectingAndThen(Collectors.counting(), count -> -count.intValue())
                 ));
+
         catalogContentDecr.forEach(this.catalogService::changeContentCount);
+
         progress.updateProgress(processed, "删除完毕，正在更新栏目内容数量", deleted, notFound, failed);
         progress.setCompleted(true);
 

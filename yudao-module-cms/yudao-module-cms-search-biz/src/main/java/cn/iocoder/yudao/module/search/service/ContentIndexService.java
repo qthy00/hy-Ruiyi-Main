@@ -90,8 +90,6 @@ public class ContentIndexService implements CommandLineRunner {
     }
 
     public void createIndex(Long siteId) {
-        log.info("创建索引");
-
         String indexName = CmsSearchConstant.indexName(siteId.toString());
         try {
             boolean exists = esClient.indices().exists(i -> i.index(indexName)).value();
@@ -187,9 +185,12 @@ public class ContentIndexService implements CommandLineRunner {
                     IContentType contentType = ContentCoreUtils.getContentType(xContent.getContentType());
                     IContent<?> icontent = contentType.loadContent(xContent);
                     BulkOperation bulkOperation = BulkOperation.of(b ->
-                            b.update(up -> up.index(CmsSearchConstant.indexName(xContent.getSiteId().toString()))
+                            b.update(up -> up
+                                    .index(CmsSearchConstant.indexName(xContent.getSiteId().toString()))
                                     .id(xContent.getId().toString())
-                                    .action(action -> action.docAsUpsert(true).doc(newESContentDoc(icontent))))
+                                    .action(action -> action
+                                            .docAsUpsert(true)
+                                            .doc(newESContentDoc(icontent))))
                     );
                     bulkOperationList.add(bulkOperation);
                 } catch (Exception e) {
@@ -239,7 +240,6 @@ public class ContentIndexService implements CommandLineRunner {
      * 创建/更新内容索引Document
      */
     public void createContentDoc(IContent<?> content) {
-        CmsSiteDO site = siteService.getSite(content.getSiteId());
         createIndex(content.getSiteId());
         // 判断栏目/站点配置是否生成索引
         List<CmsColumnDO> catalogs = content.getCatalogs();
