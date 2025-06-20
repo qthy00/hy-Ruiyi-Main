@@ -5,11 +5,15 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionVO;
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.SortOrder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentEditorInitEvent;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -20,6 +24,8 @@ import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.cms.service.property.impl.ShortTitleLabelProperty;
 import cn.iocoder.yudao.module.cms.service.property.impl.SubTitleLabelProperty;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.userPreference.IncludeChildContentPreference;
 import cn.iocoder.yudao.module.cms.service.userPreference.ShowContentSubTitlePreference;
@@ -88,6 +94,7 @@ public class CmsContentController {
     private final CmsQuestionService questionService;
 
     private final ApplicationContext applicationContext;
+
 
 
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
@@ -481,5 +488,56 @@ public class CmsContentController {
         AdminUserRespDTO operator = adminUserApi.getUser(userId);
         this.contentService.unLock(contentId, operator.getUsername());
         return success(true);
+    }
+
+    @PostMapping("/batch")
+    @Operation(summary = "获得软件类资讯表 - 正常信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
+    public CommonResult<List<CmsQuestionVO>> getQuestionByIds(@RequestBody CmsExamDeleteReqVO reqVO) {
+        // 参数校验
+        if (CollUtil.isEmpty(reqVO.getIds())) {
+            throw new IllegalArgumentException("ID列表不能为空");
+        }
+        Long siteId = ServletUtils.getCurrentSite();
+        // 查询题目信息
+        List<CmsQuestionDO> questionList = questionService.getQuestionListByQuery(
+                new LambdaQueryWrapperX<CmsQuestionDO>()
+                        .eq(CmsQuestionDO::getSiteId, siteId)
+                        .in(CmsQuestionDO::getId, reqVO.getIds())
+        );
+
+        // 收集 contentId
+        Set<Long> contentIds = questionList.stream().map(CmsQuestionDO::getContentId)
+                .collect(Collectors.toSet());
+
+        List<CmsContentDO> contentList = contentService.dao().listByIds(contentIds);
+        if (CollUtil.isEmpty(contentList)) {
+            return CommonResult.success(Collections.emptyList());
+        }
+
+        List<CmsQuestionVO> result = new ArrayList<>(contentList.size());
+
+        for (CmsContentDO content : contentList) {
+            Long realContentId = resolveCopyId(content);
+            // 查询题目列表（按内容）
+            List<CmsQuestionDO> questions = questionService.dao().lambdaQuery()
+                    .eq(CmsQuestionDO::getContentId, realContentId)
+                    .orderByAsc(CmsQuestionDO::getParentSonOrder)
+                    .list();
+
+            CmsQuestionVO vo = CmsQuestionVO.newInstance(content, questions);
+
+            List<CmsClassificationsRespVO> subjectList = questionService.getClassifications(content.getId());
+            vo.setClassifications(subjectList);
+
+            result.add(vo);
+        }
+        return success(result);
+    }
+
+    private Long resolveCopyId(CmsContentDO content) {
+        return (IdUtils.validate(content.getCopyId()) && ContentCopyType.isMapping(content.getCopyType()))
+                ? content.getCopyId()
+                : content.getId();
     }
 }

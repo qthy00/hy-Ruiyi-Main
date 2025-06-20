@@ -75,7 +75,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
 
     private final AsyncTaskManager asyncTaskManager;
 
-    private final CmsContentAssignMapper cmsContentAssignMapper;
 
 
     @Override
@@ -245,7 +244,7 @@ public class CmsSearchServiceImpl implements CmsSearchService {
                 searchAfter = hits.get(hits.size() - 1).sort();
                 batchCount++;
                 if (totalBatch > 0) {
-                    int progress = mapSubProgress(batchCount, totalBatch);
+                    int progress = mapSubProgress(batchCount, totalBatch, 5, 25);
                     setTaskProgressInfo(progress, "正在拉取数据，第 " + batchCount + " 批...");
                 }
             }
@@ -262,13 +261,12 @@ public class CmsSearchServiceImpl implements CmsSearchService {
     }
 
 
-    private int mapSubProgress(int current, int total) {
-        if (total == 0) return 5;
+    private int mapSubProgress(int current, int total, int startPercent, int endPercent) {
+        if (total == 0) return startPercent;
         int localProgress = (int) ((double) current / total * 100);
-        int mappedProgress = 5 + (localProgress * (25 - 5) / 100);
-        return Math.min(mappedProgress, 25);
+        int mappedProgress = startPercent + (localProgress * (endPercent - startPercent) / 100);
+        return Math.min(mappedProgress, endPercent);
     }
-
     private static @Nullable ESQuestionVO getQuestionDoc(Hit<ESQuestionVO> hit, ESQuestionVO doc) {
         if (doc != null) {
             //  提取文档ID
@@ -440,33 +438,11 @@ public class CmsSearchServiceImpl implements CmsSearchService {
                 }
             }
             int done = processedBuckets.incrementAndGet();
-            if (done % 50 == 0) {
-                int percent = 45 + done * 15 / totalBuckets;
+            if (done % 5 == 0) {
+                int percent = mapSubProgress(done, totalBuckets, 45, 80);
                 setTaskProgressInfo(percent, "正在处理候选集合...");
             }
         });
-
-        setTaskProgressInfo(80, "相似文档合并完成，构造最终分组");
-        //UnionFind uf = new UnionFind(n);
-        //buckets.values().parallelStream().forEach(bucket -> {
-        //    int size = bucket.size();
-        //    if (size < 2) return;
-        //    for (int i = 0; i < size; i++) {
-        //        int x = bucket.get(i);
-        //        for (int j = i + 1; j < size; j++) {
-        //            int y = bucket.get(j);
-        //            if (uf.find(x) != uf.find(y)) {
-        //                long fp1 = docs.get(x).getFingerprint();
-        //                long fp2 = docs.get(y).getFingerprint();
-        //                if (Long.bitCount(fp1 ^ fp2) <= allowedDistance) {
-        //                    synchronized(uf) { // 确保线程安全合并
-        //                        uf.union(x, y);
-        //                    }
-        //                }
-        //            }
-        //        }
-        //    }
-        //});
 
         setTaskProgressInfo(80, "相似文档合并完成，构造最终分组");
         // 6. 根据并查集结果构造最终分组
@@ -475,52 +451,28 @@ public class CmsSearchServiceImpl implements CmsSearchService {
             int root = uf.find(i);
             groupMap.computeIfAbsent(root, k -> new ArrayList<>()).add(docs.get(i));
         }
-        // 过滤掉只包含单个文档的分组（非重复组）
-        groupMap.entrySet().removeIf(entry -> entry.getValue().size() == 1);
+        // 进一步处理：按 contentId 去重（每个 contentId 保留一条），并移除不足2条的组
+        List<List<ESQuestionVO>> resultGroups = new ArrayList<>();
+        for (List<ESQuestionVO> group : groupMap.values()) {
+            Map<Long, ESQuestionVO> uniqueByContentId = group.stream()
+                    .filter(q -> q.getContentId() != null)
+                    .collect(Collectors.toMap(
+                            ESQuestionVO::getContentId,
+                            q -> q,
+                            (q1, q2) -> q1  // 如果 contentId 重复，保留第一条
+                    ));
+
+            List<ESQuestionVO> deduplicatedGroup = new ArrayList<>(uniqueByContentId.values());
+            if (deduplicatedGroup.size() > 1) {
+                resultGroups.add(deduplicatedGroup);
+            }
+        }
 
         setTaskProgressInfo(95, "分组构造完成，正在保存结果");
 
-        return new ArrayList<>(groupMap.values());
+        return resultGroups;
     }
 
-
-
-    @Override
-    public PageResult<List<ESQuestionVO>> groupDuplicateDocuments(CmsSearchQuestionReqVO reqVO) throws IOException {
-        Long userId = getLoginUserId();
-        // 判断是否需要从缓存中读取
-        //if (reqVO.getCacheClear() == null || !reqVO.getCacheClear()) {
-        //    // 优先从 Redis 中获取
-        //    if(questionRedisDAO.hasKey(userId)) {
-        //        return questionRedisDAO.getGroupPage(userId, reqVO.getPageNo(), reqVO.getPageSize());
-        //    }
-        //}
-        // 如果缓存不存在或不从缓存中读取，则调用业务逻辑进行分组
-        List<List<ESQuestionVO>> groups = groupDocumentsImprovedBucketing(reqVO.getThreshold(), reqVO.getCategoryId(),
-                ServletUtils.getCurrentSite());
-        long total = groups.size();
-        if(CollUtil.isEmpty(groups)){
-            return new PageResult<>(List.of(), 0L);
-        }
-        // 将分组结果存入 Redis
-        questionRedisDAO.setGroups(userId,groups);
-
-        // 计算分页范围，注意 subList 的结束下标是排它性的
-        int pageNo = reqVO.getPageNo();
-        int pageSize = reqVO.getPageSize();
-        int start = (pageNo - 1) * pageSize;
-        int end = Math.min(start + pageSize, groups.size());
-        // 返回分页后的数据
-        if (start >= groups.size()) {
-            // 超出范围，返回空列表
-            return new PageResult<>(List.of(), total);
-        }
-        // 截取指定分页数据
-        List<List<ESQuestionVO>> lists = groups.subList(start, end);
-
-        AsyncTaskManager.setTaskPercent(100);
-        return new PageResult<>(lists, total);
-    }
 
     @Override
     public PageResult<ESContentVO> selectDocumentList(CmsSearchPageReqVO reqVO, Long siteId) throws IOException {
@@ -634,21 +586,6 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         }
 
         return questionRedisDAO.getGroupPage(userId, pageNo, pageSize);
-
-        //List<List<ESQuestionVO>> groups = questionRedisDAO.getGroups(userId);
-        //
-        //if (groups == null) {
-        //    return PageResult.empty();
-        //}
-        //long total = groups.size();
-        //int start = (pageNo - 1) * pageSize;
-        //int end = Math.min(start + pageSize, groups.size());
-        //// 超出范围，返回空列表
-        //if (start >= groups.size()) {
-        //    return new PageResult<>(List.of(), total);
-        //}
-        //// 截取指定分页数据
-        //return new PageResult<>(groups.subList(start, end), total);
     }
 
 

@@ -66,4 +66,6 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
 
 
     IPage<Long> selectPagedContentIds(Page<Long> page, @Param("reqVO") CmsQuestionPageReqVO reqVO);
+
+    void updateDuplicationStatus(@Param("ids") List<Long> ids, @Param("duplicated") int duplicated);
 }

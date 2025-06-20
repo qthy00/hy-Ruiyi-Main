@@ -16,6 +16,8 @@ import java.util.List;
 @Data
 public class CmsQuestionSaveDTO extends ContentDTO {
 
+   private List<Long> contentIds;
+
    private List<CmsQuestionDO> questionList;
 
 

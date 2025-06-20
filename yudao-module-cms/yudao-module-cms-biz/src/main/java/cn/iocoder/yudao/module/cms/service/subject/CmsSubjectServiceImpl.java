@@ -305,6 +305,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         List<CmsSubjectDO> list = cmsSubjectMapper.selectList(
                 new LambdaQueryWrapperX<CmsSubjectDO>()
                         .like(CmsSubjectDO::getCategoryIds, categoryId.toString())
+                        .orderByAsc(CmsSubjectDO::getMyOrder)
         );
         if(CollUtil.isEmpty(list)) return List.of();
 

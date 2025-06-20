@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
 public class CmsExamDeleteReqVO {
 
     @Schema(description = "删除id集")
+    @NotEmpty
     private List<Long> ids;
 
     private Long siteId;

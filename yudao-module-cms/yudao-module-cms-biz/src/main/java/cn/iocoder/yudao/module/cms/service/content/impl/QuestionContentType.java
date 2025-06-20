@@ -195,7 +195,7 @@ public class QuestionContentType implements IContentType {
             }
 
             Long copyId = contentId;
-            if(IdUtils.validate(copyId) && ContentCopyType.isMapping(contentEntity.getCopyType())){
+            if(IdUtils.validate(contentEntity.getCopyId()) && ContentCopyType.isMapping(contentEntity.getCopyType())){
                 copyId = contentEntity.getCopyId();
             }
 

@@ -135,6 +135,16 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     }
 
     @Override
+    public List<CmsQuestionDO> getQuestionListByQuery(LambdaQueryWrapperX<CmsQuestionDO> query) {
+        return questionMapper.selectList(query);
+    }
+
+    @Override
+    public void updateDuplicationStatus(List<Long> ids) {
+        questionMapper.updateDuplicationStatus(ids, 1);
+    }
+
+    @Override
     public PageResult<CmsQuestionDO> getQuestionPage(CmsQuestionPageReqVO reqVO) {
         return questionMapper.selectPage(reqVO);
     }
