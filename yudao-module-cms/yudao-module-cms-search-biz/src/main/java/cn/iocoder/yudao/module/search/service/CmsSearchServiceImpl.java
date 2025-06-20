@@ -3,10 +3,12 @@ package cn.iocoder.yudao.module.search.service;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.api.question.CmsQuestionApi;
 import cn.iocoder.yudao.module.cms.api.question.dto.QuestionDto;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
 import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
@@ -17,10 +19,12 @@ import cn.iocoder.yudao.module.search.dal.redis.dto.CmsQuestionRedisDAO;
 import cn.iocoder.yudao.module.infra.tools.string.SimHashUtil;
 import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
 import cn.iocoder.yudao.module.search.vo.ESContentVO;
+import cn.iocoder.yudao.module.search.vo.ESQuestionVO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;
-import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.OpenPointInTimeResponse;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
@@ -28,7 +32,6 @@ import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.elasticsearch.core.search.TotalHits;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -41,12 +44,15 @@ import java.time.ZoneOffset;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.search.constant.CmsSearchConstant.*;
+import static cn.iocoder.yudao.module.system.async.AsyncTaskManager.setTaskProgressInfo;
 
 /**
  * @author Lilia
@@ -67,7 +73,9 @@ public class CmsSearchServiceImpl implements CmsSearchService {
 
     private final CmsQuestionRedisDAO questionRedisDAO;
 
+    private final AsyncTaskManager asyncTaskManager;
 
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
 
     @Override
@@ -160,78 +168,113 @@ public class CmsSearchServiceImpl implements CmsSearchService {
      * 利用 PIT + search_after 批量拉取所有文档。
      * 需设置合理的时间及 size 参数。
      */
-    public List<CmsQuestionDoc> fetchAllDocuments(Long categoryId) throws IOException {
-        List<CmsQuestionDoc> allDocs = new ArrayList<>();
+    public List<ESQuestionVO> fetchAllDocuments(Long categoryId, Long siteId) throws IOException {
+        setTaskProgressInfo(5,"开始拉取全部数据");
+        String indexName = CmsSearchConstant.questionIndexName(Objects.requireNonNull(siteId).toString());
+        List<ESQuestionVO> allDocs = new ArrayList<>();
         // 1. 打开一个 PIT，指定 keep_alive 时间（例如 2 分钟）
         OpenPointInTimeResponse pitResponse = esClient.openPointInTime(s -> s
-                .index(QUESTION_INDEX_NAME)
+                .index(indexName)
                 .keepAlive(t -> t.time("2m"))
         );
         String pitId = pitResponse.id();
-
-        // 初始化 searchAfter 为 null（首次查询时传 null）
-        //AtomicReference<List<Object>> searchAfterRef = new AtomicReference<>(null);
+        if (pitId == null || pitId.isEmpty()) {
+            throw new IOException("获取 PIT 失败，索引：" + indexName);
+        }
+        int batchSize = 1000;
+        int totalDocs = 0;
+        int totalBatch = 0;
         try {
-            // 2. 首次查询，使用 PIT 进行搜索，采用 _shard_doc 作为排序字段，
-            //    size 参数控制每批返回的文档数量
-            SearchRequest.Builder searchRequest = new SearchRequest.Builder()
-                    .pit(p -> p.id(pitId).keepAlive(t -> t.time("2m")))
-                    .sort(so -> so.field(f -> f.field("_shard_doc")))
-                    .size(1000);
-
-            // 2. 构造公共查询条件：默认筛选 deleted 为 false，如 categoryId 不为空，则额外添加 categoryId 过滤
-            Query deletedFilter = Query.of(q -> q.term(t -> t.field(DELETED_FIELD).value(false)));
-            BoolQuery.Builder boolQuery = new BoolQuery.Builder().must(deletedFilter);
-            if (categoryId != null) {
-                Query categoryFilter = Query.of(q -> q.term(t -> t.field(CATEGORY_ID_FIELD).value(categoryId)));
-                boolQuery.must(categoryFilter);
-            }
-            Query baseQuery = Query.of(q -> q.bool(boolQuery.build()));
-
             // 获取 search_after 参数（取最后一条文档的 sort 值）
             List<FieldValue> searchAfter = null;
-
-            // 3. 循环查询后续批次，直到没有更多数据
+            // 2. 首次查询，使用 PIT 进行搜索，采用 _shard_doc 作为排序字段，
+            int batchCount = 0;
+            //    size 参数控制每批返回的文档数量
             while (true) {
-                SearchRequest.Builder requestBuilder = new SearchRequest.Builder()
+                SearchRequest.Builder searchBuilder = new SearchRequest.Builder()
                         .pit(p -> p.id(pitId).keepAlive(t -> t.time("2m")))
-                        .query(baseQuery)
                         .sort(so -> so.field(f -> f.field("_shard_doc").order(SortOrder.Asc)))
-                        .size(1000);
+                        .size(batchSize)
+                        .trackTotalHits(b -> b.enabled(true));
+
+                // 2. 构造公共查询条件：添加 categoryId 过滤
+                Query baseQuery;
+                if (categoryId != null) {
+                    baseQuery = Query.of(q -> q.bool(b -> b.must(m -> m
+                                            .nested(n -> n.path(CLASSIFICATIONS_PATH).query(nq -> nq
+                                                            .term(t -> t.field(CATEGORY_ID_FIELD)
+                                                                    .value(categoryId)))))));
+                } else {
+                    baseQuery = Query.of(q -> q.matchAll(m -> m));
+                }
+                searchBuilder.query(baseQuery);
+
+                //BoolQuery.Builder boolQuery = new BoolQuery.Builder();
+                //if (categoryId != null) {
+                //    Query categoryFilter = Query.of(q -> q.term(t -> t.field(CATEGORY_ID_FIELD).value(categoryId)));
+                //    boolQuery.must(categoryFilter);
+                //}
+                //Query baseQuery = Query.of(q -> q.bool(boolQuery.build()));
 
                 // 如果上一次查询有返回值，则设置 search_after 参数
                 if (searchAfter != null) {
-                    requestBuilder.searchAfter(searchAfter);
+                    searchBuilder.searchAfter(searchAfter);
                 }
 
-
-                SearchResponse<CmsQuestionDoc> response = esClient.search(requestBuilder.build(), CmsQuestionDoc.class);
+                SearchResponse<ESQuestionVO> response = esClient.search(searchBuilder.build(), ESQuestionVO.class);
 
                 // 如果当前批次没有返回任何文档，则退出循环
-                List<Hit<CmsQuestionDoc>> hits  = response.hits().hits();
-                if (hits .isEmpty()) {
+                List<Hit<ESQuestionVO>> hits  = response.hits().hits();
+                if (hits.isEmpty()) {
                     break;
                 }
+                // 第一次返回时获取总文档数
+                if (batchCount == 0) {
+                    if (response.hits().total() != null) {
+                        totalDocs = (int) response.hits().total().value(); // 估算总数
+                    }
+                    totalBatch = (int) Math.ceil((double) totalDocs / batchSize);
+                }
 
-                List<CmsQuestionDoc> docs = hits.stream()
+                List<ESQuestionVO> docs = hits.stream()
                         .map(hit -> getQuestionDoc(hit, hit.source()))
                         .toList();
                 allDocs.addAll(docs);
 
                 // 更新 search_after 参数
                 searchAfter = hits.get(hits.size() - 1).sort();
+                batchCount++;
+                if (totalBatch > 0) {
+                    int progress = mapSubProgress(batchCount, totalBatch);
+                    setTaskProgressInfo(progress, "正在拉取数据，第 " + batchCount + " 批...");
+                }
             }
         } finally {
             //  关闭 PIT，释放 ES 资源
-            esClient.closePointInTime(c -> c.id(pitId));
+            try {
+                esClient.closePointInTime(c -> c.id(pitId));
+            } catch (Exception e) {
+                log.warn("关闭 PIT 失败：{}: {}", indexName, e.getMessage());
+            }
         }
+        setTaskProgressInfo(25, "数据拉取完毕，共计 " + allDocs.size() + " 条");
         return allDocs;
     }
 
-    private static @Nullable CmsQuestionDoc getQuestionDoc(Hit<CmsQuestionDoc> hit, CmsQuestionDoc doc) {
+
+    private int mapSubProgress(int current, int total) {
+        if (total == 0) return 5;
+        int localProgress = (int) ((double) current / total * 100);
+        int mappedProgress = 5 + (localProgress * (25 - 5) / 100);
+        return Math.min(mappedProgress, 25);
+    }
+
+    private static @Nullable ESQuestionVO getQuestionDoc(Hit<ESQuestionVO> hit, ESQuestionVO doc) {
         if (doc != null) {
             //  提取文档ID
-            doc.setId(hit.id());
+            if (hit.id() != null) {
+                doc.setId(Long.valueOf(hit.id()));
+            }
         }
         return doc;
     }
@@ -242,83 +285,87 @@ public class CmsSearchServiceImpl implements CmsSearchService {
      * @param threshold 用户期望重复率，例如 "80%"，此处用于计算允许的最大 Hamming 距离
      * @return 分组后的文档列表，每个子列表是一组相似（重复）的文档
      */
+    //@Override
+    //public List<List<ESQuestionVO>> groupDocuments(Integer threshold) throws IOException {
+    //    // 1. 批量拉取所有文档
+    //    List<ESQuestionVO> docs = fetchAllDocuments(null);
+    //    int n = docs.size();
+    //    if(n == 0){
+    //        return new ArrayList<>();
+    //    }
+    //
+    //    // 2. 根据 duplicateRate 计算允许的最大 Hamming 距离
+    //    // 例如：80% 相似则允许 64 * (1 - 0.8) = 12.8，即 12 或 13 位差异（这里取整为 12）
+    //    double rate = threshold / 100.0;
+    //    int allowedDistance = (int) Math.floor(64 * (1 - rate));
+    //
+    //    // 3. 构建“桶”： Map<桶标识, List<文档索引>>
+    //    // 每个文档可能进入多个桶（每个片段都生成一个桶标识）
+    //    Map<String, List<Integer>> buckets = new HashMap<>();
+    //    for (int i = 0; i < n; i++) {
+    //        long fp = docs.get(i).getFingerprint();
+    //        if(fp == 0) {
+    //            continue;
+    //        }
+    //        for (int seg = 0; seg < SEGMENTS; seg++) {
+    //            long segmentValue = (fp >> (seg * BITS_PER_SEGMENT)) & 0xFFFFL;
+    //            String bucketKey = seg + "_" + segmentValue;
+    //            buckets.computeIfAbsent(bucketKey, k -> new ArrayList<>()).add(i);
+    //        }
+    //    }
+    //
+    //    // 4. 利用桶来生成候选比较对，避免全量两两比较
+    //    // 用 Set 存储候选对，避免重复比较（候选对用 (i,j) 的形式，其中 i<j）
+    //    Set<Pair> candidatePairs = new HashSet<>();
+    //    for (List<Integer> bucket : buckets.values()) {
+    //        int size = bucket.size();
+    //        if (size <= 1) {
+    //            continue;
+    //        }
+    //        for (int i = 0; i < size; i++) {
+    //            for (int j = i + 1; j < size; j++) {
+    //                candidatePairs.add(new Pair(bucket.get(i), bucket.get(j)));
+    //            }
+    //        }
+    //    }
+    //
+    //    // 5. 利用 Union-Find（并查集）将相似文档合并为同一组
+    //    UnionFind uf = new UnionFind(n);
+    //    for (Pair pair : candidatePairs) {
+    //        int i = pair.i, j = pair.j;
+    //        // 如果已经归在同一组，跳过
+    //        if (uf.find(i) == uf.find(j)) {
+    //            continue;
+    //        }
+    //        long fp1 = docs.get(i).getFingerprint();
+    //        long fp2 = docs.get(j).getFingerprint();
+    //        if (hammingDistance(fp1, fp2) <= allowedDistance) {
+    //            uf.union(i, j);
+    //        }
+    //    }
+    //
+    //    // 6. 根据并查集结果构造分组结果
+    //    Map<Integer, List<ESQuestionVO>> groupMap = new HashMap<>();
+    //    for (int i = 0; i < n; i++) {
+    //        int root = uf.find(i);
+    //        groupMap.computeIfAbsent(root, k -> new ArrayList<>()).add(docs.get(i));
+    //    }
+    //    groupMap.entrySet().removeIf(entry -> entry.getValue() != null && entry.getValue().size() == 1);
+    //
+    //    return new ArrayList<>(groupMap.values());
+    //}
     @Override
-    public List<List<CmsQuestionDoc>> groupDocuments(Integer threshold) throws IOException {
+    public List<List<ESQuestionVO>> groupDocumentsImprovedBucketing(Integer threshold, Long categoryId, Long siteId) throws IOException {
+        setTaskProgressInfo(5, "开始拉取全部文档");
         // 1. 批量拉取所有文档
-        List<CmsQuestionDoc> docs = fetchAllDocuments(null);
+        List<ESQuestionVO> docs = fetchAllDocuments(categoryId, siteId);
         int n = docs.size();
         if(n == 0){
+            setTaskProgressInfo(100, "没有找到任何文档");
             return new ArrayList<>();
         }
 
-        // 2. 根据 duplicateRate 计算允许的最大 Hamming 距离
-        // 例如：80% 相似则允许 64 * (1 - 0.8) = 12.8，即 12 或 13 位差异（这里取整为 12）
-        double rate = threshold / 100.0;
-        int allowedDistance = (int) Math.floor(64 * (1 - rate));
-
-        // 3. 构建“桶”： Map<桶标识, List<文档索引>>
-        // 每个文档可能进入多个桶（每个片段都生成一个桶标识）
-        Map<String, List<Integer>> buckets = new HashMap<>();
-        for (int i = 0; i < n; i++) {
-            long fp = docs.get(i).getFingerprint();
-            if(fp == 0) {
-                continue;
-            }
-            for (int seg = 0; seg < SEGMENTS; seg++) {
-                long segmentValue = (fp >> (seg * BITS_PER_SEGMENT)) & 0xFFFFL;
-                String bucketKey = seg + "_" + segmentValue;
-                buckets.computeIfAbsent(bucketKey, k -> new ArrayList<>()).add(i);
-            }
-        }
-
-        // 4. 利用桶来生成候选比较对，避免全量两两比较
-        // 用 Set 存储候选对，避免重复比较（候选对用 (i,j) 的形式，其中 i<j）
-        Set<Pair> candidatePairs = new HashSet<>();
-        for (List<Integer> bucket : buckets.values()) {
-            int size = bucket.size();
-            if (size <= 1) {
-                continue;
-            }
-            for (int i = 0; i < size; i++) {
-                for (int j = i + 1; j < size; j++) {
-                    candidatePairs.add(new Pair(bucket.get(i), bucket.get(j)));
-                }
-            }
-        }
-
-        // 5. 利用 Union-Find（并查集）将相似文档合并为同一组
-        UnionFind uf = new UnionFind(n);
-        for (Pair pair : candidatePairs) {
-            int i = pair.i, j = pair.j;
-            // 如果已经归在同一组，跳过
-            if (uf.find(i) == uf.find(j)) {
-                continue;
-            }
-            long fp1 = docs.get(i).getFingerprint();
-            long fp2 = docs.get(j).getFingerprint();
-            if (hammingDistance(fp1, fp2) <= allowedDistance) {
-                uf.union(i, j);
-            }
-        }
-
-        // 6. 根据并查集结果构造分组结果
-        Map<Integer, List<CmsQuestionDoc>> groupMap = new HashMap<>();
-        for (int i = 0; i < n; i++) {
-            int root = uf.find(i);
-            groupMap.computeIfAbsent(root, k -> new ArrayList<>()).add(docs.get(i));
-        }
-        groupMap.entrySet().removeIf(entry -> entry.getValue() != null && entry.getValue().size() == 1);
-
-        return new ArrayList<>(groupMap.values());
-    }
-
-    public List<List<CmsQuestionDoc>> groupDocumentsImprovedBucketing(Integer threshold, Long categoryId) throws IOException {
-        // 1. 批量拉取所有文档
-        List<CmsQuestionDoc> docs = fetchAllDocuments(categoryId);
-        int n = docs.size();
-        if(n == 0){
-            return new ArrayList<>();
-        }
+        setTaskProgressInfo(25, "文档加载完毕，开始预处理");
 
         // 2. 根据用户传入的相似率（threshold: 50-90）计算允许的最大 Hamming 距离
         // 例如：threshold 为 90 表示要求 90% 相似，
@@ -340,7 +387,7 @@ public class CmsSearchServiceImpl implements CmsSearchService {
 
         // 预处理所有文档的段值
         List<long[][]> precomputed = new ArrayList<>(n);
-        for (CmsQuestionDoc doc : docs) {
+        for (ESQuestionVO doc : docs) {
             long fp = doc.getFingerprint();
             long[][] stratSegments = new long[strategies.size()][];
             for (int s = 0; s < strategies.size(); s++) {
@@ -353,7 +400,7 @@ public class CmsSearchServiceImpl implements CmsSearchService {
             precomputed.add(stratSegments);
         }
 
-
+        setTaskProgressInfo(35, "预处理完成，开始分桶");
         // 并行分桶
         Map<String, List<Integer>> buckets = new ConcurrentHashMap<>();
         IntStream.range(0, strategies.size()).parallel().forEach(s -> {
@@ -367,10 +414,13 @@ public class CmsSearchServiceImpl implements CmsSearchService {
             }
         });
 
-
+        setTaskProgressInfo(45, "分桶完成，开始过滤候选");
 
         // 并行生成候选对并立即过滤
         UnionFind uf = new UnionFind(n);
+        AtomicInteger processedBuckets = new AtomicInteger(0);
+        int totalBuckets = buckets.size();
+
         buckets.values().parallelStream().forEach(bucket -> {
             int size = bucket.size();
             if (size < 2) return;
@@ -382,18 +432,45 @@ public class CmsSearchServiceImpl implements CmsSearchService {
                         long fp1 = docs.get(x).getFingerprint();
                         long fp2 = docs.get(y).getFingerprint();
                         if (Long.bitCount(fp1 ^ fp2) <= allowedDistance) {
-                            synchronized(uf) { // 确保线程安全合并
+                            synchronized (uf) {
                                 uf.union(x, y);
                             }
                         }
                     }
                 }
             }
+            int done = processedBuckets.incrementAndGet();
+            if (done % 50 == 0) {
+                int percent = 45 + done * 15 / totalBuckets;
+                setTaskProgressInfo(percent, "正在处理候选集合...");
+            }
         });
 
+        setTaskProgressInfo(80, "相似文档合并完成，构造最终分组");
+        //UnionFind uf = new UnionFind(n);
+        //buckets.values().parallelStream().forEach(bucket -> {
+        //    int size = bucket.size();
+        //    if (size < 2) return;
+        //    for (int i = 0; i < size; i++) {
+        //        int x = bucket.get(i);
+        //        for (int j = i + 1; j < size; j++) {
+        //            int y = bucket.get(j);
+        //            if (uf.find(x) != uf.find(y)) {
+        //                long fp1 = docs.get(x).getFingerprint();
+        //                long fp2 = docs.get(y).getFingerprint();
+        //                if (Long.bitCount(fp1 ^ fp2) <= allowedDistance) {
+        //                    synchronized(uf) { // 确保线程安全合并
+        //                        uf.union(x, y);
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    }
+        //});
 
+        setTaskProgressInfo(80, "相似文档合并完成，构造最终分组");
         // 6. 根据并查集结果构造最终分组
-        Map<Integer, List<CmsQuestionDoc>> groupMap = new HashMap<>();
+        Map<Integer, List<ESQuestionVO>> groupMap = new HashMap<>();
         for (int i = 0; i < n; i++) {
             int root = uf.find(i);
             groupMap.computeIfAbsent(root, k -> new ArrayList<>()).add(docs.get(i));
@@ -401,6 +478,7 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         // 过滤掉只包含单个文档的分组（非重复组）
         groupMap.entrySet().removeIf(entry -> entry.getValue().size() == 1);
 
+        setTaskProgressInfo(95, "分组构造完成，正在保存结果");
 
         return new ArrayList<>(groupMap.values());
     }
@@ -408,26 +486,24 @@ public class CmsSearchServiceImpl implements CmsSearchService {
 
 
     @Override
-    public PageResult<List<CmsQuestionDoc>> groupDuplicateDocuments(CmsSearchQuestionReqVO reqVO) throws IOException {
+    public PageResult<List<ESQuestionVO>> groupDuplicateDocuments(CmsSearchQuestionReqVO reqVO) throws IOException {
         Long userId = getLoginUserId();
         // 判断是否需要从缓存中读取
-        if (reqVO.getCacheClear() == null || !reqVO.getCacheClear()) {
-            // 优先从 Redis 中获取
-            if(questionRedisDAO.hasKey(userId)) {
-                return questionRedisDAO.getGroupPage(userId, reqVO.getPageNo(), reqVO.getPageSize());
-            }
-        }
-        long endTime = System.currentTimeMillis();
+        //if (reqVO.getCacheClear() == null || !reqVO.getCacheClear()) {
+        //    // 优先从 Redis 中获取
+        //    if(questionRedisDAO.hasKey(userId)) {
+        //        return questionRedisDAO.getGroupPage(userId, reqVO.getPageNo(), reqVO.getPageSize());
+        //    }
+        //}
         // 如果缓存不存在或不从缓存中读取，则调用业务逻辑进行分组
-        List<List<CmsQuestionDoc>> groups = groupDocumentsImprovedBucketing(reqVO.getThreshold(), reqVO.getCategoryId());
+        List<List<ESQuestionVO>> groups = groupDocumentsImprovedBucketing(reqVO.getThreshold(), reqVO.getCategoryId(),
+                ServletUtils.getCurrentSite());
         long total = groups.size();
         if(CollUtil.isEmpty(groups)){
             return new PageResult<>(List.of(), 0L);
         }
         // 将分组结果存入 Redis
         questionRedisDAO.setGroups(userId,groups);
-
-
 
         // 计算分页范围，注意 subList 的结束下标是排它性的
         int pageNo = reqVO.getPageNo();
@@ -440,8 +516,9 @@ public class CmsSearchServiceImpl implements CmsSearchService {
             return new PageResult<>(List.of(), total);
         }
         // 截取指定分页数据
-        List<List<CmsQuestionDoc>> lists = groups.subList(start, end);
+        List<List<ESQuestionVO>> lists = groups.subList(start, end);
 
+        AsyncTaskManager.setTaskPercent(100);
         return new PageResult<>(lists, total);
     }
 
@@ -525,6 +602,53 @@ public class CmsSearchServiceImpl implements CmsSearchService {
         }).toList();
 
         return new PageResult<>(list, sr.hits().total().value());
+    }
+
+    @Override
+    public AsyncTask startSearchTask(CmsSearchQuestionReqVO reqVO) {
+        Long userId = getLoginUserId();
+        Long siteId = ServletUtils.getCurrentSite();
+        AsyncTask task = new AsyncTask() {
+
+            @Override
+            public void run0() throws IOException {
+                setProgressInfo(0, "开始获取数据");
+                List<List<ESQuestionVO>> groups = groupDocumentsImprovedBucketing(reqVO.getThreshold(), reqVO.getCategoryId(), siteId);
+                questionRedisDAO.setGroups(userId, groups);
+                setProgressInfo(100, "分组任务完成，共 " + groups.size() + " 个重复组");
+            }
+        };
+        asyncTaskManager.execute(task);
+        return task;
+    }
+
+    @Override
+    public PageResult<List<ESQuestionVO>> getGroupPage(String taskId, int pageNo, int pageSize) {
+        Long userId = getLoginUserId();
+        AsyncTask task = asyncTaskManager.getTask(taskId);
+        if(task == null){
+            return PageResult.empty();
+        }
+        if(!task.isEnd()){
+            throw new RuntimeException("任务尚未完成");
+        }
+
+        return questionRedisDAO.getGroupPage(userId, pageNo, pageSize);
+
+        //List<List<ESQuestionVO>> groups = questionRedisDAO.getGroups(userId);
+        //
+        //if (groups == null) {
+        //    return PageResult.empty();
+        //}
+        //long total = groups.size();
+        //int start = (pageNo - 1) * pageSize;
+        //int end = Math.min(start + pageSize, groups.size());
+        //// 超出范围，返回空列表
+        //if (start >= groups.size()) {
+        //    return new PageResult<>(List.of(), total);
+        //}
+        //// 截取指定分页数据
+        //return new PageResult<>(groups.subList(start, end), total);
     }
 
 

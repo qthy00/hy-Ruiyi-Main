@@ -15,7 +15,9 @@ import cn.iocoder.yudao.module.search.dal.doc.ESContent;
 import cn.iocoder.yudao.module.search.service.CmsSearchService;
 import cn.iocoder.yudao.module.search.service.ContentIndexService;
 import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
+import cn.iocoder.yudao.module.search.service.QuestionIndexService;
 import cn.iocoder.yudao.module.search.vo.ESContentVO;
+import cn.iocoder.yudao.module.search.vo.ESQuestionVO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
@@ -42,6 +44,7 @@ import java.util.stream.Stream;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
 import static cn.iocoder.yudao.module.search.enums.ErrorCodeConstants.ES_CONNECT_FAIL;
 
@@ -65,6 +68,8 @@ public class CmsSearchController {
 
     private final ContentIndexService contentIndexService;
 
+    private final QuestionIndexService questionIndexService;
+
     private void checkElasticSearchEnabled() {
         boolean unavailable = this.contentIndexService.isElasticSearchUnavailable();
         if(unavailable){
@@ -86,10 +91,27 @@ public class CmsSearchController {
         return success(true);
     }
 
-    @GetMapping("/duplicate")
+    //@GetMapping("/duplicate")
+    //@Operation(summary = "查询重复数据")
+    //public CommonResult<PageResult<List<ESQuestionVO>>> groupDocuments(@Valid CmsSearchQuestionReqVO reqVO) throws IOException {
+    //    return success(searchService.groupDuplicateDocuments(reqVO));
+    //}
+
+
+    @PostMapping("/task/start")
     @Operation(summary = "查询重复数据")
-    public CommonResult<PageResult<List<CmsQuestionDoc>>> groupDocuments(@Valid CmsSearchQuestionReqVO reqVO) throws IOException {
-        return success(searchService.groupDuplicateDocuments(reqVO));
+    public CommonResult<String> startSearchTask(@Valid CmsSearchQuestionReqVO reqVO) {
+        AsyncTask task = searchService.startSearchTask(reqVO);
+        return success(task.getTaskId());
+    }
+
+    @GetMapping("/task/page")
+    public CommonResult<PageResult<List<ESQuestionVO>>> getGroupPage(@RequestParam String taskId,
+                                                                     @RequestParam int pageNo,
+                                                                     @RequestParam int pageSize
+    ) {
+        PageResult<List<ESQuestionVO>> page = searchService.getGroupPage(taskId, pageNo, pageSize);
+        return success(page);
     }
 
 
@@ -147,4 +169,13 @@ public class CmsSearchController {
     }
 
 
+
+    @GetMapping("/rebuild-question")
+    @Operation(summary = "重建全站题目索引")
+    public CommonResult<String> rebuildAllQuestionIndex(){
+        this.checkElasticSearchEnabled();
+        Long siteId = ServletUtils.getCurrentSite();
+        AsyncTask task = this.questionIndexService.rebuildAll(siteId);
+        return success(task.getTaskId());
+    }
 }

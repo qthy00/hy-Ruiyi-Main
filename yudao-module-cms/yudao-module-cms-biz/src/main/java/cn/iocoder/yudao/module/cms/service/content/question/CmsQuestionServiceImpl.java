@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.content.question;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -21,6 +22,7 @@ import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -136,6 +138,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     public PageResult<CmsQuestionDO> getQuestionPage(CmsQuestionPageReqVO reqVO) {
         return questionMapper.selectPage(reqVO);
     }
+
 
 
     @Override

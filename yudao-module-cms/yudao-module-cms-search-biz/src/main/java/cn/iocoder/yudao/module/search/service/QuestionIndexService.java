@@ -1,15 +1,16 @@
 package cn.iocoder.yudao.module.search.service;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
-import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.service.model.IModelDataService;
-import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
+import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.search.config.SearchAnalyzeType;
 import cn.iocoder.yudao.module.search.constant.CmsSearchConstant;
-import cn.iocoder.yudao.module.search.vo.ESContentVO;
-import cn.iocoder.yudao.module.search.vo.ESQuestionVO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
@@ -17,19 +18,20 @@ import co.elastic.clients.elasticsearch._types.mapping.DynamicMapping;
 import co.elastic.clients.elasticsearch._types.mapping.TypeMapping;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
-import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
 import co.elastic.clients.elasticsearch.indices.CreateIndexResponse;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.search.enums.ErrorCodeConstants.CREATE_INDEX_ERR;
@@ -47,15 +49,13 @@ public class QuestionIndexService implements CommandLineRunner {
 
     private final  ElasticsearchClient esClient;
 
-    private final CmsSiteService siteService;
-
-    private final CmsColumnService catalogService;
-
-    private final  CmsContentService contentService;
+    private final CmsQuestionService questionService;
 
     private final AsyncTaskManager asyncTaskManager;
 
-    private final IModelDataService extendModelService;
+    private final ContentIndexService contentIndexService;
+
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
     @Override
     public void run(String... args) throws Exception {
@@ -124,7 +124,6 @@ public class QuestionIndexService implements CommandLineRunner {
                             .properties("chapterName", p -> p.keyword(b -> b))
                             .properties("sectionId", p -> p.long_(b -> b))
                             .properties("sectionName", p -> p.keyword(b -> b))
-                            .properties("tenantId", p -> p.integer(b -> b))
                     ))
                     .build();
             CreateIndexResponse response = esClient.indices().create(fn -> fn
@@ -196,10 +195,15 @@ public class QuestionIndexService implements CommandLineRunner {
     }
 
 
-    public void bulkDeleteQuestions(List<Long> ids, Long siteId) {
+    public void bulkDeleteQuestions(List<Long> ids, Long siteId) throws IOException {
         if (CollUtil.isEmpty(ids)) return;
-
         String indexName = CmsSearchConstant.questionIndexName(siteId.toString());
+
+        boolean exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+        if (!exists) {
+            return;
+        }
+
         List<List<Long>> batches = CollUtil.split(ids, 1000);
 
         for (List<Long> batch : batches) {
@@ -231,5 +235,84 @@ public class QuestionIndexService implements CommandLineRunner {
                 }
             }
         }
+    }
+
+    public AsyncTask rebuildAll(Long siteId) {
+        AsyncTask asyncTask = new AsyncTask() {
+
+            @Override
+            public void run0() {
+                try {
+                    String indexName = CmsSearchConstant.questionIndexName(siteId.toString());
+                    boolean exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+                    if (exists) {
+                        contentIndexService.deleteIndex(indexName);
+                    }
+                    createIndex(siteId);
+
+                    rebuildQuestions(siteId);
+
+                    this.setProgressInfo(100, "重建题目索引完成");
+                } catch (Exception e) {
+                    log.error("RebuildAllContentIndex failed.", e);
+                    addErrorMessage(e.getMessage());
+                }
+            }
+        };
+        asyncTask.setTaskId("RebuildAllContentIndex");
+        asyncTask.setType("ContentCore");
+        asyncTask.setInterruptible(true);
+        this.asyncTaskManager.execute(asyncTask);
+        return asyncTask;
+    }
+
+    private void rebuildQuestions(Long siteId) throws InterruptedException {
+        long total = questionService.dao().lambdaQuery().count();
+        log.info("开始重建题目索引，siteId: {}, 总数量: {}", siteId, total);
+
+        if (total == 0) {
+            AsyncTaskManager.setTaskProgressInfo(100, "无题目数据可重建");
+            return;
+        }
+
+        final long pageSize = 1000;
+        long totalPages = (total + pageSize - 1) / pageSize;
+
+        for (int pageIndex = 0; pageIndex < totalPages; pageIndex++) {
+            // 优先检查任务是否被用户中断
+            AsyncTaskManager.checkInterrupt();
+
+            Page<CmsQuestionDO> page = questionService.dao()
+                    .page(new Page<>(pageIndex + 1, pageSize, false));
+
+            List<CmsQuestionDO> records = page.getRecords();
+            if (CollUtil.isNotEmpty(records)) {
+                // 查询内容关联的分类信息
+                Set<Long> contentIds = records.stream().map(CmsQuestionDO::getContentId).collect(Collectors.toSet());
+
+                List<CmsContentAssignDO> assignList = cmsContentAssignMapper
+                        .selectList(CmsContentAssignDO::getInfoId, contentIds);
+
+                Map<Long, List<CmsContentAssignDO>> assignMap = assignList.stream()
+                        .collect(Collectors.groupingBy(CmsContentAssignDO::getInfoId));
+
+                // 2. 使用 parallelStream 进行并行分类赋值
+                records.parallelStream().forEach(q -> {
+                    List<CmsContentAssignDO> rawAssigns = assignMap.get(q.getContentId());
+                    if (CollUtil.isNotEmpty(rawAssigns)) {
+                        List<CmsClassificationsReqVO> assigns =
+                                BeanUtils.toBean(rawAssigns, CmsClassificationsReqVO.class);
+                        q.setClassifications(assigns);
+                    }
+                });
+
+                bulkUpsertQuestions(records, siteId);
+            }
+            // 设置任务进度
+            int progress = (int) (((pageIndex + 1) * 100) / totalPages);
+            AsyncTaskManager.setTaskProgressInfo(Math.min(progress, 99),
+                    String.format("正在重建索引 [%d/%d]", (pageIndex + 1) * pageSize, total));
+        }
+        AsyncTaskManager.setTaskProgressInfo(100, "题目索引重建完成");
     }
 }

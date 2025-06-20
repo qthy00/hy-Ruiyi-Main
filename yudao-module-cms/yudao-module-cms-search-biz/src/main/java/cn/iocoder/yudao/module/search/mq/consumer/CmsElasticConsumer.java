@@ -1,9 +1,7 @@
 package cn.iocoder.yudao.module.search.mq.consumer;
 
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.mq.message.CmsElasticMessage;
-import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.search.service.ContentIndexService;
 import cn.iocoder.yudao.module.search.service.QuestionIndexService;
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;

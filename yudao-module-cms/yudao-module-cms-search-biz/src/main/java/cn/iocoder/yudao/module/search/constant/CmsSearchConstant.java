@@ -16,7 +16,8 @@ public interface CmsSearchConstant {
     String QUESTION_FIELD_CONTENT = "content";
 
     String DELETED_FIELD = "deleted";
-    String CATEGORY_ID_FIELD = "categories.categoryId";
+    String CATEGORY_ID_FIELD = "classifications.categoryId";
+    String CLASSIFICATIONS_PATH = "classifications";
 
 
     // 分桶时使用的分段数（建议 4 段，每段 16 位）
