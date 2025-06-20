@@ -236,6 +236,24 @@ public class CmsContentRespVO {
     @ExcelProperty("内容链接")
     private String link;
 
+    /**
+     * 全栈答题次数
+     */
+    @Schema(description = "全栈答题次数")
+    @ExcelProperty("全栈答题次数")
+    private Long num;
+    /**
+     * 正确次数
+     */
+    @Schema(description = "正确次数")
+    @ExcelProperty("正确次数")
+    private Long correctNum;
+
+    @Schema(description = "题型")
+    @ExcelProperty("题型")
+    private Integer type;
+
+
     public static CmsContentRespVO newInstance(CmsContentDO content, String publishPipeCode, boolean preview) {
         CmsContentRespVO vo = new CmsContentRespVO();
         BeanUtils.copyProperties(content, vo);

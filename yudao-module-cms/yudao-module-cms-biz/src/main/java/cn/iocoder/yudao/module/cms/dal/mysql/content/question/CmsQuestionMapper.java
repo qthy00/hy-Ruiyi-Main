@@ -34,7 +34,6 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
 
     default PageResult<CmsQuestionDO> selectPage(CmsQuestionPageReqVO reqVO) {
         MPJLambdaWrapper<CmsQuestionDO> query = new MPJLambdaWrapper<CmsQuestionDO>()
-                .select(CmsQuestionDO::getContentId, CmsQuestionDO::getNum, CmsQuestionDO::getCorrectNum, CmsQuestionDO::getType)
                 .eqIfExists(CmsQuestionDO::getSiteId, reqVO.getSiteId())
                 .eqIfExists(CmsQuestionDO::getType, reqVO.getType())
                 .eqIfExists(CmsQuestionDO::getSourceType, reqVO.getSourceType())

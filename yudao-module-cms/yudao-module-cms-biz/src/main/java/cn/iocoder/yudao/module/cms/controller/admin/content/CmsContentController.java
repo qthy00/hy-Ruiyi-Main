@@ -51,6 +51,7 @@ import jakarta.validation.*;
 import jakarta.servlet.http.*;
 import java.util.*;
 import java.io.IOException;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
@@ -262,6 +263,8 @@ public class CmsContentController {
         reqVO.setSubjectId(pageReqVO.getSubjectId());
         reqVO.setChapterId(pageReqVO.getChapterId());
         reqVO.setSectionId(pageReqVO.getSectionId());
+        reqVO.setPageNo(pageReqVO.getPageNo());
+        reqVO.setPageSize(pageReqVO.getPageSize());
 
         PageResult<CmsQuestionDO> questionPage;
         if(isRecycle){
@@ -269,31 +272,40 @@ public class CmsContentController {
         }else{
             questionPage = questionService.getQuestionPage(reqVO);
         }
-        List<Long> contentIds = questionPage.getList().stream().map(CmsQuestionDO::getContentId).toList();
+        //List<Long> contentIds = questionPage.getList().stream().map(CmsQuestionDO::getContentId).toList();
+        //
+        //if (CollUtil.isEmpty(contentIds)) {
+        //    return success(new PageResult<>(Collections.emptyList(), questionPage.getTotal()));
+        //}
 
-        if (CollUtil.isEmpty(contentIds)) {
-            return success(new PageResult<>(Collections.emptyList(), questionPage.getTotal()));
-        }
+        //List<CmsContentDO> contents;
+        //if(isRecycle){
+        //    contents = contentService.getRecycleList(contentIds);
+        //}else{
+        //    contents = contentService.dao().listByIds(contentIds);
+        //}
+        //List<CmsContentRespVO> list = BeanUtils.toBean(contents, CmsContentRespVO.class);
 
-        List<CmsContentDO> contents;
-        if(isRecycle){
-            contents = contentService.getRecycleList(contentIds);
-        }else{
-            contents = contentService.dao().listByIds(contentIds);
-        }
-        List<CmsContentRespVO> list = BeanUtils.toBean(contents, CmsContentRespVO.class);
+        List<CmsQuestionDO> distinctList = questionPage.getList().stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.collectingAndThen(
+                        Collectors.toMap(CmsQuestionDO::getContentId, Function.identity(), (a, b) -> a),
+                        map -> new ArrayList<>(map.values())
+                ));
 
-        Map<Long, List<CmsQuestionDO>> questionMap = questionPage.getList().stream()
-                .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
-        list.forEach(c -> {
-            CmsQuestionDO q = questionMap.get(c.getId()).getFirst();
-            if (q != null) {
-                c.setProp1(String.valueOf(q.getNum()));
-                c.setProp2(String.valueOf(q.getCorrectNum()));
-                c.setProp3(String.valueOf(q.getType()));
-            }
+        List<CmsContentRespVO> list =  new ArrayList<>();
+        distinctList.forEach(q -> {
+            CmsContentRespVO vo = new CmsContentRespVO()
+                    .setId(q.getContentId())
+                    .setContentType("question")
+                    .setType(q.getType())
+                    .setTitle(q.getContent())
+                    .setCorrectNum(q.getCorrectNum())
+                    .setNum(q.getNum());
+
+
+            list.add(vo);
         });
-
         return success(new PageResult<>(list, questionPage.getTotal()));
     }
 
