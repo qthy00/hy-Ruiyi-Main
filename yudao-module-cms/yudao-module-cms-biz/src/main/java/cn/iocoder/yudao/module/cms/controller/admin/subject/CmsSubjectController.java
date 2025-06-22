@@ -93,7 +93,7 @@ public class CmsSubjectController {
         CmsSubjectRespVO respVO = BeanUtils.toBean(subject, CmsSubjectRespVO.class);
         List<CmsColumnDO> list = cmsColumnService.selectListByQuery(
                 new LambdaQueryWrapperX<CmsColumnDO>()
-                        .in(CmsColumnDO::getSiteId, subject.getCategoryIds())
+                        .in(CmsColumnDO::getId, subject.getCategoryIds())
         );
         respVO.setAssociatedCateTags(BeanUtils.toBean(list, CmsSubjectTreeVO.class));
         return success(respVO);

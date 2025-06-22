@@ -7,7 +7,6 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
-import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchPageReqVO;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO;
@@ -19,32 +18,21 @@ import cn.iocoder.yudao.module.search.service.QuestionIndexService;
 import cn.iocoder.yudao.module.search.vo.ESContentVO;
 import cn.iocoder.yudao.module.search.vo.ESQuestionVO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
-import co.elastic.clients.elasticsearch._types.SortOrder;
-import co.elastic.clients.elasticsearch.core.SearchResponse;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
 import static cn.iocoder.yudao.module.search.enums.ErrorCodeConstants.ES_CONNECT_FAIL;
 
@@ -90,12 +78,6 @@ public class CmsSearchController {
         searchService.updateFingerprint(size);
         return success(true);
     }
-
-    //@GetMapping("/duplicate")
-    //@Operation(summary = "查询重复数据")
-    //public CommonResult<PageResult<List<ESQuestionVO>>> groupDocuments(@Valid CmsSearchQuestionReqVO reqVO) throws IOException {
-    //    return success(searchService.groupDuplicateDocuments(reqVO));
-    //}
 
 
     @PostMapping("/task/start")
