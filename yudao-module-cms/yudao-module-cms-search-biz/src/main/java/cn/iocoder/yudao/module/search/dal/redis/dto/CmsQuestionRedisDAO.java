@@ -1,30 +1,30 @@
 package cn.iocoder.yudao.module.search.dal.redis.dto;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.search.vo.ESQuestionVO;
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.ListOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
-import static cn.iocoder.yudao.module.search.dal.redis.RedisKeyConstants.DUPLICATE_QUESTION;
-import static cn.iocoder.yudao.module.search.dal.redis.RedisKeyConstants.DUPLICATE_QUESTION_TASK_STATUS;
+import static cn.iocoder.yudao.module.search.dal.redis.RedisKeyConstants.*;
 
 /**
  * @author Lilia
  * @Description
  * @date 2025/2/7 12:27
  **/
+@Slf4j
 @Repository
 public class CmsQuestionRedisDAO {
 
@@ -33,16 +33,19 @@ public class CmsQuestionRedisDAO {
 
     private static final Duration EXPIRE_TIME = Duration.ofMinutes(30);
 
-    //public void setStatus(Long userId, String status) {
-    //    String redisKey = formatStatusKey(userId);
-    //    stringRedisTemplate.opsForValue().set(redisKey, status, EXPIRE_TIME);
-    //}
-    //
-    //public String getStatus(Long userId) {
-    //    String redisKey = formatStatusKey(userId);
-    //    String json = stringRedisTemplate.opsForValue().get(redisKey);
-    //    return json == null ? "not_found" : json;
-    //}
+    public void setFingerprints(Long userId, Set<String> newFingerprints) {
+        String redisKey = formatFingerprintsKey(userId);
+        stringRedisTemplate.opsForSet().add(redisKey, newFingerprints.toArray(new String[0]));
+        stringRedisTemplate.expire(redisKey, EXPIRE_TIME);
+    }
+
+
+    public List<Boolean> existsFlags (Long userId, List<String> fingerprints){
+        String redisKey = formatFingerprintsKey(userId);
+        return fingerprints.stream()
+                .map(fp -> stringRedisTemplate.opsForSet().isMember(redisKey, fp))
+                .collect(Collectors.toList());
+    }
 
     public void setGroups(Long userId, List<List<ESQuestionVO>> groups) {
         String redisKey = formatKey(userId);
@@ -62,6 +65,186 @@ public class CmsQuestionRedisDAO {
         // 设置缓存过期时间（例如 5000 秒）
         stringRedisTemplate.expire(redisKey, EXPIRE_TIME);
     }
+
+
+
+
+    /**
+     * 保存聚类结果
+     */
+    public void saveResult(List<ESQuestionVO> group, Long userId) {
+        List<List<ESQuestionVO>> lists = processData(group);
+        if (CollUtil.isEmpty(lists)) return;
+
+        for (List<ESQuestionVO> g : lists){
+            saveResult1(userId, g);
+        }
+    }
+
+    private List<List<ESQuestionVO>> processData (List<ESQuestionVO> group) {
+        if (group == null || group.size() <= 1) return null;
+
+        List<List<ESQuestionVO>> resultGroups = new ArrayList<>();
+
+        // 1: contentId 去重（保留第一条）
+        Map<Long, ESQuestionVO> uniqueByContentId = group.stream()
+                .filter(q -> q.getContentId() != null)
+                .collect(Collectors.toMap(
+                        ESQuestionVO::getContentId,
+                        q -> q,
+                        (q1, q2) -> q1  // 重复 contentId 保留第一个
+                ));
+
+        if (uniqueByContentId.size() <= 1) return null;
+
+        Map<Integer, List<ESQuestionVO>> typeGrouped = uniqueByContentId.values().stream()
+                .collect(Collectors.groupingBy(ESQuestionVO::getType));
+
+        for (List<ESQuestionVO> groupByType : typeGrouped.values()) {
+            if (groupByType.size() <= 1) continue;
+
+            List<ESQuestionVO> nonDuplicated = new ArrayList<>();
+            List<ESQuestionVO> duplicated = new ArrayList<>();
+
+            for (ESQuestionVO q : groupByType) {
+                if (Boolean.TRUE.equals(q.getDuplicated())) {
+                    duplicated.add(q);
+                } else {
+                    nonDuplicated.add(q);
+                }
+            }
+
+            if (!nonDuplicated.isEmpty() && !duplicated.isEmpty()) {
+                // 需要拆分为多个 group
+                for (ESQuestionVO dup : duplicated) {
+                    List<ESQuestionVO> combined = new ArrayList<>(nonDuplicated.size() + 1);
+                    combined.addAll(nonDuplicated);
+                    combined.add(dup);
+
+                    resultGroups.add(combined);
+                }
+            } else {
+                resultGroups.add(groupByType);
+            }
+        }
+        return resultGroups;
+    }
+
+
+    private void saveResult1(Long userId, List<ESQuestionVO> group) {
+        String groupId = String.valueOf(IdUtils.getSnowflakeId());
+
+        String redisKey = formatGroupKey(userId, groupId);
+        String json = JsonUtils.toJsonString(group);
+        stringRedisTemplate.opsForValue().set(redisKey, json);
+        recordGroupOrder(userId, groupId);
+
+        Set<String> groupFps = group.stream()
+                .map(q -> String.valueOf(q.getFingerprint()))
+                .collect(Collectors.toSet());
+        mapFingerprintsToGroup(userId, groupFps, groupId);
+    }
+
+    /**
+     * 将文档追加到某个 group 中
+     */
+    public void appendToGroup(Long userId, String groupId, List<ESQuestionVO> newDocs) {
+        String key = formatGroupKey(userId, groupId);
+        try {
+            String json = stringRedisTemplate.opsForValue().get(key);
+            List<ESQuestionVO> group = new ArrayList<>();
+            if (json != null && !json.isEmpty()) {
+                group = JsonUtils.parseObject(json, new TypeReference<List<ESQuestionVO>>() {
+                });
+            }
+            group.addAll(newDocs);
+
+            List<List<ESQuestionVO>> lists = processData(group);
+            if(lists == null) return;
+
+            if(lists.size() == 1) {
+                String json2= JsonUtils.toJsonString(lists.getFirst());
+                stringRedisTemplate.opsForValue().set(key, json2);
+                return;
+            }
+
+            if(lists.size() > 1){
+                stringRedisTemplate.delete(key);
+                removeGroupIdFromOrder(userId, groupId);
+                for (List<ESQuestionVO> g : lists){
+                    saveResult1(userId, g);
+                }
+            }
+        } catch (Exception e) {
+            log.error("追加文档到聚类失败", e);
+        }
+    }
+
+    /**
+     * 将新 groupId 添加到顺序列表头部（用于分页展示）
+     */
+    public void recordGroupOrder(Long userId, String groupId) {
+        String key = formatOrderKey(userId);
+        stringRedisTemplate.opsForList().leftPush(key, groupId); // 最新插入在前
+    }
+
+    public void removeGroupIdFromOrder(Long userId, String groupId) {
+        String key = formatOrderKey(userId);
+        stringRedisTemplate.opsForList().remove(key, 0, groupId);  // 0 表示删除所有匹配的 groupId
+    }
+
+    /**
+     * 建立 fingerprint → groupId 的映射
+     */
+    public void mapFingerprintsToGroup(Long userId, Set<String> fingerprints, String groupId) {
+        String key = formatFingerprintsKey(userId);
+        Map<String, String> map = fingerprints.stream()
+                .collect(Collectors.toMap(fp -> fp, fp -> groupId));
+        stringRedisTemplate.opsForHash().putAll(key, map);
+    }
+
+    /**
+     * 获取 fingerprint → groupId 映射
+     */
+    public Map<String, String> getFingerprintGroupMapping(Long userId, List<String> fingerprints) {
+        String key = formatFingerprintsKey(userId);
+        List<Object> keys = new ArrayList<>(fingerprints);
+        List<Object> values = stringRedisTemplate.opsForHash().multiGet(key, keys);
+
+        Map<String, String> result = new HashMap<>();
+        for (int i = 0; i < fingerprints.size(); i++) {
+            Object val = values.get(i);
+            if (val != null) {
+                result.put(fingerprints.get(i), val.toString());
+            }
+        }
+        return result;
+    }
+
+
+
+
+
+
+    public void saveResult0(List<List<ESQuestionVO>> groups, Long userId) {
+        if (groups == null || groups.isEmpty()) return;
+
+        String redisKey = formatKey(userId);
+
+        List<String> serializedGroups = groups.stream()
+                .map(JsonUtils::toJsonString)
+                .filter(Objects::nonNull)
+                .toList();
+
+        // 批量写入 Redis（右推入列表）
+        stringRedisTemplate.opsForList().rightPushAll(redisKey, serializedGroups);
+        // 设置过期时间
+        stringRedisTemplate.expire(redisKey, Duration.ofHours(24));
+    }
+
+
+
+
 
     public List<List<ESQuestionVO>> getGroups(Long userId) {
         String redisKey = formatKey(userId);
@@ -105,30 +288,81 @@ public class CmsQuestionRedisDAO {
         return new PageResult<>(groups,total);
     }
 
+    /**
+     * 获取分页分组列表
+     */
+    public PageResult<List<ESQuestionVO>> getPagedGroups(Long userId, long page, long size) {
+        String orderKey = formatOrderKey(userId);
+        Long total = stringRedisTemplate.opsForList().size(orderKey);
+
+        long start = (page - 1) * size;
+        long end = start + size - 1;
+
+        List<String> groupIds = stringRedisTemplate.opsForList().range(orderKey, start, end);
+        if (groupIds == null || groupIds.isEmpty()) return new PageResult<>(Collections.emptyList(), total);
+
+        List<List<ESQuestionVO>> result = new ArrayList<>();
+        for (String groupId : groupIds) {
+            String groupKey = formatGroupKey(userId, groupId);
+            String json = stringRedisTemplate.opsForValue().get(groupKey);
+            if (json == null) continue;
+
+            try {
+                List<ESQuestionVO> group = JsonUtils.parseObject(json, new TypeReference<List<ESQuestionVO>>() {
+                });
+                result.add(group);
+            } catch (Exception e) {
+                log.error("反序列化 group 失败: groupId={}", groupId, e);
+            }
+        }
+
+        return new PageResult<>(result, total);
+    }
+
+
+    public void clearGroupsForUser(Long userId) {
+        // 1. 获取所有 groupId
+        String orderKey = formatOrderKey(userId);
+        List<String> groupIds = stringRedisTemplate.opsForList().range(orderKey, 0, -1);
+
+        // 2. 删除所有 group 数据
+        if (groupIds != null && !groupIds.isEmpty()) {
+            List<String> keysToDelete = groupIds.stream()
+                    .map(groupId -> formatGroupKey(userId, groupId))
+                    .collect(Collectors.toList());
+
+            stringRedisTemplate.delete(keysToDelete);
+        }
+        // 3. 删除 groupOrder 列表
+        stringRedisTemplate.delete(orderKey);
+        // 4. 删除 fingerprint 映射
+        String fpMapPrefix = formatFingerprintsKey(userId);
+        stringRedisTemplate.delete(fpMapPrefix);
+
+    }
 
 
 
     public void delete(Long userId) {
-        String redisKey = formatKey(userId);
-        stringRedisTemplate.delete(redisKey);
-    }
-
-    public void deleteList(Collection<Long> userIds) {
-        List<String> redisKeys = CollectionUtils.convertList(userIds, CmsQuestionRedisDAO::formatKey);
-        stringRedisTemplate.delete(redisKeys);
-    }
-
-    public Boolean hasKey(Long userId) {
-        return stringRedisTemplate.hasKey(formatKey(userId));
+        stringRedisTemplate.delete(formatKey(userId));
+        stringRedisTemplate.delete(formatFingerprintsKey(userId));
     }
 
     private static String formatKey(Long userId) {
         return String.format(DUPLICATE_QUESTION, userId);
     }
 
-    //private static String formatStatusKey(Long userId) {
-    //    return String.format(DUPLICATE_QUESTION_TASK_STATUS, userId);
-    //}
+    private static String formatGroupKey(Long userId, String groupId) {
+        return String.format(DUPLICATE_QUESTION_GROUP, userId, groupId);
+    }
+
+    private static String formatFingerprintsKey(Long userId) {
+        return String.format(DUPLICATE_QUESTION_FINGERPRINTS, userId);
+    }
+
+    private static String formatOrderKey(Long userId) {
+        return String.format(DUPLICATE_QUESTION_ORDER, userId);
+    }
 
 
 }

@@ -39,6 +39,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
+
 import java.util.*;
 import java.io.IOException;
 import java.util.function.Function;
@@ -52,8 +53,10 @@ import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
@@ -85,7 +88,6 @@ public class CmsContentController {
     private final ApplicationContext applicationContext;
 
 
-
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
     @Operation(summary = "内容编辑数据初始化")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
@@ -98,7 +100,7 @@ public class CmsContentController {
         ContentVO vo = ct.initEditor(catalogId, contentId);
         vo.setShowSubTitle(ShowContentSubTitlePreference.getValue(userId));
 
-        if(IdUtils.validate(catalogId)){
+        if (IdUtils.validate(catalogId)) {
             CmsColumnDO catalog = catalogService.getCatalog(catalogId);
             CmsSiteDO site = siteService.getSite(catalog.getSiteId());
             String shortTitleLabel = ShortTitleLabelProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
@@ -128,8 +130,8 @@ public class CmsContentController {
     @Operation(summary = "获得信息的内容类型数据")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
     public CommonResult<List<Map<String, String>>> getInfoContentTypes(@PathVariable("catalogId") Long catalogId) {
-        if(catalogId == null){
-            return error(1_030_404_000,"缺乏栏目ID");
+        if (catalogId == null) {
+            return error(1_030_404_000, "缺乏栏目ID");
         }
         List<String> allowedTypes = getAllowedContentTypes(catalogId);
         List<Map<String, String>> result = contentTypes.stream()
@@ -145,7 +147,7 @@ public class CmsContentController {
     private List<String> getAllowedContentTypes(Long catalogId) {
         // 获取当前栏目的配置
         String[] propValue;
-        if(IdUtils.validate(catalogId)){
+        if (IdUtils.validate(catalogId)) {
             CmsColumnDO catalog = catalogService.getCatalog(catalogId);
             propValue = ContentTypesProperty.getValue(catalog.getConfigProps());
             if (propValue != null && propValue.length > 0) {
@@ -165,7 +167,7 @@ public class CmsContentController {
     @PreAuthorize("@ss.hasPermission('cms:content:create')")
     @Parameter(name = "contentType", description = "内容类型", required = true)
     public CommonResult<String> createContent(@RequestParam("contentType") String contentType,
-                                            HttpServletRequest request) throws IOException {
+                                              HttpServletRequest request) throws IOException {
         Long userId = getLoginUserId();
         AdminUserRespDTO user = adminUserApi.getUser(userId);
         IContentType ct = ContentCoreUtils.getContentType(contentType);
@@ -176,13 +178,12 @@ public class CmsContentController {
     }
 
 
-
     @PutMapping
     @Operation(summary = "编辑内容")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
     @Parameter(name = "contentType", description = "内容类型", required = true)
     public CommonResult<String> updateContent(@RequestParam("contentType") String contentType,
-                                               HttpServletRequest request) throws IOException {
+                                              HttpServletRequest request) throws IOException {
         Long userId = getLoginUserId();
         AdminUserRespDTO user = adminUserApi.getUser(userId);
         IContentType ct = ContentCoreUtils.getContentType(contentType);
@@ -223,16 +224,16 @@ public class CmsContentController {
         pageReqVO.setUserId(userId);
         String contentType = pageReqVO.getContentType();
 
-        if(StringUtils.isEmpty(contentType)){
+        if (StringUtils.isEmpty(contentType)) {
             List<String> allowedContentTypes = this.getAllowedContentTypes(pageReqVO.getCatalogId());
-            if(CollUtil.isNotEmpty(allowedContentTypes) && allowedContentTypes.size() == 1 &&
-                    allowedContentTypes.getFirst().equals(QuestionContentType.ID)){
+            if (CollUtil.isNotEmpty(allowedContentTypes) && allowedContentTypes.size() == 1 &&
+                    allowedContentTypes.getFirst().equals(QuestionContentType.ID)) {
                 contentType = QuestionContentType.ID;
             }
         }
 
         // 处理题目内容分页逻辑
-        if(QuestionContentType.ID.equals(contentType)){
+        if (QuestionContentType.ID.equals(contentType)) {
             return handleQuestionContentPage(pageReqVO, false);
         }
 
@@ -255,9 +256,9 @@ public class CmsContentController {
         reqVO.setPageSize(pageReqVO.getPageSize());
 
         PageResult<CmsQuestionDO> questionPage;
-        if(isRecycle){
+        if (isRecycle) {
             questionPage = questionService.getQuestionRecyclePage(reqVO);
-        }else{
+        } else {
             questionPage = questionService.getQuestionPage(reqVO);
         }
         //List<Long> contentIds = questionPage.getList().stream().map(CmsQuestionDO::getContentId).toList();
@@ -281,7 +282,7 @@ public class CmsContentController {
                         map -> new ArrayList<>(map.values())
                 ));
 
-        List<CmsContentRespVO> list =  new ArrayList<>();
+        List<CmsContentRespVO> list = new ArrayList<>();
         distinctList.forEach(q -> {
             CmsContentRespVO vo = new CmsContentRespVO()
                     .setId(q.getContentId())
@@ -307,7 +308,7 @@ public class CmsContentController {
         String contentType = pageReqVO.getContentType();
 
         // 处理题目内容分页逻辑
-        if(QuestionContentType.ID.equals(contentType)){
+        if (QuestionContentType.ID.equals(contentType)) {
             return handleQuestionContentPage(pageReqVO, true);
         }
 
@@ -320,7 +321,7 @@ public class CmsContentController {
     @PutMapping("/recover")
     @Operation(summary = "还原回收站信息")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
-    public CommonResult<Boolean> restoreContent(@RequestBody @NotEmpty List<Long> contentIds){
+    public CommonResult<Boolean> restoreContent(@RequestBody @NotEmpty List<Long> contentIds) {
         Long userId = getLoginUserId();
         contentService.recoverContents(contentIds, userId);
         return success(true);
@@ -330,7 +331,7 @@ public class CmsContentController {
     @DeleteMapping("/recycle-delete")
     @Operation(summary = "删除回收站内信息")
     @PreAuthorize("@ss.hasPermission('cms:content:delete')")
-    public CommonResult<Boolean> deleteRecycleContent(@RequestBody @NotEmpty List<Long> contentIds){
+    public CommonResult<Boolean> deleteRecycleContent(@RequestBody @NotEmpty List<Long> contentIds) {
         contentService.deleteRecycleContents(contentIds);
         return success(true);
     }
@@ -493,7 +494,7 @@ public class CmsContentController {
     @PostMapping("/batch")
     @Operation(summary = "获得软件类资讯表 - 正常信息")
     @PreAuthorize("@ss.hasPermission('cms:content:query')")
-    public CommonResult<List<CmsQuestionVO>> getQuestionByIds(@RequestBody CmsExamDeleteReqVO reqVO) {
+    public CommonResult<List<CmsQuestionVO>> getQuestionByQuestionIds(@RequestBody CmsExamDeleteReqVO reqVO) {
         // 参数校验
         if (CollUtil.isEmpty(reqVO.getIds())) {
             throw new IllegalArgumentException("ID列表不能为空");
@@ -515,21 +516,24 @@ public class CmsContentController {
             return CommonResult.success(Collections.emptyList());
         }
 
+        List<CmsQuestionDO> realQuestionList = questionService.getQuestionListByQuery(
+                new LambdaQueryWrapperX<CmsQuestionDO>()
+                        .inIfPresent(CmsQuestionDO::getContentId, contentIds));
+
+        Map<Long, List<CmsQuestionDO>> questionMap = realQuestionList.stream()
+                .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
+
+
+        Map<Long, List<CmsClassificationsRespVO>> classificationMap = questionService.getClassificationsMap(contentIds);
+
+
         List<CmsQuestionVO> result = new ArrayList<>(contentList.size());
 
+
         for (CmsContentDO content : contentList) {
-            Long realContentId = resolveCopyId(content);
-            // 查询题目列表（按内容）
-            List<CmsQuestionDO> questions = questionService.dao().lambdaQuery()
-                    .eq(CmsQuestionDO::getContentId, realContentId)
-                    .orderByAsc(CmsQuestionDO::getParentSonOrder)
-                    .list();
 
-            CmsQuestionVO vo = CmsQuestionVO.newInstance(content, questions);
-
-            List<CmsClassificationsRespVO> subjectList = questionService.getClassifications(content.getId());
-            vo.setClassifications(subjectList);
-
+            CmsQuestionVO vo = CmsQuestionVO.newInstance(content, questionMap.get(content.getId()));
+            vo.setClassifications(classificationMap.get(content.getId()));
             result.add(vo);
         }
         return success(result);

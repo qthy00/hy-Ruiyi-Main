@@ -11,9 +11,12 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 考试类信息主表 Service 接口
@@ -33,6 +36,8 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
 
     PageResult<CmsQuestionDO> getQuestionList(CmsQuestionPageReqVO reqVO);
 
+    List<Long> getContentIdsForRemoval(List<CmsQuestionDO> questionList);
+
     PageResult<CmsQuestionDO> getQuestionPage(CmsQuestionPageReqVO reqVO);
 
     PageResult<CmsQuestionDO> getQuestionRecyclePage(CmsQuestionPageReqVO reqVO);
@@ -45,4 +50,7 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
     List<CmsQuestionDO> getQuestionListByQuery(LambdaQueryWrapperX<CmsQuestionDO> query);
 
     void updateDuplicationStatus(@NotEmpty List<Long> ids);
+
+    Map<Long, List<CmsClassificationsRespVO>> getClassificationsMap(Set<Long> contentIds);
+
 }

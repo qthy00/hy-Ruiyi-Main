@@ -1,7 +1,12 @@
 package cn.iocoder.yudao.module.cms.service.content.question;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
+import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -17,19 +22,21 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
-import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.jsoup.Jsoup;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 /**
  * 考试类信息主表 Service 实现类
@@ -51,6 +58,14 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     private final CmsSubjectService cmsSubjectService;
 
     private final CmsContentAssignMapper cmsContentAssignMapper;
+
+    private final CmsElasticProducer elasticProducer;
+
+    private final AdminUserApi adminUserApi;
+
+    private final AsyncTaskManager asyncTaskManager;
+
+
 
     @Override
     public CmsQuestionDAO dao() {
@@ -103,14 +118,6 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         return new PageResult<>(list, idPage.getTotal());
     }
 
-    private CmsContentAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
-        CmsContentAssignDO assignDO = BeanUtils.toBean(vo, CmsContentAssignDO.class);
-        assignDO.setInfoId(infoId);
-        assignDO.setTenantId(tenantId);
-        return assignDO;
-    }
-
-
     private void addValueIfPositive(Long id, String prefix, String name, List<String> value) {
         if (id > 0) {
             value.add(prefix + ":" + id + ":" + name);
@@ -142,6 +149,72 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     @Override
     public void updateDuplicationStatus(List<Long> ids) {
         questionMapper.updateDuplicationStatus(ids, 1);
+        elasticProducer.sendAfterQuestionUpdateMessage(ids, ServletUtils.getCurrentSite());
+    }
+
+    @Override
+    public Map<Long, List<CmsClassificationsRespVO>> getClassificationsMap(Set<Long> contentIds) {
+        if (CollUtil.isEmpty(contentIds)) {
+            return Collections.emptyMap();
+        }
+
+        List<CmsContentAssignDO> assignDOList = cmsContentAssignMapper.selectList(
+                new LambdaQueryWrapperX<CmsContentAssignDO>()
+                .in(CmsContentAssignDO::getInfoId, contentIds)
+        );
+
+        return assignDOList.stream()
+                .collect(Collectors.groupingBy(
+                        CmsContentAssignDO::getInfoId,
+                        Collectors.mapping(assign ->
+                                BeanUtils.toBean(assign, CmsClassificationsRespVO.class), Collectors.toList())
+                ));
+    }
+
+    @Override
+    public List<Long> getContentIdsForRemoval(List<CmsQuestionDO> questionList) {
+        if (CollUtil.isEmpty(questionList) || questionList.size() == 1) {
+            return Collections.emptyList(); // 没有重复，直接返回空
+        }
+
+        // 自定义唯一性 key（根据业务字段选择字段组合）
+        record Key(
+                Integer type,
+                String content,
+                Map<String, String>  options,
+                String answer,
+                String analysis,
+                Integer parentSonType,
+                Integer parentSonOrder,
+                String parentQuestion
+        ) {}
+
+        // 提取所有的 key 并检查是否全部相同
+        Set<Key> keySet = questionList.stream()
+                .map(q -> new Key(
+                        q.getType(),
+                        Jsoup.parse(q.getContent()).text(),
+                        q.getOptions(),
+                        StringUtils.isNotEmpty(q.getAnswer()) ? q.getAnswer(): "",
+                        StringUtils.isNotEmpty(q.getAnalysis()) ? Jsoup.parse(q.getAnalysis()).text() : "",
+                        q.getParentSonType(),
+                        q.getParentSonOrder(),
+                        StringUtils.isNotEmpty(q.getParentQuestion()) ? Jsoup.parse(q.getParentQuestion()).text() : ""
+                ))
+                .collect(Collectors.toSet());
+
+        System.out.println(keySet);
+
+        if (keySet.size() > 1) {
+            return Collections.emptyList(); // 不一致，返回空（不删）
+        }
+
+        // 全部一致，保留第一个，其余取 contentId
+        return questionList.stream()
+                .skip(1) // 跳过第一个
+                .map(CmsQuestionDO::getContentId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     @Override

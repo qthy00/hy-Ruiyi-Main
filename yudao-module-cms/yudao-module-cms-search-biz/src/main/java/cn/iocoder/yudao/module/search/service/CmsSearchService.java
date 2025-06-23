@@ -37,5 +37,6 @@ public interface CmsSearchService {
     AsyncTask startSearchTask(@Valid CmsSearchQuestionReqVO reqVO);
 
     PageResult<List<ESQuestionVO>> getGroupPage(String taskId, int pageNo, int pageSize);
+    PageResult<List<ESQuestionVO>> getGroupPage(int pageNo, int pageSize);
 
 }

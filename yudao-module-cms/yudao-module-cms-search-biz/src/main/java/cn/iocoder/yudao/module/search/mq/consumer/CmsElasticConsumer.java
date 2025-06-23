@@ -61,6 +61,9 @@ public class CmsElasticConsumer {
             case CmsElasticMessage.TYPE_AFTER_QUESTION_DELETE:
                 questionIndexService.bulkDeleteQuestions(message.getQuestionIds(), message.getSiteId());
                 break;
+            case CmsElasticMessage.TYPE_AFTER_QUESTION_UPDATE:
+                questionIndexService.bulkUpdateQuestions(message.getQuestionIds(), message.getSiteId());
+                break;
             default:
                 log.error("[onMessage][消息内容({})]", message);
         }

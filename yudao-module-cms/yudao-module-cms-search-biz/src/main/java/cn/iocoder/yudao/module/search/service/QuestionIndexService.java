@@ -315,4 +315,36 @@ public class QuestionIndexService implements CommandLineRunner {
         }
         AsyncTaskManager.setTaskProgressInfo(100, "题目索引重建完成");
     }
+
+
+
+    public void bulkUpdateQuestions(List<Long> questionIds, Long siteId) {
+        List<CmsQuestionDO> records = questionService.dao().lambdaQuery()
+                .in(CmsQuestionDO::getId, questionIds)
+                .list();
+
+        if (CollUtil.isNotEmpty(records)) {
+            // 查询内容关联的分类信息
+            Set<Long> contentIds = records.stream().map(CmsQuestionDO::getContentId).collect(Collectors.toSet());
+
+            List<CmsContentAssignDO> assignList = cmsContentAssignMapper
+                    .selectList(CmsContentAssignDO::getInfoId, contentIds);
+
+            Map<Long, List<CmsContentAssignDO>> assignMap = assignList.stream()
+                    .collect(Collectors.groupingBy(CmsContentAssignDO::getInfoId));
+
+            // 2. 使用 parallelStream 进行并行分类赋值
+            records.parallelStream().forEach(q -> {
+                List<CmsContentAssignDO> rawAssigns = assignMap.get(q.getContentId());
+                if (CollUtil.isNotEmpty(rawAssigns)) {
+                    List<CmsClassificationsReqVO> assigns =
+                            BeanUtils.toBean(rawAssigns, CmsClassificationsReqVO.class);
+                    q.setClassifications(assigns);
+                }
+            });
+
+            bulkUpsertQuestions(records, siteId);
+        }
+
+    }
 }

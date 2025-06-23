@@ -36,6 +36,7 @@ public class CmsElasticMessage implements Serializable {
     public static final String TYPE_AFTER_CONTENT_OFFLINE = "content_offline";
     public static final String TYPE_AFTER_CATALOG_MOVE = "catalog_move";
     public static final String TYPE_AFTER_QUESTION_DELETE = "question_delete";
+    public static final String TYPE_AFTER_QUESTION_UPDATE = "question_update";
 
     private Long contentId;
 

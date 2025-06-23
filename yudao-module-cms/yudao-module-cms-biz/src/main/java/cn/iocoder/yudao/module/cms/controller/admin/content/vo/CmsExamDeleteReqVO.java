@@ -16,8 +16,11 @@ import java.util.List;
 public class CmsExamDeleteReqVO {
 
     @Schema(description = "删除id集")
-    @NotEmpty
     private List<Long> ids;
 
     private Long siteId;
+
+
+    @Schema(description = "合并id集")
+    private List<List<Long>> idsList;
 }

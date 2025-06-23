@@ -17,8 +17,22 @@ public interface RedisKeyConstants {
 
     /**
      * 题库数据的查重缓存
-     * KEY 格式：duplicate_question:{userId}
+     * KEY 格式：duplicate_group:{userId}:{groupId}
      * VALUE 数据格式 String, {@link CmsQuestionDoc}
      */
-    String DUPLICATE_QUESTION_TASK_STATUS = "duplicate_question_status:%s";
+    String DUPLICATE_QUESTION_GROUP = "duplicate:group:%s:%s";
+
+    /**
+     * 题库数据的查重缓存
+     * KEY 格式：duplicate:fingerprints:{userId}
+     * VALUE 数据格式 String, {@link CmsQuestionDoc}
+     */
+    String DUPLICATE_QUESTION_FINGERPRINTS = "duplicate:fingerprints:%s";
+
+    /**
+     * 题库数据的查重缓存
+     * KEY 格式：duplicate:order:{userId}
+     * VALUE 数据格式 String, {@link CmsQuestionDoc}
+     */
+    String DUPLICATE_QUESTION_ORDER = "duplicate:order:%s";
 }
