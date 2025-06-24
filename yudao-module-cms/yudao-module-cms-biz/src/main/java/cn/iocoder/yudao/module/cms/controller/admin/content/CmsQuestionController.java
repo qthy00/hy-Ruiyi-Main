@@ -147,43 +147,4 @@ public class CmsQuestionController {
     }
 
 
-
-    @PostMapping("/batch-merge")
-    @Operation(summary = "批量合并")
-    @PreAuthorize("@ss.hasPermission('cms:content:update')")
-    public CommonResult<String> updateQuestionDuplicationBatch(@RequestBody CmsExamDeleteReqVO reqVO) {
-        if(CollUtil.isEmpty(reqVO.getIdsList())) return error(1_030_004_053, "系统异常错误");
-
-        Long userId = getLoginUserId();
-        AdminUserRespDTO user = adminUserApi.getUser(userId);
-
-        String taskId = UUID.randomUUID().toString();
-        AsyncTask task = new AsyncTask() {
-            @Override
-            public void run0() {
-                int total = reqVO.getIdsList().size();
-                int count = 1;
-                for (List<Long> ids : reqVO.getIdsList()) {
-                    setProgressInfo(count * 100 / total, "正在合并【"+count+"/"+total+"】");
-                    List<CmsQuestionDO> questionList = questionService.dao().lambdaQuery()
-                            .in(CmsQuestionDO::getId, ids)
-                            .list();
-
-                    List<Long> toDeleteContentIds = questionService.getContentIdsForRemoval(questionList);
-
-                    if (!toDeleteContentIds.isEmpty()) {
-                        contentService.deleteContent(taskId, toDeleteContentIds, user);
-                    }
-                    count++;
-                }
-                setProgressInfo(100, "合并完成");
-            }
-        };
-        asyncTaskManager.execute(task);
-        return success(task.getTaskId());
-    }
-
-
-
-
 }

@@ -52,6 +52,7 @@ import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.redisson.RedissonMultiLock;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
@@ -432,13 +433,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public void changeContentCount(Set<Long> catalogIds, int delta) {
-        RLock lock = redissonClient.getLock("Catalog-" + catalogIds.toString());
-        lock.lock();
-        try {
-            cmsColumnMapper.updateContentCount(catalogIds, delta);
-        } finally {
-            lock.unlock();
-        }
+        cmsColumnMapper.updateContentCount(catalogIds, delta);
     }
 
     @Override

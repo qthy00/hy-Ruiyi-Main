@@ -61,11 +61,6 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 
     private final CmsElasticProducer elasticProducer;
 
-    private final AdminUserApi adminUserApi;
-
-    private final AsyncTaskManager asyncTaskManager;
-
-
 
     @Override
     public CmsQuestionDAO dao() {
@@ -169,52 +164,6 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
                         Collectors.mapping(assign ->
                                 BeanUtils.toBean(assign, CmsClassificationsRespVO.class), Collectors.toList())
                 ));
-    }
-
-    @Override
-    public List<Long> getContentIdsForRemoval(List<CmsQuestionDO> questionList) {
-        if (CollUtil.isEmpty(questionList) || questionList.size() == 1) {
-            return Collections.emptyList(); // 没有重复，直接返回空
-        }
-
-        // 自定义唯一性 key（根据业务字段选择字段组合）
-        record Key(
-                Integer type,
-                String content,
-                Map<String, String>  options,
-                String answer,
-                String analysis,
-                Integer parentSonType,
-                Integer parentSonOrder,
-                String parentQuestion
-        ) {}
-
-        // 提取所有的 key 并检查是否全部相同
-        Set<Key> keySet = questionList.stream()
-                .map(q -> new Key(
-                        q.getType(),
-                        Jsoup.parse(q.getContent()).text(),
-                        q.getOptions(),
-                        StringUtils.isNotEmpty(q.getAnswer()) ? q.getAnswer(): "",
-                        StringUtils.isNotEmpty(q.getAnalysis()) ? Jsoup.parse(q.getAnalysis()).text() : "",
-                        q.getParentSonType(),
-                        q.getParentSonOrder(),
-                        StringUtils.isNotEmpty(q.getParentQuestion()) ? Jsoup.parse(q.getParentQuestion()).text() : ""
-                ))
-                .collect(Collectors.toSet());
-
-        System.out.println(keySet);
-
-        if (keySet.size() > 1) {
-            return Collections.emptyList(); // 不一致，返回空（不删）
-        }
-
-        // 全部一致，保留第一个，其余取 contentId
-        return questionList.stream()
-                .skip(1) // 跳过第一个
-                .map(CmsQuestionDO::getContentId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
     }
 
     @Override

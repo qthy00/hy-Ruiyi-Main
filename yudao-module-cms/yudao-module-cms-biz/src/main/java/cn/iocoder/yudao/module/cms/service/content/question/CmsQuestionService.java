@@ -36,7 +36,6 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
 
     PageResult<CmsQuestionDO> getQuestionList(CmsQuestionPageReqVO reqVO);
 
-    List<Long> getContentIdsForRemoval(List<CmsQuestionDO> questionList);
 
     PageResult<CmsQuestionDO> getQuestionPage(CmsQuestionPageReqVO reqVO);
 

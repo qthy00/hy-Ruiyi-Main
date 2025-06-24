@@ -118,18 +118,16 @@ public class CmsSearchController {
         Long userId = getLoginUserId();
         AdminUserRespDTO user = adminUserApi.getUser(userId);
 
-
         String taskId = UUID.randomUUID().toString();
-        AsyncTask task = new AsyncTask() {
+        AsyncTask task = new AsyncTask(taskId) {
             @Override
             public void run0() {
                 try {
-
                     int pageNo = 1;
                     final int pageSize = 100;
-                    int count = 1;
                     long total = -1;
                     long processedCount = 0;
+                    List<Long> toDelete = new ArrayList<>();
                     while (true) {
                         PageResult<List<ESQuestionVO>> page = searchService.getGroupPage(pageNo, pageSize);
                         List<List<ESQuestionVO>> groupList = page.getList();
@@ -140,22 +138,23 @@ public class CmsSearchController {
                         if (total < 0) {
                             total = page.getTotal(); // 设置一次总数
                         }
-
                         for (List<ESQuestionVO> group : groupList) {
                             processedCount++;
                             setProgressInfo((int) (processedCount * 100 / total),
                                     String.format("正在合并【%d/%d】", processedCount, total));
 
-                            List<Long> toDeleteContentIds = getContentIdsForRemoval(group);
+                            List<Long> toDeleteContentIds = searchService.getContentIdsForRemoval(group);
 
                             if (!toDeleteContentIds.isEmpty()) {
-                                contentService.deleteContent(taskId, toDeleteContentIds, user);
+                                toDelete.addAll(toDeleteContentIds);
                             }
-                            pageNo++;
                         }
+                        pageNo++;
                     }
-
                     setProgressInfo(100, "合并完成");
+                    if(!toDelete.isEmpty()){
+                        contentService.deleteContent(taskId, toDelete, user);
+                    }
                 } catch (Exception e) {
                     log.error("批量合并重复问题失败", e);
                     setProgressInfo(-1, "合并失败: " + e.getMessage());
@@ -166,52 +165,6 @@ public class CmsSearchController {
         return success(task.getTaskId());
     }
 
-
-    public List<Long> getContentIdsForRemoval(List<ESQuestionVO> questionList) {
-        if (CollUtil.isEmpty(questionList) || questionList.size() == 1) {
-            return Collections.emptyList(); // 没有重复，直接返回空
-        }
-
-        // 自定义唯一性 key（根据业务字段选择字段组合）
-        record Key(
-                Integer type,
-                String content,
-                Map<String, String> options,
-                String answer,
-                String analysis,
-                Integer parentSonType,
-                Integer parentSonOrder,
-                String parentQuestion
-        ) {
-        }
-
-        // 提取所有的 key 并检查是否全部相同
-        Set<Key> keySet = questionList.stream()
-                .map(q -> new Key(
-                        q.getType(),
-                        Jsoup.parse(q.getContent()).text(),
-                        q.getOptions(),
-                        StringUtils.isNotEmpty(q.getAnswer()) ? q.getAnswer() : "",
-                        StringUtils.isNotEmpty(q.getAnalysis()) ? Jsoup.parse(q.getAnalysis()).text() : "",
-                        q.getParentSonType(),
-                        q.getParentSonOrder(),
-                        StringUtils.isNotEmpty(q.getParentQuestion()) ? Jsoup.parse(q.getParentQuestion()).text() : ""
-                ))
-                .collect(Collectors.toSet());
-
-        System.out.println(keySet);
-
-        if (keySet.size() > 1) {
-            return Collections.emptyList(); // 不一致，返回空（不删）
-        }
-
-        // 全部一致，保留第一个，其余取 contentId
-        return questionList.stream()
-                .skip(1) // 跳过第一个
-                .map(ESQuestionVO::getContentId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
-    }
 
 
     @GetMapping("/contents")

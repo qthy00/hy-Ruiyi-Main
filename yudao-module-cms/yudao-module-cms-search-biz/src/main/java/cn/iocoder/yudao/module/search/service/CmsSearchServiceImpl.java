@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.search.service;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -7,6 +8,7 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.api.question.CmsQuestionApi;
 import cn.iocoder.yudao.module.cms.api.question.dto.QuestionDto;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
@@ -25,6 +27,7 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import co.elastic.clients.elasticsearch.core.CountResponse;
 import co.elastic.clients.elasticsearch.core.OpenPointInTimeResponse;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
@@ -35,6 +38,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
+import org.jsoup.Jsoup;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -686,9 +690,31 @@ public class CmsSearchServiceImpl implements CmsSearchService {
     }
 
 
+    private long getTotalDocs (Long siteId, Long categoryId) throws IOException {
+        String indexName = CmsSearchConstant.questionIndexName(siteId.toString());
+
+        if (!esClient.indices().exists(i -> i.index(indexName)).value()) {
+            return 0L;
+        }
+
+        // 构造查询条件
+        Query query = (categoryId != null)
+                ? Query.of(q -> q.bool(b -> b.must(m -> m
+                .nested(n -> n.path(CLASSIFICATIONS_PATH).query(nq -> nq
+                        .term(t -> t.field(CATEGORY_ID_FIELD).value(categoryId)))))))
+                : Query.of(q -> q.matchAll(m -> m));
+
+        CountResponse response = esClient.count(c -> c
+                .index(indexName)
+                .query(query)
+        );
+
+        return response != null ? response.count() : 0L;
+    }
+
     public void clusterByCategoryAsync(Long categoryId, Long siteId, Integer threshold, Long userId) throws IOException {
         int page = 0;
-
+        int totalDocs = (int) getTotalDocs(siteId, categoryId) / DEFAULT_BATCH_SIZE;
         while (true) {
             List<ESQuestionVO> docs = fetchDocumentsByPage(categoryId, siteId, userId.toString(), page);
             if (docs.isEmpty()) break;
@@ -729,7 +755,7 @@ public class CmsSearchServiceImpl implements CmsSearchService {
             }
 
             // 更新任务进度
-            setTaskProgressInfo(mapSubProgress(page, 100, 20, 80), "已完成第【" + page + "】页的数据分析");
+            setTaskProgressInfo(mapSubProgress(page, totalDocs, 20, 80), "已完成第【" + page + "】页的数据分析");
             page++;
         }
 
@@ -857,6 +883,152 @@ public class CmsSearchServiceImpl implements CmsSearchService {
     public PageResult<List<ESQuestionVO>> getGroupPage(int pageNo, int pageSize) {
         Long userId = getLoginUserId();
         return questionRedisDAO.getPagedGroups(userId, pageNo, pageSize);
+    }
+
+    @Override
+    public List<Long> getContentIdsForRemoval(List<ESQuestionVO> questionList) {
+        if (CollUtil.isEmpty(questionList) || questionList.size() == 1) {
+            return Collections.emptyList();
+        }
+
+        // 按字段分组
+        Map<Key, List<ESQuestionVO>> grouped = questionList.stream()
+                .collect(Collectors.groupingBy(this::buildKey));
+
+        List<Long> toDelete = new ArrayList<>();
+
+        for (Map.Entry<Key, List<ESQuestionVO>> entry : grouped.entrySet()) {
+            List<ESQuestionVO> groupList = entry.getValue();
+
+            if (groupList.size() <= 1) {
+                continue; // 无重复，不处理
+            }
+
+            // 合并 classification 去重
+            Set<String> allClassifications = groupList.stream()
+                    .flatMap(q -> Optional.ofNullable(q.getClassifications())
+                            .orElse(Collections.emptyList()).stream())
+                    .map(c -> String.format("%s:%s###%s:%s###%s:%s###%s:%s",
+                            c.getCategoryId(),c.getCategoryName(),
+                            c.getSubjectId(), c.getSubjectName(),
+                            c.getChapterId(), c.getChapterName(),
+                            c.getSectionId(), c.getSectionName()))
+                    .collect(Collectors.toSet());
+
+            // 选择 analysis 文本最长的那一条作为保留项
+            ESQuestionVO retained = groupList.stream()
+                    .max(Comparator.comparingInt(q -> safeText(q.getAnalysis()).length()))
+                    .orElse(groupList.getFirst()); // 兜底
+
+            // 判断是否需要更新 classification
+            List<CmsClassificationsReqVO> merged = allClassifications.stream()
+                    .map(this::parseClassification)
+                    .collect(Collectors.toList());
+
+            List<CmsClassificationsReqVO> original = Optional.ofNullable(retained.getClassifications())
+                    .orElse(Collections.emptyList());
+            if (!isSameClassification(original, merged)) {
+                catalogService.handleClassifications(merged, retained.getContentId(), true);
+            }
+
+            // 收集其余项的 contentId
+            groupList.stream()
+                    .map(ESQuestionVO::getContentId)
+                    .filter(contentId -> !Objects.equals(contentId, retained.getContentId()))
+                    .filter(Objects::nonNull)
+                    .forEach(toDelete::add);
+        }
+
+        return toDelete;
+    }
+
+    private boolean isSameClassification(List<CmsClassificationsReqVO> a, List<CmsClassificationsReqVO> b) {
+        if (a.size() != b.size()) return false;
+
+        Set<String> sa = a.stream()
+                .map(c -> c.getCategoryId() + ":" + c.getSubjectId() + ":" + c.getChapterId() + ":" + c.getSectionId())
+                .collect(Collectors.toSet());
+
+        Set<String> sb = b.stream()
+                .map(c -> c.getCategoryId() + ":" + c.getSubjectId() + ":" + c.getChapterId() + ":" + c.getSectionId())
+                .collect(Collectors.toSet());
+
+        return sa.equals(sb);
+    }
+
+    private CmsClassificationsReqVO parseClassification(String s) {
+        CmsClassificationsReqVO qc = new CmsClassificationsReqVO();
+        if (StringUtils.isBlank(s)) {
+            return qc;
+        }
+        String[] parts = s.split("###");
+        if (parts.length != 4) {
+            return qc;
+        }
+        try {
+            String[][] mappings = new String[4][];
+            for (int i = 0; i < 4; i++) {
+                mappings[i] = parts[i].split(":", 2); // 限制分割为两个部分（ID:Name）
+            }
+
+            qc.setCategoryId(Long.valueOf(mappings[0][0]));
+            qc.setCategoryName(mappings[0][1]);
+
+            qc.setSubjectId(Long.valueOf(mappings[1][0]));
+            qc.setSubjectName(mappings[1][1]);
+
+            qc.setChapterId(Long.valueOf(mappings[2][0]));
+            qc.setChapterName(mappings[2][1]);
+
+            qc.setSectionId(Long.valueOf(mappings[3][0]));
+            qc.setSectionName(mappings[3][1]);
+        } catch (Exception e) {
+            log.warn("parseClassification error: {}", e.getMessage());
+            return qc;
+        }
+
+        return qc;
+    }
+
+    // 自定义唯一性 key（根据业务字段选择字段组合）
+    record Key(
+            Integer type,
+            String content,
+            Map<String, String> options,
+            String answer,
+            Integer parentSonType,
+            Integer parentSonOrder,
+            String parentQuestion
+    ) {}
+
+    // 抽取方法
+    private Key buildKey(ESQuestionVO q) {
+        String contentText = safeText(q.getContent());
+        String parentQuestionText = safeText(q.getParentQuestion());
+        String answer = StringUtils.defaultString(q.getAnswer());
+
+        return new Key(
+                q.getType(),
+                contentText,
+                q.getOptions(),
+                answer,
+                q.getParentSonType(),
+                q.getParentSonOrder(),
+                parentQuestionText
+        );
+    }
+
+    // 工具方法：安全提取文本
+    private String safeText(String html) {
+        if (StringUtils.isBlank(html)) {
+            return "";
+        }
+
+        // 1. 提取纯文本
+        String text = Jsoup.parse(html).text();
+
+        // 2. 保留中文、英文（大小写）和数字
+        return text.replaceAll("[^\\p{IsHan}a-zA-Z0-9]", "");
     }
 
 
