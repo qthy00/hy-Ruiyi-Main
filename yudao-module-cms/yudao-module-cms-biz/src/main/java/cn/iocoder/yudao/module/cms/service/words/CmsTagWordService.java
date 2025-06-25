@@ -25,7 +25,7 @@ public interface CmsTagWordService {
      */
     Long createTagWord(@Valid CmsTagWordSaveReqVO createReqVO);
     void createTagWord(CmsTagWordDO createReqVO);
-    List<CmsTagWordDO> batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO);
+    List<String> batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO);
 
     /**
      * 更新标签词
@@ -64,4 +64,6 @@ public interface CmsTagWordService {
     void deleteByQuery(LambdaQueryWrapper<CmsTagWordDO> wrapper);
 
     List<CmsTagWordDO> getTagWordList(Long groupId, String query);
+
+    Map<String, List<CmsTagWordRespVO>> getContentTypeTagMap(Long siteId);
 }

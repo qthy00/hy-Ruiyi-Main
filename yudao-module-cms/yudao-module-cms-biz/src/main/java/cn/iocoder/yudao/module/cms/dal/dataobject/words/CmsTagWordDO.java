@@ -43,7 +43,19 @@ public class CmsTagWordDO extends BaseDO {
      */
     private String word;
     /**
-     * 跳转链接
+     * 编码
+     */
+    private String code;
+    /**
+     * 所属内容类型
+     */
+    private String type;
+    /**
+     * 是否需要静态化列表
+     */
+    private Boolean forList;
+    /**
+     * logo
      */
     private String logo;
     /**

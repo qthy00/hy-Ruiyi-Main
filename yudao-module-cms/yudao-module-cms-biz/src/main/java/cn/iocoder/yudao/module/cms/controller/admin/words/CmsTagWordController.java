@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.words;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import io.swagger.v3.oas.annotations.Parameters;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,8 @@ import java.util.*;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
@@ -43,9 +46,9 @@ public class CmsTagWordController {
     @PostMapping("/batch-create")
     @Operation(summary = "批量创建标签词")
     @PreAuthorize("@ss.hasPermission('cms:tag-word:create')")
-    public CommonResult<List<CmsTagWordRespVO>> createTagWordBatch(@Valid @RequestBody CmsTagWordBatchSaveReqVO createReqVO) {
-        List<CmsTagWordDO> respVO = tagWordService.batchAddTagWord(createReqVO);
-        return success(BeanUtils.toBean(respVO, CmsTagWordRespVO.class));
+    public CommonResult<List<String>> createTagWordBatch(@Valid @RequestBody CmsTagWordBatchSaveReqVO createReqVO) {
+        List<String> respVO = tagWordService.batchAddTagWord(createReqVO);
+        return success(respVO);
     }
 
     @PutMapping("/update")
@@ -97,6 +100,22 @@ public class CmsTagWordController {
                                                                @RequestParam(value = "query", required = false) String query) {
         List<CmsTagWordDO> result = tagWordService.getTagWordList(groupId, query);
         return success(BeanUtils.toBean(result, CmsTagWordRespVO.class));
+    }
+
+
+    @GetMapping("/map")
+    @Operation(summary = "获得标签词列表")
+    @PreAuthorize("@ss.hasPermission('cms:tag-word:query')")
+    public CommonResult<Map<String , List<CmsTagWordRespVO>>> getContentTypeTagMap() {
+        Long siteId = ServletUtils.getCurrentSite();
+        if (!IdUtils.validate(siteId)) {
+            return error(1_030_004_053, "系统异常错误：无站点ID");
+        }
+
+        Map<String , List<CmsTagWordRespVO>> result = tagWordService.getContentTypeTagMap(siteId);
+
+
+        return success(result);
     }
 
 
