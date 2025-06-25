@@ -180,6 +180,9 @@ public class CatalogStaticizeType implements IStaticizeType {
                 logger.error(msg, e1);
                 addErrMessage(msg);
             }
+
+            // ===== 标签页静态化逻辑 =====
+
         }
     }
 }

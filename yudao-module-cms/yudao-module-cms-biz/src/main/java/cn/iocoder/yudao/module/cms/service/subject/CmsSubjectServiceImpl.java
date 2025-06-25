@@ -92,6 +92,8 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         cmsSubjectMapper.updateBatch(list);
     }
 
+
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateSubjects(CmsSubjectWithChapterVO updateReqVO) {
@@ -319,6 +321,30 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         return toList;
     }
 
+    public List<CmsSubjectDO> getSubjectsByCateIds(Set<Long> categoryIds) {
+        if (CollUtil.isEmpty(categoryIds)) {
+            return List.of();
+        }
+        List<CmsSubjectDO> allCandidates = cmsSubjectMapper.selectList(
+                new LambdaQueryWrapperX<CmsSubjectDO>()
+                        .and(wrapper -> {
+                            for (Long categoryId : categoryIds) {
+                                wrapper.or()
+                                        .like(CmsSubjectDO::getCategoryIds, categoryId.toString());
+                            }
+                        })
+                        .orderByAsc(CmsSubjectDO::getMyOrder)
+        );
+
+        // 第二步：Java 层精确过滤
+        return allCandidates.stream()
+                .filter(subject -> {
+                    List<Long> ids = subject.getCategoryIds();
+                    return ids != null && !Collections.disjoint(ids, categoryIds);
+                })
+                .collect(Collectors.toList());
+    }
+
     @Override
     public List<CmsSubjectTreeVO> getSubjectTree(Long categoryId) {
         // 获取科目信息
@@ -339,6 +365,40 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
                                                 .collect(Collectors.toList())))
                                 .collect(Collectors.toList())))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Map<Long, List<CmsSubjectTreeVO>> getSubjectTreeMap(Set<Long> categoryIds) {
+        // 查询所有 subject，并分组
+        List<CmsSubjectDO> allSubjects = this.getSubjectsByCateIds(categoryIds);
+
+        // 查询所有 chapter 和 section（只查一次）
+        Map<Long, List<CmsChapterDO>> chaptersBySubject = cmsChapterService.getChapterList().stream()
+                .collect(Collectors.groupingBy(CmsChapterDO::getSubjectId));
+        Map<Long, List<CmsSectionDO>> sectionsByChapter = cmsSectionService.getSectionList().stream()
+                .collect(Collectors.groupingBy(CmsSectionDO::getChapterId));
+
+        // 构建结果树 Map<categoryId, List<SubjectTree>>
+        Map<Long, List<CmsSubjectTreeVO>> result = new HashMap<>();
+
+        for (CmsSubjectDO subject : allSubjects) {
+            List<Long> cateIds = subject.getCategoryIds();
+            if (cateIds == null) continue;
+
+            CmsSubjectTreeVO subjectNode = createTreeNode("subject:", subject.getId(), subject.getName(),
+                    chaptersBySubject.getOrDefault(subject.getId(), Collections.emptyList()).stream()
+                            .map(chapter -> createTreeNode("chapter:", chapter.getId(), chapter.getName(),
+                                    sectionsByChapter.getOrDefault(chapter.getId(), Collections.emptyList()).stream()
+                                            .map(section -> createTreeNode("section:", section.getId(), section.getName(), null))
+                                            .collect(Collectors.toList())))
+                            .collect(Collectors.toList()));
+
+            for (Long categoryId : cateIds) {
+                if (!categoryIds.contains(categoryId)) continue; // 只处理目标集合内的栏目
+                result.computeIfAbsent(categoryId, k -> new ArrayList<>()).add(subjectNode);
+            }
+        }
+        return result;
     }
 
     private CmsSubjectTreeVO createTreeNode(String prefix, Long id, String name, List<CmsSubjectTreeVO> children) {

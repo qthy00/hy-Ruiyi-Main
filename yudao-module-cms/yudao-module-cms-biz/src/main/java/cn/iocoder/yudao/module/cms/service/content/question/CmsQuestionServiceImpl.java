@@ -158,11 +158,32 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
                 .in(CmsContentAssignDO::getInfoId, contentIds)
         );
 
+        // 提取所有 categoryId
+        Set<Long> categoryIds = assignDOList.stream()
+                .map(CmsContentAssignDO::getCategoryId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<Long, List<CmsSubjectTreeVO>> subjectTreeMap = cmsSubjectService.getSubjectTreeMap(categoryIds);
+
         return assignDOList.stream()
                 .collect(Collectors.groupingBy(
                         CmsContentAssignDO::getInfoId,
-                        Collectors.mapping(assign ->
-                                BeanUtils.toBean(assign, CmsClassificationsRespVO.class), Collectors.toList())
+                        Collectors.mapping(assign -> {
+                                    CmsClassificationsReqVO c = BeanUtils.toBean(assign, CmsClassificationsReqVO.class);
+                                    List<String> value = new ArrayList<>();
+
+                                    addValueIfPositive(c.getSubjectId(), "subject", c.getSubjectName(), value);
+                                    addValueIfPositive(c.getChapterId(), "chapter", c.getChapterName(), value);
+                                    addValueIfPositive(c.getSectionId(), "section", c.getSectionName(), value);
+
+                                    return new CmsClassificationsRespVO()
+                                            .setValue(value)
+                                            .setCategoryId(c.getCategoryId())
+                                            .setCategoryName(c.getCategoryName())
+                                            .setSubjectTree(subjectTreeMap.getOrDefault(c.getCategoryId(), Collections.emptyList()));
+                                }, Collectors.toList()
+                        )
                 ));
     }
 

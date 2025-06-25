@@ -117,7 +117,7 @@ public class CmsColumnController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建栏目管理")
+    @Operation(summary = "创建栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:create')")
     public CommonResult<Long> createColumnManager(@Valid @RequestBody CmsColumnSaveReqVO createReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
@@ -126,7 +126,7 @@ public class CmsColumnController {
     }
 
     @PostMapping("/create-batch")
-    @Operation(summary = "创建栏目管理")
+    @Operation(summary = "创建栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:create')")
     public CommonResult<Boolean> createColumnManagerBatch(@Valid @RequestBody CmsColumnBatchSaveReqVO createReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
@@ -136,7 +136,7 @@ public class CmsColumnController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新栏目管理")
+    @Operation(summary = "更新栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
     public CommonResult<Boolean> updateColumnManager(@Valid @RequestBody CmsColumnUpdateReqVO updateReqVO) {
         cmsColumnService.updateColumnManager(updateReqVO);
@@ -178,7 +178,7 @@ public class CmsColumnController {
     }
 
     @GetMapping("/subjectInfo")
-    @Operation(summary = "获得栏目信息及标签列表")
+    @Operation(summary = "获得栏目信息及科目列表")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
     public CommonResult<CmsColumnSubjectTreeVO> getSubjectInfo(@RequestParam("id") Long id) {
@@ -187,7 +187,7 @@ public class CmsColumnController {
     }
 
     @GetMapping("/getTagList")
-    @Operation(summary = "获得栏目信息及标签列表")
+    @Operation(summary = "获得栏目信息及科目列表")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
     public CommonResult<CmsColumnTagRespVO> getColumnTagList(@RequestParam("id") Long id) {

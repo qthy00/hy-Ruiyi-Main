@@ -5,6 +5,8 @@ import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 科目 Service 接口
@@ -90,4 +92,6 @@ public interface CmsSubjectService {
     List<CmsSubjectSimpleRespVO> getSubjectsList(Long siteId);
 
     void updateSubjectCategoryIds(Long categoryId);
+
+    Map<Long, List<CmsSubjectTreeVO>> getSubjectTreeMap(Set<Long> categoryIds);
 }
