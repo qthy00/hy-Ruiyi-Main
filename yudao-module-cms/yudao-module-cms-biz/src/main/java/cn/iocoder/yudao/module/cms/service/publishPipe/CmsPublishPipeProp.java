@@ -15,6 +15,10 @@ public interface CmsPublishPipeProp {
 
     String DetailTemplatePropPrefix = "detailTemplate_";
 
+    String ListTemplatePropPrefix = "listTemplate_";
+
+    String FilterTagsPropPrefix = "filterTags_";
+
     String DefaultDetailTemplatePropPrefix = "defaultDetailTemplate_";
 
     /**

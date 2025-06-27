@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -19,6 +20,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.*;
 import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -746,9 +748,9 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
     @Override
-    public String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
+    public String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, String contentType, String tag, boolean isPreview) {
         CmsSiteDO site = siteService.getSite(catalog.getSiteId());
-        return CatalogUtils.getCatalogListLink(site, catalog, pageIndex, publishPipeCode, isPreview);
+        return CatalogUtils.getCatalogListLink(site, catalog, pageIndex, publishPipeCode,contentType, tag, isPreview);
     }
 
     @Override
@@ -892,6 +894,23 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         List<CmsSubjectTreeVO> tree = cmsSubjectService.getSubjectTree(id);
         respVO.setSubjectTree(tree);
         return respVO;
+    }
+
+    @Override
+    public List<String> getAllowedContentTypes(Long catalogId, Long siteId) {
+        // 获取当前栏目的配置
+        String[] propValue;
+        if (IdUtils.validate(catalogId)) {
+            CmsColumnDO catalog = getCatalog(catalogId);
+            propValue = ContentTypesProperty.getValue(catalog.getConfigProps());
+            if (propValue != null && propValue.length > 0) {
+                return Arrays.asList(propValue);
+            }
+        }
+        // 获取当前站点的配置
+        CmsSiteDO site = siteService.getSite(siteId);
+        propValue = ContentTypesProperty.getValue(site.getConfigProps());
+        return propValue != null && propValue.length > 0 ? Arrays.asList(propValue) : null;
     }
 
     @Override

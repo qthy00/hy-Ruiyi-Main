@@ -110,25 +110,58 @@ public class CatalogUtils {
         }
     }
 
-    public static String getCatalogListLink(CmsSiteDO site, CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
+    public static String getCatalogListLink(CmsSiteDO site,
+                                            CmsColumnDO catalog,
+                                            int pageIndex,
+                                            String publishPipeCode,
+                                            String contentType,
+                                            String tag,
+                                            boolean isPreview) {
+        // 如果是链接类型栏目，直接返回跳转 URL
         if (catalog.getCatalogType().equals(CatalogType_Link.ID)) {
             return InternalUrlUtils.getActualUrl(catalog.getRedirectUrl(), publishPipeCode, isPreview);
         }
+        // 如果是预览模式
         if (isPreview) {
             String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getId(),
                     publishPipeCode, pageIndex);
-            return BackendContext.getValue() + catalogPath + "&list=Y";
+            return BackendContext.getValue() + appendQueryParams(catalogPath, contentType, tag);
         }
+        // 如果是静态化栏目
         if (catalog.isStaticize()) {
-            String link = site.getUrl(publishPipeCode) + catalog.getClassUrl();
-            if (StringUtils.isNotEmpty(catalog.getIndexTemplate(publishPipeCode))) {
-                link = link + (pageIndex > 1 ? "list_" + pageIndex : "list") + StrUtils.DOT + site.getStaticSuffix(publishPipeCode);
+            String basePath = StrUtils.ensureTrailingSlash(catalog.getClassUrl());
+            String link = site.getUrl(publishPipeCode) + basePath;
+            String staticSuffix = StrUtils.DOT + site.getStaticSuffix(publishPipeCode);
+
+            if ("index".equals(contentType)) {
+                link += "index";
+            } else {
+                link += "list";
+                if (StringUtils.isNotEmpty(contentType) && !"list".equals(contentType)) {
+                    link += "_" + contentType.toLowerCase();
+                }
             }
-            return link;
-        } else {
-            String catalogPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getId(),
-                    publishPipeCode, pageIndex);
-            return site.getUrl(publishPipeCode) + catalogPath + "&list=Y";
+            if (pageIndex > 1) {
+                link += "_" + pageIndex;
+            }
+            return link + staticSuffix;
         }
+        // 动态路径情况
+        String dynamicPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getId(),
+                publishPipeCode, pageIndex);
+        return site.getUrl(publishPipeCode) + appendQueryParams(dynamicPath, contentType, tag);
+
     }
+
+    private static String appendQueryParams(String basePath, String contentType, String tag) {
+        StringBuilder sb = new StringBuilder(basePath);
+        if (StringUtils.isNotEmpty(tag)) {
+            sb.append(basePath.contains("?") ? "&" : "?").append("tag=").append(tag);
+        }
+        if (StringUtils.isNotEmpty(contentType)) {
+            sb.append(sb.toString().contains("?") ? "&" : "?").append("contentType=").append(contentType);
+        }
+        return sb.toString();
+    }
+
 }

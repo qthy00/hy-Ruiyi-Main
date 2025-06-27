@@ -45,8 +45,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.AUTHORIZATION_BEARER;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_INTERNAL_UNSUPPORTED_TYPE;
-import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_Token;
-import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_TokenName;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.*;
 
 /**
  * @author Lilia
@@ -94,12 +93,15 @@ public class CoreController {
     public void preview(@PathVariable("dataType") String dataType,
                         @PathVariable("dataId") Long dataId,
                         @RequestParam(value = "pp") String publishPipe,
+                        @RequestParam(value = "tag", required = false) String tag,
+                        @RequestParam(value = "contentType", required = false) String contentType,
                         @RequestParam(value = "pi", required = false, defaultValue = "1") Integer pageIndex)
             throws Exception {
         HttpServletResponse response = ServletUtils.getResponse();
         if (response == null) {
             return;
         }
+
         String tokenName = securityProperties.getTokenHeader();
         Map<String, String> paramMap = ServletUtils.getParamMap(ServletUtils.getRequest());
         String token = paramMap.get(tokenName);

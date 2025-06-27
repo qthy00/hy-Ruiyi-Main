@@ -96,6 +96,15 @@ public class TemplateUtils {
     public static final String TemplateVariable_Content = "Content";
 
     /**
+     * 模板变量：内容类型
+     */
+    public static final String TemplateVariable_ContentType = "ContentType";
+    /**
+     * 模板变量：当前标签名
+     */
+    public static final String TemplateVariable_Tag = "Tag";
+
+    /**
      * 模板变量：页面组件信息
      */
     public static final String TemplateVariable_PageWidget = "PageWidget";
@@ -223,7 +232,7 @@ public class TemplateUtils {
         // 栏目链接
         String catalogLink = CatalogUtils.getCatalogLink(site, catalog, 1, context.getPublishPipeCode(), context.isPreview());
         mapCatalog.put(TemplateVariable_OBJ_Link, catalogLink);
-        String catalogListLink = CatalogUtils.getCatalogListLink(site, catalog, 1, context.getPublishPipeCode(), context.isPreview());
+        String catalogListLink = CatalogUtils.getCatalogListLink(site, catalog, 1, context.getPublishPipeCode(), null, null, context.isPreview());
         mapCatalog.put("listLink", catalogListLink);
         context.getVariables().put(TemplateVariable_Catalog, mapCatalog);
     }

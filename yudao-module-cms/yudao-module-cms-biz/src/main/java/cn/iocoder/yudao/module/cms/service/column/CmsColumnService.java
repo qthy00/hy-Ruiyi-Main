@@ -81,6 +81,8 @@ public interface CmsColumnService {
 
     CmsColumnSubjectTreeVO getSubjectInfo(Long id);
 
+    List<String> getAllowedContentTypes(Long catalogId, Long siteId);
+
     /**
      * 向指定栏目下添加所属的商品ID
      * @param reqVO  包含ids
@@ -113,7 +115,7 @@ public interface CmsColumnService {
      */
     String getCatalogLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview);
 
-    String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview);
+    String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, String contentType, String tag, boolean isPreview);
 
     List<CmsColumnDO> selectListByQuery(LambdaQueryWrapper<CmsColumnDO> query);
     /**

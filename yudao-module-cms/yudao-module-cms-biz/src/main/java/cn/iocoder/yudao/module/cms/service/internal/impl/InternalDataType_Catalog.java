@@ -39,8 +39,7 @@ public class InternalDataType_Catalog implements IInternalDataType {
     @Override
     public String getPageData(RequestData requestData) throws IOException, TemplateException{
         CmsColumnDO catalog = catalogService.getCatalog(requestData.getDataId());
-        boolean listFlag = YesOrNo.isYes(Boolean.valueOf(requestData.getParams().get("list")));
-        return publishService.getCatalogPageData(catalog, requestData, listFlag);
+        return publishService.getCatalogPageData(catalog, requestData);
     }
 
     @Override

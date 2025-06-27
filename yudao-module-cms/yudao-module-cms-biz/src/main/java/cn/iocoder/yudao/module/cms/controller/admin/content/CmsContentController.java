@@ -133,7 +133,7 @@ public class CmsContentController {
         if (catalogId == null) {
             return error(1_030_404_000, "缺乏栏目ID");
         }
-        List<String> allowedTypes = getAllowedContentTypes(catalogId);
+        List<String> allowedTypes = catalogService.getAllowedContentTypes(catalogId, ServletUtils.getCurrentSite());
         List<Map<String, String>> result = contentTypes.stream()
                 .filter(type -> allowedTypes == null || allowedTypes.contains(type.getId()))
                 .map(type -> Map.of(
@@ -142,23 +142,6 @@ public class CmsContentController {
                 ))
                 .toList();
         return success(result);
-    }
-
-    private List<String> getAllowedContentTypes(Long catalogId) {
-        // 获取当前栏目的配置
-        String[] propValue;
-        if (IdUtils.validate(catalogId)) {
-            CmsColumnDO catalog = catalogService.getCatalog(catalogId);
-            propValue = ContentTypesProperty.getValue(catalog.getConfigProps());
-            if (propValue != null && propValue.length > 0) {
-                return Arrays.asList(propValue);
-            }
-        }
-        // 获取当前站点的配置
-        Long siteId = ServletUtils.getCurrentSite();
-        CmsSiteDO site = siteService.getSite(siteId);
-        propValue = ContentTypesProperty.getValue(site.getConfigProps());
-        return propValue != null && propValue.length > 0 ? Arrays.asList(propValue) : null;
     }
 
 
@@ -225,7 +208,7 @@ public class CmsContentController {
         String contentType = pageReqVO.getContentType();
 
         if (StringUtils.isEmpty(contentType)) {
-            List<String> allowedContentTypes = this.getAllowedContentTypes(pageReqVO.getCatalogId());
+            List<String> allowedContentTypes = catalogService.getAllowedContentTypes(pageReqVO.getCatalogId(), siteId);
             if (CollUtil.isNotEmpty(allowedContentTypes) && allowedContentTypes.size() == 1 &&
                     allowedContentTypes.getFirst().equals(QuestionContentType.ID)) {
                 contentType = QuestionContentType.ID;

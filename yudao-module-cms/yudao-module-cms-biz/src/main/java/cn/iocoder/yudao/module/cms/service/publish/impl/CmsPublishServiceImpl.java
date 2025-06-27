@@ -13,6 +13,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.staticize.vo.PublishContentQ
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentPublishEvent;
+import cn.iocoder.yudao.module.cms.service.template.CmsTemplateResolver;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -70,8 +71,7 @@ import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
-import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_Token;
-import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_TokenName;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.*;
 import static cn.iocoder.yudao.module.system.async.AsyncTaskManager.checkInterrupt;
 import static cn.iocoder.yudao.module.system.async.AsyncTaskManager.setTaskProgressInfo;
 
@@ -184,64 +184,128 @@ public class CmsPublishServiceImpl implements CmsPublishService, ApplicationCont
     }
 
     @Override
-    public String getCatalogPageData(CmsColumnDO catalog,
-                                     IInternalDataType.RequestData requestData,
-                                     boolean listFlag
-    ) throws IOException, TemplateException {
+    public String getCatalogPageData(CmsColumnDO catalog, IInternalDataType.RequestData requestData)
+            throws IOException, TemplateException {
         if (CatalogType_Link.ID.equals(catalog.getCatalogType())) {
-            throw new RuntimeException("链接类型栏目无独立页面：" + catalog.getName());
+            return "链接类型栏目无独立页面：" + catalog.getName();
         }
-        String templateFilename = catalog.getListTemplate(requestData.getPublishPipeCode());
-        if (!listFlag && requestData.getPageIndex() == 1) {
-            // 获取首页模板
-            String indexTemplate = catalog.getIndexTemplate(requestData.getPublishPipeCode());
-            if (StringUtils.isNotEmpty(indexTemplate)) {
-                templateFilename = indexTemplate;
-            } else {
-                listFlag = true;
-            }
+        String publishPipeCode = requestData.getPublishPipeCode();
+        CmsSiteDO site = this.siteService.getSite(catalog.getSiteId());
+        CmsTemplateResolver resolver = new CmsTemplateResolver(site, catalog, publishPipeCode, publishPipeService);
+        String type = requestData.getParams().getOrDefault(TemplateVariable_ContentType, "");
+        String tag = requestData.getParams().getOrDefault(TemplateVariable_Tag, "");
+        String template = "";
+
+        boolean listFlag = true;
+        List<String> contentTypes = catalogService.getAllowedContentTypes(catalog.getId(), catalog.getSiteId());
+        if("index".equals(type)){
+            template = resolver.getIndexTemplate();
+            listFlag = false;
+        }else if("list".equals(type)){
+            template = resolver.getFallbackListTemplate();
+        }else if(contentTypes.contains(type)){
+            template = resolver.getTypeListTemplate(type);
         }
-        CmsSiteDO site = siteService.getSite(catalog.getSiteId());
-        if (StringUtils.isEmpty(templateFilename)) {
-            // 站点默认模板
-            templateFilename = PublishPipeProp_DefaultListTemplate.getValue(requestData.getPublishPipeCode(),
-                    site.getPublishPipeProps());
+        if(StringUtils.isBlank(template)){
+            return "未指定预览的栏目类型（首页/列表）";
         }
-        final String template = templateFilename;
-        File templateFile = templateService.findTemplateFile(site, template, requestData.getPublishPipeCode());
+
+        File templateFile = templateService.findTemplateFile(site, template, publishPipeCode);
         if (Objects.isNull(templateFile) || !templateFile.exists()) {
             return "模板文件不存在";
         }
         long s = System.currentTimeMillis();
         // 生成静态页面
-        String templateKey = SiteUtils.getTemplateKey(site.getPath(), requestData.getPublishPipeCode(), template);
-        TemplateContext templateContext = new TemplateContext(templateKey, requestData.isPreview(), requestData.getPublishPipeCode());
-        templateContext.setPageIndex(requestData.getPageIndex());
+        String templateKey = SiteUtils.getTemplateKey(site.getPath(), publishPipeCode, template);
+        TemplateContext ctx = new TemplateContext(templateKey, requestData.isPreview(), publishPipeCode);
+        ctx.setPageIndex(requestData.getPageIndex());
         // init template variables
-        TemplateUtils.initGlobalVariables(site, templateContext);
+        TemplateUtils.initGlobalVariables(site, ctx);
         Map<String, String> params = requestData.getParams();
-        if (templateContext.isPreview()) {
-            templateContext.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
-            templateContext.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
+        if (ctx.isPreview()) {
+            ctx.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
+            ctx.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
         }
-        templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
+        ctx.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
+        ctx.getVariables().put(TemplateVariable_Tag, tag);
+        ctx.getVariables().put(TemplateVariable_ContentType, type);
         // init templateType variables
         ITemplateType templateType = templateService.getTemplateType(CatalogTemplateType.TypeId);
-        templateType.initTemplateData(catalog.getId(), templateContext, null);
+        templateType.initTemplateData(catalog.getId(), ctx, null);
         // 分页链接
         if (listFlag) {
-            String catalogLink = catalogService.getCatalogListLink(catalog, 1, requestData.getPublishPipeCode(), requestData.isPreview());
-            templateContext.setFirstFileName(catalogLink);
-            templateContext.setOtherFileName(catalogLink + "&pi=" + TemplateContext.PlaceHolder_PageNo);
+            String catalogLink = CatalogUtils.getCatalogListLink(site, catalog, 1, publishPipeCode,type, tag, requestData.isPreview());
+            ctx.setFirstFileName(catalogLink);
+            ctx.setOtherFileName(catalogLink + "&pi=" + TemplateContext.PlaceHolder_PageNo);
         }
         try (StringWriter writer = new StringWriter()) {
-            staticizeService.process(templateContext, writer);
+            staticizeService.process(ctx, writer);
             return writer.toString();
         } finally {
-            log.debug("[{}]栏目页模板解析：{}，耗时：{}ms", requestData.getPublishPipeCode(), catalog.getName(),
+            log.debug("[{}]栏目页模板解析：{}，耗时：{}ms", publishPipeCode, catalog.getName(),
                     (System.currentTimeMillis() - s));
         }
     }
+
+    //@Override
+    //public String getCatalogPageData(CmsColumnDO catalog,
+    //                                 IInternalDataType.RequestData requestData,
+    //                                 boolean listFlag
+    //) throws IOException, TemplateException {
+    //    if (CatalogType_Link.ID.equals(catalog.getCatalogType())) {
+    //        return "链接类型栏目无独立页面：" + catalog.getName();
+    //    }
+    //    String templateFilename = catalog.getListTemplate(requestData.getPublishPipeCode());
+    //    if (!listFlag && requestData.getPageIndex() == 1) {
+    //        // 获取首页模板
+    //        String indexTemplate = catalog.getIndexTemplate(requestData.getPublishPipeCode());
+    //        if (StringUtils.isNotEmpty(indexTemplate)) {
+    //            templateFilename = indexTemplate;
+    //        } else {
+    //            listFlag = true;
+    //        }
+    //    }
+    //    CmsSiteDO site = siteService.getSite(catalog.getSiteId());
+    //    if (StringUtils.isEmpty(templateFilename)) {
+    //        // 站点默认模板
+    //        templateFilename = PublishPipeProp_DefaultListTemplate.getValue(requestData.getPublishPipeCode(),
+    //                site.getPublishPipeProps());
+    //    }
+    //    final String template = templateFilename;
+    //    File templateFile = templateService.findTemplateFile(site, template, requestData.getPublishPipeCode());
+    //    if (Objects.isNull(templateFile) || !templateFile.exists()) {
+    //        return "模板文件不存在";
+    //    }
+    //    long s = System.currentTimeMillis();
+    //    // 生成静态页面
+    //    String templateKey = SiteUtils.getTemplateKey(site.getPath(), requestData.getPublishPipeCode(), template);
+    //    TemplateContext templateContext = new TemplateContext(templateKey, requestData.isPreview(), requestData.getPublishPipeCode());
+    //    templateContext.setPageIndex(requestData.getPageIndex());
+    //    // init template variables
+    //    TemplateUtils.initGlobalVariables(site, templateContext);
+    //    Map<String, String> params = requestData.getParams();
+    //    if (templateContext.isPreview()) {
+    //        templateContext.getVariables().put(TemplateVariable_Token, params.get(TemplateVariable_Token));
+    //        templateContext.getVariables().put(TemplateVariable_TokenName, params.get(TemplateVariable_TokenName));
+    //    }
+    //    templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, Objects.requireNonNullElse(params, Map.of()));
+    //    // init templateType variables
+    //    ITemplateType templateType = templateService.getTemplateType(CatalogTemplateType.TypeId);
+    //    templateType.initTemplateData(catalog.getId(), templateContext, null);
+    //    // 分页链接
+    //    if (listFlag) {
+    //        String catalogLink = catalogService.getCatalogListLink(catalog, 1, requestData.getPublishPipeCode(), requestData.isPreview());
+    //        templateContext.setFirstFileName(catalogLink);
+    //        templateContext.setOtherFileName(catalogLink + "&pi=" + TemplateContext.PlaceHolder_PageNo);
+    //    }
+    //    try (StringWriter writer = new StringWriter()) {
+    //        staticizeService.process(templateContext, writer);
+    //        return writer.toString();
+    //    } finally {
+    //        log.debug("[{}]栏目页模板解析：{}，耗时：{}ms", requestData.getPublishPipeCode(), catalog.getName(),
+    //                (System.currentTimeMillis() - s));
+    //    }
+    //}
 
     @Override
     public AsyncTask publishCatalog(Set<Long> catalogIds, boolean publishChild, boolean publishDetail,

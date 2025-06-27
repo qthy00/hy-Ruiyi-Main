@@ -65,12 +65,11 @@ public interface CmsPublishService {
      *
      * @param catalog
      * @param requestData
-     * @param listFlag
      * @return
      * @throws IOException
      * @throws TemplateException
      */
-    String getCatalogPageData(CmsColumnDO catalog, IInternalDataType.RequestData requestData, boolean listFlag) throws IOException, TemplateException;
+    String getCatalogPageData(CmsColumnDO catalog, IInternalDataType.RequestData requestData) throws IOException, TemplateException;
 
 
     /**

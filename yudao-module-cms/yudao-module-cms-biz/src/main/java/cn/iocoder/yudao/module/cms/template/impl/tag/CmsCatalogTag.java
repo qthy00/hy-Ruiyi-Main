@@ -140,7 +140,7 @@ public class CmsCatalogTag extends AbstractListTag {
             vo.setLink(catalogService.getCatalogLink(c, 1, context.getPublishPipeCode(), context.isPreview()));
             if (StringUtils.isNotEmpty(c.getIndexTemplate(context.getPublishPipeCode()))
                     && StringUtils.isNotEmpty(c.getListTemplate(context.getPublishPipeCode()))) {
-                vo.setListLink(catalogService.getCatalogListLink(c, 1, context.getPublishPipeCode(), context.isPreview()));
+                vo.setListLink(catalogService.getCatalogListLink(c, 1, context.getPublishPipeCode(), null, null, context.isPreview()));
             }
             return vo;
         }).toList();
