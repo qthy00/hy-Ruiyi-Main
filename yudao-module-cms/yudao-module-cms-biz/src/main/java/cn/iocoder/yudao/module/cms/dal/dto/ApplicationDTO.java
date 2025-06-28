@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.dto;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
 import com.baomidou.mybatisplus.annotation.TableField;
+import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
 /**
@@ -10,6 +11,7 @@ import org.springframework.beans.BeanUtils;
  * @Description
  * @date 2025/4/8 17:59
  **/
+@Data
 public class ApplicationDTO extends ContentDTO {
     /**
      * 文章正文（html格式）

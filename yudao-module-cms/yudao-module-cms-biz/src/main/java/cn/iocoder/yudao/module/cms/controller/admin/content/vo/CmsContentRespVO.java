@@ -259,7 +259,6 @@ public class CmsContentRespVO {
         BeanUtils.copyProperties(content, vo);
         vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
         if (StrUtils.isNotEmpty(content.getImages())) {
-            // 兼容历史版本
             vo.setLogo(content.getImages().get(0));
         }
         return vo;
@@ -270,7 +269,6 @@ public class CmsContentRespVO {
         BeanUtils.copyProperties(content, vo);
         vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
         if (StrUtils.isNotEmpty(content.getImages())) {
-            // 兼容历史版本
             vo.setLogo(content.getImages().get(0));
         }
         vo.setLink(InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, content.getId()));

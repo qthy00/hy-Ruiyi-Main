@@ -254,6 +254,18 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
         return map;
     }
 
+    @Override
+    public Set<Long> getTagIds(List<String> tagCodes) {
+        if(CollUtil.isEmpty(tagCodes)){
+            return Collections.emptySet();
+        }
+        return tagWordMapper.selectList(new LambdaQueryWrapper<CmsTagWordDO>()
+                .select(CmsTagWordDO::getId)
+                .in(CmsTagWordDO::getCode, tagCodes))
+                .stream().map(CmsTagWordDO::getId)
+                .collect(Collectors.toSet());
+    }
+
 
     private void checkUnique(Long groupId, Long wordId, String word, String code) {
         LambdaQueryWrapper<CmsTagWordDO> query = new LambdaQueryWrapperX<CmsTagWordDO>()

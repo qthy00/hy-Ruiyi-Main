@@ -155,6 +155,7 @@ public class ApplicationContentType implements IContentType {
                 extendEntity = opt.get();
             }
         }
+
         BeanUtils.copyProperties(dto, extendEntity);
         extendEntity.setContentId(contentEntity.getId());
         ApplicationContent content = new ApplicationContent();

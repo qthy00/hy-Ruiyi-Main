@@ -66,4 +66,6 @@ public interface CmsTagWordService {
     List<CmsTagWordDO> getTagWordList(Long groupId, String query);
 
     Map<String, List<CmsTagWordRespVO>> getContentTypeTagMap(Long siteId);
+
+    Set<Long> getTagIds(List<String> tagCodes);
 }

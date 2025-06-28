@@ -25,13 +25,13 @@ import static cn.iocoder.yudao.module.staticize.enums.ErrorCodeConstants.FREEMAR
  **/
 public abstract class AbstractListTag extends AbstractTag{
 
-    static final int PAGE_SIZE = 20;
+    static final int PAGE_SIZE = 10;
 
     @Override
     public List<TagAttr> getTagAttrs() {
         List<TagAttr> tagAttrs = new ArrayList<>();
         tagAttrs.add(new TagAttr(TagAttr.AttrName_Page, false, TagAttrDataType.BOOLEAN, "可分页", Boolean.FALSE.toString()));
-        tagAttrs.add(new TagAttr(TagAttr.AttrName_PageSize, false, TagAttrDataType.INTEGER, "一页的数量，默认: 20"));
+        tagAttrs.add(new TagAttr(TagAttr.AttrName_PageSize, false, TagAttrDataType.INTEGER, "一页的数量，默认: 10"));
         tagAttrs.add(new TagAttr(TagAttr.AttrName_Condition, false, TagAttrDataType.STRING, "扩展Sql语句，例如: title like 'a%'"));
         return tagAttrs;
     }

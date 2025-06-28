@@ -140,6 +140,9 @@ public class CatalogUtils {
                 if (StringUtils.isNotEmpty(contentType) && !"list".equals(contentType)) {
                     link += "_" + contentType.toLowerCase();
                 }
+                if(StringUtils.isNotEmpty(tag)){
+                    link += "_" + tag.toLowerCase();
+                }
             }
             if (pageIndex > 1) {
                 link += "_" + pageIndex;
@@ -156,10 +159,10 @@ public class CatalogUtils {
     private static String appendQueryParams(String basePath, String contentType, String tag) {
         StringBuilder sb = new StringBuilder(basePath);
         if (StringUtils.isNotEmpty(tag)) {
-            sb.append(basePath.contains("?") ? "&" : "?").append("tag=").append(tag);
+            sb.append(basePath.contains("?") ? "&" : "?").append("Tag=").append(tag);
         }
         if (StringUtils.isNotEmpty(contentType)) {
-            sb.append(sb.toString().contains("?") ? "&" : "?").append("contentType=").append(contentType);
+            sb.append(sb.toString().contains("?") ? "&" : "?").append("ContentType=").append(contentType);
         }
         return sb.toString();
     }

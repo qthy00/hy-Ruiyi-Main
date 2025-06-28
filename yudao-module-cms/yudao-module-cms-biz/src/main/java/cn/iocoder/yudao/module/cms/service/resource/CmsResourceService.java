@@ -76,6 +76,8 @@ public interface CmsResourceService {
      */
     String downloadRemoteImages(String html, CmsSiteDO site);
 
+    String getArticleFirstImage(String html, CmsSiteDO site);
+
     CmsResourceDO addBase64Image(CmsSiteDO site, String base64Data) throws IOException;
 
     /**

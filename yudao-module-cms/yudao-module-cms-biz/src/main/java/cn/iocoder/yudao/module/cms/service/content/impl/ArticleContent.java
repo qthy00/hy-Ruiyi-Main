@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.html.HtmlUtil;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
@@ -87,7 +88,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
         articleDetail.setContentHtml(contentHtml);
 
         // 正文首图作为logo
-        if (StrUtils.isEmpty(this.getContentEntity().getImages())
+        if (CollUtil.isEmpty(this.getContentEntity().getImages())
                 && AutoArticleLogo.getValue(this.getSite().getConfigProps())) {
             String firstImage = this.getFirstImage(articleDetail.getContentHtml());
             if (Objects.nonNull(firstImage)) {
@@ -101,7 +102,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
      */
     private String getFirstImage(String contentHtml) {
         if (StringUtils.isEmpty(contentHtml)) {
-            return contentHtml;
+            return null;
         }
         Matcher matcher = ResourceUtils.ImgHtmlTagPattern.matcher(contentHtml);
         if (matcher.find()) {

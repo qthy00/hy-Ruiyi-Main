@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.template.impl.tag;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -8,10 +9,12 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsContentRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 
+import cn.iocoder.yudao.module.cms.service.words.CmsTagWordService;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
@@ -82,7 +85,7 @@ public class CmsContentTag extends AbstractListTag {
     public final static String ATTR_OPTION_STATUS_EDITED = "重新编辑";
 
     public final static String ATTR_USAGE_TOP_FLAG = "是否允许置顶";
-    public final static String ATTR_USAGE_TAGS = "标签ID";
+    public final static String ATTR_USAGE_TAGS = "标签编码";
 
     public final static String ATTR_CATALOG_ID = "catalogId";
     public final static String ATTR_CATALOG_ALIAS = "catalogAlias";
@@ -93,12 +96,17 @@ public class CmsContentTag extends AbstractListTag {
     public final static String ATTR_NO_ATTRIBUTE = "noAttr";
     public final static String ATTR_STATUS = "status";
     public final static String ATTR_TOP_FLAG = "top";
-    public final static String ATTR_TAGS = "tagIds";
+    public final static String ATTR_TAGS = "tags";
 
 
     private final CmsContentService contentService;
 
     private final CmsColumnService catalogService;
+
+    private final CmsTagWordService tagService;
+
+
+
 
     @Override
     public List<TagAttr> getTagAttrs() {
@@ -201,14 +209,24 @@ public class CmsContentTag extends AbstractListTag {
             }
         }
 
-        String attrsTagIds = MapUtils.getString(attrs, ATTR_TAGS);
-        if (StringUtils.isNotEmpty(attrsTagIds)) {
-            String[] tags = attrsTagIds.split(",");
-            List<Long> tagIds = new ArrayList<>();
-            for (String tagId : tags) {
-                tagIds.add(Long.valueOf(tagId));
+        String attrsTags = MapUtils.getString(attrs, ATTR_TAGS);
+        if (StringUtils.isNotEmpty(attrsTags)) {
+            List<String> tagList = Arrays.stream(attrsTags.split(","))
+                    .map(String::trim)
+                    .filter(StringUtils::isNotEmpty)
+                    .distinct()
+                    .toList();
+
+            if(CollUtil.isNotEmpty(tagList)){
+                Set<Long> tagIds = tagService.getTagIds(tagList);
+                if(CollUtil.isNotEmpty(tagIds)){
+                    q.and(wrapper -> {
+                        for (Long tagId : tagIds) {
+                            wrapper.or().like(CmsContentDO::getTags, tagId.toString());
+                        }
+                    });
+                }
             }
-            q.in(CmsContentDO::getTags, tagIds);
         }
 
         q.apply(SafeConditionParser.isSafe(condition), condition);

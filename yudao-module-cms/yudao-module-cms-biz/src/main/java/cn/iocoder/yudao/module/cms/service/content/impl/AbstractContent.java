@@ -159,8 +159,8 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
         initContentDefaults();
 
-        this.getContentService().dao().save(this.getContentEntity());
         this.add0();
+        this.getContentService().dao().save(this.getContentEntity());
         // 分类关联 & 内容数更新
         this.getCatalogService().handleClassifications(this.getContentEntity().getClassifications(),
                 this.getContentEntity().getId(), false);
@@ -191,9 +191,9 @@ public abstract class AbstractContent<T> implements IContent<T> {
         if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
             content.setStatus(ContentStatus.EDITING);
         }
-        contentService.dao().updateById(this.getContentEntity());
-        this.save0();
 
+        this.save0();
+        contentService.dao().updateById(this.getContentEntity());
         // 信息分配到栏目
         this.getCatalogService().handleClassifications(this.getContentEntity().getClassifications(),
                 this.getContentEntity().getId(), true);
@@ -266,6 +266,11 @@ public abstract class AbstractContent<T> implements IContent<T> {
         if (content.getCopyType() == null) {
             content.setCopyType(ContentCopyType.NONE);
         }
+        // 将正文的第一张图片设置为封面图
+        if(CollUtil.isNotEmpty(content.getImages())) {
+
+        }
+
     }
 
     void checkLock() {

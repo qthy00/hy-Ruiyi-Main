@@ -84,10 +84,7 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         String md5 = HyMd5_.getMd5(bytes);
 
         CmsResourceDO resource = getResourceByMd5(md5);
-        if(resource != null && resource.getDeleted()) {
-            resource.setDeleted(false);
-            resourceMapper.updateById(resource);
-        }else if(resource != null) {
+        if(resource != null ) {
             return resource;
         }
 
@@ -97,11 +94,10 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         resource.setResourceType(resourceType.getId());
         resource.setName(StringUtils.isEmpty(reqVO.getName()) ? reqVO.getFile().getOriginalFilename() : reqVO.getName());
         resource.setSuffix(suffix);
-
-        CmsSiteDO site = siteService.getSite(reqVO.getSiteId());
-
         resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
         resource.setRemark(reqVO.getRemark());
+
+        CmsSiteDO site = siteService.getSite(reqVO.getSiteId());
         // 处理资源
         this.processResource(resource, resourceType, site, bytes);
         resourceMapper.insert(resource);
@@ -109,7 +105,12 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     }
 
     private CmsResourceDO getResourceByMd5(String md5) {
-        return resourceMapper.getResourceByMd5(md5);
+        CmsResourceDO resource = resourceMapper.getResourceByMd5(md5);
+        if(resource != null && resource.getDeleted()) {
+            resource.setDeleted(false);
+            resourceMapper.updateById(resource);
+        }
+        return resource;
     }
 
 
@@ -248,34 +249,81 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     }
 
     @Override
-    public CmsResourceDO addBase64Image(CmsSiteDO site, String base64Data) throws IOException {
-        if (!ImageUtils.isBase64Image(base64Data)) {
+    public String getArticleFirstImage(String html, CmsSiteDO site) {
+        if (StringUtils.isBlank(html)) {
             return null;
         }
-        String suffix = base64Data.substring(11, base64Data.indexOf(";"));
+        Matcher matcher = ResourceUtils.ImgHtmlTagPattern.matcher(html);
+        if (!matcher.find()) {
+            // 没有匹配到任何图片
+            return null;
+        }
+
+        String src = matcher.group(1);
+
+        try {
+            if (ImageUtils.isBase64Image(src)) {
+                // base64 图片保存
+                CmsResourceDO resource = addBase64Image(site, src);
+                if (resource != null) {
+                    return resource.getPath();
+                }
+            } else if (ServletUtils.isHttpUrl(src)) {
+                // 下载外链图片
+                CmsResourceDO resource = downloadImageFromUrl(src, site);
+                return resource.getPath();
+            }
+        } catch (Exception e) {
+            String imgSrc = src.startsWith("data:image/") ? "base64Img" : src;
+            log.warn("Save image failed: {}", imgSrc);
+        }
+
+       return null;
+    }
+
+    @Override
+    public CmsResourceDO addBase64Image(CmsSiteDO site, String base64Data) throws IOException {
+        if (StringUtils.isBlank(base64Data) || !ImageUtils.isBase64Image(base64Data)) {
+            return null;
+        }
+        int slashIndex = base64Data.indexOf('/');
+        int semicolonIndex = base64Data.indexOf(';');
+        if (slashIndex < 0 || semicolonIndex < 0 || semicolonIndex <= slashIndex) {
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, "Invalid base64 header");
+        }
+        String suffix = base64Data.substring(slashIndex + 1, semicolonIndex);
 
         IResourceType resourceType = ResourceUtils.getResourceTypeBySuffix(suffix);
-        if(resourceType == null){
+        if(resourceType == null || !"image".equals(resourceType.getId())){
             throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
         }
 
-        CmsResourceDO resource = new CmsResourceDO();
-        resource.setSiteId(site.getId());
-        resource.setResourceType(resourceType.getId());
-        resource.setName("base64_" + resource.getId());
-        resource.setSuffix(suffix);
-
-        String siteResourceRoot = SiteUtils.getSiteResourceRoot(site);
-        String fileName = resource.getId() + StrUtils.DOT + suffix;
-        String dir = resourceType.getUploadPath()
-                + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")) + StrUtils.SLASH;
-        FileExUtils.mkdirs(siteResourceRoot + dir);
-
-        resource.setPath(dir + fileName);
-        resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
-
+        // 获取 base64 部分并解码
         String base64Str = StringUtils.substringAfter(base64Data, ",");
+        if (StringUtils.isBlank(base64Str)) {
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, "Missing base64 data");
+        }
+
         byte[] imageBytes = Base64.getDecoder().decode(base64Str);
+        // 优先查 MD5，避免重复保存
+        try{
+            String md5 = HyMd5_.getMd5(imageBytes);
+            CmsResourceDO existing = getResourceByMd5(md5);
+            if (existing != null) {
+                return existing;
+            }
+        }catch (Exception e){
+            log.warn("[Base64Image] 获取 MD5 异常，继续处理为新资源", e);
+        }
+
+        CmsResourceDO resource = new CmsResourceDO()
+                .setId(IdUtils.getSnowflakeId())
+                .setSiteId(site.getId())
+                .setResourceType(resourceType.getId())
+                .setSuffix(suffix)
+                .setStatus(CommonStatusEnum.ENABLE.getStatus())
+                .setName("base64_" + System.currentTimeMillis() + StrUtils.DOT + suffix);
+
         this.processResource(resource, resourceType, site, imageBytes);
         this.resourceMapper.insert(resource);
         return resource;

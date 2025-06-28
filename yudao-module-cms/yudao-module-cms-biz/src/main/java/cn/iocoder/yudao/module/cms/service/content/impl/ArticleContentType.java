@@ -47,6 +47,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.PARAMS_NOT_EXISTS;
 
+
 /**
  * @author Lilia
  * @Description
@@ -71,6 +72,7 @@ public class ArticleContentType implements IContentType {
     private final CmsContentService contentService;
 
     private final CmsContentAssignMapper cmsContentAssignMapper;
+
 
     @Override
     public String getId() {
@@ -155,6 +157,7 @@ public class ArticleContentType implements IContentType {
                 extendEntity = opt.get();
             }
         }
+
         BeanUtils.copyProperties(dto, extendEntity);
         extendEntity.setContentId(contentEntity.getId());
         ArticleContent content = new ArticleContent();
