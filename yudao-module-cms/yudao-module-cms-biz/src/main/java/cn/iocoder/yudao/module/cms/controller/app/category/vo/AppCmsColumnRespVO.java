@@ -17,10 +17,8 @@ public class AppCmsColumnRespVO {
     private Long id;
 
     @Schema(description = "父分类编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "父分类编号不能为空")
     private Long parentId;
 
     @Schema(description = "分类名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "办公文具")
-    @NotBlank(message = "分类名称不能为空")
     private String name;
 }
