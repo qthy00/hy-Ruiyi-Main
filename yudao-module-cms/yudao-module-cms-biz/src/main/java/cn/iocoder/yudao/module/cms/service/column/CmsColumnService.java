@@ -228,7 +228,15 @@ public interface CmsColumnService {
 
     void deleteClassificationsByCategoryId(Long contentId, Long categoryId);
     void addClassificationsByCategoryId(Long id, CmsColumnDO toCatalog);
+    /**
+     * 批量设置栏目属性
+     *
+     * @param reqVO
+     * @return
+     */
+    void batchSetting(CatalogBatchSettingReqVO reqVO);
 
     void test();
+
 
 }

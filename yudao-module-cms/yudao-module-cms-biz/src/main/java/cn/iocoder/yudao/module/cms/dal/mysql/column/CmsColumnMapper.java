@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * @author 好游-叶福东
@@ -39,4 +40,13 @@ public interface CmsColumnMapper extends BaseMapperX<CmsColumnDO> {
     Long selectLastId(@Param("siteId") Long siteId);
 
     void updateContentCount(@Param("catalogIds") Set<Long> catalogIds, @Param("delta") int delta);
+
+
+    void updateBatchSetting(@Param("catalogIds") List<Long> catalogIds,
+                            @Param("visible") Boolean visible,
+                            @Param("tagIgnore") Boolean tagIgnore,
+                            @Param("staticFlag") Boolean staticFlag,
+                            @Param("isLast") Boolean isLast,
+                            @Param("catalogType") String catalogType
+                            );
 }

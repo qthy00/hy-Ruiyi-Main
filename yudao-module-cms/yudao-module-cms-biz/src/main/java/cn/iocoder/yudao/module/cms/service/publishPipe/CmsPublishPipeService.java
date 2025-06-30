@@ -72,7 +72,12 @@ public interface CmsPublishPipeService {
      * @param props 数据集合
      * @return 结果列表
      */
-    List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId, PublishPipePropUseType useType, Map<String, Map<String, Object>> props);
+    List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId,
+                                                   PublishPipePropUseType useType,
+                                                   Map<String, Map<String, Object>> props);
+
+    List<CmsPublishPipePropVO> getPublishPipePropsInfo(Long siteId,
+                                                       PublishPipePropUseType useType);
 
     /**
      * 获取指定站点所有发布通道

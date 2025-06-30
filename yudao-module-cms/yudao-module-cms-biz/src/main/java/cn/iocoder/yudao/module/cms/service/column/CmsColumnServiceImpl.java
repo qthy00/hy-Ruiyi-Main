@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.column;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
@@ -8,7 +9,6 @@ import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
-import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -44,7 +44,6 @@ import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
-import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -54,7 +53,6 @@ import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.redisson.RedissonMultiLock;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
@@ -744,13 +742,13 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     @Override
     public String getCatalogLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
         CmsSiteDO site = siteService.getSite(catalog.getSiteId());
-        return CatalogUtils.getCatalogLink(site, catalog, pageIndex, publishPipeCode, isPreview);
+        return CatalogUtils.getCatalogListLink(site, catalog, pageIndex, publishPipeCode, "index", null, isPreview);
     }
 
     @Override
     public String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, String contentType, String tag, boolean isPreview) {
         CmsSiteDO site = siteService.getSite(catalog.getSiteId());
-        return CatalogUtils.getCatalogListLink(site, catalog, pageIndex, publishPipeCode,contentType, tag, isPreview);
+        return CatalogUtils.getCatalogListLink(site, catalog, pageIndex, publishPipeCode, contentType, tag, isPreview);
     }
 
     @Override
@@ -1192,6 +1190,55 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         changeContentCount(toCatalog.getId(), 1);
     }
 
+
+    @Override
+    public void batchSetting(CatalogBatchSettingReqVO reqVO) {
+        List<Long> catalogIds = reqVO.getCatalogIds();
+
+        if(CatalogType_Link.ID.equals(reqVO.getCatalogType())){
+            checkRedirectUrl(reqVO.getCatalogType(), reqVO.getRedirectUrl());
+        }
+
+        List<CmsColumnDO> updateList = new ArrayList<>();
+        for (Long catalogId : catalogIds){
+            CmsColumnDO catalog = this.getCatalog(catalogId);
+
+            if (reqVO.getIsLast() != null) catalog.setIsLast(reqVO.getIsLast());
+            if (reqVO.getVisible() != null) catalog.setVisibleFlag(reqVO.getVisible());
+            if (reqVO.getTagIgnore() != null) catalog.setTagIgnore(reqVO.getTagIgnore());
+            if (reqVO.getStaticFlag() != null) catalog.setStaticFlag(reqVO.getStaticFlag());
+            if (StrUtil.isNotBlank(reqVO.getRedirectUrl())) catalog.setRedirectUrl(reqVO.getRedirectUrl());
+            if (StrUtil.isNotBlank(reqVO.getCatalogType())) catalog.setCatalogType(reqVO.getCatalogType());
+            if (StrUtil.isNotBlank(reqVO.getDetailNameRule())) catalog.setDetailNameRule(reqVO.getDetailNameRule());
+
+            if (MapUtil.isNotEmpty(reqVO.getPublishPipeProps())) {
+                Map<String, Map<String, Object>> sourceMap = reqVO.getPublishPipeProps();
+                Map<String, Map<String, Object>> targetMap = catalog.getPublishPipeProps();
+
+                if (targetMap == null) {
+                    targetMap = new HashMap<>();
+                }
+
+                for (Map.Entry<String, Map<String, Object>> entry : sourceMap.entrySet()) {
+                    String key = entry.getKey();
+                    Map<String, Object> newSubMap = entry.getValue();
+
+                    if (MapUtil.isNotEmpty(newSubMap)) {
+                        Map<String, Object> targetSubMap = targetMap.getOrDefault(key, new HashMap<>());
+                        targetSubMap.putAll(newSubMap);
+                        targetMap.put(key, targetSubMap);
+                    }
+                }
+                catalog.setPublishPipeProps(targetMap);
+            }
+            updateList.add(catalog);
+            clearCache(catalog);
+        }
+        cmsColumnMapper.updateBatch(updateList);
+
+    }
+
+
     /**
      * 获得自身的代理对象，解决 AOP 生效问题
      *
@@ -1209,6 +1256,7 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     public void test() {
 
     }
+
 
 
 }

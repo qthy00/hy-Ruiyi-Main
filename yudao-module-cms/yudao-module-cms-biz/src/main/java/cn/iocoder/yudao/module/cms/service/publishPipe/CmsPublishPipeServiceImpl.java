@@ -191,10 +191,28 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
         return getPublishPipeList(siteId).stream().map(pp -> {
             CmsPublishPipePropVO prop = CmsPublishPipePropVO.newInstance(pp.getCode(), pp.getName(),
                     Objects.isNull(props) ? null : props.get(pp.getCode()));
+
             list.forEach(p -> {
                 if (!prop.getProps().containsKey(p.getKey())) {
                     prop.getProps().put(p.getKey(), p.getDefaultValue());
                 }
+            });
+            return prop;
+        }).toList();
+    }
+
+    @Override
+    public List<CmsPublishPipePropVO> getPublishPipePropsInfo(Long siteId,
+                                                              CmsPublishPipeProp.PublishPipePropUseType useType) {
+        List<CmsPublishPipeProp> list = publishPipeProps.stream()
+                .filter(p -> p.getUseTypes().contains(useType))
+                .toList();
+
+        return getPublishPipeList(siteId).stream().map(pp -> {
+            CmsPublishPipePropVO prop = CmsPublishPipePropVO.newInstance(pp.getCode(), pp.getName(), null);
+
+            list.forEach(p -> {
+                prop.getProps().put(p.getKey(), p.getDefaultValue());
             });
             return prop;
         }).toList();

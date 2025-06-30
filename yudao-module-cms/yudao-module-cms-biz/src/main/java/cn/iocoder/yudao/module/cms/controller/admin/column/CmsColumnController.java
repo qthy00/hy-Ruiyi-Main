@@ -28,6 +28,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -175,6 +176,18 @@ public class CmsColumnController {
                 CmsPublishPipeProp.PublishPipePropUseType.Catalog, catalog.getPublishPipeProps());
         respVO.setPublishPipeData(publishPipeProps);
         return success(respVO);
+    }
+
+    @GetMapping("/publishPipeProps")
+    @Operation(summary = "查询栏目发布通道属性")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
+    public CommonResult<List<CmsPublishPipePropVO>> getPublishPipeProps() {
+        Long siteId = ServletUtils.getCurrentSite();
+
+        List<CmsPublishPipePropVO> publishPipeProps = publishPipeService.getPublishPipePropsInfo(siteId,
+                CmsPublishPipeProp.PublishPipePropUseType.Catalog);
+
+        return success(publishPipeProps);
     }
 
     @GetMapping("/subjectInfo")
@@ -456,6 +469,16 @@ public class CmsColumnController {
         cmsColumnService.applyPublishPipePropsToChildren(reqVO);
         return success(true);
     }
+
+
+    @PostMapping("/batch_setting")
+    @Operation(summary = "批量设置栏目属性")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
+    public CommonResult<Boolean> batchSetting(@RequestBody @Validated CatalogBatchSettingReqVO reqVO) {
+        cmsColumnService.batchSetting(reqVO);
+        return success(true);
+    }
+
 
 
     @GetMapping("/test")

@@ -138,8 +138,7 @@ public class CmsCatalogTag extends AbstractListTag {
                 vo = BeanUtils.toBean(c, CmsColumnRespVO.class);
             }
             vo.setLink(catalogService.getCatalogLink(c, 1, context.getPublishPipeCode(), context.isPreview()));
-            if (StringUtils.isNotEmpty(c.getIndexTemplate(context.getPublishPipeCode()))
-                    && StringUtils.isNotEmpty(c.getListTemplate(context.getPublishPipeCode()))) {
+            if (StringUtils.isNotEmpty(c.getListTemplate(context.getPublishPipeCode()))) {
                 vo.setListLink(catalogService.getCatalogListLink(c, 1, context.getPublishPipeCode(), null, null, context.isPreview()));
             }
             return vo;

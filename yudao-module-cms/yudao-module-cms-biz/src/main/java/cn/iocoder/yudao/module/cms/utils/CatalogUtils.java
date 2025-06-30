@@ -89,27 +89,11 @@ public class CatalogUtils {
      * @param catalog
      * @param pageIndex
      * @param publishPipeCode
+     * @param contentType
+     * @param tag
      * @param isPreview
      * @return
      */
-    public static String getCatalogLink(CmsSiteDO site, CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
-        if (catalog.getCatalogType().equals(CatalogType_Link.ID)) {
-            return InternalUrlUtils.getActualUrl(catalog.getRedirectUrl(), publishPipeCode, isPreview);
-        }
-        if (isPreview) {
-            String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getId(),
-                    publishPipeCode, pageIndex);
-            return BackendContext.getValue() + catalogPath;
-        }
-        if (catalog.isStaticize()) {
-            return site.getUrl(publishPipeCode) + catalog.getClassUrl();
-        } else {
-            String catalogPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getId(),
-                    publishPipeCode, pageIndex);
-            return site.getUrl(publishPipeCode) + catalogPath;
-        }
-    }
-
     public static String getCatalogListLink(CmsSiteDO site,
                                             CmsColumnDO catalog,
                                             int pageIndex,
@@ -134,7 +118,7 @@ public class CatalogUtils {
             String staticSuffix = StrUtils.DOT + site.getStaticSuffix(publishPipeCode);
 
             if ("index".equals(contentType)) {
-                link += "index";
+                return link;
             } else {
                 link += "list";
                 if (StringUtils.isNotEmpty(contentType) && !"list".equals(contentType)) {

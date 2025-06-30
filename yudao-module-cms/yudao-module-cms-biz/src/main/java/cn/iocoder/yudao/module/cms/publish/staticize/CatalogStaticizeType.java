@@ -122,7 +122,6 @@ public class CatalogStaticizeType implements IStaticizeType {
         // 如果配置了栏目首页模板，优先生成 index 页
         if (StringUtils.isNotBlank(indexTemplate)) {
             staticizeListPage(site, catalog, null, null, indexTemplate, publishPipeCode,"index",  0);
-            return;
         }
         List<String> contentTypes = catalogService.getAllowedContentTypes(catalog.getId(), catalog.getSiteId());
         Set<String> allTags = new HashSet<>();
