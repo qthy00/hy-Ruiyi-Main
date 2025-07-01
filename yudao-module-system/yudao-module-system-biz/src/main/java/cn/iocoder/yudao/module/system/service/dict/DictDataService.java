@@ -46,6 +46,7 @@ public interface DictDataService {
      * @return 字典数据全列表
      */
     List<DictDataDO> getDictDataList(@Nullable Integer status, @Nullable String dictType);
+    List<DictDataDO> getDictDataListByDictTypes(List<String> dictTypes);
 
     /**
      * 获得字典数据分页列表

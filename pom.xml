@@ -30,6 +30,7 @@
         <module>yudao-module-spider</module>
         <module>yudao-module-search</module>
         <module>yudao-module-stat</module>
+        <module>yudao-module-tools</module>
     </modules>
 
     <name>${project.artifactId}</name>
