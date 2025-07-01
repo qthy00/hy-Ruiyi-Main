@@ -37,7 +37,9 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
     public Integer createGamesFormula(ToolsGamesFormulaSaveReqVO createReqVO) {
         // 插入
         ToolsGamesFormulaDO gamesFormula = BeanUtils.toBean(createReqVO, ToolsGamesFormulaDO.class);
-        gamesFormula.setIsExamine(0);
+        validateUnique(createReqVO);
+
+        gamesFormula.setIsExamine(1);
         gamesFormulaMapper.insert(gamesFormula);
         // 返回
         return gamesFormula.getId();
@@ -56,6 +58,27 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
         if (gamesFormulaMapper.selectById(id) == null) {
             throw exception(GAMES_FORMULA_NOT_EXISTS);
         }
+    }
+
+    private void validateUnique(ToolsGamesFormulaSaveReqVO createReqVO) {
+        Integer idA = createReqVO.getPropaId();
+        Integer idB = createReqVO.getPropbId();
+        ToolsGamesFormulaDO existing = gamesFormulaMapper.selectOne(
+                new LambdaQueryWrapperX<ToolsGamesFormulaDO>()
+                        .and(wrapper -> wrapper
+                                .eq(ToolsGamesFormulaDO::getPropaId, idA)
+                                .eq(ToolsGamesFormulaDO::getPropbId, idB))
+                        .or(wrapper -> wrapper
+                                .eq(ToolsGamesFormulaDO::getPropaId, idB)
+                                .eq(ToolsGamesFormulaDO::getPropbId, idA))
+                        .eq(ToolsGamesFormulaDO::getResultId, createReqVO.getResultId())
+                        .eq(ToolsGamesFormulaDO::getPercentage, createReqVO.getPercentage())
+
+        );
+        if(existing != null){
+            throw exception(GAMES_FORMULA_EXISTS);
+        }
+
     }
 
     @Override
