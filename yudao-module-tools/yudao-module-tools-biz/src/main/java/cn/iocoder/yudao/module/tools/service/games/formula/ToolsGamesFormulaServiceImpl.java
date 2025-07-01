@@ -63,22 +63,20 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
     private void validateUnique(ToolsGamesFormulaSaveReqVO createReqVO) {
         Integer idA = createReqVO.getPropaId();
         Integer idB = createReqVO.getPropbId();
-        ToolsGamesFormulaDO existing = gamesFormulaMapper.selectOne(
+        List<ToolsGamesFormulaDO> existing = gamesFormulaMapper.selectList(
                 new LambdaQueryWrapperX<ToolsGamesFormulaDO>()
-                        .and(wrapper -> wrapper
-                                .eq(ToolsGamesFormulaDO::getPropaId, idA)
-                                .eq(ToolsGamesFormulaDO::getPropbId, idB))
-                        .or(wrapper -> wrapper
-                                .eq(ToolsGamesFormulaDO::getPropaId, idB)
-                                .eq(ToolsGamesFormulaDO::getPropbId, idA))
                         .eq(ToolsGamesFormulaDO::getResultId, createReqVO.getResultId())
-                        .eq(ToolsGamesFormulaDO::getPercentage, createReqVO.getPercentage())
-
-        );
-        if(existing != null){
+                        .and(w -> w
+                                .or(x -> x
+                                        .eq(ToolsGamesFormulaDO::getPropaId, idA)
+                                        .eq(ToolsGamesFormulaDO::getPropbId, idB))
+                                .or(x -> x
+                                        .eq(ToolsGamesFormulaDO::getPropaId, idB)
+                                        .eq(ToolsGamesFormulaDO::getPropbId, idA))
+                        ));
+        if(!existing.isEmpty()){
             throw exception(GAMES_FORMULA_EXISTS);
         }
-
     }
 
     @Override
