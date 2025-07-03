@@ -71,7 +71,7 @@ public class DeviceManagerServiceImpl implements DeviceManagerService {
             return;
         }
         MemberSettingsDO settings = settingsService.getSettingsByUserId(userId);
-        if (!settings.getDeviceManagement()) {
+        if (settings.getDeviceManagement() == null || !settings.getDeviceManagement()) {
             return;
         }
 

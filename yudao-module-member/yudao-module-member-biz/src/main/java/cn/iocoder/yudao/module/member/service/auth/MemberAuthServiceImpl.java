@@ -302,7 +302,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     }
 
     private void validateLoginRegion(UserRiskEventDTO dto, String lastLoginIp, String currentRegion) {
-        if (StringUtils.isEmpty(currentRegion)) return;
+        if (StringUtils.isEmpty(currentRegion) || StringUtils.isEmpty(lastLoginIp)) return;
 
         String lastRegion = IPUtils.getArea(lastLoginIp).getName();
         if(Objects.equals(lastRegion, currentRegion)) return;

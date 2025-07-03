@@ -74,6 +74,8 @@ public class MemberSettingsServiceImpl implements MemberSettingsService {
             settings = new MemberSettingsDO();
             settings.setId(IdUtils.getSnowflakeId());
             settings.setUserId(userId);
+            settings.setCreator(userId.toString());
+            settings.setUpdater(userId.toString());
             settingsMapper.insert(settings);
         }
         return settings;
