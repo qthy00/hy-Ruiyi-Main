@@ -116,6 +116,7 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
                                 w.or(x -> x.eq(ToolsGamesFormulaDO::getAuthor, author.toString()));
                             }
                         })
+                        .orderByAsc(ToolsGamesFormulaDO::getPropaId)
         );
     }
 
@@ -130,7 +131,7 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
                                         w.or(x -> x.eq(ToolsGamesFormulaDO::getAuthor, author.toString()));
                                     }
                                 })
-                        .orderByDesc(ToolsGamesFormulaDO::getPercentage)
+                        .orderByAsc(ToolsGamesFormulaDO::getPropaId)
         );
     }
 
