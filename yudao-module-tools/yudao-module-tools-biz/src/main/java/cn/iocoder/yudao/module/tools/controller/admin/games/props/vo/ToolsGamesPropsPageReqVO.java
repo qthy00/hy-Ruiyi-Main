@@ -35,4 +35,5 @@ public class ToolsGamesPropsPageReqVO extends PageParam {
     @Schema(description = "排序号")
     private Integer sort;
 
+
 }
