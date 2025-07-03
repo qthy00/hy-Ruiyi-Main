@@ -37,6 +37,10 @@ public class CmsToolsDO implements IBackupable<BCmsToolsDO> {
      */
     private Integer series;
     /**
+     * 工具名称
+     */
+    private String name;
+    /**
      * 版本号
      */
     private String version;
@@ -84,6 +88,14 @@ public class CmsToolsDO implements IBackupable<BCmsToolsDO> {
      * 使用次数
      */
     private Integer usage_count;
+    /**
+     * 路由路径
+     */
+    private String path;
+    /**
+     * 组件
+     */
+    private String component;
     /**
      * 历史版本
      */

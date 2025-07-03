@@ -30,6 +30,10 @@ public class ToolsVO extends ContentVO {
      */
     private String version;
     /**
+     * 工具名称
+     */
+    private String name;
+    /**
      * 工具描述
      */
     private String description;
@@ -74,6 +78,14 @@ public class ToolsVO extends ContentVO {
      */
     private Integer usage_count;
     /**
+     * 路由路径
+     */
+    private String path;
+    /**
+     * 组件
+     */
+    private String component;
+    /**
      * 历史版本
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
@@ -96,6 +108,7 @@ public class ToolsVO extends ContentVO {
             vo.setHistoryVersion(tools.getHistoryVersion());
             vo.setIcon(tools.getIcon());
             vo.setRating(tools.getRating());
+            vo.setComponent(tools.getComponent());
         }
         return vo;
     }

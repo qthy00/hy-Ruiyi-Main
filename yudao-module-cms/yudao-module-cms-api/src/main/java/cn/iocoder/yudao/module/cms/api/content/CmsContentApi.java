@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.api.content;
 
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
+import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 
 import java.util.List;
 
@@ -22,4 +23,6 @@ public interface CmsContentApi {
     String getContentArticle(Long id);
 
     void updateArticleLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
+
+    List<CmsToolsDTO> getToolsListBySiteId(Long siteId);
 }

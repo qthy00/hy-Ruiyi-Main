@@ -171,6 +171,9 @@ public class ToolsContentType implements IContentType {
 
         BeanUtils.copyProperties(dto, extendEntity);
         extendEntity.setContentId(contentEntity.getId());
+        extendEntity.setPath(dto.getSeries().toString());
+        extendEntity.setName(dto.getTitle());
+
         ToolsContent content = new ToolsContent();
         content.setContentEntity(contentEntity);
         content.setExtendEntity(extendEntity);

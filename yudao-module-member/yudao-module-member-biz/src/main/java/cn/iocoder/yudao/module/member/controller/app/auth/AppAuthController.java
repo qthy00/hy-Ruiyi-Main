@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.member.controller.app.auth;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -10,6 +12,8 @@ import cn.iocoder.yudao.framework.security.core.LoginUser;
 import cn.iocoder.yudao.framework.security.core.filter.TokenAuthenticationFilter;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
+import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
+import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
@@ -36,11 +40,13 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.AUTHORIZATION_BEARER;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.AUTH_NOT_LOGIN;
@@ -65,6 +71,54 @@ public class AppAuthController {
     private final TokenAuthenticationFilter authenticationFilter;
 
     private final MemberUserService userService;
+
+    private final CmsContentApi contentApi;
+
+
+    @PermitAll
+    @GetMapping("/get-routers")
+    @Operation(summary = "获取路由信息")
+    public CommonResult<List<AuthInfoRespVO.MenuVO>> getMenuInfo() {
+
+        Long siteId =ServletUtils.getCurrentSite();
+        if(siteId != null && siteId == 23L){
+
+            List<CmsToolsDTO> toolsList= contentApi.getToolsListBySiteId(siteId);
+
+            List<AuthInfoRespVO.MenuVO> children = toolsList.stream()
+                    .map(tools -> {
+                        AuthInfoRespVO.MenuVO childMenu = new AuthInfoRespVO.MenuVO();
+                        childMenu.setId(tools.getContentId());
+                        childMenu.setSeries(tools.getSeries());
+                        childMenu.setName(tools.getName());
+                        childMenu.setDescription(tools.getDescription());
+                        childMenu.setIcon(tools.getIcon());
+                        childMenu.setPath(String.valueOf(tools.getSeries()));
+                        childMenu.setComponent(tools.getComponent());
+                        return childMenu;
+                    })
+                    .collect(Collectors.toList());
+
+            AuthInfoRespVO.MenuVO rootMenu = new AuthInfoRespVO.MenuVO();
+            rootMenu.setName("工具列表");
+            rootMenu.setPath("/t");
+            rootMenu.setChildren(children);
+
+            return success(List.of(rootMenu));
+        }
+        return success(List.of());
+    }
+
+    @GetMapping("/get-permission-info")
+    @Operation(summary = "获取登录用户的权限信息")
+    public CommonResult<AuthInfoRespVO.UserVO> getPermissionInfo() {
+        // 1.1 获得用户信息
+        MemberUserDO user = userService.getUser(getLoginUserId());
+        if (user == null) {
+            return success(null);
+        }
+        return success(new AuthInfoRespVO.UserVO(user.getId(), user.getNickname(), user.getAvatar()));
+    }
 
 
     @PermitAll

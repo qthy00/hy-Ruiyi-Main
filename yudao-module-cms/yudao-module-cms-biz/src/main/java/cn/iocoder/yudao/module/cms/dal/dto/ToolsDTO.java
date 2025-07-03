@@ -65,6 +65,14 @@ public class ToolsDTO extends ContentDTO {
      */
     private String icon;
     /**
+     * 路由路径
+     */
+    private String path;
+    /**
+     * 组件
+     */
+    private String component;
+    /**
      * 历史版本
      */
     private List<CmsToolsHistory> historyVersion;

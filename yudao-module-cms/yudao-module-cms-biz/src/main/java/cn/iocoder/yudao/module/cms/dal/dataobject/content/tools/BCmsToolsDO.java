@@ -32,6 +32,11 @@ public class BCmsToolsDO extends BackupBaseEntity<CmsToolsDO> {
      * 工具编号
      */
     private Integer series;
+
+    /**
+     * 工具名称
+     */
+    private String name;
     /**
      * 版本号
      */
@@ -80,6 +85,14 @@ public class BCmsToolsDO extends BackupBaseEntity<CmsToolsDO> {
      * 使用次数
      */
     private Integer usage_count;
+    /**
+     * 路由路径
+     */
+    private String path;
+    /**
+     * 组件
+     */
+    private String component;
     /**
      * 历史版本
      */

@@ -4,11 +4,14 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
+import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +31,8 @@ public class CmsContentApiImpl implements CmsContentApi {
     private final CmsContentService cmsContentService;
 
     private final CmsArticleMapper articleMapper;
+
+    private final CmsToolsService toolsService;
 
 
     @Override
@@ -71,6 +76,15 @@ public class CmsContentApiImpl implements CmsContentApi {
         cmsContentService.updateLikeCount(dataId, voteType, oldVoteType);
 
 
+    }
+
+    @Override
+    public List<CmsToolsDTO> getToolsListBySiteId(Long siteId) {
+        List<CmsToolsDO> list = toolsService.dao().lambdaQuery()
+                .eq(CmsToolsDO::getSiteId, siteId)
+                .orderByAsc(CmsToolsDO::getSeries)
+                .list();
+        return BeanUtils.toBean(list, CmsToolsDTO.class);
     }
 
 
