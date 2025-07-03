@@ -89,4 +89,5 @@ public interface MemberAuthService {
     void register(@Valid AppRegisterReqVO reqVO);
 
 
+    void registerWithoutCheck(@Valid AppRegisterNoReqVO reqVO);
 }

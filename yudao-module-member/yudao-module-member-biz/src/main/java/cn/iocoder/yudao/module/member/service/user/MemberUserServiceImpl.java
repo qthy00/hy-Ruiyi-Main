@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.member.service.user;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.*;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
@@ -10,6 +11,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.member.controller.admin.deletion.vo.MemberDeletionSaveReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserRespVO;
@@ -52,6 +54,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -98,6 +102,9 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Resource
     private MemberLoginIpDAO memberLoginIpDAO;
+
+    @Resource
+    private FileApi fileApi;
 
     @Resource
     private MemberLoginFailDAO memberLoginFailDAO;
@@ -168,6 +175,7 @@ public class MemberUserServiceImpl implements MemberUserService {
         userDO.setRegisterTerminal(getTerminal());
         userDO.setStatus(CommonStatusEnum.ENABLE.getStatus());
         userDO.setNickname("用户" + RandomUtil.randomNumbers(6));
+        userDO.setEmail(reqVO.getEmail());
 
         memberUserMapper.insert(userDO);
     }
@@ -356,6 +364,19 @@ public class MemberUserServiceImpl implements MemberUserService {
 
         // 3. 更新用户邮件
         memberUserMapper.updateById(MemberUserDO.builder().id(userId).email(reqVO.getEmail()).build());
+    }
+
+    @Override
+    public String updateUserAvatar(Long loginUserId, InputStream avatarFile) {
+        validateUserExists(loginUserId);
+        // 存储文件
+        String avatar = fileApi.createFile(null, null, IoUtil.readBytes(avatarFile), "member");
+        // 更新路径
+        MemberUserDO user = new MemberUserDO();
+        user.setId(loginUserId);
+        user.setAvatar(avatar);
+        memberUserMapper.updateById(user);
+        return avatar;
     }
 
     private void validateEmailUnique(Long id, String email) {

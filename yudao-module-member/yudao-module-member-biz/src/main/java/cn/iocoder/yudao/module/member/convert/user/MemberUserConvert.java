@@ -27,17 +27,15 @@ public interface MemberUserConvert {
     MemberUserConvert INSTANCE = Mappers.getMapper(MemberUserConvert.class);
 
     @Mapping(target = "level", ignore = true)
-    @Mapping(target = "brokerageEnabled", ignore = true)
     AppMemberUserInfoRespVO convert(MemberUserDO bean);
 
 
-    @Mappings({
-            @Mapping(target = "brokerageEnabled", ignore = true),
-            @Mapping(source = "level", target = "level"),
-            @Mapping(source = "bean.id", target = "id"),
-            @Mapping(source = "bean.experience", target = "experience")
-    })
-    AppMemberUserInfoRespVO convert(MemberUserDO bean, MemberLevelDO level);
+    //@Mappings({
+    //        @Mapping(source = "level", target = "level"),
+    //        @Mapping(source = "bean.id", target = "id"),
+    //        @Mapping(source = "bean.experience", target = "experience")
+    //})
+    //AppMemberUserInfoRespVO convert(MemberUserDO bean, MemberLevelDO level);
 
     MemberUserRespDTO convert2(MemberUserDO bean);
 

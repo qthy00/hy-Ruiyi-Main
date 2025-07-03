@@ -7,11 +7,14 @@ import cn.iocoder.yudao.module.member.controller.admin.deletion.vo.MemberDeletio
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserPageReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserRespVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserUpdateReqVO;
+import cn.iocoder.yudao.module.member.controller.app.auth.vo.AppRegisterNoReqVO;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.AppRegisterReqVO;
 import cn.iocoder.yudao.module.member.controller.app.user.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 
 import jakarta.validation.Valid;
+
+import java.io.InputStream;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -213,4 +216,6 @@ public interface MemberUserService {
 
 
     void bindUserEmail(Long loginUserId, AppMemberUserUpdateEmailReqVO reqVO);
+
+    String updateUserAvatar(Long loginUserId, InputStream inputStream);
 }

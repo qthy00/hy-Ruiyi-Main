@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
 import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
@@ -431,12 +432,28 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         if (user != null) {
             throw exception(AUTH_USERNAME_EXISTS);
         }
-        // 2. 校验用户名是否已存在
+        // 3. 校验手机号是否已存在
         user = userService.getUserByMobile(reqVO.getMobile());
         if (user != null) {
             throw exception(AUTH_MOBILE_USED);
         }
         userService.createUser(reqVO);
+    }
+
+    @Override
+    public void registerWithoutCheck(AppRegisterNoReqVO reqVO) {
+        memberLoginIpDAO.validateLoginIp(-1L, null);
+        // 2. 校验用户名是否已存在
+        MemberUserDO user = userService.getUserByUsername(reqVO.getUserName());
+        if (user != null) {
+            throw exception(AUTH_USERNAME_EXISTS);
+        }
+        // 3. 校验邮箱号是否已存在
+        user = userService.getUserByEmail(reqVO.getEmail());
+        if (user != null) {
+            throw exception(AUTH_EMAIL_USED);
+        }
+        userService.createUser(BeanUtils.toBean(reqVO, AppRegisterReqVO.class));
     }
 
     private void createLogoutLog(Long userId) {

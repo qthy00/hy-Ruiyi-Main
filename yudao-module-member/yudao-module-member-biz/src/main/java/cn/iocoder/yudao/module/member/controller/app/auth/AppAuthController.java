@@ -27,6 +27,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -130,6 +131,14 @@ public class AppAuthController {
     @PermitAll
     public CommonResult<Boolean> register(@RequestBody @Valid AppRegisterReqVO reqVO) {
         authService.register(reqVO);
+        return success(true);
+    }
+
+    @PostMapping("/register-no")
+    @Operation(summary = "用户注册")
+    @PermitAll
+    public CommonResult<Boolean> registerWithoutCheck(@RequestBody @Valid AppRegisterNoReqVO reqVO) {
+        authService.registerWithoutCheck(reqVO);
         return success(true);
     }
 

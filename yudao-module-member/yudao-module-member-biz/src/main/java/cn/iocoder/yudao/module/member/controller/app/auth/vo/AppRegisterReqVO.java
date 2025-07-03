@@ -43,4 +43,6 @@ public class AppRegisterReqVO {
     @Pattern(regexp = "^[0-9]+$", message = "手机验证码必须都是数字")
     private String code;
 
+    @Schema(description = "邮箱", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String email;
 }

@@ -11,6 +11,6 @@ public interface ErrorCodeConstants {
     // ========== 道具物品（方块大陆） 1_040_001_000 ==========
     ErrorCode GAMES_PROPS_NOT_EXISTS = new ErrorCode(1_040_001_001, "道具物品（方块大陆）记录不存在");
     ErrorCode GAMES_FORMULA_NOT_EXISTS = new ErrorCode(1_040_001_002, "合成公式（方块大陆）记录不存在");
-    ErrorCode GAMES_FORMULA_EXISTS = new ErrorCode(1_040_001_002, "该合成公式已不存在");
+    ErrorCode GAMES_FORMULA_EXISTS = new ErrorCode(1_040_001_002, "该合成公式已存在");
 
 }

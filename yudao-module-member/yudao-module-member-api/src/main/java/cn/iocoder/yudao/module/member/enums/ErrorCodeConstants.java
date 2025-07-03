@@ -21,6 +21,7 @@ public interface ErrorCodeConstants {
     ErrorCode AUTH_LOGIN_USER_DISABLED = new ErrorCode(1_004_003_001, "登录失败，账号被禁用");
     ErrorCode AUTH_SOCIAL_USER_NOT_FOUND = new ErrorCode(1_004_003_005, "登录失败，解析不到三方登录信息");
     ErrorCode AUTH_MOBILE_USED = new ErrorCode(1_004_003_007, "手机号已经被使用");
+    ErrorCode AUTH_EMAIL_USED = new ErrorCode(1_004_003_007, "该邮箱号已经被使用");
     ErrorCode AUTH_NOT_LOGIN = new ErrorCode(401, "用户未登陆");
     ErrorCode AUTH_MISSING_UUID = new ErrorCode(1_004_003_008, "uuid不能为空");
     ErrorCode AUTH_LOGIN_BAD_PASSWORD = new ErrorCode(1_004_003_009, "登录密码不正确");

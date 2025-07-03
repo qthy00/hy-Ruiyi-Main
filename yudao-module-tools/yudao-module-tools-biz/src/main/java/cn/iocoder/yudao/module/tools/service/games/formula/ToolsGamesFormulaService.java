@@ -48,7 +48,9 @@ public interface ToolsGamesFormulaService {
      */
     PageResult<ToolsGamesFormulaDO> getGamesFormulaPage(ToolsGamesFormulaPageReqVO pageReqVO);
 
-    List<ToolsGamesFormulaDO> getByUnorderedFields(Integer idA, Integer idB);
+    List<ToolsGamesFormulaDO> getByUnorderedFields(Integer idA, Integer idB, Long author);
 
-    List<ToolsGamesFormulaDO> getGamesFormulaListByResultId(Integer resultId);
+    List<ToolsGamesFormulaDO> getGamesFormulaListByResultId(Integer resultId, Long author);
+
+
 }

@@ -38,6 +38,14 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
         // 插入
         ToolsGamesFormulaDO gamesFormula = BeanUtils.toBean(createReqVO, ToolsGamesFormulaDO.class);
         validateUnique(createReqVO);
+        Integer propaId = createReqVO.getPropaId();
+        Integer propbId = createReqVO.getPropbId();
+
+        int minPropId = Math.min(propaId, propbId);
+        int maxPropId = Math.max(propaId, propbId);
+
+        gamesFormula.setPropaId(minPropId);
+        gamesFormula.setPropbId(maxPropId);
 
         gamesFormula.setIsExamine(1);
         gamesFormulaMapper.insert(gamesFormula);
@@ -74,7 +82,7 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
                                         .eq(ToolsGamesFormulaDO::getPropaId, idB)
                                         .eq(ToolsGamesFormulaDO::getPropbId, idA))
                         ));
-        if(!existing.isEmpty()){
+        if (!existing.isEmpty()) {
             throw exception(GAMES_FORMULA_EXISTS);
         }
     }
@@ -90,26 +98,41 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
     }
 
     @Override
-    public List<ToolsGamesFormulaDO> getByUnorderedFields(Integer idA, Integer idB) {
+    public List<ToolsGamesFormulaDO> getByUnorderedFields(Integer idA, Integer idB, Long author) {
+
         return gamesFormulaMapper.selectList(
                 new LambdaQueryWrapperX<ToolsGamesFormulaDO>()
-                        .and(wrapper -> wrapper
-                                .eq(ToolsGamesFormulaDO::getPropaId, idA)
-                                .eq(ToolsGamesFormulaDO::getPropbId, idB))
-                        .or(wrapper -> wrapper
-                                .eq(ToolsGamesFormulaDO::getPropaId, idB)
-                                .eq(ToolsGamesFormulaDO::getPropbId, idA))
-                        .orderByDesc(ToolsGamesFormulaDO::getPercentage)
+                        .and(w -> w
+                                .or(x -> x
+                                        .eq(ToolsGamesFormulaDO::getPropaId, idA)
+                                        .eq(ToolsGamesFormulaDO::getPropbId, idB))
+                                .or(x -> x
+                                        .eq(ToolsGamesFormulaDO::getPropaId, idB)
+                                        .eq(ToolsGamesFormulaDO::getPropbId, idA))
+                        )
+                        .and(w -> {
+                            w.or(x -> x.eq(ToolsGamesFormulaDO::getIsExamine, 0));
+                            if (author != null) {
+                                w.or(x -> x.eq(ToolsGamesFormulaDO::getAuthor, author.toString()));
+                            }
+                        })
         );
     }
 
     @Override
-    public List<ToolsGamesFormulaDO> getGamesFormulaListByResultId(Integer resultId) {
+    public List<ToolsGamesFormulaDO> getGamesFormulaListByResultId(Integer resultId, Long author) {
         return gamesFormulaMapper.selectList(
                 new LambdaQueryWrapperX<ToolsGamesFormulaDO>()
                         .eq(ToolsGamesFormulaDO::getResultId, resultId)
+                        .and(w -> {
+                                    w.or(x -> x.eq(ToolsGamesFormulaDO::getIsExamine, 0));
+                                    if (author != null) {
+                                        w.or(x -> x.eq(ToolsGamesFormulaDO::getAuthor, author.toString()));
+                                    }
+                                })
                         .orderByDesc(ToolsGamesFormulaDO::getPercentage)
         );
     }
+
 
 }

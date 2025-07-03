@@ -79,7 +79,7 @@ public class ToolsGamesPropsServiceImpl implements ToolsGamesPropsService {
                         .eqIfPresent(ToolsGamesPropsDO::getType, pageReqVO.getType())
                         .eqIfPresent(ToolsGamesPropsDO::getLevel, pageReqVO.getLevel())
                         .eqIfPresent(ToolsGamesPropsDO::getStatus, pageReqVO.getStatus())
-                        .orderByAsc(ToolsGamesPropsDO::getSort)
+                        .orderByAsc(ToolsGamesPropsDO::getColor, ToolsGamesPropsDO::getId)
         );
     }
 
