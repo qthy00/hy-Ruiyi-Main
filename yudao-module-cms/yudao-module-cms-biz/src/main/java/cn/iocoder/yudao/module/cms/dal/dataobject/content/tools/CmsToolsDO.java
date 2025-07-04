@@ -87,7 +87,7 @@ public class CmsToolsDO implements IBackupable<BCmsToolsDO> {
     /**
      * 使用次数
      */
-    private Integer usage_count;
+    private Long usageCount;
     /**
      * 路由路径
      */

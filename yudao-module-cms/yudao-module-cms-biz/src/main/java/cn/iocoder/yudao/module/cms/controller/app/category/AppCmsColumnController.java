@@ -4,7 +4,9 @@ import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsCateSpuReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnListReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsColumnRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsSpuRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -17,6 +19,7 @@ import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -51,9 +54,12 @@ public class AppCmsColumnController {
 
     @GetMapping("/list")
     @Operation(summary = "获得Cms栏目列表")
-    public CommonResult<List<AppCmsColumnRespVO>> getCmsCategoryList() {
-        List<CmsColumnDO> list = cmsColumnService.getEnableCategoryList();
-        list.sort(Comparator.comparing(CmsColumnDO::getMyOrder));
+    @PermitAll
+    public CommonResult<List<AppCmsColumnRespVO>> getCmsCategoryList(@Valid CmsColumnListReqVO listReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        listReqVO.setSiteId(siteId);
+        listReqVO.setVisibleFlag(true);
+        List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(listReqVO);
         return success(BeanUtils.toBean(list, AppCmsColumnRespVO.class));
     }
 

@@ -4,13 +4,16 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Update;
 import org.apache.poi.ss.formula.functions.T;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -39,6 +42,7 @@ public class ContentDynamicDataService {
     private final CmsContentService contentService;
     private final StringRedisTemplate stringRedisTemplate;
     private final RedissonClient redissonClient;
+    private final CmsToolsService toolsService;
 
     public void increaseFavoriteCount(Long contentId) {
         this.updateContentDynamicData(contentId, ContentDynamicDataVO.DynamicDataType.Favorite, true);
@@ -66,6 +70,10 @@ public class ContentDynamicDataService {
 
     public void increaseViewCount(Long contentId) {
         this.updateContentDynamicData(contentId, ContentDynamicDataVO.DynamicDataType.View, true);
+    }
+
+    public void increaseToolUsage(Long contentId) {
+        this.updateContentDynamicData(contentId, ContentDynamicDataVO.DynamicDataType.ToolUsage, true);
     }
 
     public List<Object> getMultiCacheMapValue(final String key, final Collection<String> hKeys) {
@@ -131,7 +139,14 @@ public class ContentDynamicDataService {
                 if (Objects.isNull(content)) {
                     return;
                 }
-                data = new ContentDynamicDataVO(content);
+
+                if(type.equals(ContentDynamicDataVO.DynamicDataType.ToolUsage)){
+                    CmsToolsDO toolsDO = this.toolsService.dao().getById(contentId);
+                    data = new ContentDynamicDataVO(content, toolsDO.getUsageCount());
+                }else{
+                    data = new ContentDynamicDataVO(content);
+                }
+
             }else{
                 data = JsonUtils.parseObject(json, new TypeReference<ContentDynamicDataVO>() {});
             }
@@ -161,6 +176,12 @@ public class ContentDynamicDataService {
                         .set(CmsContentDO::getViewCount, data.getViews())
                         .eq(CmsContentDO::getId, data.getContentId())
                         .update();
+
+                if(IdUtils.validate(data.getUsage())) {
+                    toolsService.dao().lambdaUpdate().set(CmsToolsDO::getUsageCount, data.getUsage())
+                            .eq(CmsToolsDO::getContentId, data.getContentId())
+                            .update();
+                }
             }
         });
     }

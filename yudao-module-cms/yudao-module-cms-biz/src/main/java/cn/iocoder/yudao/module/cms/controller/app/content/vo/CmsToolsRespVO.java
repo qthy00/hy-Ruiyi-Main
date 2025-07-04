@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.cms.controller.app.content.vo;
 
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentApiVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+
+import java.util.List;
 
 /**
  * @author Lilia
@@ -11,7 +13,16 @@ import lombok.Data;
  **/
 @Data
 @Schema(description = "用户 APP - 在线工具库 Response VO")
-public class CmsToolsRespVO extends ContentApiVO {
+public class CmsToolsRespVO {
+
+    @Schema(description = "工具ID")
+    private Long id;
+
+    @Schema(description = "分类ID")
+    private Long catalogId;
+
+    @Schema(description = "工具名")
+    private String name;
 
     @Schema(description = "工具编号")
     private Integer series;
@@ -49,7 +60,30 @@ public class CmsToolsRespVO extends ContentApiVO {
     @Schema(description = "图标")
     private String icon;
 
-    @Schema(description = "使用次数")
-    private Integer usage_count;
+    @Schema(description = "LOGO")
+    private String logo;
 
+    @Schema(description = "使用次数")
+    private Long usageCount;
+
+    @Schema(description = "本月使用次数")
+    private Long monthlyUsage;
+
+    @Schema(description = "TAG")
+    private List<CmsTagsRespVO> tags;
+
+    @Schema(description = "收藏数")
+    private Long favoriteCount;
+
+    @Schema(description = "浏览数")
+    private Long viewCount;
+
+    @Schema(description = "点赞数")
+    private Long likeCount;
+
+    @Schema(description = "评论数")
+    private Long commentCount;
+
+    @Schema(description = "标题")
+    private String title;
 }

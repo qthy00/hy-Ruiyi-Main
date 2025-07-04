@@ -76,7 +76,7 @@ public class ToolsVO extends ContentVO {
     /**
      * 使用次数
      */
-    private Integer usage_count;
+    private Long usageCount;
     /**
      * 路由路径
      */

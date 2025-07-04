@@ -29,6 +29,8 @@ public class ContentDynamicDataVO {
 
     private Boolean updated;
 
+    private Long usage;
+
     public ContentDynamicDataVO(CmsContentDO content) {
         this.contentId = content.getId();
         this.favorites = content.getFavoriteCount();
@@ -36,6 +38,17 @@ public class ContentDynamicDataVO {
         this.comments = content.getCommentCount();
         this.views = content.getViewCount();
         this.contributorId = content.getContributorId();
+
+    }
+
+    public ContentDynamicDataVO(CmsContentDO content, Long usage) {
+        this.contentId = content.getId();
+        this.favorites = content.getFavoriteCount();
+        this.likes = content.getLikeCount();
+        this.comments = content.getCommentCount();
+        this.views = content.getViewCount();
+        this.contributorId = content.getContributorId();
+        this.usage = usage == null ? 0L : usage;
     }
 
     public void increase(DynamicDataType type) {
@@ -44,6 +57,13 @@ public class ContentDynamicDataVO {
             case Like -> this.likes++;
             case Comment -> this.comments++;
             case View -> this.views++;
+            case ToolUsage -> {
+                if (this.usage == null) {
+                    this.usage = 1L;
+                } else {
+                    this.usage++;
+                }
+            }
         }
         this.updated = true;
     }
@@ -54,11 +74,12 @@ public class ContentDynamicDataVO {
             case Like -> this.likes--;
             case Comment -> this.comments--;
             case View -> this.views--;
+            case ToolUsage -> this.usage--;
         }
         this.updated = true;
     }
 
     public enum DynamicDataType {
-        Favorite, Like, Comment, View
+        Favorite, Like, Comment, View, ToolUsage
     }
 }

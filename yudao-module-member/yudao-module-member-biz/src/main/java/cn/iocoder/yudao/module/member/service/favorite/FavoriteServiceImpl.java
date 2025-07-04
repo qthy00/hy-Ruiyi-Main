@@ -104,10 +104,11 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
-    public List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Long offset, Integer limit) {
+    public List<FavoriteDO> getMemberFavorites(Long memberId, Long siteId, String dataType, Long offset, Integer limit) {
         LambdaQueryWrapperX<FavoriteDO> wrapper = new LambdaQueryWrapperX<FavoriteDO>()
                 .eq(FavoriteDO::getUserId, memberId)
                 .eq(FavoriteDO::getType, dataType)
+                .eq(FavoriteDO::getSiteId, siteId)
                 .ltIfPresent(FavoriteDO::getDataId, offset)
                 .orderByDesc(FavoriteDO::getDataId);
 

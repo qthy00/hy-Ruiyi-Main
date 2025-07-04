@@ -18,6 +18,8 @@ public class FavoriteSaveReqVO {
     @Schema(description = "会员ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "8695")
     private Long userId;
 
+    private Long siteId;
+
     @Schema(description = "收藏类型: 0 论坛帖子", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private String type;
 
@@ -27,5 +29,7 @@ public class FavoriteSaveReqVO {
 
     @Schema(description = "是否收藏")
     private Boolean isFavorite;
+
+
 
 }

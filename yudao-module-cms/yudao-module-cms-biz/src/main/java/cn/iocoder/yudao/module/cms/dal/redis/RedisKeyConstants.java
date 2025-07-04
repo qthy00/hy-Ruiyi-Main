@@ -101,4 +101,10 @@ public interface RedisKeyConstants {
     String CMS_CUSTOM_FORM_CAPTCHA_MONITOR = "cms:custom_form_captcha:%s";
 
 
+    /**
+     * 工具使用次数
+     * KEY 格式：cms:stat:tu:｛toolId｝:{yyyyMM}
+     * VALUE 数据格式
+     */
+    String CMS_TOOL_USAGE_MONITOR = "cms:stat:tu:%s:%s";
 }

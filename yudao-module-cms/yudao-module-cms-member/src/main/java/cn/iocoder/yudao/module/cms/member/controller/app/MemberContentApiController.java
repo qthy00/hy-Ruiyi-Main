@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
@@ -41,6 +42,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -124,8 +127,9 @@ public class MemberContentApiController {
             @PathVariable("uid") Long memberId,
             @RequestParam(required = false, defaultValue = "16") @Min(1) Integer limit,
             @RequestParam(required = false, defaultValue = "0") @Min(0) Long offset) {
+        Long siteId = ServletUtils.getCurrentSite();
         List<FavoriteDO> memberFavorites = this.memberFavoritesService
-                .getMemberFavorites(memberId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, offset, limit);
+                .getMemberFavorites(memberId, siteId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, offset, limit);
         List<Long> contentIds = memberFavorites.stream().map(FavoriteDO::getDataId).toList();
         List<FavoriteContentVO> contents = this.contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds)
                 .list().stream().map(FavoriteContentVO::newInstance).toList();
@@ -143,9 +147,10 @@ public class MemberContentApiController {
         Long memberId = getLoginUserId();
         reqVO.setUserId(memberId);
 
+        Long siteId = ServletUtils.getCurrentSite();
         // Step 1: 查询收藏记录
         List<FavoriteDO> memberFavorites = this.memberFavoritesService
-                .getMemberFavorites(memberId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, reqVO.getOffset(), null);
+                .getMemberFavorites(memberId, siteId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, reqVO.getOffset(), null);
 
         if (CollUtil.isEmpty(memberFavorites)) {
             return success(PageResult.empty());
@@ -206,6 +211,27 @@ public class MemberContentApiController {
         return success(new PageResult<>(contents, (long) contentIds.size()));
     }
 
+    /**
+     * 收藏内容列表
+     */
+    @GetMapping("/favorites/ids")
+    @Operation(summary = "收藏内容列表")
+    public CommonResult<List<Long>> getMemberFavoritesDataIds(@Valid MemberFavoritePageReqVO reqVO) {
+        Long memberId = getLoginUserId();
+        reqVO.setUserId(memberId);
+
+        Long siteId = ServletUtils.getCurrentSite();
+        // Step 1: 查询收藏记录
+        List<FavoriteDO> memberFavorites = this.memberFavoritesService
+                .getMemberFavorites(memberId, siteId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, reqVO.getOffset(), null);
+
+        if (CollUtil.isEmpty(memberFavorites)) {
+            return success(List.of());
+        }
+        List<Long> contentIds = memberFavorites.stream().map(FavoriteDO::getDataId).toList();
+        return success(contentIds);
+    }
+
 
 
 
@@ -213,7 +239,7 @@ public class MemberContentApiController {
      * 收藏内容
      */
     @GetMapping("/favorites")
-    @Operation(summary = "收藏内容")
+    @Operation(summary = "是否已收藏")
     @Parameter(name = "dataId", description = "编号", required = true, example = "1024")
     @Parameter(name = "type", description = "类型", required = true)
     public CommonResult<Boolean> getMemberFavoritesStatus(@RequestParam("dataId") Long dataId,
@@ -229,13 +255,15 @@ public class MemberContentApiController {
      * 收藏内容
      */
     @PostMapping("/favorites")
-    @Operation(summary = "收藏内容")
+    @Operation(summary = "内容的收藏或移除")
     public CommonResult<Boolean> memberFavorites(@Valid @RequestBody FavoriteSaveReqVO reqVO) {
         Long userId = getLoginUserId();
         if (!IdUtils.validate(userId)) {
             return error(404, "用户未登录");
         }
         reqVO.setUserId(userId);
+        Long siteId = ServletUtils.getCurrentSite();
+        reqVO.setSiteId(siteId);
         Boolean isFavorite = reqVO.getIsFavorite();
         if (isFavorite) {
             memberFavoritesService.createFavorite(reqVO);

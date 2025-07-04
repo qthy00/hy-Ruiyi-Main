@@ -74,17 +74,5 @@ public class AppCmsContentController {
 
 
 
-    @GetMapping("/test")
-    @Operation(summary = "测试")
-    public CommonResult<Boolean> test() {
-
-        AdminUserRespDTO user = adminUserApi.getUser(1L);
-        contentService.test(user);
-
-        return success(true);
-    }
-
-
-
 
 }

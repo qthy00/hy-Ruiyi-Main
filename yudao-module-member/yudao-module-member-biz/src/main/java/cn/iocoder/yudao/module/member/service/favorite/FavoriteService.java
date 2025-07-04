@@ -69,10 +69,11 @@ public interface FavoriteService {
      * 获取指定用户收藏内容列表
      *
      * @param memberId
+     * @param siteId
      * @param dataType
      * @param limit
      * @param offset
      * @return
      */
-    List<FavoriteDO> getMemberFavorites(Long memberId, String dataType, Long offset, Integer limit);
+    List<FavoriteDO> getMemberFavorites(Long memberId, Long siteId,  String dataType, Long offset, Integer limit);
 }

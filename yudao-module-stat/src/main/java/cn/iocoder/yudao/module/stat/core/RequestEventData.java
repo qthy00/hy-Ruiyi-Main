@@ -80,7 +80,7 @@ public class RequestEventData {
     public void fill(HttpServletRequest request) {
         this.setHost(request.getRemoteHost());
         this.setUri(request.getRequestURI());
-        this.setIp(ServletUtils.getClientIP(request));
+        this.setIp(ServletUtils.getClientIP());
         this.setAddress(IPUtils.getArea(this.getIp()).getName());
         this.setReferer(ServletUtils.getReferer(request));
         this.setLocale(StringUtils.substringBefore(ServletUtils.getAcceptLanguage(request), ","));

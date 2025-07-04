@@ -39,4 +39,7 @@ public class FavoriteDO extends BaseDO {
      */
     private Long dataId;
 
+
+    private Long siteId;
+
 }
