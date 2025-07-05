@@ -186,6 +186,7 @@ public class CmsTagWordServiceImpl implements CmsTagWordService {
 
     @Override
     public List<CmsTagWordDO> getTagWords(List<Long> tagIds) {
+        if(tagIds.isEmpty()) return List.of();
         return tagWordMapper.selectByIds(tagIds);
     }
 

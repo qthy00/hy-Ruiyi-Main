@@ -12,16 +12,21 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.TagQuestionVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.tools.ToolsVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.fixed.dict.QuestionCreateType;
 import cn.iocoder.yudao.module.cms.fixed.dict.QuestionType;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
+import cn.iocoder.yudao.module.cms.service.content.impl.ToolsContent;
+import cn.iocoder.yudao.module.cms.service.content.impl.ToolsContentType;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
+import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import cn.iocoder.yudao.module.member.controller.admin.favorite.vo.MemberFavoritePageReqVO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.ContentDynamicDataWithContributorVO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.ContributorVO;
@@ -38,6 +43,8 @@ import cn.iocoder.yudao.module.member.listener.event.BeforeMemberFavoriteEvent;
 import cn.iocoder.yudao.module.member.service.favorite.FavoriteService;
 import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -81,6 +88,8 @@ public class MemberContentApiController {
     private final ContentDynamicDataService contentDynamicDataService;
 
     private final CmsContentAssignMapper cmsContentAssignMapper;
+
+    private final CmsToolsService toolsService;
 
     /**
      * 内容动态数据，评论数、点赞数、收藏数、浏览数
@@ -129,15 +138,19 @@ public class MemberContentApiController {
     @GetMapping("/{uid}/favorites")
     @Operation(summary = "收藏内容列表")
     public CommonResult<PageResult<FavoriteContentVO>> getMemberFavorites(
-            @PathVariable("uid") Long memberId,
             @RequestParam(required = false, defaultValue = "16") @Min(1) Integer limit,
             @RequestParam(required = false, defaultValue = "0") @Min(0) Long offset) {
+        Long memberId = getLoginUserId();
         Long siteId = ServletUtils.getCurrentSite();
         List<FavoriteDO> memberFavorites = this.memberFavoritesService
                 .getMemberFavorites(memberId, siteId, CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE, offset, limit);
         List<Long> contentIds = memberFavorites.stream().map(FavoriteDO::getDataId).toList();
-        List<FavoriteContentVO> contents = this.contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds)
-                .list().stream().map(FavoriteContentVO::newInstance).toList();
+        List<FavoriteContentVO> contents = this.contentService.dao().lambdaQuery()
+                .in(CmsContentDO::getId, contentIds)
+                .list()
+                .stream()
+                .map(FavoriteContentVO::newInstance)
+                .toList();
 
         return success(new PageResult<>(contents, (long) contentIds.size()));
     }
@@ -210,6 +223,22 @@ public class MemberContentApiController {
             });
 
             return success(new PageResult<>(voList, questionPage.getTotal()));
+        }
+
+        if(ToolsContentType.ID.equals(reqVO.getContentType())){
+            List<Long> filteredContentIds = contents.stream().map(CmsContentDO::getId).toList();
+            LambdaQueryWrapper<CmsToolsDO> q = new LambdaQueryWrapper<CmsToolsDO>().in(CmsToolsDO::getContentId, filteredContentIds);
+            Page<CmsToolsDO> page = toolsService.dao().page(new Page<>(1, reqVO.getLimit(), false), q);
+
+            Map<Long, CmsContentDO> contentMap = contents
+                    .stream()
+                    .collect(Collectors.toMap(CmsContentDO::getId, c -> c));
+
+            List<ToolsVO> voList = page.getRecords()
+                    .stream()
+                    .map(t -> ToolsVO.newInstance(contentMap.get(t.getContentId()), t))
+                    .toList();
+            return success(new PageResult<>(voList, page.getTotal()));
         }
 
         // Step 6: 非题目内容，直接返回内容
