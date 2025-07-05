@@ -252,6 +252,16 @@ public class ContentVO implements InitByContent {
     private Map<String, Object> params;
 
     /**
+     * 收藏数
+     */
+    private Long favoriteCount;
+
+    /**
+     * 文章浏览数
+     */
+    private Long viewCount;
+
+    /**
      * 栏目归属
      */
     private List<CmsClassificationsRespVO> classifications;

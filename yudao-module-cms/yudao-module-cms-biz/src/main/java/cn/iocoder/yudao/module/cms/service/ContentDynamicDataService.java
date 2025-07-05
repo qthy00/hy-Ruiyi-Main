@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
@@ -38,7 +39,9 @@ public class ContentDynamicDataService {
      * 内容浏览次数缓存KEY
      */
     private static final String CONTENT_DYNAMIC_DATA_CACHE = "cms:content:dynamic";
-    private static final ConcurrentHashMap<Long, ContentDynamicDataVO> dynamicUpdates = new ConcurrentHashMap<>();
+    //private static final ConcurrentHashMap<Long, ContentDynamicDataVO> dynamicUpdates = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Long, ConcurrentHashMap<Long, ContentDynamicDataVO>> tenantDynamicUpdates = new ConcurrentHashMap<>();
+
     private final CmsContentService contentService;
     private final StringRedisTemplate stringRedisTemplate;
     private final RedissonClient redissonClient;
@@ -157,7 +160,11 @@ public class ContentDynamicDataService {
             }
 
             this.setCacheMapValue(CONTENT_DYNAMIC_DATA_CACHE, contentId.toString(), data);
-            dynamicUpdates.put(contentId, data);
+
+            Long tenantId = TenantContextHolder.getTenantId();
+            tenantDynamicUpdates
+                    .computeIfAbsent(tenantId, id -> new ConcurrentHashMap<>())
+                    .put(contentId, data);
         } finally {
             lock.unlock();
         }
@@ -167,8 +174,12 @@ public class ContentDynamicDataService {
      * 每5分钟更新记录的动态数据缓存到数据库
      */
     public void saveDynamicDataToDB() {
-        dynamicUpdates.keys().asIterator().forEachRemaining(contentId -> {
-            ContentDynamicDataVO data = dynamicUpdates.remove(contentId);
+        Long tenantId = TenantContextHolder.getTenantId();
+        ConcurrentHashMap<Long, ContentDynamicDataVO> updates = tenantDynamicUpdates.remove(tenantId);
+        if (updates == null || updates.isEmpty()) {
+            return;
+        }
+        updates.forEach((contentId, data) -> {
             if (data != null) {
                 this.contentService.dao().lambdaUpdate().set(CmsContentDO::getFavoriteCount, data.getFavorites())
                         .set(CmsContentDO::getLikeCount, data.getLikes())

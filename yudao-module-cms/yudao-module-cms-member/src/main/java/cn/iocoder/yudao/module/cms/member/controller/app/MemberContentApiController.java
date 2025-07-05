@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
@@ -32,6 +33,8 @@ import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.like.MemberLikeDO;
 import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
+import cn.iocoder.yudao.module.member.listener.event.AfterMemberCancelFavoriteEvent;
+import cn.iocoder.yudao.module.member.listener.event.BeforeMemberFavoriteEvent;
 import cn.iocoder.yudao.module.member.service.favorite.FavoriteService;
 import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
@@ -50,9 +53,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
 
 
 @Tag(name = "用户APP - 会员收藏内容API接口")
@@ -259,21 +264,44 @@ public class MemberContentApiController {
     public CommonResult<Boolean> memberFavorites(@Valid @RequestBody FavoriteSaveReqVO reqVO) {
         Long userId = getLoginUserId();
         if (!IdUtils.validate(userId)) {
-            return error(404, "用户未登录");
+            return error(401, "用户未登录");
         }
         reqVO.setUserId(userId);
+
         Long siteId = ServletUtils.getCurrentSite();
         reqVO.setSiteId(siteId);
+
         Boolean isFavorite = reqVO.getIsFavorite();
+
+        // 如果是内容类型，检查数据是否存在
+        if (CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE.equals(reqVO.getType())) {
+            CmsContentDO content = this.contentService.dao().getById(reqVO.getDataId());
+            if(Objects.isNull(content)){
+                throw exception(DATA_NOT_FOUND_BY_ID, "contentId", reqVO.getDataId());
+            }
+        }
+        // 执行收藏或取消收藏逻辑
         if (isFavorite) {
             memberFavoritesService.createFavorite(reqVO);
+            updateFavoriteCount(reqVO.getDataId(), reqVO.getType(), true);
         } else {
-            memberFavoritesService.deleteFavoriteByDataId(reqVO.getDataId(), reqVO.getType(), reqVO.getUserId());
+            memberFavoritesService.deleteFavoriteByDataId(reqVO.getDataId(), reqVO.getType(), userId);
+            updateFavoriteCount(reqVO.getDataId(), reqVO.getType(), false);
         }
         return success(true);
     }
 
-
+    // 提取公共方法，更新收藏数
+    private void updateFavoriteCount(Long dataId, String type, boolean increase) {
+        if (!CmsMemberConstants.MEMBER_FAVORITES_DATA_TYPE.equals(type)) {
+            return;
+        }
+        if (increase) {
+            contentDynamicDataService.increaseFavoriteCount(dataId);
+        } else {
+            contentDynamicDataService.decreaseFavoriteCount(dataId);
+        }
+    }
     /**
      * 点赞内容列表
      */

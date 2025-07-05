@@ -28,6 +28,7 @@ public class FavoriteSaveReqVO {
     private Long dataId;
 
     @Schema(description = "是否收藏")
+    @NotNull(message = "是否收藏不能为空")
     private Boolean isFavorite;
 
 
