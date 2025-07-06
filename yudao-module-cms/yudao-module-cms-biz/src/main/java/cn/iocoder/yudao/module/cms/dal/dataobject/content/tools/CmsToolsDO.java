@@ -100,7 +100,7 @@ public class CmsToolsDO implements IBackupable<BCmsToolsDO> {
     /**
      * 内容属性
      */
-    private Integer attributes;
+    private Integer attributesCopy;
 
 
     /**

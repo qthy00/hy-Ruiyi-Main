@@ -490,7 +490,7 @@ public class CmsContentController {
             toolsList.forEach(tool -> {
                 Integer newAttr = updatedAttributesMap.get(tool.getContentId());
                 if (newAttr != null) {
-                    tool.setAttributes(newAttr);
+                    tool.setAttributesCopy(newAttr);
                 }
             });
 
