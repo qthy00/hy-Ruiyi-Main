@@ -10,6 +10,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentEditorInitEvent;
@@ -87,6 +88,8 @@ public class CmsContentController {
 
     private final ApplicationContext applicationContext;
 
+    private final CmsContentAssignMapper contentAssignMapper;
+
 
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
     @Operation(summary = "内容编辑数据初始化")
@@ -96,6 +99,11 @@ public class CmsContentController {
                                                      @PathVariable("contentId") Long contentId) {
         Long userId = getLoginUserId();
         IContentType ct = ContentCoreUtils.getContentType(contentType);
+
+        if(IdUtils.validate(contentId) && !IdUtils.validate(catalogId)){
+            List<Long> categoryIds = contentAssignMapper.getCategoryIdsByContentId(contentId);
+            catalogId = categoryIds.getFirst();
+        }
         // 获取初始化数据
         ContentVO vo = ct.initEditor(catalogId, contentId);
         vo.setShowSubTitle(ShowContentSubTitlePreference.getValue(userId));

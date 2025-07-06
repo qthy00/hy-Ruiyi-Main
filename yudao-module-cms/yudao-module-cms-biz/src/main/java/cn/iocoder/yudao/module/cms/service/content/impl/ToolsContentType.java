@@ -144,6 +144,7 @@ public class ToolsContentType implements IContentType {
     private ToolsContent readFrom0(ToolsDTO dto) {
         // 内容基础信息
         CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
+        contentEntity.setSortFlag(Long.valueOf(dto.getSeries()));
         // 文章扩展信息
         CmsToolsDO extendEntity = new CmsToolsDO();
         if (ContentOpType.UPDATE.equals(dto.getOpType())) {

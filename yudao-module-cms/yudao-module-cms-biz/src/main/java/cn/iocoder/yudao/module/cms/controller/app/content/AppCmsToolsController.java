@@ -2,9 +2,11 @@ package cn.iocoder.yudao.module.cms.controller.app.content;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.tools.ToolsVO;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.vo.CmsToolsReqVO;
@@ -15,6 +17,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
 import cn.iocoder.yudao.module.cms.dal.redis.UsageCountMonitoredDAO;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.impl.ToolsContentType;
 import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import cn.iocoder.yudao.module.cms.service.words.CmsTagWordService;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -63,20 +66,27 @@ public class AppCmsToolsController {
         Long siteId = ServletUtils.getCurrentSite();
         pageReqVO.setSiteId(siteId);
         // 1. 获取分页数据
-        PageResult<CmsToolsDO> toolsResult = toolsService.getToolsPage(pageReqVO);
-        List<CmsToolsDO> toolsList = toolsResult.getList();
-        if (CollUtil.isEmpty(toolsList)) {
+        PageResult<CmsContentDO> contentPage = contentService.getContentPageByQuery(pageReqVO,
+                new LambdaQueryWrapperX<CmsContentDO>()
+                        .eq(CmsContentDO::getSiteId, siteId)
+                        .eq(CmsContentDO::getContentType, ToolsContentType.ID)
+                        .orderByDesc(CmsContentDO::getAttributes, CmsContentDO::getSortFlag)
+        );
+        List<CmsContentDO> contentList = contentPage.getList();
+        if (CollUtil.isEmpty(contentList)) {
             return success(PageResult.empty());
         }
+
+
         // 2. 批量获取内容信息
-        List<Long> contentIds = toolsList.stream()
-                .map(CmsToolsDO::getContentId)
+        List<Long> contentIds = contentList.stream()
+                .map(CmsContentDO::getId)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
 
-        List<CmsContentDO> contentList = contentService.dao().lambdaQuery()
-                .in(CmsContentDO::getId, contentIds)
+        List<CmsToolsDO> toolsList = toolsService.dao().lambdaQuery()
+                .in(CmsToolsDO::getContentId, contentIds)
                 .list();
 
         Map<Long, CmsContentDO> contentMap = contentList.stream()
@@ -119,7 +129,7 @@ public class AppCmsToolsController {
                 })
                 .filter(Objects::nonNull)
                 .toList();
-        return success(new PageResult<>(respList, toolsResult.getTotal()));
+        return success(new PageResult<>(respList, contentPage.getTotal()));
     }
 
 
@@ -140,4 +150,23 @@ public class AppCmsToolsController {
 
         return success(respVO);
     }
+
+
+    //@PermitAll
+    //@GetMapping("/test")
+    //public CommonResult<Boolean> getMyTest(){
+    //    List<CmsToolsDO> list = toolsService.dao().lambdaQuery().list();
+    //    List<Long> contentIds = list.stream().map(CmsToolsDO::getContentId).toList();
+    //    List<CmsContentDO> contents = contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds).list();
+    //
+    //    Map<Long, CmsToolsDO> toolsMap = list.stream().collect(Collectors.toMap(CmsToolsDO::getContentId, v -> v));
+    //
+    //    for (CmsContentDO content : contents){
+    //        CmsToolsDO tool = toolsMap.get(content.getId());
+    //        content.setSortFlag(Long.valueOf(tool.getSeries()));
+    //    }
+    //    contentService.dao().updateBatchById(contents);
+    //
+    //    return CommonResult.success(true);
+    //}
 }
