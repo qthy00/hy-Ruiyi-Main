@@ -46,4 +46,9 @@ public abstract class BackupBaseEntity<T> extends BaseNoDelDO implements IBackup
         this.backupRemark = remark;
     }
 
+    @Override
+    public void setBackupId(Long backupId){
+        this.backupId = backupId;
+    }
+
 }

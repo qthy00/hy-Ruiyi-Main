@@ -15,6 +15,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
 import cn.iocoder.yudao.module.cms.dal.redis.UsageCountMonitoredDAO;
+import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.impl.ToolsContentType;
@@ -101,7 +102,7 @@ public class AppCmsToolsController {
         List<CmsToolsRespVO> respList = toolsList.stream()
                 .map(tools -> {
                     CmsContentDO content = contentMap.get(tools.getContentId());
-                    if (content == null) {
+                    if (content == null || ContentStatus.OFFLINE.equals(content.getStatus())) {
                         return null;
                     }
                     CmsToolsRespVO vo = BeanUtils.toBean(tools, CmsToolsRespVO.class);

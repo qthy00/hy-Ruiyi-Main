@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.framework.mybatis.core.service;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupEntity;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
@@ -74,6 +75,7 @@ public class BackupServiceImpl<M extends BaseMapper<T>,
     public void backupBatch(List<T> entities, String backupRemark) {
         List<B> backupEntities = entities.stream().map(t -> {
             B backupEntity = t.toBackupEntity();
+            backupEntity.setBackupId(IdUtils.getSnowflakeId());
             backupEntity.setBackupRemark(backupRemark);
             return backupEntity;
         }).toList();

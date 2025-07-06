@@ -15,7 +15,7 @@ public interface IBackupEntity<T> {
 
     //Long getBackupId();
     //
-    //void setBackupId(Long backupId);
+    void setBackupId(Long backupId);
     //
     //String getBackupBy();
     //
