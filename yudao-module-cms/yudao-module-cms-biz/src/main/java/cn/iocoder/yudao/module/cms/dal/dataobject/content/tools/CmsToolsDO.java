@@ -96,6 +96,21 @@ public class CmsToolsDO implements IBackupable<BCmsToolsDO> {
      * 组件
      */
     private String component;
+
+    /**
+     * 内容属性
+     */
+    private Integer attributes;
+
+
+    /**
+     * 分类编号
+     */
+    @TableField(exist = false)
+    private Long categoryId;
+
+    @TableField(exist = false)
+    private String categoryName;
     /**
      * 历史版本
      */

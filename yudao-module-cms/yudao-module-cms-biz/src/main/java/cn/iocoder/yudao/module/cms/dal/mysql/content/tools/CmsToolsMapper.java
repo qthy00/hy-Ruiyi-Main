@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.controller.app.content.vo.CmsToolsReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -23,12 +24,15 @@ public interface CmsToolsMapper extends BaseMapperX<CmsToolsDO> {
 
     default PageResult<CmsToolsDO> selectPage(CmsToolsReqVO reqVO) {
         MPJLambdaWrapper<CmsToolsDO> query = new MPJLambdaWrapper<CmsToolsDO>()
+                .selectAll(CmsToolsDO.class)
                 .eqIfExists(CmsToolsDO::getSiteId, reqVO.getSiteId())
-                .orderByDesc(CmsToolsDO::getSeries);
+                .orderByDesc(CmsToolsDO::getAttributes, CmsToolsDO::getSeries);
 
+        query.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsToolsDO::getContentId)
+                .select(CmsContentAssignDO::getCategoryId, CmsContentAssignDO::getCategoryName);
         if(reqVO.getCategoryId() != null){
-            query.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsToolsDO::getContentId)
-                    .eq(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId());
+            query.eq(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId());
+
         }
         return selectPage(reqVO, query);
     }

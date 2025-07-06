@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuest
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
@@ -18,7 +19,9 @@ import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
+import cn.iocoder.yudao.module.cms.service.content.impl.ToolsContentType;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
+import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import cn.iocoder.yudao.module.cms.service.property.impl.ShortTitleLabelProperty;
 import cn.iocoder.yudao.module.cms.service.property.impl.SubTitleLabelProperty;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
@@ -41,8 +44,10 @@ import jakarta.validation.constraints.*;
 import jakarta.validation.*;
 import jakarta.servlet.http.*;
 
+import java.rmi.MarshalledObject;
 import java.util.*;
 import java.io.IOException;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -86,9 +91,13 @@ public class CmsContentController {
 
     private final CmsQuestionService questionService;
 
+    private final CmsToolsService toolsService;
+
     private final ApplicationContext applicationContext;
 
     private final CmsContentAssignMapper contentAssignMapper;
+
+
 
 
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
@@ -434,31 +443,63 @@ public class CmsContentController {
     @Operation(summary = "添加内容属性")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
     public CommonResult<Boolean> addContentsAttribute(@Valid @RequestBody OpContentReqVO reqVO) {
-        this.contentService.dao().listByIds(reqVO.getIds()).forEach(content -> {
-            int attributes = ContentAttribute.append(content.getAttributes(), ContentAttribute.bit(reqVO.getAttr()));
-            this.contentService.dao()
-                    .lambdaUpdate()
-                    .set(CmsContentDO::getAttributes, attributes)
-                    .eq(CmsContentDO::getId, content.getId())
-                    .update();
-        });
-        return success(true);
+        return updateContentAttributes(reqVO, ContentAttribute::append);
     }
 
-    @DeleteMapping("/attr")
+    @PostMapping("/attr-remove")
     @Operation(summary = "移除内容属性")
     @PreAuthorize("@ss.hasPermission('cms:content:update')")
     public CommonResult<Boolean> removeContentsAttribute(@Valid @RequestBody OpContentReqVO reqVO) {
-        this.contentService.dao().listByIds(reqVO.getIds()).forEach(content -> {
-            int attributes = ContentAttribute.remove(content.getAttributes(), ContentAttribute.bit(reqVO.getAttr()));
-            this.contentService.dao()
-                    .lambdaUpdate()
-                    .set(CmsContentDO::getAttributes, attributes)
+        return updateContentAttributes(reqVO, ContentAttribute::remove);
+    }
+
+    /**
+     * 通用的内容属性处理方法
+     */
+    private CommonResult<Boolean> updateContentAttributes(
+            OpContentReqVO reqVO,
+            BiFunction<Integer, Integer, Integer> attrOperator
+    ) {
+        var contentDao = contentService.dao();
+        List<CmsContentDO> contentList = contentDao.listByIds(reqVO.getIds());
+        if (CollUtil.isEmpty(contentList)) {
+            return success(true);
+        }
+
+        var toolsDao = toolsService.dao();
+        int attrBit = ContentAttribute.bit(reqVO.getAttr());
+        Map<Long, Integer> updatedAttributesMap = new HashMap<>();
+
+        for (CmsContentDO content : contentList) {
+            int newAttributes = attrOperator.apply(content.getAttributes(), attrBit);
+            contentDao.lambdaUpdate()
+                    .set(CmsContentDO::getAttributes, newAttributes)
                     .eq(CmsContentDO::getId, content.getId())
                     .update();
-        });
+
+            if (ToolsContentType.ID.equals(content.getContentType())) {
+                updatedAttributesMap.put(content.getId(), newAttributes);
+            }
+        }
+
+        if (!updatedAttributesMap.isEmpty()) {
+            List<CmsToolsDO> toolsList = toolsDao.lambdaQuery()
+                    .in(CmsToolsDO::getContentId, updatedAttributesMap.keySet())
+                    .list();
+
+            toolsList.forEach(tool -> {
+                Integer newAttr = updatedAttributesMap.get(tool.getContentId());
+                if (newAttr != null) {
+                    tool.setAttributes(newAttr);
+                }
+            });
+
+            toolsDao.updateBatchById(toolsList);
+        }
+
         return success(true);
     }
+
 
     @PostMapping("/lock/{contentId}")
     @Operation(summary = "锁定内容")

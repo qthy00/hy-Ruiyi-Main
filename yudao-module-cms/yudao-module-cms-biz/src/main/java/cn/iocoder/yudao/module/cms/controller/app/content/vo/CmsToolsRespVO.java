@@ -19,7 +19,10 @@ public class CmsToolsRespVO {
     private Long id;
 
     @Schema(description = "分类ID")
-    private Long catalogId;
+    private Long categoryId;
+
+    @Schema(description = "分类名")
+    private String categoryName;
 
     @Schema(description = "工具名")
     private String name;

@@ -66,27 +66,22 @@ public class AppCmsToolsController {
         Long siteId = ServletUtils.getCurrentSite();
         pageReqVO.setSiteId(siteId);
         // 1. 获取分页数据
-        PageResult<CmsContentDO> contentPage = contentService.getContentPageByQuery(pageReqVO,
-                new LambdaQueryWrapperX<CmsContentDO>()
-                        .eq(CmsContentDO::getSiteId, siteId)
-                        .eq(CmsContentDO::getContentType, ToolsContentType.ID)
-                        .orderByDesc(CmsContentDO::getAttributes, CmsContentDO::getSortFlag)
-        );
-        List<CmsContentDO> contentList = contentPage.getList();
-        if (CollUtil.isEmpty(contentList)) {
+        PageResult<CmsToolsDO> toolsPage = toolsService.getToolsPage(pageReqVO);
+        List<CmsToolsDO> toolsList = toolsPage.getList();
+        if (CollUtil.isEmpty(toolsList)) {
             return success(PageResult.empty());
         }
 
 
         // 2. 批量获取内容信息
-        List<Long> contentIds = contentList.stream()
-                .map(CmsContentDO::getId)
+        List<Long> contentIds = toolsList.stream()
+                .map(CmsToolsDO::getContentId)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
 
-        List<CmsToolsDO> toolsList = toolsService.dao().lambdaQuery()
-                .in(CmsToolsDO::getContentId, contentIds)
+        List<CmsContentDO> contentList = contentService.dao().lambdaQuery()
+                .in(CmsContentDO::getId, contentIds)
                 .list();
 
         Map<Long, CmsContentDO> contentMap = contentList.stream()
@@ -129,7 +124,7 @@ public class AppCmsToolsController {
                 })
                 .filter(Objects::nonNull)
                 .toList();
-        return success(new PageResult<>(respList, contentPage.getTotal()));
+        return success(new PageResult<>(respList, toolsPage.getTotal()));
     }
 
 
