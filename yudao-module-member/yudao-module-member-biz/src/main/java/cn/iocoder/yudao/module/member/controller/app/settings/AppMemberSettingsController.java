@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.member.controller.app.settings;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.member.controller.admin.settings.vo.MemberSettingsRespVO;
 import cn.iocoder.yudao.module.member.controller.admin.settings.vo.MemberSettingsSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.settings.MemberSettingsDO;
@@ -29,14 +30,17 @@ public class AppMemberSettingsController {
     @GetMapping
     @Operation(summary = "获得会员设置")
     public CommonResult<MemberSettingsRespVO> getSettings() {
-        MemberSettingsDO settings = settingsService.getSettingsByUserId(getLoginUserId());
+        Long siteId = ServletUtils.getCurrentSite();
+        MemberSettingsDO settings = settingsService.getSettingsByUserId(getLoginUserId(), siteId);
         return success(BeanUtils.toBean(settings, MemberSettingsRespVO.class));
     }
 
     @PostMapping
     @Operation(summary = "修改会员设置")
     public CommonResult<Boolean> saveSettings(@Valid @RequestBody MemberSettingsSaveReqVO reqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
         reqVO.setUserId(getLoginUserId());
+        reqVO.setSiteId(siteId);
         settingsService.updateSettings(reqVO);
         return success(true);
     }

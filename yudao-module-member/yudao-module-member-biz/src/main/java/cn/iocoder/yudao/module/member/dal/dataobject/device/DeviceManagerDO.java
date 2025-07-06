@@ -32,6 +32,7 @@ public class DeviceManagerDO extends BaseDO {
      * 所属用户ID
      */
     private Long userId;
+    private Long siteId;
     /**
      * 唯一设备标识
      */

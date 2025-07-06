@@ -41,7 +41,7 @@ public interface MemberSettingsService {
      * @return 会员设置配置
      */
     MemberSettingsDO getSettings(Long id);
-    MemberSettingsDO getSettingsByUserId(Long userId);
+    MemberSettingsDO getSettingsByUserId(Long userId, Long siteId);
     /**
      * 获得会员设置配置分页
      *

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.member.controller.app.securityScoreConfig;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.AppSecurityScoreRespVO;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.MemberSecurityInfo;
 import cn.iocoder.yudao.module.member.controller.app.securityScoreConfig.vo.RealNameRespVO;
@@ -46,6 +47,7 @@ public class AppSecurityScoreConfigController {
     @Operation(summary = "获取账户安全等级得分")
     public CommonResult<AppSecurityScoreRespVO> getSecurityScore() {
         Long userId = getLoginUserId();
+        Long siteId = ServletUtils.getCurrentSite();
         if (!IdUtils.validate(userId)) {
             return success(null);
         }
@@ -54,7 +56,7 @@ public class AppSecurityScoreConfigController {
             return success(null);
         }
 
-        MemberSettingsDO settings = memberSettingsService.getSettingsByUserId(userId);
+        MemberSettingsDO settings = memberSettingsService.getSettingsByUserId(userId, siteId);
 
         MemberSecurityInfo info = new MemberSecurityInfo();
         info.setUserId(userId);
@@ -62,9 +64,10 @@ public class AppSecurityScoreConfigController {
         info.setMobile(user.getMobile());
         info.setName(user.getName());
         info.setPassword(user.getPassword());
-        info.setDeviceManagement(settings.getDeviceManagement());
-        info.setSecurityNotify(settings.getSecurityNotify());
-        info.setTwoFactor(settings.getTwoFactor());
+        info.setDeviceManagement(settings.getDeviceManagement() != null && settings.getDeviceManagement());
+        info.setSecurityNotify(settings.getSecurityNotify()  != null && settings.getSecurityNotify());
+        info.setTwoFactor(settings.getTwoFactor() != null && settings.getTwoFactor());
+
 
         return success(scoreService.calculateDetailedSecurityScore(info));
     }

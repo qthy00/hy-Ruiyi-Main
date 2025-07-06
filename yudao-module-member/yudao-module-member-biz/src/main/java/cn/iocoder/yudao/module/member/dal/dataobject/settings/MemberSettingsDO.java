@@ -32,6 +32,7 @@ public class MemberSettingsDO extends BaseDO {
      * 用户ID
      */
     private Long userId;
+    private Long siteId;
     /**
      * 是否启用通知
      */

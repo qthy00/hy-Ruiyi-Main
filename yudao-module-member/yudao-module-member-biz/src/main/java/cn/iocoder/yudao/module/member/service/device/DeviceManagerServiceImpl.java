@@ -67,13 +67,15 @@ public class DeviceManagerServiceImpl implements DeviceManagerService {
 
     @Override
     public void recordDeviceInfo(Long userId) {
-        if (userId == null) {
+        Long siteId = ServletUtils.getCurrentSite();
+        if (IdUtils.validate(userId)) {
             return;
         }
-        MemberSettingsDO settings = settingsService.getSettingsByUserId(userId);
+        MemberSettingsDO settings = settingsService.getSettingsByUserId(userId, siteId);
         if (settings.getDeviceManagement() == null || !settings.getDeviceManagement()) {
             return;
         }
+
 
         String userAgent = ServletUtils.getUserAgent();
         String ip = ServletUtils.getClientIP();
@@ -83,8 +85,10 @@ public class DeviceManagerServiceImpl implements DeviceManagerService {
 
         if(deviceId == null) return;
 
-        DeviceManagerDO existing = deviceManagerMapper.selectOne(DeviceManagerDO::getDeviceId, deviceId,
-                DeviceManagerDO::getUserId, userId);
+        DeviceManagerDO existing = deviceManagerMapper.selectOne(
+                DeviceManagerDO::getDeviceId, deviceId,
+                DeviceManagerDO::getUserId, userId,
+                DeviceManagerDO::getSiteId, siteId);
 
         if (existing != null) {
             existing.setLoginTime(LocalDateTime.now());
@@ -113,9 +117,13 @@ public class DeviceManagerServiceImpl implements DeviceManagerService {
     }
 
     @Override
-    public DeviceManagerDO getCurrentDevice(Long userId, String deviceId) {
+    public DeviceManagerDO getCurrentDevice(Long userId, String deviceId, Long siteId) {
         if(deviceId == null || userId == null) return null;
-        return deviceManagerMapper.selectOne(DeviceManagerDO::getUserId, userId, DeviceManagerDO::getDeviceId, deviceId);
+        return deviceManagerMapper.selectOne(
+                DeviceManagerDO::getUserId, userId,
+                DeviceManagerDO::getDeviceId, deviceId,
+                DeviceManagerDO::getSiteId, siteId
+        );
     }
 
     @Override

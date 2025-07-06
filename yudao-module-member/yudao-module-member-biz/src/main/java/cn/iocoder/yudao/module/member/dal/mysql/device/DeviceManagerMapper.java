@@ -18,6 +18,7 @@ public interface DeviceManagerMapper extends BaseMapperX<DeviceManagerDO> {
     default PageResult<DeviceManagerDO> selectPage(DeviceManagerPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<DeviceManagerDO>()
                 .eqIfPresent(DeviceManagerDO::getUserId, reqVO.getUserId())
+                .eqIfPresent(DeviceManagerDO::getSiteId, reqVO.getSiteId())
                 .likeIfPresent(DeviceManagerDO::getUserAgent, reqVO.getUserAgent())
                 .likeIfPresent(DeviceManagerDO::getOs, reqVO.getOs())
                 .likeIfPresent(DeviceManagerDO::getBrowser, reqVO.getBrowser())

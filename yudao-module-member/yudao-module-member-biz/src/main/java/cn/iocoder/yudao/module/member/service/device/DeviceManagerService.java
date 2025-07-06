@@ -43,7 +43,7 @@ public interface DeviceManagerService {
 
     List<DeviceManagerDO> getDeviceByUserId(Long userId);
 
-    DeviceManagerDO getCurrentDevice(Long userId, String deviceId);
+    DeviceManagerDO getCurrentDevice(Long userId, String deviceId, Long siteId);
 
     void trustDevice(TrustDeviceRespVO reqVO);
 

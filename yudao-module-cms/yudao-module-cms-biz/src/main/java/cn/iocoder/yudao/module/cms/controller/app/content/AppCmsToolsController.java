@@ -100,7 +100,7 @@ public class AppCmsToolsController {
                         return null;
                     }
                     CmsToolsRespVO vo = BeanUtils.toBean(tools, CmsToolsRespVO.class);
-
+                    vo.setId(tools.getContentId());
                     vo.setLogo(CollUtil.getFirst(content.getImages()));
                     vo.setViewCount(content.getViewCount());
                     vo.setFavoriteCount(content.getFavoriteCount());

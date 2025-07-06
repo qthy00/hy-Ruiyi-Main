@@ -66,7 +66,10 @@ public class AppDeviceManagerController {
     public CommonResult<DeviceManagerRespVO> getCurrentDevice() {
         String deviceId = ServletUtils.getDeviceId();
         Long userId = getLoginUserId();
-        DeviceManagerDO currentDevice = deviceManagerService.getCurrentDevice(userId, deviceId);
+        Long siteId = ServletUtils.getCurrentSite();
+        DeviceManagerDO currentDevice = deviceManagerService.getCurrentDevice(userId, deviceId, siteId);
+        if(currentDevice == null) return success(null);
+
         DeviceManagerRespVO bean = BeanUtils.toBean(currentDevice, DeviceManagerRespVO.class);
         bean.setArea(IPUtils.getArea(bean.getIp()).getName());
         bean.setIcon(convertIcon(bean.getOs()));
@@ -82,9 +85,14 @@ public class AppDeviceManagerController {
         if (!IdUtils.validate(userId)) {
             return success(PageResult.empty());
         }
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
         pageReqVO.setUserId(userId);
         pageReqVO.setDeviceId(deviceId);
         PageResult<DeviceManagerDO> pageResult = deviceManagerService.getDeviceManagerPage(pageReqVO);
+        if (pageResult.getList().isEmpty()) {
+            return success(PageResult.empty());
+        }
         PageResult<DeviceManagerRespVO> result = BeanUtils.toBean(pageResult, DeviceManagerRespVO.class);
         List<DeviceManagerRespVO> list = result.getList();
         list.forEach(adv -> {

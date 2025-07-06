@@ -46,6 +46,7 @@ public class MemberSecurityInfo {
 
 
     public boolean isTwoFactorEnabled(){
+        if(twoFactor == null) return false;
         return twoFactor;
     }
 

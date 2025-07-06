@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.member.service.settings;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -41,7 +42,7 @@ public class MemberSettingsServiceImpl implements MemberSettingsService {
 
     @Override
     public void updateSettings(MemberSettingsSaveReqVO updateReqVO) {
-        MemberSettingsDO settingsDO = getSettingsByUserId(updateReqVO.getUserId());
+        MemberSettingsDO settingsDO = getSettingsByUserId(updateReqVO.getUserId(), updateReqVO.getSiteId());
         // 更新
         MemberSettingsDO updateObj = BeanUtils.toBean(updateReqVO, MemberSettingsDO.class);
         updateObj.setId(settingsDO.getId());
@@ -68,11 +69,16 @@ public class MemberSettingsServiceImpl implements MemberSettingsService {
     }
 
     @Override
-    public MemberSettingsDO getSettingsByUserId(Long userId) {
-        MemberSettingsDO settings = settingsMapper.selectOne(MemberSettingsDO::getUserId, userId);
+    public MemberSettingsDO getSettingsByUserId(Long userId, Long siteId) {
+        MemberSettingsDO settings = settingsMapper.selectOne(
+                new LambdaQueryWrapperX<MemberSettingsDO>()
+                .eq(MemberSettingsDO::getUserId, userId)
+                .eqIfPresent(MemberSettingsDO::getSiteId, siteId)
+        );
         if(settings == null){
             settings = new MemberSettingsDO();
             settings.setId(IdUtils.getSnowflakeId());
+            settings.setSiteId(siteId);
             settings.setUserId(userId);
             settings.setCreator(userId.toString());
             settings.setUpdater(userId.toString());

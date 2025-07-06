@@ -15,6 +15,8 @@ public class MemberSettingsSaveReqVO {
     @Schema(description = "用户ID", example = "24558")
     private Long userId;
 
+    private Long siteId;
+
     @Schema(description = "是否启用通知" )
     private Boolean enabled;
 
@@ -53,6 +55,9 @@ public class MemberSettingsSaveReqVO {
 
     @Schema(description = "是否开启设备管理" )
     private Boolean deviceManagement;
+
+    @Schema(description = "是否开启两步验证" )
+    private Boolean twoFactor;
 
     @Schema(description = "个人信息可见性" )
     private Map<String, Boolean> infoVisibility;

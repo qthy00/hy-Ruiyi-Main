@@ -36,6 +36,8 @@ public class DeviceManagerPageReqVO extends PageParam {
     @Schema(description = "是否信任设备")
     private Boolean trusted;
 
+    private Long siteId;
+
     @Schema(description = "最近登录时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] loginTime;
