@@ -147,7 +147,7 @@ public class AppSearchApiController {
 			c.setCommentCount(cdd.getComments());
 		});
 		// 记录搜索日志
-		this.logService.addSearchLog(CmsSearchConstant.generateSearchSource(siteId), query, ServletUtils.getRequest());
+		this.logService.addSearchLog(CmsSearchConstant.generateSearchSource(siteId), query);
 
 
 		return success(new PageResult<>(list, Objects.isNull(sr.hits().total()) ? 0 : sr.hits().total().value()));

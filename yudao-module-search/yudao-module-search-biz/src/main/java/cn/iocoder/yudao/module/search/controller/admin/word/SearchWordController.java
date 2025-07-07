@@ -7,7 +7,6 @@ import cn.iocoder.yudao.module.search.service.stat.SearchWordHourStatService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,23 +15,15 @@ import io.swagger.v3.oas.annotations.Operation;
 
 import jakarta.validation.constraints.*;
 import jakarta.validation.*;
-import jakarta.servlet.http.*;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.io.IOException;
 import java.util.stream.Collectors;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.search.controller.admin.word.vo.*;
 import cn.iocoder.yudao.module.search.dal.dataobject.word.SearchWordDO;

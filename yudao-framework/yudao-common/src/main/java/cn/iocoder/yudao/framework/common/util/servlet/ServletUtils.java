@@ -242,6 +242,16 @@ public class ServletUtils {
         return header;
     }
 
+
+    public static String getReferer() {
+        HttpServletRequest request = getRequest();
+        if (request == null) {
+            return null;
+        }
+        return getHeader(request, HEADER_REFERER);
+    }
+
+
     public static String getReferer(HttpServletRequest request) {
         return getHeader(request, HEADER_REFERER);
     }

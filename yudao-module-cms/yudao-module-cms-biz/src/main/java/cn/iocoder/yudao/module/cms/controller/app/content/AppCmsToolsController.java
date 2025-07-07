@@ -21,11 +21,13 @@ import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.impl.ToolsContentType;
 import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import cn.iocoder.yudao.module.cms.service.words.CmsTagWordService;
+import cn.iocoder.yudao.module.search.api.SearchLogApi;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -60,6 +62,8 @@ public class AppCmsToolsController {
     private final CmsTagWordService tagService;
 
     private final UsageCountMonitoredDAO usageCountMonitoredDAO;
+
+    private final SearchLogApi searchLogApi;
 
     @GetMapping("/page")
     @PermitAll
@@ -125,6 +129,12 @@ public class AppCmsToolsController {
                 })
                 .filter(Objects::nonNull)
                 .toList();
+
+        if("search".equals(pageReqVO.getQueryType()) && StringUtils.isNotBlank(pageReqVO.getName())){
+            // 记录搜索日志
+            this.searchLogApi.addSearchLog("cms:"+siteId, pageReqVO.getName());
+        }
+
         return success(new PageResult<>(respList, toolsPage.getTotal()));
     }
 

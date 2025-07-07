@@ -42,11 +42,10 @@ public class SearchLogServiceImpl implements SearchLogService {
     private final SearchWordHourStatService searchWordHourStatService;
 
     @Override
-    public void addSearchLog(String source, String query, HttpServletRequest request) {
-        final String userAgent = ServletUtils.getUserAgent(request);
+    public void addSearchLog(String source, String query) {
+        final String userAgent = ServletUtils.getUserAgent();
         final String ip = ServletUtils.getClientIP();
-        final String referer = ServletUtils.getReferer(request);
-        final LocalDateTime logTime = LocalDateTime.now();
+        final String referer = ServletUtils.getReferer();
         asyncTaskManager.execute(() -> {
             SearchLogDO sLog = new SearchLogDO();
             sLog.setId(IdUtils.getSnowflakeId());

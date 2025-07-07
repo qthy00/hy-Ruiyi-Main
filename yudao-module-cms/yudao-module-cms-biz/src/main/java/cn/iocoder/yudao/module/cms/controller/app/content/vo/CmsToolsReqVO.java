@@ -19,5 +19,12 @@ public class CmsToolsReqVO extends PageParam {
     @Schema(description = "分类ID")
     private Long categoryId;
 
+    @Schema(description = "工具名称")
+    private String name;
 
+    @Schema(description = "工具编号")
+    private Integer series;
+
+    @Schema(description = "查询类型")
+    private String queryType;
 }

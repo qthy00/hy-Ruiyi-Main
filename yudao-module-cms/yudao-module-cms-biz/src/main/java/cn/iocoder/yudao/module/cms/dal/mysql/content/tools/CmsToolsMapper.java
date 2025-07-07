@@ -26,6 +26,8 @@ public interface CmsToolsMapper extends BaseMapperX<CmsToolsDO> {
         MPJLambdaWrapper<CmsToolsDO> query = new MPJLambdaWrapper<CmsToolsDO>()
                 .selectAll(CmsToolsDO.class)
                 .eqIfExists(CmsToolsDO::getSiteId, reqVO.getSiteId())
+                .likeIfExists(CmsToolsDO::getName, reqVO.getName())
+                .eqIfExists(CmsToolsDO::getSeries, reqVO.getSeries())
                 .orderByDesc(CmsToolsDO::getAttributesCopy, CmsToolsDO::getSeries);
 
         query.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsToolsDO::getContentId)
