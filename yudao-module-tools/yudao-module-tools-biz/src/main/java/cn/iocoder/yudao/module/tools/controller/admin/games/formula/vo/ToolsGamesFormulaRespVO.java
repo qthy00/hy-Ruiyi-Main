@@ -18,15 +18,22 @@ public class ToolsGamesFormulaRespVO {
     @Schema(description = "道具1", requiredMode = Schema.RequiredMode.REQUIRED, example = "26383")
     @ExcelProperty("道具1")
     private Integer propaId;
+    private String propaName;
+    private String propaUrl;
+    private Integer propaColor;
 
     @Schema(description = "道具2", requiredMode = Schema.RequiredMode.REQUIRED, example = "15453")
     @ExcelProperty("道具2")
     private Integer propbId;
-
+    private String propbName;
+    private String propbUrl;
+    private Integer propbColor;
     @Schema(description = "合成结果", requiredMode = Schema.RequiredMode.REQUIRED, example = "6330")
     @ExcelProperty("合成结果")
     private Integer resultId;
-
+    private String resultName;
+    private String resultUrl;
+    private Integer resultColor;
     @Schema(description = "合成概率，1至100", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("合成概率，1至100")
     private Integer percentage;

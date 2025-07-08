@@ -135,5 +135,13 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
         );
     }
 
+    @Override
+    public void passed(Integer id) {
+        ToolsGamesFormulaDO gamesFormula = new ToolsGamesFormulaDO()
+                .setId( id)
+                .setIsExamine(0);
+        gamesFormulaMapper.updateById(gamesFormula);
+    }
+
 
 }

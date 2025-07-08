@@ -46,7 +46,7 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
                 wrapper.orderBy(true, order.getDirection() == Sort.Direction.ASC, func);
             }
         } else {
-            wrapper.orderByDesc(CmsContentDO::getTopFlag).orderByDesc(CmsContentDO::getSortFlag);
+            wrapper.orderByDesc(CmsContentDO::getTopFlag, CmsContentDO::getSortFlag,CmsContentDO::getId );
         }
 
         if(reqVO.getCatalogId() != null){

@@ -32,8 +32,4 @@ public class ToolsGamesFormulaPageReqVO extends PageParam {
     @Schema(description = "是否已审核，默认0未审核，用户提交未审核，则只有用户自己可以查询到。")
     private Integer isExamine;
 
-    @Schema(description = "创建时间")
-    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    private LocalDateTime[] createTime;
-
 }

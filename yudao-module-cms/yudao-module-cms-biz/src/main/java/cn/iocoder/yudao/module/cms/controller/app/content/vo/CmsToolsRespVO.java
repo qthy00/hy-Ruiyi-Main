@@ -4,6 +4,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -89,4 +90,7 @@ public class CmsToolsRespVO {
 
     @Schema(description = "标题")
     private String title;
+
+    @Schema(description = "最后更新时间")
+    private LocalDateTime updateTime;
 }

@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.tools.dal.dataobject.games.props.ToolsGamesPropsD
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 道具物品（方块大陆） Service 接口
@@ -53,4 +54,5 @@ public interface ToolsGamesPropsService {
     PageResult<ToolsGamesPropsDO> getGamesPropsPage(ToolsGamesPropsPageReqVO pageReqVO);
 
     List<ToolsGamesPropsDO> getGamesPropsList(@Valid ToolsGamesPropsPageReqVO pageReqVO);
+    List<ToolsGamesPropsDO> getGamesPropsList(@Valid Set<Integer> propIds);
 }

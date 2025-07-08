@@ -82,8 +82,13 @@ public class AppToolsGamesFormulaController {
         // 转换为 VO 并绑定作者昵称
         List<ToolsGamesFormulaRespVO> voList = BeanUtils.toBean(formulas, ToolsGamesFormulaRespVO.class);
         voList.forEach(item -> {
-            Long authorId = Long.valueOf(item.getAuthor());
-            MemberUserRespDTO member = userMap.get(authorId);
+            Long authorId = null;
+            try {
+                authorId = Long.valueOf(item.getAuthor());
+            } catch (NumberFormatException e) {
+                // 解析失败保持null
+            }
+            MemberUserRespDTO member = authorId != null ? userMap.get(authorId) : null;
             String authorName = (member != null) ?
                     Objects.toString(member.getNickname(), member.getUid()) : "未知作者";
             item.setAuthor(authorName);
@@ -113,8 +118,13 @@ public class AppToolsGamesFormulaController {
         // 转换为 VO 并绑定作者昵称
         List<ToolsGamesFormulaRespVO> voList = BeanUtils.toBean(formulas, ToolsGamesFormulaRespVO.class);
         voList.forEach(item -> {
-            Long authorId = Long.valueOf(item.getAuthor());
-            MemberUserRespDTO member = userMap.get(authorId);
+            Long authorId = null;
+            try {
+                authorId = Long.valueOf(item.getAuthor());
+            } catch (NumberFormatException e) {
+                // 解析失败保持null
+            }
+            MemberUserRespDTO member = authorId != null ? userMap.get(authorId) : null;
             String authorName = (member != null) ?
                     Objects.toString(member.getNickname(), member.getUid()) : "未知作者";
             item.setAuthor(authorName);

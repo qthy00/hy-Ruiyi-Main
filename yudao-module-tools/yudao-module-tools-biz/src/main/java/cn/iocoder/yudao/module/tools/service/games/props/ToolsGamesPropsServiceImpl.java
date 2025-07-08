@@ -13,6 +13,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.tools.dal.mysql.games.props.ToolsGamesPropsMapper;
 
 import java.util.List;
+import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.tools.enums.ErrorCodeConstants.*;
@@ -81,6 +82,11 @@ public class ToolsGamesPropsServiceImpl implements ToolsGamesPropsService {
                         .eqIfPresent(ToolsGamesPropsDO::getStatus, pageReqVO.getStatus())
                         .orderByAsc(ToolsGamesPropsDO::getColor, ToolsGamesPropsDO::getId)
         );
+    }
+
+    @Override
+    public List<ToolsGamesPropsDO> getGamesPropsList(Set<Integer> propIds) {
+        return gamesPropsMapper.selectList(ToolsGamesPropsDO::getId, propIds);
     }
 
 }

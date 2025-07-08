@@ -5,21 +5,21 @@ import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.TerminalEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
-import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
 import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
-import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import cn.iocoder.yudao.module.member.convert.auth.AuthConvert;
 import cn.iocoder.yudao.module.member.dal.dataobject.device.DeviceManagerDO;
+import cn.iocoder.yudao.module.member.dal.dataobject.settings.MemberSettingsDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import cn.iocoder.yudao.module.member.dal.redis.MemberLoginFailDAO;
 import cn.iocoder.yudao.module.member.dal.redis.MemberLoginIpDAO;
 import cn.iocoder.yudao.module.member.service.device.DeviceManagerService;
+import cn.iocoder.yudao.module.member.service.settings.MemberSettingsService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.system.api.logger.LoginLogApi;
 import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
@@ -50,15 +50,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.Resource;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static cn.hutool.core.util.RandomUtil.randomInt;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.framework.common.util.date.DateUtils.isToday;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCurrentSite;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
@@ -104,6 +102,9 @@ public class MemberAuthServiceImpl implements MemberAuthService {
 
     @Resource
     private UserRiskEventApi userRiskEventApi;
+
+    @Resource
+    private MemberSettingsService memberSettingsService;
 
 
     @Override
@@ -254,17 +255,22 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         memberLoginIpDAO.validateLoginIp(user.getId(), dto);
         // 检验登录失败次数
         memberLoginFailDAO.validateLoginFailure(user.getId(), dto);
-        // 异地登录识别
-        validateLoginRegion(dto, user.getLoginIp(), currentRegion);
-        // 多设备识别
-        validateLoginDevice(dto);
-        // 检验 User-Agent 是否可疑
-        if(ServletUtils.isSuspiciousUA(userAgent)){
-            dto.setRiskType(UserRiskTypeEnum.SUSPICIOUS_UA);
-            dto.setDescription("可疑 UA 登录尝试");
-            userRiskEventApi.recordRiskEvent(dto);
-        }
 
+        MemberSettingsDO settings = memberSettingsService.getSettingsByUserId(user.getId(), getCurrentSite());
+        if(settings.getDeviceManagement()){
+            // 多设备识别
+            validateLoginDevice(dto);
+        }
+        if(settings.getSecurityNotify()){
+            // 异地登录识别
+            validateLoginRegion(dto, user.getLoginIp(), currentRegion);
+            // 检验 User-Agent 是否可疑
+            if(ServletUtils.isSuspiciousUA(userAgent)){
+                dto.setRiskType(UserRiskTypeEnum.SUSPICIOUS_UA);
+                dto.setDescription("可疑 UA 登录尝试");
+                userRiskEventApi.recordRiskEvent(dto);
+            }
+        }
 
         if (!userService.isPasswordMatch(password, user.getPassword())) {
             // 登录失败，记录日志
@@ -310,6 +316,8 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         dto.setRiskType(UserRiskTypeEnum.RISKY_IP);
         dto.setDescription("异地登录");
         userRiskEventApi.recordRiskEvent(dto);
+
+
     }
 
     private UserRiskEventDTO createRecordDTO(Long userId, String ip, String userAgent) {

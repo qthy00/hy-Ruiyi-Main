@@ -230,12 +230,15 @@ public class CmsContentServiceImpl implements CmsContentService {
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
         PageResult<CmsContentDO> pageResult = contentMapper.selectPage(pageReqVO);
 
-        List<CmsContentDO> distinctList = pageResult.getList().stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.collectingAndThen(
-                        Collectors.toMap(CmsContentDO::getId, Function.identity(), (a, b) -> a),
-                        map -> new ArrayList<>(map.values())
-                ));
+        // 去重同时保留原顺序
+        Set<Long> seenIds = new HashSet<>();
+        List<CmsContentDO> distinctList = new ArrayList<>();
+
+        for (CmsContentDO content : pageResult.getList()) {
+            if (content != null && seenIds.add(content.getId())) {
+                distinctList.add(content);
+            }
+        }
         return new PageResult<>(distinctList, pageResult.getTotal());
     }
 

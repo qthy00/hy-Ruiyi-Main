@@ -150,7 +150,7 @@ public class AppCmsToolsController {
         CmsToolsDO extendEntity = this.toolsService.dao().getById(id);
         ToolsVO vo = ToolsVO.newInstance(content, extendEntity);
         CmsToolsRespVO respVO = BeanUtils.toBean(vo, CmsToolsRespVO.class);
-
+        respVO.setUpdateTime(content.getUpdateTime());
         Long usage = usageCountMonitoredDAO.getMonthlyUsage(id);
         respVO.setMonthlyUsage(usage);
 

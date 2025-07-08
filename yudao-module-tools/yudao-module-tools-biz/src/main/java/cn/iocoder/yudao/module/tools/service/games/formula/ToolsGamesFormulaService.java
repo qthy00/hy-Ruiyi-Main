@@ -53,4 +53,5 @@ public interface ToolsGamesFormulaService {
     List<ToolsGamesFormulaDO> getGamesFormulaListByResultId(Integer resultId, Long author);
 
 
+    void passed(Integer id);
 }

@@ -23,7 +23,6 @@ public interface ToolsGamesFormulaMapper extends BaseMapperX<ToolsGamesFormulaDO
                 .eqIfPresent(ToolsGamesFormulaDO::getPercentage, reqVO.getPercentage())
                 .eqIfPresent(ToolsGamesFormulaDO::getAuthor, reqVO.getAuthor())
                 .eqIfPresent(ToolsGamesFormulaDO::getIsExamine, reqVO.getIsExamine())
-                .betweenIfPresent(ToolsGamesFormulaDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(ToolsGamesFormulaDO::getId));
     }
 
