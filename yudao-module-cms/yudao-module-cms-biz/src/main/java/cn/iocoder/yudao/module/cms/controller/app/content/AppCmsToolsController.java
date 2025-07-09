@@ -2,11 +2,9 @@ package cn.iocoder.yudao.module.cms.controller.app.content;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.tools.ToolsVO;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.vo.CmsToolsReqVO;
@@ -18,7 +16,6 @@ import cn.iocoder.yudao.module.cms.dal.redis.UsageCountMonitoredDAO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.service.content.impl.ToolsContentType;
 import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import cn.iocoder.yudao.module.cms.service.words.CmsTagWordService;
 import cn.iocoder.yudao.module.search.api.SearchLogApi;
@@ -158,21 +155,22 @@ public class AppCmsToolsController {
     }
 
 
-    //@PermitAll
-    //@GetMapping("/test")
-    //public CommonResult<Boolean> getMyTest(){
-    //    List<CmsToolsDO> list = toolsService.dao().lambdaQuery().list();
-    //    List<Long> contentIds = list.stream().map(CmsToolsDO::getContentId).toList();
-    //    List<CmsContentDO> contents = contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds).list();
-    //
-    //    Map<Long, CmsToolsDO> toolsMap = list.stream().collect(Collectors.toMap(CmsToolsDO::getContentId, v -> v));
-    //
-    //    for (CmsContentDO content : contents){
-    //        CmsToolsDO tool = toolsMap.get(content.getId());
-    //        content.setSortFlag(Long.valueOf(tool.getSeries()));
-    //    }
-    //    contentService.dao().updateBatchById(contents);
-    //
-    //    return CommonResult.success(true);
-    //}
+    @PermitAll
+    @GetMapping("/test")
+    public CommonResult<Boolean> getMyTest(){
+        //List<CmsToolsDO> list = toolsService.dao().lambdaQuery().list();
+        //List<Long> contentIds = list.stream().map(CmsToolsDO::getContentId).toList();
+        //List<CmsContentDO> contents = contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds).list();
+        //
+        //Map<Long, CmsToolsDO> toolsMap = list.stream().collect(Collectors.toMap(CmsToolsDO::getContentId, v -> v));
+        //
+        //for (CmsContentDO content : contents){
+        //    CmsToolsDO tool = toolsMap.get(content.getId());
+        //    content.setSortFlag(Long.valueOf(tool.getSeries()));
+        //}
+        //contentService.dao().updateBatchById(contents);
+
+        //return error(401, "用户未登录");
+        return CommonResult.success(true);
+    }
 }

@@ -73,6 +73,11 @@ public class JsonUtils {
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(object);
     }
 
+    @SneakyThrows
+    public static void toJsonPrettyFile(File output,  Object object) {
+        objectMapper.writerWithDefaultPrettyPrinter().writeValue(output, object);
+    }
+
     public static <T> T parseObject(String text, Class<T> clazz) {
         if (StrUtil.isEmpty(text)) {
             return null;

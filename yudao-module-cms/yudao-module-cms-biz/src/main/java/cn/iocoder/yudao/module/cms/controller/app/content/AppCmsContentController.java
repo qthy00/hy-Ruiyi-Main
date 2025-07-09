@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
+import cn.iocoder.yudao.module.cms.service.content.tools.CmsMbtiService;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
@@ -33,6 +34,8 @@ public class AppCmsContentController {
     private final CmsContentService contentService;
 
     private final AdminUserApi adminUserApi;
+
+    private final CmsMbtiService mbtiService;
 
 
     @PostMapping
@@ -68,6 +71,16 @@ public class AppCmsContentController {
                                                     @RequestParam("id") Long id) {
 
         contentService.customDeleteContent(tableName, id);
+        return success(true);
+    }
+
+
+    @PostMapping("/test")
+    @Operation(summary = "测试")
+    @PermitAll
+    public CommonResult<Boolean> test() {
+
+        mbtiService.addQuestion();
         return success(true);
     }
 

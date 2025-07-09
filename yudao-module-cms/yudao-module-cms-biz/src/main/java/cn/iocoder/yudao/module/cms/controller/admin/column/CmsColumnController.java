@@ -28,7 +28,6 @@ import io.swagger.v3.oas.annotations.Parameters;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -484,8 +483,9 @@ public class CmsColumnController {
     @GetMapping("/test")
     @Operation(summary = "测试")
     public CommonResult<Boolean> test() {
-        cmsColumnService.test();
+        //cmsColumnService.test();
 
+        //return error(401, "用户未登录");
         return success(true);
     }
 }

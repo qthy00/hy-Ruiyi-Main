@@ -57,7 +57,6 @@ import java.util.Objects;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCurrentSite;
-import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
@@ -413,16 +412,6 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     public AppAuthLoginRespVO refreshToken(String refreshToken) {
         OAuth2AccessTokenRespDTO accessTokenDO = oauth2TokenApi.refreshAccessToken(refreshToken,
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT);
-
-        // 记录登录设备
-        deviceService.recordDeviceInfo(getLoginUserId());
-        if(ServletUtils.isSuspiciousUA()){
-            UserRiskEventDTO dto = createRecordDTO(getLoginUserId(), getClientIP(), ServletUtils.getUserAgent());
-            dto.setRiskType(UserRiskTypeEnum.SUSPICIOUS_UA);
-            dto.setDescription("可疑 UA 登录尝试");
-            userRiskEventApi.recordRiskEvent(dto);
-        }
-
         return AuthConvert.INSTANCE.convert(accessTokenDO, null, false);
     }
 
