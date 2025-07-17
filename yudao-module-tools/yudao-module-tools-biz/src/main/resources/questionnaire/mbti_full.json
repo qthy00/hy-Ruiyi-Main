@@ -1,0 +1,1802 @@
+[
+  {
+    "id": 1,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "友善的",
+    "optionB": "高效的",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 2,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "有能力的",
+    "optionB": "好心的",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 3,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "不寻常的",
+    "optionB": "惯常的",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 4,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "讲求实效的",
+    "optionB": "理论性的",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 5,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "陈述事实",
+    "optionB": "理解概念",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 6,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "实际的",
+    "optionB": "创新的",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 7,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "照字义的",
+    "optionB": "用比喻的",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 8,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "书写",
+    "optionB": "说话",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 9,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "热诚的",
+    "optionB": "安静的",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 10,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "聆听他人想法和观点",
+    "optionB": "参与活跃的对话和讨论",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 11,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "令人信服",
+    "optionB": "令人感动",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 12,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "性格坚强",
+    "optionB": "热心",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 13,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "安排有序的、有计划的",
+    "optionB": "灵活的、自由的",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 14,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "决断力强、坚持计划的",
+    "optionB": "适应性强、随意的",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 15,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "有秩序的",
+    "optionB": "随意的",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 16,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "有计划的",
+    "optionB": "无计划的",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 17,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "开诚布公",
+    "optionB": "注重隐私",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 18,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "安静的",
+    "optionB": "开朗的",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 19,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "现状",
+    "optionB": "观念",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 20,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "抽象的",
+    "optionB": "有根据的",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 21,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "想象的",
+    "optionB": "现实的",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 22,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "理论",
+    "optionB": "事实",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 23,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "温和",
+    "optionB": "严厉",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 24,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "富于同情心的",
+    "optionB": "合乎逻辑的",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 25,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "竞争",
+    "optionB": "合作",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 26,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "准时",
+    "optionB": "随意",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 27,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "平静的",
+    "optionB": "活泼的",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 28,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "讲究实际的",
+    "optionB": "富于想象的",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 29,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "已知的",
+    "optionB": "新颖的",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 30,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "可能性",
+    "optionB": "准确的",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 31,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "确定",
+    "optionB": "假设",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 32,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "聚会",
+    "optionB": "家里",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 33,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "爱交友的",
+    "optionB": "安静的",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 34,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "很少朋友",
+    "optionB": "很多朋友",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 35,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "公开，喜欢表达自己",
+    "optionB": "隐私，喜欢保留自己的想法",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 36,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "爱说话，喜欢社交",
+    "optionB": "含蓄，喜欢安静",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 37,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "喜欢社交、善于交际",
+    "optionB": "喜欢独处、超然冷静",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 38,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "温和、体贴",
+    "optionB": "严厉、果断",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 39,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "容易同意他人观点",
+    "optionB": "倾向于怀疑和质疑",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 40,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "仔细分析问题",
+    "optionB": "赞同他人的意见",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 41,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "公平的",
+    "optionB": "有爱心的",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 42,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "热情的",
+    "optionB": "客观的",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 43,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "结构化的、安排有序的",
+    "optionB": "开放性的、探索性的",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 44,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "喜欢按部就班，有条理地做事",
+    "optionB": "喜欢随性而为，跟随内心的感觉",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 45,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "灵活应变、不受约束的",
+    "optionB": "确定目标、有条理的",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 46,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "喜欢随性，享受自由自在的节奏",
+    "optionB": "喜欢按计划，有条理地进行",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 47,
+    "text": "你更喜欢怎样安排自己的时间？",
+    "dimension": "EI",
+    "optionA": "按照自己的感觉和节奏自由安排",
+    "optionB": "按照预定计划和时间表执行",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 48,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "灵感来临时行动的、自发的",
+    "optionB": "早有计划、预先安排的",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 49,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "JP",
+    "optionA": "冲动",
+    "optionB": "安排",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 50,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "不爱拘束，喜欢自由自在",
+    "optionB": "有计划性，喜欢按部就班",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 51,
+    "text": "你在公共场合演讲或展示时，是否会感到极度紧张和不适",
+    "dimension": "EI",
+    "optionA": "是，感到紧张",
+    "optionB": "否，比较自在",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 52,
+    "text": "你在参加聚会时，是否常常主动认识新朋友？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 53,
+    "text": "当你有了新想法时，你是否第一时间想与他人分享？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 54,
+    "text": "在一个陌生的环境中，你是否感到兴奋而不是紧张？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 55,
+    "text": "你在工作中是否更喜欢团队合作而不是单独作业？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 56,
+    "text": "你是否喜欢在社交媒体上频繁发布动态和照片？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 57,
+    "text": "当你感到压力时，你是否倾向于找朋友倾诉？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 58,
+    "text": "你是否喜欢参加社交活动，如派对或集会，而不是待在家里？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 59,
+    "text": "你是否经常主动发起与他人的聊天和讨论？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 60,
+    "text": "你在社交场合中是否更喜欢倾听而不是主动发言？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 61,
+    "text": "在陌生人面前讲话，你是否感到轻松而不是尴尬？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 62,
+    "text": "你是否更喜欢在人多的地方办公，如开放式办公室？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 63,
+    "text": "你是否喜欢在假期中去人多热闹的旅游景点？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 64,
+    "text": "你是否更喜欢讨论未来的可能性和愿景，而不是当下的实际情况？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 65,
+    "text": "在工作中，你是否更喜欢遵循已验证的程序和步骤，而不是尝试新方法？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 66,
+    "text": "你对无形的东西实在提不起兴趣",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 67,
+    "text": "在解决问题时，你是否更倾向于依靠灵感和直觉，而不是具体的事实和数据？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 68,
+    "text": "当你读一本书或看电影时，你是否更注重具体的情节和细节？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 69,
+    "text": "你是否喜欢研究抽象的理论和概念？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 70,
+    "text": "在计划一个项目时，你是否更倾向于详细列出所有步骤？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 71,
+    "text": "你是否更喜欢处理具体的、实际的问题",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 72,
+    "text": "当你回忆过去的事件时，你是否更关注事件的整体印象和意义，而不是具体的细节？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 73,
+    "text": "你在做决定时，是否更倾向于考虑长远的影响和潜在的结果，而不是眼前的现实和实用性？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 74,
+    "text": "你有一种刨根问底的习惯。不懂了就想办法弄懂，否则就一直有一种悬而未决的不适感。",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 75,
+    "text": "情感因素很难左右你的决定。",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 76,
+    "text": "大部分时候，你都能做到理智不被情感支配。",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 77,
+    "text": "你会时不时有一些感伤。",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 78,
+    "text": "你相信忠诚远比能力重要",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 79,
+    "text": "你喜欢在就事论事的氛围下工作，厌恶模糊的人际关系",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 80,
+    "text": "你习惯凡事刨根问底，持怀疑态度",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 81,
+    "text": "你常常主动赞美他人",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 82,
+    "text": "你能够在不和谐中专注于工作",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 83,
+    "text": "你是否喜欢在日常生活中保持井然有序，并制定详细的计划？",
+    "dimension": "JP",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 84,
+    "text": "当你面对一个新的项目或任务时，你是否倾向于立即制定一个行动计划？",
+    "dimension": "JP",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 85,
+    "text": "你是否更喜欢灵活地处理事情，随时根据情况调整计划？",
+    "dimension": "JP",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 86,
+    "text": "你是否在做决定时喜欢保留多个选择，并避免过早下结论？",
+    "dimension": "JP",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 87,
+    "text": "你是否喜欢在截止日期之前完成任务，而不是等到最后一刻？",
+    "dimension": "JP",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 88,
+    "text": "你觉得大部分人基本上是心怀善意的",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 89,
+    "text": "你不太关心别人是否受到不公正的待遇",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 90,
+    "text": "你时常觉得别人的痛苦与你无关",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 91,
+    "text": "在社交活动中，你更喜欢：",
+    "dimension": "EI",
+    "optionA": "成为聚会的中心，和很多人交谈",
+    "optionB": "和几位亲密朋友深入交流",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 92,
+    "text": "你不会为了你所在的群体利益而牺牲自己的利益",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 93,
+    "text": "在日常生活中，你是否更喜欢按照既定的时间表和计划行事",
+    "dimension": "JP",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 94,
+    "text": "你是否更喜欢设想未来的变化和进步，而不是专注于现在的稳定和安全？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 95,
+    "text": "你在学习新事物时，是否更倾向于寻找模式和关联，而不是逐步掌握每一个细节？",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 96,
+    "text": "是否常常在公共场所如咖啡馆、图书馆与陌生人交谈？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 97,
+    "text": "在一整天的工作或学习后，你是否更倾向于独自一人而不是与朋友或家人相聚？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 98,
+    "text": "你常常怀疑那些出乎意料的，对你过于友善的人的真实动机",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 99,
+    "text": "你总是把“是非善恶”作为处理问题的原则",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 100,
+    "text": "天气或环境的变化常会影响你的心情",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 101,
+    "text": "你愿意做一个社会科学家，而不愿意做一个机械工程师",
+    "dimension": "SN",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 102,
+    "text": "你善于控制你的表情",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 103,
+    "text": "你容易陷入情绪化不能自拔吗",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 104,
+    "text": "当你有空闲时间时，你是否更愿意外出活动而不是在家休息？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 105,
+    "text": "你是否喜欢与不同类型的人交朋友？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 106,
+    "text": "在课堂或会议中，你是否经常主动发言？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 107,
+    "text": "当你参加一个新活动或俱乐部时，你是否会等别人主动与你交谈？",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 108,
+    "text": "你是否觉得长时间的社交活动会让你感到精疲力尽",
+    "dimension": "EI",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 109,
+    "text": "你认为凡是无法用理智来解决的问题，有时就不得不靠权力处理",
+    "dimension": "TF",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 110,
+    "text": "你是否喜欢探索新的可能性，享受即兴而不是事先计划好的活动？",
+    "dimension": "",
+    "optionA": "是",
+    "optionB": "否",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 111,
+    "text": "与一大群人在一起时，你是更经常地",
+    "dimension": "EI",
+    "optionA": "介绍别人",
+    "optionB": "让别人介绍自己",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 112,
+    "text": "你常常会觉得一些聚会或者其他社交活动没有必要",
+    "dimension": "EI",
+    "optionA": "是的，不理解那些人为什么热衷于此",
+    "optionB": "不会，我就很喜欢热闹",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 113,
+    "text": "在聚会时，你是",
+    "dimension": "EI",
+    "optionA": "说很多的话",
+    "optionB": "主要听别人说话",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 114,
+    "text": "在你朋友中，你是",
+    "dimension": "EI",
+    "optionA": "最后一个得知正在发生的事情",
+    "optionB": "了解有关每个人的很多情况",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  },
+  {
+    "id": 115,
+    "text": "你通常是",
+    "dimension": "EI",
+    "optionA": "一个合群的人",
+    "optionB": "非常安静和内向的人",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 116,
+    "text": "当你与一群人在一起时，你通常愿意",
+    "dimension": "EI",
+    "optionA": "参加集体交谈",
+    "optionB": "单独与我熟悉的人交谈",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 117,
+    "text": "你发现在很多人的身边",
+    "dimension": "EI",
+    "optionA": "使我精力更加充沛",
+    "optionB": "经常耗费很多精力",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 118,
+    "text": "你是",
+    "dimension": "EI",
+    "optionA": "容易让人了解",
+    "optionB": "很难让人了解",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 119,
+    "text": "你能",
+    "dimension": "EI",
+    "optionA": "与几乎所有人随意交谈无论多长时间",
+    "optionB": "仅对某些人或在某些情况下才有很多的话要说",
+    "optionAValue": "E",
+    "optionBValue": "I"
+  },
+  {
+    "id": 120,
+    "text": "当你做菜时，你更喜欢：",
+    "dimension": "JP",
+    "optionA": "严格按照食谱的步骤和配方来做",
+    "optionB": "根据感觉和灵感自由发挥",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 121,
+    "text": "当你即将开始旅行时，你更喜欢：",
+    "dimension": "JP",
+    "optionA": "随心所欲，走到哪里算哪里",
+    "optionB": "详细安排每天的行程和活动",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 122,
+    "text": "当你处理问题时，你更倾向于：",
+    "dimension": "SN",
+    "optionA": "设想各种可能性和创新的方法",
+    "optionB": "依靠过去的经验和事实",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 123,
+    "text": "你更喜欢的工作环境是：",
+    "dimension": "SN",
+    "optionA": "充满变化和挑战性，需要创造力的",
+    "optionB": "稳定且有明确指示和步骤的",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 124,
+    "text": "在整理房间时，你更注重：",
+    "dimension": "JP",
+    "optionA": "每件物品都有固定的位置并保持整洁",
+    "optionB": "布置出独特的氛围和风格",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 125,
+    "text": "当你听到一个新想法时，你的第一反应是：",
+    "dimension": "SN",
+    "optionA": "思考其潜在的可能性和未来的影响",
+    "optionB": "评估其实际的可行性和实施步骤",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 126,
+    "text": "在看电影时，你更享受：",
+    "dimension": "SN",
+    "optionA": "电影的象征意义和哲学思考",
+    "optionB": "电影讲述的故事",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 127,
+    "text": "当你在上班或上学的路上时，你更喜欢：",
+    "dimension": "SN",
+    "optionA": "选择一条熟悉且效率高的路线",
+    "optionB": "尝试不同的路线，探索新的风景",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 128,
+    "text": "当你买新家具时，你更在意：",
+    "dimension": "SN",
+    "optionA": "实用性和质量",
+    "optionB": "独特的设计和创意",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 129,
+    "text": "以下哪一种特征是更高的赞扬",
+    "dimension": "TF",
+    "optionA": "有能力的",
+    "optionB": "富有同情心的",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 130,
+    "text": "当你在工作中遇到冲突时，你更倾向于",
+    "dimension": "TF",
+    "optionA": "逻辑分析问题并找到解决方案",
+    "optionB": "关注各方的感受并寻求和谐",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 131,
+    "text": "你是倾向于",
+    "dimension": "SN",
+    "optionA": "重视情感超过重视逻辑",
+    "optionB": "重视逻辑超过重视情感",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 132,
+    "text": "当你需要做出重要决定时，你更依赖",
+    "dimension": "TF",
+    "optionA": "客观事实和逻辑推理",
+    "optionB": "你的情感和他人的感受",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 133,
+    "text": "你是更经常",
+    "dimension": "TF",
+    "optionA": "让自己的情感主导理智",
+    "optionB": "让自己的理智主导情感",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 134,
+    "text": "你更注意",
+    "dimension": "TF",
+    "optionA": "人的感情",
+    "optionB": "人的权利",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 135,
+    "text": "你愿意在以下哪一种性格的老板（或老师）手下工作",
+    "dimension": "TF",
+    "optionA": "脾气很好但是经常不一致",
+    "optionB": "说话尖刻但逻辑总是很强",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 136,
+    "text": "你认为讽刺",
+    "dimension": "TF",
+    "optionA": "如果会伤害人的感情则永远不应使用",
+    "optionB": "非常有效的表达方式，因此不应当放弃",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 137,
+    "text": "当你不同意别人刚刚说的话时，你通常是",
+    "dimension": "TF",
+    "optionA": "不发表意见",
+    "optionB": "提出争论",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 138,
+    "text": "在处理朋友的烦恼时，你更倾向于",
+    "dimension": "TF",
+    "optionA": "提供实际的建议和解决方案",
+    "optionB": "表示同情和情感支持",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 139,
+    "text": "在作出决定时，以下哪一种做法对你更重要",
+    "dimension": "TF",
+    "optionA": "权衡事实",
+    "optionB": "考虑人们的感觉和意见",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 140,
+    "text": "你希望别人如何指出你的不足？",
+    "dimension": "TF",
+    "optionA": "直接且具体的意见，以便改进",
+    "optionB": "友好且鼓励的意见，避免伤害感情",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 141,
+    "text": "在团队讨论中，你更注重：",
+    "dimension": "TF",
+    "optionA": "逻辑和有效性",
+    "optionB": "团队成员的感受和情绪",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 142,
+    "text": "你认为被称为以下哪一种人对你是一种高度的赞扬",
+    "dimension": "TF",
+    "optionA": "真诚的人",
+    "optionB": "一贯理智的人",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 143,
+    "text": "当你评估一项提案时，你更关注",
+    "dimension": "TF",
+    "optionA": "其合理性和可行性",
+    "optionB": "它对人们的影响和价值观",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 144,
+    "text": "你在做很多事情时愿意采用以下哪一种方法",
+    "dimension": "JP",
+    "optionA": "不假思索地去做",
+    "optionB": "按照计划去完成",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 145,
+    "text": "在你的日常工作中，你是",
+    "dimension": "JP",
+    "optionA": "享受争分夺秒的那种紧迫感",
+    "optionB": "通常做好工作计划，以免在压力下工作",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 146,
+    "text": "你通常愿意",
+    "dimension": "JP",
+    "optionA": "提前作出社交安排",
+    "optionB": "不假思索随意去做",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 147,
+    "text": "在规划旅行时，你愿意",
+    "dimension": "JP",
+    "optionA": "大多数时间做自己当天喜爱做的事",
+    "optionB": "事先知道大多数当天我将要做的事情",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 148,
+    "text": "在大多数情况下，你是愿意",
+    "dimension": "JP",
+    "optionA": "顺其自然",
+    "optionB": "按照计划行事",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 149,
+    "text": "当你用完某个具体的工具、设备、参考书之类的物品后，你通常是",
+    "dimension": "JP",
+    "optionA": "立即放回原处",
+    "optionB": "放在一边直到主要工作完成后",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 150,
+    "text": "你愿意",
+    "dimension": "JP",
+    "optionA": "等待观望会发生什么情况，然后再制定计划",
+    "optionB": "早早制定计划",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 151,
+    "text": "当事前安排你将在某个时间做某件事，你会认为",
+    "dimension": "JP",
+    "optionA": "能够事前作出相应的安排很好",
+    "optionB": "受到的束缚使我感到有点不愉快",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 152,
+    "text": "你认为自己是",
+    "dimension": "JP",
+    "optionA": "更加自发性的人",
+    "optionB": "更加有组织计划性的人",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 153,
+    "text": "当你需要完成一项特殊的任务时，你是愿意",
+    "dimension": "JP",
+    "optionA": "在开始之前仔细地规划",
+    "optionB": "边做边了解需要做的事情",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 154,
+    "text": "当你要外出一整天，你愿意",
+    "dimension": "JP",
+    "optionA": "计划好要做的事情和时间",
+    "optionB": "去了再说",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 155,
+    "text": "你认为按照计划办事",
+    "dimension": "JP",
+    "optionA": "有时是有必要的，但通常不受欢迎",
+    "optionB": "大多数时间都有帮助和受欢迎",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 156,
+    "text": "遵守日程安排",
+    "dimension": "JP",
+    "optionA": "受到我的欢迎",
+    "optionB": "对我产生限制",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 157,
+    "text": "总体而言，在完成一项重大任务时，你通常是",
+    "dimension": "JP",
+    "optionA": "边做边发现需要做的事",
+    "optionB": "从一开始就将所需完成的任务分成不同的步骤",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 158,
+    "text": "你希望按照以下哪一种方法做大多数的事情",
+    "dimension": "JP",
+    "optionA": "按照当日的感觉",
+    "optionB": "按照固定的计划",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 159,
+    "text": "你是",
+    "dimension": "JP",
+    "optionA": "愿意在最后一刻完成任务",
+    "optionB": "认为在最后一刻完成任务使我感到不安",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 160,
+    "text": "你在以下哪一种情况下能够表现出你的最佳能力",
+    "dimension": "JP",
+    "optionA": "在处理意外情况时",
+    "optionB": "在执行仔细规划的计划时",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 161,
+    "text": "人们更经常地将你描述为",
+    "dimension": "JP",
+    "optionA": "拖拉的人",
+    "optionB": "过于急躁的人",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 162,
+    "text": "当你整理家务时，你更倾向于",
+    "dimension": "JP",
+    "optionA": "随意挑选要做的事情，灵活应对",
+    "optionB": "按照预先计划的顺序一步步完成",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 163,
+    "text": "当你开始着手一项需在一周后完成的大项目时，你是",
+    "dimension": "JP",
+    "optionA": "花时间列出需要完成的不同任务以及完成这些任务的顺序",
+    "optionB": "立即开始干",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 164,
+    "text": "以下哪一种对人的评价是更高的赞扬",
+    "dimension": "SN",
+    "optionA": "有远见",
+    "optionB": "具有常识",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 165,
+    "text": "你认为以下哪一种情况更重要",
+    "dimension": "SN",
+    "optionA": "能够看到某种情况中的可能性",
+    "optionB": "能够根据实际情况进行调整",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 166,
+    "text": "你通常偏好以下哪一种课程",
+    "dimension": "SN",
+    "optionA": "讲授概念和原则的课程",
+    "optionB": "讲授事实和数字的课程",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 167,
+    "text": "你对以下哪一种人更感兴趣",
+    "dimension": "SN",
+    "optionA": "思维敏捷、有才气的人",
+    "optionB": "具有很多常识的实际的人",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 168,
+    "text": "在学习新技能时，你更喜欢：",
+    "dimension": "SN",
+    "optionA": " 理解背后的理论和概念",
+    "optionB": "通过具体的例子和实践来学习",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 169,
+    "text": "在描述你的理想家时，你更关注：",
+    "dimension": "SN",
+    "optionA": "家所带来的感觉和氛围",
+    "optionB": "房间的布局和功能",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 170,
+    "text": "在参加聚会时，你更喜欢：",
+    "dimension": "SN",
+    "optionA": "和大家聊些实际的生活琐事",
+    "optionB": "讨论一些有趣的想法和未来的可能性",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 171,
+    "text": "参加会议时，你更喜欢：",
+    "dimension": "SN",
+    "optionA": "探讨大方向和战略目标",
+    "optionB": "讨论具体的细节和执行计划",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 172,
+    "text": "在处理日常任务时，你更喜欢",
+    "dimension": "JP",
+    "optionA": "按照预先设定的清单逐步完成",
+    "optionB": "根据当下的优先级和灵感调整顺序",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 173,
+    "text": "选择你较喜欢的业余爱好",
+    "dimension": "SN",
+    "optionA": "搞一些小刺绣、小雕塑",
+    "optionB": "搞一些小发明",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 174,
+    "text": "当你做决定时，你更依赖：",
+    "dimension": "SN",
+    "optionA": "直觉和未来的可能性",
+    "optionB": "已知的事实和数据",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 175,
+    "text": "当你买衣服时，你更在意：",
+    "dimension": "SN",
+    "optionA": "舒适度和耐用性",
+    "optionB": "独特的设计和时尚感",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 176,
+    "text": "在看展览或博物馆时，你更喜欢：",
+    "dimension": "SN",
+    "optionA": "了解展品的具体历史和背景",
+    "optionB": "思考展品传达的象征意义和背后的故事",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 177,
+    "text": "你更难适应以下哪一种情况",
+    "dimension": "JP",
+    "optionA": "常规",
+    "optionB": "不断的变化",
+    "optionAValue": "P",
+    "optionBValue": "J"
+  },
+  {
+    "id": 178,
+    "text": "你通常与哪一种人相处得更好",
+    "dimension": "SN",
+    "optionA": "富于想象力的人",
+    "optionB": "现实的人",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 179,
+    "text": "在朋友的生日派对上，你更愿意：",
+    "dimension": "SN",
+    "optionA": "准备一个实用且需要的礼物",
+    "optionB": "创意十足且个性化的礼物",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 180,
+    "text": "你愿意被视为",
+    "dimension": "SN",
+    "optionA": "实际的人",
+    "optionB": "有创造才能的人",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 181,
+    "text": "在看新闻时，你更关注：",
+    "dimension": "SN",
+    "optionA": "背后的趋势和意义",
+    "optionB": "事件本身",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 182,
+    "text": "当你计划一场活动时，你更注重：",
+    "dimension": "SN",
+    "optionA": "活动的整体氛围和创新元素",
+    "optionB": "每个细节的安排和准备",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 183,
+    "text": "你是愿意",
+    "dimension": "SN",
+    "optionA": "支持现有的好的做事方法",
+    "optionB": "分析依然存在的错误并处理尚未解决的问题",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 184,
+    "text": "你更喜欢哪种类型的书籍：",
+    "dimension": "SN",
+    "optionA": "科幻小说和幻想文学",
+    "optionB": "纪实文学和传记",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 185,
+    "text": "当你遇到陌生人时，你更关注：",
+    "dimension": "SN",
+    "optionA": "他们的外表和行为举止",
+    "optionB": "他们的想法和潜在的故事",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 186,
+    "text": "你更崇拜以下哪一种人",
+    "dimension": "SN",
+    "optionA": "非常传统化、从不使自己引人注目的人",
+    "optionB": "非常独特和个人化、不会考虑是否引人注目的人",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 187,
+    "text": "你愿意以下哪一种人成为你的朋友",
+    "dimension": "SN",
+    "optionA": "始终会有新的想法的人",
+    "optionB": "十分务实的人",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 188,
+    "text": "在阅读消遣读物时，你是",
+    "dimension": "SN",
+    "optionA": "喜爱独特或新颖的表达方法",
+    "optionB": "喜爱作者确切地表达自己的思想",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 189,
+    "text": "在从事很多其他人做的事情时，你更愿意",
+    "dimension": "SN",
+    "optionA": "按照普遍接受的方法去做",
+    "optionB": "自己发明一种新方法",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 190,
+    "text": "在你的生活方式中，你愿意",
+    "dimension": "SN",
+    "optionA": "具有独创性",
+    "optionB": "遵循常规",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 191,
+    "text": "当你回忆过去时，你更容易记住：",
+    "dimension": "SN",
+    "optionA": "那些事件带来的感觉和启发",
+    "optionB": "具体的细节和事件",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 192,
+    "text": "在工作中，你更擅长：",
+    "dimension": "SN",
+    "optionA": "处理日常事务和维护稳定",
+    "optionB": "设定长期目标和发展战略",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 193,
+    "text": "当你遇到一个问题时，你更倾向于：",
+    "dimension": "SN",
+    "optionA": "想出新的方法和创意去解决",
+    "optionB": "查找现有的解决方案和案例",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 194,
+    "text": "在选择假期目的地时，你更倾向于：",
+    "dimension": "SN",
+    "optionA": "选择一个你熟悉并且一直想去的地方",
+    "optionB": "选择一个全新的、充满未知的地方",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 195,
+    "text": "在与朋友聊天时，你更喜欢讨论：",
+    "dimension": "SN",
+    "optionA": "理论、概念和未来的可能性",
+    "optionB": "生活中的实际事件和经历",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 196,
+    "text": "在工作或学习时，你更倾向于：",
+    "dimension": "SN",
+    "optionA": "思考这些任务如何与更大的目标或未来计划相关联",
+    "optionB": "关注当前手头的任务并逐步完成",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 197,
+    "text": "当你记笔记时，你更喜欢：",
+    "dimension": "SN",
+    "optionA": "详细记录所有的要点和事实",
+    "optionB": "记下自己的想法和灵感",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 198,
+    "text": "当你在家度过一个悠闲的下午时，你更愿意：",
+    "dimension": "SN",
+    "optionA": "进行一些日常的家务或小修小补",
+    "optionB": "读一本能激发思考的书或进行一项创造性的活动",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 199,
+    "text": "你认为常规是",
+    "dimension": "JP",
+    "optionA": "一种预防错误的理想方法",
+    "optionB": "还不如犯错误",
+    "optionAValue": "J",
+    "optionBValue": "P"
+  },
+  {
+    "id": 200,
+    "text": "如果你是老师，你愿意教授",
+    "dimension": "SN",
+    "optionA": "讲述事实的课程",
+    "optionB": "涉及理论的课程",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  }
+]

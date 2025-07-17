@@ -19,6 +19,8 @@
     <modules>
         <module>yudao-module-tools-api</module>
         <module>yudao-module-tools-biz</module>
+        <module>yudao-module-swap-biz</module>
+        <module>yudao-module-swap-api</module>
     </modules>
 
 </project>

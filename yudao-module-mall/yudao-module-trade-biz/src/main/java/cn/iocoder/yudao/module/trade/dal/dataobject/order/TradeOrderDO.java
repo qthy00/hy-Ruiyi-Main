@@ -246,6 +246,15 @@ public class TradeOrderDO extends BaseDO {
      * 自提核销码
      */
     private String pickUpVerifyCode;
+    /**
+     * 是否虚拟订单
+     */
+    private Boolean virtual;
+    /**
+     * 虚拟商品收货方式
+     *
+     */
+    private String digitalDeliveryAccount;
 
     // ========== 售后基本信息 ==========
     /**

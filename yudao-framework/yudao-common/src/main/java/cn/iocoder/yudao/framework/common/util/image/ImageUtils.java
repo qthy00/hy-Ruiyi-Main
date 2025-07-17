@@ -64,7 +64,7 @@ public class ImageUtils {
                     Font f = Font.createFont(Font.TRUETYPE_FONT, fontFile);
                     fontsMap.put(f.getFamily().toLowerCase(), f);
                 } catch (Exception e) {
-                    log.warn("Load user fonts failed: " + fontFile.getName(), e);
+                    log.warn("Load user fonts failed: {}", fontFile.getName(), e);
                 }
             }
             return fontsMap;

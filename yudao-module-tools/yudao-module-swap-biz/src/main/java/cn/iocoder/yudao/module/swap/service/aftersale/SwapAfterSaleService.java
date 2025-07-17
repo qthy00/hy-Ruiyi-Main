@@ -1,0 +1,55 @@
+package cn.iocoder.yudao.module.swap.service.aftersale;
+
+import java.util.*;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.swap.controller.admin.aftersale.vo.*;
+import cn.iocoder.yudao.module.swap.dal.dataobject.aftersale.SwapAfterSaleDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+
+/**
+ * 售后订单 Service 接口
+ *
+ * @author Lilia
+ */
+public interface SwapAfterSaleService {
+
+    /**
+     * 创建售后订单
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createAfterSale(@Valid SwapAfterSaleSaveReqVO createReqVO);
+
+    /**
+     * 更新售后订单
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateAfterSale(@Valid SwapAfterSaleSaveReqVO updateReqVO);
+
+    /**
+     * 删除售后订单
+     *
+     * @param id 编号
+     */
+    void deleteAfterSale(Long id);
+
+    /**
+     * 获得售后订单
+     *
+     * @param id 编号
+     * @return 售后订单
+     */
+    SwapAfterSaleDO getAfterSale(Long id);
+
+    /**
+     * 获得售后订单分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 售后订单分页
+     */
+    PageResult<SwapAfterSaleDO> getAfterSalePage(SwapAfterSalePageReqVO pageReqVO);
+
+}

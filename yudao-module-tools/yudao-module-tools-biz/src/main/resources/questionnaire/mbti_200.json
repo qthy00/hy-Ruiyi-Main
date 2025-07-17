@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "友善的",
+    "optionB": "高效的",
+    "optionAValue": "F",
+    "optionBValue": "T"
+  },
+  {
+    "id": 2,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "TF",
+    "optionA": "有能力的",
+    "optionB": "好心的",
+    "optionAValue": "T",
+    "optionBValue": "F"
+  },
+  {
+    "id": 3,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "不寻常的",
+    "optionB": "惯常的",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 4,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "讲求实效的",
+    "optionB": "理论性的",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 5,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "陈述事实",
+    "optionB": "理解概念",
+    "optionAValue": "N",
+    "optionBValue": "S"
+  },
+  {
+    "id": 6,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "实际的",
+    "optionB": "创新的",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 7,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "SN",
+    "optionA": "照字义的",
+    "optionB": "用比喻的",
+    "optionAValue": "S",
+    "optionBValue": "N"
+  },
+  {
+    "id": 8,
+    "text": "请选择更合适描述你的词语",
+    "dimension": "EI",
+    "optionA": "书写",
+    "optionB": "说话",
+    "optionAValue": "I",
+    "optionBValue": "E"
+  }
+]

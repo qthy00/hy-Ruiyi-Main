@@ -143,22 +143,27 @@ public class PayOrderServiceImpl implements PayOrderService {
         PayClient client = channelService.getPayClient(channel.getId());
 
         // 2. 插入 PayOrderExtensionDO
-        String no = noRedisDAO.generate(payProperties.getOrderNoPrefix());
-        PayOrderExtensionDO orderExtension = PayOrderConvert.INSTANCE.convert(reqVO, userIp)
-                .setOrderId(order.getId()).setNo(no)
-                .setChannelId(channel.getId()).setChannelCode(channel.getCode())
-                .setStatus(PayOrderStatusEnum.WAITING.getStatus());
-        orderExtensionMapper.insert(orderExtension);
+        PayOrderExtensionDO orderExtension = orderExtensionMapper.selectById(reqVO.getId());
+        if(orderExtension == null){
+            String no = noRedisDAO.generate(payProperties.getOrderNoPrefix());
+            orderExtension = PayOrderConvert.INSTANCE.convert(reqVO, userIp)
+                    .setOrderId(order.getId()).setNo(no)
+                    .setChannelId(channel.getId()).setChannelCode(channel.getCode())
+                    .setStatus(PayOrderStatusEnum.WAITING.getStatus());
+            orderExtensionMapper.insert(orderExtension);
+        }
 
         // 3. 调用三方接口
         PayOrderUnifiedReqDTO unifiedOrderReqDTO = PayOrderConvert.INSTANCE.convert2(reqVO, userIp)
                 // 商户相关的字段
                 .setOutTradeNo(orderExtension.getNo()) // 注意，此处使用的是 PayOrderExtensionDO.no 属性！
-                .setSubject(order.getSubject()).setBody(order.getBody())
+                .setSubject(order.getSubject())
+                .setBody(order.getBody())
                 .setNotifyUrl(genChannelOrderNotifyUrl(channel))
                 .setReturnUrl(reqVO.getReturnUrl())
                 // 订单相关字段
-                .setPrice(order.getPrice()).setExpireTime(order.getExpireTime());
+                .setPrice(order.getPrice())
+                .setExpireTime(order.getExpireTime());
         PayOrderRespDTO unifiedOrderResp = client.unifiedOrder(unifiedOrderReqDTO);
 
         // 4. 如果调用直接支付成功，则直接更新支付单状态为成功。例如说：付款码支付，免密支付时，就直接验证支付成功

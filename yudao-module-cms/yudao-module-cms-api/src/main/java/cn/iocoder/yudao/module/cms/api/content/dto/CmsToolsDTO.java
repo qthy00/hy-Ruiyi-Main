@@ -41,4 +41,23 @@ public class CmsToolsDTO {
      * 组件
      */
     private String component;
+    /**
+     * 是否为付费工具：1=是，0=否
+     */
+    private Boolean paid;
+    /**
+     * 工具价格
+     */
+    private Integer price;
+    /**
+     * 折扣率，100表示无折扣
+     */
+    private Integer discount;
+    /**
+     * 付费类型：1=单次购买，2=订阅制，3=按次付费
+     */
+    private Integer paymentType;
+
+
+
 }

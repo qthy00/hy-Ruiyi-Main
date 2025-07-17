@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.api;
 
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
@@ -13,6 +14,7 @@ import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -85,6 +87,16 @@ public class CmsContentApiImpl implements CmsContentApi {
                 .orderByAsc(CmsToolsDO::getSeries)
                 .list();
         return BeanUtils.toBean(list, CmsToolsDTO.class);
+    }
+
+    @Override
+    public CmsToolsDTO getToolsByContentId(Long contentId) {
+        CmsToolsDO toolsDO = toolsService.dao()
+                .getOne(new LambdaQueryWrapperX<CmsToolsDO>()
+                        .eq(CmsToolsDO::getContentId, contentId)
+                        .last("limit 1")
+                );
+        return toolsDO != null ? BeanUtils.toBean(toolsDO, CmsToolsDTO.class) : null;
     }
 
 

@@ -25,4 +25,7 @@ public interface CmsContentApi {
     void updateArticleLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
 
     List<CmsToolsDTO> getToolsListBySiteId(Long siteId);
+
+    CmsToolsDTO getToolsByContentId(Long contentId);
+
 }

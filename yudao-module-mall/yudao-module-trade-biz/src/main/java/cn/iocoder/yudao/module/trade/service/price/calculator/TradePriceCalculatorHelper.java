@@ -29,10 +29,13 @@ import static java.util.Collections.singletonList;
 public class TradePriceCalculatorHelper {
 
     public static TradePriceCalculateRespBO buildCalculateResp(TradePriceCalculateReqBO param,
-                                                               List<ProductSpuRespDTO> spuList, List<ProductSkuRespDTO> skuList) {
+                                                               List<ProductSpuRespDTO> spuList,
+                                                               List<ProductSkuRespDTO> skuList) {
         // 创建 PriceCalculateRespDTO 对象
         TradePriceCalculateRespBO result = new TradePriceCalculateRespBO();
-        result.setType(getOrderType(param)).setPromotions(new ArrayList<>()).setGiveCouponTemplateCounts(new LinkedHashMap<>());
+        result.setType(getOrderType(param))
+                .setPromotions(new ArrayList<>())
+                .setGiveCouponTemplateCounts(new LinkedHashMap<>());
 
         // 创建它的 OrderItem 属性
         result.setItems(new ArrayList<>(param.getItems().size()));
@@ -50,11 +53,19 @@ public class TradePriceCalculatorHelper {
             // 商品项
             TradePriceCalculateRespBO.OrderItem orderItem = new TradePriceCalculateRespBO.OrderItem();
             result.getItems().add(orderItem);
-            orderItem.setSpuId(sku.getSpuId()).setSkuId(sku.getId())
-                    .setCount(item.getCount()).setCartId(item.getCartId()).setSelected(item.getSelected());
+            orderItem.setSpuId(sku.getSpuId())
+                    .setSkuId(sku.getId())
+                    .setCount(item.getCount())
+                    .setCartId(item.getCartId())
+                    .setSelected(item.getSelected());
             // sku 价格
-            orderItem.setPrice(sku.getPrice()).setPayPrice(sku.getPrice() * item.getCount())
-                    .setDiscountPrice(0).setDeliveryPrice(0).setCouponPrice(0).setPointPrice(0).setVipPrice(0);
+            orderItem.setPrice(sku.getPrice())
+                    .setPayPrice(sku.getPrice() * item.getCount())
+                    .setDiscountPrice(0)
+                    .setDeliveryPrice(0)
+                    .setCouponPrice(0)
+                    .setPointPrice(0)
+                    .setVipPrice(0);
             // sku 信息
             orderItem.setPicUrl(sku.getPicUrl()).setProperties(sku.getProperties())
                     .setWeight(sku.getWeight()).setVolume(sku.getVolume());

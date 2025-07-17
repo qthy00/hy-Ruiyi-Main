@@ -19,4 +19,7 @@ public class AppTradeOrderCreateReqVO extends AppTradeOrderSettlementReqVO {
         return getDeliveryType() != null;
     }
 
+
+
+    private String digitalDeliveryAccount;
 }

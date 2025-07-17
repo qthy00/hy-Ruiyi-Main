@@ -221,6 +221,13 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
             order.setReceiverName(createReqVO.getReceiverName()).setReceiverMobile(createReqVO.getReceiverMobile());
             order.setPickUpVerifyCode(RandomUtil.randomNumbers(8)); // 随机一个核销码，长度为 8 位
         }
+        //else if (Objects.equals(createReqVO.getDeliveryType(), DeliveryTypeEnum.VIRTUAL.getType())) {
+        //    // 虚拟商品不需要物流信息，只记录收件人邮箱或账号等
+        //    order.setReceiverName(createReqVO.getReceiverName())
+        //            .setReceiverMobile(createReqVO.getReceiverMobile());
+        //    order.setVirtual(true); // 新增一个字段标记为虚拟订单
+        //    order.setDigitalDeliveryAccount(createReqVO.getDigitalDeliveryAccount()); // 比如邮箱、手机号、账号
+        //}
         return order;
     }
 
@@ -238,7 +245,8 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      * @param orderItems  订单项
      * @param createReqVO 创建订单请求
      */
-    private void afterCreateTradeOrder(TradeOrderDO order, List<TradeOrderItemDO> orderItems,
+    private void afterCreateTradeOrder(TradeOrderDO order,
+                                       List<TradeOrderItemDO> orderItems,
                                        AppTradeOrderCreateReqVO createReqVO) {
         // 1. 执行订单创建后置处理器
         tradeOrderHandlers.forEach(handler -> handler.afterOrderCreate(order, orderItems));
@@ -268,7 +276,9 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         Long payOrderId = payOrderApi.createOrder(payOrderCreateReqDTO);
 
         // 更新到交易单上
-        tradeOrderMapper.updateById(new TradeOrderDO().setId(order.getId()).setPayOrderId(payOrderId));
+        tradeOrderMapper.updateById(new TradeOrderDO()
+                .setId(order.getId())
+                .setPayOrderId(payOrderId));
         order.setPayOrderId(payOrderId);
     }
 

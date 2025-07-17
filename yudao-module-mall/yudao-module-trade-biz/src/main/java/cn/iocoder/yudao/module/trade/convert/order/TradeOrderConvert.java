@@ -109,7 +109,8 @@ public interface TradeOrderConvert {
         createReqDTO.setSubject(subject);
         createReqDTO.setBody(subject); // TODO 芋艿：临时写死
         // 订单相关字段
-        createReqDTO.setPrice(order.getPayPrice()).setExpireTime(addTime(orderProperties.getPayExpireTime()));
+        createReqDTO.setPrice(order.getPayPrice())
+                .setExpireTime(addTime(orderProperties.getPayExpireTime()));
         return createReqDTO;
     }
 
@@ -218,9 +219,11 @@ public interface TradeOrderConvert {
                                              List<CartDO> cartList) {
         TradePriceCalculateReqBO reqBO = new TradePriceCalculateReqBO().setUserId(userId)
                 .setItems(new ArrayList<>(settlementReqVO.getItems().size()))
-                .setCouponId(settlementReqVO.getCouponId()).setPointStatus(settlementReqVO.getPointStatus())
+                .setCouponId(settlementReqVO.getCouponId())
+                .setPointStatus(settlementReqVO.getPointStatus())
                 // 物流信息
-                .setDeliveryType(settlementReqVO.getDeliveryType()).setAddressId(settlementReqVO.getAddressId())
+                .setDeliveryType(settlementReqVO.getDeliveryType())
+                .setAddressId(settlementReqVO.getAddressId())
                 .setPickUpStoreId(settlementReqVO.getPickUpStoreId())
                 // 各种活动
                 .setSeckillActivityId(settlementReqVO.getSeckillActivityId())
