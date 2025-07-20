@@ -30,7 +30,7 @@ public class SwapPriceServiceImpl implements SwapPriceService{
         }
         int paymentType = tool.getPaymentType();
         int basePrice = tool.getPrice();
-        int quantity = calculateReqDTO.getQuantity();
+        int quantity = calculateReqDTO.getQuantity() != null ? calculateReqDTO.getQuantity() : 1;
         int totalPrice = basePrice;
 
         String description = "永久买断";

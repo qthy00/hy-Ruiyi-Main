@@ -17,6 +17,8 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -55,13 +57,12 @@ public class CmsMbtiService {
             throw exception(TEST_QUESTIONNAIRE_NOT_EXISTS);
         }
 
-        List<Questionnaire> questions = List.of();
-
-        try {
-            File file = resource.getFile();
-            questions = JsonUtils.parseArray(file, Questionnaire.class);
-        } catch (Exception e) {
-            log.error("解析问卷数据失败", e);
+        List<Questionnaire> questions;
+        try (InputStream inputStream = resource.getInputStream()) {
+            questions = JsonUtils.parseArray(inputStream, Questionnaire.class);
+        } catch (IOException e) {
+            log.error("加载问卷失败", e);
+            throw exception(TEST_QUESTIONNAIRE_NOT_EXISTS);
         }
 
         if (CollUtil.isEmpty(questions)) {

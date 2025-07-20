@@ -156,6 +156,19 @@ public class JsonUtils {
         }
     }
 
+    public static <T> T parseObject(InputStream inputStream, Class<T> clazz) {
+        if (inputStream == null) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(inputStream, clazz);
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", inputStream, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+
     public static <T> T parseObject(String text, TypeReference<T> typeReference) {
         try {
             return objectMapper.readValue(text, typeReference);
@@ -182,6 +195,18 @@ public class JsonUtils {
 
     public static <T> List<T> parseArray(String text, Class<T> clazz) {
         if (StrUtil.isEmpty(text)) {
+            return new ArrayList<>();
+        }
+        try {
+            return objectMapper.readValue(text, objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", text, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static <T> List<T> parseArray(InputStream text, Class<T> clazz) {
+        if (text == null) {
             return new ArrayList<>();
         }
         try {

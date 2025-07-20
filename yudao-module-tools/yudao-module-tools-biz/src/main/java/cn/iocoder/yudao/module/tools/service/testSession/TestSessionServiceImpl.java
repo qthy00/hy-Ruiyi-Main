@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.tools.service.testSession;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -22,6 +23,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -158,8 +160,17 @@ public class TestSessionServiceImpl implements TestSessionService {
                 "P", 0
         ));
 
-        File file = resource.getFile();
-        List<Questionnaire> questions = JsonUtils.parseArray(file, Questionnaire.class);
+        List<Questionnaire> questions;
+        try (InputStream inputStream = resource.getInputStream()) {
+            questions = JsonUtils.parseArray(inputStream, Questionnaire.class);
+        } catch (IOException e) {
+            log.error("加载问卷失败", e);
+            throw exception(TEST_QUESTIONNAIRE_NOT_EXISTS);
+        }
+
+        if (CollUtil.isEmpty(questions)) {
+            throw exception(TEST_QUESTIONNAIRE_PASS_FAILED);
+        }
 
         Map<Integer, Questionnaire> questionMap = questions.stream()
                 .collect(Collectors.toMap(Questionnaire::getId, q -> q));
@@ -264,14 +275,12 @@ public class TestSessionServiceImpl implements TestSessionService {
         }
         MbtiResult mbtiResult = new MbtiResult();
 
-        try {
-            Resource resource = resourceLoader.getResource(typeEnum.getFilePath());
-            File file = resource.getFile();
-            mbtiResult = JsonUtils.parseObject(file, MbtiResult.class);
+        Resource resource = resourceLoader.getResource(typeEnum.getFilePath());
 
-        } catch (Exception e) {
+        try (InputStream inputStream = resource.getInputStream()) {
+            mbtiResult = JsonUtils.parseObject(inputStream, MbtiResult.class);
+        } catch (IOException e) {
             log.error("加载 MBTI 类型描述失败, type = {}", typeEnum.name(), e);
-            return new MbtiResult();
         }
 
         if (mbtiResult == null) {
