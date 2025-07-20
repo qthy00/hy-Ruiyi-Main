@@ -228,7 +228,7 @@ public class MemberContentApiController {
         if(ToolsContentType.ID.equals(reqVO.getContentType())){
             List<Long> filteredContentIds = contents.stream().map(CmsContentDO::getId).toList();
             LambdaQueryWrapper<CmsToolsDO> q = new LambdaQueryWrapper<CmsToolsDO>().in(CmsToolsDO::getContentId, filteredContentIds);
-            Page<CmsToolsDO> page = toolsService.dao().page(new Page<>(1, reqVO.getLimit(), false), q);
+            Page<CmsToolsDO> page = toolsService.dao().page(new Page<>(0, 100, false), q);
 
             Map<Long, CmsContentDO> contentMap = contents
                     .stream()

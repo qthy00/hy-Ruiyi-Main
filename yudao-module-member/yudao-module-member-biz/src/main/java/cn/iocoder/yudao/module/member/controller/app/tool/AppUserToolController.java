@@ -1,0 +1,41 @@
+package cn.iocoder.yudao.module.member.controller.app.tool;
+
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.member.controller.admin.tool.vo.MemberToolAccessRespVO;
+import cn.iocoder.yudao.module.member.service.tool.MemberToolAccessService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
+
+@Tag(name = "用户 App - 用户工具访问记录")
+@RestController
+@RequestMapping("/member/tools/access")
+@Validated
+public class AppUserToolController {
+
+    @Resource
+    private MemberToolAccessService toolAccessService;
+
+    @GetMapping("/{toolId}")
+    @Operation(summary = "获取用户指定工具的权限")
+    @Parameter(name = "sync", description = "是否同步", required = false)
+    public CommonResult<MemberToolAccessRespVO> getToolAccess(@PathVariable("toolId") @NotNull @Min(0) Long toolId,
+                                                              @RequestParam(value = "resultType", required = false) Boolean sync    ) {
+        Long userId = getLoginUserId();
+        Long siteId = ServletUtils.getCurrentSite();
+
+        MemberToolAccessRespVO toolAccess = toolAccessService.getToolAccess(toolId, userId, siteId);
+
+        return success(toolAccess);
+    }
+
+}

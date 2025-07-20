@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Repository
 public class SwapNoRedisDAO {
 
-    public static final String SWAP_ORDER_NO_PREFIX = "o";
+    public static final String SWAP_ORDER_NO_PREFIX = "O";
 
     public static final String AFTER_SALE_NO_PREFIX = "r";
 

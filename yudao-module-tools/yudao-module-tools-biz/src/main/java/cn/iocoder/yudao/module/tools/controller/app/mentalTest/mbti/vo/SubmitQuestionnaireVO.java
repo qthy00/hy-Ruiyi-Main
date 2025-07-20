@@ -26,4 +26,8 @@ public class SubmitQuestionnaireVO {
     @Schema(description = "答案")
     @NotNull(message = "答案不能为空")
     private Map<Integer, String> answers;
+
+    @Schema(description = "测试类型")
+    @NotNull(message = "测试类型不能为空")
+    private String testType;
 }

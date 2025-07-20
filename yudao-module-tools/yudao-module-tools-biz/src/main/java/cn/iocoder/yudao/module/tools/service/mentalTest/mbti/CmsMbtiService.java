@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.tools.service.mentalTest.mbti;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants;
+import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.MbtiResult;
 import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.QuestionnaireRespVO;
 import cn.iocoder.yudao.module.tools.dal.dataobject.testSession.Questionnaire;
 import cn.iocoder.yudao.module.tools.dal.mysql.testSession.TestSessionMapper;
@@ -99,27 +100,47 @@ public class CmsMbtiService {
     }
 
     public void addQuestion() {
+        Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti_from_200.json");
         try {
-            File file = new File("C:\\Users\\qthy-Lilia\\Desktop\\question.json");
+            File file = resource.getFile();
             List<Question> questions = JsonUtils.parseArray(file, Question.class);
 
             List<Questionnaire> questionsFor = new ArrayList<>();
             int index = 1;
             for (Question question : questions) {
-                List<Question.Option> collect = new ArrayList<>(new HashSet<>(question.getOptions()));
+                List<Question.Option> collect = new ArrayList<>(new HashSet<>(question.getOption()));
+                String characterType1 = collect.getFirst().getCharacter_type();
+                String characterType2 = collect.getLast().getCharacter_type();
+
                 Questionnaire q = new Questionnaire();
                 q.setId(index);
-                q.setText(question.getQuestion_description());
+                q.setText(question.getName());
                 q.setDimension("");
-                q.setOptionA(collect.getFirst().getOption());
-                q.setOptionB(collect.getLast().getOption());
-                q.setOptionAValue("");
-                q.setOptionBValue("");
+                q.setOptionA(collect.getFirst().getName());
+                q.setOptionB(collect.getLast().getName());
+                q.setOptionAValue(characterType1);
+                q.setOptionBValue(characterType2);
+
+                if("S".equals(characterType1) || "S".equals(characterType2)){
+                    q.setDimension("SN");
+                }
+
+                if("T".equals(characterType1) || "T".equals(characterType2)){
+                    q.setDimension("TF");
+                }
+
+                if("E".equals(characterType1) || "E".equals(characterType2)){
+                    q.setDimension("EI");
+                }
+
+                if("J".equals(characterType1) || "J".equals(characterType2)){
+                    q.setDimension("JP");
+                }
 
                 questionsFor.add(q);
                 index++;
             }
-            File outputFile = new File("C:\\Users\\qthy-Lilia\\Desktop\\question.json");
+            File outputFile = new File("D:\\Lilia\\CMS\\HY-Cms\\yudao-module-tools\\yudao-module-tools-biz\\src\\main\\resources\\questionnaire\\mbti_full.json");
             JsonUtils.toJsonPrettyFile(outputFile, questionsFor);
         } catch (Exception e) {
             log.error("解析数据失败", e);
@@ -128,20 +149,22 @@ public class CmsMbtiService {
 
     }
 
+
     @Data
     public static class Question {
-        private Long assessmentQuestionId;
-        private String question_id_str;
-        private String question_description;
-        private List<Option> options;
-        private Integer user_option_choice;
-        private Integer user_response_time;
-        private String sound_url;
-
+        private Integer id;
+        private String name;
+        private String type;
+        private String infoname;
+        private List<Option> option;
 
         @Data
         public static class Option {
-            private String option;
+            private Integer id;
+            private String code;
+            private String name;
+            private Integer question_id;
+            private String character_type;
         }
     }
 

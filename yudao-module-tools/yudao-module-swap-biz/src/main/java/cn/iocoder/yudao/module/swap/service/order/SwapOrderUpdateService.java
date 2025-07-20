@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotNull;
  **/
 public interface SwapOrderUpdateService {
 
-    SwapOrderDO createOrder(Long loginUserId, AppSwapOrderCreateReqVO createReqVO);
+    SwapOrderDO createOrder(AppSwapOrderCreateReqVO createReqVO);
 
     void updateOrderPaid(Long orderId, @NotNull(message = "支付订单编号不能为空") Long payOrderId);
 }

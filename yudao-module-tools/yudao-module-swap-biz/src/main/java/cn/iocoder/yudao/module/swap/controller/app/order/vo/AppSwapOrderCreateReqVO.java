@@ -30,6 +30,10 @@ public class AppSwapOrderCreateReqVO {
     @NotNull(message = "是否使用积分不能为空")
     private Boolean pointStatus;
 
+    @Schema(description = "购买数量", example = "100")
+    private Integer quantity;
+
+
     @Schema(description = "备注", example = "这个是我的订单哟")
     private String remark;
 

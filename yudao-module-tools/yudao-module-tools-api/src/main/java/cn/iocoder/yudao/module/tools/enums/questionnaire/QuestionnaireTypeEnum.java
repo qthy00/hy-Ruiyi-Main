@@ -17,7 +17,7 @@ public enum QuestionnaireTypeEnum {
 
     MBTI_BASIC(1, "mbti_basic", "classpath:questionnaire/mbti_basic.json"),
     MBTI_PRO(2, "mbti_pro", "classpath:questionnaire/mbti_pro.json"),
-    MBTI_FULL(3, "mbti_full", "classpath:questionnaire/mbti_200.json");
+    MBTI_FULL(3, "mbti_full", "classpath:questionnaire/mbti_full.json");
 
     /**
      * 类型编号

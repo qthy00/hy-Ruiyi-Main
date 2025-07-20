@@ -57,7 +57,8 @@ public interface TestSessionService {
      */
     PageResult<TestSessionDO> getTestSessionPage(TestSessionPageReqVO pageReqVO);
 
-    MbtiResult evaluate(SubmitQuestionnaireVO reqVO, Long userId) throws IOException;
+    void evaluate(SubmitQuestionnaireVO reqVO, Long userId) throws IOException;
 
 
+    MbtiResult getSessionResult(Long userId, Long id);
 }

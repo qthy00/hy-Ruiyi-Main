@@ -9,8 +9,12 @@ import cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants;
 import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.MbtiResult;
 import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.SubmitQuestionnaireVO;
 import cn.iocoder.yudao.module.tools.dal.dataobject.testSession.Questionnaire;
+import cn.iocoder.yudao.module.tools.enums.questionnaire.MbtiTypeEnum;
+import cn.iocoder.yudao.module.tools.enums.questionnaire.QuestionnaireTypeEnum;
 import cn.iocoder.yudao.module.tools.service.mentalTest.mbti.MbtiDescriptions;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
@@ -21,6 +25,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import cn.iocoder.yudao.module.tools.controller.admin.testSession.vo.*;
 import cn.iocoder.yudao.module.tools.dal.dataobject.testSession.TestSessionDO;
@@ -37,6 +42,7 @@ import static cn.iocoder.yudao.module.tools.enums.ErrorCodeConstants.*;
  *
  * @author Lilia
  */
+@Slf4j
 @Service
 @Validated
 @RequiredArgsConstructor
@@ -123,9 +129,23 @@ public class TestSessionServiceImpl implements TestSessionService {
 
 
     @Override
-    public MbtiResult evaluate(SubmitQuestionnaireVO reqVO, Long userId) throws IOException {
-
+    public void evaluate(SubmitQuestionnaireVO reqVO, Long userId) throws IOException {
         LocalDateTime now = LocalDateTimeUtil.now();
+
+        QuestionnaireTypeEnum questionnaireType = QuestionnaireTypeEnum.getByName(reqVO.getTestType());
+        if (questionnaireType == null) {
+            throw exception(TEST_QUESTIONNAIRE_NOT_EXISTS);
+        }
+
+        String resourcePath = questionnaireType.getFilePath();
+        if(resourcePath == null) {
+            throw exception(TEST_QUESTIONNAIRE_NOT_EXISTS);
+        }
+
+        Resource resource = resourceLoader.getResource(resourcePath);
+        if (!resource.exists()) {
+            throw exception(TEST_QUESTIONNAIRE_NOT_EXISTS);
+        }
 
         Map<String, Integer> scoreMap = new HashMap<>(Map.of(
                 "E", 0,
@@ -137,11 +157,6 @@ public class TestSessionServiceImpl implements TestSessionService {
                 "J", 0,
                 "P", 0
         ));
-
-        Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti_200.json");
-        if (!resource.exists()) {
-            throw exception(ErrorCodeConstants.FILE_NOT_EXISTS);
-        }
 
         File file = resource.getFile();
         List<Questionnaire> questions = JsonUtils.parseArray(file, Questionnaire.class);
@@ -173,10 +188,114 @@ public class TestSessionServiceImpl implements TestSessionService {
                 .setSubmittedTime(now);
 
         testSessionMapper.updateById(testSession);
-
-        return new MbtiResult(type, scoreMap, description);
     }
 
+    @Override
+    public MbtiResult getSessionResult(Long userId, Long id) {
+        TestSessionDO session = testSessionMapper.selectOne(
+                new LambdaQueryWrapperX<TestSessionDO>()
+                        .eq(TestSessionDO::getId, id)
+                        .eq(TestSessionDO::getUserId, userId)
+        );
+
+        if (session == null) {
+            throw exception(TEST_SESSION_NOT_EXISTS);
+        }
+        // 2. 获取 MBTI 字母描述列表
+        Map<String, MbtiResult.Letter> letterMap = loadLetterMap();
+
+        // 3. 根据结果类型提取字符列表
+        List<MbtiResult.Letter> charList = session.getResultType().toUpperCase().chars()
+                .mapToObj(c -> letterMap.getOrDefault(String.valueOf((char) c), null))
+                .filter(Objects::nonNull)
+                .toList();
+
+        // 4. 加载对应 MBTI 类型的详细结果数据
+        MbtiTypeEnum typeEnum = MbtiTypeEnum.getByName(session.getResultType());
+        MbtiResult result = loadMbtiResultByType(typeEnum);
+
+        Map<String, Integer> scores = session.getDimensionScores();
+        List<MbtiResult.Progress> progresses = convertToProgressData(scores);
+        result.setCharList(charList);
+        result.setDimensions(progresses);
+        return result;
+    }
+
+
+    public List<MbtiResult.Progress> convertToProgressData(Map<String, Integer> scoreMap) {
+        List<MbtiResult.Progress> result = new ArrayList<>();
+
+        // 定义每一维度的组合
+        List<String[]> dimensions = List.of(
+                new String[]{"I", "E", "内向(I)", "外向(E)", "#21395a", "#d85742"},
+                new String[]{"N", "S", "直觉(N)", "实感(S)", "#d64c2f", "#0686ad"},
+                new String[]{"F", "T", "情感(F)", "思考(T)", "#325b49", "#fb8919"},
+                new String[]{"J", "P", "判断(J)", "知觉(P)", "#fc8416", "#3e3a39"}
+        );
+
+        for (String[] pair : dimensions) {
+            String left = pair[0], right = pair[1];
+            String leftLabel = pair[2], rightLabel = pair[3];
+
+            int leftScore = scoreMap.getOrDefault(left, 0);
+            int rightScore = scoreMap.getOrDefault(right, 0);
+            int total = leftScore + rightScore;
+
+            int leftPercent = total > 0 ? Math.round((leftScore * 100.0f) / total) : 0;
+            int rightPercent = 100 - leftPercent;
+
+            MbtiResult.Progress vo = new MbtiResult.Progress();
+            vo.setLabel(String.format("%s - %s", leftLabel, rightLabel));
+            vo.setPercentage(String.format("%d%% - %d%%", leftPercent, rightPercent));
+            vo.setLeftPercent(leftPercent);
+            vo.setRightPercent(rightPercent);
+            vo.setLeftColor(pair[4]);
+            vo.setRightColor(pair[5]);
+
+            result.add(vo);
+        }
+
+        return result;
+    }
+
+    private MbtiResult loadMbtiResultByType(MbtiTypeEnum typeEnum) {
+        if (typeEnum == null) {
+            return new MbtiResult();
+        }
+        MbtiResult mbtiResult = new MbtiResult();
+
+        try {
+            Resource resource = resourceLoader.getResource(typeEnum.getFilePath());
+            File file = resource.getFile();
+            mbtiResult = JsonUtils.parseObject(file, MbtiResult.class);
+
+        } catch (Exception e) {
+            log.error("加载 MBTI 类型描述失败, type = {}", typeEnum.name(), e);
+            return new MbtiResult();
+        }
+
+        if (mbtiResult == null) {
+            mbtiResult = new MbtiResult();
+        }
+        MbtiResult.Proportion proportion = new MbtiResult.Proportion();
+        proportion.setGlobal(typeEnum.getGlobalPer());
+        proportion.setMale(typeEnum.getMalePer());
+        proportion.setFemale(typeEnum.getFemalePer());
+        mbtiResult.setProportion(proportion);
+        return mbtiResult;
+    }
+
+    private Map<String, MbtiResult.Letter> loadLetterMap() {
+        try {
+            Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti-result/trait.json");
+            File file = resource.getFile();
+            List<MbtiResult.Letter> letters = JsonUtils.parseArray(file, MbtiResult.Letter.class);
+            return letters.stream().collect(Collectors.toMap(MbtiResult.Letter::getLetter, l -> l));
+        } catch (Exception e) {
+            log.error("加载 MBTI 字母描述失败", e);
+            return Collections.emptyMap();
+        }
+    }
 
     private String getType(Map<String, Integer> scores) {
         return (scores.get("E") >= scores.get("I") ? "E" : "I") +

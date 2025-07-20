@@ -109,7 +109,7 @@ public class FavoriteServiceImpl implements FavoriteService {
                 .eq(FavoriteDO::getUserId, memberId)
                 .eq(FavoriteDO::getType, dataType)
                 .eq(FavoriteDO::getSiteId, siteId)
-                .ltIfPresent(FavoriteDO::getDataId, offset)
+                .gtIfPresent(FavoriteDO::getDataId, offset)
                 .orderByDesc(FavoriteDO::getDataId);
 
         // 安全地拼接 limit

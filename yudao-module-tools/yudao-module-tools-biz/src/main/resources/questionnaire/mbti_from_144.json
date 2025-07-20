@@ -1,0 +1,3170 @@
+[
+  {
+    "id": 2578,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8609,
+        "code": "A",
+        "name": "热诚的",
+        "question_id": 2578,
+        "character_type": "E"
+      },
+      {
+        "id": 8610,
+        "code": "B",
+        "name": "安静的",
+        "question_id": 2578,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2579,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8611,
+        "code": "A",
+        "name": "含蓄的",
+        "question_id": 2579,
+        "character_type": "I"
+      },
+      {
+        "id": 8612,
+        "code": "B",
+        "name": "爱说话的",
+        "question_id": 2579,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2580,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8613,
+        "code": "A",
+        "name": "富于想象的",
+        "question_id": 2580,
+        "character_type": "N"
+      },
+      {
+        "id": 8614,
+        "code": "B",
+        "name": "讲究实际的",
+        "question_id": 2580,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2581,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8615,
+        "code": "A",
+        "name": "公平的",
+        "question_id": 2581,
+        "character_type": "J"
+      },
+      {
+        "id": 8616,
+        "code": "B",
+        "name": "有爱心的",
+        "question_id": 2581,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2582,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8617,
+        "code": "A",
+        "name": "生产",
+        "question_id": 2582,
+        "character_type": "T"
+      },
+      {
+        "id": 8618,
+        "code": "B",
+        "name": "设计",
+        "question_id": 2582,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2583,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8619,
+        "code": "A",
+        "name": "抽象",
+        "question_id": 2583,
+        "character_type": "N"
+      },
+      {
+        "id": 8620,
+        "code": "B",
+        "name": "有根据的",
+        "question_id": 2583,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2584,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8621,
+        "code": "A",
+        "name": "令人信服",
+        "question_id": 2584,
+        "character_type": "J"
+      },
+      {
+        "id": 8622,
+        "code": "B",
+        "name": "令人感动",
+        "question_id": 2584,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2585,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8623,
+        "code": "A",
+        "name": "陈述事实",
+        "question_id": 2585,
+        "character_type": "T"
+      },
+      {
+        "id": 8624,
+        "code": "B",
+        "name": "理解概念",
+        "question_id": 2585,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2586,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8625,
+        "code": "A",
+        "name": "分析",
+        "question_id": 2586,
+        "character_type": "T"
+      },
+      {
+        "id": 8626,
+        "code": "B",
+        "name": "同情",
+        "question_id": 2586,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2587,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8627,
+        "code": "A",
+        "name": "系统性的",
+        "question_id": 2587,
+        "character_type": "J"
+      },
+      {
+        "id": 8628,
+        "code": "B",
+        "name": "自发的",
+        "question_id": 2587,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2588,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8629,
+        "code": "A",
+        "name": "敏感的",
+        "question_id": 2588,
+        "character_type": "F"
+      },
+      {
+        "id": 8630,
+        "code": "B",
+        "name": "公正的",
+        "question_id": 2588,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2589,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8631,
+        "code": "A",
+        "name": "有计划的",
+        "question_id": 2589,
+        "character_type": "J"
+      },
+      {
+        "id": 8632,
+        "code": "B",
+        "name": "无计划的",
+        "question_id": 2589,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2590,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8633,
+        "code": "A",
+        "name": "求时效的",
+        "question_id": 2590,
+        "character_type": "P"
+      },
+      {
+        "id": 8634,
+        "code": "B",
+        "name": "理论性的",
+        "question_id": 2590,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2591,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8635,
+        "code": "A",
+        "name": "同情",
+        "question_id": 2591,
+        "character_type": "S"
+      },
+      {
+        "id": 8636,
+        "code": "B",
+        "name": "远见",
+        "question_id": 2591,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2592,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8637,
+        "code": "A",
+        "name": "系统性",
+        "question_id": 2592,
+        "character_type": "J"
+      },
+      {
+        "id": 8638,
+        "code": "B",
+        "name": "偶然性",
+        "question_id": 2592,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2593,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8639,
+        "code": "A",
+        "name": "安静的",
+        "question_id": 2593,
+        "character_type": "I"
+      },
+      {
+        "id": 8640,
+        "code": "B",
+        "name": "开朗的",
+        "question_id": 2593,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2594,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8641,
+        "code": "A",
+        "name": "现实的",
+        "question_id": 2594,
+        "character_type": "S"
+      },
+      {
+        "id": 8642,
+        "code": "B",
+        "name": "想象的",
+        "question_id": 2594,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2595,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8643,
+        "code": "A",
+        "name": "理论",
+        "question_id": 2595,
+        "character_type": "P"
+      },
+      {
+        "id": 8644,
+        "code": "B",
+        "name": "确定",
+        "question_id": 2595,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2596,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8645,
+        "code": "A",
+        "name": "坚决的",
+        "question_id": 2596,
+        "character_type": "N"
+      },
+      {
+        "id": 8646,
+        "code": "B",
+        "name": "投入的",
+        "question_id": 2596,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2597,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8647,
+        "code": "A",
+        "name": "观念",
+        "question_id": 2597,
+        "character_type": "J"
+      },
+      {
+        "id": 8648,
+        "code": "B",
+        "name": "现状",
+        "question_id": 2597,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2598,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8649,
+        "code": "A",
+        "name": "意志坚强的",
+        "question_id": 2598,
+        "character_type": "T"
+      },
+      {
+        "id": 8650,
+        "code": "B",
+        "name": "心肠软弱的",
+        "question_id": 2598,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2599,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8651,
+        "code": "A",
+        "name": "严厉",
+        "question_id": 2599,
+        "character_type": "J"
+      },
+      {
+        "id": 8652,
+        "code": "B",
+        "name": "温和",
+        "question_id": 2599,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2600,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8653,
+        "code": "A",
+        "name": "客观的",
+        "question_id": 2600,
+        "character_type": "I"
+      },
+      {
+        "id": 8654,
+        "code": "B",
+        "name": "充满热情的",
+        "question_id": 2600,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2601,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8655,
+        "code": "B",
+        "name": "制作",
+        "question_id": 2601,
+        "character_type": "S"
+      },
+      {
+        "id": 8656,
+        "code": "A",
+        "name": "创作",
+        "question_id": 2601,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2602,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8657,
+        "code": "A",
+        "name": "认同",
+        "question_id": 2602,
+        "character_type": "P"
+      },
+      {
+        "id": 8658,
+        "code": "B",
+        "name": "分析",
+        "question_id": 2602,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2603,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8659,
+        "code": "A",
+        "name": "明智的",
+        "question_id": 2603,
+        "character_type": "T"
+      },
+      {
+        "id": 8660,
+        "code": "B",
+        "name": "迷人的",
+        "question_id": 2603,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2604,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8661,
+        "code": "A",
+        "name": "富有同情心的",
+        "question_id": 2604,
+        "character_type": "P"
+      },
+      {
+        "id": 8662,
+        "code": "B",
+        "name": "合乎逻辑的",
+        "question_id": 2604,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2605,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8663,
+        "code": "A",
+        "name": "思想",
+        "question_id": 2605,
+        "character_type": "N"
+      },
+      {
+        "id": 8664,
+        "code": "B",
+        "name": "感觉",
+        "question_id": 2605,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2606,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8665,
+        "code": "A",
+        "name": "冲动",
+        "question_id": 2606,
+        "character_type": "T"
+      },
+      {
+        "id": 8666,
+        "code": "B",
+        "name": "决定",
+        "question_id": 2606,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2607,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8667,
+        "code": "A",
+        "name": "事实",
+        "question_id": 2607,
+        "character_type": "S"
+      },
+      {
+        "id": 8668,
+        "code": "B",
+        "name": "观点",
+        "question_id": 2607,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2608,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8669,
+        "code": "A",
+        "name": "安静的",
+        "question_id": 2608,
+        "character_type": "I"
+      },
+      {
+        "id": 8670,
+        "code": "B",
+        "name": "爱交友的",
+        "question_id": 2608,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2609,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8671,
+        "code": "A",
+        "name": "分析性的",
+        "question_id": 2609,
+        "character_type": "T"
+      },
+      {
+        "id": 8672,
+        "code": "B",
+        "name": "多愁善感的",
+        "question_id": 2609,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2610,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8673,
+        "code": "A",
+        "name": "不爱约束的",
+        "question_id": 2610,
+        "character_type": "P"
+      },
+      {
+        "id": 8674,
+        "code": "B",
+        "name": "有计划性的",
+        "question_id": 2610,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2611,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8675,
+        "code": "A",
+        "name": "具体的",
+        "question_id": 2611,
+        "character_type": "S"
+      },
+      {
+        "id": 8676,
+        "code": "B",
+        "name": "抽象的",
+        "question_id": 2611,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2612,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8677,
+        "code": "A",
+        "name": "健谈",
+        "question_id": 2612,
+        "character_type": "E"
+      },
+      {
+        "id": 8678,
+        "code": "B",
+        "name": "沉默",
+        "question_id": 2612,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2613,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8679,
+        "code": "A",
+        "name": "开诚布公",
+        "question_id": 2613,
+        "character_type": "E"
+      },
+      {
+        "id": 8680,
+        "code": "B",
+        "name": "注重隐私",
+        "question_id": 2613,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2614,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8681,
+        "code": "A",
+        "name": "有秩序的",
+        "question_id": 2614,
+        "character_type": "J"
+      },
+      {
+        "id": 8682,
+        "code": "B",
+        "name": "随意的",
+        "question_id": 2614,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2615,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8683,
+        "code": "A",
+        "name": "想象的",
+        "question_id": 2615,
+        "character_type": "N"
+      },
+      {
+        "id": 8684,
+        "code": "B",
+        "name": "现实的",
+        "question_id": 2615,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2616,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8685,
+        "code": "A",
+        "name": "有能力的",
+        "question_id": 2616,
+        "character_type": "T"
+      },
+      {
+        "id": 8686,
+        "code": "B",
+        "name": "好心的",
+        "question_id": 2616,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2617,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8687,
+        "code": "A",
+        "name": "理论",
+        "question_id": 2617,
+        "character_type": "T"
+      },
+      {
+        "id": 8688,
+        "code": "B",
+        "name": "事实",
+        "question_id": 2617,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2618,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8689,
+        "code": "A",
+        "name": "很少朋友",
+        "question_id": 2618,
+        "character_type": "I"
+      },
+      {
+        "id": 8690,
+        "code": "B",
+        "name": "很多朋友",
+        "question_id": 2618,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2619,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8691,
+        "code": "A",
+        "name": "可能性的",
+        "question_id": 2619,
+        "character_type": "P"
+      },
+      {
+        "id": 8692,
+        "code": "B",
+        "name": "确定无疑的事",
+        "question_id": 2619,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2620,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8693,
+        "code": "A",
+        "name": "宽容的",
+        "question_id": 2620,
+        "character_type": "F"
+      },
+      {
+        "id": 8694,
+        "code": "B",
+        "name": "坚定的",
+        "question_id": 2620,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2621,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8695,
+        "code": "A",
+        "name": "新颖的",
+        "question_id": 2621,
+        "character_type": "N"
+      },
+      {
+        "id": 8696,
+        "code": "B",
+        "name": "已知的",
+        "question_id": 2621,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2622,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8697,
+        "code": "A",
+        "name": "柔和",
+        "question_id": 2622,
+        "character_type": "F"
+      },
+      {
+        "id": 8698,
+        "code": "B",
+        "name": "力量",
+        "question_id": 2622,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2623,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8699,
+        "code": "A",
+        "name": "实际的",
+        "question_id": 2623,
+        "character_type": "S"
+      },
+      {
+        "id": 8700,
+        "code": "B",
+        "name": "创新的",
+        "question_id": 2623,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2624,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8701,
+        "code": "A",
+        "name": "性格坚强",
+        "question_id": 2624,
+        "character_type": "T"
+      },
+      {
+        "id": 8702,
+        "code": "B",
+        "name": "热心",
+        "question_id": 2624,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2625,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8703,
+        "code": "A",
+        "name": "公开",
+        "question_id": 2625,
+        "character_type": "E"
+      },
+      {
+        "id": 8704,
+        "code": "B",
+        "name": "隐私",
+        "question_id": 2625,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2626,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8705,
+        "code": "A",
+        "name": "活跃的",
+        "question_id": 2626,
+        "character_type": "S"
+      },
+      {
+        "id": 8706,
+        "code": "B",
+        "name": "有智力的",
+        "question_id": 2626,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2627,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8707,
+        "code": "A",
+        "name": "不加批评的",
+        "question_id": 2627,
+        "character_type": "F"
+      },
+      {
+        "id": 8708,
+        "code": "B",
+        "name": "批评的",
+        "question_id": 2627,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2628,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8709,
+        "code": "A",
+        "name": "征兆迹象",
+        "question_id": 2628,
+        "character_type": "S"
+      },
+      {
+        "id": 8710,
+        "code": "B",
+        "name": "象征意义",
+        "question_id": 2628,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2629,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8711,
+        "code": "A",
+        "name": "温和",
+        "question_id": 2629,
+        "character_type": "P"
+      },
+      {
+        "id": 8712,
+        "code": "B",
+        "name": "严厉",
+        "question_id": 2629,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2630,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8713,
+        "code": "A",
+        "name": "说话",
+        "question_id": 2630,
+        "character_type": "E"
+      },
+      {
+        "id": 8714,
+        "code": "B",
+        "name": "书写",
+        "question_id": 2630,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2631,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8715,
+        "code": "A",
+        "name": "原谅",
+        "question_id": 2631,
+        "character_type": "F"
+      },
+      {
+        "id": 8716,
+        "code": "B",
+        "name": "容忍",
+        "question_id": 2631,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2632,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8717,
+        "code": "A",
+        "name": "准时",
+        "question_id": 2632,
+        "character_type": "J"
+      },
+      {
+        "id": 8718,
+        "code": "B",
+        "name": "随意",
+        "question_id": 2632,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2633,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8719,
+        "code": "A",
+        "name": "公正",
+        "question_id": 2633,
+        "character_type": "T"
+      },
+      {
+        "id": 8720,
+        "code": "B",
+        "name": "怜悯",
+        "question_id": 2633,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2634,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8721,
+        "code": "A",
+        "name": "平静的",
+        "question_id": 2634,
+        "character_type": "I"
+      },
+      {
+        "id": 8722,
+        "code": "B",
+        "name": "活泼的",
+        "question_id": 2634,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2635,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8723,
+        "code": "A",
+        "name": "机制的",
+        "question_id": 2635,
+        "character_type": "N"
+      },
+      {
+        "id": 8724,
+        "code": "B",
+        "name": "信任的",
+        "question_id": 2635,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2636,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8725,
+        "code": "A",
+        "name": "和蔼的",
+        "question_id": 2636,
+        "character_type": "P"
+      },
+      {
+        "id": 8726,
+        "code": "B",
+        "name": "有效的",
+        "question_id": 2636,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2637,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8727,
+        "code": "A",
+        "name": "同意",
+        "question_id": 2637,
+        "character_type": "S"
+      },
+      {
+        "id": 8728,
+        "code": "B",
+        "name": "怀疑",
+        "question_id": 2637,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2638,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8729,
+        "code": "A",
+        "name": "好交际的",
+        "question_id": 2638,
+        "character_type": "E"
+      },
+      {
+        "id": 8730,
+        "code": "B",
+        "name": "超然的",
+        "question_id": 2638,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2639,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8731,
+        "code": "A",
+        "name": "调解",
+        "question_id": 2639,
+        "character_type": "P"
+      },
+      {
+        "id": 8732,
+        "code": "B",
+        "name": "鉴定",
+        "question_id": 2639,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2640,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8733,
+        "code": "A",
+        "name": "接受",
+        "question_id": 2640,
+        "character_type": "I"
+      },
+      {
+        "id": 8734,
+        "code": "B",
+        "name": "改变",
+        "question_id": 2640,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2641,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8735,
+        "code": "A",
+        "name": "同意",
+        "question_id": 2641,
+        "character_type": "F"
+      },
+      {
+        "id": 8736,
+        "code": "B",
+        "name": "讨论",
+        "question_id": 2641,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2642,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8737,
+        "code": "A",
+        "name": "高级主管",
+        "question_id": 2642,
+        "character_type": "T"
+      },
+      {
+        "id": 8738,
+        "code": "B",
+        "name": "学者",
+        "question_id": 2642,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2643,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8739,
+        "code": "A",
+        "name": "已知的",
+        "question_id": 2643,
+        "character_type": "S"
+      },
+      {
+        "id": 8740,
+        "code": "B",
+        "name": "未知的",
+        "question_id": 2643,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2644,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8741,
+        "code": "A",
+        "name": "事物",
+        "question_id": 2644,
+        "character_type": "S"
+      },
+      {
+        "id": 8742,
+        "code": "B",
+        "name": "言辞",
+        "question_id": 2644,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2645,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8743,
+        "code": "A",
+        "name": "不寻常的",
+        "question_id": 2645,
+        "character_type": "N"
+      },
+      {
+        "id": 8744,
+        "code": "B",
+        "name": "寻常的",
+        "question_id": 2645,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2646,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8745,
+        "code": "A",
+        "name": "竞争",
+        "question_id": 2646,
+        "character_type": "T"
+      },
+      {
+        "id": 8746,
+        "code": "B",
+        "name": "合作",
+        "question_id": 2646,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2647,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8747,
+        "code": "A",
+        "name": "聚会",
+        "question_id": 2647,
+        "character_type": "E"
+      },
+      {
+        "id": 8748,
+        "code": "B",
+        "name": "剧场",
+        "question_id": 2647,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2648,
+    "name": "请选择更适合你的描述",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8749,
+        "code": "A",
+        "name": "仔细分析",
+        "question_id": 2648,
+        "character_type": "T"
+      },
+      {
+        "id": 8750,
+        "code": "B",
+        "name": "赞同",
+        "question_id": 2648,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2650,
+    "name": "当你要外出一整天，你愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8751,
+        "code": "A",
+        "name": "计划好要做的事情和时间",
+        "question_id": 2650,
+        "character_type": "J"
+      },
+      {
+        "id": 8752,
+        "code": "B",
+        "name": "去了再说",
+        "question_id": 2650,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2651,
+    "name": "如果你是老师，你愿意教授",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8753,
+        "code": "A",
+        "name": "讲述事实的课程",
+        "question_id": 2651,
+        "character_type": "S"
+      },
+      {
+        "id": 8754,
+        "code": "B",
+        "name": "涉及理论的课程",
+        "question_id": 2651,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2652,
+    "name": "你通常是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8755,
+        "code": "A",
+        "name": "一个合群的人",
+        "question_id": 2652,
+        "character_type": "E"
+      },
+      {
+        "id": 8756,
+        "code": "B",
+        "name": "非常安静和内向的人",
+        "question_id": 2652,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2653,
+    "name": "你愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8757,
+        "code": "A",
+        "name": "提前安排约会、聚会等",
+        "question_id": 2653,
+        "character_type": "J"
+      },
+      {
+        "id": 8758,
+        "code": "B",
+        "name": "到时候随意做任何有趣的事",
+        "question_id": 2653,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2654,
+    "name": "你通常与哪一种人相处得更好",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8759,
+        "code": "A",
+        "name": "富于想象力的人",
+        "question_id": 2654,
+        "character_type": "N"
+      },
+      {
+        "id": 8760,
+        "code": "B",
+        "name": "现实的人",
+        "question_id": 2654,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2655,
+    "name": "你是更经常",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8761,
+        "code": "A",
+        "name": "你的情感支配你的理智",
+        "question_id": 2655,
+        "character_type": "F"
+      },
+      {
+        "id": 8762,
+        "code": "B",
+        "name": "你的理智主宰你的情感",
+        "question_id": 2655,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2656,
+    "name": "当你与一群人在一起时，你通常愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8763,
+        "code": "A",
+        "name": "参加集体交谈",
+        "question_id": 2656,
+        "character_type": "E"
+      },
+      {
+        "id": 8764,
+        "code": "B",
+        "name": "单独与我熟悉的人交谈",
+        "question_id": 2656,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2657,
+    "name": "你在做很多事情时愿意采用以下哪一种方法",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8765,
+        "code": "A",
+        "name": "不假思索地去做",
+        "question_id": 2657,
+        "character_type": "P"
+      },
+      {
+        "id": 8766,
+        "code": "B",
+        "name": "按照计划去完成",
+        "question_id": 2657,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2658,
+    "name": "你愿意被视为",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8767,
+        "code": "A",
+        "name": "实际的人",
+        "question_id": 2658,
+        "character_type": "S"
+      },
+      {
+        "id": 8768,
+        "code": "B",
+        "name": "有创造才能的人",
+        "question_id": 2658,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2659,
+    "name": "与一大群人在一起时，你是更经常地",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8769,
+        "code": "A",
+        "name": "介绍别人",
+        "question_id": 2659,
+        "character_type": "E"
+      },
+      {
+        "id": 8770,
+        "code": "B",
+        "name": "让别人介绍自己",
+        "question_id": 2659,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2660,
+    "name": "你对以下哪一种人更感兴趣",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8771,
+        "code": "A",
+        "name": " 思维敏捷、有才气的人 ",
+        "question_id": 2660,
+        "character_type": "N"
+      },
+      {
+        "id": 8772,
+        "code": "B",
+        "name": "具有很多常识的实际的人",
+        "question_id": 2660,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2661,
+    "name": "遵守日程安排",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8773,
+        "code": "A",
+        "name": "受到我的欢迎",
+        "question_id": 2661,
+        "character_type": "J"
+      },
+      {
+        "id": 8774,
+        "code": "B",
+        "name": " 对我产生限制",
+        "question_id": 2661,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2662,
+    "name": "你认为通常别人需要",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8775,
+        "code": "A",
+        "name": "很长时间才能了解我",
+        "question_id": 2662,
+        "character_type": "I"
+      },
+      {
+        "id": 8776,
+        "code": "B",
+        "name": "只要很短的时间就能了解我",
+        "question_id": 2662,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2663,
+    "name": "把周末要完成的任务列出来，这个想法是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8777,
+        "code": "A",
+        "name": "受我欢迎",
+        "question_id": 2663,
+        "character_type": "J"
+      },
+      {
+        "id": 8778,
+        "code": "B",
+        "name": "使我反感",
+        "question_id": 2663,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2664,
+    "name": "你认为被称为以下哪一种人对你是一种高度的赞扬",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8779,
+        "code": "A",
+        "name": "真诚的人",
+        "question_id": 2664,
+        "character_type": "F"
+      },
+      {
+        "id": 8780,
+        "code": "B",
+        "name": "一贯理智的人",
+        "question_id": 2664,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2665,
+    "name": "你通常花很多时间",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8781,
+        "code": "A",
+        "name": "独处",
+        "question_id": 2665,
+        "character_type": "I"
+      },
+      {
+        "id": 8782,
+        "code": "B",
+        "name": "与其他人在一起",
+        "question_id": 2665,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2666,
+    "name": "在你的日常工作中，你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8783,
+        "code": "A",
+        "name": "享受争分夺秒的那种紧迫感",
+        "question_id": 2666,
+        "character_type": "P"
+      },
+      {
+        "id": 8784,
+        "code": "B",
+        "name": "通常做好工作计划，以免在压力下工作",
+        "question_id": 2666,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2667,
+    "name": "你愿意以下哪一种人成为你的朋友",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8785,
+        "code": "A",
+        "name": "始终会有新的想法的人",
+        "question_id": 2667,
+        "character_type": "N"
+      },
+      {
+        "id": 8786,
+        "code": "B",
+        "name": "十分务实的人",
+        "question_id": 2667,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2668,
+    "name": "你能",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8787,
+        "code": "A",
+        "name": "与几乎所有人随意交谈无论多长时间",
+        "question_id": 2668,
+        "character_type": "E"
+      },
+      {
+        "id": 8788,
+        "code": "B",
+        "name": "仅对某些人或在某些情况下才有很多的话要说",
+        "question_id": 2668,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2669,
+    "name": "当你需要完成一项特殊的任务时，你是愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8789,
+        "code": "A",
+        "name": "在开始之前仔细地规划",
+        "question_id": 2669,
+        "character_type": "J"
+      },
+      {
+        "id": 8790,
+        "code": "B",
+        "name": "边做边了解需要做的事情",
+        "question_id": 2669,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2670,
+    "name": "你是倾向于",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8791,
+        "code": "A",
+        "name": "重视情感超过重视逻辑",
+        "question_id": 2670,
+        "character_type": "F"
+      },
+      {
+        "id": 8792,
+        "code": "B",
+        "name": "重视逻辑超过重视情感",
+        "question_id": 2670,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2671,
+    "name": "在阅读消遣读物时，你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8793,
+        "code": "A",
+        "name": "喜爱独特或新颖的表达方法",
+        "question_id": 2671,
+        "character_type": "N"
+      },
+      {
+        "id": 8794,
+        "code": "B",
+        "name": "喜爱作者确切地表达自己的思想",
+        "question_id": 2671,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2672,
+    "name": "你遇到的陌生人能够多快了解你感兴趣的事物",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8795,
+        "code": "A",
+        "name": "立即",
+        "question_id": 2672,
+        "character_type": "E"
+      },
+      {
+        "id": 8796,
+        "code": "B",
+        "name": "只有在他们真正了解我以后",
+        "question_id": 2672,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2673,
+    "name": "在规划旅行时，你愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8797,
+        "code": "A",
+        "name": "大多数时间做自己当天喜爱做的事",
+        "question_id": 2673,
+        "character_type": "P"
+      },
+      {
+        "id": 8798,
+        "code": "B",
+        "name": "事先知道大多数当天我将要做的事情",
+        "question_id": 2673,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2674,
+    "name": "在从事很多其他人做的事情时，你更愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8799,
+        "code": "A",
+        "name": "按照普遍接受的方法去做",
+        "question_id": 2674,
+        "character_type": "S"
+      },
+      {
+        "id": 8800,
+        "code": "B",
+        "name": "自己发明一种新方法",
+        "question_id": 2674,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2675,
+    "name": "大多数人会说你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8801,
+        "code": "A",
+        "name": "内向的人",
+        "question_id": 2675,
+        "character_type": "I"
+      },
+      {
+        "id": 8802,
+        "code": "B",
+        "name": "非常开朗的人",
+        "question_id": 2675,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2676,
+    "name": "你发现在很多人的身边",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8803,
+        "code": "A",
+        "name": "使我精力更加充沛",
+        "question_id": 2676,
+        "character_type": "E"
+      },
+      {
+        "id": 8804,
+        "code": "B",
+        "name": "经常耗费很多精力",
+        "question_id": 2676,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2677,
+    "name": "在作出决定时，以下哪一种做法对你更重要",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8805,
+        "code": "A",
+        "name": "权衡事实",
+        "question_id": 2677,
+        "character_type": "T"
+      },
+      {
+        "id": 8806,
+        "code": "B",
+        "name": "考虑人们的感觉和意见",
+        "question_id": 2677,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2678,
+    "name": "你通常愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8807,
+        "code": "A",
+        "name": "提前作出社交安排",
+        "question_id": 2678,
+        "character_type": "J"
+      },
+      {
+        "id": 8808,
+        "code": "B",
+        "name": "不假思索随意去做",
+        "question_id": 2678,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2679,
+    "name": "在聚会时，你会",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8809,
+        "code": "A",
+        "name": "有时感到无聊",
+        "question_id": 2679,
+        "character_type": "I"
+      },
+      {
+        "id": 8810,
+        "code": "B",
+        "name": "始终感到有趣",
+        "question_id": 2679,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2680,
+    "name": "在大多数情况下，你是愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8811,
+        "code": "A",
+        "name": "顺其自然",
+        "question_id": 2680,
+        "character_type": "P"
+      },
+      {
+        "id": 8812,
+        "code": "B",
+        "name": "按照计划行事",
+        "question_id": 2680,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2681,
+    "name": "你通常是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8813,
+        "code": "A",
+        "name": "与其他人在一起",
+        "question_id": 2681,
+        "character_type": "E"
+      },
+      {
+        "id": 8814,
+        "code": "B",
+        "name": "大多数时间独处",
+        "question_id": 2681,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2682,
+    "name": "你愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8815,
+        "code": "A",
+        "name": "等待观望会发生什么情况，然后再制定计划",
+        "question_id": 2682,
+        "character_type": "P"
+      },
+      {
+        "id": 8816,
+        "code": "B",
+        "name": "早早制定计划",
+        "question_id": 2682,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2683,
+    "name": "你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8817,
+        "code": "A",
+        "name": "容易让人了解",
+        "question_id": 2683,
+        "character_type": "E"
+      },
+      {
+        "id": 8818,
+        "code": "B",
+        "name": "很难让人了解",
+        "question_id": 2683,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2684,
+    "name": "你通常偏好以下哪一种课程",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8819,
+        "code": "A",
+        "name": "讲授概念和原则的课程",
+        "question_id": 2684,
+        "character_type": "N"
+      },
+      {
+        "id": 8820,
+        "code": "B",
+        "name": "讲授事实和数字的课程",
+        "question_id": 2684,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2685,
+    "name": "在聚会时，你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8821,
+        "code": "A",
+        "name": "说很多的话",
+        "question_id": 2685,
+        "character_type": "E"
+      },
+      {
+        "id": 8822,
+        "code": "B",
+        "name": "主要听别人说话",
+        "question_id": 2685,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2686,
+    "name": "你认为自己是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8823,
+        "code": "A",
+        "name": "更加自发性的人",
+        "question_id": 2686,
+        "character_type": "P"
+      },
+      {
+        "id": 8824,
+        "code": "B",
+        "name": "更加有组织计划性的人",
+        "question_id": 2686,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2687,
+    "name": "你是否能够与以下类型的人一直交谈",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8825,
+        "code": "A",
+        "name": "仅与兴趣爱好相同的人",
+        "question_id": 2687,
+        "character_type": "I"
+      },
+      {
+        "id": 8826,
+        "code": "B",
+        "name": "与几乎所有的人",
+        "question_id": 2687,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2688,
+    "name": "当你开始着手一项需在一周后完成的大项目时，你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8827,
+        "code": "A",
+        "name": "花时间列出需要完成的不同任务以及完成这些任务的顺序",
+        "question_id": 2688,
+        "character_type": "J"
+      },
+      {
+        "id": 8828,
+        "code": "B",
+        "name": "立即开始干",
+        "question_id": 2688,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2689,
+    "name": "以下哪一种特征是更高的赞扬",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8829,
+        "code": "A",
+        "name": "有能力的",
+        "question_id": 2689,
+        "character_type": "T"
+      },
+      {
+        "id": 8830,
+        "code": "B",
+        "name": "富有同情心的",
+        "question_id": 2689,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2690,
+    "name": "你认为按照计划办事",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8831,
+        "code": "A",
+        "name": "有时是有必要的，但通常不受欢迎",
+        "question_id": 2690,
+        "character_type": "P"
+      },
+      {
+        "id": 8832,
+        "code": "B",
+        "name": "大多数时间都有帮助和受欢迎",
+        "question_id": 2690,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2691,
+    "name": "你愿意在以下哪一种性格的老板（或老师）手下工作",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8833,
+        "code": "A",
+        "name": "脾气很好但是经常不一致",
+        "question_id": 2691,
+        "character_type": "F"
+      },
+      {
+        "id": 8834,
+        "code": "B",
+        "name": "说话尖刻但逻辑总是很强",
+        "question_id": 2691,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2692,
+    "name": "总体而言，在完成一项重大任务时，你通常是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8835,
+        "code": "A",
+        "name": "边做边发现需要做的事",
+        "question_id": 2692,
+        "character_type": "P"
+      },
+      {
+        "id": 8836,
+        "code": "B",
+        "name": "从一开始就将所需完成的任务分成不同的步骤",
+        "question_id": 2692,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2693,
+    "name": "在社交场合，你通常发现",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8837,
+        "code": "A",
+        "name": "与某些人很难开始交谈和继续交谈",
+        "question_id": 2693,
+        "character_type": "I"
+      },
+      {
+        "id": 8838,
+        "code": "B",
+        "name": "很容易与很多人长时间交谈",
+        "question_id": 2693,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2694,
+    "name": "你是愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8839,
+        "code": "A",
+        "name": "支持现有的好的做事方法",
+        "question_id": 2694,
+        "character_type": "P"
+      },
+      {
+        "id": 8840,
+        "code": "B",
+        "name": "分析依然存在的错误并处理尚未解决的问题",
+        "question_id": 2694,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2695,
+    "name": "你希望按照以下哪一种方法做大多数的事情",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8841,
+        "code": "A",
+        "name": "按照当日的感觉",
+        "question_id": 2695,
+        "character_type": "P"
+      },
+      {
+        "id": 8842,
+        "code": "B",
+        "name": "按照固定的计划",
+        "question_id": 2695,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2696,
+    "name": "你更注意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8843,
+        "code": "A",
+        "name": "人的感情",
+        "question_id": 2696,
+        "character_type": "F"
+      },
+      {
+        "id": 8844,
+        "code": "B",
+        "name": "人的权利",
+        "question_id": 2696,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2697,
+    "name": "你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8845,
+        "code": "A",
+        "name": "愿意在最后一刻完成任务",
+        "question_id": 2697,
+        "character_type": "P"
+      },
+      {
+        "id": 8846,
+        "code": "B",
+        "name": "认为在最后一刻完成任务使我感到不安",
+        "question_id": 2697,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2698,
+    "name": "你通常是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8847,
+        "code": "A",
+        "name": "自由地表达自己的感情",
+        "question_id": 2698,
+        "character_type": "E"
+      },
+      {
+        "id": 8848,
+        "code": "B",
+        "name": "不流露自己的内在感情",
+        "question_id": 2698,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2699,
+    "name": "你更难适应以下哪一种情况",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8849,
+        "code": "A",
+        "name": "不断的变化",
+        "question_id": 2699,
+        "character_type": "J"
+      },
+      {
+        "id": 8850,
+        "code": "B",
+        "name": "常规",
+        "question_id": 2699,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2700,
+    "name": "当你必须见陌生人时，你感到",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8851,
+        "code": "A",
+        "name": "愉快或至少很随意",
+        "question_id": 2700,
+        "character_type": "E"
+      },
+      {
+        "id": 8852,
+        "code": "B",
+        "name": "需要作出很大努力",
+        "question_id": 2700,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2701,
+    "name": "你更崇拜以下哪一种人",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8853,
+        "code": "A",
+        "name": "非常传统化、从不使自己引人注目的人",
+        "question_id": 2701,
+        "character_type": "S"
+      },
+      {
+        "id": 8854,
+        "code": "B",
+        "name": "非常独特和个人化、不会考虑是否引人注目的人",
+        "question_id": 2701,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2702,
+    "name": "在你朋友中，你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8855,
+        "code": "A",
+        "name": "最后一个得知正在发生的事情",
+        "question_id": 2702,
+        "character_type": "I"
+      },
+      {
+        "id": 8856,
+        "code": "B",
+        "name": "了解有关每个人的很多情况",
+        "question_id": 2702,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2703,
+    "name": "你在以下哪一种情况下能够表现出你的最佳能力",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8857,
+        "code": "A",
+        "name": "在处理意外情况时",
+        "question_id": 2703,
+        "character_type": "P"
+      },
+      {
+        "id": 8858,
+        "code": "B",
+        "name": "在执行仔细规划的计划时",
+        "question_id": 2703,
+        "character_type": "J"
+      }
+    ]
+  },
+  {
+    "id": 2704,
+    "name": "你认为每日遵循例行的常规",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8859,
+        "code": "A",
+        "name": "是使我感到自在的完成任务的方法",
+        "question_id": 2704,
+        "character_type": "J"
+      },
+      {
+        "id": 8860,
+        "code": "B",
+        "name": "即使在必要时也会使我感到痛苦",
+        "question_id": 2704,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2705,
+    "name": "你通常是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8861,
+        "code": "A",
+        "name": "与很少几个人有很深的友谊",
+        "question_id": 2705,
+        "character_type": "I"
+      },
+      {
+        "id": 8862,
+        "code": "B",
+        "name": "与很多不同的人有泛泛的友谊",
+        "question_id": 2705,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2706,
+    "name": "你认为自己",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8863,
+        "code": "A",
+        "name": "比一般人对事物拥有更大的热情",
+        "question_id": 2706,
+        "character_type": "S"
+      },
+      {
+        "id": 8864,
+        "code": "B",
+        "name": "比一般人对事物拥有更低的热情",
+        "question_id": 2706,
+        "character_type": "N"
+      }
+    ]
+  },
+  {
+    "id": 2707,
+    "name": "以下哪一种对人的评价是更高的赞扬",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8865,
+        "code": "A",
+        "name": "有远见",
+        "question_id": 2707,
+        "character_type": "T"
+      },
+      {
+        "id": 8866,
+        "code": "B",
+        "name": "同病相怜",
+        "question_id": 2707,
+        "character_type": "F"
+      }
+    ]
+  },
+  {
+    "id": 2708,
+    "name": "当你参加聚会时，你喜爱",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8867,
+        "code": "A",
+        "name": "帮助组织活动",
+        "question_id": 2708,
+        "character_type": "E"
+      },
+      {
+        "id": 8868,
+        "code": "B",
+        "name": "让其他人按照自己的方式取乐",
+        "question_id": 2708,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2709,
+    "name": "你认为以下哪一种情况更重要",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8869,
+        "code": "A",
+        "name": "能够看到某种情况中的可能性",
+        "question_id": 2709,
+        "character_type": "J"
+      },
+      {
+        "id": 8870,
+        "code": "B",
+        "name": "能够根据实际情况进行调整",
+        "question_id": 2709,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2710,
+    "name": "在完成一项工作时，你是依赖",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8871,
+        "code": "A",
+        "name": "尽早开始，以便尽早完成，并有多余的时间",
+        "question_id": 2710,
+        "character_type": "J"
+      },
+      {
+        "id": 8872,
+        "code": "B",
+        "name": " 赶到最后的时刻快速完成 ",
+        "question_id": 2710,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2711,
+    "name": "当你不同意别人刚刚说的话时，你通常是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8873,
+        "code": "A",
+        "name": "不发表意见",
+        "question_id": 2711,
+        "character_type": "I"
+      },
+      {
+        "id": 8874,
+        "code": "B",
+        "name": "提出争论",
+        "question_id": 2711,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2712,
+    "name": "当事前安排你将在某个时间做某件事，你会认为",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8875,
+        "code": "A",
+        "name": "能够事前作出相应的安排很好",
+        "question_id": 2712,
+        "character_type": "J"
+      },
+      {
+        "id": 8876,
+        "code": "B",
+        "name": "受到的束缚使我感到有点不愉快",
+        "question_id": 2712,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2713,
+    "name": "你认为讽刺",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8877,
+        "code": "A",
+        "name": "如果会伤害人的感情则永远不应使用",
+        "question_id": 2713,
+        "character_type": "F"
+      },
+      {
+        "id": 8878,
+        "code": "B",
+        "name": "非常有效的表达方式，因此不应当放弃",
+        "question_id": 2713,
+        "character_type": "T"
+      }
+    ]
+  },
+  {
+    "id": 2714,
+    "name": "你认为与你亲近的人",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8879,
+        "code": "A",
+        "name": "了解我对大多数事情的感受 ",
+        "question_id": 2714,
+        "character_type": "E"
+      },
+      {
+        "id": 8880,
+        "code": "B",
+        "name": "只有在我有特别的愿意需要告诉他们时才会了解我的感受",
+        "question_id": 2714,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2715,
+    "name": "在你的生活方式中，你愿意",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8881,
+        "code": "A",
+        "name": "具有独创性",
+        "question_id": 2715,
+        "character_type": "N"
+      },
+      {
+        "id": 8882,
+        "code": "B",
+        "name": "遵循常规",
+        "question_id": 2715,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2716,
+    "name": "你是习惯于",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8883,
+        "code": "A",
+        "name": "不向任何人倾诉内心的秘密或最多向一个人倾诉内心的秘密",
+        "question_id": 2716,
+        "character_type": "E"
+      },
+      {
+        "id": 8884,
+        "code": "B",
+        "name": "有很多知心朋友",
+        "question_id": 2716,
+        "character_type": "I"
+      }
+    ]
+  },
+  {
+    "id": 2717,
+    "name": "在社交场合，你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8885,
+        "code": "A",
+        "name": "尽量与某个我喜爱的人交谈",
+        "question_id": 2717,
+        "character_type": "I"
+      },
+      {
+        "id": 8886,
+        "code": "B",
+        "name": "与大家一起",
+        "question_id": 2717,
+        "character_type": "E"
+      }
+    ]
+  },
+  {
+    "id": 2718,
+    "name": "当你用完某个具体的工具、设备、参考书之类的物品后，你通常是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8887,
+        "code": "B",
+        "name": "立即放回原处",
+        "question_id": 2718,
+        "character_type": "J"
+      },
+      {
+        "id": 8888,
+        "code": "A",
+        "name": "放在一边直到主要工作完成后",
+        "question_id": 2718,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2719,
+    "name": "人们更经常地将你描述为",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8889,
+        "code": "A",
+        "name": "拖拉的人",
+        "question_id": 2719,
+        "character_type": "N"
+      },
+      {
+        "id": 8890,
+        "code": "B",
+        "name": "过于急躁的人",
+        "question_id": 2719,
+        "character_type": "S"
+      }
+    ]
+  },
+  {
+    "id": 2720,
+    "name": "你认为常规是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8891,
+        "code": "A",
+        "name": "一种预防错误的理想方法",
+        "question_id": 2720,
+        "character_type": "J"
+      },
+      {
+        "id": 8892,
+        "code": "B",
+        "name": "还不如犯错误",
+        "question_id": 2720,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2721,
+    "name": "你是",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8893,
+        "code": "A",
+        "name": "从在截止日期之前完成一项任务中获得真正的满足感",
+        "question_id": 2721,
+        "character_type": "J"
+      },
+      {
+        "id": 8894,
+        "code": "B",
+        "name": "享受截止期之前最后一刻所获得的速度和效率",
+        "question_id": 2721,
+        "character_type": "P"
+      }
+    ]
+  },
+  {
+    "id": 2722,
+    "name": "你更擅长",
+    "type": "S",
+    "infoname": "MBTI性格测试（144题）",
+    "option": [
+      {
+        "id": 8895,
+        "code": "A",
+        "name": "运用逻辑、分析及批判性思维来解决问题",
+        "question_id": 2722,
+        "character_type": "N"
+      },
+      {
+        "id": 8896,
+        "code": "B",
+        "name": "运用人际关系解决问题",
+        "question_id": 2722,
+        "character_type": "S"
+      }
+    ]
+  }
+]

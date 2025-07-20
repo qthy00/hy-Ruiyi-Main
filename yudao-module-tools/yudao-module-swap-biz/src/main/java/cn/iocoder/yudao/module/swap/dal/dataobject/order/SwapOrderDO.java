@@ -146,7 +146,16 @@ public class SwapOrderDO extends BaseDO {
     /**
      * 是否虚拟订单
      */
-    private Boolean virtual;
+    private Boolean isVirtual;
+
+    /**
+     * 商品编号
+     */
+    private Long itemId;
+    /**
+     * 商品数量
+     */
+    private Integer quantity;
 
     /**
      * 商品名

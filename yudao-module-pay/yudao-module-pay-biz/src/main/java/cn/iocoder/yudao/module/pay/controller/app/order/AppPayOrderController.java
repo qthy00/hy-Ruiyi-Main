@@ -58,6 +58,7 @@ public class AppPayOrderController {
         return success(BeanUtils.toBean(order, PayOrderRespVO.class));
     }
 
+
     @PostMapping("/submit")
     @Operation(summary = "提交支付订单")
     public CommonResult<AppPayOrderSubmitRespVO> submitPayOrder(@RequestBody AppPayOrderSubmitReqVO reqVO) {
@@ -74,5 +75,7 @@ public class AppPayOrderController {
         PayOrderSubmitRespVO respVO = payOrderService.submitOrder(reqVO, getClientIP());
         return success(PayOrderConvert.INSTANCE.convert3(respVO));
     }
+
+
 
 }

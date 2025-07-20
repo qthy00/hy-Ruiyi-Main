@@ -4,11 +4,9 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.swap.api.order.SwapOrderApi;
-import cn.iocoder.yudao.module.swap.api.order.dto.SwapOrderCreateDTO;
-import cn.iocoder.yudao.module.swap.api.order.dto.SwapOrderCreateRespDTO;
+import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.MbtiResult;
 import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.QuestionnaireRespVO;
 import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.SubmitQuestionnaireVO;
-import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.SubmitRespVO;
 import cn.iocoder.yudao.module.tools.service.mentalTest.mbti.CmsMbtiService;
 import cn.iocoder.yudao.module.tools.service.testSession.TestSessionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -48,7 +46,6 @@ public class MBTIController {
 
     @GetMapping("/get")
     @Operation(summary = "获取测试题")
-    @PermitAll
     @Parameter(name = "type", description = "测试类型", required = true, example = "1024")
     public CommonResult<QuestionnaireRespVO> getQuestionnaire(@RequestParam("type") String type) {
         Long userId = getLoginUserId();
@@ -60,26 +57,40 @@ public class MBTIController {
     // 提交答案
     @PostMapping("/submit")
     @Operation(summary = "提交答案")
-    @PermitAll
-    public CommonResult<SubmitRespVO> submitAnswers(@Valid @RequestBody SubmitQuestionnaireVO reqVO) throws IOException {
+    public CommonResult<Boolean> submitAnswers(@Valid @RequestBody SubmitQuestionnaireVO reqVO) throws IOException {
         Long userId = getLoginUserId();
         if (!IdUtils.validate(userId)) {
             return error(401, "用户未登录");
         }
         testService.evaluate(reqVO, userId);
 
-        SwapOrderCreateRespDTO order = swapOrderApi.createOrder(new SwapOrderCreateDTO()
-                .setUserId(userId)
-                .setItemId(reqVO.getToolId())
-                .setPointStatus(false));
+        //SwapOrderCreateRespDTO order = swapOrderApi.createOrder(new SwapOrderCreateDTO()
+        //        .setUserId(userId)
+        //        .setItemId(reqVO.getToolId())
+        //        .setPointStatus(false));
+        //
+        //SubmitRespVO respVO = new SubmitRespVO()
+        //        .setOrderId(order.getId())
+        //        .setPayOrderId(order.getPayOrderId())
+        //        .setSessionId(reqVO.getSessionId());
 
-        SubmitRespVO respVO = new SubmitRespVO()
-                .setOrderId(order.getId())
-                .setPayOrderId(order.getPayOrderId())
-                .setSessionId(reqVO.getSessionId());
-
-        return success(respVO);
+        return success(true);
     }
 
 
+    @GetMapping("/result")
+    @Operation(summary = "获取测试题答案")
+    @Parameter(name = "id", description = "测试ID", required = true, example = "1024")
+    public CommonResult<MbtiResult> getQuestionnaire(@RequestParam("id") Long id) {
+        Long userId = getLoginUserId();
+        return success(testService.getSessionResult(userId, id));
+    }
+
+    //@GetMapping("/test")
+    //@Operation(summary = "测试")
+    //@PermitAll
+    //public CommonResult<Boolean> getQuestionnaireList() {
+    //    mbtiService.addQuestion();
+    //    return success(true);
+    //}
 }

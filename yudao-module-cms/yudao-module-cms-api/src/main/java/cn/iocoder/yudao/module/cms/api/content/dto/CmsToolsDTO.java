@@ -50,6 +50,10 @@ public class CmsToolsDTO {
      */
     private Integer price;
     /**
+     * 免费试用次数，0表示无试用
+     */
+    private Integer trialNum;
+    /**
      * 折扣率，100表示无折扣
      */
     private Integer discount;
@@ -57,7 +61,5 @@ public class CmsToolsDTO {
      * 付费类型：1=单次购买，2=订阅制，3=按次付费
      */
     private Integer paymentType;
-
-
 
 }

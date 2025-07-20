@@ -123,7 +123,8 @@ public class PayOrderServiceImpl implements PayOrderService {
         }
 
         // 创建支付交易单
-        order = PayOrderConvert.INSTANCE.convert(reqDTO).setAppId(app.getId())
+        order = PayOrderConvert.INSTANCE.convert(reqDTO)
+                .setAppId(app.getId())
                 // 商户相关字段
                 .setNotifyUrl(app.getOrderNotifyUrl())
                 // 订单相关字段
@@ -147,8 +148,10 @@ public class PayOrderServiceImpl implements PayOrderService {
         if(orderExtension == null){
             String no = noRedisDAO.generate(payProperties.getOrderNoPrefix());
             orderExtension = PayOrderConvert.INSTANCE.convert(reqVO, userIp)
-                    .setOrderId(order.getId()).setNo(no)
-                    .setChannelId(channel.getId()).setChannelCode(channel.getCode())
+                    .setOrderId(order.getId())
+                    .setNo(no)
+                    .setChannelId(channel.getId())
+                    .setChannelCode(channel.getCode())
                     .setStatus(PayOrderStatusEnum.WAITING.getStatus());
             orderExtensionMapper.insert(orderExtension);
         }

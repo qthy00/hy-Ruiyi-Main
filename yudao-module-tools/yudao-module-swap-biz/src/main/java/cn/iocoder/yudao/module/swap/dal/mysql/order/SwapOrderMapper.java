@@ -47,7 +47,6 @@ public interface SwapOrderMapper extends BaseMapperX<SwapOrderDO> {
                 .eqIfPresent(SwapOrderDO::getGivePoint, reqVO.getGivePoint())
                 .eqIfPresent(SwapOrderDO::getRefundPoint, reqVO.getRefundPoint())
                 .eqIfPresent(SwapOrderDO::getVipPrice, reqVO.getVipPrice())
-                .eqIfPresent(SwapOrderDO::getVirtual, reqVO.getVirtual())
                 .betweenIfPresent(SwapOrderDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(SwapOrderDO::getId));
     }

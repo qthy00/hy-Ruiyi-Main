@@ -10,6 +10,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.tenant.core.util.TenantUtils;
 import cn.iocoder.yudao.module.pay.api.notify.dto.PayOrderNotifyReqDTO;
 import cn.iocoder.yudao.module.pay.api.notify.dto.PayRefundNotifyReqDTO;
@@ -94,14 +95,18 @@ public class PayNotifyServiceImpl implements PayNotifyService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void createPayNotifyTask(Integer type, Long dataId) {
+
         PayNotifyTaskDO task = new PayNotifyTaskDO().setType(type).setDataId(dataId);
-        task.setStatus(PayNotifyStatusEnum.WAITING.getStatus()).setNextNotifyTime(LocalDateTime.now())
-                .setNotifyTimes(0).setMaxNotifyTimes(PayNotifyTaskDO.NOTIFY_FREQUENCY.length + 1);
+        task.setStatus(PayNotifyStatusEnum.WAITING.getStatus())
+                .setNextNotifyTime(LocalDateTime.now())
+                .setNotifyTimes(0)
+                .setMaxNotifyTimes(PayNotifyTaskDO.NOTIFY_FREQUENCY.length + 1);
         // 补充 appId + notifyUrl 字段
         if (Objects.equals(task.getType(), PayNotifyTypeEnum.ORDER.getType())) {
             PayOrderDO order = orderService.getOrder(task.getDataId()); // 不进行非空判断，有问题直接异常
-            task.setAppId(order.getAppId()).
-                    setMerchantOrderId(order.getMerchantOrderId()).setNotifyUrl(order.getNotifyUrl());
+            task.setAppId(order.getAppId())
+                    .setMerchantOrderId(order.getMerchantOrderId())
+                    .setNotifyUrl(order.getNotifyUrl());
         } else if (Objects.equals(task.getType(), PayNotifyTypeEnum.REFUND.getType())) {
             PayRefundDO refundDO = refundService.getRefund(task.getDataId());
             task.setAppId(refundDO.getAppId())
@@ -233,11 +238,16 @@ public class PayNotifyServiceImpl implements PayNotifyService {
         // 拼接 header 参数
         Map<String, String> headers = new HashMap<>();
         TenantUtils.addTenantHeader(headers, task.getTenantId());
+        Long siteId = ServletUtils.getCurrentSite();
+        headers.put("Current-Site", siteId == null ? "0" : siteId.toString());
 
         // 发起请求
-        try (HttpResponse response = HttpUtil.createPost(task.getNotifyUrl())
-                .body(JsonUtils.toJsonString(request)).addHeaders(headers)
-                .timeout((int) NOTIFY_TIMEOUT_MILLIS).execute()) {
+        try (HttpResponse response = HttpUtil
+                .createPost(task.getNotifyUrl())
+                .body(JsonUtils.toJsonString(request))
+                .addHeaders(headers)
+                .timeout((int) NOTIFY_TIMEOUT_MILLIS)
+                .execute()) {
             // 解析结果
             return JsonUtils.parseObject(response.body(), CommonResult.class);
         }

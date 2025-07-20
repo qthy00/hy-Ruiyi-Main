@@ -3,8 +3,11 @@ package cn.iocoder.yudao.module.swap.service.order;
 import cn.hutool.core.util.ObjectUtil;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.member.api.point.MemberPointApi;
+import cn.iocoder.yudao.module.member.api.tool.MemberToolAccessApi;
 import cn.iocoder.yudao.module.member.enums.point.MemberPointBizTypeEnum;
 import cn.iocoder.yudao.module.pay.api.order.PayOrderApi;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderCreateReqDTO;
@@ -66,15 +69,19 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
     @Resource
     private SwapOrderProperties swapOrderProperties;
 
+    @Resource
+    private MemberToolAccessApi memberToolAccessApi;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.MEMBER_CREATE)
-    public SwapOrderDO createOrder(Long userId, AppSwapOrderCreateReqVO createReqVO) {
+    public SwapOrderDO createOrder(AppSwapOrderCreateReqVO createReqVO) {
 
         // 1.1 价格计算
-        SwapPriceCalculateRespBO calculateRespBO = calculatePrice(userId, createReqVO);
+        SwapPriceCalculateRespBO calculateRespBO = calculatePrice(createReqVO);
         SwapOrderDO order = new SwapOrderDO();
-        order.setUserId(userId);
+        order.setId(IdUtils.getSnowflakeId());
+        order.setUserId(createReqVO.getUserId());
         order.setUserRemark(createReqVO.getRemark());
         order.setReceiverMobile(createReqVO.getReceiverMobile());
         order.setTotalPrice(calculateRespBO.getTotalPrice());
@@ -82,6 +89,8 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         order.setPointPrice(calculateRespBO.getPointPrice());
         order.setVipPrice(calculateRespBO.getVipPrice());
         order.setPayPrice(calculateRespBO.getPayPrice());
+        order.setItemId(calculateRespBO.getItemId());
+        order.setQuantity(calculateRespBO.getQuantity());
         order.setType(0);
         order.setUsePoint(calculateRespBO.getUsePoint());
         order.setGivePoint(calculateRespBO.getGivePoint());
@@ -135,11 +144,8 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         order.setPayOrderId(payOrderId);
     }
 
-    private SwapPriceCalculateRespBO calculatePrice(Long userId,
-                                                    AppSwapOrderCreateReqVO createReqVO) {
-        createReqVO.setUserId(userId);
+    private SwapPriceCalculateRespBO calculatePrice(AppSwapOrderCreateReqVO createReqVO) {
         return swapPriceService.calculateOrderPrice(createReqVO);
-
     }
 
 
@@ -178,6 +184,10 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
             throw exception(ORDER_UPDATE_PAID_STATUS_NOT_UNPAID);
         }
 
+        // 更新用户权限表
+        memberToolAccessApi.updateToolAccess(order.getItemId(), order.getUserId(),
+                ServletUtils.getCurrentSite(),
+                order.getQuantity());
         // 5. 记录订单日志
         SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), SwapOrderStatusEnum.COMPLETED.getStatus());
         SwapOrderLogUtils.setUserInfo(order.getUserId(), UserTypeEnum.MEMBER.getValue());

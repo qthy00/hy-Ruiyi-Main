@@ -105,4 +105,7 @@ public interface ErrorCodeConstants {
     // ========== 用户登录设备 1_004_019_001 ==========
     ErrorCode DEVICE_MANAGER_NOT_EXISTS = new ErrorCode(1_004_019_001, "用户登录设备记录不存在");
 
+    // ========== 用户工具访问记录 1_004_020_001 ==========
+    ErrorCode TOOL_ACCESS_NOT_EXISTS = new ErrorCode(1_004_020_001, "用户工具访问记录不存在");
+
 }

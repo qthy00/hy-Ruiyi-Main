@@ -1,9 +1,6 @@
 package cn.iocoder.yudao.module.swap.service.price.bo;
 
-import com.baomidou.mybatisplus.core.metadata.OrderItem;
-import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
-import org.hibernate.validator.constraints.Length;
 
 /**
  * @author Lilia
@@ -31,6 +28,10 @@ public class SwapPriceCalculateRespBO {
      * 商品名
      */
     private String description;
+    /**
+     * 商品数量
+     */
+    private Integer quantity;
 
     /**
      * 会员剩余积分

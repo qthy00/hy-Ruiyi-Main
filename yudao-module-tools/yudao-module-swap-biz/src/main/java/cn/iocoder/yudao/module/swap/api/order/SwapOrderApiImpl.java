@@ -25,8 +25,7 @@ public class SwapOrderApiImpl implements SwapOrderApi{
     @Override
     public SwapOrderCreateRespDTO createOrder(SwapOrderCreateDTO createDTO) {
 
-        SwapOrderDO order = swapOrderUpdateService.createOrder(createDTO.getUserId(),
-                BeanUtils.toBean(createDTO, AppSwapOrderCreateReqVO.class));
+        SwapOrderDO order = swapOrderUpdateService.createOrder(BeanUtils.toBean(createDTO, AppSwapOrderCreateReqVO.class));
         return new SwapOrderCreateRespDTO().setId(order.getId()).setPayOrderId(order.getPayOrderId());
 
     }

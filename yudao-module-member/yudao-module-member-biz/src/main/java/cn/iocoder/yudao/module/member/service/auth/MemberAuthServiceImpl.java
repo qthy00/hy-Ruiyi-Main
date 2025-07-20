@@ -256,11 +256,11 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         memberLoginFailDAO.validateLoginFailure(user.getId(), dto);
 
         MemberSettingsDO settings = memberSettingsService.getSettingsByUserId(user.getId(), getCurrentSite());
-        if(settings.getDeviceManagement()){
+        if(Boolean.TRUE.equals(settings.getDeviceManagement())){
             // 多设备识别
             validateLoginDevice(dto);
         }
-        if(settings.getSecurityNotify()){
+        if(Boolean.TRUE.equals(settings.getSecurityNotify())){
             // 异地登录识别
             validateLoginRegion(dto, user.getLoginIp(), currentRegion);
             // 检验 User-Agent 是否可疑

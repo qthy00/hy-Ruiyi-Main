@@ -31,8 +31,13 @@ public class MbtiDescriptions {
             Map.entry("ESFP", "表演者，精力充沛、热情，总是心血来潮--有他们在身边，生活永远不会无聊。")
     );
 
+
     public static String getDescription(String type) {
 
         return descriptions.getOrDefault(type, "未知类型");
     }
+
+
+
+
 }

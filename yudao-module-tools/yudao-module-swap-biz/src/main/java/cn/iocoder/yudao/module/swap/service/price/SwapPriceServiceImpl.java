@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.swap.service.price;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderCreateReqVO;
+import cn.iocoder.yudao.module.swap.enums.order.PaymentTypeEnum;
 import cn.iocoder.yudao.module.swap.service.price.bo.SwapPriceCalculateRespBO;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -23,24 +24,39 @@ public class SwapPriceServiceImpl implements SwapPriceService{
 
     @Override
     public SwapPriceCalculateRespBO calculateOrderPrice(AppSwapOrderCreateReqVO calculateReqDTO) {
-
-        SwapPriceCalculateRespBO calculateRespBO = new SwapPriceCalculateRespBO();
-
         CmsToolsDTO tool = cmsContentApi.getToolsByContentId(calculateReqDTO.getItemId());
+        if(tool == null) {
+            throw new RuntimeException("工具不存在");
+        }
+        int paymentType = tool.getPaymentType();
+        int basePrice = tool.getPrice();
+        int quantity = calculateReqDTO.getQuantity();
+        int totalPrice = basePrice;
 
-        // 商品项
-        calculateRespBO.setItemId(calculateReqDTO.getItemId());
-        Integer discountPrice = calculateRatePrice(tool.getPrice(), tool.getDiscount() / 100.0);
-        calculateRespBO
-                .setTotalPrice(tool.getPrice())
+        String description = "永久买断";
+        if (paymentType == PaymentTypeEnum.SUBSCRIPTION.getCode()) {
+            // 按月订阅
+            totalPrice = basePrice * quantity;
+            description = "按月订阅：订购时长【" + quantity + "个月】";
+        } else if (paymentType == PaymentTypeEnum.PER_USE.getCode()) {
+            // 按次购买
+            totalPrice = basePrice * quantity;
+            description = "按次购买：购买使用次数【" + quantity + "次】";
+        }
+
+        int discount = tool.getDiscount() != null ? tool.getDiscount() : 0;
+        int discountPrice = calculateRatePrice(totalPrice, discount / 100.0);
+
+        return new SwapPriceCalculateRespBO()
+                .setItemId(calculateReqDTO.getItemId())
+                .setQuantity(quantity)
+                .setTotalPrice(totalPrice)
                 .setDiscountPrice(discountPrice)
                 .setPointPrice(0)
                 .setVipPrice(0)
-                .setPayPrice(tool.getPrice() - discountPrice)
+                .setPayPrice(totalPrice - discountPrice)
                 .setSubject(tool.getName())
-                .setDescription(tool.getDescription());
-
-        return calculateRespBO;
+                .setDescription(description);
     }
 
 

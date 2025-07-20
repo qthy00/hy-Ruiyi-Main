@@ -82,6 +82,7 @@ public interface ErrorCodeConstants {
     ErrorCode PARAMS_NOT_EXISTS = new ErrorCode(1_030_004_009, "参数【{}】不能为空");
     ErrorCode CONTENT_CANNOT_DELETE = new ErrorCode(1_030_004_009, "只能删除初稿或已下线内容");
     ErrorCode CONTENT_NOT_EXISTS_QUESTION = new ErrorCode(1_030_004_010, "缺乏题目信息");
+    ErrorCode CONTENT_TOOL_NOT_EXISTS = new ErrorCode(1_030_004_010, "工具不存在");
 
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_051, "试题-待确认答案表（采集数据）缺失");
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_FOUND = new ErrorCode(1_030_004_052, "试题-待确认答案表（采集数据）未找到ID：{}");
