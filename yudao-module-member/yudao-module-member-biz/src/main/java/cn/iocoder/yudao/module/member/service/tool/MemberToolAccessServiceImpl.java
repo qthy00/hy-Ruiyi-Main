@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.member.service.tool;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
+import cn.iocoder.yudao.module.member.dal.redis.MemberToolDAO;
 import cn.iocoder.yudao.module.member.enums.tool.ToolAccessTypeEnum;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -15,7 +16,6 @@ import java.util.*;
 import cn.iocoder.yudao.module.member.controller.admin.tool.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.tool.MemberToolAccessDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.member.dal.mysql.tool.MemberToolAccessMapper;
@@ -23,6 +23,7 @@ import cn.iocoder.yudao.module.member.dal.mysql.tool.MemberToolAccessMapper;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_TOOL_NOT_EXISTS;
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.member.enums.tool.ToolAccessTypeEnum.LIFETIME;
 
 /**
  * 用户工具访问记录 Service 实现类
@@ -39,6 +40,9 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
     @Resource
     private CmsContentApi cmsContentApi;
 
+    @Resource
+    private MemberToolDAO memberToolDAO;
+
     @Override
     public Long createToolAccess(MemberToolAccessSaveReqVO createReqVO) {
         // 插入
@@ -49,12 +53,32 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
     }
 
     @Override
-    public void updateToolAccess(MemberToolAccessSaveReqVO updateReqVO) {
-        // 校验存在
-        validateToolAccessExists(updateReqVO.getId());
-        // 更新
-        MemberToolAccessDO updateObj = BeanUtils.toBean(updateReqVO, MemberToolAccessDO.class);
-        toolAccessMapper.updateById(updateObj);
+    @Transactional(rollbackFor = Exception.class)
+    public MemberToolAccessRespVO updateToolAccessDecrement(Long toolId, Long userId, Long siteId) {
+        if (toolId == null || userId == null) return null;
+
+        // 查询是否已有访问权限
+        MemberToolAccessDO access = memberToolDAO.get(toolId, userId, siteId);
+        if(access == null){
+            throw exception(TOOL_ACCESS_NOT_EXISTS);
+        }
+
+        boolean valid = switch (access.getAccessType()) {
+            case "count", "trial" -> access.getRemainingUses() != null &&
+                    access.getRemainingUses() > 0;
+            default -> false;
+        };
+
+        if (!valid) return MemberToolAccessRespVO.from(access);
+
+        // 仅按次/试用 扣次数
+        if (Objects.equals(access.getAccessType(), ToolAccessTypeEnum.COUNT.getName()) ||
+                Objects.equals(access.getAccessType(), ToolAccessTypeEnum.TRIAL.getName())) {
+            access.setRemainingUses(access.getRemainingUses() - 1);
+        }
+        toolAccessMapper.updateById(access);
+        memberToolDAO.delete(toolId, userId);
+        return MemberToolAccessRespVO.from(access);
     }
 
     @Override
@@ -71,12 +95,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         if (!Boolean.TRUE.equals(tool.getPaid())) return;
 
         // 查询是否已有访问权限
-        MemberToolAccessDO access = toolAccessMapper.selectOne(
-                new LambdaQueryWrapperX<MemberToolAccessDO>()
-                        .eq(MemberToolAccessDO::getToolId, toolId)
-                        .eq(MemberToolAccessDO::getUserId, userId)
-                        .eq(MemberToolAccessDO::getSiteId, siteId)
-        );
+        MemberToolAccessDO access = memberToolDAO.get(toolId, userId, siteId);
         // 构建或更新权限信息
         if (access == null) {
             access = new MemberToolAccessDO().setUserId(userId).setToolId(toolId).setSiteId(siteId);
@@ -87,6 +106,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         } else {
             toolAccessMapper.updateById(access);
         }
+        memberToolDAO.delete(toolId, userId);
     }
 
     private void applyAccessRights(MemberToolAccessDO access, CmsToolsDTO tool, Integer quantity) {
@@ -95,7 +115,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
 
         switch (type) {
             case 1: // 永久买断
-                access.setAccessType(ToolAccessTypeEnum.LIFETIME.getName());
+                access.setAccessType(LIFETIME.getName());
                 access.setExpiredAt(null);
                 break;
             case 2: // 按月订阅
@@ -157,12 +177,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         }
 
         // 查询是否已有访问权限
-        MemberToolAccessDO existingAccess = toolAccessMapper.selectOne(
-                new LambdaQueryWrapperX<MemberToolAccessDO>()
-                        .eq(MemberToolAccessDO::getToolId, toolId)
-                        .eq(MemberToolAccessDO::getUserId, userId)
-                        .eq(MemberToolAccessDO::getSiteId, siteId)
-        );
+        MemberToolAccessDO existingAccess = memberToolDAO.get(toolId, userId, siteId);
         if (existingAccess != null) {
             return MemberToolAccessRespVO.from(existingAccess);
         }
@@ -177,6 +192,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
                 .setRemainingUses(trialLimit);
 
         toolAccessMapper.insert(trialAccess);
+        memberToolDAO.delete(toolId, userId);
         return MemberToolAccessRespVO.from(trialAccess);
     }
 

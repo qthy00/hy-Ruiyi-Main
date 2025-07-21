@@ -50,4 +50,11 @@ public interface RedisKeyConstants {
      * VALUE 数据格式
      */
     String MEMBER_LIKE_RANK = "member:like_rank:%s";
+
+    /**
+     * 会员工具使用权限
+     * KEY 格式：member:tool_access:{userId}:{toolId}
+     * VALUE 数据格式
+     */
+    String MEMBER_TOOL_ACCESS= "member:tool_access:%s:%s";
 }

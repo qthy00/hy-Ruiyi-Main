@@ -27,13 +27,23 @@ public class AppUserToolController {
 
     @GetMapping("/{toolId}")
     @Operation(summary = "获取用户指定工具的权限")
-    @Parameter(name = "sync", description = "是否同步", required = false)
-    public CommonResult<MemberToolAccessRespVO> getToolAccess(@PathVariable("toolId") @NotNull @Min(0) Long toolId,
-                                                              @RequestParam(value = "resultType", required = false) Boolean sync    ) {
+    public CommonResult<MemberToolAccessRespVO> getToolAccess(@PathVariable("toolId") @NotNull @Min(0) Long toolId) {
         Long userId = getLoginUserId();
         Long siteId = ServletUtils.getCurrentSite();
 
         MemberToolAccessRespVO toolAccess = toolAccessService.getToolAccess(toolId, userId, siteId);
+
+        return success(toolAccess);
+    }
+
+    @GetMapping("/update/{toolId}")
+    @Operation(summary = "更新用户指定工具的权限")
+    @Parameter(name = "sync", description = "是否同步", required = false)
+    public CommonResult<MemberToolAccessRespVO> updateToolAccess(@PathVariable("toolId") @NotNull @Min(0) Long toolId) {
+        Long userId = getLoginUserId();
+        Long siteId = ServletUtils.getCurrentSite();
+
+        MemberToolAccessRespVO toolAccess = toolAccessService.updateToolAccessDecrement(toolId, userId, siteId);
 
         return success(toolAccess);
     }

@@ -38,13 +38,6 @@ public class MemberToolAccessController {
     @Resource
     private MemberToolAccessService toolAccessService;
 
-    @PutMapping("/update")
-    @Operation(summary = "更新用户工具访问记录")
-    @PreAuthorize("@ss.hasPermission('member:tool-access:update')")
-    public CommonResult<Boolean> updateToolAccess(@Valid @RequestBody MemberToolAccessSaveReqVO updateReqVO) {
-        toolAccessService.updateToolAccess(updateReqVO);
-        return success(true);
-    }
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除用户工具访问记录")

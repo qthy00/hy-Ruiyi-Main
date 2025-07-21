@@ -1,11 +1,9 @@
 package cn.iocoder.yudao.module.member.service.tool;
 
-import java.util.*;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.member.controller.admin.tool.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.tool.MemberToolAccessDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * 用户工具访问记录 Service 接口
@@ -25,9 +23,8 @@ public interface MemberToolAccessService {
     /**
      * 更新用户工具访问记录
      *
-     * @param updateReqVO 更新信息
      */
-    void updateToolAccess(@Valid MemberToolAccessSaveReqVO updateReqVO);
+    MemberToolAccessRespVO updateToolAccessDecrement(Long toolId, Long userId, Long siteId);
     void updateToolAccessByPaid(Long toolId, Long userId, Long siteId, Integer quantity);
 
     /**
