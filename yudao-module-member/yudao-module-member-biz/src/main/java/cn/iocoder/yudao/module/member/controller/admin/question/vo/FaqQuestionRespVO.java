@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.member.controller.admin.question.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
+
+import org.checkerframework.checker.units.qual.N;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import com.alibaba.excel.annotation.*;
@@ -23,6 +25,10 @@ public class FaqQuestionRespVO {
     @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "2868")
     @ExcelProperty("用户名")
     private String userName;
+
+    @Schema(description = "联系方式")
+    @ExcelProperty("联系方式")
+    private String contact;
 
     @Schema(description = "问题标题")
     @ExcelProperty("问题标题")

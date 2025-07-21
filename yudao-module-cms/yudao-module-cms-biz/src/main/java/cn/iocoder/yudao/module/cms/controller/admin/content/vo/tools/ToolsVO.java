@@ -54,6 +54,10 @@ public class ToolsVO extends ContentVO {
      */
     private Integer price;
     /**
+     * 是否在前端展示价格：1=是，0=否
+     */
+    private Boolean showPrice;
+    /**
      * 免费试用次数，0表示无试用
      */
     private Integer trialNum;

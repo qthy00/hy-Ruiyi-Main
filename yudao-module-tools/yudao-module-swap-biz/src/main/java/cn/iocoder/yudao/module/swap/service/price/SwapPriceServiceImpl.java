@@ -45,7 +45,7 @@ public class SwapPriceServiceImpl implements SwapPriceService{
         }
 
         int discount = tool.getDiscount() != null ? tool.getDiscount() : 0;
-        int discountPrice = calculateRatePrice(totalPrice, discount / 100.0);
+        int discountPrice = calculateRatePrice(totalPrice, (double) (100 - discount));
 
         return new SwapPriceCalculateRespBO()
                 .setItemId(calculateReqDTO.getItemId())

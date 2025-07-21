@@ -49,6 +49,9 @@ public class CmsToolsRespVO {
     @Schema(description = "工具价格，单位使用：分")
     private Integer price;
 
+    @Schema(description = "是否在前端展示价格")
+    private Boolean showPrice;
+
     @Schema(description = "免费试用次数")
     private Integer trialNum;
 

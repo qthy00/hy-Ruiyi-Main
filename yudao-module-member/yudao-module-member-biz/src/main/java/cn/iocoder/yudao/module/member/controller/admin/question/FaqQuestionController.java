@@ -1,7 +1,11 @@
 package cn.iocoder.yudao.module.member.controller.admin.question;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import org.checkerframework.checker.units.qual.N;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
+import cn.iocoder.yudao.module.member.service.user.MemberUserService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -22,6 +26,11 @@ import cn.iocoder.yudao.module.member.controller.admin.question.vo.*;
 import cn.iocoder.yudao.module.member.dal.dataobject.question.FaqQuestionDO;
 import cn.iocoder.yudao.module.member.service.question.FaqQuestionService;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Tag(name = "管理后台 - 用户问题反馈")
 @RestController
 @RequestMapping("/member/faq-question")
@@ -30,6 +39,9 @@ public class FaqQuestionController {
 
     @Resource
     private FaqQuestionService faqQuestionService;
+
+    @Resource
+    private MemberUserService userService;
 
 
     @PutMapping("/update")
@@ -42,6 +54,8 @@ public class FaqQuestionController {
         faqQuestionService.updateFaqQuestion(updateReqVO);
         return success(true);
     }
+
+
 
     @PutMapping("/update-public")
     @Operation(summary = "更新用户问题反馈")
@@ -60,7 +74,16 @@ public class FaqQuestionController {
     @PreAuthorize("@ss.hasPermission('member:faq-question:query')")
     public CommonResult<FaqQuestionRespVO> getFaqQuestion(@RequestParam("id") Long id) {
         FaqQuestionDO faqQuestion = faqQuestionService.getFaqQuestion(id);
-        return success(BeanUtils.toBean(faqQuestion, FaqQuestionRespVO.class));
+        if (faqQuestion == null) {
+            return success(null);
+        }
+        FaqQuestionRespVO respVO = BeanUtils.toBean(faqQuestion, FaqQuestionRespVO.class);
+        if(IdUtils.validate(faqQuestion.getUserId())){
+            MemberUserDO user = userService.getUser(faqQuestion.getUserId());
+            respVO.setUserName(StringUtils.isNotEmpty(user.getNickname()) ? user.getNickname() : user.getUserName());
+            respVO.setContact(StrUtils.isNotEmpty(user.getMobile()) ? user.getMobile() : user.getEmail());
+        }
+        return success(respVO);
     }
 
 
@@ -73,7 +96,28 @@ public class FaqQuestionController {
         Long siteId = ServletUtils.getCurrentSite();
         pageReqVO.setSiteId(siteId);
         PageResult<FaqQuestionDO> pageResult = faqQuestionService.getFaqQuestionPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, FaqQuestionRespVO.class));
+
+        List<FaqQuestionDO> list = pageResult.getList();
+        if(list.isEmpty()){
+            return success(new PageResult<>(List.of(), 0L));
+        }
+
+        Set<Long> userIds = list
+                .stream()
+                .map(FaqQuestionDO::getUserId)
+                .collect(Collectors.toSet());
+
+        List<MemberUserDO> userList = userService.getUserList(userIds);
+        Map<Long, MemberUserDO> userMap = userList.stream()
+                .collect(Collectors.toMap(MemberUserDO::getId, user -> user));
+
+        List<FaqQuestionRespVO> voList = BeanUtils.toBean(list, FaqQuestionRespVO.class);
+
+        voList.forEach(vo -> {
+            MemberUserDO user = userMap.get(vo.getUserId());
+            vo.setUserName(StringUtils.isNotEmpty(user.getNickname()) ? user.getNickname() : user.getUserName());
+        });
+        return success(new PageResult<>(voList, pageResult.getTotal()));
     }
 
 

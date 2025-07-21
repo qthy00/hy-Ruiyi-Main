@@ -41,6 +41,10 @@ public class ToolsDTO extends ContentDTO {
      */
     private Boolean paid;
     /**
+     * 是否在前端展示价格：1=是，0=否
+     */
+    private Boolean showPrice;
+    /**
      * 工具价格
      */
     private Integer price;
