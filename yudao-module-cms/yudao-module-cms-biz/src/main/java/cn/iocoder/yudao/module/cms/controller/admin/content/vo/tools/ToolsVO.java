@@ -114,6 +114,7 @@ public class ToolsVO extends ContentVO {
             vo.setRating(tools.getRating());
             vo.setComponent(tools.getComponent());
             vo.setUsageCount(tools.getUsageCount());
+            vo.setShowPrice(tools.getShowPrice());
         }
         return vo;
     }
