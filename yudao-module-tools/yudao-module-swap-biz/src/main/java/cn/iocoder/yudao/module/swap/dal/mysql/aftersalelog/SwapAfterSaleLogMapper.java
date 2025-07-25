@@ -18,12 +18,7 @@ public interface SwapAfterSaleLogMapper extends BaseMapperX<SwapAfterSaleLogDO> 
     default PageResult<SwapAfterSaleLogDO> selectPage(SwapAfterSaleLogPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SwapAfterSaleLogDO>()
                 .eqIfPresent(SwapAfterSaleLogDO::getUserId, reqVO.getUserId())
-                .eqIfPresent(SwapAfterSaleLogDO::getUserType, reqVO.getUserType())
                 .eqIfPresent(SwapAfterSaleLogDO::getAfterSaleId, reqVO.getAfterSaleId())
-                .eqIfPresent(SwapAfterSaleLogDO::getBeforeStatus, reqVO.getBeforeStatus())
-                .eqIfPresent(SwapAfterSaleLogDO::getAfterStatus, reqVO.getAfterStatus())
-                .eqIfPresent(SwapAfterSaleLogDO::getOperateType, reqVO.getOperateType())
-                .eqIfPresent(SwapAfterSaleLogDO::getContent, reqVO.getContent())
                 .betweenIfPresent(SwapAfterSaleLogDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(SwapAfterSaleLogDO::getId));
     }

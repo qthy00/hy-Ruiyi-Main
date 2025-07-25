@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.swap.service.order;
 
+import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderPageReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
@@ -41,6 +42,7 @@ public interface SwapOrderService {
      * @return Swap交易订单
      */
     SwapOrderDO getOrder(Long id);
+    SwapOrderDO getOrder(Long userId, Long id);
 
     /**
      * 获得Swap交易订单分页
@@ -49,5 +51,7 @@ public interface SwapOrderService {
      * @return Swap交易订单分页
      */
     PageResult<SwapOrderDO> getOrderPage(SwapOrderPageReqVO pageReqVO);
+
+    PageResult<SwapOrderDO> getOrderPageByUserId(@Valid AppSwapOrderPageReqVO pageReqVO);
 
 }

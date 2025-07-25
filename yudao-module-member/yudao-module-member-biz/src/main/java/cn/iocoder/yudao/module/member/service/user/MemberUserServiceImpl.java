@@ -170,6 +170,7 @@ public class MemberUserServiceImpl implements MemberUserService {
     public void createUser(AppRegisterReqVO reqVO) {
         MemberUserDO userDO = BeanUtils.toBean(reqVO, MemberUserDO.class);
         userDO.setId(IdUtils.getSnowflakeId());
+        //userDO.setUserName(reqVO.getUserName().toLowerCase());
         userDO.setUid(generateUID());
         userDO.setRegisterIp(ServletUtils.getClientIP());
         userDO.setRegisterTerminal(getTerminal());

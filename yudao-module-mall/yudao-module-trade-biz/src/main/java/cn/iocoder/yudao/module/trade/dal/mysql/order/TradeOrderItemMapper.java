@@ -20,8 +20,12 @@ public interface TradeOrderItemMapper extends BaseMapperX<TradeOrderItemDO> {
 
     default int updateAfterSaleStatus(Long id, Integer oldAfterSaleStatus, Integer newAfterSaleStatus,
                                       Long afterSaleId) {
-        return update(new TradeOrderItemDO().setAfterSaleStatus(newAfterSaleStatus).setAfterSaleId(afterSaleId),
-                new LambdaUpdateWrapper<>(new TradeOrderItemDO().setId(id).setAfterSaleStatus(oldAfterSaleStatus)));
+        return update(new TradeOrderItemDO()
+                        .setAfterSaleStatus(newAfterSaleStatus)
+                        .setAfterSaleId(afterSaleId),
+                new LambdaUpdateWrapper<>(new TradeOrderItemDO()
+                        .setId(id)
+                        .setAfterSaleStatus(oldAfterSaleStatus)));
     }
 
     default List<TradeOrderItemDO> selectListByOrderId(Long orderId) {

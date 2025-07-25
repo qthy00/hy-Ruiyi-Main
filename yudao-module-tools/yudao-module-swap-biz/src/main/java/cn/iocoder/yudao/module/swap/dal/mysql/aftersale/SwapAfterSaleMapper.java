@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.swap.dal.mysql.aftersale;
 
 import java.util.*;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
@@ -22,24 +23,27 @@ public interface SwapAfterSaleMapper extends BaseMapperX<SwapAfterSaleDO> {
                 .eqIfPresent(SwapAfterSaleDO::getNo, reqVO.getNo())
                 .eqIfPresent(SwapAfterSaleDO::getType, reqVO.getType())
                 .eqIfPresent(SwapAfterSaleDO::getStatus, reqVO.getStatus())
-                .eqIfPresent(SwapAfterSaleDO::getWay, reqVO.getWay())
                 .eqIfPresent(SwapAfterSaleDO::getUserId, reqVO.getUserId())
-                .eqIfPresent(SwapAfterSaleDO::getApplyReason, reqVO.getApplyReason())
-                .eqIfPresent(SwapAfterSaleDO::getApplyDescription, reqVO.getApplyDescription())
-                .eqIfPresent(SwapAfterSaleDO::getApplyPicUrls, reqVO.getApplyPicUrls())
-                .eqIfPresent(SwapAfterSaleDO::getOrderId, reqVO.getOrderId())
                 .eqIfPresent(SwapAfterSaleDO::getOrderNo, reqVO.getOrderNo())
-                .eqIfPresent(SwapAfterSaleDO::getOrderItemId, reqVO.getOrderItemId())
-                .eqIfPresent(SwapAfterSaleDO::getItemId, reqVO.getItemId())
                 .likeIfPresent(SwapAfterSaleDO::getItemName, reqVO.getItemName())
-                .betweenIfPresent(SwapAfterSaleDO::getAuditTime, reqVO.getAuditTime())
-                .eqIfPresent(SwapAfterSaleDO::getAuditUserId, reqVO.getAuditUserId())
-                .eqIfPresent(SwapAfterSaleDO::getAuditReason, reqVO.getAuditReason())
-                .eqIfPresent(SwapAfterSaleDO::getRefundPrice, reqVO.getRefundPrice())
-                .eqIfPresent(SwapAfterSaleDO::getPayRefundId, reqVO.getPayRefundId())
-                .betweenIfPresent(SwapAfterSaleDO::getRefundTime, reqVO.getRefundTime())
                 .betweenIfPresent(SwapAfterSaleDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(SwapAfterSaleDO::getId));
     }
 
+    default PageResult<SwapAfterSaleDO> selectPage(Long userId, PageParam pageParam) {
+        return selectPage(pageParam, new LambdaQueryWrapperX<SwapAfterSaleDO>()
+                .eqIfPresent(SwapAfterSaleDO::getUserId, userId)
+                .orderByDesc(SwapAfterSaleDO::getId));
+    }
+
+    default SwapAfterSaleDO selectByIdAndUserId(Long id, Long userId){
+        return selectOne(SwapAfterSaleDO::getId, id,
+                SwapAfterSaleDO::getUserId, userId);
+    }
+
+    default int updateByIdAndStatus(Long id, Integer status, SwapAfterSaleDO updateObj){
+        return update(updateObj, new LambdaQueryWrapperX<SwapAfterSaleDO>()
+                .eq(SwapAfterSaleDO::getId, id)
+                .eq(SwapAfterSaleDO::getStatus, status));
+    }
 }

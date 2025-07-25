@@ -38,20 +38,7 @@ public class SwapAfterSaleController {
     @Resource
     private SwapAfterSaleService afterSaleService;
 
-    @PostMapping("/create")
-    @Operation(summary = "创建售后订单")
-    @PreAuthorize("@ss.hasPermission('swap:after-sale:create')")
-    public CommonResult<Long> createAfterSale(@Valid @RequestBody SwapAfterSaleSaveReqVO createReqVO) {
-        return success(afterSaleService.createAfterSale(createReqVO));
-    }
 
-    @PutMapping("/update")
-    @Operation(summary = "更新售后订单")
-    @PreAuthorize("@ss.hasPermission('swap:after-sale:update')")
-    public CommonResult<Boolean> updateAfterSale(@Valid @RequestBody SwapAfterSaleSaveReqVO updateReqVO) {
-        afterSaleService.updateAfterSale(updateReqVO);
-        return success(true);
-    }
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除售后订单")
@@ -79,17 +66,5 @@ public class SwapAfterSaleController {
         return success(BeanUtils.toBean(pageResult, SwapAfterSaleRespVO.class));
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出售后订单 Excel")
-    @PreAuthorize("@ss.hasPermission('swap:after-sale:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportAfterSaleExcel(@Valid SwapAfterSalePageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<SwapAfterSaleDO> list = afterSaleService.getAfterSalePage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "售后订单.xls", "数据", SwapAfterSaleRespVO.class,
-                        BeanUtils.toBean(list, SwapAfterSaleRespVO.class));
-    }
 
 }

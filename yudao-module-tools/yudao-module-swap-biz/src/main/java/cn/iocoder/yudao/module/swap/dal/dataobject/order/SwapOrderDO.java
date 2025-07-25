@@ -1,13 +1,11 @@
 package cn.iocoder.yudao.module.swap.dal.dataobject.order;
 
+import cn.iocoder.yudao.module.swap.dal.dataobject.aftersale.SwapAfterSaleDO;
+import cn.iocoder.yudao.module.swap.enums.order.SwapOrderAfterSaleStatusEnum;
 import lombok.*;
-import java.util.*;
+
 import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
+
 import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
@@ -158,6 +156,20 @@ public class SwapOrderDO extends BaseDO {
     private Integer quantity;
 
     /**
+     * 售后单编号
+     *
+     * 关联 {@link SwapAfterSaleDO#getId()} 字段
+     */
+    private Long afterSaleId;
+
+    /**
+     * 售后状态
+     *
+     * 枚举 {@link SwapOrderAfterSaleStatusEnum}
+     */
+    private Integer afterSaleStatus;
+
+    /**
      * 商品名
      */
     @TableField(exist = false)
@@ -167,5 +179,11 @@ public class SwapOrderDO extends BaseDO {
      */
     @TableField(exist = false)
     private String description;
+
+
+    @TableField(exist = false)
+    private String subjectLogo;
+
+
 
 }

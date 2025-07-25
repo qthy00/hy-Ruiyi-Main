@@ -9,6 +9,7 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserPageReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
@@ -32,7 +33,8 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
     }
 
     default MemberUserDO selectByUsername(String username) {
-        return selectOne(MemberUserDO::getUserName, username);
+        if(StringUtils.isBlank( username)) return null;
+        return selectOne(MemberUserDO::getUserName, username.toLowerCase());
     }
 
     default MemberUserDO selectByUid(String uid){

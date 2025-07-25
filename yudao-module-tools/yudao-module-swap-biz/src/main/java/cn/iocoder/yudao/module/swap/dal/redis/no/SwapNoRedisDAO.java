@@ -20,7 +20,7 @@ public class SwapNoRedisDAO {
 
     public static final String SWAP_ORDER_NO_PREFIX = "O";
 
-    public static final String AFTER_SALE_NO_PREFIX = "r";
+    public static final String AFTER_SALE_NO_PREFIX = "R";
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;

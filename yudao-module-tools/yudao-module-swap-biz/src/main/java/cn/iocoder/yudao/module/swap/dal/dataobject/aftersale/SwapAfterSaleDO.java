@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.swap.dal.dataobject.aftersale;
 
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
@@ -14,7 +15,7 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
  *
  * @author Lilia
  */
-@TableName("swap_after_sale")
+@TableName(value = "swap_after_sale", autoResultMap = true)
 @KeySequence("swap_after_sale_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -60,7 +61,8 @@ public class SwapAfterSaleDO extends BaseDO {
     /**
      * 补充凭证图片
      */
-    private String applyPicUrls;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private List<String> applyPicUrls;
     /**
      * 订单编号
      */

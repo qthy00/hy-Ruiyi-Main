@@ -4,6 +4,7 @@ import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Lilia
@@ -20,6 +21,8 @@ public interface CmsContentApi {
 
     List<CmsContentDTO> getContentListByCatalogId(Long catalogId);
 
+    List<CmsContentDTO> getContentListByIds(Set<Long> contentIds);
+
     String getContentArticle(Long id);
 
     void updateArticleLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
@@ -27,5 +30,8 @@ public interface CmsContentApi {
     List<CmsToolsDTO> getToolsListBySiteId(Long siteId);
 
     CmsToolsDTO getToolsByContentId(Long contentId);
+    List<CmsToolsDTO> getToolsByContentIds(Set<Long> contentIds);
+
+    List<CmsToolsDTO> getToolsListBySiteIdAndName(Long siteId, String name);
 
 }

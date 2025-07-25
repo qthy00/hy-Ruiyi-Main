@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.swap.service.order;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
@@ -17,9 +19,7 @@ import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderCreateRe
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
 import cn.iocoder.yudao.module.swap.dal.mysql.order.SwapOrderMapper;
 import cn.iocoder.yudao.module.swap.dal.redis.no.SwapNoRedisDAO;
-import cn.iocoder.yudao.module.swap.enums.order.SwapOrderOperateTypeEnum;
-import cn.iocoder.yudao.module.swap.enums.order.SwapOrderRefundStatusEnum;
-import cn.iocoder.yudao.module.swap.enums.order.SwapOrderStatusEnum;
+import cn.iocoder.yudao.module.swap.enums.order.*;
 import cn.iocoder.yudao.module.swap.framework.order.config.SwapOrderProperties;
 import cn.iocoder.yudao.module.swap.framework.order.core.annotations.SwapOrderLog;
 import cn.iocoder.yudao.module.swap.framework.order.core.utils.SwapOrderLogUtils;
@@ -37,6 +37,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.addTime;
+import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.minusTime;
 import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getClientIP;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getTerminal;
 import static cn.iocoder.yudao.module.swap.enums.ErrorCodeConstants.*;
@@ -103,6 +104,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         // 商品信息
         order.setSubject(calculateRespBO.getSubject());
         order.setDescription(calculateRespBO.getDescription());
+        order.setAfterSaleStatus(SwapOrderAfterSaleStatusEnum.NONE.getStatus());
 
         // 2. 订单创建前的逻辑 (暂无）
 
@@ -112,8 +114,6 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         afterCreateTradeOrder(order);
         return order;
     }
-
-
 
     private void afterCreateTradeOrder(SwapOrderDO order) {
         // 1. 执行订单创建后置处理器
@@ -147,7 +147,6 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
     private SwapPriceCalculateRespBO calculatePrice(AppSwapOrderCreateReqVO createReqVO) {
         return swapPriceService.calculateOrderPrice(createReqVO);
     }
-
 
     void reducePoint(Long userId, Integer point, MemberPointBizTypeEnum bizType, Long bizId){
         if (point != null && point > 0) {
@@ -193,6 +192,142 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         SwapOrderLogUtils.setUserInfo(order.getUserId(), UserTypeEnum.MEMBER.getValue());
     }
 
+    @Override
+    public void syncOrderPayStatusQuietly(Long id, Long payOrderId) {
+        PayOrderRespDTO payOrder = payOrderApi.getOrder(payOrderId);
+        if (payOrder == null) {
+            return;
+        }
+        if (!PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
+            return;
+        }
+        try {
+            getSelf().updateOrderPaid(id, payOrderId);
+        } catch (Throwable e) {
+            log.warn("[syncOrderPayStatusQuietly][id({}) payOrderId({}) 同步支付状态失败]", id, payOrderId, e);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.MEMBER_CANCEL)
+    public void cancelOrderByMember(Long userId, Long id) {
+        // 1.1 校验存在
+        SwapOrderDO order = swapOrderMapper.selectOrderByIdAndUserId(id, userId);
+        if (order == null) {
+            throw exception(ORDER_NOT_FOUND);
+        }
+        // 1.2 校验状态
+        if (ObjectUtil.notEqual(order.getStatus(), SwapOrderStatusEnum.UNPAID.getStatus())) {
+            throw exception(ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID);
+        }
+
+        // 2. 取消订单
+        cancelOrder0(order, SwapOrderCancelTypeEnum.MEMBER_CANCEL);
+    }
+
+    @Override
+    public int cancelOrderBySystem() {
+        // 1. 查询过期的待支付订单
+        LocalDateTime expireTime = minusTime(swapOrderProperties.getPayExpireTime());
+        List<SwapOrderDO> orders = swapOrderMapper.selectListByStatusAndCreateTimeLt(
+                SwapOrderStatusEnum.UNPAID.getStatus(), expireTime);
+        if (CollUtil.isEmpty(orders)) {
+            return 0;
+        }
+
+        // 2. 遍历执行，逐个取消
+        int count = 0;
+        for (SwapOrderDO order : orders) {
+            try {
+                getSelf().cancelOrderBySystem(order);
+                count++;
+            } catch (Throwable e) {
+                log.error("[cancelOrderBySystem][order({}) 过期订单异常]", order.getId(), e);
+            }
+        }
+        return count;
+    }
+
+
+    /**
+     * 自动取消单个订单
+     *
+     * @param order 订单
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.SYSTEM_CANCEL)
+    public void cancelOrderBySystem(SwapOrderDO order) {
+        cancelOrder0(order, SwapOrderCancelTypeEnum.PAY_TIMEOUT);
+    }
+
+
+    /**
+     * 取消订单的核心实现
+     *
+     * @param order      订单
+     * @param cancelType 取消类型
+     */
+    private void cancelOrder0(SwapOrderDO order, SwapOrderCancelTypeEnum cancelType) {
+        // 1. 更新 TradeOrderDO 状态为已取消
+        int updateCount = swapOrderMapper.updateByIdAndStatus(order.getId(), order.getStatus(),
+                new SwapOrderDO().setStatus(SwapOrderStatusEnum.CANCELED.getStatus())
+                        .setCancelType(cancelType.getType()).setCancelTime(LocalDateTime.now()));
+        if (updateCount == 0) {
+            throw exception(ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID);
+        }
+        // TODO 会员积分抵扣功能未使用
+
+        // 2. 增加订单日志
+        SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), SwapOrderStatusEnum.CANCELED.getStatus());
+    }
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.MEMBER_DELETE)
+    public void deleteOrder(Long userId, Long id) {
+        // 1.1 校验存在
+        SwapOrderDO order = swapOrderMapper.selectOrderByIdAndUserId(id, userId);
+        if (order == null) {
+            throw exception(ORDER_NOT_FOUND);
+        }
+        // 1.2 校验状态
+        if (ObjectUtil.notEqual(order.getStatus(), SwapOrderStatusEnum.CANCELED.getStatus())) {
+            throw exception(ORDER_DELETE_FAIL_STATUS_NOT_CANCEL);
+        }
+        // 2. 删除订单
+        swapOrderMapper.deleteById(id);
+
+        // 3. 记录日志
+        SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), order.getStatus());
+    }
+
+    @Override
+    public void updateOrderWhenAfterSaleCreate(Long id, Long afterSaleId) {
+        // 更新订单项
+        updateOrderAfterSaleStatus(id, SwapOrderAfterSaleStatusEnum.NONE.getStatus(),
+                SwapOrderAfterSaleStatusEnum.APPLY.getStatus(), afterSaleId);
+    }
+
+    @Override
+    public void updateOrderItemWhenAfterSaleCancel(Long id) {
+        // 更新订单项
+        updateOrderAfterSaleStatus(id, SwapOrderAfterSaleStatusEnum.APPLY.getStatus(),
+                SwapOrderAfterSaleStatusEnum.NONE.getStatus(), null);
+    }
+
+
+    private void updateOrderAfterSaleStatus(Long id, Integer oldAfterSaleStatus, Integer newAfterSaleStatus, Long afterSaleId) {
+        // 更新订单项
+        int updateCount = swapOrderMapper.updateAfterSaleStatus(id, oldAfterSaleStatus, newAfterSaleStatus, afterSaleId);
+        if (updateCount <= 0) {
+            throw exception(ORDER_UPDATE_AFTER_SALE_STATUS_FAIL);
+        }
+
+    }
+
+
     private PayOrderRespDTO validatePayOrderPaid(SwapOrderDO order, Long payOrderId) {
         // 1. 校验支付单是否存在
         PayOrderRespDTO payOrder = payOrderApi.getOrder(payOrderId);
@@ -229,5 +364,14 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
             throw exception(ORDER_NOT_EXISTS);
         }
         return order;
+    }
+
+    /**
+     * 获得自身的代理对象，解决 AOP 生效问题
+     *
+     * @return 自己
+     */
+    private SwapOrderUpdateServiceImpl getSelf() {
+        return SpringUtil.getBean(getClass());
     }
 }
