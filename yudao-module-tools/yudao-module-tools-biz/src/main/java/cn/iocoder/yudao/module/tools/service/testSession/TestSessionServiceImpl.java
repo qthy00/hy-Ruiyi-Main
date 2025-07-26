@@ -287,7 +287,8 @@ public class TestSessionServiceImpl implements TestSessionService {
         }
         MbtiResult mbtiResult = new MbtiResult();
 
-        Resource resource = resourceLoader.getResource(typeEnum.getFilePath());
+        //Resource resource = resourceLoader.getResource(typeEnum.getFilePath());
+        Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti-result/ENTJ.json");
 
         try (InputStream inputStream = resource.getInputStream()) {
             mbtiResult = JsonUtils.parseObject(inputStream, MbtiResult.class);
@@ -308,14 +309,23 @@ public class TestSessionServiceImpl implements TestSessionService {
     }
 
     private Map<String, MbtiResult.Letter> loadLetterMap() {
-        try {
-            Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti-result/trait.json");
-            File file = resource.getFile();
-            List<MbtiResult.Letter> letters = JsonUtils.parseArray(file, MbtiResult.Letter.class);
+        //try {
+        //    Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti-result/trait.json");
+        //    File file = resource.getFile();
+        //
+        //    List<MbtiResult.Letter> letters = JsonUtils.parseArray(file, MbtiResult.Letter.class);
+        //    return letters.stream().collect(Collectors.toMap(MbtiResult.Letter::getLetter, l -> l));
+        //} catch (Exception e) {
+        //    log.error("加载 MBTI 字母描述失败", e);
+        //    return Collections.emptyMap();
+        //}
+
+        Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti-result/trait.json");
+        try (InputStream inputStream = resource.getInputStream()) {
+            List<MbtiResult.Letter> letters = JsonUtils.parseArray(inputStream, MbtiResult.Letter.class);
             return letters.stream().collect(Collectors.toMap(MbtiResult.Letter::getLetter, l -> l));
-        } catch (Exception e) {
-            log.error("加载 MBTI 字母描述失败", e);
-            return Collections.emptyMap();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 

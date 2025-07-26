@@ -58,7 +58,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         if (toolId == null || userId == null) return null;
 
         // 查询是否已有访问权限
-        MemberToolAccessDO access = memberToolDAO.get(toolId, userId, siteId);
+        MemberToolAccessDO access = memberToolDAO.get(userId, toolId, siteId);
         if(access == null){
             throw exception(TOOL_ACCESS_NOT_EXISTS);
         }
@@ -77,7 +77,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
             access.setRemainingUses(access.getRemainingUses() - 1);
         }
         toolAccessMapper.updateById(access);
-        memberToolDAO.delete(toolId, userId);
+        memberToolDAO.delete(userId, toolId);
         return MemberToolAccessRespVO.from(access);
     }
 
@@ -95,18 +95,19 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         if (!Boolean.TRUE.equals(tool.getPaid())) return;
 
         // 查询是否已有访问权限
-        MemberToolAccessDO access = memberToolDAO.get(toolId, userId, siteId);
+        MemberToolAccessDO access = toolAccessMapper.selectOne(
+                new LambdaQueryWrapperX<MemberToolAccessDO>()
+                        .eq(MemberToolAccessDO::getToolId, toolId)
+                        .eq(MemberToolAccessDO::getUserId, userId)
+                        .eq(MemberToolAccessDO::getSiteId, siteId)
+        );
         // 构建或更新权限信息
         if (access == null) {
             access = new MemberToolAccessDO().setUserId(userId).setToolId(toolId).setSiteId(siteId);
         }
         applyAccessRights(access, tool, quantity);
-        if (access.getId() == null) {
-            toolAccessMapper.insert(access);
-        } else {
-            toolAccessMapper.updateById(access);
-        }
-        memberToolDAO.delete(toolId, userId);
+        toolAccessMapper.insertOrUpdate(access);
+        memberToolDAO.delete(userId, toolId);
     }
 
     private void applyAccessRights(MemberToolAccessDO access, CmsToolsDTO tool, Integer quantity) {
@@ -177,7 +178,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         }
 
         // 查询是否已有访问权限
-        MemberToolAccessDO existingAccess = memberToolDAO.get(toolId, userId, siteId);
+        MemberToolAccessDO existingAccess = memberToolDAO.get(userId, toolId, siteId);
         if (existingAccess != null) {
             return MemberToolAccessRespVO.from(existingAccess);
         }
@@ -192,7 +193,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
                 .setRemainingUses(trialLimit);
 
         toolAccessMapper.insert(trialAccess);
-        memberToolDAO.delete(toolId, userId);
+        memberToolDAO.delete(userId, toolId);
         return MemberToolAccessRespVO.from(trialAccess);
     }
 

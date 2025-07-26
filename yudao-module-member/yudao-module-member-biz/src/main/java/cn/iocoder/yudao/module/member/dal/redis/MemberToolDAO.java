@@ -4,18 +4,13 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.member.dal.dataobject.tool.MemberToolAccessDO;
 import cn.iocoder.yudao.module.member.dal.mysql.tool.MemberToolAccessMapper;
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
-import com.alibaba.excel.exception.ExcelAnalysisException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.Duration;
 
-import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.member.dal.redis.RedisKeyConstants.MEMBER_LIKE_RANK;
 import static cn.iocoder.yudao.module.member.dal.redis.RedisKeyConstants.MEMBER_TOOL_ACCESS;
-import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.TOOL_ACCESS_NOT_EXISTS;
 
 /**
  * @author Lilia
