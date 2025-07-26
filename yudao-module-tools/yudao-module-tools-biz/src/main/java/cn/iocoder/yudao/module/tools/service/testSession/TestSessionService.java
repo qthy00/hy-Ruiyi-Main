@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.tools.service.testSession;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.MbtiResult;
 import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.QuestionnaireRespVO;
 import cn.iocoder.yudao.module.tools.controller.app.mentalTest.mbti.vo.SubmitQuestionnaireVO;
@@ -56,9 +57,12 @@ public interface TestSessionService {
      * @return 测试记录分页
      */
     PageResult<TestSessionDO> getTestSessionPage(TestSessionPageReqVO pageReqVO);
+    PageResult<TestSessionDO> getTestSessionPageByUserId(Long userId, Long siteId, PageParam pageParam);
 
     void evaluate(SubmitQuestionnaireVO reqVO, Long userId) throws IOException;
 
 
     MbtiResult getSessionResult(Long userId, Long id);
+
+
 }

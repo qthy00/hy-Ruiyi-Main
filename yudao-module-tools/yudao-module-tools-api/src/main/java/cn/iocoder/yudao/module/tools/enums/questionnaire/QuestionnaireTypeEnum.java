@@ -15,9 +15,9 @@ import java.util.Map;
 @AllArgsConstructor
 public enum QuestionnaireTypeEnum {
 
-    MBTI_BASIC(1, "mbti_basic", "classpath:questionnaire/mbti_basic.json"),
-    MBTI_PRO(2, "mbti_pro", "classpath:questionnaire/mbti_pro.json"),
-    MBTI_FULL(3, "mbti_full", "classpath:questionnaire/mbti_full.json");
+    MBTI_BASIC(1, "mbti_basic", "MBTI基础班测试", "classpath:questionnaire/mbti_basic.json"),
+    MBTI_PRO(2, "mbti_pro", "MBTI专业版测试", "classpath:questionnaire/mbti_pro.json"),
+    MBTI_FULL(3, "mbti_full", "MBTI完整版测试", "classpath:questionnaire/mbti_full.json");
 
     /**
      * 类型编号
@@ -28,6 +28,11 @@ public enum QuestionnaireTypeEnum {
      * 类型名称（可用于显示或查找）
      */
     private final String name;
+
+    /**
+     * 类型名称（可用于显示或查找）
+     */
+    private final String label;
 
     /**
      * 对应的问卷 JSON 文件路径
@@ -59,7 +64,16 @@ public enum QuestionnaireTypeEnum {
         return typeEnum != null ? typeEnum.getType() : null;
     }
 
-    public static QuestionnaireTypeEnum getByName(String type) {
-        return NAME_ENUM_MAP.get(type);
+    public static QuestionnaireTypeEnum getByName(String name) {
+        return NAME_ENUM_MAP.get(name);
+    }
+
+    public static String getLabelByType(Integer type) {
+        for (QuestionnaireTypeEnum value : values()) {
+            if (value.getType().equals(type)) {
+                return value.getLabel();
+            }
+        }
+        return null;
     }
 }

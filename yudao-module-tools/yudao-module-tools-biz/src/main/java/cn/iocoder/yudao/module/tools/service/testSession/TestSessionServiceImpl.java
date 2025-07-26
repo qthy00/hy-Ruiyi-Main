@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.tools.service.testSession;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.LocalDateTimeUtil;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
@@ -127,6 +128,17 @@ public class TestSessionServiceImpl implements TestSessionService {
     @Override
     public PageResult<TestSessionDO> getTestSessionPage(TestSessionPageReqVO pageReqVO) {
         return testSessionMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public PageResult<TestSessionDO> getTestSessionPageByUserId(Long userId, Long siteId, PageParam pageParam) {
+        TestSessionPageReqVO pageReqVO = new TestSessionPageReqVO().setUserId(userId).setSiteId(siteId);
+        pageReqVO.setPageNo(pageParam.getPageNo()).setPageSize(pageParam.getPageSize());
+        return testSessionMapper.selectPage(pageParam, new LambdaQueryWrapperX<TestSessionDO>()
+                .eq(TestSessionDO::getSiteId, siteId)
+                .eq(TestSessionDO::getUserId, userId)
+                .isNotNull(TestSessionDO::getSubmittedTime)
+                .orderByDesc(TestSessionDO::getId));
     }
 
 
@@ -281,6 +293,7 @@ public class TestSessionServiceImpl implements TestSessionService {
             mbtiResult = JsonUtils.parseObject(inputStream, MbtiResult.class);
         } catch (IOException e) {
             log.error("加载 MBTI 类型描述失败, type = {}", typeEnum.name(), e);
+            throw exception(TEST_QUESTIONNAIRE_RESULT_NOT_EXISTS);
         }
 
         if (mbtiResult == null) {

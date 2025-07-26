@@ -17,5 +17,6 @@ public interface ErrorCodeConstants {
 
     ErrorCode TEST_QUESTIONNAIRE_PASS_FAILED = new ErrorCode(1_040_001_005, "问卷解析失败");
     ErrorCode TEST_QUESTIONNAIRE_NOT_EXISTS = new ErrorCode(1_040_001_005, "当前测试问卷不存在，请换一个测试");
+    ErrorCode TEST_QUESTIONNAIRE_RESULT_NOT_EXISTS = new ErrorCode(1_040_001_005, "系统错误，请联系管理员");
 
 }

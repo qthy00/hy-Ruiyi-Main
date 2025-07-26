@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
  **/
 @Tag(name = "用户 APP - MBTI测试接口")
 @RestController
-@RequestMapping("/cms/mbti")
+@RequestMapping("/tools/mbti")
 @Validated
 @RequiredArgsConstructor
 public class MBTIController {

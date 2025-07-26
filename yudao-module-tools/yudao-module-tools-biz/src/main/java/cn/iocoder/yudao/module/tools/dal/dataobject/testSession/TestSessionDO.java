@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.tools.dal.dataobject.testSession;
 
+import cn.iocoder.yudao.module.tools.enums.questionnaire.QuestionnaireTypeEnum;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import java.util.*;
@@ -40,6 +41,7 @@ public class TestSessionDO extends BaseDO {
 
     /**
      * 测试类型
+     * @see QuestionnaireTypeEnum
      */
     private Integer testType;
 
