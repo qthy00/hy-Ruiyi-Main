@@ -6,6 +6,8 @@ import cn.iocoder.yudao.module.swap.controller.admin.order.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
+import java.util.List;
+
 /**
  * Swap交易订单 Service 接口
  *
@@ -53,5 +55,6 @@ public interface SwapOrderService {
     PageResult<SwapOrderDO> getOrderPage(SwapOrderPageReqVO pageReqVO);
 
     PageResult<SwapOrderDO> getOrderPageByUserId(@Valid AppSwapOrderPageReqVO pageReqVO);
+
 
 }

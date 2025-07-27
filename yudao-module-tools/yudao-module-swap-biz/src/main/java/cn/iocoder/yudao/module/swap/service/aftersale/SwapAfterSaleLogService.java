@@ -2,9 +2,9 @@ package cn.iocoder.yudao.module.swap.service.aftersale;
 
 import cn.iocoder.yudao.module.swap.service.aftersale.bo.SwapAfterSaleLogCreateReqBO;
 import jakarta.validation.*;
-import cn.iocoder.yudao.module.swap.controller.admin.aftersalelog.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.aftersalelog.SwapAfterSaleLogDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
+
+import java.util.List;
 
 /**
  * Swap售后订单日志 Service 接口
@@ -22,11 +22,10 @@ public interface SwapAfterSaleLogService {
 
 
     /**
-     * 获得Swap售后订单日志分页
+     * 获得Swap售后订单日志
      *
-     * @param pageReqVO 分页查询
+     * @param afterSaleId 分页查询
      * @return Swap售后订单日志分页
      */
-    PageResult<SwapAfterSaleLogDO> getAfterSaleLogPage(SwapAfterSaleLogPageReqVO pageReqVO);
-
+    List<SwapAfterSaleLogDO> getAfterSaleLogList(Long afterSaleId);
 }

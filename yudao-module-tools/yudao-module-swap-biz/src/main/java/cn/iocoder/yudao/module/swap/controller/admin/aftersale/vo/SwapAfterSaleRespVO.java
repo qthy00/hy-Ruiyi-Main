@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.swap.controller.admin.aftersale.vo;
 
+import cn.iocoder.yudao.module.swap.controller.admin.aftersalelog.vo.SwapAfterSaleLogRespVO;
+import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
@@ -20,21 +22,26 @@ public class SwapAfterSaleRespVO {
     @ExcelProperty("售后单号")
     private String no;
 
-    @Schema(description = "售后类型", example = "2")
-    @ExcelProperty("售后类型")
-    private Integer type;
+    @Schema(description = "订单流水号", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("订单流水号")
+    private String orderNo;
+
+    @Schema(description = "退款金额，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "22264")
+    @ExcelProperty("退款金额，单位：分")
+    private Integer refundPrice;
 
     @Schema(description = "售后状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
     @ExcelProperty("售后状态")
     private Integer status;
 
-    @Schema(description = "售后方式", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("售后方式")
-    private Integer way;
-
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "17229")
     @ExcelProperty("用户编号")
     private Long userId;
+
+    @Schema(description = "用户昵称", example = "你说的对")
+    @ExcelProperty("用户昵称")
+    private String userNickname;
+
 
     @Schema(description = "申请原因", requiredMode = Schema.RequiredMode.REQUIRED, example = "不喜欢")
     @ExcelProperty("申请原因")
@@ -52,13 +59,6 @@ public class SwapAfterSaleRespVO {
     @ExcelProperty("订单编号")
     private Long orderId;
 
-    @Schema(description = "订单流水号", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("订单流水号")
-    private String orderNo;
-
-    @Schema(description = "订单项编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "30036")
-    @ExcelProperty("订单项编号")
-    private Long orderItemId;
 
     @Schema(description = "商品编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "23853")
     @ExcelProperty("商品编号")
@@ -68,9 +68,18 @@ public class SwapAfterSaleRespVO {
     @ExcelProperty("商品名称")
     private String itemName;
 
+    @Schema(description = "商品LOGO", example = "你说的对")
+    @ExcelProperty("商品LOGO")
+    private String itemLogo;
+
     @Schema(description = "审批时间")
     @ExcelProperty("审批时间")
     private LocalDateTime auditTime;
+
+    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("创建时间")
+    private LocalDateTime createTime;
+
 
     @Schema(description = "审批人", example = "2575")
     @ExcelProperty("审批人")
@@ -80,9 +89,6 @@ public class SwapAfterSaleRespVO {
     @ExcelProperty("审批备注")
     private String auditReason;
 
-    @Schema(description = "退款金额，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "22264")
-    @ExcelProperty("退款金额，单位：分")
-    private Integer refundPrice;
 
     @Schema(description = "支付退款编号", example = "14317")
     @ExcelProperty("支付退款编号")
@@ -92,8 +98,16 @@ public class SwapAfterSaleRespVO {
     @ExcelProperty("退款时间")
     private LocalDateTime refundTime;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
-    private LocalDateTime createTime;
+
+
+    /**
+     * 订单基本信息
+     */
+    private SwapOrderDO order;
+    /**
+     * 售后日志
+     */
+    private List<SwapAfterSaleLogRespVO> logs;
+
 
 }

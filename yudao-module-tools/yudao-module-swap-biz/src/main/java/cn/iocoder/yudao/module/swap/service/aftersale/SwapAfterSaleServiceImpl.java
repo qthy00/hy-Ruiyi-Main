@@ -1,7 +1,13 @@
 package cn.iocoder.yudao.module.swap.service.aftersale;
 
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.ObjectUtils;
+import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
+import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
+import cn.iocoder.yudao.module.pay.api.refund.PayRefundApi;
+import cn.iocoder.yudao.module.pay.api.refund.dto.PayRefundCreateReqDTO;
 import cn.iocoder.yudao.module.swap.controller.app.aftersale.vo.AppSwapAfterSaleCreateReqVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
 import cn.iocoder.yudao.module.swap.dal.redis.no.SwapNoRedisDAO;
@@ -11,11 +17,14 @@ import cn.iocoder.yudao.module.swap.enums.order.SwapOrderAfterSaleStatusEnum;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderStatusEnum;
 import cn.iocoder.yudao.module.swap.framework.aftersale.core.annotations.SwapAfterSaleLog;
 import cn.iocoder.yudao.module.swap.framework.aftersale.core.utils.SwapAfterSaleLogUtils;
+import cn.iocoder.yudao.module.swap.framework.order.config.SwapOrderProperties;
 import cn.iocoder.yudao.module.swap.service.order.SwapOrderService;
 import cn.iocoder.yudao.module.swap.service.order.SwapOrderUpdateService;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.validation.annotation.Validated;
 
 import cn.iocoder.yudao.module.swap.controller.admin.aftersale.vo.*;
@@ -24,6 +33,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.swap.dal.mysql.aftersale.SwapAfterSaleMapper;
+
+import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.swap.enums.ErrorCodeConstants.*;
@@ -49,6 +60,12 @@ public class SwapAfterSaleServiceImpl implements SwapAfterSaleService {
     @Resource
     private SwapNoRedisDAO swapNoRedisDAO;
 
+    @Resource
+    private PayRefundApi payRefundApi;
+
+    @Resource
+    private SwapOrderProperties swapOrderProperties;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     @SwapAfterSaleLog(operateType = SwapAfterSaleOperateTypeEnum.MEMBER_CREATE)
@@ -68,8 +85,10 @@ public class SwapAfterSaleServiceImpl implements SwapAfterSaleService {
             afterSale.setOrderId(order.getId())
                     .setOrderNo(order.getNo())
                     .setItemId(order.getItemId())
-                    .setItemName(order.getSubject())
-                    .setUserId(order.getUserId());
+                    .setUserId(order.getUserId())
+                    .setItemName(order.getItemName())
+                    .setItemLogo(order.getItemLogo())
+                    .setItemDescription(order.getItemDescription());
         }
         afterSale.setNo(swapNoRedisDAO.generate(SwapNoRedisDAO.AFTER_SALE_NO_PREFIX));
         afterSale.setStatus(SwapAfterSaleStatusEnum.APPLY.getStatus());
@@ -146,7 +165,124 @@ public class SwapAfterSaleServiceImpl implements SwapAfterSaleService {
         // TODO 发送售后消息
 
         // 更新交易订单项的售后状态为【未申请】
-        swapOrderUpdateService.updateOrderItemWhenAfterSaleCancel(afterSale.getOrderItemId());
+        swapOrderUpdateService.updateOrderWhenAfterSaleCancel(afterSale.getOrderId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @SwapAfterSaleLog(operateType = SwapAfterSaleOperateTypeEnum.ADMIN_AGREE_APPLY)
+    public void agreeAfterSale(Long userId, Long id) {
+        // 校验售后单存在，并状态未审批
+        SwapAfterSaleDO afterSale = validateAfterSaleAuditable(id);
+
+        // 更新售后单的状态
+        // 标记为 WAIT_REFUND 状态。后续等退款发起成功后，再标记为 COMPLETE 状态
+        Integer newStatus = SwapAfterSaleStatusEnum.WAIT_REFUND.getStatus();
+        updateAfterSaleStatus(afterSale.getId(), SwapAfterSaleStatusEnum.APPLY.getStatus(),
+                new SwapAfterSaleDO().setStatus(newStatus)
+                        .setAuditUserId(userId)
+                        .setAuditTime(LocalDateTime.now()));
+
+        // 记录售后日志
+        SwapAfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), newStatus);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @SwapAfterSaleLog(operateType = SwapAfterSaleOperateTypeEnum.ADMIN_DISAGREE_APPLY)
+    public void disagreeAfterSale(Long userId, SwapAfterSaleDisagreeReqVO auditReqVO) {
+        // 校验售后单存在，并状态未审批
+        SwapAfterSaleDO afterSale = validateAfterSaleAuditable(auditReqVO.getId());
+
+        // 更新售后单的状态
+        Integer newStatus = SwapAfterSaleStatusEnum.SELLER_DISAGREE.getStatus();
+        updateAfterSaleStatus(afterSale.getId(), SwapAfterSaleStatusEnum.APPLY.getStatus(),
+                new SwapAfterSaleDO().setStatus(newStatus)
+                        .setAuditUserId(userId)
+                        .setAuditTime(LocalDateTime.now())
+                        .setAuditReason(auditReqVO.getAuditReason()));
+
+        // 记录售后日志
+        SwapAfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), newStatus);
+
+        // TODO 发送售后消息
+
+        // 更新交易订单项的售后状态为【未申请】
+        swapOrderUpdateService.updateOrderWhenAfterSaleCancel(afterSale.getOrderId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @SwapAfterSaleLog(operateType = SwapAfterSaleOperateTypeEnum.ADMIN_REFUND)
+    public void refundAfterSale(Long userId, String userIp, Long id) {
+        // 校验售后单的状态，并状态待退款
+        SwapAfterSaleDO afterSale = swapAfterSaleMapper.selectById(id);
+        if (afterSale == null) {
+            throw exception(AFTER_SALE_LOG_NOT_EXISTS);
+        }
+        if (ObjectUtil.notEqual(afterSale.getStatus(), SwapAfterSaleStatusEnum.WAIT_REFUND.getStatus())) {
+            throw exception(AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND);
+        }
+
+        // 发起退款单。注意，需要在事务提交后，再进行发起，避免重复发起
+        createPayRefund(userIp, afterSale);
+
+        // 更新售后单的状态为【已完成】
+        updateAfterSaleStatus(afterSale.getId(), SwapAfterSaleStatusEnum.WAIT_REFUND.getStatus(),
+                new SwapAfterSaleDO()
+                        .setStatus(SwapAfterSaleStatusEnum.COMPLETE.getStatus())
+                        .setRefundTime(LocalDateTime.now()));
+
+        // 记录售后日志
+        SwapAfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(),
+                SwapAfterSaleStatusEnum.COMPLETE.getStatus());
+
+        // TODO 发送售后消息
+
+        // 更新交易订单项的售后状态为【已完成】
+        swapOrderUpdateService.updateOrderWhenAfterSaleSuccess(afterSale.getOrderId(), afterSale.getRefundPrice());
+
+    }
+
+    private void createPayRefund(String userIp, SwapAfterSaleDO afterSale) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+
+            @Override
+            public void afterCommit() {
+                // 创建退款单
+                PayRefundCreateReqDTO createReqDTO = new PayRefundCreateReqDTO();
+                createReqDTO.setAppKey(swapOrderProperties.getPayAppKey())
+                        .setUserIp(userIp)
+                        .setMerchantOrderId(String.valueOf(afterSale.getOrderId()))
+                        .setMerchantRefundId(String.valueOf(afterSale.getId()))
+                        .setPrice(afterSale.getRefundPrice())
+                        .setReason(StrUtil.format("退款【{}】", afterSale.getItemName()));
+
+                Long payRefundId = payRefundApi.createRefund(createReqDTO);
+                // 更新售后单的退款单号
+                swapAfterSaleMapper.updateById(
+                        new SwapAfterSaleDO()
+                                .setId(afterSale.getId())
+                                .setPayRefundId(payRefundId));
+            }
+        });
+    }
+
+    /**
+     * 校验售后单是否可审批（同意售后、拒绝售后）
+     *
+     * @param id 售后编号
+     * @return 售后单
+     */
+    private SwapAfterSaleDO validateAfterSaleAuditable(Long id) {
+        SwapAfterSaleDO afterSale = swapAfterSaleMapper.selectById(id);
+        if (afterSale == null) {
+            throw exception(AFTER_SALE_LOG_NOT_EXISTS);
+        }
+        if (ObjectUtil.notEqual(afterSale.getStatus(), SwapAfterSaleStatusEnum.APPLY.getStatus())) {
+            throw exception(AFTER_SALE_AUDIT_FAIL_STATUS_NOT_APPLY);
+        }
+        return afterSale;
     }
 
     private void updateAfterSaleStatus(Long id, Integer status, SwapAfterSaleDO updateObj) {
@@ -187,7 +323,7 @@ public class SwapAfterSaleServiceImpl implements SwapAfterSaleService {
 
     @Override
     public SwapAfterSaleDO getAfterSale(Long userId, Long id) {
-        return swapAfterSaleMapper.selectByIdAndUserId(userId, id);
+        return swapAfterSaleMapper.selectByIdAndUserId(id, userId);
     }
 
     @Override

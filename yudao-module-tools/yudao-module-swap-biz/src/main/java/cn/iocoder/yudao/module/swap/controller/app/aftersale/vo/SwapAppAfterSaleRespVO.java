@@ -45,17 +45,17 @@ public class SwapAppAfterSaleRespVO {
     @Schema(description = "交易订单流水号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private String orderNo;
 
-    @Schema(description = "交易订单项编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    private Long orderItemId;
-
     @Schema(description = "商品 编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long itemId;
 
     @Schema(description = "商品 名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private String itemName;
 
+    @Schema(description = "商品 描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    private String itemDescription;
+
     @Schema(description = "商品图片", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn/01.jpg")
-    private String picUrl;
+    private String itemLogo;
 
     // ========== 审批相关 ==========
 

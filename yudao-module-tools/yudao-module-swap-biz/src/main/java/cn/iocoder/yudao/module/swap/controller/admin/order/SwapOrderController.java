@@ -1,5 +1,11 @@
 package cn.iocoder.yudao.module.swap.controller.admin.order;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
+import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
+import cn.iocoder.yudao.module.swap.dal.dataobject.orderlog.SwapOrderLogDO;
+import cn.iocoder.yudao.module.swap.service.order.SwapOrderLogService;
+import cn.iocoder.yudao.module.swap.service.order.SwapOrderUpdateService;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -8,22 +14,15 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 
-import jakarta.validation.constraints.*;
 import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
-import java.io.IOException;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import java.util.*;
+import java.util.stream.Collectors;
+
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
@@ -38,12 +37,74 @@ public class SwapOrderController {
     @Resource
     private SwapOrderService orderService;
 
-    @PostMapping("/create")
-    @Operation(summary = "创建Swap交易订单")
-    @PreAuthorize("@ss.hasPermission('swap:order:create')")
-    public CommonResult<Long> createOrder(@Valid @RequestBody SwapOrderSaveReqVO createReqVO) {
-        return success(orderService.createOrder(createReqVO));
+    @Resource
+    private SwapOrderUpdateService swapOrderUpdateService;
+
+    @Resource
+    private SwapOrderLogService swapOrderLogService;
+
+    @Resource
+    private MemberUserApi memberUserApi;
+
+
+    @GetMapping("/page")
+    @Operation(summary = "获得Swap交易订单分页")
+    @PreAuthorize("@ss.hasPermission('swap:order:query')")
+    public CommonResult<PageResult<SwapOrderRespVO>> getOrderPage(@Valid SwapOrderPageReqVO pageReqVO) {
+        // 查询订单
+        PageResult<SwapOrderDO> pageResult = orderService.getOrderPage(pageReqVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty());
+        }
+        // 获取用户信息
+        Set<Long> userIds = pageResult.getList().stream().map(SwapOrderDO::getUserId).collect(Collectors.toSet());
+        Map<Long, MemberUserRespDTO> userMap = memberUserApi.getUserMap(userIds);
+        // 组合结果
+        List<SwapOrderRespVO> voList = BeanUtils.toBean(pageResult.getList(), SwapOrderRespVO.class);
+        voList.forEach(vo -> {
+            MemberUserRespDTO user = userMap.get(vo.getUserId());
+            vo.setUserNickname(user.getNickname());
+        });
+
+
+        return success(new PageResult<>(voList, pageResult.getTotal()));
     }
+
+
+    @GetMapping("/get-detail")
+    @Operation(summary = "获得Swap交易订单")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('swap:order:query')")
+    public CommonResult<SwapOrderDetailRespVO> getOrderDetail(@RequestParam("id") Long id) {
+        SwapOrderDO order = orderService.getOrder(id);
+        if (order == null) {
+            return success(null);
+        }
+        MemberUserRespDTO user = memberUserApi.getUser(order.getUserId());
+        List<SwapOrderLogDO> orderLogs = swapOrderLogService.getOrderLogListByOrderId(id);
+        SwapOrderDetailRespVO respVO = BeanUtils.toBean(order, SwapOrderDetailRespVO.class);
+        respVO.setUserNickname(user.getNickname());
+        respVO.setLogs(BeanUtils.toBean(orderLogs, SwapOrderDetailRespVO.OrderLog.class));
+        return success(respVO);
+    }
+
+
+    @PutMapping("/update-remark")
+    @Operation(summary = "订单备注")
+    @PreAuthorize("@ss.hasPermission('trade:order:update')")
+    public CommonResult<Boolean> updateOrderRemark(@RequestBody SwapOrderRemarkReqVO reqVO) {
+        swapOrderUpdateService.updateOrderRemark(reqVO);
+        return success(true);
+    }
+
+    @PutMapping("/update-price")
+    @Operation(summary = "订单调价")
+    @PreAuthorize("@ss.hasPermission('trade:order:update')")
+    public CommonResult<Boolean> updateOrderPrice(@RequestBody SwapOrderUpdatePriceReqVO reqVO) {
+        swapOrderUpdateService.updateOrderPrice(reqVO);
+        return success(true);
+    }
+
 
     @PutMapping("/update")
     @Operation(summary = "更新Swap交易订单")
@@ -62,34 +123,7 @@ public class SwapOrderController {
         return success(true);
     }
 
-    @GetMapping("/get")
-    @Operation(summary = "获得Swap交易订单")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('swap:order:query')")
-    public CommonResult<SwapOrderRespVO> getOrder(@RequestParam("id") Long id) {
-        SwapOrderDO order = orderService.getOrder(id);
-        return success(BeanUtils.toBean(order, SwapOrderRespVO.class));
-    }
 
-    @GetMapping("/page")
-    @Operation(summary = "获得Swap交易订单分页")
-    @PreAuthorize("@ss.hasPermission('swap:order:query')")
-    public CommonResult<PageResult<SwapOrderRespVO>> getOrderPage(@Valid SwapOrderPageReqVO pageReqVO) {
-        PageResult<SwapOrderDO> pageResult = orderService.getOrderPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, SwapOrderRespVO.class));
-    }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出Swap交易订单 Excel")
-    @PreAuthorize("@ss.hasPermission('swap:order:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportOrderExcel(@Valid SwapOrderPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<SwapOrderDO> list = orderService.getOrderPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "Swap交易订单.xls", "数据", SwapOrderRespVO.class,
-                        BeanUtils.toBean(list, SwapOrderRespVO.class));
-    }
 
 }

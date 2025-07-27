@@ -90,23 +90,17 @@ public class AppSwapOrderDetailRespVO extends AppSwapOrderRespVO{
     private Long itemId;
 
     @Schema(description = "工具详情")
-    private String description;
+    private String itemDescription;
+
+    @Schema(description = "工具名称")
+    private String itemName;
 
 
 
     public static AppSwapOrderDetailRespVO newInstance(SwapOrderDO order,
-                                                       CmsToolsDTO tool,
                                                        SwapAfterSaleDO afterSale,
                                                        SwapOrderProperties orderProperties) {
         AppSwapOrderDetailRespVO vo = BeanUtils.toBean(order, AppSwapOrderDetailRespVO.class);
-
-        if(tool != null){
-            vo.setSubject(tool.getName());
-            vo.setDescription(tool.getDescription());
-            if(StringUtils.isNotBlank(tool.getIcon())){
-                vo.setSubjectLogo(tool.getIcon());
-            }
-        }
 
         if(afterSale != null){
             vo.setAfterSaleId(afterSale.getId());

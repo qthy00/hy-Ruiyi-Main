@@ -1,11 +1,11 @@
 package cn.iocoder.yudao.module.swap.dal.mysql.aftersalelog;
 
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.swap.dal.dataobject.aftersalelog.SwapAfterSaleLogDO;
 import org.apache.ibatis.annotations.Mapper;
-import cn.iocoder.yudao.module.swap.controller.admin.aftersalelog.vo.*;
+
+import java.util.List;
 
 /**
  * Swap售后订单日志 Mapper
@@ -15,12 +15,10 @@ import cn.iocoder.yudao.module.swap.controller.admin.aftersalelog.vo.*;
 @Mapper
 public interface SwapAfterSaleLogMapper extends BaseMapperX<SwapAfterSaleLogDO> {
 
-    default PageResult<SwapAfterSaleLogDO> selectPage(SwapAfterSaleLogPageReqVO reqVO) {
-        return selectPage(reqVO, new LambdaQueryWrapperX<SwapAfterSaleLogDO>()
-                .eqIfPresent(SwapAfterSaleLogDO::getUserId, reqVO.getUserId())
-                .eqIfPresent(SwapAfterSaleLogDO::getAfterSaleId, reqVO.getAfterSaleId())
-                .betweenIfPresent(SwapAfterSaleLogDO::getCreateTime, reqVO.getCreateTime())
-                .orderByDesc(SwapAfterSaleLogDO::getId));
-    }
 
+    default List<SwapAfterSaleLogDO> selectListByAfterSaleId(Long afterSaleId){
+        return selectList(new LambdaQueryWrapperX<SwapAfterSaleLogDO>()
+                .eq(SwapAfterSaleLogDO::getAfterSaleId, afterSaleId)
+                .orderByDesc(SwapAfterSaleLogDO::getCreateTime));
+    }
 }

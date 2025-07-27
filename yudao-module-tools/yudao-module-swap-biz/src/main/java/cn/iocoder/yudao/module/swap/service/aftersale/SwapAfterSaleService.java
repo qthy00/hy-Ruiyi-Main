@@ -71,4 +71,26 @@ public interface SwapAfterSaleService {
      * @param id     售后编号
      */
     void cancelAfterSale(Long userId, Long id);
+    /**
+     * 【管理员】同意售后订单
+     *
+     * @param userId 管理员用户编号
+     * @param id     售后编号
+     */
+    void agreeAfterSale(Long userId, Long id);
+    /**
+     * 【管理员】拒绝售后订单
+     *
+     * @param userId     管理员用户编号
+     * @param auditReqVO 审批 Request 信息
+     */
+    void disagreeAfterSale(Long userId, SwapAfterSaleDisagreeReqVO auditReqVO);
+    /**
+     * 【管理员】确认退款
+     *
+     * @param userId 管理员用户编号
+     * @param userIp 管理员用户 IP
+     * @param id     售后编号
+     */
+    void refundAfterSale(Long userId, String userIp, Long id);
 }

@@ -25,9 +25,6 @@ public class SwapAfterSaleSaveReqVO {
     @NotNull(message = "售后状态不能为空")
     private Integer status;
 
-    @Schema(description = "售后方式", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "售后方式不能为空")
-    private Integer way;
 
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "17229")
     @NotNull(message = "用户编号不能为空")
@@ -50,10 +47,6 @@ public class SwapAfterSaleSaveReqVO {
     @Schema(description = "订单流水号", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "订单流水号不能为空")
     private String orderNo;
-
-    @Schema(description = "订单项编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "30036")
-    @NotNull(message = "订单项编号不能为空")
-    private Long orderItemId;
 
     @Schema(description = "商品编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "23853")
     @NotNull(message = "商品编号不能为空")

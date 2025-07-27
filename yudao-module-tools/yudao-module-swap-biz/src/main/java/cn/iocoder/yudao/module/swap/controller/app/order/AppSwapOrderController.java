@@ -5,10 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
-import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.pay.api.notify.dto.PayOrderNotifyReqDTO;
-import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderPageReqVO;
-import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderRespVO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.aftersale.SwapAfterSaleDO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
@@ -25,12 +22,8 @@ import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.A;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -57,9 +50,6 @@ public class AppSwapOrderController {
 
     @Resource
     private SwapAfterSaleService afterSaleService;
-
-    @Resource
-    private CmsContentApi cmsContentApi;
 
     @Resource
     private SwapOrderProperties orderProperties;
@@ -110,14 +100,11 @@ public class AppSwapOrderController {
             // 重新查询，因为同步后，可能会有变化
             order = orderService.getOrder(id);
         }
-        //2.1 查询工具详情
-        CmsToolsDTO tool = cmsContentApi.getToolsByContentId(order.getItemId());
-
         //2.2 查询售后详情
         SwapAfterSaleDO afterSale = afterSaleService.getAfterSaleByOrderId(order.getId());
 
         // 2.3 最终组合
-        return success(AppSwapOrderDetailRespVO.newInstance(order, tool, afterSale, orderProperties));
+        return success(AppSwapOrderDetailRespVO.newInstance(order, afterSale, orderProperties));
     }
 
 
@@ -129,8 +116,6 @@ public class AppSwapOrderController {
         pageReqVO.setUserId(userId);
         pageReqVO.setSiteId(siteId);
         PageResult<SwapOrderDO> pageResult = orderService.getOrderPageByUserId(pageReqVO);
-
-
         return success(BeanUtils.toBean(pageResult, AppSwapOrderRespVO.class));
     }
 
@@ -149,6 +134,5 @@ public class AppSwapOrderController {
         swapOrderUpdateService.deleteOrder(getLoginUserId(), id);
         return success(true);
     }
-
 
 }

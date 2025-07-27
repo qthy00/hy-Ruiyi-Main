@@ -56,7 +56,8 @@ public class SwapPriceServiceImpl implements SwapPriceService{
                 .setVipPrice(0)
                 .setPayPrice(totalPrice - discountPrice)
                 .setSubject(tool.getName())
-                .setDescription(description);
+                .setDescription(description)
+                .setLogo(tool.getLogo());
     }
 
 

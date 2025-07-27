@@ -89,6 +89,7 @@ public class ToolsVO extends ContentVO {
      * 组件
      */
     private String component;
+
     /**
      * 历史版本
      */
@@ -115,6 +116,7 @@ public class ToolsVO extends ContentVO {
             vo.setComponent(tools.getComponent());
             vo.setUsageCount(tools.getUsageCount());
             vo.setShowPrice(tools.getShowPrice());
+            vo.setLogo(tools.getLogo());
         }
         return vo;
     }

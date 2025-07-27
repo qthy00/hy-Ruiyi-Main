@@ -43,10 +43,6 @@ public class SwapAfterSaleDO extends BaseDO {
      */
     private Integer status;
     /**
-     * 售后方式
-     */
-    private Integer way;
-    /**
      * 用户编号
      */
     private Long userId;
@@ -71,10 +67,7 @@ public class SwapAfterSaleDO extends BaseDO {
      * 订单流水号
      */
     private String orderNo;
-    /**
-     * 订单项编号
-     */
-    private Long orderItemId;
+
     /**
      * 商品编号
      */
@@ -83,6 +76,14 @@ public class SwapAfterSaleDO extends BaseDO {
      * 商品名称
      */
     private String itemName;
+    /**
+     * 商品描述
+     */
+    private String itemDescription;
+    /**
+     * 商品LOGO
+     */
+    private String itemLogo;
     /**
      * 审批时间
      */

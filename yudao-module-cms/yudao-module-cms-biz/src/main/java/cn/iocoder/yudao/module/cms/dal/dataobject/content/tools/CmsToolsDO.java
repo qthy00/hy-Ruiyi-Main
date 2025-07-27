@@ -106,6 +106,11 @@ public class CmsToolsDO implements IBackupable<BCmsToolsDO> {
      */
     private Integer attributesCopy;
 
+    /**
+     * 工具LOGO
+     */
+    private String logo;
+
 
     /**
      * 分类编号

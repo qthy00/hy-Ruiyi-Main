@@ -61,5 +61,9 @@ public class CmsToolsDTO {
      * 付费类型：1=单次购买，2=订阅制，3=按次付费
      */
     private Integer paymentType;
+    /**
+     * 付费类型：1=单次购买，2=订阅制，3=按次付费
+     */
+    private String logo;
 
 }

@@ -29,6 +29,10 @@ public class SwapPriceCalculateRespBO {
      */
     private String description;
     /**
+     * 商品图片
+     */
+    private String logo;
+    /**
      * 商品数量
      */
     private Integer quantity;

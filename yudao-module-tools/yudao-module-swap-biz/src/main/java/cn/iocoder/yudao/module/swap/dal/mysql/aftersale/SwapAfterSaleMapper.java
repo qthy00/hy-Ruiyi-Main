@@ -1,7 +1,5 @@
 package cn.iocoder.yudao.module.swap.dal.mysql.aftersale;
 
-import java.util.*;
-
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -21,9 +19,7 @@ public interface SwapAfterSaleMapper extends BaseMapperX<SwapAfterSaleDO> {
     default PageResult<SwapAfterSaleDO> selectPage(SwapAfterSalePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SwapAfterSaleDO>()
                 .eqIfPresent(SwapAfterSaleDO::getNo, reqVO.getNo())
-                .eqIfPresent(SwapAfterSaleDO::getType, reqVO.getType())
                 .eqIfPresent(SwapAfterSaleDO::getStatus, reqVO.getStatus())
-                .eqIfPresent(SwapAfterSaleDO::getUserId, reqVO.getUserId())
                 .eqIfPresent(SwapAfterSaleDO::getOrderNo, reqVO.getOrderNo())
                 .likeIfPresent(SwapAfterSaleDO::getItemName, reqVO.getItemName())
                 .betweenIfPresent(SwapAfterSaleDO::getCreateTime, reqVO.getCreateTime())

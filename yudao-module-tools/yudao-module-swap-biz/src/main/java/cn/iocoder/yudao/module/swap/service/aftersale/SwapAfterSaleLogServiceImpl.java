@@ -12,6 +12,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
 import cn.iocoder.yudao.module.swap.dal.mysql.aftersalelog.SwapAfterSaleLogMapper;
 
+import java.util.List;
+
 /**
  * Swap售后订单日志 Service 实现类
  *
@@ -32,8 +34,9 @@ public class SwapAfterSaleLogServiceImpl implements SwapAfterSaleLogService {
     }
 
     @Override
-    public PageResult<SwapAfterSaleLogDO> getAfterSaleLogPage(SwapAfterSaleLogPageReqVO pageReqVO) {
-        return swapAfterSaleLogMapper.selectPage(pageReqVO);
+    public List<SwapAfterSaleLogDO> getAfterSaleLogList(Long afterSaleId) {
+        return swapAfterSaleLogMapper.selectListByAfterSaleId(afterSaleId);
     }
+
 
 }

@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.swap.service.order;
 
+import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderRemarkReqVO;
+import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderUpdatePriceReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderCreateReqVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
 import jakarta.validation.constraints.NotNull;
@@ -42,5 +44,26 @@ public interface SwapOrderUpdateService {
      *
      * @param id 交易订单项编号
      */
-    void updateOrderItemWhenAfterSaleCancel(@NotNull Long id);
+    void updateOrderWhenAfterSaleCancel(@NotNull Long id);
+    /**
+     * 当售后完成后，更新交易订单项的售后状态
+     *
+     * @param id          交易订单项编号
+     * @param refundPrice 退款金额
+     */
+    void updateOrderWhenAfterSaleSuccess(@NotNull Long id, @NotNull Integer refundPrice);
+    /**
+     * 【管理员】交易订单备注
+     *
+     * @param reqVO 请求
+     */
+    void updateOrderRemark(SwapOrderRemarkReqVO reqVO);
+    /**
+     * 【管理员】调整价格
+     *
+     * @param reqVO 请求
+     */
+    void updateOrderPrice(SwapOrderUpdatePriceReqVO reqVO);
+
+
 }

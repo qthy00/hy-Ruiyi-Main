@@ -24,17 +24,4 @@ import cn.iocoder.yudao.module.swap.service.aftersale.SwapAfterSaleLogService;
 @Validated
 public class SwapAfterSaleLogController {
 
-    @Resource
-    private SwapAfterSaleLogService afterSaleLogService;
-
-
-    @GetMapping("/page")
-    @Operation(summary = "获得Swap售后订单日志分页")
-    @PreAuthorize("@ss.hasPermission('swap:after-sale-log:query')")
-    public CommonResult<PageResult<SwapAfterSaleLogRespVO>> getAfterSaleLogPage(@Valid SwapAfterSaleLogPageReqVO pageReqVO) {
-        PageResult<SwapAfterSaleLogDO> pageResult = afterSaleLogService.getAfterSaleLogPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, SwapAfterSaleLogRespVO.class));
-    }
-
-
 }

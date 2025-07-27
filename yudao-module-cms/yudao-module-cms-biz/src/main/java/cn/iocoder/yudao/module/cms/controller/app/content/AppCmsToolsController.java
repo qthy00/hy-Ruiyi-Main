@@ -158,17 +158,18 @@ public class AppCmsToolsController {
     @PermitAll
     @GetMapping("/test")
     public CommonResult<Boolean> getMyTest(){
-        //List<CmsToolsDO> list = toolsService.dao().lambdaQuery().list();
-        //List<Long> contentIds = list.stream().map(CmsToolsDO::getContentId).toList();
-        //List<CmsContentDO> contents = contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds).list();
-        //
+        List<CmsToolsDO> list = toolsService.dao().lambdaQuery().list();
+        List<Long> contentIds = list.stream().map(CmsToolsDO::getContentId).toList();
+        List<CmsContentDO> contents = contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds).list();
+
         //Map<Long, CmsToolsDO> toolsMap = list.stream().collect(Collectors.toMap(CmsToolsDO::getContentId, v -> v));
-        //
-        //for (CmsContentDO content : contents){
-        //    CmsToolsDO tool = toolsMap.get(content.getId());
-        //    content.setSortFlag(Long.valueOf(tool.getSeries()));
-        //}
-        //contentService.dao().updateBatchById(contents);
+        Map<Long, CmsContentDO> toolsMap = contents.stream().collect(Collectors.toMap(CmsContentDO::getId, v -> v));
+
+        for (CmsToolsDO tool : list){
+            CmsContentDO content = toolsMap.get(tool.getContentId());
+            tool.setLogo(CollUtil.getFirst(content.getImages()));
+        }
+        toolsService.dao().updateBatchById(list);
 
         //return error(401, "用户未登录");
         return CommonResult.success(true);

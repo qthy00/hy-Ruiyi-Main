@@ -174,6 +174,7 @@ public class ToolsContentType implements IContentType {
         extendEntity.setContentId(contentEntity.getId());
         extendEntity.setPath(dto.getSeries().toString());
         extendEntity.setName(dto.getTitle());
+        extendEntity.setLogo(dto.getImages().getFirst());
 
         ToolsContent content = new ToolsContent();
         content.setContentEntity(contentEntity);

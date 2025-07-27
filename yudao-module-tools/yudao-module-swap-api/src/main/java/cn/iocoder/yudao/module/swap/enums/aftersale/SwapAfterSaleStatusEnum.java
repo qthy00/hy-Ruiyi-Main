@@ -27,6 +27,10 @@ public enum SwapAfterSaleStatusEnum implements ArrayValuable<Integer> {
      */
     SELLER_AGREE(20, "卖家通过", "商家同意退款"), // 有赞的状态提示：请退货并填写物流信息
     /**
+     * 等待平台退款；等待退款【等待退款】
+     */
+    WAIT_REFUND(40, "等待平台退款", "等待退款"),
+    /**
      * 完成退款【退款成功】
      */
     COMPLETE(50, "完成", "商家确认退款"), // 有赞的状态提示：退款成功

@@ -98,8 +98,6 @@ public class CmsContentController {
     private final CmsContentAssignMapper contentAssignMapper;
 
 
-
-
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
     @Operation(summary = "内容编辑数据初始化")
     @PreAuthorize("@ss.hasPermission('cms:content:create')")

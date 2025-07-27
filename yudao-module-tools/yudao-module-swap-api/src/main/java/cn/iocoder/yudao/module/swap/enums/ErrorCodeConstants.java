@@ -45,4 +45,13 @@ public interface ErrorCodeConstants {
 
     ErrorCode AFTER_SALE_UPDATE_STATUS_FAIL = new ErrorCode(1_050_001_018, "操作售后单失败，请刷新后重试");
 
+    ErrorCode ORDER_UPDATE_PRICE_FAIL_PAID = new ErrorCode(1_050_001_019, "支付订单调价失败，原因：支付订单已付款,不能调价");
+
+    ErrorCode ORDER_UPDATE_PRICE_FAIL_ALREADY = new ErrorCode(1_050_001_020, "支付订单调价失败，原因：已经修改过价格");
+
+    ErrorCode ORDER_UPDATE_PRICE_FAIL_PRICE_ERROR = new ErrorCode(1_050_001_021, "支付订单调价失败，原因：调整后支付价格不能小于 0.01 元");
+
+    ErrorCode AFTER_SALE_AUDIT_FAIL_STATUS_NOT_APPLY = new ErrorCode(1_050_001_022, "审批失败，售后状态不处于审批中");
+
+    ErrorCode AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND = new ErrorCode(1_050_001_023, "退款失败，售后单状态不是【待退款】");
 }

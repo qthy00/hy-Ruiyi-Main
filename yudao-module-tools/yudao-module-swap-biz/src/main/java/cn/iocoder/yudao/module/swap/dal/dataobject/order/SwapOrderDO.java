@@ -106,14 +106,6 @@ public class SwapOrderDO extends BaseDO {
      */
     private Integer payPrice;
     /**
-     * 发货时间
-     */
-    private LocalDateTime deliveryTime;
-    /**
-     * 收件人手机
-     */
-    private String receiverMobile;
-    /**
      * 售后状态
      */
     private Integer refundStatus;
@@ -141,10 +133,7 @@ public class SwapOrderDO extends BaseDO {
      * VIP 减免金额，单位：分
      */
     private Integer vipPrice;
-    /**
-     * 是否虚拟订单
-     */
-    private Boolean isVirtual;
+
 
     /**
      * 商品编号
@@ -172,17 +161,15 @@ public class SwapOrderDO extends BaseDO {
     /**
      * 商品名
      */
-    @TableField(exist = false)
-    private String subject;
+    private String itemName;
     /**
      * 商品描述
      */
-    @TableField(exist = false)
-    private String description;
-
-
-    @TableField(exist = false)
-    private String subjectLogo;
+    private String itemDescription;
+    /**
+     * 商品LOGO
+     */
+    private String itemLogo;
 
 
 

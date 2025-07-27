@@ -18,6 +18,56 @@ public class SwapOrderRespVO {
     @ExcelProperty("订单流水号")
     private String no;
 
+
+    @Schema(description = "用户昵称", example = "你说的对")
+    @ExcelProperty("用户昵称")
+    private String userNickname;
+
+    @Schema(description = "商品名", example = "你说的对")
+    @ExcelProperty("商品名")
+    private String itemName;
+
+    @Schema(description = "商品LOGO", example = "你说的对")
+    @ExcelProperty("商品LOGO")
+    private String itemLogo;
+
+    @Schema(description = "商品原价", example = "你说的对")
+    @ExcelProperty("商品原价")
+    private Integer totalPrice;
+
+    @Schema(description = "商品数量", example = "你说的对")
+    @ExcelProperty("商品数量")
+    private Integer quantity;
+
+    @Schema(description = "应付金额（总），单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "32166")
+    @ExcelProperty("应付金额（总），单位：分")
+    private Integer payPrice;
+
+    @Schema(description = "售后状态", example = "你说的对")
+    @ExcelProperty("售后状态")
+    private Integer afterSaleStatus;
+
+    @Schema(description = "订单状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @ExcelProperty("订单状态")
+    private Integer status;
+
+    @Schema(description = "订单支付时间")
+    @ExcelProperty("订单支付时间")
+    private LocalDateTime payTime;
+
+    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("创建时间")
+    private LocalDateTime createTime;
+
+
+    @Schema(description = "支付成功的支付渠道", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("支付成功的支付渠道")
+    private String payChannelCode;
+
+
+
+
+
     @Schema(description = "订单类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @ExcelProperty("订单类型")
     private Integer type;
@@ -26,25 +76,19 @@ public class SwapOrderRespVO {
     @ExcelProperty("用户编号")
     private Long userId;
 
-    @Schema(description = "用户备注", example = "你说的对")
-    @ExcelProperty("用户备注")
-    private String userRemark;
 
-    @Schema(description = "订单状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @ExcelProperty("订单状态")
-    private Integer status;
 
-    @Schema(description = "支付订单编号", example = "10517")
-    @ExcelProperty("支付订单编号")
-    private Long payOrderId;
+
+
+
+
+
 
     @Schema(description = "是否已支付：[0:未支付 1:已经支付过]", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
     @ExcelProperty("是否已支付：[0:未支付 1:已经支付过]")
     private Boolean payStatus;
 
-    @Schema(description = "订单支付时间")
-    @ExcelProperty("订单支付时间")
-    private LocalDateTime payTime;
+
 
     @Schema(description = "订单完成时间")
     @ExcelProperty("订单完成时间")
@@ -54,21 +98,12 @@ public class SwapOrderRespVO {
     @ExcelProperty("订单取消时间")
     private LocalDateTime cancelTime;
 
-    @Schema(description = "商品原价（总），单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "1006")
-    @ExcelProperty("商品原价（总），单位：分")
-    private Integer totalPrice;
-
     @Schema(description = "订单优惠（总），单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "32604")
     @ExcelProperty("订单优惠（总），单位：分")
     private Integer discountPrice;
 
-    @Schema(description = "订单调价（总），单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "9451")
-    @ExcelProperty("订单调价（总），单位：分")
-    private Integer adjustPrice;
 
-    @Schema(description = "应付金额（总），单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "32166")
-    @ExcelProperty("应付金额（总），单位：分")
-    private Integer payPrice;
+
 
     @Schema(description = "售后状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @ExcelProperty("售后状态")
@@ -90,8 +125,5 @@ public class SwapOrderRespVO {
     @ExcelProperty("VIP 减免金额，单位：分")
     private Integer vipPrice;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
-    private LocalDateTime createTime;
 
 }

@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.swap.service.order;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.member.api.point.MemberPointApi;
@@ -15,6 +17,8 @@ import cn.iocoder.yudao.module.pay.api.order.PayOrderApi;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderCreateReqDTO;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderRespDTO;
 import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
+import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderRemarkReqVO;
+import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderUpdatePriceReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderCreateReqVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
 import cn.iocoder.yudao.module.swap.dal.mysql.order.SwapOrderMapper;
@@ -33,7 +37,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.addTime;
@@ -84,7 +90,6 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         order.setId(IdUtils.getSnowflakeId());
         order.setUserId(createReqVO.getUserId());
         order.setUserRemark(createReqVO.getRemark());
-        order.setReceiverMobile(createReqVO.getReceiverMobile());
         order.setTotalPrice(calculateRespBO.getTotalPrice());
         order.setDiscountPrice(calculateRespBO.getDiscountPrice());
         order.setPointPrice(calculateRespBO.getPointPrice());
@@ -102,10 +107,10 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         order.setAdjustPrice(0).setPayStatus(false);
         order.setRefundStatus(SwapOrderRefundStatusEnum.NONE.getStatus()).setRefundPrice(0);
         // 商品信息
-        order.setSubject(calculateRespBO.getSubject());
-        order.setDescription(calculateRespBO.getDescription());
+        order.setItemName(calculateRespBO.getSubject());
+        order.setItemLogo(calculateRespBO.getLogo());
+        order.setItemDescription(calculateRespBO.getDescription());
         order.setAfterSaleStatus(SwapOrderAfterSaleStatusEnum.NONE.getStatus());
-
         // 2. 订单创建前的逻辑 (暂无）
 
         // 3. 保存订单
@@ -135,8 +140,8 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
                 .setMerchantOrderId(String.valueOf(order.getId()))
                 .setPrice(order.getPayPrice())
                 .setExpireTime(addTime(swapOrderProperties.getPayExpireTime()))
-                .setSubject(StrUtils.maxLength(order.getSubject(), PayOrderCreateReqDTO.SUBJECT_MAX_LENGTH))
-                .setBody(StrUtils.maxLength(order.getDescription(), PayOrderCreateReqDTO.SUBJECT_MAX_LENGTH));
+                .setSubject(StrUtils.maxLength(order.getItemName(), PayOrderCreateReqDTO.SUBJECT_MAX_LENGTH))
+                .setBody(StrUtils.maxLength(order.getItemDescription(), PayOrderCreateReqDTO.SUBJECT_MAX_LENGTH));
 
         Long payOrderId = payOrderApi.createOrder(payOrderCreateReqDTO);
         // 更新到交易单上
@@ -311,10 +316,113 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
     }
 
     @Override
-    public void updateOrderItemWhenAfterSaleCancel(Long id) {
+    public void updateOrderWhenAfterSaleCancel(Long id) {
         // 更新订单项
         updateOrderAfterSaleStatus(id, SwapOrderAfterSaleStatusEnum.APPLY.getStatus(),
                 SwapOrderAfterSaleStatusEnum.NONE.getStatus(), null);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateOrderWhenAfterSaleSuccess(Long id, Integer refundPrice) {
+        updateOrderAfterSaleStatus(id, SwapOrderAfterSaleStatusEnum.APPLY.getStatus(),
+                SwapOrderAfterSaleStatusEnum.SUCCESS.getStatus(), null);
+
+        SwapOrderDO order = swapOrderMapper.selectById(id);
+        // TODO   回滚用户积分
+        Integer orderRefundPrice = order.getRefundPrice() + refundPrice;
+        Integer orderRefundPoint = order.getRefundPoint() + order.getUsePoint();
+        Integer refundStatus = isAllOrderItemAfterSaleSuccess(order) ?
+                SwapOrderRefundStatusEnum.ALL.getStatus() // 如果都售后成功，则需要取消订单
+                : SwapOrderRefundStatusEnum.PART.getStatus();
+
+        swapOrderMapper.updateById(
+                new SwapOrderDO().setId(order.getId())
+                        .setRefundStatus(refundStatus)
+                        .setRefundPrice(orderRefundPrice)
+                        .setRefundPoint(orderRefundPoint));
+        // 2.2 如果全部退款，则进行取消订单
+        getSelf().cancelOrderByAfterSale(order, orderRefundPrice);
+    }
+
+
+    /**
+     * 如果金额全部被退款，则取消订单
+     * 如果还有未被退款的金额，则无需取消订单
+     *
+     * @param order       订单
+     * @param refundPrice 退款金额
+     */
+    @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.ADMIN_CANCEL_AFTER_SALE)
+    public void cancelOrderByAfterSale(SwapOrderDO order, Integer refundPrice) {
+        // 1. 更新订单
+        if (refundPrice < order.getPayPrice()) {
+            return;
+        }
+        swapOrderMapper.updateById(
+                new SwapOrderDO()
+                        .setId(order.getId())
+                        .setStatus(SwapOrderStatusEnum.CANCELED.getStatus())
+                        .setCancelType(SwapOrderCancelTypeEnum.AFTER_SALE_CLOSE.getType())
+                        .setCancelTime(LocalDateTime.now()));
+
+        // 2. 执行 TradeOrderHandler 的后置处理
+        // TODO （回滚）用户积分（订单抵扣）
+    }
+
+
+    /**
+     * 判断指定订单的所有订单项，是不是都售后成功
+     *
+     * @return 是否都售后成功
+     */
+    private boolean isAllOrderItemAfterSaleSuccess(SwapOrderDO order) {
+       return Objects.equals(order.getPayPrice(), order.getRefundPrice());
+    }
+
+
+    @Override
+    public void updateOrderRemark(SwapOrderRemarkReqVO reqVO) {
+        validateOrderExists(reqVO.getId());
+        SwapOrderDO orderDO = new SwapOrderDO()
+                .setId(reqVO.getId())
+                .setRemark(reqVO.getRemark());
+        swapOrderMapper.updateById(orderDO);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.ADMIN_UPDATE_PRICE)
+    public void updateOrderPrice(SwapOrderUpdatePriceReqVO reqVO) {
+        // 1.1 校验交易订单
+        SwapOrderDO order = validateOrderExists(reqVO.getId());
+        if (order.getPayStatus()) {
+            throw exception(ORDER_UPDATE_PRICE_FAIL_PAID);
+        }
+        // 1.2 校验调价金额是否变化
+        if (order.getAdjustPrice() > 0) {
+            throw exception(ORDER_UPDATE_PRICE_FAIL_ALREADY);
+        }
+        // 1.3 支付价格不能为 0
+        int newPayPrice = order.getPayPrice() + reqVO.getAdjustPrice();
+        if (newPayPrice <= 0) {
+            throw exception(ORDER_UPDATE_PRICE_FAIL_PRICE_ERROR);
+        }
+
+        // 2. 更新订单
+        swapOrderMapper.updateById(new SwapOrderDO()
+                .setId(order.getId())
+                .setAdjustPrice(reqVO.getAdjustPrice() + order.getAdjustPrice())
+                .setPayPrice(newPayPrice));
+
+        // 4. 更新支付订单
+        payOrderApi.updatePayOrderPrice(order.getPayOrderId(), newPayPrice);
+
+        // 5. 记录订单日志
+        SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), order.getStatus(),
+                MapUtil.<String, Object>builder().put("oldPayPrice", MoneyUtils.fenToYuanStr(order.getPayPrice()))
+                        .put("adjustPrice", MoneyUtils.fenToYuanStr(reqVO.getAdjustPrice()))
+                        .put("newPayPrice", MoneyUtils.fenToYuanStr(newPayPrice)).build());
     }
 
 

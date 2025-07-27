@@ -19,10 +19,13 @@ public class AppSwapOrderRespVO {
     private String no;
 
     @Schema(description = "工具LOGO")
-    private String subjectLogo;
+    private String itemLogo;
 
     @Schema(description = "工具名称")
-    private String subject;
+    private String itemName;
+
+    @Schema(description = "工具描述")
+    private String itemDescription;
 
     @Schema(description = "应付金额（总），单位：分")
     private Integer payPrice;

@@ -8,7 +8,6 @@ import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
-import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
@@ -17,8 +16,6 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class AppSwapOrderPageReqVO extends PageParam {
-
-
 
     @Schema(description = "订单号/工具名称")
     private String keyword;
@@ -34,8 +31,5 @@ public class AppSwapOrderPageReqVO extends PageParam {
 
     private Long siteId;
 
-    private String no;
-
-    private Set<Long> itemIds;
 
 }
