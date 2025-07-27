@@ -229,17 +229,18 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     private MemberUserDO login0(String account, String password) {
         LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_MOBILE;
         // 校验账号是否存在
-        MemberUserDO user;
+        MemberUserDO user = null;
         if (ValidationUtils.isMobile(account)) {
             user = userService.getUserByMobile(account);
         } else if (ValidationUtils.isEmail(account)) {
             logTypeEnum = LoginLogTypeEnum.LOGIN_EMAIL;
             user = userService.getUserByEmail(account);
-        } else {
+        }
+
+        if(user == null) {
             logTypeEnum = LoginLogTypeEnum.LOGIN_USERNAME;
             user = userService.getUserByUsername(account);
         }
-
 
         if (user == null) {
             createLoginLog(null, account, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);

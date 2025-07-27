@@ -12,6 +12,9 @@ public class AppSwapOrderRespVO {
     @Schema(description = "索引ID")
     private Long id;
 
+    @Schema(description = "支付订单ID")
+    private Long payOrderId;
+
     @Schema(description = "订单号", requiredMode = Schema.RequiredMode.REQUIRED)
     private String no;
 

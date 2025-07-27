@@ -1,10 +1,12 @@
 package cn.iocoder.yudao.module.member.service.tool;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.member.dal.redis.MemberToolDAO;
 import cn.iocoder.yudao.module.member.enums.tool.ToolAccessTypeEnum;
+import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -101,12 +103,18 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
                         .eq(MemberToolAccessDO::getUserId, userId)
                         .eq(MemberToolAccessDO::getSiteId, siteId)
         );
+        boolean newer = false;
         // 构建或更新权限信息
         if (access == null) {
+            newer = true;
             access = new MemberToolAccessDO().setUserId(userId).setToolId(toolId).setSiteId(siteId);
         }
         applyAccessRights(access, tool, quantity);
-        toolAccessMapper.insertOrUpdate(access);
+        if(Boolean.TRUE.equals(newer)){
+            toolAccessMapper.insert(access);
+        }else{
+            toolAccessMapper.updateById(access);
+        }
         memberToolDAO.delete(userId, toolId);
     }
 

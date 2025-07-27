@@ -287,8 +287,8 @@ public class TestSessionServiceImpl implements TestSessionService {
         }
         MbtiResult mbtiResult = new MbtiResult();
 
-        //Resource resource = resourceLoader.getResource(typeEnum.getFilePath());
-        Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti-result/ENTJ.json");
+        Resource resource = resourceLoader.getResource(typeEnum.getFilePath());
+        //Resource resource = resourceLoader.getResource("classpath:questionnaire/mbti-result/ENTJ.json");
 
         try (InputStream inputStream = resource.getInputStream()) {
             mbtiResult = JsonUtils.parseObject(inputStream, MbtiResult.class);
