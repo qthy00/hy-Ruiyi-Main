@@ -54,4 +54,25 @@ public interface ErrorCodeConstants {
     ErrorCode AFTER_SALE_AUDIT_FAIL_STATUS_NOT_APPLY = new ErrorCode(1_050_001_022, "审批失败，售后状态不处于审批中");
 
     ErrorCode AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND = new ErrorCode(1_050_001_023, "退款失败，售后单状态不是【待退款】");
+
+
+    // ========== 分销用户 1_050_002_001 ==========
+    ErrorCode AFFILIATE_RECORD_NOT_EXISTS = new ErrorCode(1_050_002_001, "佣金记录不存在");
+
+    ErrorCode AFFILIATE_USER_NOT_EXISTS = new ErrorCode(1_050_002_002, "分销用户不存在");
+    ErrorCode AFFILIATE_CREATE_USER_EXISTS = new ErrorCode(1_050_002_003, "分销用户已存在");
+
+    ErrorCode AFFILIATE_BIND_USER_NOT_ENABLED = new ErrorCode(1_050_002_004, "绑定用户没有推广资格");
+    ErrorCode AFFILIATE_BIND_SELF = new ErrorCode(1_050_002_005, "不能绑定自己");
+    ErrorCode AFFILIATE_BIND_LOOP = new ErrorCode(1_050_002_006, "下级不能绑定自己的上级");
+    ErrorCode AFFILIATE_USER_LEVEL_NOT_SUPPORT = new ErrorCode(1_050_002_007, "目前只支持 level 小于等于 2");
+
+    // ========== 分销提现 1_050_003_001 ==========
+    ErrorCode AFFILIATE_WITHDRAW_NOT_EXISTS = new ErrorCode(1_050_003_001, "佣金提现不存在");
+    ErrorCode AFFILIATE_WITHDRAW_STATUS_NOT_AUDITING = new ErrorCode(1_050_003_002, "佣金提现记录状态不是审核中");
+    ErrorCode AFFILIATE_WITHDRAW_USER_BALANCE_NOT_ENOUGH = new ErrorCode(1_050_003_003, "您当前最多可提现 {} 元");
+
+    // ========== 交易中心配置 1_050_003_001 ==========
+    ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1_050_003_001, "交易中心配置不存在");
+
 }

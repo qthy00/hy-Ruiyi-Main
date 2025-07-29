@@ -11,7 +11,7 @@ import java.util.Objects;
 
 /**
  * 通用参数填充实现类
- *
+ * <p>
  * 如果没有显式的对通用参数进行赋值，这里会对通用参数进行填充、赋值
  *
  * @author hexiaowu
@@ -34,15 +34,19 @@ public class DefaultDBFieldHandler implements MetaObjectHandler {
         // 通用字段处理
         fillIfNull(metaObject, "createTime", now);
         fillIfNull(metaObject, "updateTime", now);
+        fillIfNull(metaObject, "backupTime", now);
 
         Long userId = WebFrameworkUtils.getLoginUserId();
         if (userId != null) {
             fillIfNull(metaObject, "creator", userId.toString());
             fillIfNull(metaObject, "updater", userId.toString());
+            fillIfNull(metaObject, "backupBy", userId.toString());
         }
     }
 
     private void fillIfNull(MetaObject metaObject, String fieldName, Object value) {
+        if (!metaObject.hasGetter(fieldName)) return;
+
         Object currentValue = metaObject.getValue(fieldName);
         if (currentValue == null) {
             metaObject.setValue(fieldName, value);

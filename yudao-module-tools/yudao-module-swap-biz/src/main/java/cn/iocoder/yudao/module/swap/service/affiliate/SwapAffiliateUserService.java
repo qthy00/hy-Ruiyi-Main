@@ -1,0 +1,71 @@
+package cn.iocoder.yudao.module.swap.service.affiliate;
+
+import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.AffiliateUserUpdateEnabledReqVO;
+import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserPageReqVO;
+import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserSaveReqVO;
+import jakarta.validation.*;
+import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+
+/**
+ * 分销用户 Service 接口
+ *
+ * @author Lilia
+ */
+public interface SwapAffiliateUserService {
+
+    /**
+     * 创建分销用户
+     *
+     * @param createReqVO 创建信息
+     * @return 编号
+     */
+    Long createAffiliateUser(@Valid SwapAffiliateUserSaveReqVO createReqVO);
+
+
+    SwapAffiliateUserDO getOrCreateBrokerageUser(Long id, Long siteId);
+
+    /**
+     * 获得分销用户
+     *
+     * @param id 编号
+     * @return 分销用户
+     */
+    SwapAffiliateUserDO getAffiliateUser(Long id);
+
+    /**
+     * 获得分销用户分页
+     *
+     * @param pageReqVO 分页查询
+     * @return 分销用户分页
+     */
+    PageResult<SwapAffiliateUserDO> getAffiliateUserPage(SwapAffiliateUserPageReqVO pageReqVO);
+    /**
+     * 修改推广员编号
+     *
+     * @param updateReqVO 推广员编号
+     */
+    void updateAffiliateUserId(@Valid SwapAffiliateUserSaveReqVO updateReqVO);
+    /**
+     * 修改推广资格
+     *
+     * @param updateReqVO 推广资格
+     */
+    void updateAffiliateUserEnabled(@Valid AffiliateUserUpdateEnabledReqVO updateReqVO);
+    /**
+     * 获得推广用户数量
+     *
+     * @param bindUserId 绑定的推广员编号
+     * @param level      推广用户等级
+     * @return 推广用户数量
+     */
+    Long getBrokerageUserCountByBindUserId(Long bindUserId, Integer level);
+    /**
+     * 更新用户佣金
+     *
+     * @param id    用户编号
+     * @param price 用户可用佣金
+     * @return 更新结果
+     */
+    boolean updateUserPrice(Long id, Integer price);
+}

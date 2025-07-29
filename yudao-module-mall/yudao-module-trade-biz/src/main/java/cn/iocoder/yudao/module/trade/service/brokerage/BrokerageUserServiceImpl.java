@@ -213,7 +213,8 @@ public class BrokerageUserServiceImpl implements BrokerageUserService {
             throw exception(BROKERAGE_CREATE_USER_EXISTS);
         }
         // 1.2 校验是否能绑定用户
-        brokerageUser = BeanUtils.toBean(createReqVO, BrokerageUserDO.class).setId(createReqVO.getUserId())
+        brokerageUser = BeanUtils.toBean(createReqVO, BrokerageUserDO.class)
+                .setId(createReqVO.getUserId())
                 .setBrokerageTime(LocalDateTime.now());
         validateCanBindUser(brokerageUser, createReqVO.getBindUserId());
 
