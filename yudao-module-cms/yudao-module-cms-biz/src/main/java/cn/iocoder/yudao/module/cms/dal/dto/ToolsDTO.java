@@ -81,6 +81,25 @@ public class ToolsDTO extends ContentDTO {
      */
     private List<CmsToolsHistory> historyVersion;
 
+    // ========== 分销相关字段 =========
+
+    /**
+     * 分销类型
+     *
+     * false - 默认
+     * true - 自行设置
+     */
+    private Boolean affiliateType;
+
+    /**
+     * 一级分销的佣金，单位：分
+     */
+    private Integer firstAffiliatePrice;
+    /**
+     * 二级分销的佣金，单位：分
+     */
+    private Integer secondAffiliatePrice;
+
     public static ToolsDTO newInstance(CmsContentDO content, CmsToolsDO tools, boolean preview) {
         ToolsDTO dto = new ToolsDTO();
         dto.initByContent(content, preview);

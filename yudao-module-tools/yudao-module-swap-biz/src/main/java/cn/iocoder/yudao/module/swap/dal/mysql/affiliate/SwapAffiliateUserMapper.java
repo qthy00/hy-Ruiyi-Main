@@ -3,17 +3,23 @@ package cn.iocoder.yudao.module.swap.dal.mysql.affiliate;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.pojo.SortingField;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserPageReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryRespVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.validation.constraints.NotNull;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 分销用户 Mapper
@@ -89,4 +95,11 @@ public interface SwapAffiliateUserMapper extends BaseMapperX<SwapAffiliateUserDO
                 .eq(SwapAffiliateUserDO::getId, id);
         return update(null, lambdaUpdateWrapper);
     }
+
+    IPage<AppAffiliateUserChildSummaryRespVO> selectSummaryPageByUserId(Page<?> page,
+                                                                        @Param("bizType") Integer bizType,
+                                                                        @Param("status") Integer status,
+                                                                        @Param("ids") Collection<Long> ids,
+                                                                        @Param("sortingField") SortingField sortingField,
+                                                                        @Param("siteId") Long siteId);
 }

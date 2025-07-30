@@ -3,6 +3,8 @@ package cn.iocoder.yudao.module.swap.service.affiliate;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.AffiliateUserUpdateEnabledReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserSaveReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryPageReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryRespVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -68,4 +70,20 @@ public interface SwapAffiliateUserService {
      * @return 更新结果
      */
     boolean updateUserPrice(Long id, Integer price);
+
+    /**
+     * 获取用户是否有分销资格
+     *
+     * @param userId 用户编号
+     * @return 是否有分销资格
+     */
+    Boolean getUserAffiliateEnabled(Long userId, Long siteId);
+    /**
+     * 获得下级分销统计分页
+     *
+     * @param pageReqVO 分页查询
+     * @param userId    用户编号
+     * @return 下级分销统计分页
+     */
+    PageResult<AppAffiliateUserChildSummaryRespVO> getAffiliateUserChildSummaryPage(AppAffiliateUserChildSummaryPageReqVO pageReqVO, Long userId, Long siteId);
 }

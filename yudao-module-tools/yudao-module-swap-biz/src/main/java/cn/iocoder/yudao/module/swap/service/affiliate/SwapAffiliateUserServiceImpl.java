@@ -3,13 +3,21 @@ package cn.iocoder.yudao.module.swap.service.affiliate;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.mybatis.core.util.MyBatisUtils;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.AffiliateUserUpdateEnabledReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserSaveReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryPageReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryRespVO;
+import cn.iocoder.yudao.module.swap.dal.dataobject.config.SwapConfigDO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateEnabledConditionEnum;
+import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
+import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordStatusEnum;
 import cn.iocoder.yudao.module.swap.service.config.SwapConfigService;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +29,10 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.swap.dal.mysql.affiliate.SwapAffiliateUserMapper;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMapByFilter;
 import static cn.iocoder.yudao.module.swap.enums.ErrorCodeConstants.*;
 
 /**
@@ -228,6 +235,54 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
             return affiliateUserMapper.updatePriceDecr(id, price) > 0;
         }
         return true;
+    }
+
+    @Override
+    public Boolean getUserAffiliateEnabled(Long userId, Long siteId) {
+        // 全局分销功能是否开启
+        SwapConfigDO tradeConfig = swapConfigService.getTradeConfig(siteId);
+        if (tradeConfig == null || BooleanUtil.isFalse(tradeConfig.getBrokerageEnabled())) {
+            return false;
+        }
+        // 用户是否有分销资格
+        return Optional.ofNullable(getAffiliateUser(userId))
+                .map(SwapAffiliateUserDO::getBrokerageEnabled)
+                .orElse(false);
+    }
+
+    @Override
+    public PageResult<AppAffiliateUserChildSummaryRespVO> getAffiliateUserChildSummaryPage(AppAffiliateUserChildSummaryPageReqVO pageReqVO, Long userId, Long siteId) {
+        // 1.1 查询下级用户编号列表
+        List<Long> childIds = getChildUserIdsByLevel(userId, pageReqVO.getLevel());
+        if (CollUtil.isEmpty(childIds)) {
+            return PageResult.empty();
+        }
+        // 1.2 根据昵称过滤下级用户
+        List<MemberUserRespDTO> users = memberUserApi.getUserList(childIds);
+        Map<Long, MemberUserRespDTO> userMap = convertMapByFilter(users,
+                user -> StrUtil.contains(user.getNickname(), pageReqVO.getNickname()),
+                MemberUserRespDTO::getId);
+        if (CollUtil.isEmpty(userMap)) {
+            return PageResult.empty();
+        }
+
+        // 2. 分页查询
+        IPage<AppAffiliateUserChildSummaryRespVO> pageResult = affiliateUserMapper.selectSummaryPageByUserId(
+                MyBatisUtils.buildPage(pageReqVO),
+                AffiliateRecordBizTypeEnum.ORDER.getType(),
+                AffiliateRecordStatusEnum.SETTLEMENT.getStatus(),
+                userMap.keySet(),
+                pageReqVO.getSortingField(),
+                siteId
+        );
+
+        // 3. 拼接数据并返回
+        pageResult.getRecords().forEach(vo -> {
+            MemberUserRespDTO memberUser = userMap.get(vo.getId());
+            Optional.ofNullable(memberUser).ifPresent(user ->
+                    vo.setNickname(user.getNickname()).setAvatar(user.getAvatar()));
+        });
+        return new PageResult<>(pageResult.getRecords(), pageResult.getTotal());
     }
 
     /**

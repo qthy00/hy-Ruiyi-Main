@@ -1,11 +1,15 @@
 package cn.iocoder.yudao.module.swap.service.affiliate;
 
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.record.SwapAffiliateRecordPageReqVO;
+import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.record.SwapAffiliateRecordRespVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateProductPriceRespVO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
+import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordStatusEnum;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.UserAffiliateSummaryRespBO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateRecordDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
@@ -91,4 +95,29 @@ public interface SwapAffiliateRecordService {
     default void reduceBrokerage(Long userId, Long siteId, AffiliateRecordBizTypeEnum bizType, String bizId, Integer brokeragePrice, String title){
         addBrokerage(userId, siteId, bizType, bizId, -brokeragePrice, title);
     }
+
+    /**
+     * 计算商品被购买后，推广员可以得到的佣金
+     *
+     * @param userId 用户编号
+     * @param spuId  商品编号
+     * @return 用户佣金
+     */
+    AppAffiliateProductPriceRespVO calculateProductBrokeragePrice(Long userId, Long siteId, Long spuId);
+
+    /**
+     * 获得用户佣金合计
+     *
+     * @param userId    用户编号
+     * @param bizType   业务类型
+     * @param status    状态
+     * @param beginTime 开始时间
+     * @param endTime   截止时间
+     * @return 用户佣金合计
+     */
+    Integer getSummaryPriceByUserId(Long userId, Long siteId,
+                                    AffiliateRecordBizTypeEnum bizType,
+                                    AffiliateRecordStatusEnum status,
+                                    LocalDateTime beginTime,
+                                    LocalDateTime endTime);
 }

@@ -90,6 +90,25 @@ public class ToolsVO extends ContentVO {
      */
     private String component;
 
+
+    // ========== 分销相关字段 =========
+
+    /**
+     * 分销类型
+     *
+     * false - 默认
+     * true - 自行设置
+     */
+    private Boolean affiliateType;
+
+    /**
+     * 一级分销的佣金，单位：分
+     */
+    private Integer firstAffiliatePrice;
+    /**
+     * 二级分销的佣金，单位：分
+     */
+    private Integer secondAffiliatePrice;
     /**
      * 历史版本
      */
@@ -117,6 +136,9 @@ public class ToolsVO extends ContentVO {
             vo.setUsageCount(tools.getUsageCount());
             vo.setShowPrice(tools.getShowPrice());
             vo.setLogo(tools.getLogo());
+            vo.setAffiliateType(tools.getAffiliateType());
+            vo.setFirstAffiliatePrice(tools.getFirstAffiliatePrice());
+            vo.setSecondAffiliatePrice(tools.getSecondAffiliatePrice());
         }
         return vo;
     }

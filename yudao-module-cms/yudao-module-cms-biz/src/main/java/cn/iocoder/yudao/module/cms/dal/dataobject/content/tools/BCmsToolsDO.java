@@ -94,6 +94,36 @@ public class BCmsToolsDO extends BackupBaseEntity<CmsToolsDO> {
      */
     private String component;
     /**
+     * 内容属性
+     */
+    private Integer attributesCopy;
+
+    /**
+     * 工具LOGO
+     */
+    private String logo;
+
+
+    // ========== 分销相关字段 =========
+
+    /**
+     * 分销类型
+     *
+     * false - 默认
+     * true - 自行设置
+     */
+    private Boolean affiliateType;
+
+    /**
+     * 一级分销的佣金，单位：分
+     */
+    private Integer firstAffiliatePrice;
+    /**
+     * 二级分销的佣金，单位：分
+     */
+    private Integer secondAffiliatePrice;
+
+    /**
      * 历史版本
      */
     @TableField(typeHandler = JacksonTypeHandler.class)

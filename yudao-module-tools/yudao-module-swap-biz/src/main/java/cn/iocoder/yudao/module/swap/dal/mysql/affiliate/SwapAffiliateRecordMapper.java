@@ -9,7 +9,10 @@ import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateRecord
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.UserAffiliateSummaryRespBO;
 import com.github.yulichang.toolkit.MPJWrappers;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -45,4 +48,14 @@ public interface SwapAffiliateRecordMapper extends BaseMapperX<SwapAffiliateReco
                 .groupBy(SwapAffiliateRecordDO::getUserId)); // 按照 userId 聚合
         return BeanUtil.copyToList(list, UserAffiliateSummaryRespBO.class);
     }
+
+    @Select("SELECT SUM(price) FROM swap_affiliate_record " +
+            "WHERE user_id = #{userId} AND site_id = #{siteId} AND biz_type = #{bizType} AND status = #{status} " +
+            "AND unfreeze_time BETWEEN #{beginTime} AND #{endTime} AND deleted = FALSE")
+    Integer selectSummaryPriceByUserIdAndBizTypeAndCreateTimeBetween(@Param("userId") Long userId,
+                                                                     @Param("siteId") Long siteId,
+                                                                     @Param("bizType") Integer bizType,
+                                                                     @Param("status") Integer status,
+                                                                     @Param("beginTime") LocalDateTime beginTime,
+                                                                     @Param("endTime") LocalDateTime endTime);
 }
