@@ -5,6 +5,7 @@ import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.mybatis.core.util.MyBatisUtils;
+import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.AffiliateUserUpdateEnabledReqVO;
@@ -12,6 +13,7 @@ import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffil
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserSaveReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryRespVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppSwapAffiliateUserSaveReqVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.config.SwapConfigDO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateEnabledConditionEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
@@ -53,6 +55,9 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     @Resource
     private MemberUserApi memberUserApi;
 
+    @Resource
+    private CmsContentApi cmsContentApi;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createAffiliateUser(SwapAffiliateUserSaveReqVO createReqVO) {
@@ -72,6 +77,23 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
         affiliateUserMapper.insert(affiliateUser);
         // 返回
         return affiliateUser.getId();
+    }
+
+    @Override
+    public Long bindAffiliateUser(AppSwapAffiliateUserSaveReqVO createReqVO) {
+        SwapAffiliateUserDO affiliateUser = affiliateUserMapper.selectById(createReqVO.getUserId());
+        if (affiliateUser != null) {
+            throw exception(AFFILIATE_CREATE_USER_EXISTS);
+        }
+
+        cmsContentApi.getToolsBySeries(createReqVO.getToolsSeries());
+
+        affiliateUser = new SwapAffiliateUserDO()
+                .setSiteId(createReqVO.getSiteId())
+                .setId(createReqVO.getUserId())
+                .setBindUserId(createReqVO.getBindUserId())
+                .setBrokerageTime(LocalDateTime.now());
+        return 0L;
     }
 
     private void validateCanBindUser(SwapAffiliateUserDO user, Long bindUserId, Long siteId) {

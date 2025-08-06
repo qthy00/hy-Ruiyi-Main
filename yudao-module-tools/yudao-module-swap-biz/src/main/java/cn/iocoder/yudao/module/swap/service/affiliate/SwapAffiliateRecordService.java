@@ -1,8 +1,10 @@
 package cn.iocoder.yudao.module.swap.service.affiliate;
 
+import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.record.SwapAffiliateRecordPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.record.SwapAffiliateRecordRespVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateProductPriceRespVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateProductsRespVO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordStatusEnum;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.UserAffiliateSummaryRespBO;
@@ -11,6 +13,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -104,7 +107,7 @@ public interface SwapAffiliateRecordService {
      * @return 用户佣金
      */
     AppAffiliateProductPriceRespVO calculateProductBrokeragePrice(Long userId, Long siteId, Long spuId);
-
+    List<AppAffiliateProductsRespVO> calculateProductAffiliatePrice(Long userId, Long siteId, List<CmsToolsDTO> list);
     /**
      * 获得用户佣金合计
      *
@@ -120,4 +123,6 @@ public interface SwapAffiliateRecordService {
                                     AffiliateRecordStatusEnum status,
                                     LocalDateTime beginTime,
                                     LocalDateTime endTime);
+
+
 }

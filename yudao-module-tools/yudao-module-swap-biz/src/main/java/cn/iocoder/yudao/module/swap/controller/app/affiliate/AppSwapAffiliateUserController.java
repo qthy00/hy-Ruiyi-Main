@@ -14,9 +14,7 @@ import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.Affiliate
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.AffiliateUserUpdateEnabledReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserSaveReqVO;
-import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryPageReqVO;
-import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryRespVO;
-import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserMySummaryRespVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordStatusEnum;
@@ -65,6 +63,20 @@ public class AppSwapAffiliateUserController {
     @Resource
     private MemberUserApi memberUserApi;
 
+    @GetMapping("/get")
+    @Operation(summary = "获得个人分销信息")
+    public CommonResult<AppAffiliateUserRespVO> getBrokerageUser() {
+        Long siteId = ServletUtils.getCurrentSite();
+        Long userId = getLoginUserId();
+        Optional<SwapAffiliateUserDO> user = Optional.ofNullable(affiliateUserService.getOrCreateBrokerageUser(userId, siteId));
+        // 返回数据
+        AppAffiliateUserRespVO respVO = new AppAffiliateUserRespVO()
+                .setBrokerageEnabled(user.map(SwapAffiliateUserDO::getBrokerageEnabled).orElse(false))
+                .setBrokeragePrice(user.map(SwapAffiliateUserDO::getBrokeragePrice).orElse(0))
+                .setFrozenPrice(user.map(SwapAffiliateUserDO::getFrozenPrice).orElse(0));
+        return success(respVO);
+    }
+
     @GetMapping("/get-summary")
     @Operation(summary = "获得个人分销统计")
     public CommonResult<AppAffiliateUserMySummaryRespVO> getBrokerageUserSummary() {
@@ -102,6 +114,7 @@ public class AppSwapAffiliateUserController {
         return success(respVO);
     }
 
+
     @GetMapping("/child-summary-page")
     @Operation(summary = "获得下级分销统计分页")
     public CommonResult<PageResult<AppAffiliateUserChildSummaryRespVO>> getBrokerageUserChildSummaryPage(
@@ -110,6 +123,16 @@ public class AppSwapAffiliateUserController {
         Long userId = getLoginUserId();
         PageResult<AppAffiliateUserChildSummaryRespVO> pageResult = affiliateUserService.getAffiliateUserChildSummaryPage(pageReqVO, userId, siteId);
         return success(pageResult);
+    }
+
+    @PostMapping("/bind")
+    @Operation(summary = "创建分销用户")
+    public CommonResult<Long> bindAffiliateUser(@Valid @RequestBody AppSwapAffiliateUserSaveReqVO createReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        Long userId = getLoginUserId();
+        createReqVO.setSiteId(siteId);
+        createReqVO.setUserId(userId);
+        return success(affiliateUserService.bindAffiliateUser(createReqVO));
     }
 
 }

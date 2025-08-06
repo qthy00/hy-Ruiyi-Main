@@ -71,7 +71,7 @@ public interface ErrorCodeConstants {
     ErrorCode AFFILIATE_WITHDRAW_NOT_EXISTS = new ErrorCode(1_050_003_001, "佣金提现不存在");
     ErrorCode AFFILIATE_WITHDRAW_STATUS_NOT_AUDITING = new ErrorCode(1_050_003_002, "佣金提现记录状态不是审核中");
     ErrorCode AFFILIATE_WITHDRAW_USER_BALANCE_NOT_ENOUGH = new ErrorCode(1_050_003_003, "您当前最多可提现 {} 元");
-
+    ErrorCode AFFILIATE_WITHDRAW_MIN_PRICE = new ErrorCode(1_050_003_004, "提现金额不能低于 {} 元");
     // ========== 交易中心配置 1_050_003_001 ==========
     ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1_050_003_001, "交易中心配置不存在");
 

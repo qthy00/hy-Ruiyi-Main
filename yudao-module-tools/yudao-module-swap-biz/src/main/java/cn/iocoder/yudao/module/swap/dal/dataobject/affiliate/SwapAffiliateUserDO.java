@@ -58,5 +58,10 @@ public class SwapAffiliateUserDO extends BaseDO {
      * 站点ID
      */
     private Long siteId;
+    /**
+     * 站点ID
+     */
+    private Long itemId;
+
 
 }

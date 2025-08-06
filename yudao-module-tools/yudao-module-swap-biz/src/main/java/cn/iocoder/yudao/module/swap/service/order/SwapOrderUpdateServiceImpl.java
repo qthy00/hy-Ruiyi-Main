@@ -163,6 +163,10 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
     @Transactional(rollbackFor = Exception.class)
     @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.MEMBER_PAY)
     public void updateOrderPaid(Long id, Long payOrderId) {
+        Long siteId = ServletUtils.getCurrentSite();
+        if(!IdUtils.validate(siteId)){
+            siteId = 23L;
+        }
         // 1.1 校验订单是否存在
         SwapOrderDO order = validateOrderExists(id);
         // 1.2 校验订单已支付
@@ -190,7 +194,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
 
         // 更新用户权限表
         memberToolAccessApi.updateToolAccess(order.getItemId(), order.getUserId(),
-                ServletUtils.getCurrentSite(),
+                siteId,
                 order.getQuantity());
         // 5. 记录订单日志
         SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), SwapOrderStatusEnum.COMPLETED.getStatus());

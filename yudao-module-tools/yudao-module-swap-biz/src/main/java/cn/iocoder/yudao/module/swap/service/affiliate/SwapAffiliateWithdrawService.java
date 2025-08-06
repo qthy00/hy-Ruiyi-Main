@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.swap.service.affiliate;
 
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw.SwapAffiliateWithdrawPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw.SwapAffiliateWithdrawSaveReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.withdraw.AppAffiliateWithdrawCreateReqVO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateWithdrawStatusEnum;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.AffiliateWithdrawSummaryRespBO;
 import jakarta.validation.*;
@@ -100,4 +101,11 @@ public interface SwapAffiliateWithdrawService {
      * @param payTransferId 转账订单编号
      */
     void updateBrokerageWithdrawTransferred(Long id, Long payTransferId);
+    /**
+     * 【会员】创建佣金提现
+     *
+     * @param createReqVO 创建信息
+     * @return 佣金提现编号
+     */
+    Long createBrokerageWithdraw(@Valid AppAffiliateWithdrawCreateReqVO createReqVO);
 }

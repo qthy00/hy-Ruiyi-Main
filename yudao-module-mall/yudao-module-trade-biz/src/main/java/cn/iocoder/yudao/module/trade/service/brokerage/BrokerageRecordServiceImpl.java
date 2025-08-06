@@ -295,7 +295,11 @@ public class BrokerageRecordServiceImpl implements BrokerageRecordService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void addBrokerage(Long userId, BrokerageRecordBizTypeEnum bizType, String bizId, Integer brokeragePrice, String title) {
+    public void addBrokerage(Long userId,
+                             BrokerageRecordBizTypeEnum bizType,
+                             String bizId,
+                             Integer brokeragePrice,
+                             String title) {
         // 1. 校验佣金余额
         BrokerageUserDO user = brokerageUserService.getBrokerageUser(userId);
         int balance = Optional.of(user)

@@ -27,4 +27,7 @@ public class CmsToolsReqVO extends PageParam {
 
     @Schema(description = "查询类型")
     private String queryType;
+
+    @Schema(description = "是否分销")
+    private Boolean affiliateType;
 }

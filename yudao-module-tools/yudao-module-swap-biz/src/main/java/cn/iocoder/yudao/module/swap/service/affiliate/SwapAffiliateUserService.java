@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffil
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffiliateUserSaveReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryRespVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppSwapAffiliateUserSaveReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -23,7 +24,7 @@ public interface SwapAffiliateUserService {
      * @return 编号
      */
     Long createAffiliateUser(@Valid SwapAffiliateUserSaveReqVO createReqVO);
-
+    Long bindAffiliateUser(@Valid AppSwapAffiliateUserSaveReqVO createReqVO);
 
     SwapAffiliateUserDO getOrCreateBrokerageUser(Long id, Long siteId);
 
@@ -86,4 +87,6 @@ public interface SwapAffiliateUserService {
      * @return 下级分销统计分页
      */
     PageResult<AppAffiliateUserChildSummaryRespVO> getAffiliateUserChildSummaryPage(AppAffiliateUserChildSummaryPageReqVO pageReqVO, Long userId, Long siteId);
+
+
 }

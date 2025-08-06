@@ -1,15 +1,16 @@
 package cn.iocoder.yudao.module.swap.service.affiliate;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.record.SwapAffiliateRecordPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateProductPriceRespVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateProductsRespVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.config.SwapConfigDO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
@@ -30,8 +31,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.getMaxValue;
-import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.getMinValue;
 import static cn.iocoder.yudao.module.swap.enums.ErrorCodeConstants.*;
 
 /**
@@ -116,17 +115,15 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
         // 1. 构建默认的返回值
         AppAffiliateProductPriceRespVO respVO = new AppAffiliateProductPriceRespVO()
                 .setEnabled(false)
-                .setBrokerageMinPrice(0)
-                .setBrokerageMaxPrice(0);
-
+                .setBrokeragePrice(0);
         // 2.1 校验分销功能是否开启
         SwapConfigDO swapConfig = swapConfigService.getTradeConfig(siteId);
         if (swapConfig == null || BooleanUtil.isFalse(swapConfig.getBrokerageEnabled())) {
             return respVO;
         }
         // 2.2 校验用户是否有分销资格
-        respVO.setEnabled(affiliateUserService.getUserAffiliateEnabled(userId, siteId));
-        if (BooleanUtil.isFalse(respVO.getEnabled())) {
+        Boolean userHasAffiliateRight = affiliateUserService.getUserAffiliateEnabled(userId, siteId);
+        if (BooleanUtil.isFalse(userHasAffiliateRight)) {
             return respVO;
         }
         // 2.3 校验商品是否存在
@@ -134,23 +131,65 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
         if (tool == null) {
             return respVO;
         }
+        Integer firstLevelBrokeragePercent = swapConfig.getBrokerageFirstPercent();
+        return buildAffiliatePriceResp(tool,userHasAffiliateRight, firstLevelBrokeragePercent);
+    }
 
-        // 3.1 商品单独分佣模式
-        Integer fixedMinPrice = 0;
-        Integer fixedMaxPrice = 0;
-        Integer spuMinPrice = 0;
-        Integer spuMaxPrice = 0;
-
-        if (BooleanUtil.isTrue(tool.getAffiliateType())) {
-            fixedMinPrice = ObjectUtil.defaultIfNull(tool.getFirstAffiliatePrice(), 0);
-        //    fixedMaxPrice = getMaxValue(skuList, ProductSkuRespDTO::getFirstBrokeragePrice);
-        //    // 3.2 全局分佣模式（根据商品价格比例计算）
-        } else {
-            spuMinPrice = ObjectUtil.defaultIfNull(tool.getPrice(), 0);
-        //    spuMaxPrice = getMaxValue(skuList, ProductSkuRespDTO::getPrice);
+    @Override
+    public List<AppAffiliateProductsRespVO> calculateProductAffiliatePrice(Long userId,
+                                                                           Long siteId,
+                                                                           List<CmsToolsDTO> toolList) {
+        // 2.1 校验分销功能是否开启
+        SwapConfigDO swapConfig = swapConfigService.getTradeConfig(siteId);
+        if (swapConfig == null || BooleanUtil.isFalse(swapConfig.getBrokerageEnabled())) {
+            return Collections.emptyList();
         }
-        respVO.setBrokerageMinPrice(calculatePrice(spuMinPrice, swapConfig.getBrokerageFirstPercent(), fixedMinPrice));
-        //respVO.setBrokerageMaxPrice(calculatePrice(spuMaxPrice, tradeConfig.getBrokerageFirstPercent(), fixedMaxPrice));
+        // 2.2 校验用户是否有分销资格
+        Boolean userHasAffiliateRight = affiliateUserService.getUserAffiliateEnabled(userId, siteId);
+        if (BooleanUtil.isFalse(userHasAffiliateRight)) {
+            return Collections.emptyList();
+        }
+        Integer firstLevelBrokeragePercent = swapConfig.getBrokerageFirstPercent();
+
+        List<AppAffiliateProductsRespVO> respList = new ArrayList<>();
+        toolList.forEach(tool -> {
+            AppAffiliateProductsRespVO vo = BeanUtils.toBean(tool, AppAffiliateProductsRespVO.class);
+            AppAffiliateProductPriceRespVO affiliatePrice = buildAffiliatePriceResp(tool, userHasAffiliateRight, firstLevelBrokeragePercent);
+            vo.setEnabled(affiliatePrice.getEnabled());
+            vo.setBrokeragePrice(affiliatePrice.getBrokeragePrice());
+            vo.setPrice(tool.getPrice() * tool.getDiscount() / 100);
+            vo.setOriginalPrice(tool.getPrice());
+            respList.add(vo);
+        });
+
+        return respList;
+    }
+
+    /**
+     * 构建单个工具的分销价格响应对象
+     */
+    private AppAffiliateProductPriceRespVO buildAffiliatePriceResp(CmsToolsDTO tool,
+                                                                   Boolean userEnabled,
+                                                                   Integer brokeragePercent) {
+        // 初始化响应对象
+        AppAffiliateProductPriceRespVO respVO = new AppAffiliateProductPriceRespVO();
+        respVO.setEnabled(userEnabled);
+
+        // 计算分销价格
+        int brokeragePrice;
+        int fixedAffiliatePrice = 0;
+        int originalToolPrice = 0;
+        //if (Boolean.TRUE.equals(tool.getAffiliateType())) {
+        //    // 固定分销价模式
+        //    fixedAffiliatePrice = ObjectUtil.defaultIfNull(tool.getFirstAffiliatePrice(), 0);
+        //} else {
+        //
+        //}
+        // 按比例计算模式
+        originalToolPrice = ObjectUtil.defaultIfNull(tool.getPrice(), 0);
+        brokeragePrice = calculatePrice(originalToolPrice, brokeragePercent, fixedAffiliatePrice);
+
+        respVO.setBrokeragePrice(brokeragePrice);
         return respVO;
     }
 

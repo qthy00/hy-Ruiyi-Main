@@ -10,10 +10,7 @@ public class AppAffiliateProductPriceRespVO {
     @Schema(description = "是否开启", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Boolean enabled;
 
-    @Schema(description = "分销最小金额，单位：分", example = "100")
-    private Integer brokerageMinPrice;
-
-    @Schema(description = "分销最大金额，单位：分", example = "100")
-    private Integer brokerageMaxPrice;
+    @Schema(description = "分销金额，单位：分", example = "100")
+    private Integer brokeragePrice;
 
 }

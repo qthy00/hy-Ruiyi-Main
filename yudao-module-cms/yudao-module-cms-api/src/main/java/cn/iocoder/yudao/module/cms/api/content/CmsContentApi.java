@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.cms.api.content;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 
@@ -34,4 +36,7 @@ public interface CmsContentApi {
 
     List<CmsToolsDTO> getToolsListBySiteIdAndName(Long siteId, String name);
 
+    PageResult<CmsToolsDTO> getToolsPageByAffiliate(PageParam pageParam, Long siteId);
+
+    CmsToolsDTO getToolsBySeries(Integer toolsSeries);
 }

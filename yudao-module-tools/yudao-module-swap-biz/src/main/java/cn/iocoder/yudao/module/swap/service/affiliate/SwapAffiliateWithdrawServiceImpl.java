@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.swap.service.affiliate;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
+import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
 import cn.iocoder.yudao.module.pay.api.transfer.PayTransferApi;
 import cn.iocoder.yudao.module.pay.api.transfer.dto.PayTransferCreateReqDTO;
 import cn.iocoder.yudao.module.pay.api.transfer.dto.PayTransferRespDTO;
@@ -13,14 +14,19 @@ import cn.iocoder.yudao.module.pay.enums.transfer.PayTransferTypeEnum;
 import cn.iocoder.yudao.module.pay.enums.wallet.PayWalletBizTypeEnum;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw.SwapAffiliateWithdrawPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw.SwapAffiliateWithdrawSaveReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.withdraw.AppAffiliateWithdrawCreateReqVO;
+import cn.iocoder.yudao.module.swap.dal.dataobject.config.SwapConfigDO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateWithdrawStatusEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateWithdrawTypeEnum;
 import cn.iocoder.yudao.module.swap.framework.order.config.SwapOrderProperties;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.AffiliateWithdrawSummaryRespBO;
+import cn.iocoder.yudao.module.swap.service.config.SwapConfigService;
 import cn.iocoder.yudao.module.system.api.social.SocialUserApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserRespDTO;
 import cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum;
+import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -61,6 +67,9 @@ public class SwapAffiliateWithdrawServiceImpl implements SwapAffiliateWithdrawSe
     private SwapAffiliateRecordService affiliateRecordService;
 
     @Resource
+    private SwapConfigService swapConfigService;
+
+    @Resource
     private PayWalletApi payWalletApi;
 
     @Resource
@@ -71,6 +80,9 @@ public class SwapAffiliateWithdrawServiceImpl implements SwapAffiliateWithdrawSe
 
     @Resource
     private SwapOrderProperties swpOrderProperties;
+
+    @Resource
+    private Validator validator;
 
     @Override
     public Long createAffiliateWithdraw(SwapAffiliateWithdrawSaveReqVO createReqVO) {
@@ -170,6 +182,60 @@ public class SwapAffiliateWithdrawServiceImpl implements SwapAffiliateWithdrawSe
         }
         affiliateWithdrawMapper.updateById(withdraw);
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long createBrokerageWithdraw(@Valid AppAffiliateWithdrawCreateReqVO createReqVO) {
+        // 1.1 校验提现金额
+        SwapConfigDO tradeConfig = validateWithdrawPrice(createReqVO.getPrice(), createReqVO.getSiteId());
+        // 1.2 校验提现参数
+        createReqVO.validate(validator);
+        // 2.1 计算手续费
+        Integer feePrice = calculateFeePrice(createReqVO.getPrice(), tradeConfig.getBrokerageWithdrawFeePercent());
+        // 2.2 创建佣金提现记录
+        SwapAffiliateWithdrawDO withdraw = BeanUtils.toBean(createReqVO, SwapAffiliateWithdrawDO.class);
+        withdraw.setFeePrice(feePrice);
+        affiliateWithdrawMapper.insert(withdraw);
+
+        // 3. 创建用户佣金记录
+        // 注意，佣金是否充足，reduceBrokerage 已经进行校验
+        affiliateRecordService.reduceBrokerage(createReqVO.getUserId(),
+                createReqVO.getSiteId(), AffiliateRecordBizTypeEnum.WITHDRAW, String.valueOf(withdraw.getId()),
+                createReqVO.getPrice(), AffiliateRecordBizTypeEnum.WITHDRAW.getTitle());
+        return withdraw.getId();
+    }
+
+    /**
+     * 计算提现手续费
+     *
+     * @param withdrawPrice 提现金额
+     * @param percent       手续费百分比
+     * @return 提现手续费
+     */
+    private Integer calculateFeePrice(Integer withdrawPrice, Integer percent) {
+        Integer feePrice = 0;
+        if (percent != null && percent > 0) {
+            feePrice = MoneyUtils.calculateRatePrice(withdrawPrice, Double.valueOf(percent));
+        }
+        return feePrice;
+    }
+
+    /**
+     * 校验提现金额要求
+     *
+     * @param withdrawPrice 提现金额
+     * @return 分销配置
+     */
+    private SwapConfigDO validateWithdrawPrice(Integer withdrawPrice, Long siteId) {
+        SwapConfigDO swapConfig = swapConfigService.getTradeConfig(siteId);
+        if (swapConfig.getBrokerageWithdrawMinPrice() != null &&
+                withdrawPrice < swapConfig.getBrokerageWithdrawMinPrice()) {
+            throw exception(AFFILIATE_WITHDRAW_MIN_PRICE, MoneyUtils.fenToYuanStr(swapConfig.getBrokerageWithdrawMinPrice()));
+        }
+        return swapConfig;
+
+    }
+
     private void auditAffiliateWithdrawSuccess(SwapAffiliateWithdrawDO withdraw) {
         // 1.1 钱包
         if (AffiliateWithdrawTypeEnum.WALLET.getType().equals(withdraw.getType())) {

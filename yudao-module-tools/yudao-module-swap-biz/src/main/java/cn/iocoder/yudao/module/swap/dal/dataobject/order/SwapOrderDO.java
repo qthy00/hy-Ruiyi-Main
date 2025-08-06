@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.swap.dal.dataobject.order;
 
 import cn.iocoder.yudao.module.swap.dal.dataobject.aftersale.SwapAfterSaleDO;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderAfterSaleStatusEnum;
+import cn.iocoder.yudao.module.swap.enums.order.SwapOrderCancelTypeEnum;
+import cn.iocoder.yudao.module.swap.enums.order.SwapOrderStatusEnum;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -55,10 +57,12 @@ public class SwapOrderDO extends BaseDO {
     private String userRemark;
     /**
      * 订单状态
+     * @see SwapOrderStatusEnum
      */
     private Integer status;
     /**
      * 取消类型
+     * @see SwapOrderCancelTypeEnum
      */
     private Integer cancelType;
     /**

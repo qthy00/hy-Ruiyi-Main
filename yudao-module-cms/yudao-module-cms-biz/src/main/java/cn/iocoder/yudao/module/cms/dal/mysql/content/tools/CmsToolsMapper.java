@@ -28,6 +28,7 @@ public interface CmsToolsMapper extends BaseMapperX<CmsToolsDO> {
                 .eqIfExists(CmsToolsDO::getSiteId, reqVO.getSiteId())
                 .likeIfExists(CmsToolsDO::getName, reqVO.getName())
                 .eqIfExists(CmsToolsDO::getSeries, reqVO.getSeries())
+                .eqIfExists(CmsToolsDO::getAffiliateType, reqVO.getAffiliateType())
                 .orderByDesc(CmsToolsDO::getAttributesCopy, CmsToolsDO::getSeries);
 
         query.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsToolsDO::getContentId)

@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.api;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -8,6 +10,7 @@ import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
+import cn.iocoder.yudao.module.cms.controller.app.content.vo.CmsToolsReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
@@ -119,6 +122,27 @@ public class CmsContentApiImpl implements CmsContentApi {
                 .orderByAsc(CmsToolsDO::getSeries)
                 .list();
         return BeanUtils.toBean(list, CmsToolsDTO.class);
+    }
+
+    @Override
+    public PageResult<CmsToolsDTO> getToolsPageByAffiliate(PageParam pageParam, Long siteId) {
+        CmsToolsReqVO pageReqVO = new CmsToolsReqVO();
+        pageReqVO.setSiteId(siteId).setAffiliateType(true);
+        pageReqVO.setPageNo(pageParam.getPageNo()).setPageSize(pageParam.getPageSize());
+        PageResult<CmsToolsDO> page = toolsService.getToolsPage(pageReqVO);
+        return BeanUtils.toBean(page, CmsToolsDTO.class);
+    }
+
+    @Override
+    public CmsToolsDTO getToolsBySeries(Integer toolsSeries) {
+        if(toolsSeries == null){
+            return null;
+        }
+        CmsToolsDO toolsDO = toolsService.dao().getOne(new LambdaQueryWrapperX<CmsToolsDO>()
+                .eq(CmsToolsDO::getSeries, toolsSeries)
+                .last("limit 1")
+        );
+        return BeanUtils.toBean(toolsDO, CmsToolsDTO.class);
     }
 
     @Override

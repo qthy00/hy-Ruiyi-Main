@@ -9,6 +9,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -151,5 +152,25 @@ public class ArrayUtils {
             sum += Objects.requireNonNullElse(v, 0);
         }
         return sum;
+    }
+
+    /**
+     * 从List中随机获取一个元素（排除第一个元素）
+     * @param list 源列表
+     * @param <T> 元素类型
+     * @return 随机元素（排除第一个），若不满足条件则返回null
+     */
+    public static <T> T getRandomElementExceptFirst(List<T> list) {
+        // 校验：列表为空或只有一个元素，无法获取（排除第一个后无元素）
+        if (list == null || list.size() <= 1) {
+            return null;
+        }
+
+        // 生成随机索引：范围是 [1, list.size() - 1]（包含边界）
+        Random random = new Random();
+        int randomIndex = 1 + random.nextInt(list.size() - 1); // 核心：排除索引0
+
+        // 返回随机元素
+        return list.get(randomIndex);
     }
 }
