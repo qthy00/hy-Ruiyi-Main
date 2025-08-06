@@ -8,6 +8,7 @@ import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.member.api.point.MemberPointApi;
@@ -20,6 +21,7 @@ import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderRemarkReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderUpdatePriceReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderCreateReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderDetailRespVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
 import cn.iocoder.yudao.module.swap.dal.mysql.order.SwapOrderMapper;
 import cn.iocoder.yudao.module.swap.dal.redis.no.SwapNoRedisDAO;
@@ -27,6 +29,7 @@ import cn.iocoder.yudao.module.swap.enums.order.*;
 import cn.iocoder.yudao.module.swap.framework.order.config.SwapOrderProperties;
 import cn.iocoder.yudao.module.swap.framework.order.core.annotations.SwapOrderLog;
 import cn.iocoder.yudao.module.swap.framework.order.core.utils.SwapOrderLogUtils;
+import cn.iocoder.yudao.module.swap.service.order.handler.SwapOrderHandler;
 import cn.iocoder.yudao.module.swap.service.price.SwapPriceService;
 import cn.iocoder.yudao.module.swap.service.price.bo.SwapPriceCalculateRespBO;
 import jakarta.annotation.Resource;
@@ -79,6 +82,21 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
     @Resource
     private MemberToolAccessApi memberToolAccessApi;
 
+    @Resource
+    private List<SwapOrderHandler> swapOrderHandlers;
+
+
+    @Override
+    public AppSwapOrderDetailRespVO getOrderInfo(AppSwapOrderCreateReqVO createReqVO) {
+        // 1.1 价格计算
+        SwapPriceCalculateRespBO calculateRespBO = calculatePrice(createReqVO);
+        AppSwapOrderDetailRespVO order = BeanUtils.toBean(calculateRespBO, AppSwapOrderDetailRespVO.class);
+        order.setNo(swapNoRedisDAO.generate(SwapNoRedisDAO.SWAP_ORDER_NO_PREFIX));
+        order.setCreateTime(LocalDateTime.now());
+        return order;
+    }
+
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.MEMBER_CREATE)
@@ -86,20 +104,12 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
 
         // 1.1 价格计算
         SwapPriceCalculateRespBO calculateRespBO = calculatePrice(createReqVO);
-        SwapOrderDO order = new SwapOrderDO();
+        SwapOrderDO order = BeanUtils.toBean(calculateRespBO, SwapOrderDO.class);
         order.setId(IdUtils.getSnowflakeId());
         order.setUserId(createReqVO.getUserId());
+        order.setSiteId(createReqVO.getSiteId());
         order.setUserRemark(createReqVO.getRemark());
-        order.setTotalPrice(calculateRespBO.getTotalPrice());
-        order.setDiscountPrice(calculateRespBO.getDiscountPrice());
-        order.setPointPrice(calculateRespBO.getPointPrice());
-        order.setVipPrice(calculateRespBO.getVipPrice());
-        order.setPayPrice(calculateRespBO.getPayPrice());
-        order.setItemId(calculateRespBO.getItemId());
-        order.setQuantity(calculateRespBO.getQuantity());
         order.setType(0);
-        order.setUsePoint(calculateRespBO.getUsePoint());
-        order.setGivePoint(calculateRespBO.getGivePoint());
         order.setNo(swapNoRedisDAO.generate(SwapNoRedisDAO.SWAP_ORDER_NO_PREFIX));
         order.setStatus(SwapOrderStatusEnum.UNPAID.getStatus());
         order.setUserIp(getClientIP()).setTerminal(getTerminal());
@@ -107,14 +117,11 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         order.setAdjustPrice(0).setPayStatus(false);
         order.setRefundStatus(SwapOrderRefundStatusEnum.NONE.getStatus()).setRefundPrice(0);
         // 商品信息
-        order.setItemName(calculateRespBO.getSubject());
-        order.setItemLogo(calculateRespBO.getLogo());
-        order.setItemDescription(calculateRespBO.getDescription());
         order.setAfterSaleStatus(SwapOrderAfterSaleStatusEnum.NONE.getStatus());
-        // 2. 订单创建前的逻辑 (暂无）
-
+        // 2. 订单创建前的逻辑
+        swapOrderHandlers.forEach(handler -> handler.beforeOrderCreate(order));
         // 3. 保存订单
-        swapOrderMapper.insert( order);
+        swapOrderMapper.insert(order);
         // 4. 订单创建后的逻辑
         afterCreateTradeOrder(order);
         return order;
@@ -122,7 +129,8 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
 
     private void afterCreateTradeOrder(SwapOrderDO order) {
         // 1. 执行订单创建后置处理器
-        reducePoint(order.getUserId(), order.getUsePoint(), MemberPointBizTypeEnum.ORDER_USE, order.getId());
+        //swapOrderHandlers.forEach(handler -> handler.afterOrderCreate(order));
+        //reducePoint(order.getUserId(), order.getUsePoint(), MemberPointBizTypeEnum.ORDER_USE, order.getId());
         // 3. 生成预支付
         // 特殊情况：积分兑换时，可能支付金额为零
         if (order.getPayPrice() > 0) {
@@ -163,10 +171,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
     @Transactional(rollbackFor = Exception.class)
     @SwapOrderLog(operateType = SwapOrderOperateTypeEnum.MEMBER_PAY)
     public void updateOrderPaid(Long id, Long payOrderId) {
-        Long siteId = ServletUtils.getCurrentSite();
-        if(!IdUtils.validate(siteId)){
-            siteId = 23L;
-        }
+
         // 1.1 校验订单是否存在
         SwapOrderDO order = validateOrderExists(id);
         // 1.2 校验订单已支付
@@ -192,9 +197,10 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
             throw exception(ORDER_UPDATE_PAID_STATUS_NOT_UNPAID);
         }
 
+        swapOrderHandlers.forEach(handler -> handler.afterPayOrder(order));
         // 更新用户权限表
         memberToolAccessApi.updateToolAccess(order.getItemId(), order.getUserId(),
-                siteId,
+                order.getSiteId(),
                 order.getQuantity());
         // 5. 记录订单日志
         SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), SwapOrderStatusEnum.COMPLETED.getStatus());
@@ -270,7 +276,6 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         cancelOrder0(order, SwapOrderCancelTypeEnum.PAY_TIMEOUT);
     }
 
-
     /**
      * 取消订单的核心实现
      *
@@ -285,7 +290,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         if (updateCount == 0) {
             throw exception(ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID);
         }
-        // TODO 会员积分抵扣功能未使用
+        swapOrderHandlers.forEach(handler -> handler.afterCancelOrder(order));
 
         // 2. 增加订单日志
         SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), SwapOrderStatusEnum.CANCELED.getStatus());
@@ -333,7 +338,6 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
                 SwapOrderAfterSaleStatusEnum.SUCCESS.getStatus(), null);
 
         SwapOrderDO order = swapOrderMapper.selectById(id);
-        // TODO   回滚用户积分
         Integer orderRefundPrice = order.getRefundPrice() + refundPrice;
         Integer orderRefundPoint = order.getRefundPoint() + order.getUsePoint();
         Integer refundStatus = isAllOrderItemAfterSaleSuccess(order) ?
@@ -371,7 +375,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
                         .setCancelTime(LocalDateTime.now()));
 
         // 2. 执行 TradeOrderHandler 的后置处理
-        // TODO （回滚）用户积分（订单抵扣）
+        swapOrderHandlers.forEach(handler -> handler.afterCancelOrder(order));
     }
 
 
@@ -428,6 +432,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
                         .put("adjustPrice", MoneyUtils.fenToYuanStr(reqVO.getAdjustPrice()))
                         .put("newPayPrice", MoneyUtils.fenToYuanStr(newPayPrice)).build());
     }
+
 
 
     private void updateOrderAfterSaleStatus(Long id, Integer oldAfterSaleStatus, Integer newAfterSaleStatus, Long afterSaleId) {

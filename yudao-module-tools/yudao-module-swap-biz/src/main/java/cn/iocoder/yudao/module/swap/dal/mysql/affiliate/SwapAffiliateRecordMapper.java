@@ -7,6 +7,7 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.record.SwapAffiliateRecordPageReqVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateRecordDO;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.UserAffiliateSummaryRespBO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.yulichang.toolkit.MPJWrappers;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -58,4 +59,15 @@ public interface SwapAffiliateRecordMapper extends BaseMapperX<SwapAffiliateReco
                                                                      @Param("status") Integer status,
                                                                      @Param("beginTime") LocalDateTime beginTime,
                                                                      @Param("endTime") LocalDateTime endTime);
+
+    default List<SwapAffiliateRecordDO> selectListByBizTypeAndBizId(Integer bizType, String bizId) {
+        return selectList(SwapAffiliateRecordDO::getBizType, bizType,
+                SwapAffiliateRecordDO::getBizId, bizId);
+    }
+
+    default int updateByIdAndStatus(Integer id, Integer status, SwapAffiliateRecordDO updateObj) {
+        return update(updateObj, new LambdaQueryWrapper<SwapAffiliateRecordDO>()
+                .eq(SwapAffiliateRecordDO::getId, id)
+                .eq(SwapAffiliateRecordDO::getStatus, status));
+    }
 }

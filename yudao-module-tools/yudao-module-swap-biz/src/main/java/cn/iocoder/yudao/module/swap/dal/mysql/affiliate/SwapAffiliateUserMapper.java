@@ -102,4 +102,33 @@ public interface SwapAffiliateUserMapper extends BaseMapperX<SwapAffiliateUserDO
                                                                         @Param("ids") Collection<Long> ids,
                                                                         @Param("sortingField") SortingField sortingField,
                                                                         @Param("siteId") Long siteId);
+
+    /**
+     * 更新用户冻结佣金（增加）
+     *
+     * @param id        用户编号
+     * @param incrCount 增加冻结佣金（正数）
+     */
+    default void updateFrozenPriceIncr(Long id, Integer incrCount) {
+        Assert.isTrue(incrCount > 0);
+        LambdaUpdateWrapper<SwapAffiliateUserDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<SwapAffiliateUserDO>()
+                .setSql(" frozen_price = frozen_price + " + incrCount)
+                .eq(SwapAffiliateUserDO::getId, id);
+        update(null, lambdaUpdateWrapper);
+    }
+
+    /**
+     * 更新用户冻结佣金（减少）
+     * 注意：理论上冻结佣金可能已经解冻，这时会扣出负数，确保平台不会造成损失
+     *
+     * @param id        用户编号
+     * @param incrCount 减少冻结佣金（负数）
+     */
+    default void updateFrozenPriceDecr(Long id, Integer incrCount) {
+        Assert.isTrue(incrCount < 0);
+        LambdaUpdateWrapper<SwapAffiliateUserDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<SwapAffiliateUserDO>()
+                .setSql(" frozen_price = frozen_price + " + incrCount) // 负数，所以使用 + 号
+                .eq(SwapAffiliateUserDO::getId, id);
+        update(null, lambdaUpdateWrapper);
+    }
 }

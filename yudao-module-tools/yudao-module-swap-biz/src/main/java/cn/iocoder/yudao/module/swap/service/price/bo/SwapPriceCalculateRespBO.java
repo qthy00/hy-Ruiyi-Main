@@ -23,15 +23,15 @@ public class SwapPriceCalculateRespBO {
     /**
      * 商品名
      */
-    private String subject;
+    private String itemName;
     /**
      * 商品名
      */
-    private String description;
+    private String itemDescription;
     /**
      * 商品图片
      */
-    private String logo;
+    private String itemLogo;
     /**
      * 商品数量
      */

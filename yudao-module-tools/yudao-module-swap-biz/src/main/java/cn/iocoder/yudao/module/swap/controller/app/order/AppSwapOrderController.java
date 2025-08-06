@@ -4,7 +4,6 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.pay.api.notify.dto.PayOrderNotifyReqDTO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.aftersale.SwapAfterSaleDO;
@@ -60,12 +59,25 @@ public class AppSwapOrderController {
     @Operation(summary = "创建订单")
     public CommonResult<AppSwapOrderCreateRespVO> createOrder(@Valid @RequestBody AppSwapOrderCreateReqVO createReqVO) {
         Long userId = getLoginUserId();
-        createReqVO.setUserId(userId);
+        Long siteId = ServletUtils.getCurrentSite();
+        createReqVO.setUserId(userId).setSiteId(siteId);
         SwapOrderDO order = swapOrderUpdateService.createOrder(createReqVO);
 
         return success(new AppSwapOrderCreateRespVO()
                 .setId(order.getId())
                 .setPayOrderId(order.getPayOrderId()));
+    }
+
+
+    @PostMapping("/get-info")
+    @Operation(summary = "获取订单预览信息")
+    public CommonResult<AppSwapOrderDetailRespVO> getInfo(@Valid @RequestBody AppSwapOrderCreateReqVO createReqVO) {
+        Long userId = getLoginUserId();
+        Long siteId = ServletUtils.getCurrentSite();
+        createReqVO.setUserId(userId).setSiteId(siteId);
+        AppSwapOrderDetailRespVO order = swapOrderUpdateService.getOrderInfo(createReqVO);
+
+        return success(order);
     }
 
 

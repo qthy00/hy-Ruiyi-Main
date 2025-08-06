@@ -3,7 +3,9 @@ package cn.iocoder.yudao.module.swap.service.order;
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderRemarkReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderUpdatePriceReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderCreateReqVO;
+import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderDetailRespVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -15,7 +17,13 @@ public interface SwapOrderUpdateService {
 
     SwapOrderDO createOrder(AppSwapOrderCreateReqVO createReqVO);
 
-    void updateOrderPaid(Long orderId, @NotNull(message = "支付订单编号不能为空") Long payOrderId);
+    /**
+     * 更新交易订单已支付
+     *
+     * @param orderId         交易订单编号
+     * @param payOrderId 支付订单编号
+     */
+    void updateOrderPaid(Long orderId, Long payOrderId);
 
     void syncOrderPayStatusQuietly(Long id, Long payOrderId);
 
@@ -66,4 +74,5 @@ public interface SwapOrderUpdateService {
     void updateOrderPrice(SwapOrderUpdatePriceReqVO reqVO);
 
 
+    AppSwapOrderDetailRespVO getOrderInfo(@Valid AppSwapOrderCreateReqVO createReqVO);
 }

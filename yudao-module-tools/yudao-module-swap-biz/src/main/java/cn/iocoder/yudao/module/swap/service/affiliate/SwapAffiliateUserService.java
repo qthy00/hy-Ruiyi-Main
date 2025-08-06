@@ -35,7 +35,13 @@ public interface SwapAffiliateUserService {
      * @return 分销用户
      */
     SwapAffiliateUserDO getAffiliateUser(Long id);
-
+    /**
+     * 获得用户的推广人
+     *
+     * @param userId 用户编号
+     * @return 用户的推广人
+     */
+    SwapAffiliateUserDO getBindAffiliateUser(Long userId);
     /**
      * 获得分销用户分页
      *
@@ -71,7 +77,13 @@ public interface SwapAffiliateUserService {
      * @return 更新结果
      */
     boolean updateUserPrice(Long id, Integer price);
-
+    /**
+     * 更新用户冻结佣金
+     *
+     * @param id          用户编号
+     * @param frozenPrice 用户冻结佣金
+     */
+    void updateUserFrozenPrice(Long id, Integer frozenPrice);
     /**
      * 获取用户是否有分销资格
      *

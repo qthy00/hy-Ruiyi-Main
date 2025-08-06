@@ -119,7 +119,6 @@ public class PayNotifyServiceImpl implements PayNotifyService {
 
         // 执行插入
         notifyTaskMapper.insert(task);
-
         // 必须在事务提交后，在发起任务，否则 PayNotifyTaskDO 还没入库，就提前回调接入的业务
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override

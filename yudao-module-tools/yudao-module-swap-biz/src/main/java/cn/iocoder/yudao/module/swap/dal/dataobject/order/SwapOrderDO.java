@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.swap.dal.dataobject.order;
 
+import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
+import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.aftersale.SwapAfterSaleDO;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderAfterSaleStatusEnum;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderCancelTypeEnum;
@@ -31,6 +33,8 @@ public class SwapOrderDO extends BaseDO {
      */
     @TableId
     private Long id;
+
+    private Long siteId;
     /**
      * 订单流水号
      */
@@ -174,6 +178,14 @@ public class SwapOrderDO extends BaseDO {
      * 商品LOGO
      */
     private String itemLogo;
+
+
+    /**
+     * 推广人编号
+     *
+     * 关联 {@link SwapAffiliateUserDO#getId()} 字段，即 {@link MemberUserRespDTO#getId()} 字段
+     */
+    private Long brokerageUserId;
 
 
 

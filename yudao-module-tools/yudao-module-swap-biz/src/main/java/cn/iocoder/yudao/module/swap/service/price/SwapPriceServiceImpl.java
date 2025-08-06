@@ -33,7 +33,7 @@ public class SwapPriceServiceImpl implements SwapPriceService{
         int quantity = calculateReqDTO.getQuantity() != null ? calculateReqDTO.getQuantity() : 1;
         int totalPrice = basePrice;
 
-        String description = "永久买断";
+        String description = "一次性买断";
         if (paymentType == PaymentTypeEnum.SUBSCRIPTION.getCode()) {
             // 按月订阅
             totalPrice = basePrice * quantity;
@@ -55,9 +55,9 @@ public class SwapPriceServiceImpl implements SwapPriceService{
                 .setPointPrice(0)
                 .setVipPrice(0)
                 .setPayPrice(totalPrice - discountPrice)
-                .setSubject(tool.getName())
-                .setDescription(description)
-                .setLogo(tool.getLogo());
+                .setItemName(tool.getName())
+                .setItemDescription(description)
+                .setItemLogo(tool.getLogo());
     }
 
 

@@ -95,6 +95,9 @@ public class AppSwapOrderDetailRespVO extends AppSwapOrderRespVO{
     @Schema(description = "工具名称")
     private String itemName;
 
+    @Schema(description = "商品LOGO")
+    private String itemLogo;
+
 
 
     public static AppSwapOrderDetailRespVO newInstance(SwapOrderDO order,

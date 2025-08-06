@@ -48,7 +48,7 @@ public class PayDemoOrderServiceImpl implements PayDemoOrderService {
      *
      * 从 [支付管理 -> 应用信息] 里添加
      */
-    private static final String PAY_APP_KEY = "demo";
+    private static final String PAY_APP_KEY = "swap";
 
     /**
      * 商品信息 Map

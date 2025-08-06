@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.swap.service.affiliate;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.mybatis.core.util.MyBatisUtils;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
+import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.AffiliateUserUpdateEnabledReqVO;
@@ -19,6 +21,7 @@ import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateEnabledConditionEnu
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordStatusEnum;
 import cn.iocoder.yudao.module.swap.service.config.SwapConfigService;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -35,6 +38,7 @@ import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMapByFilter;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_TOOL_NOT_EXISTS;
 import static cn.iocoder.yudao.module.swap.enums.ErrorCodeConstants.*;
 
 /**
@@ -85,15 +89,23 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
         if (affiliateUser != null) {
             throw exception(AFFILIATE_CREATE_USER_EXISTS);
         }
-
-        cmsContentApi.getToolsBySeries(createReqVO.getToolsSeries());
-
         affiliateUser = new SwapAffiliateUserDO()
                 .setSiteId(createReqVO.getSiteId())
                 .setId(createReqVO.getUserId())
                 .setBindUserId(createReqVO.getBindUserId())
                 .setBrokerageTime(LocalDateTime.now());
-        return 0L;
+
+        validateCanBindUser(affiliateUser, createReqVO.getBindUserId(), createReqVO.getSiteId());
+
+        CmsToolsDTO tool = cmsContentApi.getToolsBySeries(createReqVO.getToolsSeries());
+        if(tool == null) {
+            throw exception(CONTENT_TOOL_NOT_EXISTS);
+        }
+        affiliateUser.setItemId(tool.getContentId());
+        // 插入
+        affiliateUserMapper.insert(affiliateUser);
+        // 返回
+        return affiliateUser.getId();
     }
 
     private void validateCanBindUser(SwapAffiliateUserDO user, Long bindUserId, Long siteId) {
@@ -159,6 +171,15 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     @Override
     public SwapAffiliateUserDO getAffiliateUser(Long id) {
         return affiliateUserMapper.selectById(id);
+    }
+
+    @Override
+    public SwapAffiliateUserDO getBindAffiliateUser(Long id) {
+        return Optional.ofNullable(id)
+                .map(this::getAffiliateUser)
+                .map(SwapAffiliateUserDO::getBindUserId)
+                .map(this::getAffiliateUser)
+                .orElse(null);
     }
 
     @Override
@@ -257,6 +278,15 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
             return affiliateUserMapper.updatePriceDecr(id, price) > 0;
         }
         return true;
+    }
+
+    @Override
+    public void updateUserFrozenPrice(Long id, Integer frozenPrice) {
+        if (frozenPrice > 0) {
+            affiliateUserMapper.updateFrozenPriceIncr(id, frozenPrice);
+        } else if (frozenPrice < 0) {
+            affiliateUserMapper.updateFrozenPriceDecr(id, frozenPrice);
+        }
     }
 
     @Override

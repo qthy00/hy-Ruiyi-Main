@@ -15,8 +15,10 @@ import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO
 import cn.iocoder.yudao.module.swap.dal.dataobject.config.SwapConfigDO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordStatusEnum;
+import cn.iocoder.yudao.module.swap.service.affiliate.bo.AffiliateAddReqBO;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.UserAffiliateSummaryRespBO;
 import cn.iocoder.yudao.module.swap.service.config.SwapConfigService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +42,7 @@ import static cn.iocoder.yudao.module.swap.enums.ErrorCodeConstants.*;
  */
 @Service
 @Validated
+@Slf4j
 public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordService {
 
     @Resource
@@ -111,6 +114,130 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void addBrokerage(Long userId, Long siteId, AffiliateRecordBizTypeEnum bizType, AffiliateAddReqBO bo) {
+        SwapConfigDO memberConfig = swapConfigService.getTradeConfig(siteId);
+        // 0 未启用分销功能
+        if (memberConfig == null || !BooleanUtil.isTrue(memberConfig.getBrokerageEnabled())) {
+            log.error("[addBrokerage][增加佣金失败：brokerageEnabled 未配置，userId({}) bizType({}) bo({})", userId, bizType, bo);
+            return;
+        }
+
+        // 1.1 获得一级推广人
+        SwapAffiliateUserDO firstUser = affiliateUserService.getBindAffiliateUser(userId);
+        if (firstUser == null || !BooleanUtil.isTrue(firstUser.getBrokerageEnabled())) {
+            return;
+        }
+        // 1.2 计算一级分佣
+        addBrokerage(firstUser, siteId, bo, memberConfig.getBrokerageFrozenDays(), memberConfig.getBrokerageFirstPercent(),
+                bizType, 1);
+
+        // 2.1 获得二级推广员
+        if (firstUser.getBindUserId() == null) {
+            return;
+        }
+        SwapAffiliateUserDO secondUser = affiliateUserService.getAffiliateUser(firstUser.getBindUserId());
+        if (secondUser == null || !BooleanUtil.isTrue(secondUser.getBrokerageEnabled())) {
+            return;
+        }
+        // 2.2 计算二级分佣
+        addBrokerage(secondUser, siteId, bo, memberConfig.getBrokerageFrozenDays(), memberConfig.getBrokerageSecondPercent(),
+                bizType, 2);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelBrokerage(AffiliateRecordBizTypeEnum bizType, String bizId) {
+        List<SwapAffiliateRecordDO> records = affiliateRecordMapper.selectListByBizTypeAndBizId(bizType.getType(), bizId);
+        if (CollUtil.isEmpty(records)) {
+            log.error("[cancelBrokerage][bizId({}) bizType({}) 更新为已失效失败：记录不存在]", bizId, bizType);
+            return;
+        }
+
+        records.forEach(record -> {
+            // 1. 更新佣金记录为已失效
+            SwapAffiliateRecordDO updateObj = new SwapAffiliateRecordDO().setStatus(AffiliateRecordStatusEnum.CANCEL.getStatus());
+            int updateRows = affiliateRecordMapper.updateByIdAndStatus(record.getId(), record.getStatus(), updateObj);
+            if (updateRows == 0) {
+                log.error("[cancelBrokerage][record({}) 更新为已失效失败]", record.getId());
+                return;
+            }
+
+            // 2. 更新用户的佣金
+            if (AffiliateRecordStatusEnum.WAIT_SETTLEMENT.getStatus().equals(record.getStatus())) {
+                affiliateUserService.updateUserFrozenPrice(record.getUserId(), -record.getPrice());
+            } else if (AffiliateRecordStatusEnum.SETTLEMENT.getStatus().equals(record.getStatus())) {
+                affiliateUserService.updateUserPrice(record.getUserId(), -record.getPrice());
+            }
+        });
+    }
+
+    /**
+     * 增加用户佣金
+     *
+     * @param user                用户
+     * @param bo                  佣金增加参数列表
+     * @param brokerageFrozenDays 冻结天数
+     * @param brokeragePercent    佣金比例
+     * @param bizType             业务类型
+     * @param sourceUserLevel     来源用户等级
+     */
+    private void addBrokerage(SwapAffiliateUserDO user, Long siteId, AffiliateAddReqBO bo, Integer brokerageFrozenDays,
+                              Integer brokeragePercent, AffiliateRecordBizTypeEnum bizType, Integer sourceUserLevel) {
+        // 1.1 处理冻结时间
+        LocalDateTime unfreezeTime = null;
+        Integer status;
+        boolean hasFrozenDays = brokerageFrozenDays != null && brokerageFrozenDays > 0;
+        if (hasFrozenDays) {
+            unfreezeTime = LocalDateTime.now().plusDays(brokerageFrozenDays);
+            status = AffiliateRecordStatusEnum.WAIT_SETTLEMENT.getStatus();
+        }else{
+            brokerageFrozenDays = 0;
+            status = AffiliateRecordStatusEnum.SETTLEMENT.getStatus();
+        }
+
+        // 计算分佣
+        Integer fixedPrice;
+        if (Objects.equals(sourceUserLevel, 1)) {
+            fixedPrice = bo.getFirstFixedPrice();
+        } else if (Objects.equals(sourceUserLevel, 2)) {
+            fixedPrice = bo.getSecondFixedPrice();
+        } else {
+            throw new IllegalArgumentException(StrUtil.format("用户等级({}) 不合法", sourceUserLevel));
+        }
+        int brokeragePrice = calculatePrice(bo.getBasePrice(), brokeragePercent, fixedPrice);
+        if (brokeragePrice <= 0) {
+            return;
+        }
+
+
+        // 创建记录实体
+        SwapAffiliateRecordDO record = new SwapAffiliateRecordDO()
+                .setUserId(user.getId())
+                .setSiteId(siteId)
+                .setBizId(bo.getBizId())
+                .setBizType(bizType.getType())
+                .setStatus(AffiliateRecordStatusEnum.SETTLEMENT.getStatus())
+                .setPrice(brokeragePrice)
+                .setTotalPrice(user.getBrokeragePrice())
+                .setTitle(bo.getTitle())
+                .setDescription(StrUtil.format(bizType.getDescription(), MoneyUtils.fenToYuanStr(Math.abs(brokeragePrice))))
+                .setStatus(status).setFrozenDays(brokerageFrozenDays).setUnfreezeTime(unfreezeTime)
+                .setSourceUserLevel(sourceUserLevel)
+                .setSourceUserId(bo.getSourceUserId());
+
+        // 1.3 保存佣金记录
+        affiliateRecordMapper.insert(record);
+
+        // 2. 更新用户佣金
+        if (hasFrozenDays) { // 更新用户冻结佣金
+            affiliateUserService.updateUserFrozenPrice(user.getId(), brokeragePrice);
+        } else { // 更新用户可用佣金
+            affiliateUserService.updateUserPrice(user.getId(), brokeragePrice);
+        }
+    }
+
+    @Override
     public AppAffiliateProductPriceRespVO calculateProductBrokeragePrice(Long userId, Long siteId, Long spuId) {
         // 1. 构建默认的返回值
         AppAffiliateProductPriceRespVO respVO = new AppAffiliateProductPriceRespVO()
@@ -132,7 +259,7 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
             return respVO;
         }
         Integer firstLevelBrokeragePercent = swapConfig.getBrokerageFirstPercent();
-        return buildAffiliatePriceResp(tool,userHasAffiliateRight, firstLevelBrokeragePercent);
+        return buildAffiliatePriceResp(tool, userHasAffiliateRight, firstLevelBrokeragePercent);
     }
 
     @Override

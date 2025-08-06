@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateProd
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateProductsRespVO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordStatusEnum;
+import cn.iocoder.yudao.module.swap.service.affiliate.bo.AffiliateAddReqBO;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.UserAffiliateSummaryRespBO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateRecordDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -84,7 +85,14 @@ public interface SwapAffiliateRecordService {
      * @param title          标题
      */
     void addBrokerage(Long userId, Long siteId, AffiliateRecordBizTypeEnum bizType, String bizId, Integer brokeragePrice, String title);
-
+    /**
+     * 增加佣金【多级分佣】
+     *
+     * @param userId  会员编号
+     * @param bizType 业务类型
+     * @param bo    请求参数
+     */
+    void addBrokerage(Long userId, Long siteId, AffiliateRecordBizTypeEnum bizType, AffiliateAddReqBO bo);
     /**
      *
      * 减少佣金【只针对自己】
@@ -98,6 +106,15 @@ public interface SwapAffiliateRecordService {
     default void reduceBrokerage(Long userId, Long siteId, AffiliateRecordBizTypeEnum bizType, String bizId, Integer brokeragePrice, String title){
         addBrokerage(userId, siteId, bizType, bizId, -brokeragePrice, title);
     }
+
+    /**
+     * 取消佣金：将佣金记录，状态修改为已失效
+     *
+     * @param bizType 业务类型
+     * @param bizId   业务编号
+     */
+    void cancelBrokerage(AffiliateRecordBizTypeEnum bizType, String bizId);
+
 
     /**
      * 计算商品被购买后，推广员可以得到的佣金
@@ -123,6 +140,5 @@ public interface SwapAffiliateRecordService {
                                     AffiliateRecordStatusEnum status,
                                     LocalDateTime beginTime,
                                     LocalDateTime endTime);
-
 
 }

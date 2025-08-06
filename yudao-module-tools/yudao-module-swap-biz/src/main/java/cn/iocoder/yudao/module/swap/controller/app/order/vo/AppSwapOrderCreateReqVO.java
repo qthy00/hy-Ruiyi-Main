@@ -18,6 +18,9 @@ public class AppSwapOrderCreateReqVO {
     @Schema(description = "用户编号", example = "1024")
     private Long userId;
 
+    @Schema(description = "站点编号", example = "1024")
+    private Long siteId;
+
     @Schema(description = "商品 编号", example = "2048")
     @NotNull(message = "商品 编号不能为空")
     private Long itemId;
@@ -32,7 +35,6 @@ public class AppSwapOrderCreateReqVO {
 
     @Schema(description = "购买数量", example = "100")
     private Integer quantity;
-
 
     @Schema(description = "备注", example = "这个是我的订单哟")
     private String remark;
