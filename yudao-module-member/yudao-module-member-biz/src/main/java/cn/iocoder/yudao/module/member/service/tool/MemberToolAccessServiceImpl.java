@@ -87,7 +87,7 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
     @Transactional(rollbackFor = Exception.class)
     public void updateToolAccessByPaid(Long toolId, Long userId, Long siteId, Integer quantity) {
         if (toolId == null || userId == null) return;
-
+        memberToolDAO.delete(userId, toolId);
         // 查询工具信息
         CmsToolsDTO tool = cmsContentApi.getToolsByContentId(toolId);
         if (tool == null) {
@@ -115,7 +115,6 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         }else{
             toolAccessMapper.updateById(access);
         }
-        memberToolDAO.delete(userId, toolId);
     }
 
     private void applyAccessRights(MemberToolAccessDO access, CmsToolsDTO tool, Integer quantity) {
@@ -208,6 +207,11 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
     @Override
     public PageResult<MemberToolAccessDO> getToolAccessPage(MemberToolAccessPageReqVO pageReqVO) {
         return toolAccessMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public void clearCache(Long toolId, Long userId) {
+        memberToolDAO.delete(userId, toolId);
     }
 
 }

@@ -237,8 +237,6 @@ public class PayNotifyServiceImpl implements PayNotifyService {
         // 拼接 header 参数
         Map<String, String> headers = new HashMap<>();
         TenantUtils.addTenantHeader(headers, task.getTenantId());
-        Long siteId = ServletUtils.getCurrentSite();
-        headers.put("Current-Site", siteId == null ? "0" : siteId.toString());
 
         // 发起请求
         try (HttpResponse response = HttpUtil

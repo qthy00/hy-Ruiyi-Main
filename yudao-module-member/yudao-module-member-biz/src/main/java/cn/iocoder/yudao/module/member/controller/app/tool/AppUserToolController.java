@@ -48,4 +48,11 @@ public class AppUserToolController {
         return success(toolAccess);
     }
 
+
+    @GetMapping("/clear-cache")
+    @Operation(summary = "清除缓存")
+    public CommonResult<Boolean> clearCache( Long toolId, Long userId) {
+        toolAccessService.clearCache(toolId, userId);
+        return success(true);
+    }
 }

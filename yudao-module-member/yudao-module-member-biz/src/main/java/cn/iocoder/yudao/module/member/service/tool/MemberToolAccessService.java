@@ -51,4 +51,5 @@ public interface MemberToolAccessService {
      */
     PageResult<MemberToolAccessDO> getToolAccessPage(MemberToolAccessPageReqVO pageReqVO);
 
+    void clearCache(Long toolId, Long userId);
 }
