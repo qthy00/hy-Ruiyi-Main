@@ -5,13 +5,9 @@ import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileConfigDO;
-import cn.iocoder.yudao.module.infra.enums.FileStorageTypeConstants;
-import cn.iocoder.yudao.module.infra.framework.file.core.enums.FileStorageEnum;
 import cn.iocoder.yudao.module.infra.service.file.FileConfigService;
-import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.stereotype.Component;
 
-import java.io.Serializable;
 import java.util.Map;
 
 /**

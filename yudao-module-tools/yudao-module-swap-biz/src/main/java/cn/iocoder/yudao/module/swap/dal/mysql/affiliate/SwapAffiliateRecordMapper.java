@@ -50,9 +50,6 @@ public interface SwapAffiliateRecordMapper extends BaseMapperX<SwapAffiliateReco
         return BeanUtil.copyToList(list, UserAffiliateSummaryRespBO.class);
     }
 
-    @Select("SELECT SUM(price) FROM swap_affiliate_record " +
-            "WHERE user_id = #{userId} AND site_id = #{siteId} AND biz_type = #{bizType} AND status = #{status} " +
-            "AND unfreeze_time BETWEEN #{beginTime} AND #{endTime} AND deleted = FALSE")
     Integer selectSummaryPriceByUserIdAndBizTypeAndCreateTimeBetween(@Param("userId") Long userId,
                                                                      @Param("siteId") Long siteId,
                                                                      @Param("bizType") Integer bizType,

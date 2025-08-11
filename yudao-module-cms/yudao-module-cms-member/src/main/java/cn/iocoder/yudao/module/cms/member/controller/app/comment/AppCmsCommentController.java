@@ -17,7 +17,7 @@ import cn.iocoder.yudao.module.cms.fixed.dict.CommentStatusType;
 import cn.iocoder.yudao.module.cms.member.controller.app.comment.vo.*;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentReplyService;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentService;
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
 import cn.iocoder.yudao.module.member.service.like.MemberLikeService;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;

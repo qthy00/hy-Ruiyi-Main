@@ -32,7 +32,7 @@ public class SwapConfigServiceImpl implements SwapConfigService {
         SwapConfigDO configDO = BeanUtils.toBean(createReqVO, SwapConfigDO.class);
         if (dbConfig != null) {
             configDO.setId(dbConfig.getId());
-            swapConfigMapper.updateById(dbConfig);
+            swapConfigMapper.updateById(configDO);
             return;
         }
         // 不存在，则进行插入

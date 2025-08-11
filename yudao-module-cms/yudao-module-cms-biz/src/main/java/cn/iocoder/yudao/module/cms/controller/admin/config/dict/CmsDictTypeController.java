@@ -2,12 +2,14 @@ package cn.iocoder.yudao.module.cms.controller.admin.config.dict;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeSimpleDTO;
+import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
+import cn.iocoder.yudao.module.system.dal.dataobject.dict.DictTypeDO;
 import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
-import cn.iocoder.yudao.module.system.api.dict.dto.DictTypePageDTO;
 import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeDTO;
-import cn.iocoder.yudao.module.system.api.dict.DictTypeApi;
+import cn.iocoder.yudao.module.system.service.dict.DictTypeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,8 +29,9 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @Validated
 public class CmsDictTypeController {
 
+
     @Resource
-    private DictTypeApi dictTypeApi;
+    private DictTypeService dictTypeService;
 
     @PostMapping("/create")
     @Operation(summary = "创建字典类型")
@@ -37,7 +40,7 @@ public class CmsDictTypeController {
         Long siteId = ServletUtils.getCurrentSite();
         createReqVO.setSiteId(siteId);
         createReqVO.setModule(DictModuleEnum.CMS.getStatus());
-        Long dictTypeId = dictTypeApi.createDictType(createReqVO);
+        Long dictTypeId = dictTypeService.createDictType(createReqVO);
         return success(dictTypeId);
     }
 
@@ -46,7 +49,7 @@ public class CmsDictTypeController {
     @PreAuthorize("@ss.hasPermission('cms:dict:update')")
     public CommonResult<Boolean> updateDictType(@Valid @RequestBody DictTypeDTO updateReqVO) {
         updateReqVO.setModule(DictModuleEnum.CMS.getStatus());
-        dictTypeApi.updateDictType(updateReqVO);
+        dictTypeService.updateDictType(updateReqVO);
         return success(true);
     }
 
@@ -55,21 +58,21 @@ public class CmsDictTypeController {
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:dict:delete')")
     public CommonResult<Boolean> deleteDictType(Long id) {
-        dictTypeApi.deleteDictType(id);
+        dictTypeService.deleteDictType(id);
         return success(true);
     }
 
     @GetMapping("/page")
     @Operation(summary = "获得字典类型的分页列表")
     @PreAuthorize("@ss.hasPermission('cms:dict:query')")
-    public CommonResult<PageResult<DictTypeDTO>> pageDictTypes(@Valid DictTypePageDTO pageReqVO) {
+    public CommonResult<PageResult<DictTypeDTO>> pageDictTypes(@Valid DictTypePageReqVO pageReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
         if (siteId != null) {
             pageReqVO.setSiteId(List.of(siteId, 0L));
         }
         pageReqVO.setModule(DictModuleEnum.CMS.getStatus());
-        PageResult<DictTypeDTO> pageResult = dictTypeApi.getDictTypePage(pageReqVO);
-        return success(pageResult);
+        PageResult<DictTypeDO> page = dictTypeService.getDictTypePage(pageReqVO);
+        return success(BeanUtils.toBean(page, DictTypeDTO.class));
     }
 
     @Operation(summary = "/查询字典类型详细")
@@ -77,7 +80,8 @@ public class CmsDictTypeController {
     @GetMapping(value = "/get")
     @PreAuthorize("@ss.hasPermission('cms:dict:query')")
     public CommonResult<DictTypeDTO> getDictType(@RequestParam("id") Long id) {
-        return success(dictTypeApi.getDictType(id));
+        DictTypeDO dictType = dictTypeService.getDictType(id);
+        return success(BeanUtils.toBean(dictType, DictTypeDTO.class));
     }
 
     @GetMapping(value = {"/list-cms-simple"})
@@ -85,7 +89,8 @@ public class CmsDictTypeController {
     // 无需添加权限认证，因为前端全局都需要
     public CommonResult<List<DictTypeSimpleDTO>> getSimpleDictTypeList() {
         Long siteId = ServletUtils.getCurrentSite();
-        return success(dictTypeApi.getDictTypeListByModule(DictModuleEnum.CMS.getStatus(), siteId));
+        List<DictTypeDO> list = dictTypeService.getDictTypeListByModule(DictModuleEnum.CMS.getStatus(), siteId);
+        return success(BeanUtils.toBean(list, DictTypeSimpleDTO.class));
     }
 
 }

@@ -7,8 +7,6 @@ import cn.iocoder.yudao.module.bbs.service.topic.TopicService;
 import cn.iocoder.yudao.module.member.api.favorite.MemberFavoriteApi;
 import cn.iocoder.yudao.module.member.api.like.MemberLikeApi;
 import cn.iocoder.yudao.module.member.enums.like.MemberLikeDataTypeEnum;
-import org.apache.poi.ss.formula.functions.T;
-import org.apache.tomcat.util.bcel.Const;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -19,7 +17,6 @@ import java.util.*;
 import cn.iocoder.yudao.module.bbs.controller.admin.post.vo.*;
 import cn.iocoder.yudao.module.bbs.dal.dataobject.post.ForumPostDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 
 import cn.iocoder.yudao.module.bbs.dal.mysql.post.ForumPostMapper;

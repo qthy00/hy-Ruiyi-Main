@@ -4,7 +4,7 @@ package cn.iocoder.yudao.module.cms.member.service.dynamicPage;
 import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_MemberFavoriteTemplate;
 import cn.iocoder.yudao.module.cms.member.utils.CmsMemberUtils;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.pay.api.wallet.PayWalletApi;

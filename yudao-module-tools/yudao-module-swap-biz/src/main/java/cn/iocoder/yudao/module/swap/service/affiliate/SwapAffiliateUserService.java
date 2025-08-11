@@ -10,6 +10,8 @@ import jakarta.validation.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
+import java.time.LocalDateTime;
+
 /**
  * 分销用户 Service 接口
  *
@@ -24,7 +26,7 @@ public interface SwapAffiliateUserService {
      * @return 编号
      */
     Long createAffiliateUser(@Valid SwapAffiliateUserSaveReqVO createReqVO);
-    Long bindAffiliateUser(@Valid AppSwapAffiliateUserSaveReqVO createReqVO);
+    void bindAffiliateUser(@Valid AppSwapAffiliateUserSaveReqVO createReqVO);
 
     SwapAffiliateUserDO getOrCreateBrokerageUser(Long id, Long siteId);
 
@@ -68,7 +70,7 @@ public interface SwapAffiliateUserService {
      * @param level      推广用户等级
      * @return 推广用户数量
      */
-    Long getBrokerageUserCountByBindUserId(Long bindUserId, Integer level);
+    Long getBrokerageUserCountByBindUserId(Long bindUserId, Integer level, LocalDateTime time);
     /**
      * 更新用户佣金
      *
@@ -84,6 +86,14 @@ public interface SwapAffiliateUserService {
      * @param frozenPrice 用户冻结佣金
      */
     void updateUserFrozenPrice(Long id, Integer frozenPrice);
+
+    /**
+     * 更新用户冻结佣金（减少），更新用户佣金（增加）
+     *
+     * @param id          用户编号
+     * @param frozenPrice 减少冻结佣金（负数）
+     */
+    void updateFrozenPriceDecrAndPriceIncr(Long id, Integer frozenPrice);
     /**
      * 获取用户是否有分销资格
      *
@@ -99,6 +109,8 @@ public interface SwapAffiliateUserService {
      * @return 下级分销统计分页
      */
     PageResult<AppAffiliateUserChildSummaryRespVO> getAffiliateUserChildSummaryPage(AppAffiliateUserChildSummaryPageReqVO pageReqVO, Long userId, Long siteId);
+
+
 
 
 }

@@ -136,7 +136,7 @@ public class SwapAffiliateUserController {
         // TODO @疯狂：转成 map 批量读取
         Map<Long, Long> brokerageUserCountMap = convertMap(userIds,
                 userId -> userId,
-                userId -> affiliateUserService.getBrokerageUserCountByBindUserId(userId, null));
+                userId -> affiliateUserService.getBrokerageUserCountByBindUserId(userId, null, null));
 
         // 合计分佣的提现
         Map<Long, AffiliateWithdrawSummaryRespBO> withdrawMap = affiliateWithdrawService.getWithdrawSummaryMapByUserId(

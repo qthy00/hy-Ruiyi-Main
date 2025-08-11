@@ -75,6 +75,7 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
                 .setSiteId(createReqVO.getSiteId())
                 .setId(createReqVO.getUserId())
                 .setBindUserId(createReqVO.getBindUserId())
+                .setBindUserTime(LocalDateTime.now())
                 .setBrokerageTime(LocalDateTime.now());
         validateCanBindUser(affiliateUser, createReqVO.getBindUserId(), createReqVO.getSiteId());
         // 插入
@@ -84,15 +85,16 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     }
 
     @Override
-    public Long bindAffiliateUser(AppSwapAffiliateUserSaveReqVO createReqVO) {
+    public void bindAffiliateUser(AppSwapAffiliateUserSaveReqVO createReqVO) {
         SwapAffiliateUserDO affiliateUser = affiliateUserMapper.selectById(createReqVO.getUserId());
         if (affiliateUser != null) {
-            throw exception(AFFILIATE_CREATE_USER_EXISTS);
+           return;
         }
         affiliateUser = new SwapAffiliateUserDO()
                 .setSiteId(createReqVO.getSiteId())
                 .setId(createReqVO.getUserId())
                 .setBindUserId(createReqVO.getBindUserId())
+                .setBindUserTime(LocalDateTime.now())
                 .setBrokerageTime(LocalDateTime.now());
 
         validateCanBindUser(affiliateUser, createReqVO.getBindUserId(), createReqVO.getSiteId());
@@ -104,8 +106,6 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
         affiliateUser.setItemId(tool.getContentId());
         // 插入
         affiliateUserMapper.insert(affiliateUser);
-        // 返回
-        return affiliateUser.getId();
     }
 
     private void validateCanBindUser(SwapAffiliateUserDO user, Long bindUserId, Long siteId) {
@@ -184,7 +184,7 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
 
     @Override
     public PageResult<SwapAffiliateUserDO> getAffiliateUserPage(SwapAffiliateUserPageReqVO pageReqVO) {
-        List<Long> childIds = getChildUserIdsByLevel(pageReqVO.getBindUserId(), pageReqVO.getLevel());
+        List<Long> childIds = getChildUserIdsByLevel(pageReqVO.getBindUserId(), pageReqVO.getLevel(), null);
         // 有”绑定用户编号“查询条件时，没有查到下级会员，直接返回空
         if (pageReqVO.getBindUserId() != null && CollUtil.isEmpty(childIds)) {
             return PageResult.empty();
@@ -200,12 +200,12 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
      *                   如果 level 为空，则查询 1+2 两个层级
      * @return 下级用户编号列表
      */
-    private List<Long> getChildUserIdsByLevel(Long bindUserId, Integer level) {
+    private List<Long> getChildUserIdsByLevel(Long bindUserId, Integer level, LocalDateTime time) {
         if (bindUserId == null) {
             return Collections.emptyList();
         }
         // 先查第 1 级
-        List<Long> bindUserIds = affiliateUserMapper.selectIdListByBindUserIdIn(Collections.singleton(bindUserId));
+        List<Long> bindUserIds = affiliateUserMapper.selectIdListByBindUserIdIn(Collections.singleton(bindUserId), time);
         if (CollUtil.isEmpty(bindUserIds)) {
             return Collections.emptyList();
         }
@@ -213,7 +213,7 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
         // 情况一：level 为空，查询所有级别
         if (level == null) {
             // 再查第 2 级，并合并结果
-            bindUserIds.addAll(affiliateUserMapper.selectIdListByBindUserIdIn(bindUserIds));
+            bindUserIds.addAll(affiliateUserMapper.selectIdListByBindUserIdIn(bindUserIds, time));
             return bindUserIds;
         }
         // 情况二：level 为 1，只查询第 1 级
@@ -222,7 +222,7 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
         }
         // 情况三：level 为 2，只查询第 2 级
         if (level == 2) {
-            return affiliateUserMapper.selectIdListByBindUserIdIn(bindUserIds);
+            return affiliateUserMapper.selectIdListByBindUserIdIn(bindUserIds, time);
         }
         throw exception(AFFILIATE_USER_LEVEL_NOT_SUPPORT);
     }
@@ -265,8 +265,8 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     }
 
     @Override
-    public Long getBrokerageUserCountByBindUserId(Long bindUserId, Integer level) {
-        List<Long> childIds = getChildUserIdsByLevel(bindUserId, level);
+    public Long getBrokerageUserCountByBindUserId(Long bindUserId, Integer level, LocalDateTime time) {
+        List<Long> childIds = getChildUserIdsByLevel(bindUserId, level, time);
         return (long) CollUtil.size(childIds);
     }
 
@@ -290,6 +290,15 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     }
 
     @Override
+    public void updateFrozenPriceDecrAndPriceIncr(Long id, Integer frozenPrice) {
+        Assert.isTrue(frozenPrice < 0);
+        int updateRows = affiliateUserMapper.updateFrozenPriceDecrAndPriceIncr(id, frozenPrice);
+        if (updateRows == 0) {
+            throw exception(AFFILIATE_USER_FROZEN_PRICE_NOT_ENOUGH);
+        }
+    }
+
+    @Override
     public Boolean getUserAffiliateEnabled(Long userId, Long siteId) {
         // 全局分销功能是否开启
         SwapConfigDO tradeConfig = swapConfigService.getTradeConfig(siteId);
@@ -305,7 +314,7 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     @Override
     public PageResult<AppAffiliateUserChildSummaryRespVO> getAffiliateUserChildSummaryPage(AppAffiliateUserChildSummaryPageReqVO pageReqVO, Long userId, Long siteId) {
         // 1.1 查询下级用户编号列表
-        List<Long> childIds = getChildUserIdsByLevel(userId, pageReqVO.getLevel());
+        List<Long> childIds = getChildUserIdsByLevel(userId, pageReqVO.getLevel(), null);
         if (CollUtil.isEmpty(childIds)) {
             return PageResult.empty();
         }

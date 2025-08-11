@@ -5,16 +5,13 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
-import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.ContentTagConvert;
 import cn.iocoder.yudao.module.cms.service.content.InitByContent;
 import lombok.Data;
-import org.checkerframework.checker.units.qual.N;
 import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDateTime;

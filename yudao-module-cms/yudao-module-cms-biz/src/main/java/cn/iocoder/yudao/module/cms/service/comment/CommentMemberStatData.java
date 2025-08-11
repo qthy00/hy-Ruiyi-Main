@@ -1,7 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.comment;
 
 
-import cn.iocoder.yudao.module.member.stat.IMemberStatData;
+
+import cn.iocoder.yudao.module.member.service.stat.IMemberStatData;
 import org.springframework.stereotype.Component;
 
 /**

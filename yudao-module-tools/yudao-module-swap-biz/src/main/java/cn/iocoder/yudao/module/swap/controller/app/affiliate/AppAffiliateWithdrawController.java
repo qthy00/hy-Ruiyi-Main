@@ -46,7 +46,7 @@ public class AppAffiliateWithdrawController {
 
         PageResult<AppAffiliateWithdrawRespVO> result = BeanUtils.toBean(pageResult, AppAffiliateWithdrawRespVO.class);
         for (AppAffiliateWithdrawRespVO vo : result.getList()) {
-            vo.setStatusName(DictFrameworkUtils.getDictDataLabel(BROKERAGE_WITHDRAW_STATUS, vo.getStatus()));
+            vo.setStatusName(DictFrameworkUtils.parseDictDataLabel(BROKERAGE_WITHDRAW_STATUS, vo.getStatus()));
         }
         return success(result);
     }

@@ -66,12 +66,18 @@ public interface ErrorCodeConstants {
     ErrorCode AFFILIATE_BIND_SELF = new ErrorCode(1_050_002_005, "不能绑定自己");
     ErrorCode AFFILIATE_BIND_LOOP = new ErrorCode(1_050_002_006, "下级不能绑定自己的上级");
     ErrorCode AFFILIATE_USER_LEVEL_NOT_SUPPORT = new ErrorCode(1_050_002_007, "目前只支持 level 小于等于 2");
-
+    ErrorCode AFFILIATE_USER_FROZEN_PRICE_NOT_ENOUGH = new ErrorCode(1_050_002_008, "用户冻结佣金({})数量不足");
     // ========== 分销提现 1_050_003_001 ==========
     ErrorCode AFFILIATE_WITHDRAW_NOT_EXISTS = new ErrorCode(1_050_003_001, "佣金提现不存在");
     ErrorCode AFFILIATE_WITHDRAW_STATUS_NOT_AUDITING = new ErrorCode(1_050_003_002, "佣金提现记录状态不是审核中");
     ErrorCode AFFILIATE_WITHDRAW_USER_BALANCE_NOT_ENOUGH = new ErrorCode(1_050_003_003, "您当前最多可提现 {} 元");
     ErrorCode AFFILIATE_WITHDRAW_MIN_PRICE = new ErrorCode(1_050_003_004, "提现金额不能低于 {} 元");
+    ErrorCode AFFILIATE_WITHDRAW_UPDATE_STATUS_FAIL_PAY_TRANSFER_ID_ERROR = new ErrorCode(1_050_003_005, "提现单更新转账状态失败，转账单不匹配");
+    ErrorCode AFFILIATE_WITHDRAW_UPDATE_STATUS_FAIL_PAY_TRANSFER_STATUS_NOT_SUCCESS_OR_CLOSED = new ErrorCode(1_050_003_006, "提现单更新转账状态失败，转账单状态不是成功或关闭状态");
+    ErrorCode AFFILIATE_WITHDRAW_UPDATE_STATUS_FAIL_PAY_PRICE_NOT_MATCH = new ErrorCode(1_050_003_007, "提现单更新转账状态失败，转账单金额不匹配");
+    ErrorCode AFFILIATE_WITHDRAW_UPDATE_STATUS_FAIL_PAY_MERCHANT_EXISTS = new ErrorCode(1_050_003_008, "提现单更新转账状态失败，转账单的商户订单不匹配");
+    ErrorCode AFFILIATE_WITHDRAW_UPDATE_STATUS_FAIL_PAY_CHANNEL_NOT_MATCH = new ErrorCode(1_050_003_009, "提现单更新转账状态失败，转账渠道不匹配");
+
     // ========== 交易中心配置 1_050_003_001 ==========
     ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1_050_003_001, "交易中心配置不存在");
 

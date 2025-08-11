@@ -2,8 +2,6 @@ package cn.iocoder.yudao.module.bbs.controller.app.post.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import org.apache.poi.ss.formula.functions.T;
-import org.checkerframework.checker.units.qual.N;
 
 import java.time.LocalDateTime;
 import java.util.List;

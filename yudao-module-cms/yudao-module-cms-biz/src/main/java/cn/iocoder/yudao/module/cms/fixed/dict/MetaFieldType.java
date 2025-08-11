@@ -1,10 +1,10 @@
 package cn.iocoder.yudao.module.cms.fixed.dict;
 
+import cn.iocoder.yudao.framework.common.biz.system.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.BaseModelData;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
-import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Component;

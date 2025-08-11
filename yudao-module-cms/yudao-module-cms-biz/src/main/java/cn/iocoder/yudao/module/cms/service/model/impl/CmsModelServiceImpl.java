@@ -7,7 +7,6 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModel;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
 import cn.iocoder.yudao.module.cms.dal.mysql.model.CmsModelFieldMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.ModelDAO;
-import cn.iocoder.yudao.module.cms.service.model.CmsModelFieldService;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
 import cn.iocoder.yudao.module.cms.utils.ModelUtils;

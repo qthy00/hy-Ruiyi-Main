@@ -2,12 +2,9 @@ package cn.iocoder.yudao.module.cms.mq.producer;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.mq.message.CmsElasticMessage;
-import cn.iocoder.yudao.module.cms.service.content.IContent;
-import cn.iocoder.yudao.module.member.message.user.MemberUserCreateMessage;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

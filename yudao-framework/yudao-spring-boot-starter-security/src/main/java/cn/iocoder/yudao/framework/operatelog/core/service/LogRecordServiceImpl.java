@@ -1,11 +1,11 @@
 package cn.iocoder.yudao.framework.operatelog.core.service;
 
+import cn.iocoder.yudao.framework.common.biz.system.logger.OperateLogCommonApi;
+import cn.iocoder.yudao.framework.common.biz.system.logger.dto.OperateLogCreateReqDTO;
 import cn.iocoder.yudao.framework.common.util.monitor.TracerUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.security.core.LoginUser;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
-import cn.iocoder.yudao.module.system.api.logger.OperateLogApi;
-import cn.iocoder.yudao.module.system.api.logger.dto.OperateLogCreateReqDTO;
 import com.mzt.logapi.beans.LogRecord;
 import com.mzt.logapi.service.ILogRecordService;
 import jakarta.annotation.Resource;
@@ -15,17 +15,16 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 
 /**
- * 操作日志 ILogRecordService 实现类
- *
- * 基于 {@link OperateLogApi} 实现，记录操作日志
- *
- * @author HUIHUI
- */
+ * @author Lilia
+ * @Description  * 操作日志 ILogRecordService 实现类
+ *                 基于 {@link OperateLogCommonApi} 实现，记录操作日志
+ * @date 2025/8/10 11:05
+ **/
 @Slf4j
 public class LogRecordServiceImpl implements ILogRecordService {
 
     @Resource
-    private OperateLogApi operateLogApi;
+    private OperateLogCommonApi operateLogApi;
 
     @Override
     public void record(LogRecord logRecord) {

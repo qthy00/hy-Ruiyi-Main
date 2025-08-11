@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.bbs.controller.app.comment.vo;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import org.checkerframework.checker.units.qual.N;
 
 /**
  * @author Lilia

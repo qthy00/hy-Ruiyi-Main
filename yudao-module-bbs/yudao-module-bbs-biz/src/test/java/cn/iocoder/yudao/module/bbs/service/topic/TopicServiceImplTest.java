@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.bbs.service.topic;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
 
 import jakarta.annotation.Resource;
 
@@ -13,20 +12,14 @@ import cn.iocoder.yudao.module.bbs.dal.dataobject.topic.TopicDO;
 import cn.iocoder.yudao.module.bbs.dal.mysql.topic.TopicMapper;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 
-import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Import;
-import java.util.*;
-import java.time.LocalDateTime;
 
-import static cn.hutool.core.util.RandomUtil.*;
 import static cn.iocoder.yudao.module.bbs.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.framework.test.core.util.AssertUtils.*;
 import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.*;
 import static cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils.*;
 import static cn.iocoder.yudao.framework.common.util.object.ObjectUtils.*;
-import static cn.iocoder.yudao.framework.common.util.date.DateUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 /**
  * {@link TopicServiceImpl} 的单元测试类
@@ -124,7 +117,6 @@ public class TopicServiceImplTest extends BaseDbUnitTest {
        // 准备参数
        TopicPageReqVO reqVO = new TopicPageReqVO();
        reqVO.setTopic(null);
-       reqVO.setSort(null);
        reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 
        // 调用

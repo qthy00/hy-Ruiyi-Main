@@ -3,9 +3,12 @@ package cn.iocoder.yudao.module.swap.controller.app.affiliate.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Schema(description = "用户 App - 个人分销统计 Response VO")
 @Data
 public class AppAffiliateUserMySummaryRespVO {
+
 
     @Schema(description = "昨天的佣金，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     private Integer yesterdayPrice;
@@ -25,4 +28,21 @@ public class AppAffiliateUserMySummaryRespVO {
     @Schema(description = "分销用户数量（二级）", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     private Long secondBrokerageUserCount;
 
+    @Schema(description = "冻结日期")
+    private Integer frozenTime;
+
+    @Schema(description = "累计的佣金，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "2408")
+    private Integer totalBrokeragePrice;
+
+    @Schema(description = "较上月增长（%）")
+    private BigDecimal monthIncrease;
+
+    @Schema(description = "本月已提现次数")
+    private Long monthWithdrawCount;
+
+    @Schema(description = "本月新增人数")
+    private Long monthUserCount;
+
+    @Schema(description = "团队人数")
+    private Long userCount;
 }

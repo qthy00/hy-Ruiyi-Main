@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.app.customForm.vo;
 
-import com.xingyuv.captcha.model.vo.CaptchaVO;
+import com.anji.captcha.model.vo.CaptchaVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

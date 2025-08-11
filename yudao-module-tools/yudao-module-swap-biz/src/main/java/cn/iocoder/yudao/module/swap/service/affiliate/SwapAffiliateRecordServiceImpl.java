@@ -4,8 +4,10 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.record.SwapAffiliateRecordPageReqVO;
@@ -106,7 +108,7 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
                 .setBizType(bizType.getType())
                 .setStatus(AffiliateRecordStatusEnum.SETTLEMENT.getStatus())
                 .setPrice(brokeragePrice)
-                .setTotalPrice(user.getBrokeragePrice())
+                .setTotalPrice(user.getBrokeragePrice() + brokeragePrice)
                 .setTitle(title)
                 .setDescription(StrUtil.format(bizType.getDescription(), MoneyUtils.fenToYuanStr(Math.abs(brokeragePrice))))
                 .setFrozenDays(0);
@@ -162,7 +164,6 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
                 log.error("[cancelBrokerage][record({}) 更新为已失效失败]", record.getId());
                 return;
             }
-
             // 2. 更新用户的佣金
             if (AffiliateRecordStatusEnum.WAIT_SETTLEMENT.getStatus().equals(record.getStatus())) {
                 affiliateUserService.updateUserFrozenPrice(record.getUserId(), -record.getPrice());
@@ -219,7 +220,7 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
                 .setBizType(bizType.getType())
                 .setStatus(AffiliateRecordStatusEnum.SETTLEMENT.getStatus())
                 .setPrice(brokeragePrice)
-                .setTotalPrice(user.getBrokeragePrice())
+                .setTotalPrice(user.getBrokeragePrice() + brokeragePrice)
                 .setTitle(bo.getTitle())
                 .setDescription(StrUtil.format(bizType.getDescription(), MoneyUtils.fenToYuanStr(Math.abs(brokeragePrice))))
                 .setStatus(status).setFrozenDays(brokerageFrozenDays).setUnfreezeTime(unfreezeTime)
@@ -330,6 +331,56 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
                 bizType.getType(), status.getStatus(), beginTime, endTime);
     }
 
+    @Override
+    public int unfreezeRecord() {
+        // 1. 查询冻结的佣金记录
+        List<SwapAffiliateRecordDO> records = affiliateRecordMapper.selectList(
+                new LambdaQueryWrapperX<SwapAffiliateRecordDO>()
+                        .eq(SwapAffiliateRecordDO::getStatus, AffiliateRecordStatusEnum.WAIT_SETTLEMENT.getStatus())
+                        .lt(SwapAffiliateRecordDO::getUnfreezeTime, LocalDateTime.now()));
+        if (CollUtil.isEmpty(records)) {
+            return 0;
+        }
+
+        // 2. 遍历执行
+        int count = 0;
+        for (SwapAffiliateRecordDO record : records) {
+            try {
+                boolean success = getSelf().unfreezeRecord(record);
+                if (success) {
+                    count++;
+                }
+            } catch (Exception e) {
+                log.error("[unfreezeRecord][record({}) 更新为已结算失败]", record.getId(), e);
+            }
+        }
+        return count;
+    }
+
+    /**
+     * 解冻单条佣金记录
+     *
+     * @param record 佣金记录
+     * @return 解冻是否成功
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean unfreezeRecord(SwapAffiliateRecordDO record) {
+        // 更新记录状态
+        SwapAffiliateRecordDO updateObj = new SwapAffiliateRecordDO()
+                .setStatus(AffiliateRecordStatusEnum.SETTLEMENT.getStatus())
+                .setUnfreezeTime(LocalDateTime.now());
+        int updateRows = affiliateRecordMapper.updateByIdAndStatus(record.getId(), record.getStatus(), updateObj);
+        if (updateRows == 0) {
+            log.error("[unfreezeRecord][record({}) 更新为已结算失败]", record.getId());
+            return false;
+        }
+
+        // 更新用户冻结佣金
+        affiliateUserService.updateFrozenPriceDecrAndPriceIncr(record.getUserId(), -record.getPrice());
+        log.info("[unfreezeRecord][record({}) 更新为已结算成功]", record.getId());
+        return true;
+    }
+
     /**
      * 计算佣金
      *
@@ -350,4 +401,12 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
         return 0;
     }
 
+    /**
+     * 获得自身的代理对象，解决 AOP 生效问题
+     *
+     * @return 自己
+     */
+    private SwapAffiliateRecordServiceImpl getSelf() {
+        return SpringUtil.getBean(getClass());
+    }
 }

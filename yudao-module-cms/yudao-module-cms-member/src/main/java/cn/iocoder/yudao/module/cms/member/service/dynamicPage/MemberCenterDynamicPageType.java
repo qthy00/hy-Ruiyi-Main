@@ -6,7 +6,7 @@ import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 
 
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.utils.MemberUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;

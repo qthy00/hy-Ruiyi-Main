@@ -112,7 +112,7 @@ public class AppSwapOrderDetailRespVO extends AppSwapOrderRespVO{
 
         vo.setPayExpireTime(order.getCreateTime().plus(orderProperties.getPayExpireTime()));
         if (StrUtil.isNotEmpty(order.getPayChannelCode())) {
-            vo.setPayChannelName(DictFrameworkUtils.getDictDataLabel(DictTypeConstants.CHANNEL_CODE, order.getPayChannelCode()));
+            vo.setPayChannelName(DictFrameworkUtils.parseDictDataLabel(DictTypeConstants.CHANNEL_CODE, order.getPayChannelCode()));
         }
         return vo;
     }

@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.bbs.controller.app.post.vo;
 
-import com.alibaba.excel.annotation.format.DateTimeFormat;
+import cn.idev.excel.annotation.format.DateTimeFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

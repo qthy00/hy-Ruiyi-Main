@@ -9,4 +9,21 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="selectSummaryPriceByUserIdAndBizTypeAndCreateTimeBetween" resultType="java.lang.Integer">
+        SELECT SUM(price)
+        FROM swap_affiliate_record
+        WHERE user_id = #{userId}
+        AND site_id = #{siteId}
+        AND biz_type = #{bizType}
+        AND status = #{status}
+        AND deleted = FALSE
+        <!-- 动态添加开始时间条件 -->
+        <if test="beginTime != null">
+            AND unfreeze_time &gt;= #{beginTime}
+        </if>
+        <!-- 动态添加结束时间条件 -->
+        <if test="endTime != null">
+            AND unfreeze_time &lt;= #{endTime}
+        </if>
+    </select>
 </mapper>

@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.comment.vo;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentDO;
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import lombok.Data;
 
 import java.time.ZoneOffset;

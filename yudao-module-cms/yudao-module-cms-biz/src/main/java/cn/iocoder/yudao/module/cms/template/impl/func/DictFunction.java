@@ -1,8 +1,8 @@
 package cn.iocoder.yudao.module.cms.template.impl.func;
 
+import cn.iocoder.yudao.framework.common.biz.system.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.module.staticize.func.AbstractFunc;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
-import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
 import freemarker.template.TemplateModelException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;

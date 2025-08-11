@@ -1,25 +1,16 @@
 package cn.iocoder.yudao.module.cms.member.service.dynamicPage;
 
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
-import cn.iocoder.yudao.module.cms.member.controller.app.vo.DynamicPageUserRespVO;
 import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_MemberSettingTemplate;
 import cn.iocoder.yudao.module.cms.member.utils.CmsMemberUtils;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
-import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 
-import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserRespVO;
-import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
-import cn.iocoder.yudao.module.member.utils.MemberUtils;
 import cn.iocoder.yudao.module.pay.api.wallet.PayWalletApi;
-import cn.iocoder.yudao.module.pay.api.wallet.dto.PayWalletRespDTO;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

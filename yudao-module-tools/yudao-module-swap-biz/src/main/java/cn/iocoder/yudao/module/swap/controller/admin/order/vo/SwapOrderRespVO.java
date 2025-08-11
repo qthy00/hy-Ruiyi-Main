@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.swap.controller.admin.order.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
+import cn.idev.excel.annotation.*;
 
 @Schema(description = "管理后台 - Swap交易订单 Response VO")
 @Data

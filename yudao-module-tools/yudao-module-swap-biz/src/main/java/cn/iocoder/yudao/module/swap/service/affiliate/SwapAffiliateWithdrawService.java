@@ -1,7 +1,6 @@
 package cn.iocoder.yudao.module.swap.service.affiliate;
 
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw.SwapAffiliateWithdrawPageReqVO;
-import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw.SwapAffiliateWithdrawSaveReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.withdraw.AppAffiliateWithdrawCreateReqVO;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateWithdrawStatusEnum;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.AffiliateWithdrawSummaryRespBO;
@@ -23,27 +22,6 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
  */
 public interface SwapAffiliateWithdrawService {
 
-    /**
-     * 创建佣金提现
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
-     */
-    Long createAffiliateWithdraw(@Valid SwapAffiliateWithdrawSaveReqVO createReqVO);
-
-    /**
-     * 更新佣金提现
-     *
-     * @param updateReqVO 更新信息
-     */
-    void updateAffiliateWithdraw(@Valid SwapAffiliateWithdrawSaveReqVO updateReqVO);
-
-    /**
-     * 删除佣金提现
-     *
-     * @param id 编号
-     */
-    void deleteAffiliateWithdraw(Long id);
 
     /**
      * 获得佣金提现
@@ -108,4 +86,6 @@ public interface SwapAffiliateWithdrawService {
      * @return 佣金提现编号
      */
     Long createBrokerageWithdraw(@Valid AppAffiliateWithdrawCreateReqVO createReqVO);
+
+    Long getMonthWithdrawCountByUserId(Long userId, Long siteId);
 }

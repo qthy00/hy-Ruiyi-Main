@@ -1,14 +1,9 @@
 package cn.iocoder.yudao.module.cms.mq.message;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
-import cn.iocoder.yudao.module.cms.service.content.IContent;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.poi.ss.formula.functions.T;
-import org.checkerframework.checker.units.qual.N;
 
 import java.io.Serializable;
 import java.util.List;

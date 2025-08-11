@@ -1,16 +1,12 @@
 package cn.iocoder.yudao.module.cms.member.service.dynamicPage;
 
 
-import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_MemberBindEmailTemplate;
 import cn.iocoder.yudao.module.cms.member.utils.CmsMemberUtils;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
-import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
-import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
-import cn.iocoder.yudao.module.member.utils.MemberUtils;
 import cn.iocoder.yudao.module.pay.api.wallet.PayWalletApi;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 

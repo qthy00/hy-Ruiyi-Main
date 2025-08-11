@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.bbs.controller.app.topic.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import org.checkerframework.checker.units.qual.A;
 
 /**
  * @author Lilia

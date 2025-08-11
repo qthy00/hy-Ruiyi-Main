@@ -115,7 +115,6 @@ public class ColumnManagerServiceImplTest extends BaseDbUnitTest {
        reqVO.setIsChecked(null);
        reqVO.setIsOpenComment(null);
        reqVO.setIsOpenContribute(null);
-       reqVO.setStatus(null);
        reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 
        // 调用

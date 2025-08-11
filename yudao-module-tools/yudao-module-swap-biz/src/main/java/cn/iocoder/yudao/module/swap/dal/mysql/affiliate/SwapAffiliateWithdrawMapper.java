@@ -1,16 +1,20 @@
 package cn.iocoder.yudao.module.swap.dal.mysql.affiliate;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw.SwapAffiliateWithdrawPageReqVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateWithdrawDO;
 import cn.iocoder.yudao.module.swap.service.affiliate.bo.AffiliateWithdrawSummaryRespBO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -28,8 +32,8 @@ public interface SwapAffiliateWithdrawMapper extends BaseMapperX<SwapAffiliateWi
                 .eqIfPresent(SwapAffiliateWithdrawDO::getUserId, reqVO.getUserId())
                 .eqIfPresent(SwapAffiliateWithdrawDO::getSiteId, reqVO.getSiteId())
                 .eqIfPresent(SwapAffiliateWithdrawDO::getType, reqVO.getType())
-                .likeIfPresent(SwapAffiliateWithdrawDO::getName, reqVO.getName())
-                .eqIfPresent(SwapAffiliateWithdrawDO::getAccountNo, reqVO.getAccountNo())
+                .likeIfPresent(SwapAffiliateWithdrawDO::getUserName, reqVO.getUserName())
+                .eqIfPresent(SwapAffiliateWithdrawDO::getUserAccount, reqVO.getUserAccount())
                 .likeIfPresent(SwapAffiliateWithdrawDO::getBankName, reqVO.getBankName())
                 .eqIfPresent(SwapAffiliateWithdrawDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(SwapAffiliateWithdrawDO::getCreateTime, reqVO.getCreateTime())
@@ -52,5 +56,17 @@ public interface SwapAffiliateWithdrawMapper extends BaseMapperX<SwapAffiliateWi
                 .eq(SwapAffiliateWithdrawDO::getId, id)
                 .eq(SwapAffiliateWithdrawDO::getStatus, status));
 
+    }
+
+    default Long getMonthWithdrawCountByUserId(Long userId, Long siteId,  Set<Integer> status){
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime currentMonthFirstDay = now.with(TemporalAdjusters.firstDayOfMonth());
+        LocalDateTime currentMonthBegin = LocalDateTimeUtil.beginOfDay(currentMonthFirstDay);
+
+        return selectCount(new LambdaQueryWrapper<SwapAffiliateWithdrawDO>()
+                .eq(SwapAffiliateWithdrawDO::getUserId, userId)
+                .eq(SwapAffiliateWithdrawDO::getSiteId, siteId)
+                .in(SwapAffiliateWithdrawDO::getStatus, status)
+                .gt(SwapAffiliateWithdrawDO::getCreateTime, currentMonthBegin));
     }
 }

@@ -24,10 +24,10 @@ public class SwapAffiliateWithdrawPageReqVO extends PageParam {
     private Integer type;
 
     @Schema(description = "真实姓名", example = "王五")
-    private String name;
+    private String userName;
 
     @Schema(description = "账号")
-    private String accountNo;
+    private String userAccount;
 
     @Schema(description = "银行名称", example = "王五")
     private String bankName;
