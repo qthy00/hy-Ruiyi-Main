@@ -1,24 +1,24 @@
 package cn.iocoder.yudao.module.member.service.tool;
 
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
+import cn.iocoder.yudao.module.member.controller.admin.tool.vo.MemberToolAccessPageReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.tool.vo.MemberToolAccessRespVO;
+import cn.iocoder.yudao.module.member.controller.admin.tool.vo.MemberToolAccessSaveReqVO;
+import cn.iocoder.yudao.module.member.dal.dataobject.tool.MemberToolAccessDO;
+import cn.iocoder.yudao.module.member.dal.mysql.tool.MemberToolAccessMapper;
 import cn.iocoder.yudao.module.member.dal.redis.MemberToolDAO;
 import cn.iocoder.yudao.module.member.enums.tool.ToolAccessTypeEnum;
-import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
-import java.util.*;
-
-import cn.iocoder.yudao.module.member.controller.admin.tool.vo.*;
-import cn.iocoder.yudao.module.member.dal.dataobject.tool.MemberToolAccessDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
-import cn.iocoder.yudao.module.member.dal.mysql.tool.MemberToolAccessMapper;
+import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_TOOL_NOT_EXISTS;
@@ -72,11 +72,14 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         if (!valid) return MemberToolAccessRespVO.from(access);
 
         // 仅按次/试用 扣次数
+        MemberToolAccessDO update = new MemberToolAccessDO();
         if (Objects.equals(access.getAccessType(), ToolAccessTypeEnum.COUNT.getName()) ||
                 Objects.equals(access.getAccessType(), ToolAccessTypeEnum.TRIAL.getName())) {
-            access.setRemainingUses(access.getRemainingUses() - 1);
+            BeanUtils.copyProperties(access, update);
+            update.setRemainingUses(access.getRemainingUses() - 1);
         }
-        toolAccessMapper.updateById(access);
+
+        toolAccessMapper.updateById(update);
         memberToolDAO.delete(userId, toolId);
         return MemberToolAccessRespVO.from(access);
     }

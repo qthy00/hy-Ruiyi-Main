@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.statistic.controller.app.stat;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnRespVO;
 import cn.iocoder.yudao.module.stat.core.StatEvent;
 import cn.iocoder.yudao.module.stat.service.impl.StatEventService;
 import cn.iocoder.yudao.module.statistic.handler.PageViewStatEventHandler;
@@ -71,6 +70,10 @@ public class CmsStatApiController {
         objectNode.put("id", contentId);
         evt.setData(objectNode);
         statEventService.dealStatEvent(evt);
+
+
+        // 工具可使用次数-1
+
 
         return CommonResult.success(true);
     }

@@ -5,6 +5,9 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.util.MyBatisUtils;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
@@ -16,22 +19,18 @@ import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.user.SwapAffil
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppAffiliateUserChildSummaryRespVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.AppSwapAffiliateUserSaveReqVO;
+import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.config.SwapConfigDO;
+import cn.iocoder.yudao.module.swap.dal.mysql.affiliate.SwapAffiliateUserMapper;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateEnabledConditionEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordBizTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.affiliate.AffiliateRecordStatusEnum;
 import cn.iocoder.yudao.module.swap.service.config.SwapConfigService;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
-
-import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-
-import cn.iocoder.yudao.module.swap.dal.mysql.affiliate.SwapAffiliateUserMapper;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -66,14 +65,14 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     @Transactional(rollbackFor = Exception.class)
     public Long createAffiliateUser(SwapAffiliateUserSaveReqVO createReqVO) {
         // 1.1 校验分销用户是否已存在
-        SwapAffiliateUserDO affiliateUser = affiliateUserMapper.selectById(createReqVO.getUserId());
+        SwapAffiliateUserDO affiliateUser = affiliateUserMapper.selectById(createReqVO.getId());
         if (affiliateUser != null) {
             throw exception(AFFILIATE_CREATE_USER_EXISTS);
         }
         // 1.2 校验是否能绑定用户
         affiliateUser = new SwapAffiliateUserDO()
                 .setSiteId(createReqVO.getSiteId())
-                .setId(createReqVO.getUserId())
+                .setId(createReqVO.getId())
                 .setBindUserId(createReqVO.getBindUserId())
                 .setBindUserTime(LocalDateTime.now())
                 .setBrokerageTime(LocalDateTime.now());
@@ -87,15 +86,18 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     @Override
     public void bindAffiliateUser(AppSwapAffiliateUserSaveReqVO createReqVO) {
         SwapAffiliateUserDO affiliateUser = affiliateUserMapper.selectById(createReqVO.getUserId());
-        if (affiliateUser != null) {
+        if (affiliateUser != null && IdUtils.validate(affiliateUser.getBindUserId())) {
            return;
         }
-        affiliateUser = new SwapAffiliateUserDO()
-                .setSiteId(createReqVO.getSiteId())
-                .setId(createReqVO.getUserId())
-                .setBindUserId(createReqVO.getBindUserId())
-                .setBindUserTime(LocalDateTime.now())
-                .setBrokerageTime(LocalDateTime.now());
+
+        if(affiliateUser == null) {
+            affiliateUser = new SwapAffiliateUserDO()
+                    .setSiteId(createReqVO.getSiteId())
+                    .setId(createReqVO.getUserId())
+                    .setBrokerageTime(LocalDateTime.now());
+        }
+        affiliateUser.setBindUserId(createReqVO.getBindUserId())
+                .setBindUserTime(LocalDateTime.now());
 
         validateCanBindUser(affiliateUser, createReqVO.getBindUserId(), createReqVO.getSiteId());
 
@@ -230,7 +232,7 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
     @Override
     public void updateAffiliateUserId(SwapAffiliateUserSaveReqVO updateReqVO) {
         // 校验存在
-        SwapAffiliateUserDO brokerageUser = validateAffiliateUserExists(updateReqVO.getUserId());
+        SwapAffiliateUserDO brokerageUser = validateAffiliateUserExists(updateReqVO.getId());
         // 绑定关系未发生变化
         if (Objects.equals(brokerageUser.getBindUserId(), updateReqVO.getBindUserId())) {
             return;
@@ -239,14 +241,15 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
         // 情况一：清除推广员
         if (updateReqVO.getBindUserId() == null) {
             // 清除推广员
-            affiliateUserMapper.updateBindUserIdAndBindUserTimeToNull(updateReqVO.getUserId());
+            affiliateUserMapper.updateBindUserIdAndBindUserTimeToNull(updateReqVO.getId());
             return;
         }
 
         // 情况二：修改推广员
         validateCanBindUser(brokerageUser, updateReqVO.getBindUserId(), updateReqVO.getSiteId());
-        affiliateUserMapper.updateById(fillBindUserData(updateReqVO.getBindUserId(),
-                new SwapAffiliateUserDO().setId(updateReqVO.getUserId())));
+        SwapAffiliateUserDO userDO = BeanUtils.toBean(updateReqVO, SwapAffiliateUserDO.class);
+        userDO.setBindUserTime(LocalDateTime.now());
+        affiliateUserMapper.updateById(userDO);
     }
 
     @Override
@@ -320,8 +323,10 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
         }
         // 1.2 根据昵称过滤下级用户
         List<MemberUserRespDTO> users = memberUserApi.getUserList(childIds);
+        String nicknameFilter = pageReqVO.getNickname();
+        // 根据昵称是否为null决定是否添加过滤条件
         Map<Long, MemberUserRespDTO> userMap = convertMapByFilter(users,
-                user -> StrUtil.contains(user.getNickname(), pageReqVO.getNickname()),
+                user -> nicknameFilter == null || StrUtil.contains(user.getNickname(), nicknameFilter),
                 MemberUserRespDTO::getId);
         if (CollUtil.isEmpty(userMap)) {
             return PageResult.empty();
@@ -344,19 +349,6 @@ public class SwapAffiliateUserServiceImpl implements SwapAffiliateUserService {
                     vo.setNickname(user.getNickname()).setAvatar(user.getAvatar()));
         });
         return new PageResult<>(pageResult.getRecords(), pageResult.getTotal());
-    }
-
-    /**
-     * 补全绑定用户的字段
-     *
-     * @param bindUserId    绑定的用户编号
-     * @param brokerageUser update 对象
-     * @return 补全后的 update 对象
-     */
-    private SwapAffiliateUserDO fillBindUserData(Long bindUserId, SwapAffiliateUserDO brokerageUser) {
-        return brokerageUser
-                .setBindUserId(bindUserId)
-                .setBindUserTime(LocalDateTime.now());
     }
 
 }

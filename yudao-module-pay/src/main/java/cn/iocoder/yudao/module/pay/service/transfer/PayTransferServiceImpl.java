@@ -75,16 +75,18 @@ public class PayTransferServiceImpl implements PayTransferService {
         // 1.3 校验转账单已经发起过转账
         PayTransferDO transfer = validateTransferCanCreate(reqDTO, payApp.getId());
 
-        // 2.1 情况一：不存在创建转账单，则进行创建
+        // 2.1 情况一：不存在转账单，则进行创建
         if (transfer == null) {
             String no = noRedisDAO.generate(TRANSFER_NO_PREFIX);
             transfer = BeanUtils.toBean(reqDTO, PayTransferDO.class)
-                    .setAppId(channel.getAppId()).setChannelId(channel.getId())
-                    .setNo(no).setStatus(PayTransferStatusEnum.WAITING.getStatus())
+                    .setAppId(channel.getAppId())
+                    .setChannelId(channel.getId())
+                    .setNo(no)
+                    .setStatus(PayTransferStatusEnum.WAITING.getStatus())
                     .setNotifyUrl(payApp.getTransferNotifyUrl());
             transferMapper.insert(transfer);
         } else {
-            // 2.2 情况二：存在创建转账单，但是状态为关闭，则更新为等待中
+            // 2.2 情况二：存在转账单，但是状态为关闭，则更新为等待中
             transferMapper.updateByIdAndStatus(transfer.getId(), transfer.getStatus(),
                     new PayTransferDO().setStatus(PayTransferStatusEnum.WAITING.getStatus()));
         }
@@ -107,7 +109,7 @@ public class PayTransferServiceImpl implements PayTransferService {
                 .setChannelPackageInfo(unifiedTransferResp != null ? unifiedTransferResp.getChannelPackageInfo() : null);
     }
 
-    /**
+    /**`
      * 根据支付渠道的编码，生成支付渠道的回调地址
      *
      * @param channel 支付渠道
@@ -224,13 +226,15 @@ public class PayTransferServiceImpl implements PayTransferService {
             throw exception(PAY_TRANSFER_NOTIFY_FAIL_STATUS_NOT_WAITING_OR_PROCESSING);
         }
 
+        System.out.println(notify.getChannelErrorMsg());
         // 2. 更新状态
         int updateCount = transferMapper.updateByIdAndStatus(transfer.getId(),
                 CollUtil.newArrayList(PayTransferStatusEnum.WAITING.getStatus(), PayTransferStatusEnum.PROCESSING.getStatus()),
                 new PayTransferDO().setStatus(PayTransferStatusEnum.CLOSED.getStatus())
                         .setChannelTransferNo(notify.getChannelTransferNo())
                         .setChannelNotifyData(JsonUtils.toJsonString(notify))
-                        .setChannelErrorCode(notify.getChannelErrorCode()).setChannelErrorMsg(notify.getChannelErrorMsg()));
+                        .setChannelErrorCode(notify.getChannelErrorCode())
+                        .setChannelErrorMsg(notify.getChannelErrorMsg()));
         if (updateCount == 0) {
             throw exception(PAY_TRANSFER_NOTIFY_FAIL_STATUS_NOT_WAITING_OR_PROCESSING);
         }

@@ -218,12 +218,13 @@ public class SwapAffiliateRecordServiceImpl implements SwapAffiliateRecordServic
                 .setSiteId(siteId)
                 .setBizId(bo.getBizId())
                 .setBizType(bizType.getType())
-                .setStatus(AffiliateRecordStatusEnum.SETTLEMENT.getStatus())
                 .setPrice(brokeragePrice)
                 .setTotalPrice(user.getBrokeragePrice() + brokeragePrice)
                 .setTitle(bo.getTitle())
                 .setDescription(StrUtil.format(bizType.getDescription(), MoneyUtils.fenToYuanStr(Math.abs(brokeragePrice))))
-                .setStatus(status).setFrozenDays(brokerageFrozenDays).setUnfreezeTime(unfreezeTime)
+                .setStatus(status)
+                .setFrozenDays(brokerageFrozenDays)
+                .setUnfreezeTime(unfreezeTime)
                 .setSourceUserLevel(sourceUserLevel)
                 .setSourceUserId(bo.getSourceUserId());
 

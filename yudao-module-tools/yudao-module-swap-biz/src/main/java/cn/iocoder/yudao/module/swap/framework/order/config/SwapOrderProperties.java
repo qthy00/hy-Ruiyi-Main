@@ -18,7 +18,7 @@ import java.time.Duration;
 @Validated
 public class SwapOrderProperties {
 
-    private static final String PAY_APP_KEY_DEFAULT = "demo";
+    private static final String PAY_APP_KEY_DEFAULT = "swap";
 
     /**
      * 支付应用标识

@@ -219,10 +219,6 @@ public abstract class AbstractAlipayPayClient extends AbstractPayClient<AlipayPa
 
     @Override
     protected PayTransferRespDTO doUnifiedTransfer(PayTransferUnifiedReqDTO reqDTO) throws AlipayApiException {
-        // 补充说明：https://opendocs.alipay.com/open/03dcrm?pathHash=4ba3b20b
-        // 沙箱环境：可通过 公钥模式 或 公钥证书模式 加签进行调试
-        // 生产环境：必须使用 公钥证书模式 加签请求强校验请求
-
         // 1.1 构建 AlipayFundTransUniTransferModel
         AlipayFundTransUniTransferModel model = new AlipayFundTransUniTransferModel();
         // ① 通用的参数
@@ -243,7 +239,6 @@ public abstract class AbstractAlipayPayClient extends AbstractPayClient<AlipayPa
         // 1.2 构建 AlipayFundTransUniTransferRequest
         AlipayFundTransUniTransferRequest request = new AlipayFundTransUniTransferRequest();
         request.setBizModel(model);
-
         // 2.1 执行请求
         AlipayFundTransUniTransferResponse response;
         if (Objects.equals(config.getMode(), MODE_CERTIFICATE)) { // 证书模式

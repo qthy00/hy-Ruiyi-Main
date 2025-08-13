@@ -1,10 +1,11 @@
 package cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw;
 
+import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
+import cn.idev.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
+import lombok.Data;
 
 import java.time.LocalDateTime;
-import cn.idev.excel.annotation.*;
 
 @Schema(description = "管理后台 - 佣金提现 Response VO")
 @Data
@@ -44,11 +45,11 @@ public class SwapAffiliateWithdrawRespVO {
 
     @Schema(description = "真实姓名", example = "王五")
     @ExcelProperty("真实姓名")
-    private String name;
+    private String userName;
 
     @Schema(description = "账号")
     @ExcelProperty("账号")
-    private String accountNo;
+    private String userAccount;
 
     @Schema(description = "银行名称", example = "王五")
     @ExcelProperty("银行名称")
@@ -60,7 +61,7 @@ public class SwapAffiliateWithdrawRespVO {
 
     @Schema(description = "收款码", example = "https://www.qthy.cc")
     @ExcelProperty("收款码")
-    private String accountQrCodeUrl;
+    private String qrCodeUrl;
 
     @Schema(description = "状态：0-审核中，10-审核通过 20-审核不通过；预留：11 - 提现成功；21-提现失败", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @ExcelProperty("状态：0-审核中，10-审核通过 20-审核不通过；预留：11 - 提现成功；21-提现失败")

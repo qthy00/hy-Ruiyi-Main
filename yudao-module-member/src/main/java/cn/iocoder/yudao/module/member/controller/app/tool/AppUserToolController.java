@@ -5,13 +5,15 @@ import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.member.controller.admin.tool.vo.MemberToolAccessRespVO;
 import cn.iocoder.yudao.module.member.service.tool.MemberToolAccessService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
@@ -38,7 +40,6 @@ public class AppUserToolController {
 
     @GetMapping("/update/{toolId}")
     @Operation(summary = "更新用户指定工具的权限")
-    @Parameter(name = "sync", description = "是否同步", required = false)
     public CommonResult<MemberToolAccessRespVO> updateToolAccess(@PathVariable("toolId") @NotNull @Min(0) Long toolId) {
         Long userId = getLoginUserId();
         Long siteId = ServletUtils.getCurrentSite();

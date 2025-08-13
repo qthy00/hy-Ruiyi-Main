@@ -13,7 +13,7 @@ public class AppAffiliateUserMySummaryRespVO {
     @Schema(description = "昨天的佣金，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     private Integer yesterdayPrice;
 
-    @Schema(description = "提现的佣金，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "累计已提现的佣金，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Integer withdrawPrice;
 
     @Schema(description = "可用的佣金，单位：分", requiredMode = Schema.RequiredMode.REQUIRED, example = "2408")

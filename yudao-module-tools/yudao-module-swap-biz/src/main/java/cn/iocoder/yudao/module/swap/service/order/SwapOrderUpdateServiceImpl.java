@@ -13,10 +13,10 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.member.api.point.MemberPointApi;
 import cn.iocoder.yudao.module.member.api.tool.MemberToolAccessApi;
 import cn.iocoder.yudao.module.member.enums.point.MemberPointBizTypeEnum;
-import cn.iocoder.yudao.module.pay.api.order.PayOrderApi;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderCreateReqDTO;
-import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderRespDTO;
+import cn.iocoder.yudao.module.pay.dal.dataobject.order.PayOrderDO;
 import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
+import cn.iocoder.yudao.module.pay.service.order.PayOrderService;
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderRemarkReqVO;
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderUpdatePriceReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderCreateReqVO;
@@ -72,7 +72,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
     private MemberPointApi memberPointApi;
 
     @Resource
-    private PayOrderApi payOrderApi;
+    private PayOrderService payOrderService;
 
     @Resource
     private SwapOrderProperties swapOrderProperties;
@@ -149,7 +149,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
                 .setSubject(StrUtils.maxLength(order.getItemName(), PayOrderCreateReqDTO.SUBJECT_MAX_LENGTH))
                 .setBody(StrUtils.maxLength(order.getItemDescription(), PayOrderCreateReqDTO.SUBJECT_MAX_LENGTH));
 
-        Long payOrderId = payOrderApi.createOrder(payOrderCreateReqDTO);
+        Long payOrderId = payOrderService.createOrder(payOrderCreateReqDTO);
         // 更新到交易单上
         swapOrderMapper.updateById(new SwapOrderDO().setId(order.getId()).setPayOrderId(payOrderId));
         order.setPayOrderId(payOrderId);
@@ -185,7 +185,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         }
 
         // 2. 校验支付订单的合法性
-        PayOrderRespDTO payOrder = validatePayOrderPaid(order, payOrderId);
+        PayOrderDO payOrder = validatePayOrderPaid(order, payOrderId);
 
         // 3. 更新 TradeOrderDO 状态为已支付
         int updateCount = swapOrderMapper.updateByIdAndStatus(id, order.getStatus(),
@@ -207,7 +207,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
 
     @Override
     public void syncOrderPayStatusQuietly(Long id, Long payOrderId) {
-        PayOrderRespDTO payOrder = payOrderApi.getOrder(payOrderId);
+        PayOrderDO payOrder = payOrderService.getOrder(payOrderId);
         if (payOrder == null) {
             return;
         }
@@ -422,7 +422,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
                 .setPayPrice(newPayPrice));
 
         // 4. 更新支付订单
-        payOrderApi.updatePayOrderPrice(order.getPayOrderId(), newPayPrice);
+        payOrderService.updatePayOrderPrice(order.getPayOrderId(), newPayPrice);
 
         // 5. 记录订单日志
         SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), order.getStatus(),
@@ -443,9 +443,9 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
     }
 
 
-    private PayOrderRespDTO validatePayOrderPaid(SwapOrderDO order, Long payOrderId) {
+    private PayOrderDO validatePayOrderPaid(SwapOrderDO order, Long payOrderId) {
         // 1. 校验支付单是否存在
-        PayOrderRespDTO payOrder = payOrderApi.getOrder(payOrderId);
+        PayOrderDO payOrder = payOrderService.getOrder(payOrderId);
         if (payOrder == null) {
             log.error("[validatePayOrderPaid][order({}) payOrder({}) 不存在，请进行处理！]", order.getId(), payOrderId);
             throw exception(ORDER_NOT_FOUND);

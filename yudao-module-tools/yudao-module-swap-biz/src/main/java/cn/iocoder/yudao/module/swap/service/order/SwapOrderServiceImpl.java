@@ -3,37 +3,27 @@ package cn.iocoder.yudao.module.swap.service.order;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
-import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
-import cn.iocoder.yudao.module.cms.api.content.dto.CmsContentDTO;
-import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
-import cn.iocoder.yudao.module.pay.api.order.PayOrderApi;
-import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderRespDTO;
-import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
+import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderPageReqVO;
+import cn.iocoder.yudao.module.swap.controller.admin.order.vo.SwapOrderSaveReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderPageReqVO;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import java.util.stream.Collectors;
-
-import cn.iocoder.yudao.module.swap.controller.admin.order.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
 import cn.iocoder.yudao.module.swap.dal.mysql.order.SwapOrderMapper;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
-import static cn.iocoder.yudao.module.swap.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.swap.enums.ErrorCodeConstants.ORDER_NOT_EXISTS;
 
 /**
  * Swap交易订单 Service 实现类
@@ -47,12 +37,6 @@ public class SwapOrderServiceImpl implements SwapOrderService {
 
     @Resource
     private SwapOrderMapper orderMapper;
-
-    @Resource
-    private CmsContentApi cmsContentApi;
-
-    @Resource
-    private PayOrderApi payOrderApi;
 
     @Resource
     private MemberUserApi memberUserApi;

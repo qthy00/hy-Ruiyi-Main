@@ -14,6 +14,9 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @ToString(callSuper = true)
 public class SwapAffiliateUserPageReqVO extends PageParam {
 
+    @Schema(description = "用户编号", example = "29339")
+    private Long userId;
+
     @Schema(description = "推广员编号", example = "29339")
     private Long bindUserId;
 

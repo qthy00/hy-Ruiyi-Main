@@ -15,14 +15,14 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.MoneyUtils;
 import cn.iocoder.yudao.module.member.api.address.MemberAddressApi;
 import cn.iocoder.yudao.module.member.api.address.dto.MemberAddressRespDTO;
-import cn.iocoder.yudao.module.pay.api.order.PayOrderApi;
 import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderCreateReqDTO;
-import cn.iocoder.yudao.module.pay.api.order.dto.PayOrderRespDTO;
 import cn.iocoder.yudao.module.pay.api.refund.PayRefundApi;
 import cn.iocoder.yudao.module.pay.api.refund.dto.PayRefundCreateReqDTO;
 import cn.iocoder.yudao.module.pay.api.refund.dto.PayRefundRespDTO;
+import cn.iocoder.yudao.module.pay.dal.dataobject.order.PayOrderDO;
 import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
 import cn.iocoder.yudao.module.pay.enums.refund.PayRefundStatusEnum;
+import cn.iocoder.yudao.module.pay.service.order.PayOrderService;
 import cn.iocoder.yudao.module.product.api.comment.ProductCommentApi;
 import cn.iocoder.yudao.module.product.api.comment.dto.ProductCommentCreateReqDTO;
 import cn.iocoder.yudao.module.promotion.api.combination.CombinationRecordApi;
@@ -115,7 +115,8 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     private DeliveryPickUpStoreService pickUpStoreService;
 
     @Resource
-    private PayOrderApi payOrderApi;
+    private PayOrderService payOrderService;
+
     @Resource
     private MemberAddressApi addressApi;
     @Resource
@@ -272,7 +273,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         // 创建支付单，用于后续的支付
         PayOrderCreateReqDTO payOrderCreateReqDTO = TradeOrderConvert.INSTANCE.convert(
                 order, orderItems, tradeOrderProperties);
-        Long payOrderId = payOrderApi.createOrder(payOrderCreateReqDTO);
+        Long payOrderId = payOrderService.createOrder(payOrderCreateReqDTO);
 
         // 更新到交易单上
         tradeOrderMapper.updateById(new TradeOrderDO().setId(order.getId()).setPayOrderId(payOrderId));
@@ -298,7 +299,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         }
 
         // 2. 校验支付订单的合法性
-        PayOrderRespDTO payOrder = validatePayOrderPaid(order, payOrderId);
+        PayOrderDO payOrder = validatePayOrderPaid(order, payOrderId);
 
         // 3. 更新 TradeOrderDO 状态为已支付，等待发货
         int updateCount = tradeOrderMapper.updateByIdAndStatus(id, order.getStatus(),
@@ -319,7 +320,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
 
     @Override
     public void syncOrderPayStatusQuietly(Long id, Long payOrderId) {
-        PayOrderRespDTO payOrder = payOrderApi.getOrder(payOrderId);
+        PayOrderDO payOrder = payOrderService.getOrder(payOrderId);
         if (payOrder == null) {
             return;
         }
@@ -340,9 +341,9 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      * @param payOrderId 支付订单编号
      * @return 支付订单
      */
-    private PayOrderRespDTO validatePayOrderPaid(TradeOrderDO order, Long payOrderId) {
+    private PayOrderDO validatePayOrderPaid(TradeOrderDO order, Long payOrderId) {
         // 1. 校验支付单是否存在
-        PayOrderRespDTO payOrder = payOrderApi.getOrder(payOrderId);
+        PayOrderDO payOrder = payOrderService.getOrder(payOrderId);
         if (payOrder == null) {
             log.error("[validatePayOrderPaid][order({}) payOrder({}) 不存在，请进行处理！]", order.getId(), payOrderId);
             throw exception(ORDER_NOT_FOUND);
@@ -564,7 +565,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         }
         // 1.3 校验是否支持延迟（不允许取消）
         if (TradeOrderStatusEnum.isUnpaid(order.getStatus())) {
-            PayOrderRespDTO payOrder = payOrderApi.getOrder(order.getPayOrderId());
+            PayOrderDO payOrder = payOrderService.getOrder(order.getPayOrderId());
             if (payOrder != null && PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
                 log.warn("[cancelOrderByMember][order({}) 支付单已支付（支付回调延迟），不支持取消]", order.getId());
                 throw exception(ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID);
@@ -608,7 +609,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     public void cancelOrderBySystem(TradeOrderDO order) {
         // 校验是否支持延迟（不允许取消）
         if (TradeOrderStatusEnum.isUnpaid(order.getStatus())) {
-            PayOrderRespDTO payOrder = payOrderApi.getOrder(order.getPayOrderId());
+            PayOrderDO payOrder = payOrderService.getOrder(order.getPayOrderId());
             if (payOrder != null && PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
                 log.warn("[cancelOrderBySystem][order({}) 支付单已支付（支付回调延迟），不支持取消]", order.getId());
                 return;
@@ -729,7 +730,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
         tradeOrderItemMapper.updateBatch(updateItems);
 
         // 4. 更新支付订单
-        payOrderApi.updatePayOrderPrice(order.getPayOrderId(), newPayPrice);
+        payOrderService.updatePayOrderPrice(order.getPayOrderId(), newPayPrice);
 
         // 5. 记录订单日志
         TradeOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), order.getStatus(),

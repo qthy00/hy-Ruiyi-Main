@@ -14,6 +14,7 @@ import cn.iocoder.yudao.module.pay.api.wallet.PayWalletApi;
 import cn.iocoder.yudao.module.pay.api.wallet.dto.PayWalletRespDTO;
 import cn.iocoder.yudao.module.pay.enums.PayChannelEnum;
 import cn.iocoder.yudao.module.pay.enums.transfer.PayTransferStatusEnum;
+import cn.iocoder.yudao.module.pay.service.transfer.PayTransferService;
 import cn.iocoder.yudao.module.swap.controller.admin.affiliate.vo.withdraw.SwapAffiliateWithdrawPageReqVO;
 import cn.iocoder.yudao.module.swap.controller.app.affiliate.vo.withdraw.AppAffiliateWithdrawCreateReqVO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.config.SwapConfigDO;
@@ -73,6 +74,9 @@ public class SwapAffiliateWithdrawServiceImpl implements SwapAffiliateWithdrawSe
 
     @Resource
     private PayTransferApi payTransferApi;
+
+    @Resource
+    private PayTransferService payTransferService;
 
     @Resource
     private SwapOrderProperties swpOrderProperties;
@@ -174,12 +178,6 @@ public class SwapAffiliateWithdrawServiceImpl implements SwapAffiliateWithdrawSe
                 new SwapAffiliateWithdrawDO().setStatus(newStatus)
                         .setTransferTime(payTransfer.getSuccessTime())
                         .setTransferErrorMsg(payTransfer.getChannelErrorMsg()));
-
-        if(java.util.Objects.equals(newStatus, AffiliateWithdrawStatusEnum.WITHDRAW_FAIL.getStatus())){
-            // 3.2 TODO： 驳回时是否需要退还用户佣金？
-            affiliateRecordService.addBrokerage(withdraw.getUserId(), withdraw.getSiteId(), AffiliateRecordBizTypeEnum.WITHDRAW_REJECT,
-                    String.valueOf(withdraw.getId()), withdraw.getPrice(), AffiliateRecordBizTypeEnum.WITHDRAW_REJECT.getTitle());
-        }
     }
 
     private PayTransferRespDTO validateBrokerageTransferStatusCanUpdate(SwapAffiliateWithdrawDO withdraw, Long payTransferId) {
@@ -295,11 +293,10 @@ public class SwapAffiliateWithdrawServiceImpl implements SwapAffiliateWithdrawSe
         String userName = withdraw.getUserName();
         String channelCode = null;
         Map<String, String> channelExtras = null;
-        if (com.google.common.base.Objects.equal(withdraw.getType(), AffiliateWithdrawTypeEnum.ALIPAY_API.getType())) {
+        if (Objects.equal(withdraw.getType(), AffiliateWithdrawTypeEnum.ALIPAY_API.getType())) {
             channelCode = PayChannelEnum.ALIPAY_PC.getCode();
-        } else if (com.google.common.base.Objects.equal(withdraw.getType(), AffiliateWithdrawTypeEnum.WECHAT_API.getType())) {
+        } else if (Objects.equal(withdraw.getType(), AffiliateWithdrawTypeEnum.WECHAT_API.getType())) {
             channelCode = withdraw.getTransferChannelCode();
-            userAccount = withdraw.getUserAccount();
             // 特殊：微信需要有报备信息
             channelExtras = PayTransferCreateReqDTO.buildWeiXinChannelExtra1000("佣金提现", "佣金提现");
         } else if (Objects.equal(withdraw.getType(), AffiliateWithdrawTypeEnum.WALLET.getType())) {
@@ -310,13 +307,19 @@ public class SwapAffiliateWithdrawServiceImpl implements SwapAffiliateWithdrawSe
         }
         // 1.2 构建请求
         PayTransferCreateReqDTO transferReqDTO = new PayTransferCreateReqDTO()
-                .setAppKey(swpOrderProperties.getPayAppKey()).setChannelCode(channelCode)
-                .setMerchantTransferId(withdraw.getId().toString()).setSubject("佣金提现").setPrice(withdraw.getPrice())
-                .setUserAccount(userAccount).setUserName(userName).setUserIp(getClientIP())
-                .setUserId(withdraw.getUserId()).setUserType(UserTypeEnum.MEMBER.getValue()) // 用户信息
+                .setAppKey(swpOrderProperties.getPayAppKey())
+                .setChannelCode(channelCode)
+                .setMerchantTransferId(withdraw.getId().toString())
+                .setSubject("佣金提现")
+                .setPrice(withdraw.getPrice())
+                .setUserAccount(userAccount)
+                .setUserName(userName)
+                .setUserIp(getClientIP())
+                .setUserId(withdraw.getUserId())
+                .setUserType(UserTypeEnum.MEMBER.getValue()) // 用户信息
                 .setChannelExtras(channelExtras);
         // 1.3 发起请求
-        PayTransferCreateRespDTO transferRespDTO = payTransferApi.createTransfer(transferReqDTO);
+        PayTransferCreateRespDTO transferRespDTO = payTransferService.createTransfer(transferReqDTO);
 
         // 2. 更新提现记录
         affiliateWithdrawMapper.updateById(new SwapAffiliateWithdrawDO().setId(withdraw.getId())

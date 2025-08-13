@@ -117,7 +117,7 @@ public class AppSwapAffiliateUserController {
                 AffiliateRecordBizTypeEnum.ORDER,
                 AffiliateRecordStatusEnum.SETTLEMENT,
                 null, null)).orElse(0);
-        // 统计用户提现的佣金
+        // 统计用户累计已提现的佣金
         Integer withdrawPrice = affiliateWithdrawService.getWithdrawSummaryListByUserId(Collections.singleton(userId),
                         asList(AffiliateWithdrawStatusEnum.AUDIT_SUCCESS, AffiliateWithdrawStatusEnum.WITHDRAW_SUCCESS))
                 .stream()

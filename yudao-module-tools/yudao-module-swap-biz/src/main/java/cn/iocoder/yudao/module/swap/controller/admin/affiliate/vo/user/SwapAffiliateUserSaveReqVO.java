@@ -10,7 +10,7 @@ public class SwapAffiliateUserSaveReqVO {
 
     @Schema(description = "分销用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "11825")
     @NotNull(message = "分销用户编号不能为空")
-    private Long userId;
+    private Long id;
 
     @Schema(description = "推广员编号", example = "29339")
     private Long bindUserId;
