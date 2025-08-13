@@ -168,7 +168,7 @@ public class MemberUserServiceImpl implements MemberUserService {
         userDO.setStatus(CommonStatusEnum.ENABLE.getStatus());
         userDO.setNickname("用户" + RandomUtil.randomNumbers(6));
         userDO.setEmail(reqVO.getEmail());
-
+        userDO.setAvatar(AvatarService.getRandomAvatarUrl());
         memberUserMapper.insert(userDO);
     }
 
