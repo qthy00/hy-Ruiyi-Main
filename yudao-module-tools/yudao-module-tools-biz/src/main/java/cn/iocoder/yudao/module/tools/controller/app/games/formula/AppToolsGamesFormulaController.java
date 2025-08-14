@@ -3,8 +3,8 @@ package cn.iocoder.yudao.module.tools.controller.app.games.formula;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
-import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
+import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
+import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.tools.controller.admin.games.formula.vo.ToolsGamesFormulaRespVO;
 import cn.iocoder.yudao.module.tools.controller.admin.games.formula.vo.ToolsGamesFormulaSaveReqVO;
 import cn.iocoder.yudao.module.tools.dal.dataobject.games.formula.ToolsGamesFormulaDO;
@@ -37,7 +37,7 @@ public class AppToolsGamesFormulaController {
     private ToolsGamesFormulaService gamesFormulaService;
 
     @Resource
-    private MemberUserApi memberUserApi;
+    private MemberUserService memberUserService;
 
     @PostMapping("/create")
     @Operation(summary = "创建方块大陆-合成公式")
@@ -76,7 +76,8 @@ public class AppToolsGamesFormulaController {
                 .map(Long::valueOf)
                 .collect(Collectors.toSet());
 
-        Map<Long, MemberUserRespDTO> userMap = memberUserApi.getUserMap(userIds);
+        List<MemberUserDO> userList = memberUserService.getUserList(userIds);
+        Map<Long, MemberUserDO> userMap = userList.stream().collect(Collectors.toMap(MemberUserDO::getId, user->user));
 
         // 转换为 VO 并绑定作者昵称
         List<ToolsGamesFormulaRespVO> voList = BeanUtils.toBean(formulas, ToolsGamesFormulaRespVO.class);
@@ -87,7 +88,7 @@ public class AppToolsGamesFormulaController {
             } catch (NumberFormatException e) {
                 // 解析失败保持null
             }
-            MemberUserRespDTO member = authorId != null ? userMap.get(authorId) : null;
+            MemberUserDO member = authorId != null ? userMap.get(authorId) : null;
             String authorName = (member != null) ?
                     Objects.toString(member.getNickname(), member.getUid()) : "未知作者";
             item.setAuthor(authorName);
@@ -112,7 +113,8 @@ public class AppToolsGamesFormulaController {
                 .map(Long::valueOf)
                 .collect(Collectors.toSet());
 
-        Map<Long, MemberUserRespDTO> userMap = memberUserApi.getUserMap(userIds);
+        List<MemberUserDO> userList = memberUserService.getUserList(userIds);
+        Map<Long, MemberUserDO> userMap = userList.stream().collect(Collectors.toMap(MemberUserDO::getId, user->user));
 
         // 转换为 VO 并绑定作者昵称
         List<ToolsGamesFormulaRespVO> voList = BeanUtils.toBean(formulas, ToolsGamesFormulaRespVO.class);
@@ -123,7 +125,7 @@ public class AppToolsGamesFormulaController {
             } catch (NumberFormatException e) {
                 // 解析失败保持null
             }
-            MemberUserRespDTO member = authorId != null ? userMap.get(authorId) : null;
+            MemberUserDO member = authorId != null ? userMap.get(authorId) : null;
             String authorName = (member != null) ?
                     Objects.toString(member.getNickname(), member.getUid()) : "未知作者";
             item.setAuthor(authorName);
