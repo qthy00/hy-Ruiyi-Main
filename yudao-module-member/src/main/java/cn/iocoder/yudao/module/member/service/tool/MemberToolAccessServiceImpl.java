@@ -56,7 +56,15 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
     @Transactional(rollbackFor = Exception.class)
     public MemberToolAccessRespVO updateToolAccessDecrement(Long toolId, Long userId, Long siteId) {
         if (toolId == null || userId == null) return null;
-
+        // 查询工具信息
+        CmsToolsDTO tool = cmsContentApi.getToolsByContentId(toolId);
+        if (tool == null) {
+            throw exception(CONTENT_TOOL_NOT_EXISTS);
+        }
+        // 免费工具，直接返回访问权限
+        if (!tool.getPaid()) {
+            return MemberToolAccessRespVO.free();
+        }
         // 查询是否已有访问权限
         MemberToolAccessDO access = memberToolDAO.get(userId, toolId, siteId);
         if(access == null){

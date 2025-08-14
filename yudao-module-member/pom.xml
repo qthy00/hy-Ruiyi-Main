@@ -108,7 +108,11 @@
             <artifactId>cloudauth20190307</artifactId>
             <version>3.3.0</version>
         </dependency>
-
+        <!-- 三方云服务相关 -->
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>wx-java-mp-spring-boot-starter</artifactId> <!-- 微信登录（公众号） -->
+        </dependency>
 
 
     </dependencies>
