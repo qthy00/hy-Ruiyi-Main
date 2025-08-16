@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,12 +32,10 @@ public class CmsToolsController {
 
     @GetMapping("/uncheck")
     @Operation(summary = "查询未审核的配方")
+    @PreAuthorize("@ss.hasPermission('cms:content:query')")
     public CommonResult<PageResult<CmsToolsRespVO>> getUncheckPage(@Valid CmsToolsReqVO pageReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
         pageReqVO.setSiteId(siteId);
-
-
-
 
         return success(null);
     }

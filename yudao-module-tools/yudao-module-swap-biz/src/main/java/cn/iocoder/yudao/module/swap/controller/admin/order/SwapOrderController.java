@@ -1,32 +1,32 @@
 package cn.iocoder.yudao.module.swap.controller.admin.order;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
-import cn.iocoder.yudao.module.swap.dal.dataobject.orderlog.SwapOrderLogDO;
-import cn.iocoder.yudao.module.swap.service.order.SwapOrderLogService;
-import cn.iocoder.yudao.module.swap.service.order.SwapOrderUpdateService;
-import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-
-import jakarta.validation.*;
-
-import java.util.*;
-import java.util.stream.Collectors;
-
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
 import cn.iocoder.yudao.module.swap.controller.admin.order.vo.*;
 import cn.iocoder.yudao.module.swap.dal.dataobject.order.SwapOrderDO;
+import cn.iocoder.yudao.module.swap.dal.dataobject.orderlog.SwapOrderLogDO;
+import cn.iocoder.yudao.module.swap.service.order.SwapOrderLogService;
 import cn.iocoder.yudao.module.swap.service.order.SwapOrderService;
+import cn.iocoder.yudao.module.swap.service.order.SwapOrderUpdateService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - Swap交易订单")
 @RestController
@@ -91,7 +91,7 @@ public class SwapOrderController {
 
     @PutMapping("/update-remark")
     @Operation(summary = "订单备注")
-    @PreAuthorize("@ss.hasPermission('trade:order:update')")
+    @PreAuthorize("@ss.hasPermission('swap:order:update')")
     public CommonResult<Boolean> updateOrderRemark(@RequestBody SwapOrderRemarkReqVO reqVO) {
         swapOrderUpdateService.updateOrderRemark(reqVO);
         return success(true);
@@ -99,7 +99,7 @@ public class SwapOrderController {
 
     @PutMapping("/update-price")
     @Operation(summary = "订单调价")
-    @PreAuthorize("@ss.hasPermission('trade:order:update')")
+    @PreAuthorize("@ss.hasPermission('swap:order:update')")
     public CommonResult<Boolean> updateOrderPrice(@RequestBody SwapOrderUpdatePriceReqVO reqVO) {
         swapOrderUpdateService.updateOrderPrice(reqVO);
         return success(true);

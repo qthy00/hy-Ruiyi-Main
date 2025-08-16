@@ -1,27 +1,29 @@
 package cn.iocoder.yudao.module.cms.controller.admin.advertisement;
 
-import cn.iocoder.yudao.module.cms.service.advertisement.IAdvertisementType;
-import io.swagger.v3.oas.annotations.Parameters;
-import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-
-import jakarta.validation.*;
-
-import java.util.*;
-
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.*;
+import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsAdvertisementPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsAdvertisementRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsAdvertisementSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsAdvertisementDO;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsAdvertisementService;
+import cn.iocoder.yudao.module.cms.service.advertisement.IAdvertisementType;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 广告")
 @RestController
@@ -61,6 +63,7 @@ public class CmsAdvertisementController {
 
     @PutMapping("/update-status")
     @Operation(summary = "更新广告状态")
+    @PreAuthorize("@ss.hasPermission('cms:advertisement:update')")
     @Parameters({
             @Parameter(name = "id", description = "编号", required = true),
             @Parameter(name = "status", description = "状态", required = true)
@@ -104,6 +107,7 @@ public class CmsAdvertisementController {
                 adv.setTypeName(advertisementType.getName());
             }
         });
+
         return success(result);
     }
 

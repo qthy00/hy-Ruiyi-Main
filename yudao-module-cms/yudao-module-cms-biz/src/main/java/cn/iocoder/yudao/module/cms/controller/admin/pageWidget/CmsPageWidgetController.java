@@ -150,7 +150,7 @@ public class CmsPageWidgetController {
     }
 
     @PostMapping("/publish")
-    @Operation(summary = "删除页面部件")
+    @Operation(summary = "发布页面部件")
     @PreAuthorize("@ss.hasPermission('cms:page-widget:publish')")
     public CommonResult<Boolean> publishPageWidget(@RequestBody @NotEmpty List<Long> ids) {
         pageWidgetService.publishPageWidgets(ids, Objects.requireNonNull(getLoginUserId()).toString());

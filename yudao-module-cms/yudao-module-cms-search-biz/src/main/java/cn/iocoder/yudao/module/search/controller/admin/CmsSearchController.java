@@ -1,11 +1,9 @@
 package cn.iocoder.yudao.module.search.controller.admin;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
@@ -30,15 +28,12 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.jsoup.Jsoup;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -80,6 +75,7 @@ public class CmsSearchController {
 
     @GetMapping("/question")
     @Operation(summary = "全文检索题目列表")
+    @PreAuthorize("@ss.hasPermission('cms:search:query')")
     public CommonResult<PageResult<CmsQuestionDoc>> searchQuestion(@Valid CmsSearchQuestionReqVO reqVO) {
         return success(searchService.queryDocument(reqVO));
     }
@@ -169,6 +165,7 @@ public class CmsSearchController {
 
     @GetMapping("/contents")
     @Operation(summary = "查询内容数据分页")
+    @PreAuthorize("@ss.hasPermission('cms:search:query')")
     public CommonResult<PageResult<ESContentVO>> selectDocumentList(@Valid CmsSearchPageReqVO reqVO) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
         this.checkElasticSearchEnabled();
@@ -178,6 +175,7 @@ public class CmsSearchController {
 
     @GetMapping("/content/{contentId}")
     @Operation(summary = "查询指定内容数据")
+    @PreAuthorize("@ss.hasPermission('cms:search:query')")
     public CommonResult<ESContent> selectDocumentList(@PathVariable(value = "contentId") Long contentId) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
         this.checkElasticSearchEnabled();
@@ -188,6 +186,7 @@ public class CmsSearchController {
 
     @DeleteMapping("/contents")
     @Operation(summary = "删除索引")
+    @PreAuthorize("@ss.hasPermission('cms:search:delete')")
     @Parameter(name = "contentIds", description = "内容ID", required = true, example = "1")
     public CommonResult<Boolean> deleteDocuments(@RequestBody @NotEmpty List<Long> contentIds) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
@@ -199,6 +198,7 @@ public class CmsSearchController {
 
     @PostMapping("/build/{contentId}")
     @Operation(summary = "重建内容索引")
+    @PreAuthorize("@ss.hasPermission('cms:search:update')")
     public CommonResult<Boolean> buildContentIndex(@PathVariable("contentId") Long contentId) {
         this.checkElasticSearchEnabled();
         CmsContentDO content = this.contentService.dao().getById(contentId);
@@ -213,6 +213,7 @@ public class CmsSearchController {
 
     @PostMapping("/rebuild")
     @Operation(summary = "重建全站索引")
+    @PreAuthorize("@ss.hasPermission('cms:search:update')")
     public CommonResult<String> rebuildAllIndex() {
         this.checkElasticSearchEnabled();
         Long siteId = ServletUtils.getCurrentSite();
@@ -223,6 +224,7 @@ public class CmsSearchController {
 
     @GetMapping("/rebuild-question")
     @Operation(summary = "重建全站题目索引")
+    @PreAuthorize("@ss.hasPermission('cms:search:update')")
     public CommonResult<String> rebuildAllQuestionIndex() {
         this.checkElasticSearchEnabled();
         Long siteId = ServletUtils.getCurrentSite();

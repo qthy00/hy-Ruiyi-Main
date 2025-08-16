@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,6 +52,7 @@ public class CmsFileController {
      */
     @GetMapping("/list")
     @Operation(summary = "获取文件列表")
+    @PreAuthorize("@ss.hasPermission('cms:file:query')")
     @Parameter(name = "filePath", description = "文件路径", required = true)
     @Parameter(name = "fileName", description = "文件名", required = false)
     public CommonResult<List<CmsFileRespVO>> getFileList(@RequestParam("filePath") @NotEmpty String filePath,
@@ -65,6 +67,7 @@ public class CmsFileController {
      */
     @GetMapping("/directory-tree")
     @Operation(summary = "获取目录树数据")
+    @PreAuthorize("@ss.hasPermission('cms:file:query')")
     public CommonResult<?> getDirectoryTree() {
         Long siteId = ServletUtils.getCurrentSite();
         List<TreeNode<String>> list = this.fileService.getSiteDirectoryTreeData(siteId);
@@ -80,6 +83,7 @@ public class CmsFileController {
      */
     @PostMapping("/add")
     @Operation(summary = "新建文件")
+    @PreAuthorize("@ss.hasPermission('cms:file:create')")
     public CommonResult<Boolean> addFile(@RequestBody @Validated CmsFileAddVO reqVO) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
         this.fileService.addFile(siteId, reqVO);
@@ -95,6 +99,7 @@ public class CmsFileController {
      */
     @PostMapping("/rename")
     @Operation(summary = "重命名文件")
+    @PreAuthorize("@ss.hasPermission('cms:file:update')")
     public CommonResult<Boolean> renameFile(@RequestBody @Validated CmsFileAddVO reqVO) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
         this.fileService.renameFile(siteId, reqVO.getDir(), reqVO.getFileName());
@@ -112,6 +117,7 @@ public class CmsFileController {
      */
     @PostMapping("/upload")
     @Operation(summary = "上传文件")
+    @PreAuthorize("@ss.hasPermission('cms:file:create')")
     @Parameters({
             @Parameter(name = "dir", description = "文件目录路径", required = true),
             @Parameter(name = "file", description = "文件", required = true)
@@ -132,6 +138,7 @@ public class CmsFileController {
      */
     @GetMapping("/read")
     @Operation(summary = "读取文件")
+    @PreAuthorize("@ss.hasPermission('cms:file:query')")
     public CommonResult<String> readFile(@RequestParam("path") @NotEmpty String path) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
         String content = this.fileService.readFile(siteId, path);
@@ -143,6 +150,7 @@ public class CmsFileController {
      */
     @PostMapping("/edit")
     @Operation(summary = "修改文件")
+    @PreAuthorize("@ss.hasPermission('cms:file:update')")
     public CommonResult<Boolean> editFile(@RequestBody FileOperateVO reqVO) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
         this.fileService.editFile(siteId, reqVO.getFilePath(), reqVO.getFileContent());
@@ -154,6 +162,7 @@ public class CmsFileController {
      */
     @PostMapping("/delete")
     @Operation(summary = "删除文件")
+    @PreAuthorize("@ss.hasPermission('cms:file:delete')")
     public CommonResult<Boolean> deleteFile(@RequestBody FileDeleteVO reqVO) throws IOException {
         Long siteId = ServletUtils.getCurrentSite();
         this.fileService.deleteFiles(siteId, reqVO.getPaths());

@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +37,7 @@ public class CmsExamQuestionUncheckedController {
 
     @GetMapping("/get")
     @Operation(summary = "获得试题-待确认答案表（采集数据）")
+    @PreAuthorize("@ss.hasPermission('cms:unchecked-exam:query')")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<CmsExamQuestionUncheckedRespVO> getExamQuestionUnchecked(@RequestParam("id") Long id) {
 
@@ -44,6 +46,7 @@ public class CmsExamQuestionUncheckedController {
 
     @GetMapping("/one-more")
     @Operation(summary = "获得试题-待确认答案表（采集数据）")
+    @PreAuthorize("@ss.hasPermission('cms:unchecked-exam:query')")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @Parameter(name = "type", description = "操作方向", required = true, example = "next")
     public CommonResult<CmsExamQuestionUncheckedRespVO> getExamQuestionUncheckedOneMore(@RequestParam("id") Long id,
@@ -53,6 +56,7 @@ public class CmsExamQuestionUncheckedController {
 
     @GetMapping("/page")
     @Operation(summary = "获得试题-待确认答案表（采集数据）分页")
+    @PreAuthorize("@ss.hasPermission('cms:unchecked-exam:query')")
     public CommonResult<PageResult<CmsExamQuestionUncheckedRespVO>> getExamQuestionUncheckedPage(@Valid CmsExamQuestionUncheckedPageReqVO pageReqVO) {
         PageResult<CmsExamQuestionUncheckedDO> pageResult = examQuestionUncheckedService.getExamQuestionUncheckedPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsExamQuestionUncheckedRespVO.class));
@@ -62,6 +66,7 @@ public class CmsExamQuestionUncheckedController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除待审核信息")
     @Parameter(name = "ids", description = "编号", required = true)
+    @PreAuthorize("@ss.hasPermission('cms:unchecked-exam:delete')")
     public CommonResult<Boolean> deleteContent(@RequestParam("ids") @NotEmpty List<Long> ids) {
         examQuestionUncheckedService.deleteContent(ids);
         return success(true);

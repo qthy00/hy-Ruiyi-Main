@@ -51,7 +51,7 @@ springdoc:
     license: MIT
     license-url: https://gitee.com/zhijiantianya/ruoyi-vue-pro/blob/master/LICENSE
   swagger-ui:
-    enabled: false
+    enabled: true
     path: /swagger-ui
 
 knife4j:

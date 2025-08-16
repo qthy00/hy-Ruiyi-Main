@@ -1,34 +1,27 @@
 package cn.iocoder.yudao.module.cms.controller.admin.words;
 
-import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-
-import jakarta.validation.constraints.*;
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
-import java.io.IOException;
-
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
-
-import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsSensitiveWordPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsSensitiveWordRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsSensitiveWordSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsSensitiveWordDO;
 import cn.iocoder.yudao.module.cms.service.words.CmsSensitiveWordService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Set;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 敏感词")
 @RestController
@@ -86,6 +79,7 @@ public class CmsSensitiveWordController {
 
     @GetMapping("/check")
     @Operation(summary = "查找指定内容中的敏感词")
+    @PreAuthorize("@ss.hasPermission('cms:sensitive-word:query')")
     public CommonResult<Set<String>> exportSensitiveWordExcel(@RequestBody String text) {
         Set<String> words = sensitiveWordService.check(text);
         return success(words);

@@ -1,17 +1,21 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.site;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_SiteUrl;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_StaticSuffix;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
-
-import java.util.*;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import org.apache.commons.lang3.StringUtils;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * 网站管理 DO
@@ -39,6 +43,12 @@ public class CmsSiteDO extends BaseDO {
      * 父站点ID
      */
     private Long parentId;
+
+    /**
+     * 所属部门
+     */
+    private Long deptId;
+
     /**
      * 网站名称
      */

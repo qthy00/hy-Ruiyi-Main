@@ -2,44 +2,44 @@ package cn.iocoder.yudao.module.cms.controller.admin.resource;
 
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.fixed.config.ResourceUploadAcceptSize;
+import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-
-import java.security.NoSuchAlgorithmException;
-import java.util.*;
 import java.io.IOException;
-
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
-
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import org.springframework.web.multipart.MultipartFile;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.RESOURCE_ACCEPT_SIZE_LIMIT;
 
 @Tag(name = "管理后台 - CMS资源")
 @RestController
@@ -53,6 +53,7 @@ public class CmsResourceController {
 
     @GetMapping("/types")
     @Operation(summary = "获取资源类型")
+    @PreAuthorize("@ss.hasPermission('cms:resource:query')")
     public CommonResult<List<Map<String, String>>> getResourceTypes() {
         if (ContentCoreUtils.getResourceTypes().isEmpty()) {
             return success(new ArrayList<>());
@@ -135,6 +136,7 @@ public class CmsResourceController {
 
     @PostMapping("/upload")
     @Operation(summary = "上传文件", description = "后端上传文件")
+    @PreAuthorize("@ss.hasPermission('cms:resource:update')")
     public CommonResult<CmsResourceDO> uploadFile(@Valid ResourceUploadReqVO uploadReqVO) throws Exception {
         MultipartFile file = uploadReqVO.getFile();
         // 文件大小校验
@@ -150,6 +152,8 @@ public class CmsResourceController {
     }
 
     @GetMapping("/downlad/{resourceId}")
+    @Operation(summary = "下载文件")
+    @PreAuthorize("@ss.hasPermission('cms:resource:download')")
     public void downloadResourceFile(@PathVariable Long resourceId, HttpServletResponse response) throws Exception {
         CmsResourceDO resource = this.resourceService.getResource(resourceId);
         this.resourceService.downloadResource(resource, response);

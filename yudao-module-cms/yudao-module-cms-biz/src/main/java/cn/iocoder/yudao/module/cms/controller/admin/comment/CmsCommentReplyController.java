@@ -1,35 +1,29 @@
 package cn.iocoder.yudao.module.cms.controller.admin.comment;
 
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
-import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
-import java.io.IOException;
-
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
-import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
-
-import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.*;
+import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.AuditCommentReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CmsCommentPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentReplyRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.comment.vo.CommentReplySaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.comment.CmsCommentReplyDO;
 import cn.iocoder.yudao.module.cms.service.comment.CmsCommentReplyService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - 论坛回复")
 @RestController
@@ -50,7 +44,7 @@ public class CmsCommentReplyController {
 
     @GetMapping("/page")
     @Operation(summary = "获得论坛回复分页")
-    @PreAuthorize("@ss.hasPermission('cms:comment-reply:query')")
+    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
     public CommonResult<PageResult<CommentReplyRespVO>> getCommentReplyPage(@Valid CmsCommentPageReqVO pageReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
         pageReqVO.setSiteId(siteId);
@@ -66,7 +60,7 @@ public class CmsCommentReplyController {
     @GetMapping("/get")
     @Operation(summary = "获得论坛回复")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('cms:comment-reply:query')")
+    @PreAuthorize("@ss.hasPermission('cms:comment:query')")
     public CommonResult<CommentReplyRespVO> getCommentReply(@RequestParam("id") Long id) {
         CmsCommentReplyDO commentReply = cmsCommentReplyService.getCommentReply(id);
         commentReply.setArea(IPUtils.getArea(commentReply.getIp()).getName());

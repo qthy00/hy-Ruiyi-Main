@@ -2,15 +2,13 @@ package cn.iocoder.yudao.module.cms.controller.admin.site.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import lombok.Data;
 
-import java.util.*;
-
-import jakarta.validation.constraints.*;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.validation.annotation.Validated;
-
-import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author qthy-Lilia
@@ -24,6 +22,9 @@ public class CmsSiteSaveReqVO {
 
     @Schema(description = "父站点ID")
     private Long parentId;
+
+    @Schema(description = "所属部门")
+    private Long deptId;
 
     @Schema(description = "网站名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "好游科技")
     @NotEmpty(message = "网站名称不能为空")

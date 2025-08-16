@@ -26,6 +26,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -61,6 +62,7 @@ public class CmsStatController {
 
 	@GetMapping
 	@Operation(summary = "获得站点浏览日志列表")
+	@PreAuthorize("@ss.hasPermission('statistic:stat:query')")
 	public CommonResult<PageResult<CmsSiteVisitLogDO>> getSiteVisitLogList(PageParam pageParam) {
 		Long siteId = ServletUtils.getCurrentSite();
 		LambdaQueryWrapper<CmsSiteVisitLogDO> wrapper = new LambdaQueryWrapper<CmsSiteVisitLogDO>()
@@ -72,6 +74,7 @@ public class CmsStatController {
 
 	@GetMapping("/contentDynamicData")
 	@Operation(summary = "内容动态统计数据")
+	@PreAuthorize("@ss.hasPermission('statistic:stat:query')")
 	public CommonResult<PageResult<ContentDynamicStatDataVO>> getContentDynamicData(@Valid CmsContentPageReqVO pageReqVO) {
 		Long siteId = ServletUtils.getCurrentSite();
 
@@ -96,6 +99,7 @@ public class CmsStatController {
 
 	@GetMapping("/contentStatByCatalog")
 	@Operation(summary = "栏目内容统计数据")
+	@PreAuthorize("@ss.hasPermission('statistic:stat:query')")
 	public CommonResult<List<ContentStatByCatalogVO>> getContentStatByCatalog() {
 		Long siteId = ServletUtils.getCurrentSite();
 		List<CmsCatalogContentStatDO> stats = this.contentStatByCatalogMapper.selectList(CmsCatalogContentStatDO::getSiteId, siteId);
@@ -111,6 +115,7 @@ public class CmsStatController {
 
 	@GetMapping("/contentStatByUser")
 	@Operation(summary = "用户内容统计数据")
+	@PreAuthorize("@ss.hasPermission('statistic:stat:query')")
 	public CommonResult<List<CmsUserContentStatDO>> getContentStatByUser() {
 		Long siteId = ServletUtils.getCurrentSite();
 		List<CmsUserContentStatDO> list = contentStatByUserMapper.selectList(CmsUserContentStatDO::getSiteId, siteId);

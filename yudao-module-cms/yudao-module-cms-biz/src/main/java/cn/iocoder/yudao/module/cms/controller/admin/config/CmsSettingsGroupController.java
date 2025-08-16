@@ -55,6 +55,7 @@ public class CmsSettingsGroupController {
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除组合数据")
+    @PreAuthorize("@ss.hasPermission('cms:settings-group:delete')")
     @Parameter(name = "id", description = "编号", required = true)
     public CommonResult<Boolean> deleteSettingsGroup(@RequestParam("id") Long id) {
         settingsGroupService.deleteSettingsGroup(id);
@@ -63,6 +64,7 @@ public class CmsSettingsGroupController {
 
     @GetMapping("/get")
     @Operation(summary = "获得组合数据")
+    @PreAuthorize("@ss.hasPermission('cms:settings-group:query')")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     public CommonResult<CmsSettingsGroupRespVO> getSettingsGroup(@RequestParam("id") Long id) {
         CmsSettingsGroupRespVO settingsGroup = settingsGroupService.getSettingsGroup(id);
@@ -71,6 +73,7 @@ public class CmsSettingsGroupController {
 
     @GetMapping("/page")
     @Operation(summary = "获得组合数据分页")
+    @PreAuthorize("@ss.hasPermission('cms:settings-group:query')")
     public CommonResult<PageResult<CmsSettingsGroupRespVO>> getSettingsGroupPage(@Valid CmsSettingsGroupPageReqVO pageReqVO) {
         PageResult<CmsSettingsGroupDO> pageResult = settingsGroupService.getSettingsGroupPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsSettingsGroupRespVO.class));
@@ -91,6 +94,7 @@ public class CmsSettingsGroupController {
 
     @GetMapping("/header")
     @Operation(summary = "获得组合数据的表格头部信息")
+    @PreAuthorize("@ss.hasPermission('cms:settings-group:query')")
     @Parameter(name = "id", description = "编号", required = true)
     public CommonResult<List<CmsSettingsGroupHeaderVO>> getSettingsGroupListHeader(@RequestParam("id") Long id) {
         List<CmsSettingsGroupHeaderVO> headerVOS = settingsGroupService.getSettingsGroupHeader(id);

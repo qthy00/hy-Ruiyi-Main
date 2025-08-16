@@ -1,13 +1,21 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
@@ -16,6 +24,7 @@ import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentEditorInitEvent;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContentType;
@@ -31,44 +40,30 @@ import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationContext;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-import jakarta.validation.constraints.*;
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
-import java.rmi.MarshalledObject;
-import java.util.*;
 import java.io.IOException;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
-
+import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
-
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 
 @Tag(name = "管理后台 - 内容信息")
 @RestController
@@ -318,7 +313,7 @@ public class CmsContentController {
 
     @PutMapping("/recover")
     @Operation(summary = "还原回收站信息")
-    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    @PreAuthorize("@ss.hasPermission('cms:content:restore')")
     public CommonResult<Boolean> restoreContent(@RequestBody @NotEmpty List<Long> contentIds) {
         Long userId = getLoginUserId();
         contentService.recoverContents(contentIds, userId);
@@ -351,7 +346,7 @@ public class CmsContentController {
 
     @PostMapping("/publish")
     @Operation(summary = "发布内容")
-    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    @PreAuthorize("@ss.hasPermission('cms:content:publish')")
     public CommonResult<String> publish(@Valid @RequestBody PublishContentReqVO reqVO) {
         Long siteId = ServletUtils.getCurrentSite();
         AsyncTask task = publishService.publishContent(siteId, reqVO.getIds(), reqVO.getTypes(), reqVO.getStatus());
@@ -418,7 +413,7 @@ public class CmsContentController {
     @GetMapping("/offline")
     @Operation(summary = "下线内容")
     @Parameter(name = "ids", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    @PreAuthorize("@ss.hasPermission('cms:content:offline')")
     public CommonResult<Boolean> offline(@RequestParam("ids") @NotEmpty List<Long> ids) {
         Long userId = getLoginUserId();
         AdminUserRespDTO operator = adminUserApi.getUser(userId);
@@ -429,7 +424,7 @@ public class CmsContentController {
     @GetMapping("/to_publish")
     @Operation(summary = "待发布内容")
     @Parameter(name = "ids", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('cms:content:update')")
+    @PreAuthorize("@ss.hasPermission('cms:content:publish')")
     public CommonResult<Boolean> toPublish(@RequestParam("ids") @NotEmpty List<Long> ids) {
         Long userId = getLoginUserId();
         AdminUserRespDTO operator = adminUserApi.getUser(userId);

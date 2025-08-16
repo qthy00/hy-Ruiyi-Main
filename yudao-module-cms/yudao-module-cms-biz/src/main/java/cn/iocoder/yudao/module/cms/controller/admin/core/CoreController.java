@@ -4,13 +4,9 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.security.config.SecurityProperties;
-import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.CmsDynamicPageTypeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.core.vo.ContentPathRuleVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.service.column.ICatalogType;
-import cn.iocoder.yudao.module.cms.service.content.IContentType;
-import cn.iocoder.yudao.module.cms.service.file.CmsFileService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.template.CmsTemplateService;
@@ -27,7 +23,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,7 +40,8 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.AUTHORIZATION_BEARER;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_INTERNAL_UNSUPPORTED_TYPE;
-import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.*;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_Token;
+import static cn.iocoder.yudao.module.cms.utils.TemplateUtils.TemplateVariable_TokenName;
 
 /**
  * @author Lilia
@@ -72,7 +68,7 @@ public class CoreController {
 
     @GetMapping("/dynamic-page-types")
     @Operation(summary = "获取系统动态模板")
-    @PreAuthorize("@ss.hasPermission('cms:staticize:query')")
+    @PreAuthorize("@ss.hasPermission('cms:dynamic-page:query')")
     public CommonResult<List<CmsDynamicPageTypeVO>> getDynamicPageTypes() {
         List<CmsDynamicPageTypeVO> list = ContentCoreUtils.getDynamicPageTypes().stream()
                 .map(CmsDynamicPageTypeVO::newInstance).toList();

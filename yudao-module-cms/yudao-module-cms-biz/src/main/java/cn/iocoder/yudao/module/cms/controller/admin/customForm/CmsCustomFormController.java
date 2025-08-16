@@ -1,30 +1,30 @@
 package cn.iocoder.yudao.module.cms.controller.admin.customForm;
 
-import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import cn.iocoder.yudao.module.cms.service.customForm.rule.ICustomFormLimitRule;
-import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
-import lombok.RequiredArgsConstructor;
-import org.apache.tomcat.util.bcel.Const;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-
-import jakarta.validation.*;
-
-import java.util.*;
-import java.io.IOException;
-
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.module.cms.controller.admin.customForm.vo.*;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.customForm.vo.CmsCustomFormPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.customForm.vo.CmsCustomFormRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.customForm.vo.CmsCustomFormSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.customform.CmsCustomFormDO;
 import cn.iocoder.yudao.module.cms.service.customForm.CmsCustomFormService;
+import cn.iocoder.yudao.module.cms.service.customForm.rule.ICustomFormLimitRule;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 自定义表单")
 @RestController
@@ -41,6 +41,7 @@ public class CmsCustomFormController {
 
     @GetMapping("/limit_rules")
     @Operation(summary = "规则校验")
+    @PreAuthorize("@ss.hasPermission('cms:custom-form:query')")
     public CommonResult<List<Map<String, String>>> getLimitRules() {
         List<Map<String, String>> list = this.limitRules.stream()
                 .map(t -> Map.of("id", t.getId(), "name", t.getName()))
