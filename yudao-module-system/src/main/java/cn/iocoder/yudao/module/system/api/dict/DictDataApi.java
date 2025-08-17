@@ -4,7 +4,7 @@ import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.biz.system.dict.DictDataCommonApi;
 import cn.iocoder.yudao.framework.common.biz.system.dict.dto.DictDataRespDTO;
-
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 
 import java.util.Collection;
 import java.util.List;
@@ -36,7 +36,18 @@ public interface DictDataApi extends DictDataCommonApi {
      * @param value 字典数据值
      * @return 字典数据
      */
-    DictDataRespDTO getDictData(String type, String value);
+    DictDataRespDTO getDictData(String type, String value, DictModuleEnum module, Long siteId);
+
+    /**
+     * 获得指定字典类型的字典数据列表
+     *
+     * @param dictType 字典类型
+     * @return 字典数据列表
+     */
+    List<DictDataRespDTO> getDictDataList(String dictType, DictModuleEnum module, Long siteId);
+    default List<DictDataRespDTO> getDictDataList(String dictType) {
+        return getDictDataList(dictType, null, null);
+    }
 
     /**
      * 获得指定的字典标签，从缓存中
@@ -45,8 +56,8 @@ public interface DictDataApi extends DictDataCommonApi {
      * @param value 字典数据值
      * @return 字典标签
      */
-    default String getDictDataLabel(String type, Integer value) {
-        DictDataRespDTO dictData = getDictData(type, String.valueOf(value));
+    default String getDictDataLabel(String type, String value, DictModuleEnum module, Long siteId) {
+        DictDataRespDTO dictData = getDictData(type, value, module, siteId);
         if (ObjUtil.isNull(dictData)) {
             return StrUtil.EMPTY;
         }
@@ -64,5 +75,8 @@ public interface DictDataApi extends DictDataCommonApi {
      */
     <T> void decode(String type, List<T> list, Function<T, String> getter, BiConsumer<T, String> setter);
 
-    Map<String, String> getDictDataMap(String dictType);
+    Map<String, String> getDictDataMap(String dictType, DictModuleEnum module, Long siteId);
+    default Map<String, String> getDictDataMap(String dictType) {
+        return getDictDataMap(dictType, null, null);
+    }
 }

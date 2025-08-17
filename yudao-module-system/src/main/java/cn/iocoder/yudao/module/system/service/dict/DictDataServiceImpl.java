@@ -71,13 +71,16 @@ public class DictDataServiceImpl implements DictDataService {
     public DictDataDO getDictData(Long id) {
         return dictDataMapper.selectById(id);
     }
-
+    @Override
+    public DictDataDO getDictData(Long dictId, String value) {
+        return dictDataMapper.selectByDictIdAndValue(dictId, value);
+    }
     @Override
     public Long createDictData(DictDataSaveReqVO createReqVO) {
         // 校验字典类型有效
-        validateDictTypeExists(createReqVO.getDictType());
+        validateDictTypeExists(createReqVO.getDictId());
         // 校验字典数据的值的唯一性
-        validateDictDataValueUnique(null, createReqVO.getDictType(), createReqVO.getValue());
+        validateDictDataValueUnique(null, createReqVO.getDictId(), createReqVO.getValue());
 
         // 插入字典类型
         DictDataDO dictData = BeanUtils.toBean(createReqVO, DictDataDO.class);
@@ -91,9 +94,9 @@ public class DictDataServiceImpl implements DictDataService {
         // 校验自己存在
         validateDictDataExists(updateReqVO.getId());
         // 校验字典类型有效
-        validateDictTypeExists(updateReqVO.getDictType());
+        validateDictTypeExists(updateReqVO.getDictId());
         // 校验字典数据的值的唯一性
-        validateDictDataValueUnique(updateReqVO.getId(), updateReqVO.getDictType(), updateReqVO.getValue());
+        validateDictDataValueUnique(updateReqVO.getId(), updateReqVO.getDictId(), updateReqVO.getValue());
 
         // 更新字典类型
         DictDataDO updateObj = BeanUtils.toBean(updateReqVO, DictDataDO.class);
@@ -119,9 +122,14 @@ public class DictDataServiceImpl implements DictDataService {
         return dictDataMapper.selectCountByDictType(dictType);
     }
 
+    @Override
+    public long getDictDataCountByDictId(Long dictId) {
+        return dictDataMapper.selectCount(DictDataDO::getDictId, dictId);
+    }
+
     @VisibleForTesting
-    public void validateDictDataValueUnique(Long id, String dictType, String value) {
-        DictDataDO dictData = dictDataMapper.selectByDictTypeAndValue(dictType, value);
+    public void validateDictDataValueUnique(Long id, Long dictId, String value) {
+        DictDataDO dictData = dictDataMapper.selectByDictIdAndValue(dictId, value);
         if (dictData == null) {
             return;
         }
@@ -146,8 +154,8 @@ public class DictDataServiceImpl implements DictDataService {
     }
 
     @VisibleForTesting
-    public void validateDictTypeExists(String type) {
-        DictTypeDO dictType = dictTypeService.getDictType(type);
+    public void validateDictTypeExists(Long dictId) {
+        DictTypeDO dictType = dictTypeService.getDictType(dictId);
         if (dictType == null) {
             throw exception(DICT_TYPE_NOT_EXISTS);
         }
@@ -175,10 +183,7 @@ public class DictDataServiceImpl implements DictDataService {
         });
     }
 
-    @Override
-    public DictDataDO getDictData(String dictType, String value) {
-        return dictDataMapper.selectByDictTypeAndValue(dictType, value);
-    }
+
 
     @Override
     public DictDataDO parseDictData(String dictType, String label) {
@@ -188,6 +193,13 @@ public class DictDataServiceImpl implements DictDataService {
     @Override
     public List<DictDataDO> getDictDataListByDictType(String dictType) {
         List<DictDataDO> list = dictDataMapper.selectList(DictDataDO::getDictType, dictType);
+        list.sort(Comparator.comparing(DictDataDO::getSort));
+        return list;
+    }
+
+    @Override
+    public List<DictDataDO> getDictDataListByDictId(Long dictId) {
+        List<DictDataDO> list = dictDataMapper.selectList(DictDataDO::getDictId, dictId);
         list.sort(Comparator.comparing(DictDataDO::getSort));
         return list;
     }

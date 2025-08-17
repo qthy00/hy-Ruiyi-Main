@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.fixed.dict;
 
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCurrentSite;
 
 /**
  * @author Lilia
@@ -59,7 +62,7 @@ public class QuestionType extends FixedDictType {
     public static String getLabel(Integer value) {
         String label = LABEL_MAP.getOrDefault(value.toString(), "未知类型");
         if ("未知类型".equals(label)) {
-            label = dictDataApi.getDictDataLabel(TYPE, value);
+            label = dictDataApi.getDictDataLabel(TYPE, String.valueOf(value), DictModuleEnum.CMS, getCurrentSite());
         }
         return label;
     }

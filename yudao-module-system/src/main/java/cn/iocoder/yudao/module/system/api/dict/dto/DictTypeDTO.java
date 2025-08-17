@@ -5,8 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-
 
 @Data
 public class DictTypeDTO {
@@ -27,8 +25,6 @@ public class DictTypeDTO {
     private String remark;
 
     private Integer module;
-
-    private LocalDateTime createTime;
 
     private Long siteId;
 

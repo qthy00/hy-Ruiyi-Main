@@ -30,6 +30,10 @@ public class DictDataSaveReqVO {
     @Size(max = 100, message = "字典键值长度不能超过100个字符")
     private String value;
 
+    @Schema(description = "字典类型ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
+    @NotNull(message = "字典类型ID不能为空")
+    private Long dictId;
+
     @Schema(description = "字典类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
     @NotBlank(message = "字典类型不能为空")
     @Size(max = 100, message = "字典类型长度不能超过100个字符")

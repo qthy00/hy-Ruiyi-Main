@@ -4,6 +4,7 @@ import cn.hutool.core.util.NumberUtil;
 import cn.iocoder.yudao.framework.common.biz.system.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
 import org.apache.commons.lang3.ArrayUtils;
 import cn.iocoder.yudao.framework.common.util.number.NumberUtils;
@@ -15,6 +16,8 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCurrentSite;
 
 /**
  * @author Lilia
@@ -97,7 +100,7 @@ public class ContentAttribute extends FixedDictType {
         if (attributes == null || attributes.length == 0) {
             return 0;
         }
-        Map<String, String> map = dictDataApi.getDictDataList(TYPE).stream()
+        Map<String, String> map = dictDataApi.getDictDataList(TYPE, DictModuleEnum.CMS, getCurrentSite()).stream()
                 .collect(Collectors.toMap(DictDataRespDTO::getLabel, DictDataRespDTO::getRemark));
         int v = 0;
         for (String attr : attributes) {
@@ -119,7 +122,7 @@ public class ContentAttribute extends FixedDictType {
         if (attributes == null || attributes == 0) {
             return ArrayUtils.EMPTY_STRING_ARRAY;
         }
-        Map<Integer, String> map = dictDataApi.getDictDataList(TYPE).stream()
+        Map<Integer, String> map = dictDataApi.getDictDataList(TYPE, DictModuleEnum.CMS, getCurrentSite()).stream()
                 .collect(Collectors.toMap(d -> Integer.parseInt(d.getRemark()), DictDataRespDTO::getLabel));
         ArrayList<Integer> binaryList = NumberUtils.getBinaryList(attributes);
         return binaryList.stream().map(map::get).toArray(String[]::new);
@@ -132,7 +135,7 @@ public class ContentAttribute extends FixedDictType {
      * @return
      */
     public static int bit(String attr) {
-        Map<String, Integer> map = dictDataApi.getDictDataList(TYPE).stream()
+        Map<String, Integer> map = dictDataApi.getDictDataList(TYPE, DictModuleEnum.CMS, getCurrentSite()).stream()
                 .collect(Collectors.toMap(DictDataRespDTO::getValue, d -> Integer.valueOf(d.getRemark())));
         return map.get(attr);
     }

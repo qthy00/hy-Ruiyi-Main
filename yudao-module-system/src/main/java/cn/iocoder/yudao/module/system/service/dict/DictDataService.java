@@ -70,7 +70,14 @@ public interface DictDataService {
      * @return 字典数据
      */
     DictDataDO getDictData(Long id);
-
+    /**
+     * 获得指定的字典数据
+     *
+     * @param dictId 字典类型ID
+     * @param value    字典数据值
+     * @return 字典数据
+     */
+    DictDataDO getDictData(Long dictId, String value);
     /**
      * 获得指定字典类型的数据数量
      *
@@ -78,7 +85,7 @@ public interface DictDataService {
      * @return 数据数量
      */
     long getDictDataCountByDictType(String dictType);
-
+    long getDictDataCountByDictId(Long dictId);
     /**
      * 校验字典数据们是否有效。如下情况，视为无效：
      * 1. 字典数据不存在
@@ -89,14 +96,7 @@ public interface DictDataService {
      */
     void validateDictDataList(String dictType, Collection<String> values);
 
-    /**
-     * 获得指定的字典数据
-     *
-     * @param dictType 字典类型
-     * @param value    字典数据值
-     * @return 字典数据
-     */
-    DictDataDO getDictData(String dictType, String value);
+
 
     /**
      * 解析获得指定的字典数据，从缓存中
@@ -115,4 +115,5 @@ public interface DictDataService {
      */
     List<DictDataDO> getDictDataListByDictType(String dictType);
 
+    List<DictDataDO> getDictDataListByDictId(Long dictId);
 }

@@ -31,7 +31,7 @@ public class DictTypePageReqVO extends PageParam {
     @Schema(description = "创建时间")
     private LocalDateTime[] createTime;
 
-    @Schema(description = "是否为CMS模块")
+    @Schema(description = "所属模块")
     private Integer module;
 
     @Schema(description = "所属CMS站点")

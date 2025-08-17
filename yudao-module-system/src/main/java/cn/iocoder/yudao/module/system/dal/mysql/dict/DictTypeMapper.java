@@ -5,6 +5,8 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dict.DictTypeDO;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
@@ -24,20 +26,18 @@ public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {
                 .betweenIfPresent(DictTypeDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(DictTypeDO::getId));
     }
-
-    default DictTypeDO selectByType(String type, Long siteId) {
-        return selectOne(new LambdaQueryWrapperX<DictTypeDO>()
-                .eqIfPresent(DictTypeDO::getType, type)
-                .eqIfPresent(DictTypeDO::getSiteId, siteId));
-    }
-
-    default Long selectByNameAndType(Long id, String name, String type) {
-        return selectCount(new LambdaQueryWrapperX<DictTypeDO>()
-                .eqIfPresent(DictTypeDO::getId, id)
+    default Long selectForValidateUnique(Long id, String name, String type, DictModuleEnum module, Long siteId) {
+        LambdaQueryWrapper<DictTypeDO> queryWrapper = new LambdaQueryWrapperX<DictTypeDO>()
+                .neIfPresent(DictTypeDO::getId, id)
+                .eqIfPresent(DictTypeDO::getSiteId, siteId)
                 .and(q -> q
                         .eq(DictTypeDO::getName, name)
                         .or()
-                        .eq(DictTypeDO::getType, type)));
+                        .eq(DictTypeDO::getType, type));
+        if(module != null) {
+            queryWrapper.eq(DictTypeDO::getModule, module.getStatus());
+        }
+        return selectCount(queryWrapper);
     }
 
 

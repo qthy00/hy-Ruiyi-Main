@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.member.fixed;
 import cn.iocoder.yudao.framework.common.biz.system.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
 import org.springframework.stereotype.Component;
 
@@ -11,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCurrentSite;
 
 /**
  * @author Lilia
@@ -54,27 +57,11 @@ public class MemberVipType extends FixedDictType {
 
     public static Map<Integer, DictDataRespDTO> getDictMap() {
         Map<Integer, DictDataRespDTO> map = new HashMap<>();
-        List<DictDataRespDTO> dictDataList = dictDataApi.getDictDataList(TYPE);
+        List<DictDataRespDTO> dictDataList = dictDataApi.getDictDataList(TYPE, DictModuleEnum.CMS, getCurrentSite());
         dictDataList.forEach(dictData ->
                 map.put(Integer.valueOf(dictData.getValue()), dictData));
         return map;
     }
 
-    public static Integer getDefaultVipType() {
-        return Integer.valueOf(dictDataApi.getDictData(TYPE, FREE).getValue());
-    }
-
-    public static DictDataRespDTO getDataByValue(Integer value) {
-        DictDataRespDTO dictData = dictDataApi.getDictData(TYPE, value.toString());
-        if(dictData == null){
-            dictData = dictDataApi.getDictData(TYPE, FREE);
-        }
-        if(dictData == null){
-            dictData = new DictDataRespDTO();
-            dictData.setLabel(FREE);
-            dictData.setValue("0");
-        }
-        return dictData;
-    }
 
 }

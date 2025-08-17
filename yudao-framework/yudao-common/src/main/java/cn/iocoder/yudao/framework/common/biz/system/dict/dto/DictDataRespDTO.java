@@ -21,6 +21,10 @@ public class DictDataRespDTO {
      */
     private String value;
     /**
+     * 字典值
+     */
+    private Long dictId;
+    /**
      * 字典类型
      */
     private String dictType;

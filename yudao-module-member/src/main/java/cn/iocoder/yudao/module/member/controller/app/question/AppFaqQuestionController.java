@@ -12,7 +12,6 @@ import cn.iocoder.yudao.module.member.dal.dataobject.question.FaqQuestionDO;
 import cn.iocoder.yudao.module.member.service.question.FaqQuestionService;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;

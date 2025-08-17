@@ -6,6 +6,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.model.vo.FieldOptions;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
 import cn.iocoder.yudao.module.cms.service.model.IMetaModelType;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCurrentSite;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.MODEL_UNSUPPORTED_META_TYPE;
 
 /**
@@ -63,7 +65,7 @@ public class ModelUtils {
         List<Map<String, String>> list = new ArrayList<>();
         if (options != null && StringUtils.isNotEmpty(options.getValue())) {
             if (ModelUtils.OPTIONS_TYPE_DICT.equals(options.getType())) {
-                return dictDataApi.getDictDataList(options.getValue())
+                return dictDataApi.getDictDataList(options.getValue(), DictModuleEnum.CMS, getCurrentSite())
                         .stream().map(dd -> Map.of("value", dd.getValue(), "name", dd.getLabel()))
                         .toList();
             } else if(ModelUtils.OPTIONS_TYPE_TEXT.equals(options.getType())) {

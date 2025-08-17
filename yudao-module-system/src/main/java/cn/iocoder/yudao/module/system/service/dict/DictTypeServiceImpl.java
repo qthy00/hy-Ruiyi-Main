@@ -1,22 +1,19 @@
 package cn.iocoder.yudao.module.system.service.dict;
 
-import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
-import cn.iocoder.yudao.module.system.api.dict.dto.DictTypeDTO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypePageReqVO;
 import cn.iocoder.yudao.module.system.controller.admin.dict.vo.type.DictTypeSaveReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.dict.DictTypeDO;
 import cn.iocoder.yudao.module.system.dal.mysql.dict.DictTypeMapper;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 import com.google.common.annotations.VisibleForTesting;
-import org.springframework.stereotype.Service;
-
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -49,61 +46,42 @@ public class DictTypeServiceImpl implements DictTypeService {
         }
         return dictType;
     }
-
     @Override
-    public DictTypeDO getDictType(String type) {
-        return dictTypeMapper.selectByType(type, 0L);
+    public DictTypeDO getDictType(String dictType, DictModuleEnum moduleEnum, Long siteId) {
+        Integer module = moduleEnum != null ? moduleEnum.getStatus() : 0;
+        Long sid = siteId != null ? siteId : 0L;
+        return dictTypeMapper.selectFirstOne(
+                DictTypeDO::getType, dictType,
+                DictTypeDO::getModule, module,
+                DictTypeDO::getSiteId, sid);
     }
 
     @Override
-    public Long createDictType(DictTypeSaveReqVO createReqVO) {
+    public Long createDictType(DictTypeSaveReqVO createReqVO, DictModuleEnum module, Long siteId) {
         // 插入字典类型
         DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
+        dictType.setSiteId(siteId);
+        dictType.setModule(module != null ? module.getStatus() : null);
 
         // 校验字典类型的名字和类型的唯一性
-        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType());
-
-        dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
+        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType(), module, siteId);
         dictTypeMapper.insert(dictType);
         return dictType.getId();
     }
 
-    @Override
-    public Long createDictType(DictTypeDTO createReqVO) {
-        // 插入字典类型
-        DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
-        // 校验字典类型的名字和类型的唯一性
-        validateDictTypeNameAndTypeUnique(null, createReqVO.getName(), createReqVO.getType());
-
-        dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
-        dictTypeMapper.insert(dictType);
-        return dictType.getId();
-    }
-
-    private void validateDictTypeNameAndTypeUnique(Long id, String name, String type) {
-        Long count = dictTypeMapper.selectByNameAndType(id, name, type);
+    private void validateDictTypeNameAndTypeUnique(Long id, String name, String type, DictModuleEnum module, Long siteId) {
+        Long count = dictTypeMapper.selectForValidateUnique(id, name, type, module, siteId);
         if(count > 0){
             throw exception(DICT_TYPE_NAME_AND_TYPE_DUPLICATE);
         }
     }
 
     @Override
-    public void updateDictType(DictTypeSaveReqVO updateReqVO) {
+    public void updateDictType(DictTypeSaveReqVO updateReqVO, DictModuleEnum module, Long siteId) {
         // 校验自己存在
         validateDictTypeExists(updateReqVO.getId());
         // 校验字典类型的名字和类型的唯一性
-        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType());
-        // 更新字典类型
-        DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
-        dictTypeMapper.updateById(updateObj);
-    }
-
-    @Override
-    public void updateDictType(DictTypeDTO updateReqVO) {
-        // 校验自己存在
-        validateDictTypeExists(updateReqVO.getId());
-        // 校验字典类型的名字和类型的唯一性
-        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType());
+        validateDictTypeNameAndTypeUnique(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getType(), module, siteId);
         // 更新字典类型
         DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
         dictTypeMapper.updateById(updateObj);
@@ -114,7 +92,7 @@ public class DictTypeServiceImpl implements DictTypeService {
         // 校验是否存在
         DictTypeDO dictType = validateDictTypeExists(id);
         // 校验是否有字典数据
-        if (dictDataService.getDictDataCountByDictType(dictType.getType()) > 0) {
+        if (dictDataService.getDictDataCountByDictId(dictType.getId()) > 0) {
             throw exception(DICT_TYPE_HAS_CHILDREN);
         }
         // 删除字典类型
@@ -122,23 +100,40 @@ public class DictTypeServiceImpl implements DictTypeService {
     }
 
     @Override
-    public void deleteDictTypeList(List<Long> ids) {
-        // 1. 校验是否有字典数据
+    public String deleteDictTypeList(List<Long> ids) {
+        // 分离可删除和不可删除的ID
+        List<Long> deletableIds = new ArrayList<>();
+        List<String> nonDeletableNames = new ArrayList<>();
+
         List<DictTypeDO> dictTypes = dictTypeMapper.selectByIds(ids);
         dictTypes.forEach(dictType -> {
-            if (dictDataService.getDictDataCountByDictType(dictType.getType()) > 0) {
-                throw exception(DICT_TYPE_HAS_CHILDREN);
+            if (dictDataService.getDictDataCountByDictId(dictType.getId()) == 0) {
+                deletableIds.add(dictType.getId());
+            } else {
+                nonDeletableNames.add(dictType.getName());
             }
         });
 
-        // 2. 批量删除字典类型
-        LocalDateTime now = LocalDateTime.now();
-        ids.forEach(id -> dictTypeMapper.updateToDelete(id, now));
-    }
+        // 批量删除可删除的字典类型
+        if (!deletableIds.isEmpty()) {
+            LocalDateTime now = LocalDateTime.now();
+            deletableIds.forEach(id -> dictTypeMapper.updateToDelete(id, now));
+        }
 
-    @Override
-    public List<DictTypeDO> getDictTypeList() {
-        return dictTypeMapper.selectList();
+        // 构建返回提示信息
+        StringBuilder message = new StringBuilder();
+        if (!deletableIds.isEmpty()) {
+            message.append("成功删除 ").append(deletableIds.size()).append(" 个字典类型。");
+        } else {
+            message.append("没有可删除的字典类型。");
+        }
+
+        if (!nonDeletableNames.isEmpty()) {
+            message.append(" 以下字典类型存在关联数据，未删除：")
+                    .append(String.join("、", nonDeletableNames));
+        }
+
+        return message.toString();
     }
 
     @Override

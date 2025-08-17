@@ -473,14 +473,12 @@ public class CmsColumnController {
         return success(true);
     }
 
-
     @GetMapping("/test")
     @Operation(summary = "测试")
     public CommonResult<Boolean> test() {
         //cmsColumnService.test();
 
         //return error(401, "用户未登录");
-
         return success(true);
     }
 }

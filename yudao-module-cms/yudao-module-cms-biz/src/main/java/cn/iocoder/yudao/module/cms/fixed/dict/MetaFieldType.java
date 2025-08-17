@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.BaseModelData;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 import cn.iocoder.yudao.module.system.fixed.FixedDictType;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Component;
@@ -13,6 +14,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCurrentSite;
 
 /**
  * @author Lilia
@@ -65,7 +68,7 @@ public class MetaFieldType extends FixedDictType {
      * @return
      */
     public static int getFieldTypeLimit(String fieldType) {
-        Optional<DictDataRespDTO> findFirst = dictDataApi.getDictDataList(TYPE).stream().filter(d -> d.getValue().equals(fieldType)).findFirst();
+        Optional<DictDataRespDTO> findFirst = dictDataApi.getDictDataList(TYPE, DictModuleEnum.CMS, getCurrentSite()).stream().filter(d -> d.getValue().equals(fieldType)).findFirst();
         return findFirst.map(sysDictData -> NumberUtils.toInt(sysDictData.getRemark())).orElse(0);
     }
 

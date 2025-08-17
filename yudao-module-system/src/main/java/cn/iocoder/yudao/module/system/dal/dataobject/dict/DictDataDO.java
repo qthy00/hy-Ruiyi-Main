@@ -43,6 +43,12 @@ public class DictDataDO extends BaseDO {
      */
     private String dictType;
     /**
+     * 字典类型ID
+     *
+     * 冗余 {@link DictDataDO#getId()}
+     */
+    private Long dictId;
+    /**
      * 状态
      *
      * 枚举 {@link CommonStatusEnum}
