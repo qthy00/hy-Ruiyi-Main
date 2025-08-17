@@ -15,16 +15,13 @@ import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
@@ -52,6 +49,7 @@ public class DashboardController {
 
     @GetMapping("/config")
     @Operation(summary = "获取CMS参数")
+    @PreAuthorize("@ss.hasPermission('cms:dashbord:query')")
     public CommonResult<CmsConfigurationDashboardVO> getCmsConfiguration() {
 
         Long siteId = ServletUtils.getCurrentSite();

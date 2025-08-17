@@ -1,26 +1,26 @@
 package cn.iocoder.yudao.module.member.controller.admin.vip;
 
-import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-
-import jakarta.validation.*;
-
-import java.util.*;
-
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.module.member.controller.admin.vip.vo.*;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.member.controller.admin.vip.vo.MemberVipTypePageReqVO;
+import cn.iocoder.yudao.module.member.controller.admin.vip.vo.MemberVipTypeRespVO;
+import cn.iocoder.yudao.module.member.controller.admin.vip.vo.MemberVipTypeSaveReqVO;
 import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipTypeDO;
 import cn.iocoder.yudao.module.member.service.vip.MemberVipTypeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 会员VIP类型")
 @RestController
@@ -33,7 +33,7 @@ public class MemberVipTypeController {
 
     @PostMapping("/create")
     @Operation(summary = "创建会员VIP类型")
-    @PreAuthorize("@ss.hasPermission('member:vip-type:create')")
+    @PreAuthorize("@ss.hasPermission('member:vip:create')")
     public CommonResult<Long> createVipType(@Valid @RequestBody MemberVipTypeSaveReqVO createReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
         createReqVO.setSiteId(siteId);
@@ -42,7 +42,7 @@ public class MemberVipTypeController {
 
     @PutMapping("/update")
     @Operation(summary = "更新会员VIP类型")
-    @PreAuthorize("@ss.hasPermission('member:vip-type:update')")
+    @PreAuthorize("@ss.hasPermission('member:vip:update')")
     public CommonResult<Boolean> updateVipType(@Valid @RequestBody MemberVipTypeSaveReqVO updateReqVO) {
         vipTypeService.updateVipType(updateReqVO);
         return success(true);
@@ -51,7 +51,7 @@ public class MemberVipTypeController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除会员VIP类型")
     @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('member:vip-type:delete')")
+    @PreAuthorize("@ss.hasPermission('member:vip:delete')")
     public CommonResult<Boolean> deleteVipType(@RequestParam("id") Long id) {
         vipTypeService.deleteVipType(id);
         return success(true);
@@ -60,7 +60,7 @@ public class MemberVipTypeController {
     @GetMapping("/get")
     @Operation(summary = "获得会员VIP类型")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @PreAuthorize("@ss.hasPermission('member:vip-type:query')")
+    @PreAuthorize("@ss.hasPermission('member:vip:query')")
     public CommonResult<MemberVipTypeRespVO> getVipType(@RequestParam("id") Long id) {
         MemberVipTypeDO vipType = vipTypeService.getVipType(id);
         return success(BeanUtils.toBean(vipType, MemberVipTypeRespVO.class));
@@ -68,7 +68,7 @@ public class MemberVipTypeController {
 
     @GetMapping("/page")
     @Operation(summary = "获得会员VIP类型分页")
-    @PreAuthorize("@ss.hasPermission('member:vip-type:query')")
+    @PreAuthorize("@ss.hasPermission('member:vip:query')")
     public CommonResult<PageResult<MemberVipTypeRespVO>> getVipTypePage(@Valid MemberVipTypePageReqVO pageReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
         pageReqVO.setSiteId(siteId);
@@ -78,7 +78,7 @@ public class MemberVipTypeController {
 
     @GetMapping("/list")
     @Operation(summary = "获得会员VIP类型分页")
-    @PreAuthorize("@ss.hasPermission('member:vip-type:query')")
+    @PreAuthorize("@ss.hasPermission('member:vip:query')")
     public CommonResult<List<MemberVipTypeRespVO>> getVipTypeList() {
         Long siteId = ServletUtils.getCurrentSite();
         List<MemberVipTypeDO> pageResult = vipTypeService.getVipTypeList(siteId);
