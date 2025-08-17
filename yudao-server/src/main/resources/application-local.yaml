@@ -252,7 +252,13 @@ wx:
       type: RedisTemplate # 采用 RedisTemplate 操作 Redis，会自动从 Spring 中获取
       key-prefix: wa # Redis Key 的前缀
       http-client-type: HttpClient # 采用 HttpClient 请求微信公众号平台
-
+  open:
+    app-id: wx63f9e88d72b0a4ca
+    secret: 3ee0426c6688eec569115517a87c15d0
+    config-storage:
+      type: RedisTemplate # 采用 RedisTemplate 操作 Redis，会自动从 Spring 中获取
+      key-prefix: wo # Redis Key 的前缀
+      http-client-type: HttpClient # 采用 HttpClient 请求微信公众号平台
 --- #################### 芋道相关配置 ####################
 
 # 芋道配置项，设置当前项目所有自定义的配置
@@ -300,10 +306,13 @@ justauth:
       client-secret: ${wx.miniapp.secret}
       ignore-check-redirect-uri: true
       ignore-check-state: true # 微信小程序，不会使用到 state，所以不进行校验
-
     WECHAT_MP: # 微信公众号
       client-id: ${wx.mp.app-id}
       client-secret: ${wx.mp.secret}
+      ignore-check-redirect-uri: true
+    WECHAT_OPEN:
+      client-id: ${wx.open.app-id}
+      client-secret: ${wx.open.secret}
       ignore-check-redirect-uri: true
   cache:
     type: REDIS

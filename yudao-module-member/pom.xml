@@ -113,7 +113,10 @@
             <groupId>com.github.binarywang</groupId>
             <artifactId>wx-java-mp-spring-boot-starter</artifactId> <!-- 微信登录（公众号） -->
         </dependency>
-
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>wx-java-open-spring-boot-starter</artifactId>
+        </dependency>
 
     </dependencies>
 

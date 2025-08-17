@@ -240,13 +240,19 @@ wx:
       type: RedisTemplate # 采用 RedisTemplate 操作 Redis，会自动从 Spring 中获取
       key-prefix: wa # Redis Key 的前缀
       http-client-type: HttpClient # 采用 HttpClient 请求微信公众号平台
-
+  open:
+    app-id: wx63f9e88d72b0a4ca
+    secret: 3ee0426c6688eec569115517a87c15d0
+    config-storage:
+      type: RedisTemplate # 采用 RedisTemplate 操作 Redis，会自动从 Spring 中获取
+      key-prefix: wo # Redis Key 的前缀
+      http-client-type: HttpClient # 采用 HttpClient 请求微信公众号平台
 --- #################### 芋道相关配置 ####################
 
 # 芋道配置项，设置当前项目所有自定义的配置
 yudao:
   captcha:
-    enable: true # 控制图片验证码是否启用，设置为 false 可以在本地环境中关闭验证码，方便测试。
+    enable: false # 控制图片验证码是否启用，设置为 false 可以在本地环境中关闭验证码，方便测试。
   security:
     mock-enable: false # 设置安全模块的模拟开关，用于在开发或测试环境中模拟一些安全相关的功能。
   xss:
@@ -328,7 +334,10 @@ justauth:
       client-id: ${qtdl.wxgzh.app-id}
       client-secret: ${qtdl.wxgzh.secret}
       ignore-check-redirect-uri: ${qtdl.wxgzh.wxgzh-kg}
-
+    WECHAT_OPEN:
+      client-id: ${wx.open.app-id}
+      client-secret: ${wx.open.secret}
+      ignore-check-redirect-uri: true
   cache:
     type: REDIS
     prefix: 'social_auth_state:' # 缓存前缀，目前只对 Redis 缓存生效，默认 JUSTAUTH::STATE::
