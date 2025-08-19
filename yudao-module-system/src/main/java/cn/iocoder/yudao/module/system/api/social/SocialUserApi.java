@@ -6,6 +6,8 @@ import cn.iocoder.yudao.module.system.api.social.dto.SocialUserRespDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserUnbindReqDTO;
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 /**
  * 社交用户的 API 接口
  *
@@ -37,6 +39,7 @@ public interface SocialUserApi {
      * @return 社交用户
      */
     SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType);
+    List<SocialUserRespDTO> getSocialUserListByUserId(Integer userType, Long userId);
 
     /**
      * 获得社交用户

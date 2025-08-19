@@ -9,6 +9,8 @@ import org.springframework.validation.annotation.Validated;
 
 import jakarta.annotation.Resource;
 
+import java.util.List;
+
 /**
  * 社交用户的 API 实现类
  *
@@ -35,6 +37,11 @@ public class SocialUserApiImpl implements SocialUserApi {
     @Override
     public SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType) {
         return socialUserService.getSocialUserByUserId(userType, userId, socialType);
+    }
+
+    @Override
+    public List<SocialUserRespDTO> getSocialUserListByUserId(Integer userType, Long userId) {
+        return socialUserService.getSocialUserListByUserId(userType, userId);
     }
 
     @Override

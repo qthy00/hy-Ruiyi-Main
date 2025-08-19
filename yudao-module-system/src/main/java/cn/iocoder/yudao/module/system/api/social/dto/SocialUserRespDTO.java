@@ -32,4 +32,6 @@ public class SocialUserRespDTO {
      */
     private Long userId;
 
+    private Integer type;
+
 }

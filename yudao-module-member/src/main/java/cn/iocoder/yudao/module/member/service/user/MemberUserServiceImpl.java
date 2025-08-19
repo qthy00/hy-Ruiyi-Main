@@ -4,7 +4,10 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.*;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -23,7 +26,6 @@ import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.vip.MemberVipTypeDO;
 import cn.iocoder.yudao.module.member.dal.mysql.user.MemberUserMapper;
-import cn.iocoder.yudao.module.member.dal.redis.MemberLoginFailDAO;
 import cn.iocoder.yudao.module.member.dal.redis.MemberLoginIpDAO;
 import cn.iocoder.yudao.module.member.mq.producer.user.MemberUserProducer;
 import cn.iocoder.yudao.module.member.service.deletion.MemberDeletionService;
@@ -35,6 +37,8 @@ import cn.iocoder.yudao.module.system.api.social.SocialClientApi;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialWxPhoneNumberInfoRespDTO;
 import cn.iocoder.yudao.module.system.enums.sms.SmsSceneEnum;
 import com.google.common.annotations.VisibleForTesting;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,9 +46,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import jakarta.annotation.Resource;
-import jakarta.validation.Valid;
 
 import java.io.InputStream;
 import java.time.LocalDateTime;
@@ -96,9 +97,6 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Resource
     private FileApi fileApi;
-
-    @Resource
-    private MemberLoginFailDAO memberLoginFailDAO;
 
 
     @Override
@@ -152,12 +150,6 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public MemberUserDO createUser(String nickname, String avtar, String registerIp, Integer terminal) {
-        return createUser(null, nickname, avtar, registerIp, terminal);
-    }
-
-    @Override
     public void createUser(AppRegisterReqVO reqVO) {
         MemberUserDO userDO = BeanUtils.toBean(reqVO, MemberUserDO.class);
         userDO.setId(IdUtils.getSnowflakeId());
@@ -172,6 +164,11 @@ public class MemberUserServiceImpl implements MemberUserService {
         memberUserMapper.insert(userDO);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public MemberUserDO createUser(String nickname, String avtar, String registerIp, Integer terminal) {
+        return createUser(null, nickname, avtar, registerIp, terminal);
+    }
     private MemberUserDO createUser(String mobile, String nickname, String avtar,
                                     String registerIp, Integer terminal) {
         // 生成密码
@@ -180,6 +177,7 @@ public class MemberUserServiceImpl implements MemberUserService {
         MemberUserDO user = new MemberUserDO();
         user.setMobile(mobile);
         user.setUid(generateUID());
+        user.setUserName(user.getUid());
         // 默认开启
         user.setStatus(CommonStatusEnum.ENABLE.getStatus());
         //user.setPassword(encodePassword(password)); // 加密密码

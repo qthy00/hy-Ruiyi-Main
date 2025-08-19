@@ -54,7 +54,7 @@ public interface SocialUserService {
      * @return 社交用户
      */
     SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType);
-
+    List<SocialUserRespDTO> getSocialUserListByUserId(Integer userType, Long userId);
     /**
      * 获得社交用户
      *
@@ -85,5 +85,6 @@ public interface SocialUserService {
      * @return 社交用户分页
      */
     PageResult<SocialUserDO> getSocialUserPage(SocialUserPageReqVO pageReqVO);
+
 
 }

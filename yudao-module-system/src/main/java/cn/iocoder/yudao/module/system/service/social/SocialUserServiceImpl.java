@@ -22,8 +22,12 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.json.JsonUtils.toJsonString;
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.SOCIAL_USER_NOT_FOUND;
@@ -103,7 +107,41 @@ public class SocialUserServiceImpl implements SocialUserService {
         SocialUserDO socialUser = socialUserMapper.selectById(socialUserBind.getSocialUserId());
         Assert.notNull(socialUser, "社交用户不能为空");
         return new SocialUserRespDTO(socialUser.getOpenid(), socialUser.getNickname(), socialUser.getAvatar(),
-                socialUserBind.getUserId());
+                socialUserBind.getUserId(), socialUser.getType());
+    }
+
+    @Override
+    public List<SocialUserRespDTO> getSocialUserListByUserId(Integer userType, Long userId) {
+        List<SocialUserBindDO> bindList = socialUserBindMapper.selectList(SocialUserBindDO::getUserId,
+                userId,SocialUserBindDO::getUserType, userType);
+        if (CollUtil.isEmpty(bindList)) {
+            return Collections.emptyList();
+        }
+        List<SocialUserDO> socialUsers = socialUserMapper.selectByIds(convertSet(bindList, SocialUserBindDO::getSocialUserId));
+        Map<Long, SocialUserDO> socialUserMap = convertMap(socialUsers, SocialUserDO::getId);
+
+
+        // 转换为响应DTO列表
+        return bindList.stream()
+                .map(bind -> {
+                    // 从缓存Map中获取社交用户信息，避免NPE
+                    SocialUserDO socialUser = socialUserMap.get(bind.getSocialUserId());
+                    if (socialUser == null) {
+                        log.warn("社交用户信息不存在，socialUserId: {}", bind.getSocialUserId());
+                        return null;
+                    }
+                    // 构建响应对象
+                    return new SocialUserRespDTO(
+                            socialUser.getOpenid(),
+                            socialUser.getNickname(),
+                            socialUser.getAvatar(),
+                            bind.getUserId(),
+                            socialUser.getType()
+                    );
+                })
+                // 过滤掉转换失败的元素
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -116,7 +154,7 @@ public class SocialUserServiceImpl implements SocialUserService {
         SocialUserBindDO socialUserBind = socialUserBindMapper.selectByUserTypeAndSocialUserId(userType,
                 socialUser.getId());
         return new SocialUserRespDTO(socialUser.getOpenid(), socialUser.getNickname(), socialUser.getAvatar(),
-                socialUserBind != null ? socialUserBind.getUserId() : null);
+                socialUserBind != null ? socialUserBind.getUserId() : null, socialUser.getType());
     }
 
     /**

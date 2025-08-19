@@ -60,6 +60,15 @@ public class AppSocialUserController {
         return success(BeanUtils.toBean(socialUser, AppSocialUserRespVO.class));
     }
 
+    @GetMapping("/list")
+    @Operation(summary = "获得社交用户")
+    @Parameter(name = "type", description = "社交平台的类型，参见 SocialTypeEnum 枚举值", required = true, example = "10")
+    public CommonResult<List<Integer>> getSocialUsers() {
+        List<SocialUserRespDTO> socialUser = socialUserApi.getSocialUserListByUserId(UserTypeEnum.MEMBER.getValue(), getLoginUserId());
+        List<Integer> types = socialUser.stream().map(SocialUserRespDTO::getType).toList();
+        return success(types);
+    }
+
     @PostMapping("/wxa-qrcode")
     @Operation(summary = "获得微信小程序码(base64 image)")
     @PermitAll
