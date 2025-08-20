@@ -1,11 +1,11 @@
-package cn.iocoder.yudao.module.tools.controller.app.games.props;
+package cn.iocoder.yudao.module.tools.controller.app.games.fkdl;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.tools.controller.admin.games.props.vo.ToolsGamesPropsPageReqVO;
-import cn.iocoder.yudao.module.tools.controller.admin.games.props.vo.ToolsGamesPropsRespVO;
-import cn.iocoder.yudao.module.tools.dal.dataobject.games.props.ToolsGamesPropsDO;
-import cn.iocoder.yudao.module.tools.service.games.props.ToolsGamesPropsService;
+import cn.iocoder.yudao.module.tools.controller.app.games.fkdl.vo.ToolsGamesPropsPageReqVO;
+import cn.iocoder.yudao.module.tools.controller.app.games.fkdl.vo.ToolsGamesPropsRespVO;
+import cn.iocoder.yudao.module.tools.dal.dataobject.games.fkdl.ToolsGamesPropsDO;
+import cn.iocoder.yudao.module.tools.service.games.fkdl.ToolsGamesPropsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;

@@ -1,18 +1,17 @@
-package cn.iocoder.yudao.module.tools.controller.admin.games.props.vo;
+package cn.iocoder.yudao.module.tools.controller.app.games.fkdl.vo;
 
 import lombok.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import org.springframework.format.annotation.DateTimeFormat;
-import java.time.LocalDateTime;
-
-import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
 @Schema(description = "管理后台 - 道具物品（方块大陆）分页 Request VO")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class ToolsGamesPropsPageReqVO extends PageParam {
+
+    @Schema(description = "游戏名", example = "王五")
+    private String game;
 
     @Schema(description = "道具类型，1武器，2防具，3材料，4其他", example = "1")
     private Integer type;

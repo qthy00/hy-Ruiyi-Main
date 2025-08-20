@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.tools.controller.admin.games.formula.vo;
+package cn.iocoder.yudao.module.tools.controller.admin.games.fkdl.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;

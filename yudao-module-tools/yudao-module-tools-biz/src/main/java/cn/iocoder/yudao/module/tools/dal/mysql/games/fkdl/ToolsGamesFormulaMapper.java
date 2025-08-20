@@ -1,10 +1,10 @@
-package cn.iocoder.yudao.module.tools.dal.mysql.games.formula;
+package cn.iocoder.yudao.module.tools.dal.mysql.games.fkdl;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.tools.controller.admin.games.formula.vo.ToolsGamesFormulaPageReqVO;
-import cn.iocoder.yudao.module.tools.dal.dataobject.games.formula.ToolsGamesFormulaDO;
+import cn.iocoder.yudao.module.tools.controller.admin.games.fkdl.vo.ToolsGamesFormulaPageReqVO;
+import cn.iocoder.yudao.module.tools.dal.dataobject.games.fkdl.ToolsGamesFormulaDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

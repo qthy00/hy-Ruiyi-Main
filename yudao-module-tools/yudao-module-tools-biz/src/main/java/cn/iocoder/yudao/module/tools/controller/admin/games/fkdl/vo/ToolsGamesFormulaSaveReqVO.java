@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.tools.controller.admin.games.formula.vo;
+package cn.iocoder.yudao.module.tools.controller.admin.games.fkdl.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
@@ -7,6 +7,10 @@ import jakarta.validation.constraints.*;
 @Schema(description = "管理后台 - 方块大陆-合成公式新增/修改 Request VO")
 @Data
 public class ToolsGamesFormulaSaveReqVO {
+
+
+    @Schema(description = "游戏名", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String game;
 
     @Schema(description = "道具1", requiredMode = Schema.RequiredMode.REQUIRED, example = "26383")
     @NotNull(message = "道具1不能为空")

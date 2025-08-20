@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.tools.dal.dataobject.games.formula;
+package cn.iocoder.yudao.module.tools.dal.dataobject.games.fkdl;
 
 import lombok.*;
 import com.baomidou.mybatisplus.annotation.*;

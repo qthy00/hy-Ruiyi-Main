@@ -1,11 +1,11 @@
-package cn.iocoder.yudao.module.tools.dal.mysql.games.props;
+package cn.iocoder.yudao.module.tools.dal.mysql.games.fkdl;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.tools.dal.dataobject.games.props.ToolsGamesPropsDO;
+import cn.iocoder.yudao.module.tools.controller.app.games.fkdl.vo.ToolsGamesPropsPageReqVO;
+import cn.iocoder.yudao.module.tools.dal.dataobject.games.fkdl.ToolsGamesPropsDO;
 import org.apache.ibatis.annotations.Mapper;
-import cn.iocoder.yudao.module.tools.controller.admin.games.props.vo.*;
 
 /**
  * 道具物品（方块大陆） Mapper
