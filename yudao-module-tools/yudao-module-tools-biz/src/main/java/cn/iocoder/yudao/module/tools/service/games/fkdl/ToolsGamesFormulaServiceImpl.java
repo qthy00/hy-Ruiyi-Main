@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.tools.service.games.fkdl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.NumberUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -117,7 +118,7 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
 
         // 执行查询并检查是否存在重复
         List<?> existing = queryHandler.query(idA, idB, resultId);
-        if (!existing.isEmpty()) {
+        if (CollUtil.isNotEmpty(existing)) {
             throw exception(GAMES_FORMULA_EXISTS);
         }
     }
@@ -127,19 +128,19 @@ public class ToolsGamesFormulaServiceImpl implements ToolsGamesFormulaService {
      */
     private QueryHandler<?> getQueryHandler(String gameType) {
         if ("fkdl".equals(gameType)) {
-            return (a, b, result) -> Collections.singletonList(gamesFormulaMapper.selectList(
+            return  (QueryHandler<ToolsGamesFormulaDO>) (a, b, result) -> gamesFormulaMapper.selectList(
                     buildQueryWrapper(ToolsGamesFormulaDO::getResultId,
                             ToolsGamesFormulaDO::getPropaId,
                             ToolsGamesFormulaDO::getPropbId,
                             result, a, b)
-            ));
+            );
         } else if ("jdljs".equals(gameType)) {
-            return (a, b, result) -> Collections.singletonList(gamesAlchemyFormulaMapper.selectList(
+            return (QueryHandler<ToolsGamesAlchemyFormulaDO>) (a, b, result) -> gamesAlchemyFormulaMapper.selectList(
                     buildQueryWrapper(ToolsGamesAlchemyFormulaDO::getResultId,
                             ToolsGamesAlchemyFormulaDO::getPropaId,
                             ToolsGamesAlchemyFormulaDO::getPropbId,
                             result, a, b)
-            ));
+            );
         }
         return null;
     }
