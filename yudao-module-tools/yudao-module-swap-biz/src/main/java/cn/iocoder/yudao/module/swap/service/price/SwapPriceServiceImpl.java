@@ -41,7 +41,8 @@ public class SwapPriceServiceImpl implements SwapPriceService{
         } else if (paymentType == PaymentTypeEnum.PER_USE.getCode()) {
             // 按次购买
             totalPrice = basePrice * quantity;
-            description = "按次购买：购买使用次数【" + quantity + "次】";
+//            description = "按次购买：购买使用次数【" + quantity + "次】";
+            description = "";
         }
 
         int discount = tool.getDiscount() != null ? tool.getDiscount() : 0;

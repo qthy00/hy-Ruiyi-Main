@@ -173,6 +173,7 @@ public class MemberAuthServiceImpl implements MemberAuthService {
             user = userService.getUser(socialUser.getUserId());
         // 情况二：未绑定，注册用户 + 绑定用户
         } else {
+            
             user = userService.createUser(socialUser.getNickname(), socialUser.getAvatar(), getClientIP(), getTerminal());
             socialUserApi.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
                     reqVO.getType(), reqVO.getCode(), reqVO.getState()));

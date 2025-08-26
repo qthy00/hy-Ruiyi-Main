@@ -17,7 +17,14 @@ import java.util.List;
 public class NumberUtils {
 
     public static Long parseLong(String str) {
-        return StrUtil.isNotEmpty(str) ? Long.valueOf(str) : null;
+        if (StrUtil.isBlank(str)) {
+            return null;
+        }
+        try {
+            return Long.valueOf(str);
+        } catch (NumberFormatException | NullPointerException e) {
+            return null;
+        }
     }
 
     public static Integer parseInt(String str) {

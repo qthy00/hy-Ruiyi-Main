@@ -107,5 +107,7 @@ public interface ErrorCodeConstants {
 
     // ========== 用户工具访问记录 1_004_020_001 ==========
     ErrorCode TOOL_ACCESS_NOT_EXISTS = new ErrorCode(1_004_020_001, "用户工具访问记录不存在");
+    ErrorCode TOOL_ZIP_LOG_NOT_EXISTS = new ErrorCode(1_004_020_002, "zip压缩包 - 行为日志不存在");
+    ErrorCode TOOL_ZIP_MARK_NOT_EXISTS = new ErrorCode(1_004_020_003, "zip压缩包 - 标记记录不存在");
 
 }
