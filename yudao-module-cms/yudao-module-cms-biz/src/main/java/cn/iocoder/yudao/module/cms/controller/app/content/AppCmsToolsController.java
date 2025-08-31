@@ -154,6 +154,30 @@ public class AppCmsToolsController {
         return success(respVO);
     }
 
+    @GetMapping("/series")
+    @PermitAll
+    @Parameter(name = "series", description = "工具序列号", required = true, example = "1024")
+    public CommonResult<CmsToolsRespVO> getToolsBySeries(@RequestParam("series") Long series) {
+        CmsToolsDO tool = this.toolsService.getToolsBySeries(series);
+        if (tool == null){
+            throw exception(DATA_NOT_FOUND_BY_ID, "series", series);
+        }
+
+        CmsContentDO content = this.contentService.dao().getById(tool.getContentId());
+        if (content == null) {
+            throw exception(DATA_NOT_FOUND_BY_ID, "contentId", tool.getContentId());
+        }
+
+        ToolsVO vo = ToolsVO.newInstance(content, tool);
+        CmsToolsRespVO respVO = BeanUtils.toBean(vo, CmsToolsRespVO.class);
+        respVO.setUpdateTime(content.getUpdateTime());
+        Long usage = usageCountMonitoredDAO.getMonthlyUsage(tool.getContentId());
+        respVO.setMonthlyUsage(usage);
+
+        return success(respVO);
+    }
+
+
 
     @PermitAll
     @GetMapping("/test")

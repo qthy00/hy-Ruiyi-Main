@@ -82,7 +82,6 @@
         <dependency>
             <groupId>com.github.binarywang</groupId>
             <artifactId>weixin-java-pay</artifactId>
-            <version>4.7.5.B</version>
         </dependency>
 
     </dependencies>
