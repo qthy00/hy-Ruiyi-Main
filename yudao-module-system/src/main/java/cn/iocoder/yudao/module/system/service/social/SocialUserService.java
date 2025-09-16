@@ -2,13 +2,14 @@ package cn.iocoder.yudao.module.system.service.social;
 
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindReqDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserRespDTO;
 import cn.iocoder.yudao.module.system.controller.admin.socail.vo.user.SocialUserPageReqVO;
 import cn.iocoder.yudao.module.system.dal.dataobject.social.SocialUserDO;
 import cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum;
-
 import jakarta.validation.Valid;
+
 import java.util.List;
 
 /**
@@ -27,6 +28,9 @@ public interface SocialUserService {
      */
     List<SocialUserDO> getSocialUserList(Long userId, Integer userType);
 
+
+
+
     /**
      * 绑定社交用户
      *
@@ -34,7 +38,9 @@ public interface SocialUserService {
      * @return 社交用户 openid
      */
     String bindSocialUser(@Valid SocialUserBindReqDTO reqDTO);
-
+    void bindSocialUserFromLogin(@Valid SocialUserBindReqDTO reqDTO);
+    SocialUserBindDTO bindSocialUserFromMember(SocialUserBindReqDTO reqDTO);
+    String bindSocialUserCheck(SocialUserBindReqDTO reqDTO);
     /**
      * 取消绑定社交用户
      *

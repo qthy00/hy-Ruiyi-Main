@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.dto.SectionWithTotalDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
@@ -67,4 +68,7 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
     IPage<Long> selectPagedContentIds(Page<Long> page, @Param("reqVO") CmsQuestionPageReqVO reqVO);
 
     void updateDuplicationStatus(@Param("ids") List<Long> ids, @Param("duplicated") int duplicated);
+
+
+    List<SectionWithTotalDTO> selectSectionsWithTotalByChapterIds(@Param("chapterIds") List<Long> chapterIds);
 }

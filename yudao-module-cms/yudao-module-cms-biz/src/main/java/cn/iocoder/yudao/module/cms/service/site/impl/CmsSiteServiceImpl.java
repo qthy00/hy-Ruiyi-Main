@@ -84,6 +84,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         FileExUtils.mkdirs(siteRoot);
         // 插入
         CmsSiteDO site = BeanUtils.toBean(reqVO, CmsSiteDO.class);
+        site.setId(IdUtils.getSnowflakeId());
         if (StringUtils.isNotBlank(site.getResourceUrl())) {
             site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
         }

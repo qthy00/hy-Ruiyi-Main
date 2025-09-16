@@ -100,6 +100,8 @@ public class ToolsDTO extends ContentDTO {
      */
     private Integer secondAffiliatePrice;
 
+    private Long relationCategory;
+
     public static ToolsDTO newInstance(CmsContentDO content, CmsToolsDO tools, boolean preview) {
         ToolsDTO dto = new ToolsDTO();
         dto.initByContent(content, preview);

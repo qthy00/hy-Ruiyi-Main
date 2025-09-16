@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnTagRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
@@ -213,6 +214,15 @@ public class ToolsContentType implements IContentType {
             vo = ToolsVO.newInstance(contentEntity, extendEntity);
             props = contentEntity.getPublishPipeProps();
             classifications = this.contentService.getClassifications(contentId);
+
+            if(IdUtils.validate(extendEntity.getRelationCategory())){
+                CmsColumnDO relationCate = this.catalogService.getCatalog(extendEntity.getRelationCategory());
+                if(relationCate != null){
+                    vo.setRelationCateInfo(new CmsColumnTagRespVO()
+                            .setId(relationCate.getId())
+                            .setName(relationCate.getName()));
+                }
+            }
         } else {
             vo = new ToolsVO();
             vo.setId(IdUtils.getSnowflakeId());

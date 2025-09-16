@@ -173,15 +173,13 @@ public class MemberAuthServiceImpl implements MemberAuthService {
             user = userService.getUser(socialUser.getUserId());
         // 情况二：未绑定，注册用户 + 绑定用户
         } else {
-            
             user = userService.createUser(socialUser.getNickname(), socialUser.getAvatar(), getClientIP(), getTerminal());
-            socialUserApi.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
+            socialUserApi.bindSocialUserFromLogin(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
                     reqVO.getType(), reqVO.getCode(), reqVO.getState()));
         }
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
         }
-
         // 创建 Token 令牌，记录登录日志
         return createTokenAfterLoginSuccess(user, user.getMobile(), LoginLogTypeEnum.LOGIN_SOCIAL, socialUser.getOpenid(), false);
     }

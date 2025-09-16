@@ -217,11 +217,16 @@ public class CmsColumnController {
     @Operation(summary = "获取栏目精简信息列表", description = "只包含精简信息，主要用于前端的下拉选项")
     @Parameters({
             @Parameter(name = "type", description = "栏目类型", required = true),
+            @Parameter(name = "siteId", description = "站点ID", required = false),
             @Parameter(name = "disableLink", description = "是否禁用", required = false)
     })
     public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(@RequestParam("type") String type,
+                                                                           @RequestParam(value = "siteId", required = false) Long siteId,
                                                                            @RequestParam(value = "disableLink", required = false) Boolean disableLink) {
-        Long siteId = ServletUtils.getCurrentSite();
+        if(!IdUtils.validate(siteId)){
+            siteId = ServletUtils.getCurrentSite();
+        }
+
         CmsSiteDO site = siteService.getSite(siteId);
         CmsColumnListReqVO reqVO = new CmsColumnListReqVO();
         reqVO.setSiteId(siteId);

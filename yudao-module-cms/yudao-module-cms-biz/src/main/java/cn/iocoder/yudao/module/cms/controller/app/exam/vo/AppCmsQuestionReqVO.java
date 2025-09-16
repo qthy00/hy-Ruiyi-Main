@@ -1,9 +1,8 @@
-package cn.iocoder.yudao.module.cms.controller.app.question.vo;
+package cn.iocoder.yudao.module.cms.controller.app.exam.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.ToString;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * @author Lilia
@@ -16,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 public class AppCmsQuestionReqVO {
 
     @Schema(description = "用户唯一ID", example = "29518")
-    private String uid;
+    private Long uid;
 
     @Schema(description = "所属栏目ID", example = "29518")
     private Long categoryId;
@@ -31,11 +30,14 @@ public class AppCmsQuestionReqVO {
     private Long sectionId;
 
     @Schema(description = "题目类型")
-    private Integer pattern;
+    private Integer type;
 
     @Schema(description = "作答状态")
     private Integer status;
 
     @Schema(description = "题量")
-    private Integer amount;
+    private Integer amount = 1000;
+
+    @Schema(description = "是否随机")
+    private Boolean random = true;
 }

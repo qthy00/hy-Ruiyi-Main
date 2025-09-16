@@ -1,19 +1,19 @@
 package cn.iocoder.yudao.module.statistic.service.mistakes;
 
-import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
-
-import java.util.*;
-import cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo.*;
-import cn.iocoder.yudao.module.statistic.dal.dataobject.mistakes.CmsExamMistakesDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
+import cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo.CmsExamMistakesPageReqVO;
+import cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo.CmsExamMistakesSaveReqVO;
+import cn.iocoder.yudao.module.statistic.dal.dataobject.mistakes.CmsExamMistakesDO;
 import cn.iocoder.yudao.module.statistic.dal.mysql.mistakes.CmsExamMistakesMapper;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.statistic.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.statistic.enums.ErrorCodeConstants.CMS_EXAM_MISTAKES_NOT_EXISTS;
 
 /**
  * 用户错题记录 Service 实现类
@@ -34,6 +34,12 @@ public class CmsExamMistakesServiceImpl implements CmsExamMistakesService {
         cmsExamMistakesMapper.insert(cmsExamMistakes);
         // 返回
         return cmsExamMistakes.getId();
+    }
+
+
+    @Override
+    public void createOrUpdateCmsExamMistakes(CmsExamMistakesDO createReqVO) {
+        cmsExamMistakesMapper.insertOrUpdate(createReqVO);
     }
 
     @Override
@@ -70,9 +76,10 @@ public class CmsExamMistakesServiceImpl implements CmsExamMistakesService {
     }
 
     @Override
-    public CmsExamMistakesDO selectByUidAndQuestionId(String uid, Long questionId) {
-        return cmsExamMistakesMapper.selectByUidAndQuestionId(uid, questionId);
+    public CmsExamMistakesDO selectByUidAndQuestionId(Long userId, Long questionId) {
+        return cmsExamMistakesMapper.selectByUidAndQuestionId(userId, questionId);
     }
+
 
     @Override
     public Boolean insertBatch(List<CmsExamMistakesDO> mistakesToUpdate) {

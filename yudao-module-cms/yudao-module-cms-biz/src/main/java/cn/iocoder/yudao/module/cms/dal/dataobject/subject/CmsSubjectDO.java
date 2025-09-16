@@ -1,17 +1,15 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.subject;
 
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.framework.mybatis.core.type.LongListTypeHandler;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectWithChapterVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
-import org.apache.catalina.LifecycleState;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * 科目 DO
@@ -68,8 +66,6 @@ public class CmsSubjectDO extends BaseDO {
       */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private CmsSubjectWithChapterVO.SubjectInfo properties;
-
-
 
 
 }

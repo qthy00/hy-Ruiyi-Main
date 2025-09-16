@@ -96,4 +96,7 @@ public class CmsToolsRespVO {
 
     @Schema(description = "最后更新时间")
     private LocalDateTime updateTime;
+
+    @Schema(description = "关联栏目ID")
+    private Long relationCategoryId;
 }

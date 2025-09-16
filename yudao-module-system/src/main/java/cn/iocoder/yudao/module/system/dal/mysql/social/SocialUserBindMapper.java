@@ -17,15 +17,28 @@ public interface SocialUserBindMapper extends BaseMapperX<SocialUserBindDO> {
                 .eq(SocialUserBindDO::getSocialType, socialType));
     }
 
+    default SocialUserBindDO selectByUserTypeAndUserIdAndSocialType( Integer userType,  Long userId, Integer type){
+        return selectOne(new LambdaQueryWrapperX<SocialUserBindDO>()
+                .eq(SocialUserBindDO::getUserType, userType)
+                .eq(SocialUserBindDO::getUserId, userId)
+                .eq(SocialUserBindDO::getSocialType, type));
+    }
+
     default void deleteByUserTypeAndSocialUserId(Integer userType, Long socialUserId) {
         delete(new LambdaQueryWrapperX<SocialUserBindDO>()
                 .eq(SocialUserBindDO::getUserType, userType)
                 .eq(SocialUserBindDO::getSocialUserId, socialUserId));
     }
 
-    default SocialUserBindDO selectByUserTypeAndSocialUserId(Integer userType, Long socialUserId) {
+    default void deleteByUserTypeAndUnionId(Integer userType, String unionId){
+        delete(new LambdaQueryWrapperX<SocialUserBindDO>()
+                .eq(SocialUserBindDO::getUserType, userType)
+                .eq(SocialUserBindDO::getUnionId, unionId));
+    }
+
+    default SocialUserBindDO selectByUserTypeAndUnionId(Integer userType, String unionId) {
         return selectOne(SocialUserBindDO::getUserType, userType,
-                SocialUserBindDO::getSocialUserId, socialUserId);
+                SocialUserBindDO::getUnionId, unionId);
     }
 
     default List<SocialUserBindDO> selectListByUserIdAndUserType(Long userId, Integer userType) {
@@ -34,11 +47,6 @@ public interface SocialUserBindMapper extends BaseMapperX<SocialUserBindDO> {
                 .eq(SocialUserBindDO::getUserType, userType));
     }
 
-    default SocialUserBindDO selectByUserIdAndUserTypeAndSocialType(Long userId, Integer userType, Integer socialType) {
-        return selectOne(new LambdaQueryWrapperX<SocialUserBindDO>()
-                .eq(SocialUserBindDO::getUserId, userId)
-                .eq(SocialUserBindDO::getUserType, userType)
-                .eq(SocialUserBindDO::getSocialType, socialType));
-    }
+
 
 }

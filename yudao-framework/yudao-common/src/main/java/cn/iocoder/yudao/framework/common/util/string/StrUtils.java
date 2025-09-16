@@ -476,4 +476,38 @@ public class StrUtils{
     public static String truncate(String input) {
         return truncate(input, 350);
     }
+
+
+    /**
+     * 比较两个逗号分隔号分隔的字符串是否包含相同元素（忽略顺序和重复）
+     * @param str1 第一个字符串（如 "a,b,c"）
+     * @param str2 第二个字符串（如 "b,a,c"）
+     * @return 元素集合是否一致
+     */
+    public static boolean isEqual(String str1, String str2) {
+        // 处理null和空字符串情况
+        if (str1 == null && str2 == null) return true;
+        if (str1 == null || str2 == null) return false;
+
+        // 拆分字符串并处理：去空格、过滤空值
+        Set<String> set1 = processString(str1);
+        Set<String> set2 = processString(str2);
+
+        return set1.equals(set2);
+    }
+
+    /**
+     * 处理字符串：拆分号拆分 -> 去空格 -> 过滤空值 -> 转为Set
+     */
+    public static Set<String> processString(String str, String separator) {
+        if(separator == null) separator = ",";
+        return Arrays.stream(str.split(separator))  // 拆号拆分，转为Stream
+                .map(String::trim)           // 去除前后空格
+                .filter(s -> !s.isEmpty())   // 过滤空字符串
+                .collect(Collectors.toSet()); // 转为Set（自动去重）
+    }
+
+    private static Set<String> processString(String str) {
+        return processString(str, null);
+    }
 }

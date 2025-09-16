@@ -1,10 +1,12 @@
 package cn.iocoder.yudao.module.statistic.service.mistakes;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo.*;
-import cn.iocoder.yudao.module.statistic.dal.dataobject.mistakes.CmsExamMistakesDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo.CmsExamMistakesPageReqVO;
+import cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo.CmsExamMistakesSaveReqVO;
+import cn.iocoder.yudao.module.statistic.dal.dataobject.mistakes.CmsExamMistakesDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 用户错题记录 Service 接口
@@ -20,6 +22,7 @@ public interface CmsExamMistakesService {
      * @return 编号
      */
     Long createCmsExamMistakes(@Valid CmsExamMistakesSaveReqVO createReqVO);
+    void createOrUpdateCmsExamMistakes(CmsExamMistakesDO createReqVO);
 
     /**
      * 更新用户错题记录
@@ -54,11 +57,11 @@ public interface CmsExamMistakesService {
     /**
      * 根据uid和问题ID获得错题
      *
-     * @param uid 用户唯一编号
+     * @param userId 用户唯一编号
      * @param questionId 问题编号
      * @return 用户错题记录
      */
-    CmsExamMistakesDO selectByUidAndQuestionId(String uid, Long questionId);
+    CmsExamMistakesDO selectByUidAndQuestionId(Long userId, Long questionId);
 
     Boolean insertBatch(List<CmsExamMistakesDO> mistakesToUpdate);
     Boolean updateBatch(List<CmsExamMistakesDO> mistakesToUpdate);

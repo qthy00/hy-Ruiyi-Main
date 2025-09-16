@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.system.api.social;
 
+import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindReqDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserRespDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserUnbindReqDTO;
@@ -26,6 +27,21 @@ public class SocialUserApiImpl implements SocialUserApi {
     @Override
     public String bindSocialUser(SocialUserBindReqDTO reqDTO) {
         return socialUserService.bindSocialUser(reqDTO);
+    }
+
+    @Override
+    public void bindSocialUserFromLogin(SocialUserBindReqDTO reqDTO) {
+         socialUserService.bindSocialUserFromLogin(reqDTO);
+    }
+
+    @Override
+    public SocialUserBindDTO bindSocialUserFromMember(SocialUserBindReqDTO reqDTO) {
+        return socialUserService.bindSocialUserFromMember(reqDTO);
+    }
+
+    @Override
+    public String bindSocialUserCheck(SocialUserBindReqDTO reqDTO) {
+        return socialUserService.bindSocialUserCheck(reqDTO);
     }
 
     @Override

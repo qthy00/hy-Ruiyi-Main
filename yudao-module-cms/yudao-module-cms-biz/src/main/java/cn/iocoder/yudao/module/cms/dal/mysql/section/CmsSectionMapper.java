@@ -37,4 +37,6 @@ public interface CmsSectionMapper extends BaseMapperX<CmsSectionDO> {
     List<AppCmsSectionRespVO> getMistakesSectionList(@Param("reqVO") AppMistakeChapterReqVO reqVO);
 
     List<CmsSectionDO> selectListByChapterIds(@Param("chapterIds") List<Long> chapterIds);
+
+    List<AppCmsSectionRespVO> selectListWithTotalByChapterIds(List<Long> chapterIds);
 }

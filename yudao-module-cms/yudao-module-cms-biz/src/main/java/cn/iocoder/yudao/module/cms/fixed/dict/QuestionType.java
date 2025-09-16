@@ -66,5 +66,6 @@ public class QuestionType extends FixedDictType {
         }
         return label;
     }
+
 }
 

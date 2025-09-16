@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindReqDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserRespDTO;
 import cn.iocoder.yudao.module.system.controller.admin.socail.vo.user.SocialUserPageReqVO;
@@ -16,19 +17,16 @@ import jakarta.annotation.Resource;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import me.zhyd.oauth.model.AuthUser;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
-import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
+import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.*;
 import static cn.iocoder.yudao.framework.common.util.json.JsonUtils.toJsonString;
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.SOCIAL_USER_NOT_FOUND;
 
@@ -61,6 +59,64 @@ public class SocialUserServiceImpl implements SocialUserService {
         return socialUserMapper.selectByIds(convertSet(socialUserBinds, SocialUserBindDO::getSocialUserId));
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void bindSocialUserFromLogin(SocialUserBindReqDTO reqDTO) {
+        // 获得社交用户
+        SocialUserDO socialUser = authSocialUser(reqDTO.getSocialType(), reqDTO.getUserType(),
+                reqDTO.getCode(), reqDTO.getState());
+        Assert.notNull(socialUser, "社交用户不能为空");
+
+        // 绑定当前登录的社交用户
+        SocialUserBindDO socialUserBind = SocialUserBindDO.builder()
+                .userId(reqDTO.getUserId()).userType(reqDTO.getUserType()).unionId(socialUser.getUnionId())
+                .socialUserId(socialUser.getId()).socialType(socialUser.getType()).build();
+        socialUserBindMapper.insert(socialUserBind);
+    }
+
+    @Override
+    public SocialUserBindDTO bindSocialUserFromMember(SocialUserBindReqDTO reqDTO) {
+        SocialUserBindDTO confirmVO = new SocialUserBindDTO();
+        // 获得社交用户
+        SocialUserDO socialUser = authSocialUser(reqDTO.getSocialType(), reqDTO.getUserType(),
+                reqDTO.getCode(), reqDTO.getState());
+        Assert.notNull(socialUser, "社交用户不能为空");
+
+        // 查询社交账号是否已绑定其他用户
+        SocialUserBindDO bindUser = socialUserBindMapper.selectByUserTypeAndUnionId(reqDTO.getUserType(), socialUser.getUnionId());
+        if(bindUser != null && !bindUser.getUserId().equals(reqDTO.getUserId())){
+            confirmVO.setIsBindUser(true);
+            return confirmVO;
+        }
+        if(bindUser == null){
+            // 绑定当前登录的社交用户
+            SocialUserBindDO socialUserBind = SocialUserBindDO.builder()
+                    .userId(reqDTO.getUserId()).userType(reqDTO.getUserType()).unionId(socialUser.getUnionId())
+                    .socialUserId(socialUser.getId()).socialType(socialUser.getType()).build();
+            socialUserBindMapper.insert(socialUserBind);
+        }
+        confirmVO.setOpenid(socialUser.getOpenid());
+        return confirmVO;
+    }
+
+    @Override
+    public String bindSocialUserCheck(SocialUserBindReqDTO reqDTO) {
+        // 获得社交用户
+        SocialUserDO socialUser = authSocialUser(reqDTO.getSocialType(), reqDTO.getUserType(),
+                reqDTO.getCode(), reqDTO.getState());
+        Assert.notNull(socialUser, "社交用户不能为空");
+
+        // 社交用户可能之前绑定过别的用户，需要进行解绑
+        socialUserBindMapper.deleteByUserTypeAndUnionId(reqDTO.getUserType(), socialUser.getUnionId());
+        // 绑定当前登录的社交用户
+        SocialUserBindDO socialUserBind = SocialUserBindDO.builder()
+                .userId(reqDTO.getUserId()).userType(reqDTO.getUserType()).unionId(socialUser.getUnionId())
+                .socialUserId(socialUser.getId()).socialType(socialUser.getType()).build();
+        socialUserBindMapper.insert(socialUserBind);
+        return socialUser.getOpenid();
+    }
+
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String bindSocialUser(SocialUserBindReqDTO reqDTO) {
@@ -78,7 +134,7 @@ public class SocialUserServiceImpl implements SocialUserService {
 
         // 绑定当前登录的社交用户
         SocialUserBindDO socialUserBind = SocialUserBindDO.builder()
-                .userId(reqDTO.getUserId()).userType(reqDTO.getUserType())
+                .userId(reqDTO.getUserId()).userType(reqDTO.getUserType()).unionId(socialUser.getUnionId())
                 .socialUserId(socialUser.getId()).socialType(socialUser.getType()).build();
         socialUserBindMapper.insert(socialUserBind);
         return socialUser.getOpenid();
@@ -99,15 +155,16 @@ public class SocialUserServiceImpl implements SocialUserService {
     @Override
     public SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType) {
         // 获得绑定用户
-        SocialUserBindDO socialUserBind = socialUserBindMapper.selectByUserIdAndUserTypeAndSocialType(userId, userType, socialType);
-        if (socialUserBind == null) {
+        List<SocialUserBindDO> socialUserBinds = socialUserBindMapper.selectListByUserIdAndUserType(userId, userType);
+        if (socialUserBinds.isEmpty()) {
             return null;
         }
+        List<String> unionIds = convertList(socialUserBinds, SocialUserBindDO::getUnionId);
         // 获得社交用户
-        SocialUserDO socialUser = socialUserMapper.selectById(socialUserBind.getSocialUserId());
+        SocialUserDO socialUser = socialUserMapper.selectByTypeAndUnionIds(socialType, unionIds);
         Assert.notNull(socialUser, "社交用户不能为空");
         return new SocialUserRespDTO(socialUser.getOpenid(), socialUser.getNickname(), socialUser.getAvatar(),
-                socialUserBind.getUserId(), socialUser.getType());
+                userId, socialType);
     }
 
     @Override
@@ -151,10 +208,11 @@ public class SocialUserServiceImpl implements SocialUserService {
         Assert.notNull(socialUser, "社交用户不能为空");
 
         // 获得绑定用户
-        SocialUserBindDO socialUserBind = socialUserBindMapper.selectByUserTypeAndSocialUserId(userType,
-                socialUser.getId());
+        SocialUserBindDO socialUserBind = socialUserBindMapper.selectByUserTypeAndUnionId(userType, socialUser.getUnionId());
+        Long userId = socialUserBind != null ? socialUserBind.getUserId() : null;
+
         return new SocialUserRespDTO(socialUser.getOpenid(), socialUser.getNickname(), socialUser.getAvatar(),
-                socialUserBind != null ? socialUserBind.getUserId() : null, socialUser.getType());
+                userId, socialUser.getType());
     }
 
     /**
@@ -185,9 +243,18 @@ public class SocialUserServiceImpl implements SocialUserService {
         if (socialUser == null) {
             socialUser = new SocialUserDO();
         }
+        String unionId = authUser.getRawUserInfo().getString("unionid");
+        if(StringUtils.isBlank(unionId)){
+            unionId = authUser.getUuid();
+        }
         socialUser.setType(socialType).setCode(code).setState(state) // 需要保存 code + state 字段，保证后续可查询
-                .setOpenid(authUser.getUuid()).setToken(authUser.getToken().getAccessToken()).setRawTokenInfo((toJsonString(authUser.getToken())))
-                .setNickname(authUser.getNickname()).setAvatar(authUser.getAvatar()).setRawUserInfo(toJsonString(authUser.getRawUserInfo()));
+                .setOpenid(authUser.getUuid())
+                .setToken(authUser.getToken().getAccessToken())
+                .setRawTokenInfo((toJsonString(authUser.getToken())))
+                .setNickname(authUser.getNickname())
+                .setAvatar(authUser.getAvatar())
+                .setUnionId(unionId)
+                .setRawUserInfo(toJsonString(authUser.getRawUserInfo()));
         if (socialUser.getId() == null) {
             socialUserMapper.insert(socialUser);
         } else {

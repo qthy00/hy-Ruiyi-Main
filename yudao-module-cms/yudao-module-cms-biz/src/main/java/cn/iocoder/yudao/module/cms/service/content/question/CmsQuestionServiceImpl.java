@@ -1,19 +1,17 @@
 package cn.iocoder.yudao.module.cms.service.content.question;
-import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
-import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
-import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
-import cn.iocoder.yudao.module.system.async.AsyncTask;
-import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppQuestionVO;
 import cn.iocoder.yudao.module.cms.dal.dao.BCmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
@@ -22,21 +20,18 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.jsoup.Jsoup;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 /**
  * 考试类信息主表 Service 实现类
@@ -94,6 +89,11 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     @Override
     public List<CmsQuestionDO> getQuestionList(Long contentId) {
         return questionMapper.selectList(CmsQuestionDO::getContentId, contentId);
+    }
+
+    @Override
+    public List<CmsQuestionDO> getQuestionList(Set<Long> contentIds) {
+        return questionMapper.selectList(CmsQuestionDO::getContentId, contentIds);
     }
 
     @Override
@@ -187,12 +187,11 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
                 ));
     }
 
+
     @Override
     public PageResult<CmsQuestionDO> getQuestionPage(CmsQuestionPageReqVO reqVO) {
         return questionMapper.selectPage(reqVO);
     }
-
-
 
     @Override
     public PageResult<CmsQuestionDO> getQuestionRecyclePage(CmsQuestionPageReqVO reqVO) {
@@ -203,5 +202,88 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     @Override
     public void deleteClassifications(Long contentId) {
         cmsContentAssignMapper.delete(CmsContentAssignDO::getInfoId, contentId);
+    }
+
+    @Override
+    public Map<Long, List<CmsQuestionDO>> selectQuestions(AppCmsQuestionReqVO reqVO) {
+        // 1. 获取所有符合条件的 contentId（可能很大）
+        List<Long> selectedContentIds = selectQuestionContentIds(reqVO);
+        if (selectedContentIds.isEmpty()) {
+            return null;
+        }
+        // 2：查出这些 contentId 对应的题目列表
+        List<CmsQuestionDO> questionList = questionMapper.selectList(
+                new LambdaQueryWrapperX<CmsQuestionDO>()
+                        .in(CmsQuestionDO::getContentId, selectedContentIds)
+        );
+        // 3：按 contentId 分组，保持顺序
+        return questionList.stream()
+                .collect(Collectors.groupingBy(
+                        CmsQuestionDO::getContentId,
+                        LinkedHashMap::new,
+                        Collectors.toList()
+                ));
+    }
+
+
+    @Override
+    public List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO) {
+
+        // 1. 获取所有符合条件的 contentId（可能很大）
+        List<Long> selectedContentIds = selectQuestionContentIds(reqVO);
+        if (selectedContentIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+
+        // 2：查出这些 contentId 对应的题目列表
+        List<CmsQuestionDO> questionList = questionMapper.selectList(
+                new LambdaQueryWrapperX<CmsQuestionDO>()
+                        .in(CmsQuestionDO::getContentId, selectedContentIds)
+        );
+
+        // 3：按 contentId 分组，保持顺序
+        Map<Long, List<CmsQuestionDO>> questionMap = questionList.stream()
+                .collect(Collectors.groupingBy(
+                        CmsQuestionDO::getContentId,
+                        LinkedHashMap::new,
+                        Collectors.toList()
+                ));
+
+        // 4：组装返回对象，顺序与 contentIds 保持一致
+        List<AppCmsQuestionRespVO> respVOS = new ArrayList<>(selectedContentIds.size());
+        for (Long contentId : selectedContentIds) {
+            List<CmsQuestionDO> questions = questionMap.get(contentId);
+            if (questions == null || questions.isEmpty()) {
+                continue;
+            }
+            AppCmsQuestionRespVO vo = BeanUtils.toBean(questions.get(0), AppCmsQuestionRespVO.class);
+            vo.setQuestionList(BeanUtils.toBean(questions, AppQuestionVO.class));
+            respVOS.add(vo);
+        }
+
+        return respVOS;
+    }
+
+    private List<Long> selectQuestionContentIds(AppCmsQuestionReqVO reqVO){
+        List<Long> allContentIds =  cmsContentAssignMapper.selectQuestionContentIds(reqVO);
+        if (allContentIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        // 如果需要随机抽题
+        List<Long> selectedContentIds;
+        if (Boolean.TRUE.equals(reqVO.getRandom())
+                && reqVO.getAmount() > 0
+                && allContentIds.size() > reqVO.getAmount()) {
+            Collections.shuffle(allContentIds);
+            selectedContentIds = allContentIds.subList(0, reqVO.getAmount());
+        } else if (reqVO.getAmount() > 0 && allContentIds.size() > reqVO.getAmount()) {
+            // 不随机，但需要裁剪数量
+            selectedContentIds = allContentIds.subList(0, reqVO.getAmount());
+        } else {
+            selectedContentIds = allContentIds;
+        }
+
+        return selectedContentIds;
     }
 }

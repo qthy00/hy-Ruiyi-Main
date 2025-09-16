@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.ToString;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -47,7 +48,7 @@ public class TagExamInfoVO {
     public static class Property {
         private String type;
         private Integer count;
-        private Integer score;
+        private BigDecimal score;
     }
 
 }

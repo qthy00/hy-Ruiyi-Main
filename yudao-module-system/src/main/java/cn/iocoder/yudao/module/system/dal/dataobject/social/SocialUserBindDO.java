@@ -53,4 +53,7 @@ public class SocialUserBindDO extends BaseDO {
      */
     private Integer socialType;
 
+
+    private String unionId;
+
 }

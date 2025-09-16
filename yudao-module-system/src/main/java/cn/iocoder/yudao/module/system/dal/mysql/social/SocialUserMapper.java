@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.system.controller.admin.socail.vo.user.SocialUser
 import cn.iocoder.yudao.module.system.dal.dataobject.social.SocialUserDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 @Mapper
 public interface SocialUserMapper extends BaseMapperX<SocialUserDO> {
 
@@ -30,4 +32,9 @@ public interface SocialUserMapper extends BaseMapperX<SocialUserDO> {
                 .orderByDesc(SocialUserDO::getId));
     }
 
+    default SocialUserDO selectByTypeAndUnionIds(Integer socialType, List<String> unionIds) {
+        return selectOne( new LambdaQueryWrapperX<SocialUserDO>()
+                .in(SocialUserDO::getUnionId, unionIds)
+                .eq(SocialUserDO::getType, socialType));
+    }
 }

@@ -36,12 +36,23 @@ public class AppSocialUserController {
     @PostMapping("/bind")
     @Operation(summary = "社交绑定，使用 code 授权码")
     @PermitAll
-    public CommonResult<String> socialBind(@RequestBody @Valid AppSocialUserBindReqVO reqVO) {
+    public CommonResult<AppSocialUserBindRespVO> socialBind(@RequestBody @Valid AppSocialUserBindReqVO reqVO) {
         SocialUserBindReqDTO reqDTO = new SocialUserBindReqDTO(getLoginUserId(), UserTypeEnum.MEMBER.getValue(),
                 reqVO.getType(), reqVO.getCode(), reqVO.getState());
-        String openid = socialUserApi.bindSocialUser(reqDTO);
+        SocialUserBindDTO respVO = socialUserApi.bindSocialUserFromMember(reqDTO);
+        return success(BeanUtils.toBean(respVO, AppSocialUserBindRespVO.class));
+    }
+
+    @PostMapping("/check-bind")
+    @Operation(summary = "社交绑定，使用 code 授权码")
+    @PermitAll
+    public CommonResult<String> socialBindCheck(@RequestBody @Valid AppSocialUserBindReqVO reqVO) {
+        SocialUserBindReqDTO reqDTO = new SocialUserBindReqDTO(getLoginUserId(), UserTypeEnum.MEMBER.getValue(),
+                reqVO.getType(), reqVO.getCode(), reqVO.getState());
+        String openid = socialUserApi.bindSocialUserCheck(reqDTO);
         return success(openid);
     }
+
 
     @DeleteMapping("/unbind")
     @Operation(summary = "取消社交绑定")

@@ -2,10 +2,13 @@ package cn.iocoder.yudao.module.cms.controller.app.subject;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectWithChapterVO;
+import cn.iocoder.yudao.module.cms.controller.app.subject.vo.AppCmsPaperInfoRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.subject.vo.AppCmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -34,9 +37,21 @@ public class AppCmsSubjectController {
     private CmsSubjectService cmsSubjectService;
 
     @GetMapping("/list")
-    @Operation(summary = "获得指定栏目下的Cms标签列表")
-    public CommonResult<List<AppCmsSubjectRespVO>> getCmsTagListByColumnId(@RequestParam("id")Long id, @RequestParam("siteId")Long siteId) {
+    @Operation(summary = "获得指定栏目下的科目列表")
+    @Parameter(name = "id", description = "栏目编号", required = true)
+    public CommonResult<List<AppCmsSubjectRespVO>> getCmsSubjectListByColumnId(@RequestParam("id")Long id) {
         List<CmsSubjectDO> list = cmsSubjectService.getSubjectsByCateId(id);
         return success(BeanUtils.toBean(list, AppCmsSubjectRespVO.class));
     }
+
+    @GetMapping("/paper-info")
+    @Operation(summary = "获得指定栏目下的科目考试信息")
+    @Parameter(name = "id", description = "科目ID", required = true)
+    public CommonResult<AppCmsPaperInfoRespVO> getSubjectInfo(@RequestParam("id")Long id) {
+        CmsSubjectDO subject = cmsSubjectService.getSubjects(id);
+        CmsSubjectWithChapterVO.SubjectInfo properties = subject.getProperties();
+
+        return success(BeanUtils.toBean(properties, AppCmsPaperInfoRespVO.class));
+    }
+
 }

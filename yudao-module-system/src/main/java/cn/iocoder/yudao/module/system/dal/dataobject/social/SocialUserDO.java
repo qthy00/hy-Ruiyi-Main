@@ -68,6 +68,8 @@ public class SocialUserDO extends BaseDO {
      */
     private String state;
 
+    private String unionId;
+
 }
 
 

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.system.api.social;
 
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
+import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserBindReqDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserRespDTO;
 import cn.iocoder.yudao.module.system.api.social.dto.SocialUserUnbindReqDTO;
@@ -22,7 +23,9 @@ public interface SocialUserApi {
      * @return 社交用户 openid
      */
     String bindSocialUser(@Valid SocialUserBindReqDTO reqDTO);
-
+    void bindSocialUserFromLogin(@Valid SocialUserBindReqDTO socialUserBindReqDTO);
+    SocialUserBindDTO bindSocialUserFromMember(SocialUserBindReqDTO reqDTO);
+    String bindSocialUserCheck(SocialUserBindReqDTO reqDTO);
     /**
      * 取消绑定社交用户
      *
@@ -53,5 +56,7 @@ public interface SocialUserApi {
      * @return 社交用户
      */
     SocialUserRespDTO getSocialUserByCode(Integer userType, Integer socialType, String code, String state);
+
+
 
 }

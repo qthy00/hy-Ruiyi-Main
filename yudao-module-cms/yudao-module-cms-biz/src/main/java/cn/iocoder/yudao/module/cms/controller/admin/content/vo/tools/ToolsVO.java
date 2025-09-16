@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo.tools;
 
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnTagRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
@@ -114,6 +115,9 @@ public class ToolsVO extends ContentVO {
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<CmsToolsHistory> historyVersion;
+
+
+    private CmsColumnTagRespVO relationCateInfo;
 
     public static ToolsVO newInstance(CmsContentDO content, CmsToolsDO tools) {
         ToolsVO vo = new ToolsVO();

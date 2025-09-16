@@ -1,11 +1,12 @@
 package cn.iocoder.yudao.module.statistic.dal.dataobject.mistakes;
 
-import lombok.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.*;
+
+import java.time.LocalDateTime;
 
 /**
  * 用户错题记录 DO
@@ -28,9 +29,9 @@ public class CmsExamMistakesDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 用户唯一id
+     * 用户id
      */
-    private String uid;
+    private Long userId;
     /**
      * 错误的题目ID
      */
@@ -39,5 +40,17 @@ public class CmsExamMistakesDO extends BaseDO {
      * 错误次数
      */
     private Integer mistakeCount;
+    /**
+     * 用户自填错题原因
+     */
+    private String userReason;
+    /**
+     * 系统标注错题原因
+     */
+    private String systemReason;
+    /**
+     * 最后一次复习时间
+     */
+    private LocalDateTime lastReviewTime;
 
 }

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.subject.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
+import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;
 import lombok.Data;
 
 import java.util.List;
@@ -33,24 +34,41 @@ public class CmsSubjectWithChapterVO {
     @Data
     public static class SubjectInfo {
 
+        /**
+         * 考试时间
+         */
         private String examTime;
+        /**
+         * 查分时间
+         */
         private String scoreTime;
+        /**
+         * 报名时间
+         */
         private String[] registerTime;
-        private List<Property> questionInfo;
+        /**
+         * 题目类型
+         */
+        private List<PaperTypeDistributionDTO> questionInfo;
+        /**
+         * 考试分值
+         */
         private Condition condition;
     }
 
     @Data
-    public static class Property {
-        private Integer type;
-        private Integer count;
-        private Integer score;
-    }
-
-    @Data
     public static class Condition {
+        /**
+         * 总分
+         */
         private Integer total;
+        /**
+         * 及格分
+         */
         private Integer pass;
+        /**
+         * 考试时长
+         */
         private Integer time;
     }
 }

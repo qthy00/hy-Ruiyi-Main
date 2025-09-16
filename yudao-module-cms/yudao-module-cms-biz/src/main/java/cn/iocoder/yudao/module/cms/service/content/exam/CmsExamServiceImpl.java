@@ -1,46 +1,45 @@
 package cn.iocoder.yudao.module.cms.service.content.exam;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamDeleteReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
-import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.controller.app.exam.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.paper.CmsExamPaperDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.paper.CmsExamPaperQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
-import cn.iocoder.yudao.module.cms.dal.redis.RedisKeyConstants;
-import cn.iocoder.yudao.module.cms.service.cache.CmsCacheService;
-import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.dal.mysql.paper.CmsExamPaperMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.paper.CmsExamPaperQuestionMapper;
+import cn.iocoder.yudao.module.cms.enums.CmsExamPaperStatusEnum;
+import cn.iocoder.yudao.module.cms.enums.CmsExamPaperTypeEnum;
+import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
-import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
-import cn.iocoder.yudao.module.infra.tools.random.hyId_;
-import com.alibaba.fastjson.JSON;
-import jakarta.annotation.Resource;
+import cn.iocoder.yudao.module.member.dal.dataobject.paper.MemberPaperAnswerDO;
+import cn.iocoder.yudao.module.member.dal.dataobject.paper.MemberPaperDO;
+import cn.iocoder.yudao.module.member.dal.mysql.paper.MemberPaperAnswerMapper;
+import cn.iocoder.yudao.module.member.dal.mysql.paper.MemberPaperMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
-import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CONTENT_NOT_EXISTS;
-import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getTenantId;
-import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getUserId;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.PAPER_NOT_EXISTS;
 
 /**
  * 软件类资讯表 - 正常信息 Service 实现类
@@ -50,208 +49,283 @@ import static cn.iocoder.yudao.module.cms.utils.CmsCommonUtils.getUserId;
 @Slf4j
 @Service
 @Validated
+@RequiredArgsConstructor
 public class CmsExamServiceImpl implements CmsExamService {
 
-    @Resource
-    private CmsExamMapper cmsExamMapper;
+    private final CmsQuestionService questionService;
 
-    @Resource
-    private  CmsColumnService cmsColumnService;
+    private final CmsExamMapper cmsExamMapper;
 
-    @Resource
-    private JdbcTemplate jdbcTemplate;
+    private final CmsSubjectService cmsSubjectService;
 
-    @Resource
-    private CmsSubjectService cmsSubjectService;
+    private final CmsExamPaperMapper examPaperMapper;
 
-    @Resource
-    private CmsContentAssignMapper cmsContentAssignMapper;
+    private final CmsExamPaperQuestionMapper examPaperQuestionMapper;
 
-    @Resource
-    private CmsCacheService cmsCacheService;
+    private final MemberPaperMapper memberPaperMapper;
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void createQuestion(CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
-        // 插入
-        CmsExamDO content = BeanUtils.toBean(createReqVO, CmsExamDO.class);
-        String text = createReqVO.getContent() + " " + createReqVO.getOptions();
-        content.setFingerprint(CmsCommonUtils.getFingerprint(text));
-        populateCommonFields(content, createReqVO.getClassifications());
-
-        Long id = insertContent(content, "exam");
-        // 关联栏目和章节信息
-        insertClassifications(createReqVO.getClassifications(), id, getTenantId());
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void createQuestionBatch(CmsQuestionSaveReqVO createReqVO) throws IllegalAccessException {
-        // 插入
-        long parentId = new hyId_().getId();
-        List<CmsQuestionSaveReqVO.SubQuestion> questionList = createReqVO.getQuestionList();
-        for (CmsQuestionSaveReqVO.SubQuestion question : questionList) {
-            CmsExamDO content = buildContent(createReqVO, question);
-            content.setId(null);
-            content.setParentId(parentId);
-            Long id = insertContent(content, "exam");
-            // 关联栏目和章节信息
-            insertClassifications(createReqVO.getClassifications(), id, getTenantId());
-        }
-    }
-
-    /**
-     * 填充公共字段
-     */
-    private void populateCommonFields(CmsExamDO content, List<CmsClassificationsReqVO> classifications) {
-        content.setSubjected(hasSubject(classifications) ? 1 : 0);
-        content.setCreator(getUserId());
-        content.setUpdater(getUserId());
-        content.setTenantId(getTenantId());
-    }
-
-    @Override
-    public Long insertContent(CmsExamDO content, String tableName) throws IllegalAccessException {
-        return cmsExamMapper.insertContent(content, tableName, jdbcTemplate);
-    }
+    private final MemberPaperAnswerMapper memberPaperAnswerMapper;
 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void updateQuestion(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
-        // 校验存在
-        CmsExamDO contentDO = cmsExamMapper.getContentDetail(updateReqVO.getId(), "exam");
-        if (contentDO == null) {
-            throw exception(CONTENT_NOT_EXISTS);
-        }
-        List<Long> ids = new ArrayList<>();
-        if (contentDO.getParentId() > 0) {
-            ids = cmsExamMapper.selectListByParentId(contentDO.getParentId())
-                    .stream()
-                    .map(CmsExamContentRespVO::getId)
-                    .toList();
+    public AppExamPaperRespVO generateExamPaper(AppGenerateExamReqVO reqVO) {
+        if (IdUtils.validate(reqVO.getPaperId())) {
+            return getPaperById(reqVO.getPaperId());
         }
 
-        if (isCompositeToComposite(contentDO, updateReqVO)) {
-            handleCompositeToComposite(updateReqVO);
-        } else if (isCompositeToNonComposite(contentDO, updateReqVO)) {
-            handleCompositeToNonComposite(updateReqVO, ids);
-        } else if (isNonCompositeToComposite(contentDO, updateReqVO)) {
-            handleNonCompositeToComposite(updateReqVO);
-        } else {
-            handleNonCompositeToNonComposite(updateReqVO);
-        }
-    }
+        // 1. 随机抽题
+        List<AppExamPaperRespVO.QuestionDTO> selectedQuestions = new ArrayList<>();
+        AppCmsQuestionReqVO req = new AppCmsQuestionReqVO()
+                .setSubjectId(reqVO.getSubjectId());
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void updateQuestionDuplication(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
-        // 1. 更新数据
-        updateQuestion(updateReqVO);
-        // 2. 删除其他数据
-        CmsExamDeleteReqVO deleteReqVO = new CmsExamDeleteReqVO()
-                .setIds(updateReqVO.getIds())
-                .setSiteId(updateReqVO.getSiteId());
-        deleteContent(deleteReqVO);
-    }
+        // 1.5 遍历题型分布
+        int order = 1;
+        for (PaperTypeDistributionDTO property : reqVO.getQuestionInfo()) {
+            Integer type = property.getType();
+            Integer count = property.getCount();
+            req.setType(type).setAmount(count).setRandom(true);
+            Map<Long, List<CmsQuestionDO>> questionsMap = questionService.selectQuestions(req);
+            if (questionsMap.isEmpty()) {
+                continue;
+            }
+            for (Map.Entry<Long, List<CmsQuestionDO>> entry1 : questionsMap.entrySet()) {
+                List<CmsQuestionDO> questions = entry1.getValue();
+                if (questions.isEmpty()) {
+                    continue;
+                }
 
-    @Override
-    public void updateDuplicationStatus(List<Long> ids) {
-        cmsExamMapper.updateDuplicationStatus(ids, 1);
-    }
-
-
-    private boolean isCompositeToComposite(CmsExamDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
-        return contentDO.getPattern() == 8 && updateReqVO.getType() == 8;
-    }
-
-    private boolean isCompositeToNonComposite(CmsExamDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
-        return contentDO.getPattern() == 8 && updateReqVO.getType() != 8;
-    }
-
-    private boolean isNonCompositeToComposite(CmsExamDO contentDO, CmsQuestionSaveReqVO updateReqVO) {
-        return contentDO.getPattern() != 8 && updateReqVO.getType() == 8;
-    }
-
-    private void handleCompositeToComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
-        List<CmsQuestionSaveReqVO.SubQuestion> list = updateReqVO.getQuestionList();
-        for (CmsQuestionSaveReqVO.SubQuestion question : list) {
-            CmsExamDO content = buildContent(updateReqVO, question);
-            cmsExamMapper.updateContent(content, "exam", jdbcTemplate);
-            updateClassifications(updateReqVO);
-        }
-    }
-
-    private void handleCompositeToNonComposite(CmsQuestionSaveReqVO updateReqVO, List<Long> ids) throws IllegalAccessException {
-        deleteRemainingSubQuestions(updateReqVO, ids);
-        CmsExamDO updateObj = BeanUtils.toBean(updateReqVO, CmsExamDO.class);
-        String text = updateReqVO.getContent() + " " + updateReqVO.getOptions();
-        updateObj.setFingerprint(CmsCommonUtils.getFingerprint(text));
-        updateObj.setUpdater(getUserId());
-        cmsExamMapper.updateContent(updateObj, "exam", jdbcTemplate);
-        updateClassifications(updateReqVO);
-    }
-
-    private void handleNonCompositeToComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
-        long parentId = new hyId_().getId();
-        List<CmsQuestionSaveReqVO.SubQuestion> updateList = updateReqVO.getQuestionList();
-        for (CmsQuestionSaveReqVO.SubQuestion question : updateList) {
-            CmsExamDO content = buildContent(updateReqVO, question);
-            content.setParentId(parentId);
-
-            if (question.getId() != null && question.getId().equals(updateReqVO.getId())) {
-                cmsExamMapper.updateContent(content, "exam", jdbcTemplate);
-                updateClassifications(updateReqVO);
-            } else {
-                Long id = insertContent(content, "exam");
-                insertClassifications(updateReqVO.getClassifications(), id, getTenantId());
+                AppExamPaperRespVO.QuestionDTO questionDTO = BeanUtils.toBean(questions.get(0), AppExamPaperRespVO.QuestionDTO.class);
+                questionDTO.setQuestionList(BeanUtils.toBean(questions, AppQuestionVO.class));
+                questionDTO.setScore(property.getScore());
+                questionDTO.setSort(order++);
+                selectedQuestions.add(questionDTO);
             }
         }
-    }
 
-    private void handleNonCompositeToNonComposite(CmsQuestionSaveReqVO updateReqVO) throws IllegalAccessException {
-        CmsExamDO updateObj = BeanUtils.toBean(updateReqVO, CmsExamDO.class);
-        String text = updateReqVO.getContent() + " " + updateReqVO.getOptions();
-        updateObj.setFingerprint(CmsCommonUtils.getFingerprint(text));
-        updateObj.setUpdater(getUserId());
-        cmsExamMapper.updateContent(updateObj, "exam", jdbcTemplate);
-        updateClassifications(updateReqVO);
-    }
+        // 2. 保存试卷
+        CmsExamPaperDO paper = new CmsExamPaperDO();
+        paper.setTitle(reqVO.getTitle());
+        paper.setDurationMinutes(reqVO.getDurationMinutes());
+        paper.setTotalScore(reqVO.getTotalScore());
+        paper.setPassScore(reqVO.getPassScore());
+        paper.setTotalQuestions(selectedQuestions.size());
+        paper.setTypeDistribution(reqVO.getQuestionInfo());
+        paper.setUserId(reqVO.getUserId());
+        paper.setType(CmsExamPaperTypeEnum.PRACTICE.getCode());
+        examPaperMapper.insert(paper);
 
-    private CmsExamDO buildContent(CmsQuestionSaveReqVO reqVO, CmsQuestionSaveReqVO.SubQuestion question) throws IllegalAccessException {
-        CmsExamDO content = BeanUtils.toBean(question, CmsExamDO.class);
-        content.setSiteId(reqVO.getSiteId());
-        content.setPattern(reqVO.getType());
-        content.setQuestionType(reqVO.getSourceType());
-        content.setParentQuestion(reqVO.getParentQuestion());
-        content.setDifficulty(reqVO.getDifficulty());
-        content.setQuestionYear(reqVO.getQuestionYear());
-        populateCommonFields(content, reqVO.getClassifications());
-        String text = reqVO.getContent() + " " + reqVO.getOptions();
-        content.setFingerprint(CmsCommonUtils.getFingerprint(text));
-        return content;
-    }
-
-
-
-    private void deleteRemainingSubQuestions(CmsQuestionSaveReqVO updateReqVO, List<Long> ids) {
-        List<Long> delIds = new ArrayList<>();
-        for (Long id : ids) {
-            if (!Objects.equals(id, updateReqVO.getId())) {
-                delIds.add(id);
-            }
+        // 3. 保存试卷题目
+        List<CmsExamPaperQuestionDO> paperQuestions = new ArrayList<>();
+        for (AppExamPaperRespVO.QuestionDTO q : selectedQuestions) {
+            CmsExamPaperQuestionDO pq = new CmsExamPaperQuestionDO();
+            pq.setPaperId(paper.getId());
+            pq.setQuestionId(q.getContentId());
+            pq.setQuestionType(q.getType());
+            pq.setScore(q.getScore());
+            pq.setSort(q.getSort());
+            paperQuestions.add(pq);
         }
-        deleteContent(new CmsExamDeleteReqVO()
-                .setIds(delIds)
-                .setSiteId(updateReqVO.getSiteId()));
+        examPaperQuestionMapper.insertBatch(paperQuestions);
+
+        // 4. 返回
+        AppExamPaperRespVO respVO = new AppExamPaperRespVO();
+        respVO.setPaperId(paper.getId());
+        respVO.setTitle(paper.getTitle());
+        respVO.setTotalScore(paper.getTotalScore());
+        respVO.setDurationMinutes(paper.getDurationMinutes());
+        respVO.setQuestions(selectedQuestions);
+        return respVO;
     }
 
-    private void updateClassifications(CmsQuestionSaveReqVO updateReqVO) {
-        //清空原有标签
-        cmsContentAssignMapper.delete(CmsContentAssignDO::getInfoId, updateReqVO.getId());
-        //更新标签
-        insertClassifications(updateReqVO.getClassifications(), updateReqVO.getId(), getTenantId());
+    private AppExamPaperRespVO getPaperById(Long paperId) {
+        CmsExamPaperDO paper = examPaperMapper.selectById(paperId);
+        if (paper == null) {
+            throw exception(EXAM_PAPER_NOT_EXISTS);
+        }
+        List<AppQuestionVO> flatList = examPaperQuestionMapper.selectQuestionsByPaperId(paperId);
+
+        Map<Long, List<AppQuestionVO>> questionMap = flatList.stream()
+                .collect(Collectors.groupingBy(
+                        AppQuestionVO::getContentId,
+                        LinkedHashMap::new,
+                        Collectors.toList()
+                ));
+        List<AppExamPaperRespVO.QuestionDTO> questions = questionMap.values().stream()
+                .map(list -> {
+                    // list 里第一个是父题
+                    AppExamPaperRespVO.QuestionDTO parent = BeanUtils.toBean(list.get(0), AppExamPaperRespVO.QuestionDTO.class);
+                    parent.setQuestionList(list);
+                    return parent;
+                })
+                .toList();
+
+        // 4. 返回
+        AppExamPaperRespVO respVO = new AppExamPaperRespVO();
+        respVO.setPaperId(paper.getId());
+        respVO.setTitle(paper.getTitle());
+        respVO.setTotalScore(paper.getTotalScore());
+        respVO.setDurationMinutes(paper.getDurationMinutes());
+        respVO.setQuestions(questions);
+        return respVO;
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public AppPaperSubmitRespVO submitExamPaper(AppSubmitPaperReqVO reqVO) {
+        // 0. 基础校验
+        if (reqVO.getAnswers() == null || reqVO.getAnswers().isEmpty()) {
+            return new AppPaperSubmitRespVO().setStatus("FAILED");
+        }
+        CmsExamPaperDO paper = examPaperMapper.selectById(reqVO.getPaperId());
+        if (paper == null) {
+            throw exception(EXAM_PAPER_NOT_EXISTS);
+        }
+
+        // 查询题目，构建 Map 提升判题效率
+        Set<Long> questionIds = reqVO.getAnswers().stream()
+                .map(AppSubmitPaperReqVO.AnswerDTO::getQuestionId)
+                .collect(Collectors.toSet());
+
+        List<CmsQuestionDO> questions = questionService.getQuestionListByQuery(
+                new LambdaQueryWrapperX<CmsQuestionDO>().in(CmsQuestionDO::getId, questionIds)
+        );
+
+        Map<Long, CmsQuestionDO> questionMap = questions.stream()
+                .collect(Collectors.toMap(CmsQuestionDO::getId, q -> q));
+
+        Map<Long, List<CmsQuestionDO>> contentMap = questions.stream()
+                .collect(Collectors.groupingBy(CmsQuestionDO::getContentId));
+
+        // 2. 构建用户答案 + 判分
+        List<MemberPaperAnswerDO> answers = reqVO.getAnswers().stream()
+                .map(answer -> {
+                    CmsQuestionDO q = questionMap.get(answer.getQuestionId());
+                    if (q == null) {
+                        throw exception(EXAM_QUESTION_NOT_EXISTS);
+                    }
+                    boolean isCorrect = false;
+                    BigDecimal score = BigDecimal.ZERO;
+                    if (Arrays.asList(0, 1, 2, 3, 4).contains(q.getType())) {
+                        isCorrect = q.getAnswer().equals(answer.getAnswer());
+                        score = isCorrect ? answer.getScore() : BigDecimal.ZERO;
+                    } else if (q.getType() == 8 && Arrays.asList(0, 1, 2, 3, 4).contains(q.getParentSonType())) {
+                        List<CmsQuestionDO> childQuestions = contentMap.getOrDefault(q.getContentId(), List.of());
+                        isCorrect = q.getAnswer().equals(answer.getAnswer());
+                        score = isCorrect
+                                ? answer.getScore().divide(BigDecimal.valueOf(childQuestions.size()), 2, RoundingMode.HALF_UP)
+                                : BigDecimal.ZERO;
+                    }
+
+
+                    return new MemberPaperAnswerDO()
+                            .setUserId(reqVO.getUserId())
+                            .setPaperId(reqVO.getPaperId())
+                            .setQuestionId(answer.getQuestionId())
+                            .setQuestionType(q.getType())
+                            .setUserAnswer(answer.getAnswer())
+                            .setIsCorrect(isCorrect ? 1 : 0)
+                            .setScore(score)
+                            .setSpendTime(answer.getSpendTime());
+
+                }).toList();
+
+        // 3. 批量写入答案
+        memberPaperAnswerMapper.insertBatch(answers);
+
+        // 4. 计算总分 & 正确率等
+        BigDecimal totalScore = answers.stream()
+                .map(MemberPaperAnswerDO::getScore)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 创建用户答卷记录
+        MemberPaperDO userExam = new MemberPaperDO();
+        userExam.setUserId(reqVO.getUserId());
+        userExam.setPaperId(reqVO.getPaperId());
+        userExam.setStartTime(reqVO.getStartTime());
+        userExam.setSubmitTime(reqVO.getSubmitTime());
+        userExam.setStatus(CmsExamPaperStatusEnum.SUBMITTED.getStatus());
+        userExam.setScore(totalScore);
+        memberPaperMapper.insert(userExam);
+
+        return new AppPaperSubmitRespVO()
+                .setPaperId(paper.getId())
+                .setUserPaperId(userExam.getId())
+                .setStatus("SUCCESS");
+
+    }
+
+    @Override
+    public AppPaperReportRespVO generatePaperReport(AppGenerateReportReqVO reqVO) {
+        CmsExamPaperDO paper = examPaperMapper.selectById(reqVO.getPaperId());
+        if (paper == null) {
+            throw exception(EXAM_PAPER_NOT_EXISTS);
+        }
+        MemberPaperDO userExam = memberPaperMapper.selectById(reqVO.getMemberPaperId());
+        if (userExam == null) {
+            throw exception(PAPER_NOT_EXISTS);
+        }
+        List<MemberPaperAnswerDO> answers = memberPaperAnswerMapper.selectList(
+                new LambdaQueryWrapperX<MemberPaperAnswerDO>()
+                        .eq(MemberPaperAnswerDO::getPaperId, reqVO.getPaperId())
+                        .eq(MemberPaperAnswerDO::getUserId, reqVO.getUserId()));
+
+        long answerCount = answers.size();
+        long incorrectAmount = answers.stream().filter(a -> a.getIsCorrect() == 0).count();
+        BigDecimal accuracy = answerCount > 0
+                ? BigDecimal.valueOf(answerCount - incorrectAmount).divide(BigDecimal.valueOf(answerCount), 2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+
+        // 5. 构建题型分布
+        Map<Integer, List<MemberPaperAnswerDO>> typeGroup = answers.stream()
+                .collect(Collectors.groupingBy(MemberPaperAnswerDO::getQuestionType));
+
+        List<AppPaperReportRespVO.Distribution> distributions = new ArrayList<>();
+        for (PaperTypeDistributionDTO distribution : paper.getTypeDistribution()) {
+            Integer type = distribution.getType();
+            AppPaperReportRespVO.Distribution vo = BeanUtils.toBean(distribution, AppPaperReportRespVO.Distribution.class);
+
+            List<MemberPaperAnswerDO> list = typeGroup.get(type);
+
+            if(list == null){
+                vo.setAccuracy(BigDecimal.ZERO)
+                        .setTime(0)
+                        .setObtainScore(BigDecimal.ZERO);
+            }else{
+                BigDecimal scoreSum = list.stream().map(MemberPaperAnswerDO::getScore).reduce(BigDecimal.ZERO, BigDecimal::add);
+                long correctCount = list.stream().filter(a -> a.getIsCorrect() == 1).count();
+                BigDecimal typeAccuracy = BigDecimal.valueOf(correctCount).divide(BigDecimal.valueOf(list.size()), 2, RoundingMode.HALF_UP);
+                int spendTime = list.stream().mapToInt(a -> Optional.ofNullable(a.getSpendTime()).orElse(0)).sum();
+
+                vo.setAccuracy(typeAccuracy)
+                        .setTime(spendTime)
+                        .setObtainScore(scoreSum);
+            }
+            distributions.add(vo);
+        }
+
+        // TODO: 平均分、相较分、排名需要结合全量统计数据
+
+
+        // 3. 返回 respVO
+        return new AppPaperReportRespVO()
+                .setUserPaperId(userExam.getId())
+                .setPaperId(userExam.getPaperId())
+                .setPaperTitle(paper.getTitle())
+                .setScore(userExam.getScore())
+                .setStartTime(userExam.getStartTime())
+                .setTotalScore(paper.getTotalScore())
+                .setSpendTime(LocalDateTimeUtils.getDurationInMilliseconds(userExam.getStartTime(), userExam.getSubmitTime()))
+                .setCompletionRate(BigDecimal.valueOf(answerCount).divide(BigDecimal.valueOf(paper.getTotalQuestions()), 2, RoundingMode.HALF_UP))
+                .setDistribution(distributions)
+                .setAccuracy(accuracy)
+                .setTotalAmount(paper.getTotalQuestions())
+                .setIncorrectAmount((int) incorrectAmount)
+                .setStatus("SUCCESS");
+    }
+
+
+// ===================================================================================================
 
 
     @Override
@@ -265,63 +339,11 @@ public class CmsExamServiceImpl implements CmsExamService {
         }
     }
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteRecycleContent(CmsExamDeleteReqVO deleteReqVO) {
-        for (Long id : deleteReqVO.getIds()) {
-            // 校验存在
-            validateInfoNewsSoftPublishExists(id, "exam");
-            // 删除
-            cmsExamMapper.deleteRecycleContent(id, "exam");
-            //清空相关标签
-            cmsContentAssignMapper.delete(CmsContentAssignDO::getInfoId, id);
-        }
-    }
-
     private void validateInfoNewsSoftPublishExists(Long id, String tableName) {
         if (cmsExamMapper.getContentDetail(id, tableName) == null) {
             throw exception(CONTENT_NOT_EXISTS);
         }
     }
-
-    @Override
-    public CmsExamDO getContentDetail(Long id, String tableName) {
-        return cmsExamMapper.getContentDetail(id, tableName);
-    }
-
-    @Override
-    public PageResult<CmsExamDO> getContentPage(CmsExamPageReqVO pageReqVO) {
-        String tableName = "cms_info_exam";
-        Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
-        List<CmsExamDO> records = cmsExamMapper.selectByCateId(pageReqVO, tableName, offset);
-        long total = cmsExamMapper.selectTotalCountByCateId(pageReqVO, tableName);
-        return new PageResult<>(records, total);
-    }
-
-
-
-
-    @Override
-    public PageResult<CmsExamDO> getRecycleContent(CmsExamPageReqVO pageReqVO) {
-        String tableName = "cms_info_exam";
-        Integer offset = (pageReqVO.getPageNo() - 1) * pageReqVO.getPageSize();
-        List<CmsExamDO> records = cmsExamMapper.selectRecycleContent(pageReqVO, tableName, offset);
-        long total = cmsExamMapper.selectTotalCountRecycle(pageReqVO, tableName);
-        return new PageResult<>(records, total);
-        //return cmsContentMapper.selectRecycleContent(pageReqVO);
-    }
-
-    @Override
-    public void restoreContent(CmsExamDeleteReqVO updateReqVO) {
-        for (Long id : updateReqVO.getIds()) {
-            // 校验存在
-            validateInfoNewsSoftPublishExists(id, "exam");
-            // 还原
-            Long userId = WebFrameworkUtils.getLoginUserId();
-            cmsExamMapper.restoreContent(id, "exam", userId);
-        }
-    }
-
 
     @Override
     public List<CmsClassificationsRespVO> getClassifications(Long id, String tName, Long siteId) {
@@ -345,119 +367,12 @@ public class CmsExamServiceImpl implements CmsExamService {
         }).collect(Collectors.toList());
     }
 
-    @Override
-    public void insertClassifications(List<CmsClassificationsReqVO> classifications, Long id, Long tenantId) {
-        //空列表检查
-        if (CollectionUtils.isEmpty(classifications)) {
-            return;
-        }
-
-        Set<CmsContentAssignDO> assignList = new HashSet<>();
-        //检查科目是否为公共科目
-        for (CmsClassificationsReqVO vo : classifications) {
-            //如果SubjectId不为空则检查是否为公共科目
-            if (IdUtils.validate(vo.getSubjectId())) {
-                CmsSubjectDO subjects = cmsSubjectService.getSubjects(vo.getSubjectId());
-                List<CmsColumnDO> list = cmsColumnService.selectListByQuery(
-                        new LambdaQueryWrapperX<CmsColumnDO>()
-                                .in(CmsColumnDO::getSiteId, subjects.getCategoryIds())
-                );
-
-                if (CollUtil.isNotEmpty(list)) {
-                    for (CmsColumnDO item : list) {
-                        CmsContentAssignDO assignDO = createAssignDO(vo, id, tenantId);
-                        assignDO.setCategoryId(item.getId());
-                        assignDO.setCategoryName(item.getName());
-                        assignList.add(assignDO);
-                    }
-                }
-            } else {
-                CmsContentAssignDO assignDO = createAssignDO(vo, id, tenantId);
-                assignList.add(assignDO);
-            }
-        }
-        //批量插入
-        cmsContentAssignMapper.insertBatch(assignList);
-    }
-
-    private CmsContentAssignDO createAssignDO(CmsClassificationsReqVO vo, Long infoId, Long tenantId) {
-        CmsContentAssignDO assignDO = BeanUtils.toBean(vo, CmsContentAssignDO.class);
-        assignDO.setInfoId(infoId);
-        assignDO.setTenantId(tenantId);
-        return assignDO;
-    }
-
-    @Override
-    public List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO) {
-        return switch (reqVO.getStatus()) {
-            case 11 -> cmsExamMapper.selectAnsweredQuestions(reqVO);
-            case 12 -> cmsExamMapper.selectUnansweredQuestions(reqVO);
-            case 13 -> cmsExamMapper.selectWrongAnsweredQuestions(reqVO);
-            default -> cmsExamMapper.selectQuestions(reqVO);
-        };
-    }
-
-    @Override
-    public List<AppCmsQuestionRespVO> getWrongQuestionList(AppCmsQuestionReqVO reqVO) {
-        return cmsExamMapper.selectWrongAnsweredQuestions(reqVO);
-    }
-
-    @Override
-    public List<AppCmsQuestionRespVO> getDayQuestionList(AppCmsQuestionReqVO reqVO) {
-        String key = RedisKeyConstants.EXERCISE_DAY + reqVO.getSubjectId().toString();
-        // 尝试从缓存中获取数据
-        List<String> cachedList = cmsCacheService.getList(key);
-        // 如果缓存为空，从数据库中获取数据
-        if (CollectionUtils.isEmpty(cachedList)) {
-            List<AppCmsQuestionRespVO> respVO = cmsExamMapper.getDayQuestionList(reqVO);
-            List<Object> objectList = respVO.stream()
-                    .map(vo -> (Object) vo)
-                    .collect(Collectors.toList());
-            long expireTime = calculateExpireTimeAt4AM();
-            cmsCacheService.setList(key, objectList, expireTime);
-            // 直接返回从数据库获取的结果
-            return respVO;
-        }
-        // 如果缓存不为空，将缓存数据反序列化并返回
-        List<AppCmsQuestionRespVO> respVO = new ArrayList<>();
-        cachedList.forEach(s -> {
-            AppCmsQuestionRespVO vo = JSON.parseObject(s, AppCmsQuestionRespVO.class);
-            respVO.add(vo);
-        });
-        return respVO;
-    }
-
-    @Override
-    public List<Integer> getQuestionType(AppCmsQuestionReqVO reqVO) {
-        return cmsExamMapper.selectListForType(reqVO);
-    }
-
-    @Override
-    public CmsExamContentRespVO getQuestionBatch(CmsExamDO contentDO) {
-        CmsExamContentRespVO respVO = BeanUtils.toBean(contentDO, CmsExamContentRespVO.class);
-        List<CmsExamContentRespVO> questionList = cmsExamMapper.selectListByParentId(contentDO.getParentId());
-        respVO.setQuestionList(questionList);
-        return respVO;
-    }
-
-
-    private boolean hasSubject(List<CmsClassificationsReqVO> classifications) {
-        return classifications.stream().anyMatch(vo -> vo.getSubjectId() != null && vo.getSubjectId() > 0);
-    }
 
     private void addValueIfPositive(Long id, String prefix, String name, List<String> value) {
         if (id > 0) {
             value.add(prefix + ":" + id + ":" + name);
         }
     }
-
-    private long calculateExpireTimeAt4AM() {
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime next4AM = now.plusDays(1).withHour(4).withMinute(0).withSecond(0).withNano(0);
-
-        return Duration.between(now, next4AM).getSeconds();
-    }
-
 
     @Override
     public List<CmsExamDO> selectQuestionsByPage(int offset, int pageSize) {
@@ -472,266 +387,6 @@ public class CmsExamServiceImpl implements CmsExamService {
     @Override
     public void updateFingerprint(Long id, Long fingerprint) {
         cmsExamMapper.updateFingerprint(id, fingerprint);
-    }
-
-    @Override
-    public List<CmsExamDO> getQuestionByIds(List<Long> ids, String tableName) {
-        return cmsExamMapper.getContentDetailByIds(ids, tableName);
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void checkTags() {
-
-        //转换父级ID
-        ExecutorService executor = Executors.newFixedThreadPool(10);
-        try {
-            // 2.先处理复合题：先查询所有带 parentId 的数据，再按 parentId 分组
-            List<CmsExamDO> listWithParentId = cmsExamMapper.selectListWithParentId();
-            Map<Long, List<CmsExamDO>> groupedList = listWithParentId.stream()
-                    .collect(Collectors.groupingBy(CmsExamDO::getParentId));
-
-            hyId_ snowflake = new hyId_();
-
-            // 将复合题处理任务组装为 Callable 任务列表
-            List<Callable<Void>> compoundTasks = new ArrayList<>();
-            groupedList.forEach((parentId, groupList) -> {
-                if (groupList.size() > 1) { // 只有同一 parentId 下存在多条记录时，才视为复合题
-                    Long pid = snowflake.getId();
-                    for (CmsExamDO uncheckedDO : groupList) {
-                        compoundTasks.add(() -> {
-                            // 更新复合题的 pid
-                            cmsExamMapper.updateParentId(uncheckedDO.getId(),pid);
-                            log.info("处理复合题：{} -> {} -> {}", parentId, uncheckedDO.getId(), pid);
-                            return null;
-                        });
-                    }
-                }
-            });
-            // 并发执行所有复合题任务
-            List<Future<Void>> compoundFutures = null;
-            try {
-                compoundFutures = executor.invokeAll(compoundTasks);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-            // 等待所有复合题任务执行完成
-            for (Future<Void> future : compoundFutures) {
-                try {
-                    future.get();
-                } catch (InterruptedException | ExecutionException e) {
-                    throw new RuntimeException("处理复合题时出错", e);
-                }
-            }
-        }finally {
-            // 5. 关闭线程池，释放资源
-            executor.shutdown(); // 关闭线程池
-            try {
-                if (!executor.awaitTermination(60, TimeUnit.SECONDS)) {
-                    executor.shutdownNow();
-                }
-            } catch (InterruptedException e) {
-                executor.shutdownNow();
-                Thread.currentThread().interrupt();
-            }
-        }
-
-        //// ================== 更新分配表中的科目章节小节名 ===============
-        //List<CmsQuestionAssignDO> list = cmscmsContentAssignMapper.selectList();
-        //System.out.println("总计数量: " + list.size());
-        //// 提取 Set<Long> subjectIds
-        //Set<Long> subjectIds = list.stream()
-        //        .map(CmsQuestionAssignDO::getSubjectId)
-        //        .filter(Objects::nonNull)
-        //        .collect(Collectors.toSet());
-        //
-        //// 提取 Set<Long> chapterIds
-        //Set<Long> chapterIds = list.stream()
-        //        .map(CmsQuestionAssignDO::getChapterId)
-        //        .filter(Objects::nonNull)
-        //        .collect(Collectors.toSet());
-        //
-        //// 提取 Set<Long> sectionIds
-        //Set<Long> sectionIds = list.stream()
-        //        .map(CmsQuestionAssignDO::getSectionId)
-        //        .filter(Objects::nonNull)
-        //        .collect(Collectors.toSet());
-        //
-        //
-        //long n0 = subjectIds.size();
-        //long n1 = chapterIds.size();
-        //long n2 = sectionIds.size();
-        //System.out.println("subjectIds: " + n0);
-        //System.out.println("chapterIds: " + n1);
-        //System.out.println("sectionIds: " + n2);
-        //
-        //
-        ////遍历更新
-        //for (Long id : subjectIds) {
-        //    CmsSubjectDO subject = cmsSubjectService.getSubjects(id);
-        //    if (subject != null) {
-        //            LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
-        //            updateWrapper.eq(CmsQuestionAssignDO::getSubjectId, id)
-        //                    .set(CmsQuestionAssignDO::getSubjectName, subject.getName());
-        //            cmscmsContentAssignMapper.update(null, updateWrapper);
-        //    }
-        //}
-        //
-        //System.out.println("科目更新完毕");
-        //
-        //for (Long id : chapterIds) {
-        //    CmsChapterDO chapter = cmsChapterMapper.selectById(id);
-        //    if (chapter != null) {
-        //        LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
-        //        updateWrapper.eq(CmsQuestionAssignDO::getChapterId, id)
-        //                .set(CmsQuestionAssignDO::getChapterName, chapter.getName());
-        //        cmscmsContentAssignMapper.update(null, updateWrapper);
-        //    }
-        //}
-        //
-        //System.out.println("章节更新完毕");
-        //
-        //for (Long id : sectionIds) {
-        //    CmsSectionDO section = cmsSectionMapper.selectById(id);
-        //    if (section != null) {
-        //        LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
-        //        updateWrapper.eq(CmsQuestionAssignDO::getSectionId, id)
-        //                .set(CmsQuestionAssignDO::getSectionName, section.getName());
-        //        cmscmsContentAssignMapper.update(null, updateWrapper);
-        //    }
-        //}
-        //
-        //System.out.println("小节更新完毕");
-
-
-        // ==================  检查分配表中的科目章节小节是否有不存在而未删除的情况 ===============
-        //Set<Long> idsSection = cmsContentMapper.getSectionIds();
-        //long n0 = idsSection.size();
-        //System.out.println("总小节数量：" + n0);
-        //List<Long> missingSection = new ArrayList<>();
-        //
-        //// 遍历 1 到 1700，查找缺失的数值
-        //for (long i = 1; i <= 4960; i++) {
-        //    if (!idsSection.contains(i)) {
-        //        missingSection.add(i);
-        //    }
-        //}
-        //String result0 = missingSection.stream()
-        //        .map(String::valueOf)                // 将 Long 转换为 String
-        //        .collect(Collectors.joining(","));
-        //System.out.println("缺失的小节数量：" + missingSection.size());
-        //System.out.println("缺失的小节：" + result0);
-        //
-        ////    查询
-        //List<CmsQuestionAssignDO> infoByIdsSection = cmscmsContentAssignMapper.getInfoByIds(null, null, missingSection, null);
-        //System.out.println("缺失小节的文档数量：" + infoByIdsSection.size());
-        //
-        //
-        //for (CmsQuestionAssignDO info : infoByIdsSection) {
-        //    LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
-        //    updateWrapper.eq(CmsQuestionAssignDO::getInfoId, info.getInfoId())
-        //            .set(CmsQuestionAssignDO::getSectionId, 0L)
-        //            .set(CmsQuestionAssignDO::getSectionName, "");
-        //    cmscmsContentAssignMapper.update(null, updateWrapper);
-        //}
-
-        //Set<Long> idsChapter = cmsContentMapper.getChapterIds();
-        //long n1 = idsChapter.size();
-        //System.out.println("总章节数量：" + n1);
-        //List<Long> missingChapter = new ArrayList<>();
-        //
-        //// 遍历 1 到 1700，查找缺失的数值
-        //for (long i = 1; i <= 1670; i++) {
-        //    if (!idsChapter.contains(i)) {
-        //        missingChapter.add(i);
-        //    }
-        //}
-        //String result = missingChapter.stream()
-        //        .map(String::valueOf)                // 将 Long 转换为 String
-        //        .collect(Collectors.joining(","));
-        //System.out.println("缺失的章节数量：" + missingChapter.size());
-        //System.out.println("缺失的章节：" + result);
-        //
-        ////    查询
-        //List<CmsQuestionAssignDO> infoByIdsChapter = cmscmsContentAssignMapper.getInfoByIds(null, missingChapter, null, null);
-        //System.out.println("缺失章节的文档数量：" + infoByIdsChapter.size());
-
-        //for (CmsQuestionAssignDO info : infoByIdsChapter) {
-        //    LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
-        //    updateWrapper.eq(CmsQuestionAssignDO::getInfoId, info.getInfoId())
-        //            .set(CmsQuestionAssignDO::getChapterId, 0L)
-        //            .set(CmsQuestionAssignDO::getChapterName, "")
-        //            .set(CmsQuestionAssignDO::getSectionId, 0L)
-        //            .set(CmsQuestionAssignDO::getSectionName, "");
-        //    cmscmsContentAssignMapper.update(null, updateWrapper);
-        //}
-
-
-        //Set<Long> idsSubject = cmsContentMapper.getSubjectIds();
-        //long n2 = idsSubject.size();
-        //System.out.println("总科目数量：" + n2);
-        //List<Long> missingSubject = new ArrayList<>();
-        //
-        //// 遍历 1 到 1700，查找缺失的数值
-        //for (long i = 1; i <= 400; i++) {
-        //    if (!idsSubject.contains(i)) {
-        //        missingSubject.add(i);
-        //    }
-        //}
-        //String result2 = missingSubject.stream()
-        //        .map(String::valueOf)                // 将 Long 转换为 String
-        //        .collect(Collectors.joining(","));
-        //System.out.println("缺失的科目数量：" + missingSubject.size());
-        //System.out.println("缺失的科目：" + result2);
-        //
-        ////    查询
-        //List<CmsQuestionAssignDO> infoByIdsSubject = cmscmsContentAssignMapper.getInfoByIds(missingSubject, null, null, null);
-        //System.out.println("缺失科目的文档数量：" + infoByIdsSubject.size());
-        //System.out.println("缺失科目的文档最小ID：" + infoByIdsSubject.get(0).getInfoId());
-        //System.out.println("缺失科目的文档最大ID：" + infoByIdsSubject.getLast().getInfoId());
-
-        //List<Long> infoIds = new ArrayList<>();
-        //for (CmsQuestionAssignDO info : infoByIdsSubject) {
-        //    LambdaUpdateWrapper<CmsQuestionAssignDO> updateWrapper = new LambdaUpdateWrapper<>();
-        //    updateWrapper.eq(CmsQuestionAssignDO::getInfoId, info.getInfoId())
-        //            .set(CmsQuestionAssignDO::getSubjectId, 0L)
-        //            .set(CmsQuestionAssignDO::getSubjectName, "")
-        //            .set(CmsQuestionAssignDO::getChapterId, 0L)
-        //            .set(CmsQuestionAssignDO::getChapterName, "")
-        //            .set(CmsQuestionAssignDO::getSectionId, 0L)
-        //            .set(CmsQuestionAssignDO::getSectionName, "");
-        //    cmscmsContentAssignMapper.update(null, updateWrapper);
-        //    infoIds.add(info.getInfoId());
-        //}
-        //cmsContentMapper.updateSubjectedStatus(infoIds, 0);
-
-        //Set<Long> idsInfo = cmsContentMapper.getInfoIds();
-        //long n3 = idsInfo.size();
-        //System.out.println("总信息数量：" + n3);
-        //List<Long> missingInfo = new ArrayList<>();
-        //
-        //for (long i = 1; i <= 190000; i++) {
-        //    if (!idsInfo.contains(i)) {
-        //        missingInfo.add(i);
-        //    }
-        //}
-        //String result3 = missingSubject.stream()
-        //        .map(String::valueOf)                // 将 Long 转换为 String
-        //        .collect(Collectors.joining(","));
-        //System.out.println("缺失的信息数量：" + missingInfo.size());
-        //System.out.println("缺失的信息ID：" + result3);
-        //
-        //List<CmsQuestionAssignDO> infoByIdsInfo= cmscmsContentAssignMapper.getInfoByIds(null,null,null, missingInfo);
-        //System.out.println("缺失信息的文档数量：" + infoByIdsInfo.size());
-        // //删除信息
-        //for (CmsQuestionAssignDO infoB : infoByIdsInfo ){
-        //    cmscmsContentAssignMapper.delete(CmsQuestionAssignDO::getInfoId, infoB.getInfoId());
-        //}
-        //
-        //List<CmsQuestionAssignDO> infoByIdsInfo2= cmscmsContentAssignMapper.getInfoByIds(null,null,null, missingInfo);
-        //System.out.println("重新查询缺失信息的文档数量：" + infoByIdsInfo2.size());
-
-
     }
 
 

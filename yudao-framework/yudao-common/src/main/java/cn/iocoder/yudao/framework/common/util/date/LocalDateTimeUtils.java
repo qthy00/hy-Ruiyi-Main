@@ -349,4 +349,15 @@ public class LocalDateTimeUtils {
     public static Long toEpochSecond(LocalDateTime sourceDateTime) {
         return TemporalAccessorUtil.toInstant(sourceDateTime).getEpochSecond();
     }
+
+    // 计算耗时毫秒数
+    public static long getDurationInMilliseconds(LocalDateTime startTime, LocalDateTime endTime) {
+        // 确保两个时间都不为null
+        if (startTime == null || endTime == null) {
+            throw new IllegalArgumentException(" startTime 和 endTime 不能为null");
+        }
+        // 计算两个时间点之间的持续时间，并转换为毫秒
+        Duration duration = Duration.between(startTime, endTime);
+        return duration.toMillis();
+    }
 }

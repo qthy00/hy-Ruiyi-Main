@@ -146,6 +146,9 @@ public class CmsToolsDO implements IBackupable<BCmsToolsDO> {
     @TableField(typeHandler = JacksonTypeHandler.class)
     private List<CmsToolsHistory> historyVersion;
 
+
+    private Long relationCategory;
+
     @Override
     public BCmsToolsDO toBackupEntity() {
         BCmsToolsDO backupEntity = new BCmsToolsDO();

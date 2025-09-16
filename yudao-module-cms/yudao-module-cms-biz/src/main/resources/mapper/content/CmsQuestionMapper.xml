@@ -72,4 +72,22 @@
         ORDER BY content_id DESC
     </select>
 
+    <select id="selectSectionsWithTotalByChapterIds"
+            resultType="cn.iocoder.yudao.module.cms.dal.dto.SectionWithTotalDTO">
+        SELECT
+        iea.chapter_id AS chapterId,
+        iea.section_id AS sectionId,
+        COUNT(*) AS sectionTotal
+        FROM cms_models_question q
+        JOIN cms_info_exam_assign iea
+        ON q.content_id = iea.info_id
+        <if test="chapterIds != null and chapterIds.size() > 0">
+            WHERE iea.chapter_id IN
+            <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+                #{chapterId}
+            </foreach>
+        </if>
+        GROUP BY iea.chapter_id, iea.section_id
+    </select>
+
 </mapper>

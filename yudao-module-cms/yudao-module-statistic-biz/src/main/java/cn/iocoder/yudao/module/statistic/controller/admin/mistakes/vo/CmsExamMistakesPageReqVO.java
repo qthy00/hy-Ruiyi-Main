@@ -1,10 +1,12 @@
 package cn.iocoder.yudao.module.statistic.controller.admin.mistakes.vo;
 
-import lombok.*;
-import java.util.*;
-import io.swagger.v3.oas.annotations.media.Schema;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
@@ -16,7 +18,7 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 public class CmsExamMistakesPageReqVO extends PageParam {
 
     @Schema(description = "用户唯一id", example = "1700")
-    private String uid;
+    private Long userId;
 
     @Schema(description = "错误的题目ID", example = "10742")
     private Long questionId;

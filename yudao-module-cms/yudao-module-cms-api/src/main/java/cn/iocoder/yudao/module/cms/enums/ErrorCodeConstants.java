@@ -222,4 +222,16 @@ public interface ErrorCodeConstants {
     // ========== 常见问题 1_030_019_000 ==========
     ErrorCode FAQ_NOT_EXISTS = new ErrorCode(1_030_019_001, "该常见问题记录不存在");
     ErrorCode CONTENT_DELETE_FAIL = new ErrorCode(1_030_019_002, "删除失败");
+
+
+    // ========== 题库试卷 1_030_020_000 ==========
+    ErrorCode EXAM_PAPER_QUESTION_NOT_EXISTS = new ErrorCode(1_030_020_001, "试卷题目关联不存在");
+    ErrorCode EXAM_PAPER_NOT_EXISTS = new ErrorCode(1_030_020_002, "试卷不存在");
+    ErrorCode EXAM_QUESTION_NOT_EXISTS = new ErrorCode(1_030_020_002, "题目不存在");
+
+
+
+
+
+
 }
