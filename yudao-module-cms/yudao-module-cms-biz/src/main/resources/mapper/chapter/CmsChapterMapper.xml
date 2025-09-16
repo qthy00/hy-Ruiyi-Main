@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper">
+
+
+    <select id="selectListWithTotalBySubjectId"
+            resultType="cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO">
+        SELECT
+            c.id,
+            c.name,
+            c.subject_id,
+            c.my_order,
+            c.create_time,
+            COALESCE(q_count.total, 0) AS total
+        FROM
+            cms_column_chapter c
+                LEFT JOIN (
+                SELECT
+                    iea.chapter_id,
+                    COUNT(*) AS total
+                FROM
+                    cms_info_exam_assign iea
+                GROUP BY
+                    iea.chapter_id
+            ) AS q_count ON c.id = q_count.chapter_id
+        WHERE
+            c.subject_id = #{subjectId} AND c.deleted = 0
+        ORDER BY
+            c.my_order ASC;
+    </select>
+</mapper>
