@@ -47,9 +47,6 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
     private CmsModelService cmsModelService;
 
     @Resource
-    private MetaFieldType metaFieldType;
-
-    @Resource
     private DatabaseApi databaseApi;
 
     @Resource
@@ -146,7 +143,7 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
     }
 
     private void checkFieldLimit(CmsModelFieldDO fieldDO, String fieldType, String[] usedFields) {
-        int fieldTypeLimit = metaFieldType.getFieldTypeLimit(fieldType);
+        int fieldTypeLimit = MetaFieldType.getFieldTypeLimit(fieldType);
         if(fieldTypeLimit < usedFields.length){
             throw exception(MODEL_FIELD_TYPE_LIMIT);
         }

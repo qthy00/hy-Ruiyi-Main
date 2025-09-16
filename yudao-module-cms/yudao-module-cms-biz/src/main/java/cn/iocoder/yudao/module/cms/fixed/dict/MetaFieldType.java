@@ -68,7 +68,10 @@ public class MetaFieldType extends FixedDictType {
      * @return
      */
     public static int getFieldTypeLimit(String fieldType) {
-        Optional<DictDataRespDTO> findFirst = dictDataApi.getDictDataList(TYPE, DictModuleEnum.CMS, getCurrentSite()).stream().filter(d -> d.getValue().equals(fieldType)).findFirst();
+        Optional<DictDataRespDTO> findFirst = dictDataApi.getDictDataList(TYPE, DictModuleEnum.CMS, getCurrentSite())
+                .stream()
+                .filter(d -> d.getValue().equals(fieldType))
+                .findFirst();
         return findFirst.map(sysDictData -> NumberUtils.toInt(sysDictData.getRemark())).orElse(0);
     }
 
