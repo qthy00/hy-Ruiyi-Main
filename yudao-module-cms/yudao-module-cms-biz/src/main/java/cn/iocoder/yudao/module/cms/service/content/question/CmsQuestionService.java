@@ -6,10 +6,12 @@ import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.service.HasDAO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppWrongQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
@@ -51,4 +53,10 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
     Map<Long, List<CmsQuestionDO>> selectQuestions(AppCmsQuestionReqVO reqVO);
 
     List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO);
+
+    List<AppWrongQuestionRespVO> getWrongQuestionList(AppCmsQuestionReqVO reqVO);
+
+    Long countQuestions(@Valid AppCmsQuestionReqVO reqVO);
+
+    CmsQuestionDO getQuestionById(Long id);
 }

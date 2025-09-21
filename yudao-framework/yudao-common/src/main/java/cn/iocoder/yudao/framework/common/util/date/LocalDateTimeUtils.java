@@ -50,6 +50,12 @@ public class LocalDateTimeUtils {
         }
     }
 
+    /** 工具方法：安全解析字符串为 LocalDateTime */
+    public static LocalDateTime parseDateTime(String time) {
+        return (time == null || time.isEmpty()) ? null : LocalDateTime.parse(time, DatePattern.NORM_DATETIME_FORMATTER);
+    }
+
+
     public static LocalDateTime addTime(Duration duration) {
         return LocalDateTime.now().plus(duration);
     }
@@ -359,5 +365,20 @@ public class LocalDateTimeUtils {
         // 计算两个时间点之间的持续时间，并转换为毫秒
         Duration duration = Duration.between(startTime, endTime);
         return duration.toMillis();
+    }
+
+
+    /** 工具方法：取最小时间（忽略 null） */
+    public static LocalDateTime min(LocalDateTime a, LocalDateTime b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return a.isBefore(b) ? a : b;
+    }
+
+    /** 工具方法：取最大时间（忽略 null） */
+    public static LocalDateTime max(LocalDateTime a, LocalDateTime b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return a.isAfter(b) ? a : b;
     }
 }

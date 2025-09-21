@@ -1,14 +1,19 @@
 package cn.iocoder.yudao.module.cms.member.listener;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentDeleteEvent;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentSaveEvent;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
+import cn.iocoder.yudao.module.cms.member.listener.event.QBankAddMistakeEvent;
 import cn.iocoder.yudao.module.cms.member.service.ContributeMemberStatData;
+import cn.iocoder.yudao.module.cms.member.service.qBank.record.QBankMemberRecordsService;
 import cn.iocoder.yudao.module.cms.service.ContentDynamicDataService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.member.listener.event.*;
+import cn.iocoder.yudao.module.member.listener.event.AfterMemberCancelFavoriteEvent;
+import cn.iocoder.yudao.module.member.listener.event.AfterMemberFavoriteEvent;
+import cn.iocoder.yudao.module.member.listener.event.BeforeMemberFavoriteEvent;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
@@ -28,6 +33,8 @@ public class MemberListener {
     private final ContentDynamicDataService contentDynamicDataService;
 
     private final MemberStatDataService memberStatDataService;
+
+    private final QBankMemberRecordsService qBankMemberRecordsService;
 
     @EventListener
     public void afterContentSaveEvent(AfterContentSaveEvent event) {
@@ -72,5 +79,13 @@ public class MemberListener {
             this.contentDynamicDataService.decreaseFavoriteCount(event.getMemberFavorites().getDataId());
         }
     }
+
+
+    @EventListener
+    public void processMistakeRecord(QBankAddMistakeEvent event) {
+        TenantContextHolder.setTenantId(event.getTenantId());
+        qBankMemberRecordsService.processMistakeRecord(event.getQuestion(), event.getUserId(), event.getTypeName());
+    }
+
 
 }

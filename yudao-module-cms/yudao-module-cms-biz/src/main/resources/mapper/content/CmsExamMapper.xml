@@ -277,21 +277,21 @@
     </sql>
 
 
-    <select id="selectQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionRespVO">
+    <select id="selectQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO">
         <include refid="baseSelectFieldsHeader"/>
         <include refid="baseSelectFieldsOptions"/>
         <include refid="baseSelectFieldsFooter"/>
     </select>
 
 
-    <select id="selectAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionRespVO">
+    <select id="selectAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO">
         <include refid="baseSelectFieldsHeader"/>
         JOIN member_exam_records m ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
         <include refid="baseSelectFieldsOptions"/>
         <include refid="baseSelectFieldsFooter"/>
     </select>
 
-    <select id="selectUnansweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionRespVO">
+    <select id="selectUnansweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO">
         <include refid="baseSelectFieldsHeader"/>
         LEFT JOIN member_exam_records m ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
         <include refid="baseSelectFieldsOptions"/>
@@ -300,7 +300,7 @@
     </select>
 
 
-    <select id="selectWrongAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionRespVO">
+    <select id="selectWrongAnsweredQuestions" resultType="cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO">
         <include refid="baseSelectFieldsHeader"/>
         JOIN member_exam_mistakes m ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
         <include refid="baseSelectFieldsOptions"/>
@@ -308,7 +308,7 @@
         <include refid="baseSelectFieldsFooter"/>
     </select>
 
-    <select id="getDayQuestionList" resultType="cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionRespVO">
+    <select id="getDayQuestionList" resultType="cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO">
         <include refid="baseSelectFieldsHeader"/>
         <include refid="baseSelectFieldsOptions"/>
         <include refid="baseSelectFieldsFooter"/>

@@ -4,7 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.paper.vo.CmsExamPaperQuestionPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppQuestionVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.QuestionWithAnswerVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.paper.CmsExamPaperQuestionDO;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import org.apache.ibatis.annotations.*;
@@ -31,7 +31,8 @@ public interface CmsExamPaperQuestionMapper extends BaseMapperX<CmsExamPaperQues
     }
 
 
-    @Select("SELECT q.id, q.content_id, q.type, q.content, q.options, q.parent_id, q.parent_son_type, q.parent_son_order, q.parent_question, epq.score, epq.sort " +
+    @Select("SELECT q.id, q.content_id, q.type, q.content, q.options, q.parent_id, q.parent_son_type, q.parent_son_order, " +
+            "q.parent_question, epq.score, epq.sort, q.analysis, q.answer, q.point  " +
             "FROM cms_info_exam_paper_question epq " +
             "JOIN cms_models_question q ON epq.question_id = q.content_id " +
             "WHERE epq.paper_id = #{paperId} " +
@@ -40,6 +41,9 @@ public interface CmsExamPaperQuestionMapper extends BaseMapperX<CmsExamPaperQues
             @Result(column = "options", property = "options",
                     typeHandler = JacksonTypeHandler.class) // 为options字段指定处理器
     })
-    List<AppQuestionVO> selectQuestionsByPaperId(@Param("paperId") Long paperId);
+    List<QuestionWithAnswerVO> selectQuestionsByPaperId(@Param("paperId") Long paperId);
+
+
+
 
 }

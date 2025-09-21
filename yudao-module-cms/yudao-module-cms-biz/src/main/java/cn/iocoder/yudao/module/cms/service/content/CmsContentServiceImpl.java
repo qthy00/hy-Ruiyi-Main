@@ -2,27 +2,26 @@ package cn.iocoder.yudao.module.cms.service.content;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
+import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
-import cn.iocoder.yudao.module.cms.utils.*;
-import cn.iocoder.yudao.module.member.utils.VoteCounter;
-import cn.iocoder.yudao.module.system.async.AsyncTask;
-import cn.iocoder.yudao.module.system.fixed.BackendContext;
-import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.publish.IContentPathRule;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
@@ -31,7 +30,15 @@ import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Conten
 import cn.iocoder.yudao.module.cms.service.property.impl.RepeatTitleCheckProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import cn.iocoder.yudao.module.cms.utils.ContentLogUtils;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import cn.iocoder.yudao.module.member.utils.VoteCounter;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
+import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
@@ -42,19 +49,12 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -292,6 +292,15 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public Long getContentCountByQuery(MPJLambdaWrapper<CmsContentDO> query) {
         return contentMapper.selectCount(query);
+    }
+
+    @Override
+    public CmsContentDO getContentByQuery(MPJLambdaWrapper<CmsContentDO> query) {
+        List<CmsContentDO> list = contentMapper.selectList(query);
+        if (list != null && !list.isEmpty()) {
+            return list.get(0);
+        }
+        return null;
     }
 
 

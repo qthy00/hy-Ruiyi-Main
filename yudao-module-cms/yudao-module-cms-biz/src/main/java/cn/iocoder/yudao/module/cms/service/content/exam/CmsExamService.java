@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.service.content.exam;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamDeleteReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.exam.vo.*;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 
 import java.util.List;
@@ -15,15 +15,6 @@ import java.util.List;
 public interface CmsExamService {
 
     AppExamPaperRespVO generateExamPaper(AppGenerateExamReqVO reqVO);
-
-    AppPaperSubmitRespVO submitExamPaper(AppSubmitPaperReqVO reqVO);
-
-    AppPaperReportRespVO generatePaperReport(AppGenerateReportReqVO reqVO);
-
-
-
-
-
 
 
     // ===============================================================================
@@ -50,7 +41,5 @@ public interface CmsExamService {
     void updateFingerprints(List<CmsExamDO> documents);
 
     void updateFingerprint(Long id, Long fingerprint);
-
-
 
 }

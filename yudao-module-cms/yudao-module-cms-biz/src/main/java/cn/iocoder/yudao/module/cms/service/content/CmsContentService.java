@@ -1,19 +1,18 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
-import java.util.*;
-
-import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 内容信息 Service 接口
@@ -66,7 +65,7 @@ public interface CmsContentService {
     List<CmsContentDO> getContentListByQuery(MPJLambdaWrapper<CmsContentDO> query);
 
     Long getContentCountByQuery(MPJLambdaWrapper<CmsContentDO> query);
-
+    CmsContentDO getContentByQuery(MPJLambdaWrapper<CmsContentDO> query);
 
     List<CmsContentDO> selectListByQuery(LambdaQueryWrapper<CmsContentDO> query);
 
@@ -155,4 +154,6 @@ public interface CmsContentService {
     DeleteProgressVO getDeleteProgress(String taskId);
 
     List<CmsClassificationsRespVO> getClassifications(Long contentId);
+
+
 }

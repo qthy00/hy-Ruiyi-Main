@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.content;
 
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.cms.controller.app.exam.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import org.apache.ibatis.annotations.*;
 
@@ -35,9 +35,9 @@ public interface CmsContentAssignMapper extends BaseMapperX<CmsContentAssignDO> 
 
     void deleteByContentIds(@Param("contentIds") List<Long> contentIds);
 
-    List<Long> selectQuestionContentIds(@Param("reqVO") AppCmsQuestionReqVO reqVO);
+    List<Long> selectQuestionContentIds(@Param("reqVO") AppCmsQuestionReqVO reqVO, @Param("offset") Integer offset);
 
+    List<Long> selectRandomQuestionContentIds(@Param("reqVO") AppCmsQuestionReqVO reqVO, @Param("offset") Integer offset);
 
-
-
+    Long selectTotalQuestionContentIds(@Param("reqVO") AppCmsQuestionReqVO reqVO);
 }

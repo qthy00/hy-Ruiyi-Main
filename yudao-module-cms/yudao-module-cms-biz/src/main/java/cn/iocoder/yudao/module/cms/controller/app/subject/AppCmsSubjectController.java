@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.controller.app.subject;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
+import cn.iocoder.yudao.framework.common.util.date.LocalDateTimeUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectWithChapterVO;
 import cn.iocoder.yudao.module.cms.controller.app.subject.vo.AppCmsPaperInfoRespVO;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -53,5 +56,44 @@ public class AppCmsSubjectController {
 
         return success(BeanUtils.toBean(properties, AppCmsPaperInfoRespVO.class));
     }
+
+
+    @GetMapping("/exam-info")
+    @Operation(summary = "获得指定栏目下的科目考试信息")
+    @Parameter(name = "id", description = "栏目ID", required = true)
+    public CommonResult<AppCmsPaperInfoRespVO> getExamInfo(@RequestParam("id")Long id) {
+
+        List<CmsSubjectDO> list = cmsSubjectService.getSubjectsByCateId(id);
+        if (list == null || list.isEmpty()) {
+            return success(new AppCmsPaperInfoRespVO());
+        }
+
+        LocalDateTime examTime = null;
+        LocalDateTime scoreTime = null;
+        LocalDateTime registerStart = null;
+        LocalDateTime registerEnd = null;
+
+        for (CmsSubjectDO subject : list){
+            CmsSubjectWithChapterVO.SubjectInfo properties = subject.getProperties();
+            if(properties == null) continue;
+
+            LocalDateTime currentExam = LocalDateTimeUtils.parseDateTime(properties.getExamTime());
+            LocalDateTime currentScore = LocalDateTimeUtils.parseDateTime(properties.getScoreTime());
+            LocalDateTime currentRegisterStart = LocalDateTimeUtils.parseDateTime(ArrayUtils.get(properties.getRegisterTime(), 0));
+            LocalDateTime currentRegisterEnd = LocalDateTimeUtils.parseDateTime(ArrayUtils.get(properties.getRegisterTime(), 1));
+
+            examTime = LocalDateTimeUtils.min(examTime, currentExam);
+            scoreTime = LocalDateTimeUtils.min(scoreTime, currentScore);
+            registerStart = LocalDateTimeUtils.min(registerStart, currentRegisterStart);
+            registerEnd = LocalDateTimeUtils.max(registerEnd, currentRegisterEnd);
+        }
+
+        AppCmsPaperInfoRespVO respVO = new AppCmsPaperInfoRespVO()
+                .setExamTimes(examTime)
+                .setScoreTimes(scoreTime)
+                .setRegisterTimes(new LocalDateTime[]{registerStart, registerEnd});
+        return success(respVO);
+    }
+
 
 }

@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -16,14 +17,14 @@ import java.util.List;
 @Schema(description = "用户 APP - 考试信息 Response VO")
 public class AppCmsPaperInfoRespVO {
 
-    @Schema(description = "考试时长")
-    private String examTime;
+    @Schema(description = "考试时间")
+    private LocalDateTime examTimes;
 
     @Schema(description = "查分时间")
-    private String scoreTime;
+    private LocalDateTime scoreTimes;
 
     @Schema(description = "报名时间")
-    private String[] registerTime;
+    private LocalDateTime[] registerTimes;
 
     @Schema(description = "题型信息")
     private List<PaperTypeDistributionDTO> questionInfo;
