@@ -34,6 +34,9 @@
         </choose>
 
         <where>
+            <if test="reqVO.categoryId > 0">
+                AND iea.category_id = #{reqVO.categoryId}
+            </if>
             <if test="reqVO.subjectId > 0">
                 AND iea.subject_id = #{reqVO.subjectId}
             </if>
@@ -86,6 +89,9 @@
         </choose>
 
         <where>
+            <if test="reqVO.categoryId > 0">
+                AND iea.category_id = #{reqVO.categoryId}
+            </if>
             <if test="reqVO.subjectId > 0">
                 AND iea.subject_id = #{reqVO.subjectId}
             </if>
@@ -140,6 +146,9 @@
         </choose>
 
         <where>
+            <if test="reqVO.categoryId > 0">
+                AND iea.category_id = #{reqVO.categoryId}
+            </if>
             <if test="reqVO.subjectId > 0">
                 AND iea.subject_id = #{reqVO.subjectId}
             </if>

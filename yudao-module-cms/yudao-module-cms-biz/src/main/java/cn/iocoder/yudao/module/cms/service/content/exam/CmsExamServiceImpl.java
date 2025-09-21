@@ -78,7 +78,7 @@ public class CmsExamServiceImpl implements CmsExamService {
             Integer count = property.getCount();
             req.setType(type).setRandom(true).setPageSize(count);
             Map<Long, List<CmsQuestionDO>> questionsMap = questionService.selectQuestions(req);
-            if (questionsMap.isEmpty()) {
+            if (questionsMap == null || questionsMap.isEmpty()) {
                 continue;
             }
             for (Map.Entry<Long, List<CmsQuestionDO>> entry1 : questionsMap.entrySet()) {

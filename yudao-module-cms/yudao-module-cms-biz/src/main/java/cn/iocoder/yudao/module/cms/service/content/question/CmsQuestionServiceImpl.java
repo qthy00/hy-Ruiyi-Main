@@ -30,6 +30,7 @@ import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import cn.iocoder.yudao.module.member.dal.dataobject.qBank.mistakes.CmsExamMistakesDO;
 import cn.iocoder.yudao.module.member.service.qBank.mistakes.CmsExamMistakesService;
+import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +65,8 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     private final CmsElasticProducer elasticProducer;
 
     private final CmsExamMistakesService cmsExamMistakesService;
+
+    private final DictDataApi dictDataApi;
 
 
     @Override
@@ -242,8 +245,10 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         if(IdUtils.validate(reqVO.getSubjectId())){
             CmsSubjectDO subject = cmsSubjectService.getSubjects(reqVO.getSubjectId());
             CmsSubjectWithChapterVO.SubjectInfo properties = subject.getProperties();
-            typeDistributionMap = properties.getQuestionInfo().stream()
-                    .collect(Collectors.toMap(PaperTypeDistributionDTO::getType, dto -> dto));
+            if(properties != null){
+                typeDistributionMap = properties.getQuestionInfo().stream()
+                        .collect(Collectors.toMap(PaperTypeDistributionDTO::getType, dto -> dto));
+            }
         }
 
         // 1. 获取所有符合条件的 contentId（可能很大）
@@ -277,7 +282,9 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 
             AppCmsQuestionRespVO vo = BeanUtils.toBean(questions.get(0), AppCmsQuestionRespVO.class);
             PaperTypeDistributionDTO property = typeDistributionMap.get(vo.getType());
-            vo.setTypeName(property.getDisplayName());
+            if(property != null){
+                vo.setTypeName(property.getDisplayName());
+            }
             vo.setQuestionList(BeanUtils.toBean(questions, AppQuestionVO.class));
             respVOS.add(vo);
         }
