@@ -51,12 +51,15 @@ public interface ErrorCodeConstants {
     ErrorCode CATALOG_MERGE_CHILD_EXISTS = new ErrorCode(1_030_003_021, "不能合并包含子栏目的栏目。");
     ErrorCode CATALOG_MOVE_TO_SELF_OR_CHILD = new ErrorCode(1_030_003_022, "栏目不能转移到自身或子栏目。");
     ErrorCode COLUMN_MANAGER_EXITS_CONTENT = new ErrorCode(1_030_003_023, "栏目下存在信息，无法删除，请先删除相应信息");
+    ErrorCode CATALOG_MOVE_TO_NOT_COMMON = new ErrorCode(1_030_003_024, "不能向非Common类型的栏目移动。");
+
     // ========== 科目 编号 1_030_003_200 ==========
     ErrorCode CMS_SUBJECT_NOT_EXISTS = new ErrorCode(1_030_003_201, "科目不存在！");
     ErrorCode CMS_SUBJECT_NAME_EXISTS = new ErrorCode(1_030_003_202, "已存在同名科目，请更换科目名后重试。");
     ErrorCode CMS_SUBJECT_HAS_CHAPTER = new ErrorCode(1_030_003_203, "科目下还有章节，无法直接删除！");
     ErrorCode CMS_SUBJECT_ASSOCIATION_EMPTY = new ErrorCode(1_030_003_204, "关联科目不能为空");
     ErrorCode CMS_SUBJECT_HAS_CONTENT = new ErrorCode(1_030_003_205, "该科目下存在相关联的题目，无法直接删除。");
+    ErrorCode CMS_SUBJECT_CATE_EXISTS = new ErrorCode(1_030_003_206, "该科目已和目标栏目绑定，无需移动。");
 
     // ========== 章节 编号 1_030_003_400 ==========
     ErrorCode CMS_CHAPTER_NOT_EXISTS = new ErrorCode(1_030_003_401, "章节不存在");

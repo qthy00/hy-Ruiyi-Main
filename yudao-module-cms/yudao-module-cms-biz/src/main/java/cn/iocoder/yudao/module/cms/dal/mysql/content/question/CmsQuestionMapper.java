@@ -48,7 +48,7 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
                 .orderByDesc(CmsQuestionDO::getContentId);
 
         if(reqVO.getCategoryId() != null){
-            query.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsQuestionDO::getContentId)
+            query.innerJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsQuestionDO::getContentId)
                     .eq(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId())
                     .eqIfExists(CmsContentAssignDO::getSubjectId, reqVO.getSubjectId())
                     .eqIfExists(CmsContentAssignDO::getChapterId, reqVO.getChapterId())
@@ -56,6 +56,7 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
         }
         return selectPage(reqVO, query);
     }
+
 
     @MapKey("chapterId")
     Map<Long, AppCmsChapterTotal> selectTotalCountByChapterIds(@Param("chapterIds") List<Long> chapterIds);

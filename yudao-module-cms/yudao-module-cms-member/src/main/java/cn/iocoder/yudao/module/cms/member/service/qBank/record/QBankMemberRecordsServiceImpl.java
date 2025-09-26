@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.enums.CmsQuestionPatternEnum;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppAnswerRecordsSaveReqVO;
+import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppQuestionAnswerRespVO;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.member.dal.dataobject.qBank.mistakes.CmsExamMistakesDO;
 import cn.iocoder.yudao.module.member.dal.dataobject.qBank.record.CmsAnswerRecordsDO;
@@ -45,7 +46,7 @@ public class QBankMemberRecordsServiceImpl implements QBankMemberRecordsService 
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean createExerciseRecords(AppAnswerRecordsSaveReqVO reqVO) {
+    public List<AppQuestionAnswerRespVO> createExerciseRecords(AppAnswerRecordsSaveReqVO reqVO) {
         // 1. 获取题目信息，验证答案正确性
         List<CmsQuestionDO> questions = questionService.getQuestionList(reqVO.getContentId());
         Map<Long, CmsQuestionDO> questionMap = questions.stream()
@@ -59,8 +60,9 @@ public class QBankMemberRecordsServiceImpl implements QBankMemberRecordsService 
         // 3. 保存答题记录
         saveAnswerRecords(reqVO, questionAnswerMap);
         // 4. 处理答题记录与错题记录
-        processMistakeRecords(questionMap, questionAnswerMap, reqVO.getUserId(), reqVO.getTypeName());
-        return true;
+        processMistakeRecords(questionMap, questionAnswerMap, reqVO.getUserId(), reqVO.getTypeName(), reqVO.getIsMistake());
+
+        return BeanUtils.toBean(questions, AppQuestionAnswerRespVO.class);
     }
 
     /**
@@ -85,7 +87,8 @@ public class QBankMemberRecordsServiceImpl implements QBankMemberRecordsService 
 
     private void processMistakeRecords(Map<Long, CmsQuestionDO> questionMap,
                                        Map<Long, Boolean> questionAnswerMap,
-                                       Long userId, String typeName) {
+                                       Long userId, String typeName,
+                                       Boolean isMistake) {
 
         questionAnswerMap.forEach((questionId, isCorrect) -> {
             if (Boolean.FALSE.equals(isCorrect)) {
@@ -93,8 +96,18 @@ public class QBankMemberRecordsServiceImpl implements QBankMemberRecordsService 
                 if (question != null) { // 增加空值保护
                     processMistakeRecord(question, userId, typeName);
                 }
+            } else if (Boolean.TRUE.equals(isMistake)) {
+                removeMistakeRecord(questionId,userId);
             }
         });
+    }
+
+    private void removeMistakeRecord(Long questionId, Long userId) {
+        CmsExamMistakesDO existingMistake = cmsExamMistakesService.selectByUidAndQuestionId(userId, questionId);
+        if (existingMistake != null) {
+            existingMistake.setIsMastered( true );
+            cmsExamMistakesService.createOrUpdateCmsExamMistakes(existingMistake);
+        }
     }
 
     @Override
@@ -111,6 +124,7 @@ public class QBankMemberRecordsServiceImpl implements QBankMemberRecordsService 
                     .setSystemReason(question.getPoint());
         }else {
             existingMistake.setMistakeCount(existingMistake.getMistakeCount() + 1);
+            existingMistake.setIsMastered( false);
         }
         existingMistake.setLastReviewTime(LocalDateTime.now());
         cmsExamMistakesService.createOrUpdateCmsExamMistakes(existingMistake);

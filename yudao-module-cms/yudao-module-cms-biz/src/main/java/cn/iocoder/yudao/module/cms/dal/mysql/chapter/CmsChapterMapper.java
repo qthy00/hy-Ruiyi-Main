@@ -1,12 +1,14 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.chapter;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
+import cn.iocoder.yudao.module.cms.dal.dto.CmsChapterDTO;
+import cn.iocoder.yudao.module.cms.dal.dto.CmsChapterStatDTO;
 import org.apache.ibatis.annotations.Mapper;
-import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -39,5 +41,8 @@ public interface CmsChapterMapper extends BaseMapperX<CmsChapterDO> {
                 .orderByAsc(CmsChapterDO::getMyOrder));
     }
 
-    List<AppCmsChapterRespVO> selectListWithTotalBySubjectId(Long subjectId);
+    List<CmsChapterDTO> selectListWithTotalBySubjectId(Long subjectId);
+
+    List<CmsChapterStatDTO> statsByChapterIds(@Param("chapterIds") List<Long> chapterIds,
+                                                @Param("userId") Long userId);
 }

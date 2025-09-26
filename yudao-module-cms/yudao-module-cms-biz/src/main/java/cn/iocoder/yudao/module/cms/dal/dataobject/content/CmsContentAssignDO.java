@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.content;
 
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
@@ -18,6 +19,7 @@ public class CmsContentAssignDO {
     /**
      * 题目ID
      */
+    @TableId
     private Long infoId;
     /**
      * 栏目ID

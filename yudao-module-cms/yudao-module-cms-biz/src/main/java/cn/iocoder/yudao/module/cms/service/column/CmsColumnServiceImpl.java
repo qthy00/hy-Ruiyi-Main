@@ -4,47 +4,50 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
-import cn.iocoder.yudao.module.cms.listener.event.*;
-import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
-import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
-import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
-import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.CatalogMonitoredDAO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
-import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
-import cn.iocoder.yudao.module.cms.utils.*;
-import cn.iocoder.yudao.module.system.async.AsyncTask;
-import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
+import cn.iocoder.yudao.module.cms.listener.event.AfterCatalogDeleteEvent;
+import cn.iocoder.yudao.module.cms.listener.event.AfterCatalogSaveEvent;
+import cn.iocoder.yudao.module.cms.listener.event.OnCatalogClearEvent;
+import cn.iocoder.yudao.module.cms.listener.event.OnCatalogMergeEvent;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
+import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
+import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -62,12 +65,6 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
-import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
-import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
@@ -880,11 +877,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
     @Override
-    public List<CmsColumnDO> getEnableCategoryList() {
-        return cmsColumnMapper.selectList(CmsColumnDO::getStatus, CommonStatusEnum.ENABLE.getStatus());
-    }
-
-    @Override
     @TenantIgnore
     public CmsColumnSubjectTreeVO getSubjectInfo(Long id) {
         CmsColumnDO column = cmsColumnMapper.selectById(id);
@@ -1254,7 +1246,19 @@ public class CmsColumnServiceImpl implements CmsColumnService {
 
     @Override
     public void test() {
+// 更新栏目和科目之间的关联
+        List<CmsContentAssignDO> assignList  = cmsContentAssignMapper.selectList(
+                new LambdaQueryWrapperX<CmsContentAssignDO>()
+                        .eq(CmsContentAssignDO::getCategoryId, 14L));
 
+        for (CmsContentAssignDO assign : assignList){
+            assign.setCategoryId(716032787017797L);
+            try {
+                cmsContentAssignMapper.updateById(assign);
+            } catch (Exception e){
+                log.error("[moveSubject][更新栏目和科目之间的关联异常] {}", e.getMessage());
+            }
+        }
     }
 
 

@@ -1,12 +1,11 @@
 package cn.iocoder.yudao.module.cms.service.chapter;
 
-import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -67,4 +66,5 @@ public interface CmsChapterService {
 
     Boolean createChapterBatch(List<CmsChapterSaveReqVO> createReqVO);
 
+    List<AppCmsChapterSimpleRespVO> getListBySubIdWithoutSection(Long subjectId, Long userId);
 }

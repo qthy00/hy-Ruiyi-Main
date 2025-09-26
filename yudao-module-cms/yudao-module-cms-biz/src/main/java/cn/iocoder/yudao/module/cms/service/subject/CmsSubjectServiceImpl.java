@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.subject;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterNodeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
@@ -11,9 +12,12 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper;
 import cn.iocoder.yudao.module.cms.service.chapter.CmsChapterService;
+import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Common;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
 import lombok.RequiredArgsConstructor;
@@ -21,11 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
-
-import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
-import cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -44,7 +43,7 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @RequiredArgsConstructor
 public class CmsSubjectServiceImpl implements CmsSubjectService {
 
-    private final CmsColumnMapper cmsColumnMapper;
+    private final CmsColumnMapper columnMapper;
 
     private final CmsSubjectMapper cmsSubjectMapper;
 
@@ -91,8 +90,6 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
         cmsSubjectMapper.updateBatch(list);
     }
-
-
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -146,7 +143,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
             return;
         }
 
-        List<CmsColumnDO> columnList = cmsColumnMapper.selectList(CmsColumnDO::getId, categoryIds);
+        List<CmsColumnDO> columnList = columnMapper.selectList(CmsColumnDO::getId, categoryIds);
         if (CollUtil.isEmpty(columnList)) {
             return;
         }
@@ -201,20 +198,17 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         // 删除科目
         cmsSubjectMapper.deleteById(id);
     }
-
     private void validateTagsExists(Long id) {
         if (cmsSubjectMapper.selectById(id) == null) {
             throw exception(CMS_SUBJECT_NOT_EXISTS);
         }
     }
-
     private void validateContentExists(Long id) {
         List<CmsContentAssignDO> objects = cmsContentAssignMapper.selectList(CmsContentAssignDO::getSubjectId, id);
         if (CollUtil.isNotEmpty(objects)) {
             throw exception(CMS_SUBJECT_HAS_CONTENT);
         }
     }
-
     @Override
     public CmsSubjectDO getSubjects(Long id) {
         CmsSubjectDO subject = cmsSubjectMapper.selectById(id);
@@ -223,21 +217,21 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
         return subject;
     }
-
     @Override
     public List<CmsSubjectSimpleRespVO> getSubjectsList(Long siteId) {
         List<CmsSubjectDO> list = cmsSubjectMapper.selectList(CmsSubjectDO::getSiteId, siteId);
         return BeanUtils.toBean(list, CmsSubjectSimpleRespVO.class);
 
     }
-
-
     // 批量关联科目和栏目
     private void handleAssociatedSubjects(List<Long> subjectIds, Long categoryId) {
         if (CollUtil.isEmpty(subjectIds)) {
             throw exception(CMS_SUBJECT_ASSOCIATION_EMPTY);
         }
-        CmsColumnDO column = cmsColumnMapper.selectById(categoryId);
+        CmsColumnDO column = columnMapper.selectById(categoryId);
+        if (column == null) {
+            throw exception(COLUMN_MANAGER_NOT_EXISTS);
+        }
 
         List<CmsContentAssignDO> assignList  = cmsContentAssignMapper.selectList(
                 new LambdaQueryWrapperX<CmsContentAssignDO>()
@@ -250,8 +244,6 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
         }
         cmsContentAssignMapper.insertBatch(assignList);
     }
-
-
     private void validateSubjectNameExists(String subjectName, Long siteId) {
         Long count = cmsSubjectMapper.selectCount(
                 new LambdaQueryWrapperX<CmsSubjectDO>()
@@ -263,7 +255,6 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
             throw exception(CMS_SUBJECT_NAME_EXISTS);
         }
     }
-
     @Override
     public List<CmsSubjectRespVO> getSubjectListByCateId(CmsSubjectReqVO reqVO) {
         // 获取科目信息
@@ -300,8 +291,6 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
                     return subject;
                 }).collect(Collectors.toList());
     }
-
-
     @Override
     public List<CmsSubjectDO> getSubjectsByCateId(Long categoryId) {
         List<CmsSubjectDO> list = cmsSubjectMapper.selectList(
@@ -435,7 +424,49 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
 
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void moveSubject(CmsSubjectMoveReqVO reqVO) {
+        CmsSubjectDO subject = getSubjects(reqVO.getId());
+        List<Long> categoryIds = subject.getCategoryIds();
+        // 1. 校验目标栏目是否已绑定
+        if (CollUtil.isNotEmpty(categoryIds) &&
+                categoryIds.contains(reqVO.getCategoryId())) {
+            throw exception(CMS_SUBJECT_CATE_EXISTS);
+        }
+        // 2. 校验目标栏目是否是通用栏目
+        CmsColumnDO toCatalog = columnMapper.selectById(reqVO.getCategoryId());
+        if (toCatalog == null) {
+            throw exception(COLUMN_MANAGER_NOT_EXISTS);
+        }
+        if (!toCatalog.getCatalogType().equals(CatalogType_Common.ID)) {
+            throw exception(CATALOG_MOVE_TO_NOT_COMMON);
+        }
+        CmsColumnDO sourceCatalog = columnMapper.selectById(reqVO.getFromCategoryId());
+        if (sourceCatalog == null) {
+            throw exception(COLUMN_MANAGER_NOT_EXISTS);
+        }
+        // 更新栏目信息
+        categoryIds.remove(reqVO.getFromCategoryId());
+        categoryIds.add(reqVO.getCategoryId());
+        subject.setSiteId(toCatalog.getSiteId());
+        subject.setCategoryIds(categoryIds);
+        cmsSubjectMapper.updateById(subject);
 
+        // 更新栏目和科目之间的关联
+        List<CmsContentAssignDO> assignList  = cmsContentAssignMapper.selectList(
+                new LambdaQueryWrapperX<CmsContentAssignDO>()
+                        .eq(CmsContentAssignDO::getCategoryId, sourceCatalog.getId())
+                        .eq(CmsContentAssignDO::getSubjectId, subject.getId()));
 
+        for (CmsContentAssignDO assign : assignList){
+            assign.setCategoryId(toCatalog.getId());
 
+            try {
+                cmsContentAssignMapper.updateById(assign);
+            } catch (Exception e){
+                log.error("[moveSubject][更新栏目和科目之间的关联异常] {}", e.getMessage());
+            }
+        }
+    }
 }

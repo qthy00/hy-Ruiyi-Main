@@ -48,6 +48,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -70,6 +71,7 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLogi
 @RequestMapping("/cms/content")
 @Validated
 @RequiredArgsConstructor
+@Slf4j
 public class CmsContentController {
 
     private final CmsSiteService siteService;
@@ -216,7 +218,6 @@ public class CmsContentController {
         pageReqVO.setSiteId(siteId);
         pageReqVO.setUserId(userId);
         String contentType = pageReqVO.getContentType();
-
         if (StringUtils.isEmpty(contentType)) {
             List<String> allowedContentTypes = catalogService.getAllowedContentTypes(pageReqVO.getCatalogId(), siteId);
             if (CollUtil.isNotEmpty(allowedContentTypes) && allowedContentTypes.size() == 1 &&
@@ -224,15 +225,12 @@ public class CmsContentController {
                 contentType = QuestionContentType.ID;
             }
         }
-
         // 处理题目内容分页逻辑
         if (QuestionContentType.ID.equals(contentType)) {
             return handleQuestionContentPage(pageReqVO, false);
         }
-
         // 普通内容分页逻辑
         PageResult<CmsContentDO> pageResult = contentService.getContentPage(pageReqVO);
-
         List<CmsContentRespVO> list = pageResult.getList().stream().map(CmsContentRespVO::newInstance).toList();
         return success(new PageResult<>(list, pageResult.getTotal()));
     }

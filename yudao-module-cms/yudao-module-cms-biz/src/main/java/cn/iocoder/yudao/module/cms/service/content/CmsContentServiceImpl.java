@@ -229,7 +229,6 @@ public class CmsContentServiceImpl implements CmsContentService {
     @Override
     public PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO) {
         PageResult<CmsContentDO> pageResult = contentMapper.selectPage(pageReqVO);
-
         // 去重同时保留原顺序
         Set<Long> seenIds = new HashSet<>();
         List<CmsContentDO> distinctList = new ArrayList<>();

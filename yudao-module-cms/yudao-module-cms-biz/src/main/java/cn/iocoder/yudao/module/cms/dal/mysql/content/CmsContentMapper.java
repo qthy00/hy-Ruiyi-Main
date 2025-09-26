@@ -50,7 +50,7 @@ public interface CmsContentMapper extends BaseMapperX<CmsContentDO> {
         }
 
         if(reqVO.getCatalogId() != null){
-            wrapper.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+            wrapper.innerJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
                     .eq(CmsContentAssignDO::getCategoryId, reqVO.getCatalogId())
                     .select(CmsContentAssignDO::getCategoryId);
         }

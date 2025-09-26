@@ -3,8 +3,9 @@
 <mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper">
 
 
+
     <select id="selectListWithTotalBySubjectId"
-            resultType="cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO">
+            resultType="cn.iocoder.yudao.module.cms.dal.dto.CmsChapterDTO">
         SELECT
             c.id,
             c.name,
@@ -27,5 +28,29 @@
             c.subject_id = #{subjectId} AND c.deleted = 0
         ORDER BY
             c.my_order ASC;
+    </select>
+
+
+    <select id="statsByChapterIds" resultType="cn.iocoder.yudao.module.cms.dal.dto.CmsChapterStatDTO">
+        SELECT
+        qa.chapter_id AS chapterId,
+        COUNT(DISTINCT ur.question_id) AS doneCount,
+        COUNT(DISTINCT CASE WHEN ur.correct = 1 THEN ur.question_id END) AS correctCount,
+        CASE
+        WHEN COUNT(DISTINCT ur.question_id) = 0 THEN 0.0
+        ELSE ROUND(
+        COUNT(DISTINCT CASE WHEN ur.correct = 1 THEN ur.question_id END)
+        / COUNT(DISTINCT ur.question_id) * 100, 2  -- 保留2位小数，转为百分比
+        )
+        END AS correctRate
+        FROM cms_info_exam_assign qa
+        JOIN cms_models_question q ON qa.info_id = q.content_id
+        LEFT JOIN member_exam_records ur ON q.id = ur.question_id
+        WHERE qa.chapter_id IN
+        <foreach collection="chapterIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND ur.user_id = #{userId}
+        GROUP BY qa.chapter_id;
     </select>
 </mapper>

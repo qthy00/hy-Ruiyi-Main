@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppAnswerRecordsSaveReqVO;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppAnswerStatsReqVO;
+import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppQuestionAnswerRespVO;
 import cn.iocoder.yudao.module.cms.member.service.qBank.record.QBankMemberRecordsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
@@ -36,10 +39,11 @@ public class AppAnswerRecordsController {
 
     @PostMapping("/record")
     @Operation(summary = "创建做题记录")
-    public CommonResult<Boolean> createRecords(@RequestBody AppAnswerRecordsSaveReqVO createReqVO) {
+    public CommonResult<List<AppQuestionAnswerRespVO>> createRecords(@RequestBody AppAnswerRecordsSaveReqVO createReqVO) {
         Long userId = SecurityFrameworkUtils.getLoginUserId();
         createReqVO.setUserId(userId);
-        return success(qBankMemberRecordsService.createExerciseRecords(createReqVO));
+        List<AppQuestionAnswerRespVO> records = qBankMemberRecordsService.createExerciseRecords(createReqVO);
+        return success(records);
     }
 
     @PostMapping("/batch-stats")

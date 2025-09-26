@@ -94,4 +94,6 @@ public interface CmsSubjectService {
     void updateSubjectCategoryIds(Long categoryId);
 
     Map<Long, List<CmsSubjectTreeVO>> getSubjectTreeMap(Set<Long> categoryIds);
+
+    void moveSubject(CmsSubjectMoveReqVO reqVO);
 }

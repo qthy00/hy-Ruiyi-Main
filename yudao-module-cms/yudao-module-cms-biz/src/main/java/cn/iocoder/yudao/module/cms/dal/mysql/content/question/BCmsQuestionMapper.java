@@ -31,7 +31,7 @@ public interface BCmsQuestionMapper extends BaseMapperX<BCmsQuestionDO> {
                 .orderByDesc(BCmsQuestionDO::getContentId);
 
         if(reqVO.getCategoryId() != null){
-            query.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsQuestionDO::getContentId)
+            query.innerJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsQuestionDO::getContentId)
                     .eq(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId());
         }
         return selectJoinPage(reqVO, BCmsQuestionDO.class, query);

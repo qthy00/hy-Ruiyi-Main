@@ -60,6 +60,7 @@
                 </when>
                 <!-- 错题 -->
                 <when test="reqVO.status == 13">
+                    AND m.is_mastered = 0
                     AND m.deleted = 0
                 </when>
             </choose>

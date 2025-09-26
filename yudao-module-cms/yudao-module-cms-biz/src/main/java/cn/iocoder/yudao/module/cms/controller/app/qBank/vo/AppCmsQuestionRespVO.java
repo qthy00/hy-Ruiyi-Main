@@ -14,16 +14,6 @@ import java.util.List;
 @Schema(description = "用户 APP - CMS考点练习 Response VO")
 public class AppCmsQuestionRespVO extends AppQuestionVO{
 
-
-    @Schema(description = "答案")
-    private String answer;
-
-    @Schema(description = "解析")
-    private String analysis;
-
-    @Schema(description = "考点")
-    private String point;
-
     @Schema(description = "子问题")
     private List<AppQuestionVO> questionList;
 

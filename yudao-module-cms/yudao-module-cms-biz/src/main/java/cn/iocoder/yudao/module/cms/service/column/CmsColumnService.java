@@ -1,18 +1,20 @@
 package cn.iocoder.yudao.module.cms.service.column;
 
-import java.util.*;
-
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
-import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 栏目管理 Service 接口
@@ -50,7 +52,15 @@ public interface CmsColumnService {
      */
     void deleteColumnManager(Long id, Long userId);
 
-
+    /**
+     * 根据栏目别名查找栏目数据
+     *
+     * @param siteId 站点ID
+     * @param alias 别名
+     * @return 栏目
+     */
+    CmsColumnDO getCatalogByAlias(Long siteId, String alias);
+    CmsColumnDO getCatalog(Long id);
     /**
      * 获得栏目管理列表
      *
@@ -58,8 +68,13 @@ public interface CmsColumnService {
      * @return 栏目管理列表
      */
     List<CmsColumnDO> getColumnManagerList(CmsColumnListReqVO listReqVO);
+    List<CmsColumnDO> selectListBySiteId(Long siteId);
+    List<CmsColumnDO> selectListByQuery(LambdaQueryWrapper<CmsColumnDO> query);
 
 
+    PageResult<CmsColumnDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsColumnDO> query);
+
+    Map<Long, CmsColumnDO> getCatalogMap(Set<Long> allCategoryIds);
     /**
      * 批量导入栏目
      *
@@ -70,12 +85,6 @@ public interface CmsColumnService {
     CmsColumnImportRespVO importColumnList(List<CmsColumnImportExcelVO> importColumns, CmsColumnImportReqVO importReqVO);
 
     CmsColumnTagRespVO getColumnTagList(Long id, Long siteId);
-    /**
-     * 获得开启状态的分类列表
-     *
-     * @return 分类列表
-     */
-    List<CmsColumnDO> getEnableCategoryList();
 
     CmsColumnSubjectTreeVO getSubjectInfo(Long id);
 
@@ -98,9 +107,6 @@ public interface CmsColumnService {
 
     Long getLastId(Long siteId);
 
-    CmsColumnDO getCatalog(Long id);
-
-    List<CmsColumnDO> selectListBySiteId(Long siteId);
     Long selectCountBySiteId(Long siteId);
 
     /**
@@ -114,18 +120,6 @@ public interface CmsColumnService {
     String getCatalogLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview);
 
     String getCatalogListLink(CmsColumnDO catalog, int pageIndex, String publishPipeCode, String contentType, String tag, boolean isPreview);
-
-    List<CmsColumnDO> selectListByQuery(LambdaQueryWrapper<CmsColumnDO> query);
-    /**
-     * 根据栏目别名查找栏目数据
-     *
-     * @param siteId
-     * @param alias
-     * @return
-     */
-    CmsColumnDO getCatalogByAlias(Long siteId, String alias);
-
-    PageResult<CmsColumnDO> getPageByQuery(PageParam pageParam, LambdaQueryWrapper<CmsColumnDO> query);
 
     /**
      * 栏目排序
@@ -199,13 +193,7 @@ public interface CmsColumnService {
 
     void clearCache(CmsColumnDO catalog);
 
-
     void deleteByQuery(LambdaQueryWrapper<CmsColumnDO> query);
-
-
-
-    Map<Long, CmsColumnDO> getCatalogMap(Set<Long> allCategoryIds);
-
 
     /**
      * 处理栏目分类信息

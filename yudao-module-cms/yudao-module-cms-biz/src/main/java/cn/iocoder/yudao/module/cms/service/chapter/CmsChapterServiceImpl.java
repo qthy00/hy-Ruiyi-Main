@@ -6,11 +6,14 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
+import cn.iocoder.yudao.module.cms.dal.dto.CmsChapterDTO;
+import cn.iocoder.yudao.module.cms.dal.dto.CmsChapterStatDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
@@ -23,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -86,6 +90,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
         return true;
     }
 
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateChapter(CmsChapterSaveReqVO updateReqVO) {
@@ -148,10 +153,11 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     @Override
 //    @Cacheable(cacheNames = RedisKeyConstants.EXERCISE_CATEGORY, key = "#subjectId", unless = "#result == null")
     public List<AppCmsChapterRespVO> getChapterListBySubjectId(Long subjectId) {
-        List<AppCmsChapterRespVO> chapterList = cmsChapterMapper.selectListWithTotalBySubjectId(subjectId);
-        if (chapterList.isEmpty()) {
+        List<CmsChapterDTO> clist = cmsChapterMapper.selectListWithTotalBySubjectId(subjectId);
+        if (clist.isEmpty()) {
             return Collections.emptyList();
         }
+        List<AppCmsChapterRespVO> chapterList = BeanUtils.toBean(clist, AppCmsChapterRespVO.class);
         // 提取所有章节ID
         List<Long> chapterIds = chapterList.stream()
                 .map(AppCmsChapterRespVO::getId)
@@ -168,6 +174,49 @@ public class CmsChapterServiceImpl implements CmsChapterService {
         );
         return chapterList;
     }
+
+
+    @Override
+    public List<AppCmsChapterSimpleRespVO> getListBySubIdWithoutSection(Long subjectId, Long userId) {
+        List<CmsChapterDTO> chapterList = cmsChapterMapper.selectListWithTotalBySubjectId(subjectId);
+        if (chapterList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Long> chapterIds = chapterList.stream()
+                .map(CmsChapterDTO::getId)
+                .toList();
+        // 一次性查询所有章节的小节数量（关键优化）
+        List<Map<String, Object>> countList = cmsSectionMapper.selectSectionCountByChapterIds(chapterIds);
+
+        // 转换为Map<chapterId, sectionCount>
+        Map<Long, Long> sectionCountMap = new HashMap<>();
+        for (Map<String, Object> countMap : countList) {
+            Long chapterId = ((Number) countMap.get("chapterId")).longValue();
+            Long sectionCount = ((Number) countMap.get("sectionCount")).longValue();
+            sectionCountMap.put(chapterId, sectionCount);
+        }
+
+        Map<Long, CmsChapterStatDTO> chapterDoneCountMap;
+        // 已完成的题目数量
+        if(IdUtils.validate(userId)){
+            List<CmsChapterStatDTO> statsList = cmsChapterMapper.statsByChapterIds(chapterIds, userId);
+            chapterDoneCountMap = statsList.stream()
+                    .collect(Collectors.toMap(CmsChapterStatDTO::getChapterId, Function.identity()));
+        } else {
+            chapterDoneCountMap = new HashMap<>();
+        }
+
+        return chapterList.stream()
+                .map(chapter -> {
+                    AppCmsChapterSimpleRespVO vo = BeanUtils.toBean(chapter, AppCmsChapterSimpleRespVO.class);
+                    vo.setSectionCount(sectionCountMap.getOrDefault(chapter.getId(), 0L));
+                    CmsChapterStatDTO stat = chapterDoneCountMap.get(chapter.getId());
+                    vo.setCompletedCount(stat != null ? stat.getDoneCount() : 0L);
+                    vo.setAccuracyRate(stat != null ? stat.getCorrectRate() : 0.0);
+                    return vo;
+                }).toList();
+    }
+
 
     @Override
     public List<AppCmsChapterRespVO> getMistakesChapterList(AppMistakeChapterReqVO reqVO) {

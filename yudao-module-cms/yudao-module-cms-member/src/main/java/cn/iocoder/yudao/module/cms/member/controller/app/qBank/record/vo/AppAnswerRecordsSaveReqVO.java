@@ -42,4 +42,8 @@ public class AppAnswerRecordsSaveReqVO {
     @Schema(description = "题目类型")
     private String typeName;
 
+    @Schema(description = "是否为错题练习")
+    private Boolean isMistake;
+
+
 }

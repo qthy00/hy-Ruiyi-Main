@@ -7,6 +7,8 @@ import cn.iocoder.yudao.module.cms.dal.dao.CmsToolsDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 /**
  * 工具模型 Service 接口
  *
@@ -19,4 +21,6 @@ public interface CmsToolsService extends HasDAO<CmsToolsDAO> {
     PageResult<CmsToolsDO> getToolsPage(@Valid CmsToolsReqVO pageReqVO);
 
     CmsToolsDO getToolsBySeries(Long series);
+
+    List<CmsToolsDO> getToolsSimpleList();
 }

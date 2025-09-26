@@ -116,4 +116,13 @@ public class CmsSubjectController {
         return success(respVO);
     }
 
+
+    @PostMapping("/move")
+    @Operation(summary = "移动科目到其他栏目下")
+    @PreAuthorize("@ss.hasPermission('cms:column-subject:update')")
+    public CommonResult<Boolean> createColumnSubjectAss(@RequestBody CmsSubjectMoveReqVO reqVO) {
+        cmsSubjectService.moveSubject(reqVO);
+        return success(true);
+    }
+
 }
