@@ -6,16 +6,12 @@ import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.annotations.Update;
-import org.apache.poi.ss.formula.functions.T;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.HashOperations;
@@ -181,7 +177,8 @@ public class ContentDynamicDataService {
         }
         updates.forEach((contentId, data) -> {
             if (data != null) {
-                this.contentService.dao().lambdaUpdate().set(CmsContentDO::getFavoriteCount, data.getFavorites())
+                this.contentService.dao().lambdaUpdate()
+                        .set(CmsContentDO::getFavoriteCount, data.getFavorites())
                         .set(CmsContentDO::getLikeCount, data.getLikes())
                         .set(CmsContentDO::getCommentCount, data.getComments())
                         .set(CmsContentDO::getViewCount, data.getViews())
@@ -189,7 +186,8 @@ public class ContentDynamicDataService {
                         .update();
 
                 if(IdUtils.validate(data.getUsage())) {
-                    toolsService.dao().lambdaUpdate().set(CmsToolsDO::getUsageCount, data.getUsage())
+                    toolsService.dao().lambdaUpdate()
+                            .set(CmsToolsDO::getUsageCount, data.getUsage())
                             .eq(CmsToolsDO::getContentId, data.getContentId())
                             .update();
                 }

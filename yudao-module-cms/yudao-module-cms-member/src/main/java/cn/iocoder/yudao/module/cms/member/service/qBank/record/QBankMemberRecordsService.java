@@ -18,4 +18,5 @@ public interface QBankMemberRecordsService {
 
     void processMistakeRecord(CmsQuestionDO question, Long userId, String typeName);
 
+    Long selectCountByCategoryId(Long categoryId, Long userId);
 }

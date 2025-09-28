@@ -41,7 +41,7 @@ public interface CmsChapterMapper extends BaseMapperX<CmsChapterDO> {
                 .orderByAsc(CmsChapterDO::getMyOrder));
     }
 
-    List<CmsChapterDTO> selectListWithTotalBySubjectId(Long subjectId);
+    List<CmsChapterDTO> selectListWithTotalBySubjectId(@Param("subjectId") Long subjectId);
 
     List<CmsChapterStatDTO> statsByChapterIds(@Param("chapterIds") List<Long> chapterIds,
                                                 @Param("userId") Long userId);

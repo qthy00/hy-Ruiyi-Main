@@ -3,4 +3,32 @@
 <mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper">
 
 
+
+    <select id="statsBySubjectId" resultType="cn.iocoder.yudao.module.cms.dal.dto.CmsSubjectStatDTO">
+        SELECT
+        qa.subject_id AS subjectId,
+        qa.subject_name AS subjectName,
+        COUNT(DISTINCT ur.question_id) AS doneCount,
+        COUNT(DISTINCT CASE WHEN ur.correct = 1 THEN ur.question_id END) AS correctCount,
+        CASE
+            WHEN COUNT(DISTINCT ur.question_id) = 0 THEN 0.0
+            ELSE ROUND(
+                    COUNT(DISTINCT CASE WHEN ur.correct = 1 THEN ur.question_id END)
+                        / COUNT(DISTINCT ur.question_id) * 100, 2
+        )
+        END AS correctRate
+        FROM cms_info_exam_assign qa
+        JOIN cms_models_question q ON qa.info_id = q.content_id
+        LEFT JOIN (
+            SELECT DISTINCT question_id, correct
+            FROM member_exam_records
+            WHERE user_id = #{userId}
+        ) ur ON q.id = ur.question_id
+        WHERE qa.subject_id = #{subjectId}
+        GROUP BY qa.subject_id;
+    </select>
+
+
+
+
 </mapper>

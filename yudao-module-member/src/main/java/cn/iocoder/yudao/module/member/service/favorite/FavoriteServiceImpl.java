@@ -89,7 +89,7 @@ public class FavoriteServiceImpl implements FavoriteService {
 
     @Override
     public Boolean getCollectStatus(Long dataId, String type, Long loginUserId) {
-        FavoriteDO favoriteDO = favoriteMapper.selectOne(
+        FavoriteDO favoriteDO = favoriteMapper.selectFirstOne(
                 FavoriteDO::getDataId, dataId,
                 FavoriteDO::getType, type,
                 FavoriteDO::getUserId, loginUserId);

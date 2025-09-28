@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.cms.member.controller.app.qBank.record;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppAnswerRecordsSaveReqVO;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppAnswerStatsReqVO;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppQuestionAnswerRespVO;
 import cn.iocoder.yudao.module.cms.member.service.qBank.record.QBankMemberRecordsService;
+import cn.iocoder.yudao.module.member.controller.admin.tool.vo.MemberToolAccessRespVO;
+import cn.iocoder.yudao.module.member.service.tool.MemberToolAccessService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -19,7 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
 /**
  * @author Lilia
@@ -37,10 +41,25 @@ public class AppAnswerRecordsController {
     @Resource
     private QBankMemberRecordsService qBankMemberRecordsService;
 
+    @Resource
+    private MemberToolAccessService toolAccessService;
+
     @PostMapping("/record")
     @Operation(summary = "创建做题记录")
     public CommonResult<List<AppQuestionAnswerRespVO>> createRecords(@RequestBody AppAnswerRecordsSaveReqVO createReqVO) {
-        Long userId = SecurityFrameworkUtils.getLoginUserId();
+        Long userId = getLoginUserId();
+        Long siteId = ServletUtils.getCurrentSite();
+
+        MemberToolAccessRespVO toolAccess = toolAccessService.updateToolAccessDecrement(createReqVO.getToolId(), userId, siteId);
+        if(toolAccess != null) {
+            if("free".equals(toolAccess.getType()) || "trial".equals(toolAccess.getType())){
+                Long count = qBankMemberRecordsService.selectCountByCategoryId(createReqVO.getCategoryId(), userId);
+                if(count > 20) {
+                    return error(1_030_001_404, "试用次数已用完，请购买完整版。");
+                }
+            }
+        }
+
         createReqVO.setUserId(userId);
         List<AppQuestionAnswerRespVO> records = qBankMemberRecordsService.createExerciseRecords(createReqVO);
         return success(records);

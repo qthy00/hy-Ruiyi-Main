@@ -469,4 +469,9 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
             }
         }
     }
+
+    @Override
+    public List<Integer> getQuestionType(Long id) {
+        return cmsContentAssignMapper.getQuestionType(id);
+    }
 }

@@ -40,4 +40,6 @@ public interface CmsContentAssignMapper extends BaseMapperX<CmsContentAssignDO> 
     List<Long> selectRandomQuestionContentIds(@Param("reqVO") AppCmsQuestionReqVO reqVO, @Param("offset") Integer offset);
 
     Long selectTotalQuestionContentIds(@Param("reqVO") AppCmsQuestionReqVO reqVO);
+
+    List<Integer> getQuestionType(@Param("subjectId") Long subjectId);
 }

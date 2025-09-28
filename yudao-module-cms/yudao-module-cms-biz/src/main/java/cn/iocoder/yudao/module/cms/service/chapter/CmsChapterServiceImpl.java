@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.chapter;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
@@ -14,10 +15,11 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.section.CmsSectionDO;
 import cn.iocoder.yudao.module.cms.dal.dto.CmsChapterDTO;
 import cn.iocoder.yudao.module.cms.dal.dto.CmsChapterStatDTO;
+import cn.iocoder.yudao.module.cms.dal.dto.CmsSubjectStatDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.chapter.CmsChapterMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.section.CmsSectionMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper;
 import cn.iocoder.yudao.module.cms.service.section.CmsSectionService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -43,13 +45,13 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 public class CmsChapterServiceImpl implements CmsChapterService {
 
     @Resource
+    private CmsSubjectMapper cmsSubjectMapper;
+
+    @Resource
     private CmsChapterMapper cmsChapterMapper;
 
     @Resource
     private CmsSectionMapper cmsSectionMapper;
-
-    @Resource
-    private CmsQuestionMapper questionMapper;
 
     @Resource
     private CmsSectionService cmsSectionService;
@@ -180,7 +182,22 @@ public class CmsChapterServiceImpl implements CmsChapterService {
     public List<AppCmsChapterSimpleRespVO> getListBySubIdWithoutSection(Long subjectId, Long userId) {
         List<CmsChapterDTO> chapterList = cmsChapterMapper.selectListWithTotalBySubjectId(subjectId);
         if (chapterList.isEmpty()) {
-            return Collections.emptyList();
+            // 科目下题目数量
+            Long total = cmsContentAssignMapper.selectCount(CmsContentAssignDO::getSubjectId, subjectId);
+            if(total == 0) {
+                return Collections.emptyList();
+            }
+            CmsSubjectStatDTO subjectStat = cmsSubjectMapper.statsBySubjectId(subjectId, userId);
+
+            // 科目下无章节，则新建一个章节存放科目下的所有题目
+            AppCmsChapterSimpleRespVO vo = new AppCmsChapterSimpleRespVO();
+            vo.setId(-1L);
+            vo.setName(StrUtils.isNotEmpty(subjectStat.getSubjectName()) ? subjectStat.getSubjectName() : "通用");
+            vo.setTotal(total);
+            vo.setSectionCount(0L);
+            vo.setCompletedCount(subjectStat.getDoneCount());
+            vo.setAccuracyRate(subjectStat.getCorrectRate());
+            return List.of( vo);
         }
         List<Long> chapterIds = chapterList.stream()
                 .map(CmsChapterDTO::getId)

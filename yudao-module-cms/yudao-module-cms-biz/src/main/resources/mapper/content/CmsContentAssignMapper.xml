@@ -188,4 +188,12 @@
         </where>
     </select>
 
+    <select id="getQuestionType" resultType="java.lang.Integer">
+        SELECT q.type
+        FROM cms_models_question q
+        JOIN cms_info_exam_assign qa ON qa.info_id = q.content_id
+        WHERE qa.subject_id = #{subjectId}
+        GROUP BY q.type
+    </select>
+
 </mapper>

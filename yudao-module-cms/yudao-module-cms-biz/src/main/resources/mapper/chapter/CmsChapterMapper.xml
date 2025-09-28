@@ -40,7 +40,7 @@
         WHEN COUNT(DISTINCT ur.question_id) = 0 THEN 0.0
         ELSE ROUND(
         COUNT(DISTINCT CASE WHEN ur.correct = 1 THEN ur.question_id END)
-        / COUNT(DISTINCT ur.question_id) * 100, 2  -- 保留2位小数，转为百分比
+        / COUNT(DISTINCT ur.question_id) * 100, 2
         )
         END AS correctRate
         FROM cms_info_exam_assign qa

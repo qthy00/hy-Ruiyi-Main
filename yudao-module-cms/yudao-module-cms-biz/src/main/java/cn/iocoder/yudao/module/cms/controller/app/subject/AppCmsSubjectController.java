@@ -48,14 +48,22 @@ public class AppCmsSubjectController {
     }
 
     @GetMapping("/paper-info")
-    @Operation(summary = "获得指定栏目下的科目考试信息")
+    @Operation(summary = "获得指定科目下的科目考试信息")
     @Parameter(name = "id", description = "科目ID", required = true)
     public CommonResult<AppCmsPaperInfoRespVO> getSubjectInfo(@RequestParam("id")Long id) {
         CmsSubjectDO subject = cmsSubjectService.getSubjects(id);
         CmsSubjectWithChapterVO.SubjectInfo properties = subject.getProperties();
-
         return success(BeanUtils.toBean(properties, AppCmsPaperInfoRespVO.class));
     }
+
+    @GetMapping("/question-type")
+    @Operation(summary = "获得指定科目下的题型")
+    @Parameter(name = "id", description = "科目ID", required = true)
+    public CommonResult<List<Integer>> getQuestionType(@RequestParam("id")Long id) {
+        List<Integer> types = cmsSubjectService.getQuestionType(id);
+        return success(types);
+    }
+
 
 
     @GetMapping("/exam-info")

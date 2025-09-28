@@ -9,4 +9,17 @@
         文档可见：https://www.iocoder.cn/MyBatis/x-plugins/
      -->
 
+    <select id="selectCountByCategoryId" resultType="java.lang.Long">
+        SELECT
+            COUNT(DISTINCT ur.question_id)
+        FROM cms_info_exam_assign qa
+                 JOIN cms_models_question q ON qa.info_id = q.content_id
+                 LEFT JOIN (
+            SELECT DISTINCT question_id, correct
+            FROM member_exam_records
+            WHERE user_id = #{userId}
+        ) ur ON q.id = ur.question_id
+        WHERE qa.category_id = #{categoryId}
+        GROUP BY qa.category_id;
+    </select>
 </mapper>

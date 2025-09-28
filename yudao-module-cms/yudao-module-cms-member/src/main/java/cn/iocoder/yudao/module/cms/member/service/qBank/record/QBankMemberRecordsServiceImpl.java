@@ -130,6 +130,10 @@ public class QBankMemberRecordsServiceImpl implements QBankMemberRecordsService 
         cmsExamMistakesService.createOrUpdateCmsExamMistakes(existingMistake);
     }
 
+    @Override
+    public Long selectCountByCategoryId(Long categoryId, Long userId) {
+        return cmsAnswerRecordsMapper.selectCountByCategoryId(categoryId, userId);
+    }
 
     /**
      * 验证答案正确性

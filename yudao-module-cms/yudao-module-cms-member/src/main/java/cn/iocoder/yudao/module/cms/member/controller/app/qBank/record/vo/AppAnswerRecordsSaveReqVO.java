@@ -21,6 +21,12 @@ public class AppAnswerRecordsSaveReqVO {
     @Schema(description = "用户ID")
     private Long userId;
 
+    @NotNull(message = "工具ID")
+    private Long toolId;
+
+    @NotNull(message = "栏目ID")
+    private Long categoryId;
+
     @NotNull(message = "题目信息ID不能为空")
     private Long contentId;
 
