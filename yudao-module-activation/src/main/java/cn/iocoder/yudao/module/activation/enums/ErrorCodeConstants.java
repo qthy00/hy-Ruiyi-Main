@@ -9,6 +9,8 @@ public interface ErrorCodeConstants {
     ErrorCode ACTIVATION_CODE_NOT_EXISTS = new ErrorCode(1_040_001_002, "激活码不存在");
     ErrorCode ACTIVATION_LOG_NOT_EXISTS = new ErrorCode(1_040_001_003, "激活码操作日志不存在");
     ErrorCode RULE_NOT_EXISTS = new ErrorCode(1_040_001_004, "激活码规则配置不存在");
-    ErrorCode RULE_NOT_ACTIVE = new ErrorCode(1_040_001_004, "激活码规则配置未启用");
+    ErrorCode RULE_NOT_ACTIVE = new ErrorCode(1_040_001_005, "激活码规则配置未启用");
+
+    ErrorCode ACTIVATION_CODE_QUANTITY_ERROR = new ErrorCode(1_040_001_006, "生成数量必须为1-10之间的整数");
 
 }

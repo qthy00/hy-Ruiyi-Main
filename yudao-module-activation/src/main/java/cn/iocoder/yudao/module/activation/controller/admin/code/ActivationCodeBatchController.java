@@ -75,8 +75,12 @@ public class ActivationCodeBatchController {
     @Operation(summary = "获得激活码批次分页")
     @PreAuthorize("@ss.hasPermission('activation:code-batch:query')")
     public CommonResult<PageResult<ActivationCodeBatchRespVO>> getCodeBatchPage(@Valid ActivationCodeBatchPageReqVO pageReqVO) {
-        PageResult<ActivationCodeBatchDO> pageResult = codeBatchService.getCodeBatchPage(pageReqVO);
-        return success(BeanUtils.toBean(pageResult, ActivationCodeBatchRespVO.class));
+        Long userId = getLoginUserId();
+        if (userId != null) {
+            pageReqVO.setUserId(userId.toString());
+        }
+        PageResult<ActivationCodeBatchRespVO> pageResult = codeBatchService.getCodeBatchPageList(pageReqVO);
+        return success(pageResult);
     }
 
     @GetMapping("/export-excel")

@@ -6,10 +6,12 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeExcelVO;
 import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodePageReqVO;
 import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeRespVO;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeSaveReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeOpReqVO;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
+import cn.iocoder.yudao.module.activation.enums.ActivationCodeStatusEnum;
 import cn.iocoder.yudao.module.activation.service.code.ActivationCodeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -22,6 +24,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
@@ -36,41 +39,26 @@ public class ActivationCodeController {
     @Resource
     private ActivationCodeService codeService;
 
-    @PostMapping("/create")
-    @Operation(summary = "创建激活码主")
-    @PreAuthorize("@ss.hasPermission('activation:code:create')")
-    public CommonResult<Long> createCode(@Valid @RequestBody ActivationCodeSaveReqVO createReqVO) {
-        return success(codeService.createCode(createReqVO));
-    }
 
-    @PutMapping("/update")
-    @Operation(summary = "更新激活码主")
+    @PutMapping("/frozen")
+    @Operation(summary = "激活码的冻结操作")
     @PreAuthorize("@ss.hasPermission('activation:code:update')")
-    public CommonResult<Boolean> updateCode(@Valid @RequestBody ActivationCodeSaveReqVO updateReqVO) {
+    public CommonResult<Boolean> updateCode(@Valid @RequestBody ActivationCodeOpReqVO updateReqVO) {
         codeService.updateCode(updateReqVO);
         return success(true);
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除激活码主")
-    @Parameter(name = "id", description = "编号", required = true)
-    @PreAuthorize("@ss.hasPermission('activation:code:delete')")
-    public CommonResult<Boolean> deleteCode(@RequestParam("id") Long id) {
-        codeService.deleteCode(id);
-        return success(true);
-    }
-
-    @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除激活码主")
-                @PreAuthorize("@ss.hasPermission('activation:code:delete')")
+    @Operation(summary = "批量删除激活码")
+    @PreAuthorize("@ss.hasPermission('activation:code:delete')")
     public CommonResult<Boolean> deleteCodeList(@RequestParam("ids") List<Long> ids) {
         codeService.deleteCodeListByIds(ids);
         return success(true);
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得激活码主")
+    @Operation(summary = "获得激活码")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('activation:code:query')")
     public CommonResult<ActivationCodeRespVO> getCode(@RequestParam("id") Long id) {
@@ -79,7 +67,7 @@ public class ActivationCodeController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得激活码主分页")
+    @Operation(summary = "获得激活码分页")
     @PreAuthorize("@ss.hasPermission('activation:code:query')")
     public CommonResult<PageResult<ActivationCodeRespVO>> getCodePage(@Valid ActivationCodePageReqVO pageReqVO) {
         PageResult<ActivationCodeDO> pageResult = codeService.getCodePage(pageReqVO);
@@ -87,16 +75,26 @@ public class ActivationCodeController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出激活码主 Excel")
+    @Operation(summary = "导出激活码 Excel")
     @PreAuthorize("@ss.hasPermission('activation:code:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportCodeExcel(@Valid ActivationCodePageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<ActivationCodeDO> list = codeService.getCodePage(pageReqVO).getList();
+        String filename = "激活码" + list.getFirst().getBatchId() + "批次.xls";
+
+
+        List<ActivationCodeExcelVO> bean = new ArrayList<>();
+        list.forEach(item -> {
+            ActivationCodeExcelVO vo = BeanUtils.toBean(item, ActivationCodeExcelVO.class);
+            vo.setSoldPrice("￥ " + item.getPrice() / 100);
+            vo.setStatusName(ActivationCodeStatusEnum.getName(item.getStatus()));
+            bean.add(vo);
+        });
+
         // 导出 Excel
-        ExcelUtils.write(response, "激活码主.xls", "数据", ActivationCodeRespVO.class,
-                        BeanUtils.toBean(list, ActivationCodeRespVO.class));
+        ExcelUtils.write(response, filename, "数据", ActivationCodeExcelVO.class, bean);
     }
 
 }

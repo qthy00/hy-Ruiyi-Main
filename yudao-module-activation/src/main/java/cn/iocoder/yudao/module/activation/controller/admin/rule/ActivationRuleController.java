@@ -9,8 +9,6 @@ import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.module.activation.controller.admin.rule.vo.*;
 import cn.iocoder.yudao.module.activation.dal.dataobject.rule.ActivationRuleDO;
 import cn.iocoder.yudao.module.activation.service.rule.ActivationRuleService;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
-import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,8 +21,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -38,8 +36,7 @@ public class ActivationRuleController {
     @Resource
     private ActivationRuleService ruleService;
 
-    @Resource
-    private CmsToolsService toolsService;
+
 
     @PostMapping("/create")
     @Operation(summary = "创建激活码规则配置")
@@ -80,12 +77,23 @@ public class ActivationRuleController {
     @PreAuthorize("@ss.hasPermission('activation:rule:query')")
     public CommonResult<ActivationRuleRespVO> getRule(@RequestParam("id") Long id) {
         ActivationRuleDO rule = ruleService.getRule(id);
-        if (rule == null) {
-            return success(null);
-        }
         LocalDateTime[] validTime = {rule.getValidFrom(), rule.getValidTo()};
         ActivationRuleRespVO respVO = BeanUtils.toBean(rule, ActivationRuleRespVO.class);
         respVO.setValidTime(validTime);
+        return success(respVO);
+    }
+
+    @GetMapping("/detail")
+    @Operation(summary = "获得激活码套餐详情")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('activation:rule:query')")
+    public CommonResult<ActivationRuleListRespVO> getRuleDetail(@RequestParam("id") Long id) {
+        ActivationRuleDO rule = ruleService.getRule(id);
+        LocalDateTime[] validTime = {rule.getValidFrom(), rule.getValidTo()};
+        ActivationRuleListRespVO respVO = BeanUtils.toBean(rule, ActivationRuleListRespVO.class);
+        respVO.setValidTime(validTime);
+        List<String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
+        respVO.setDataNames(dataNames);
         return success(respVO);
     }
 
@@ -104,43 +112,14 @@ public class ActivationRuleController {
             ActivationRuleListRespVO respVO = BeanUtils.toBean(rule, ActivationRuleListRespVO.class);
             respVO.setValidTime(validTime);
 
-            switch (rule.getPurpose()) {
-                case "tools":
-                    List<CmsToolsDO> list = toolsService.getToolsSimpleList();
-                    Map<Long, String> dataNameMap = list.stream()
-                            .collect(Collectors.toMap(
-                                    CmsToolsDO::getContentId,
-                                    CmsToolsDO::getName,
-                                    (existing, replacement) -> replacement, // 重复键时保留新值
-                                    HashMap::new // 显式使用HashMap，允许值为null
-                            ));
-
-                    List<String> dataNames = Objects.requireNonNullElse(rule.getDataIds(), Collections.emptyList())
-                            .stream()
-                            .map(dataNameMap::get) // 直接映射id到名称
-                            .collect(Collectors.toList());
-
-                    respVO.setPurpose("工具");
-                    respVO.setDataNames(dataNames);
-                    break;
-                case "download":
-                    respVO.setPurpose("会员");
-                    break;
-                case "coupon":
-                    respVO.setPurpose("代金券");
-                    break;
-                case "point":
-                    respVO.setPurpose("积分");
-                    break;
-                default:
-                    respVO.setPurpose("其他");
-                    break;
-            }
-            respVO.setValidTime(validTime);
+            List<String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
+            respVO.setDataNames(dataNames);
             result.add(respVO);
         }
         return success(new PageResult<>(result, pageResult.getTotal()));
     }
+
+
 
     @GetMapping("/simple-list")
     @Operation(summary = "获得激活码规则配置精简列表")
@@ -167,39 +146,8 @@ public class ActivationRuleController {
 
             ActivationRuleListRespVO respVO = BeanUtils.toBean(rule, ActivationRuleListRespVO.class);
             respVO.setValidTime(validTime);
-
-            switch (rule.getPurpose()) {
-                case "tools":
-                    List<CmsToolsDO> tools = toolsService.getToolsSimpleList();
-                    Map<Long, String> dataNameMap = tools.stream()
-                            .collect(Collectors.toMap(
-                                    CmsToolsDO::getContentId,
-                                    CmsToolsDO::getName,
-                                    (existing, replacement) -> replacement, // 重复键时保留新值
-                                    HashMap::new // 显式使用HashMap，允许值为null
-                            ));
-
-                    List<String> dataNames = Objects.requireNonNullElse(rule.getDataIds(), Collections.emptyList())
-                            .stream()
-                            .map(dataNameMap::get) // 直接映射id到名称
-                            .collect(Collectors.toList());
-
-                    respVO.setPurpose("工具");
-                    respVO.setDataNames(dataNames);
-                    break;
-                case "download":
-                    respVO.setPurpose("会员");
-                    break;
-                case "coupon":
-                    respVO.setPurpose("代金券");
-                    break;
-                case "point":
-                    respVO.setPurpose("积分");
-                    break;
-                default:
-                    respVO.setPurpose("其他");
-                    break;
-            }
+            List<String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
+            respVO.setDataNames(dataNames);
             respVO.setValidTime(validTime);
             result.add(respVO);
         }
@@ -207,5 +155,8 @@ public class ActivationRuleController {
         ExcelUtils.write(response, "激活码规则配置.xls", "数据", ActivationRuleListRespVO.class,
                 result);
     }
+
+
+
 
 }

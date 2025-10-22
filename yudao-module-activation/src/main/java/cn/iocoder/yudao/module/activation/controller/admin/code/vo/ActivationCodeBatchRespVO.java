@@ -1,12 +1,12 @@
 package cn.iocoder.yudao.module.activation.controller.admin.code.vo;
 
+import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
+import cn.idev.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
-import java.math.BigDecimal;
-import org.springframework.format.annotation.DateTimeFormat;
+import lombok.Data;
+
 import java.time.LocalDateTime;
-import cn.idev.excel.annotation.*;
+import java.util.List;
 
 @Schema(description = "管理后台 - 激活码批次 Response VO")
 @Data
@@ -17,17 +17,13 @@ public class ActivationCodeBatchRespVO {
     @ExcelProperty("索引")
     private Long id;
 
-    @Schema(description = "批次编号", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("批次编号")
-    private String batchNo;
-
-    @Schema(description = "关联工具ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "9887")
-    @ExcelProperty("关联工具ID")
-    private Long toolId;
-
     @Schema(description = "批次名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
     @ExcelProperty("批次名称")
     private String name;
+
+    @Schema(description = "对应商品名", example = "29931")
+    @ExcelProperty("对应商品名")
+    private List<String> dataNames;
 
     @Schema(description = "批次描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "你说的对")
     @ExcelProperty("批次描述")
@@ -51,26 +47,14 @@ public class ActivationCodeBatchRespVO {
 
     @Schema(description = "单个激活码价格", requiredMode = Schema.RequiredMode.REQUIRED, example = "3749")
     @ExcelProperty("单个激活码价格")
-    private BigDecimal price;
+    private Integer price;
 
-    @Schema(description = "激活码有效期（天）", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("激活码有效期（天）")
-    private Integer validityDays;
-
-    @Schema(description = "激活码有效期结束时间")
-    @ExcelProperty("激活码有效期结束时间")
+    @Schema(description = "失效时间")
+    @ExcelProperty("失效时间")
     private LocalDateTime validTo;
 
-    @Schema(description = "激活码有效期起始时间")
-    @ExcelProperty("激活码有效期起始时间")
-    private LocalDateTime validFrom;
+    @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty("状态")
+    private Integer status;
 
-    @Schema(description = "状态：1=启用，0=禁用", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty("状态：1=启用，0=禁用")
-    private Boolean status;
-
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
-    private LocalDateTime createTime;
-
-}
+}

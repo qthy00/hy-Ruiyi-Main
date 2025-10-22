@@ -40,6 +40,11 @@ public class ActivationCodeBatchDO extends BaseDO {
      */
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> dataIds;
+
+    /**
+     * 用途标识，例如 tool、vip、coupon
+     */
+    private String purpose;
     /**
      * 批次名称
      */

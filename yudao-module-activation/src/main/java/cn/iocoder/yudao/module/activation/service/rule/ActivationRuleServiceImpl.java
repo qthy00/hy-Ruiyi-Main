@@ -7,11 +7,14 @@ import cn.iocoder.yudao.module.activation.controller.admin.rule.vo.ActivationRul
 import cn.iocoder.yudao.module.activation.controller.admin.rule.vo.ActivationRuleSaveReqVO;
 import cn.iocoder.yudao.module.activation.dal.dataobject.rule.ActivationRuleDO;
 import cn.iocoder.yudao.module.activation.dal.mysql.rule.ActivationRuleMapper;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
+import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.activation.enums.ErrorCodeConstants.RULE_NOT_EXISTS;
@@ -27,6 +30,9 @@ public class ActivationRuleServiceImpl implements ActivationRuleService {
 
     @Resource
     private ActivationRuleMapper ruleMapper;
+
+    @Resource
+    private CmsToolsService toolsService;
 
     @Override
     public Long createRule(ActivationRuleSaveReqVO reqVO) {
@@ -95,4 +101,31 @@ public class ActivationRuleServiceImpl implements ActivationRuleService {
         return ruleMapper.selectList();
     }
 
+
+    @Override
+    public List<String> handleDataNames(List<Long> dataIds, String purpose) {
+        List<String> dataNames = new ArrayList<>();
+        switch (purpose) {
+            case "tools":
+                List<CmsToolsDO> list = toolsService.getToolsSimpleList();
+                Map<Long, String> dataNameMap = list.stream()
+                        .collect(Collectors.toMap(
+                                CmsToolsDO::getContentId,
+                                CmsToolsDO::getName,
+                                (existing, replacement) -> replacement, // 重复键时保留新值
+                                HashMap::new // 显式使用HashMap，允许值为null
+                        ));
+
+                dataNames = Objects.requireNonNullElse(dataIds, Collections.emptyList())
+                        .stream()
+                        .map(dataNameMap::get) // 直接映射id到名称
+                        .toList();
+
+                break;
+            case "download", "coupon", "point":
+            default:
+                break;
+        }
+        return dataNames;
+    }
 }

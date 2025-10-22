@@ -1,11 +1,12 @@
 package cn.iocoder.yudao.module.activation.service.code;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.*;
-import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeOpReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodePageReqVO;
+import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 激活码主 Service 接口
@@ -14,27 +15,13 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
  */
 public interface ActivationCodeService {
 
-    /**
-     * 创建激活码主
-     *
-     * @param createReqVO 创建信息
-     * @return 编号
-     */
-    Long createCode(@Valid ActivationCodeSaveReqVO createReqVO);
 
     /**
      * 更新激活码主
      *
      * @param updateReqVO 更新信息
      */
-    void updateCode(@Valid ActivationCodeSaveReqVO updateReqVO);
-
-    /**
-     * 删除激活码主
-     *
-     * @param id 编号
-     */
-    void deleteCode(Long id);
+    void updateCode(@Valid ActivationCodeOpReqVO updateReqVO);
 
     /**
     * 批量删除激活码主

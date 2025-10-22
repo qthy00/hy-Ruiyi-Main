@@ -1,11 +1,10 @@
 package cn.iocoder.yudao.module.activation.service.code;
 
-import cn.hutool.core.date.LocalDateTimeUtil;
-import cn.hutool.core.util.RandomUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchPageReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchRespVO;
 import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchSaveReqVO;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeBatchDO;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
@@ -14,6 +13,7 @@ import cn.iocoder.yudao.module.activation.dal.mysql.code.ActivationCodeBatchMapp
 import cn.iocoder.yudao.module.activation.dal.mysql.code.ActivationCodeMapper;
 import cn.iocoder.yudao.module.activation.enums.ActivationCodeStatusEnum;
 import cn.iocoder.yudao.module.activation.service.rule.ActivationRuleService;
+import cn.iocoder.yudao.module.activation.utils.ActivationCodeGenerator;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +21,13 @@ import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.activation.enums.ErrorCodeConstants.ACTIVATION_CODE_BATCH_NOT_EXISTS;
-import static cn.iocoder.yudao.module.activation.enums.ErrorCodeConstants.RULE_NOT_ACTIVE;
+import static cn.iocoder.yudao.module.activation.enums.ErrorCodeConstants.*;
 
 /**
  * 激活码批次 Service 实现类
@@ -35,6 +37,9 @@ import static cn.iocoder.yudao.module.activation.enums.ErrorCodeConstants.RULE_N
 @Service
 @Validated
 public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchService {
+
+    @Resource
+    private ActivationCodeGenerator codeGenerator;
 
     @Resource
     private ActivationRuleService activationRuleService;
@@ -48,19 +53,41 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createCodeBatch(ActivationCodeBatchSaveReqVO reqVO, Long userId) {
-        // 校验规则是否存在且启用
+        // 1. 校验规则是否存在且启用
         ActivationRuleDO rule = activationRuleService.getRule(reqVO.getRuleId());
         if (rule.getStatus() != 0) {
             throw exception(RULE_NOT_ACTIVE);
         }
-        // 2. 插入批次
+        // 2. 计算生成数量并校验合理性
         int generateCount = rule.getGenerateCount() * reqVO.getQuantity();
+        if (generateCount <= 0 || generateCount > 10000) { // 限制单次最大生成量，防止内存溢出
+            throw exception(ACTIVATION_CODE_QUANTITY_ERROR);
+        }
+        // 3. 构建批次信息并保存
+        ActivationCodeBatchDO batch = buildActivationCodeBatch(reqVO, rule, generateCount);
+        codeBatchMapper.insert(batch);
+        // 4. 生成唯一激活码（带重复校验）
+        List<ActivationCodeDO> codes = generateUniqueActivationCodes(batch, rule, generateCount, userId);
+        // 批量保存
+        codeMapper.insertBatch(codes);
+        // 返回
+        return batch.getId();
+    }
+
+    /**
+     * 构建激活码批次对象
+     */
+    private ActivationCodeBatchDO buildActivationCodeBatch(ActivationCodeBatchSaveReqVO reqVO,
+                                                           ActivationRuleDO rule,
+                                                           int generateCount) {
         ActivationCodeBatchDO batch = BeanUtils.toBean(reqVO, ActivationCodeBatchDO.class);
         batch.setId(IdUtils.getSnowflakeId());
         batch.setDataIds(rule.getDataIds());
         batch.setPrice(rule.getPrice());
+        batch.setPurpose(rule.getPurpose());
         batch.setQuantity(generateCount);
-        // 有效期：优先使用 rule 的 relative 时间，否则用 absolute
+
+        // 处理有效期
         LocalDateTime now = LocalDateTime.now();
         if (rule.getValidDays() != null && rule.getValidDays() > 0) {
             batch.setValidFrom(now);
@@ -69,29 +96,79 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
             batch.setValidFrom(rule.getValidFrom());
             batch.setValidTo(rule.getValidTo());
         }
-        codeBatchMapper.insert(batch);
+        return batch;
+    }
 
-        // 3. 批量生成激活码
+    /**
+     * 生成唯一激活码列表（包含重复校验和重试机制）
+     */
+    private List<ActivationCodeDO> generateUniqueActivationCodes(ActivationCodeBatchDO batch,
+                                                                 ActivationRuleDO rule,
+                                                                 int generateCount,
+                                                                 Long userId) {
         List<ActivationCodeDO> codes = new ArrayList<>(generateCount);
-        for (int i = 0; i < generateCount; i++) {
-            ActivationCodeDO code = new ActivationCodeDO();
+        Set<String> generatedCodes = new HashSet<>(generateCount);
 
-            // 生成随机激活码，格式：ACT-日期-随机字符串
-            String randomCode = "ACT-" +
-                    LocalDateTimeUtil.format(now, "yyyyMMdd") + "-" +
-                    RandomUtil.randomString(8).toUpperCase();
-            code.setCode(randomCode);
-            code.setBatchId(batch.getId());
-            code.setDataIds(rule.getDataIds());
-            code.setStatus(ActivationCodeStatusEnum.UNISSUED);
-            code.setMerchantId(userId);
-            code.setExpireTime(batch.getValidTo());
-            codes.add(code);
+        // 最多重试3次，避免无限循环
+        int maxRetry = 6;
+        int currentRetry = 0;
+
+        while (generatedCodes.size() < generateCount && currentRetry < maxRetry) {
+            // 计算还需要生成的数量
+            int needCount = generateCount - generatedCodes.size();
+
+            // 批量生成候选码
+            List<String> candidateCodes = codeGenerator.generateUniqueCodes(needCount);
+
+            // 筛选内存中未重复的码
+            List<String> newCodes = candidateCodes.stream()
+                    .filter(code -> !generatedCodes.contains(code))
+                    .collect(Collectors.toList());
+
+            if (newCodes.isEmpty()) {
+                currentRetry++;
+                continue;
+            }
+
+            // 检查数据库中是否已存在
+            List<String> existCodes = codeMapper.selectExistsCodes(newCodes);
+
+            // 筛选数据库中不存在的码
+            List<String> validCodes = newCodes.stream()
+                    .filter(code -> !existCodes.contains(code))
+                    .toList();
+
+            // 添加到结果集
+            validCodes.forEach(code -> {
+                generatedCodes.add(code);
+                codes.add(buildActivationCodeDO(batch, rule, code, userId));
+            });
+
+            // 如果本次有效码不足，增加重试次数
+            if (validCodes.size() < needCount) {
+                currentRetry++;
+            }
         }
-        // 批量保存
-        codeMapper.insertBatch(codes);
-        // 返回
-        return batch.getId();
+
+        return codes;
+    }
+
+    /**
+     * 构建单个激活码对象
+     */
+    private ActivationCodeDO buildActivationCodeDO(ActivationCodeBatchDO batch,
+                                                   ActivationRuleDO rule,
+                                                   String code,
+                                                   Long userId) {
+        ActivationCodeDO activationCode = new ActivationCodeDO();
+        activationCode.setCode(code);
+        activationCode.setBatchId(batch.getId());
+        activationCode.setDataIds(rule.getDataIds());
+        activationCode.setPrice(rule.getPrice());
+        activationCode.setStatus(ActivationCodeStatusEnum.ISSUED);
+        activationCode.setMerchantId(userId);
+        activationCode.setExpireTime(batch.getValidTo());
+        return activationCode;
     }
 
     @Override
@@ -123,6 +200,21 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
     @Override
     public PageResult<ActivationCodeBatchDO> getCodeBatchPage(ActivationCodeBatchPageReqVO pageReqVO) {
         return codeBatchMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public PageResult<ActivationCodeBatchRespVO> getCodeBatchPageList(ActivationCodeBatchPageReqVO pageReqVO) {
+        PageResult<ActivationCodeBatchDO> pageResult = codeBatchMapper.selectPage(pageReqVO);
+        List<ActivationCodeBatchRespVO> respVO = new ArrayList<>();
+        if (pageResult.getList() != null) {
+            pageResult.getList().forEach(item -> {
+                ActivationCodeBatchRespVO vo = BeanUtils.toBean(item, ActivationCodeBatchRespVO.class);
+                List<String> dataNames = activationRuleService.handleDataNames(item.getDataIds(), item.getPurpose());
+                vo.setDataNames(dataNames);
+                respVO.add(vo);
+            });
+        }
+        return new PageResult<>(respVO, pageResult.getTotal());
     }
 
 }

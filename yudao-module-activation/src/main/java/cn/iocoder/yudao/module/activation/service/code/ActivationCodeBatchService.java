@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.activation.service.code;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchPageReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchRespVO;
 import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchSaveReqVO;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeBatchDO;
 import jakarta.validation.Valid;
@@ -53,4 +54,5 @@ public interface ActivationCodeBatchService {
      */
     PageResult<ActivationCodeBatchDO> getCodeBatchPage(ActivationCodeBatchPageReqVO pageReqVO);
 
+    PageResult<ActivationCodeBatchRespVO> getCodeBatchPageList(ActivationCodeBatchPageReqVO pageReqVO);
 }

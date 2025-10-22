@@ -40,6 +40,11 @@ public class ActivationRuleDO extends BaseDO {
      */
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> dataIds;
+
+    /**
+     * 归属部门ID
+     */
+    private Long deptId;
     /**
      * 用途标识，例如 tool、vip、coupon
      */

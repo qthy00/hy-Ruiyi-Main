@@ -9,7 +9,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -47,7 +46,7 @@ public class ActivationCodeDO extends BaseDO {
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> dataIds;
     /**
-     * 状态：1=未使用，2=已使用，3=已过期，4=已作废
+     * 状态
      */
     private ActivationCodeStatusEnum status;
     /**
@@ -69,7 +68,7 @@ public class ActivationCodeDO extends BaseDO {
     /**
      * 销售价格
      */
-    private BigDecimal soldPrice;
+    private Integer price;
     /**
      * 销售时间
      */

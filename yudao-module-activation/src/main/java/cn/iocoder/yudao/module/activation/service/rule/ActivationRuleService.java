@@ -61,4 +61,6 @@ public interface ActivationRuleService {
     PageResult<ActivationRuleDO> getRulePage(ActivationRulePageReqVO pageReqVO);
 
     List<ActivationRuleDO> getRuleList();
+
+    List<String> handleDataNames(List<Long> dataIds, String purpose);
 }

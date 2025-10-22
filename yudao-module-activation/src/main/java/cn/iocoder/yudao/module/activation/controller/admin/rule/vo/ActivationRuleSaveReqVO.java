@@ -22,6 +22,9 @@ public class ActivationRuleSaveReqVO {
     @Schema(description = "对应商品ID集", example = "29931")
     private List<Long> dataIds;
 
+    @Schema(description = "归属部门ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "28924")
+    private Long deptId;
+
     @Schema(description = "套餐类型", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "套餐类型不能为空")
     private String purpose;

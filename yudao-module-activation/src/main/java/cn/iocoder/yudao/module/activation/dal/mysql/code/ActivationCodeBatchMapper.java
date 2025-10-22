@@ -18,15 +18,8 @@ public interface ActivationCodeBatchMapper extends BaseMapperX<ActivationCodeBat
     default PageResult<ActivationCodeBatchDO> selectPage(ActivationCodeBatchPageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<ActivationCodeBatchDO>()
                 .likeIfPresent(ActivationCodeBatchDO::getName, reqVO.getName())
-                .eqIfPresent(ActivationCodeBatchDO::getDescription, reqVO.getDescription())
-                .eqIfPresent(ActivationCodeBatchDO::getQuantity, reqVO.getQuantity())
-                .eqIfPresent(ActivationCodeBatchDO::getGeneratedQuantity, reqVO.getGeneratedQuantity())
-                .eqIfPresent(ActivationCodeBatchDO::getSoldQuantity, reqVO.getSoldQuantity())
-                .eqIfPresent(ActivationCodeBatchDO::getActivatedQuantity, reqVO.getActivatedQuantity())
-                .eqIfPresent(ActivationCodeBatchDO::getPrice, reqVO.getPrice())
-                .eqIfPresent(ActivationCodeBatchDO::getValidTo, reqVO.getValidTo())
-                .eqIfPresent(ActivationCodeBatchDO::getValidFrom, reqVO.getValidFrom())
                 .eqIfPresent(ActivationCodeBatchDO::getStatus, reqVO.getStatus())
+                .eqIfPresent(ActivationCodeBatchDO::getCreator, reqVO.getUserId())
                 .betweenIfPresent(ActivationCodeBatchDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(ActivationCodeBatchDO::getId));
     }
