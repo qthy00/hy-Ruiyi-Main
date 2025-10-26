@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.swap.api.order.dto;
 
+import cn.iocoder.yudao.module.swap.enums.order.SwapOrderTypeEnum;
 import lombok.Data;
 
 /**
@@ -11,9 +12,13 @@ import lombok.Data;
 @Data
 public class SwapOrderCreateDTO {
 
+    private SwapOrderTypeEnum type;
+
     private Long userId;
 
     private Long itemId;
+
+    private Integer quantity;
 
     private String receiverMobile;
 

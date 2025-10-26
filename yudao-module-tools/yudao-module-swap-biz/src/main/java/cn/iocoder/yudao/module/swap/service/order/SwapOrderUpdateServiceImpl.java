@@ -105,9 +105,8 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         SwapOrderDO order = BeanUtils.toBean(calculateRespBO, SwapOrderDO.class);
         order.setId(IdUtils.getSnowflakeId());
         order.setUserId(createReqVO.getUserId());
-        order.setSiteId(createReqVO.getSiteId());
+        order.setSiteId(createReqVO.getSiteId() != null ? createReqVO.getSiteId() : 0);
         order.setUserRemark(createReqVO.getRemark());
-        order.setType(0);
         order.setNo(swapNoRedisDAO.generate(SwapNoRedisDAO.SWAP_ORDER_NO_PREFIX));
         order.setStatus(SwapOrderStatusEnum.UNPAID.getStatus());
         order.setUserIp(getClientIP()).setTerminal(getTerminal());
@@ -195,11 +194,13 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
             throw exception(ORDER_UPDATE_PAID_STATUS_NOT_UNPAID);
         }
 
-        swapOrderHandlers.forEach(handler -> handler.afterPayOrder(order));
-        // 更新用户权限表
-        memberToolAccessApi.updateToolAccess(order.getItemId(), order.getUserId(),
-                order.getSiteId(),
-                order.getQuantity());
+        if(SwapOrderTypeEnum.TOOLS.getType().equals(order.getType())){
+            swapOrderHandlers.forEach(handler -> handler.afterPayOrder(order));
+            // 更新用户权限表
+            memberToolAccessApi.updateToolAccess(order.getItemId(), order.getUserId(),
+                    order.getSiteId(),
+                    order.getQuantity());
+        }
         // 5. 记录订单日志
         SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), SwapOrderStatusEnum.COMPLETED.getStatus());
         SwapOrderLogUtils.setUserInfo(order.getUserId(), UserTypeEnum.MEMBER.getValue());

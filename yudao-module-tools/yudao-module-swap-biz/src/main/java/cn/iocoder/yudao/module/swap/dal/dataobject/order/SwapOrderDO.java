@@ -1,17 +1,20 @@
 package cn.iocoder.yudao.module.swap.dal.dataobject.order;
 
+import cn.iocoder.yudao.framework.common.enums.TerminalEnum;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.affiliate.SwapAffiliateUserDO;
 import cn.iocoder.yudao.module.swap.dal.dataobject.aftersale.SwapAfterSaleDO;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderAfterSaleStatusEnum;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderCancelTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderStatusEnum;
+import cn.iocoder.yudao.module.swap.enums.order.SwapOrderTypeEnum;
+import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 import java.time.LocalDateTime;
-
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
 /**
  * Swap交易订单 DO
@@ -41,10 +44,12 @@ public class SwapOrderDO extends BaseDO {
     private String no;
     /**
      * 订单类型
+     * 枚举 {@link SwapOrderTypeEnum ｝
      */
     private Integer type;
     /**
      * 订单来源终端
+     * 枚举 {@link TerminalEnum}
      */
     private Integer terminal;
     /**

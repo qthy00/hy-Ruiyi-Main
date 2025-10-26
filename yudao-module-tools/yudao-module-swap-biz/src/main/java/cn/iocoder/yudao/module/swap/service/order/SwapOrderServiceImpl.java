@@ -93,7 +93,7 @@ public class SwapOrderServiceImpl implements SwapOrderService {
     public PageResult<SwapOrderDO> getOrderPage(SwapOrderPageReqVO reqVO) {
         // 根据用户查询条件构建用户编号列表
         Set<Long> userIds = buildQueryConditionUserIds(reqVO);
-        return orderMapper.selectPage(reqVO, userIds);
+        return orderMapper.selectPage(reqVO, CollUtil.isEmpty(userIds) ? null : userIds);
     }
 
     private Set<Long> buildQueryConditionUserIds(SwapOrderPageReqVO reqVO) {

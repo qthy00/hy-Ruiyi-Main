@@ -1,9 +1,7 @@
 package cn.iocoder.yudao.module.activation.service.code;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchPageReqVO;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchRespVO;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchSaveReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.*;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeBatchDO;
 import jakarta.validation.Valid;
 
@@ -22,8 +20,9 @@ public interface ActivationCodeBatchService {
      * @param createReqVO 创建信息
      * @return 编号
      */
-    Long createCodeBatch(@Valid ActivationCodeBatchSaveReqVO createReqVO, Long userId);
+    ActivationCodeBatchCreateRespVO createCodeBatch(@Valid ActivationCodeBatchSaveReqVO createReqVO, Long userId);
 
+    void createCode(ActivationCodeSaveReqVO reqVO);
     /**
      * 删除激活码批次
      *
@@ -55,4 +54,5 @@ public interface ActivationCodeBatchService {
     PageResult<ActivationCodeBatchDO> getCodeBatchPage(ActivationCodeBatchPageReqVO pageReqVO);
 
     PageResult<ActivationCodeBatchRespVO> getCodeBatchPageList(ActivationCodeBatchPageReqVO pageReqVO);
+
 }

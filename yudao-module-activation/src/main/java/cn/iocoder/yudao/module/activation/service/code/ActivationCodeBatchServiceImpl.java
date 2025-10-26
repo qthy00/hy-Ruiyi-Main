@@ -1,11 +1,10 @@
 package cn.iocoder.yudao.module.activation.service.code;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchPageReqVO;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchRespVO;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeBatchSaveReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.*;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeBatchDO;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
 import cn.iocoder.yudao.module.activation.dal.dataobject.rule.ActivationRuleDO;
@@ -14,6 +13,13 @@ import cn.iocoder.yudao.module.activation.dal.mysql.code.ActivationCodeMapper;
 import cn.iocoder.yudao.module.activation.enums.ActivationCodeStatusEnum;
 import cn.iocoder.yudao.module.activation.service.rule.ActivationRuleService;
 import cn.iocoder.yudao.module.activation.utils.ActivationCodeGenerator;
+import cn.iocoder.yudao.module.pay.dal.dataobject.order.PayOrderDO;
+import cn.iocoder.yudao.module.pay.enums.order.PayOrderStatusEnum;
+import cn.iocoder.yudao.module.pay.service.order.PayOrderService;
+import cn.iocoder.yudao.module.swap.api.order.SwapOrderApi;
+import cn.iocoder.yudao.module.swap.api.order.dto.SwapOrderCreateDTO;
+import cn.iocoder.yudao.module.swap.api.order.dto.SwapOrderCreateRespDTO;
+import cn.iocoder.yudao.module.swap.enums.order.SwapOrderTypeEnum;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,9 +56,15 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
     @Resource
     private ActivationCodeMapper codeMapper;
 
+    @Resource
+    private SwapOrderApi swapOrderApi;
+
+    @Resource
+    private PayOrderService payOrderService;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long createCodeBatch(ActivationCodeBatchSaveReqVO reqVO, Long userId) {
+    public ActivationCodeBatchCreateRespVO createCodeBatch(ActivationCodeBatchSaveReqVO reqVO, Long userId) {
         // 1. 校验规则是否存在且启用
         ActivationRuleDO rule = activationRuleService.getRule(reqVO.getRuleId());
         if (rule.getStatus() != 0) {
@@ -66,12 +78,51 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
         // 3. 构建批次信息并保存
         ActivationCodeBatchDO batch = buildActivationCodeBatch(reqVO, rule, generateCount);
         codeBatchMapper.insert(batch);
-        // 4. 生成唯一激活码（带重复校验）
+        // 检验是否需要支付押金
+        if (rule.getPrice() > 0) {
+            SwapOrderCreateDTO order = new SwapOrderCreateDTO();
+            order.setUserId(userId).setItemId(rule.getId());
+            order.setType(SwapOrderTypeEnum.ACTIVATION_DEPOSIT);
+            order.setQuantity(reqVO.getQuantity());
+            order.setRemark(reqVO.getName());
+            SwapOrderCreateRespDTO orderResp = swapOrderApi.createOrder(order);
+            return new ActivationCodeBatchCreateRespVO()
+                    .setBatchId(batch.getId())
+                    .setPayOrderId(orderResp.getPayOrderId());
+        }
+
+        // 4. 无需押金则直接生成唯一激活码（带重复校验）
         List<ActivationCodeDO> codes = generateUniqueActivationCodes(batch, rule, generateCount, userId);
         // 批量保存
         codeMapper.insertBatch(codes);
         // 返回
-        return batch.getId();
+        return new ActivationCodeBatchCreateRespVO()
+                .setBatchId(batch.getId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void createCode(ActivationCodeSaveReqVO reqVO) {
+
+        ActivationCodeBatchDO batch = getCodeBatch(reqVO.getBatchId());
+        // 已经生成过激活码了则不必重复生成
+        List<ActivationCodeDO> existCodes = codeMapper.selectList(ActivationCodeDO::getBatchId, batch.getId());
+        if(CollUtil.isNotEmpty( existCodes)){
+            return;
+        }
+        ActivationRuleDO rule = activationRuleService.getRule(batch.getRuleId());
+        // 需要押金的情况下检查押金是否已支付
+        if(rule.getDepositRatio() > 0){
+            PayOrderDO payOrder = payOrderService.getOrder(reqVO.getPayOrderId());
+            if (!PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
+                throw exception(ACTIVATION_PAY_ORDER_NOT_SUCCESS);
+            }
+        }
+
+        // 4. 生成唯一激活码（带重复校验）
+        List<ActivationCodeDO> codes = generateUniqueActivationCodes(batch, rule, batch.getQuantity(), reqVO.getUserId());
+        // 批量保存
+        codeMapper.insertBatch(codes);
     }
 
     /**
@@ -194,7 +245,11 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
 
     @Override
     public ActivationCodeBatchDO getCodeBatch(Long id) {
-        return codeBatchMapper.selectById(id);
+        ActivationCodeBatchDO batchDO = codeBatchMapper.selectById(id);
+        if(batchDO == null){
+            throw exception(ACTIVATION_CODE_BATCH_NOT_EXISTS);
+        }
+        return batchDO;
     }
 
     @Override
@@ -216,5 +271,6 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
         }
         return new PageResult<>(respVO, pageResult.getTotal());
     }
+
 
 }

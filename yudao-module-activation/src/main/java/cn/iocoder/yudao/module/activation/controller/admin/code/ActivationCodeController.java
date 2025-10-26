@@ -6,13 +6,12 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeExcelVO;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodePageReqVO;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeRespVO;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeOpReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.*;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
 import cn.iocoder.yudao.module.activation.enums.ActivationCodeStatusEnum;
+import cn.iocoder.yudao.module.activation.service.code.ActivationCodeBatchService;
 import cn.iocoder.yudao.module.activation.service.code.ActivationCodeService;
+import cn.iocoder.yudao.module.activation.service.rule.ActivationRuleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,6 +28,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - 激活码管理")
 @RestController
@@ -39,6 +39,20 @@ public class ActivationCodeController {
     @Resource
     private ActivationCodeService codeService;
 
+    @Resource
+    private ActivationCodeBatchService codeBatchService;
+
+    @Resource
+    private ActivationRuleService activationRuleService;
+
+    @PostMapping("/create")
+    @Operation(summary = "创建激活码")
+    @PreAuthorize("@ss.hasPermission('activation:code-batch:create')")
+    public CommonResult<Boolean> createCodeBatch(@Valid @RequestBody ActivationCodeSaveReqVO reqVO) {
+        reqVO.setUserId(getLoginUserId());
+        codeBatchService.createCode(reqVO);
+        return success(true);
+    }
 
     @PutMapping("/frozen")
     @Operation(summary = "激活码的冻结操作")

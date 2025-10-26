@@ -12,5 +12,6 @@ public interface ErrorCodeConstants {
     ErrorCode RULE_NOT_ACTIVE = new ErrorCode(1_040_001_005, "激活码规则配置未启用");
 
     ErrorCode ACTIVATION_CODE_QUANTITY_ERROR = new ErrorCode(1_040_001_006, "生成数量必须为1-10之间的整数");
+    ErrorCode ACTIVATION_PAY_ORDER_NOT_SUCCESS = new ErrorCode(1_040_001_007, "该激活码批次尚未支付押金，无法生成激活码");
 
 }

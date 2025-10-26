@@ -26,6 +26,7 @@ public interface SwapOrderMapper extends BaseMapperX<SwapOrderDO> {
                 .eqIfPresent(SwapOrderDO::getNo, reqVO.getNo())
                 .eqIfPresent(SwapOrderDO::getUserId, reqVO.getUserId())
                 .eqIfPresent(SwapOrderDO::getStatus, reqVO.getStatus())
+                .inIfPresent(SwapOrderDO::getType, reqVO.getTypes())
                 .inIfPresent(SwapOrderDO::getUserId, userIds)
                 .betweenIfPresent(SwapOrderDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(SwapOrderDO::getId));

@@ -15,7 +15,6 @@ import java.util.List;
  */
 public interface ActivationCodeService {
 
-
     /**
      * 更新激活码主
      *
@@ -45,5 +44,6 @@ public interface ActivationCodeService {
      * @return 激活码主分页
      */
     PageResult<ActivationCodeDO> getCodePage(ActivationCodePageReqVO pageReqVO);
+
 
 }

@@ -24,6 +24,7 @@ public class ActivationCodeServiceImpl implements ActivationCodeService {
     @Resource
     private ActivationCodeMapper codeMapper;
 
+
     @Override
     public void updateCode(ActivationCodeOpReqVO updateReqVO) {
         // 更新

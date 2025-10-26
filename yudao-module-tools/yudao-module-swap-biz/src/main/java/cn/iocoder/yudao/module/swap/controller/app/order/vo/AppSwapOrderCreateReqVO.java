@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.swap.controller.app.order.vo;
 
 import cn.iocoder.yudao.framework.common.validation.Mobile;
+import cn.iocoder.yudao.module.swap.enums.order.SwapOrderTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -14,6 +15,8 @@ import lombok.Data;
 @Data
 public class AppSwapOrderCreateReqVO {
 
+    @Schema(description = "订单类型")
+    private SwapOrderTypeEnum type;
 
     @Schema(description = "用户编号", example = "1024")
     private Long userId;

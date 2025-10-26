@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
@@ -20,6 +21,9 @@ public class SwapOrderPageReqVO extends PageParam {
 
     @Schema(description = "用户编号", example = "13636")
     private Long userId;
+
+    @Schema(description = "订单类型")
+    private List<Integer> types;
 
     @Schema(description = "用户昵称", example = "小王")
     private String userNickname;
