@@ -26,10 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -215,6 +212,7 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
         activationCode.setCode(code);
         activationCode.setBatchId(batch.getId());
         activationCode.setDataIds(rule.getDataIds());
+        activationCode.setPurpose(rule.getPurpose());
         activationCode.setPrice(rule.getPrice());
         activationCode.setStatus(ActivationCodeStatusEnum.ISSUED);
         activationCode.setMerchantId(userId);
@@ -264,8 +262,8 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
         if (pageResult.getList() != null) {
             pageResult.getList().forEach(item -> {
                 ActivationCodeBatchRespVO vo = BeanUtils.toBean(item, ActivationCodeBatchRespVO.class);
-                List<String> dataNames = activationRuleService.handleDataNames(item.getDataIds(), item.getPurpose());
-                vo.setDataNames(dataNames);
+                Map<Long, String> dataNames = activationRuleService.handleDataNames(item.getDataIds(), item.getPurpose());
+                vo.setDataNames(new ArrayList<>(dataNames.values()));
                 respVO.add(vo);
             });
         }

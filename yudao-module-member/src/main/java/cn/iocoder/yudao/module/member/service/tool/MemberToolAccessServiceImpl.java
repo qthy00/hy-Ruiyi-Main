@@ -126,6 +126,39 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
         }
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Boolean updateToolAccessByActivation(Long toolId, Long userId, Long siteId) {
+        if (toolId == null || userId == null) return false;
+        memberToolDAO.delete(userId, toolId);
+        // 查询工具信息
+        CmsToolsDTO tool = cmsContentApi.getToolsByContentId(toolId);
+        if (tool == null) {
+            return false;
+        }
+        // 查询是否已有访问权限
+        MemberToolAccessDO access = toolAccessMapper.selectOne(
+                new LambdaQueryWrapperX<MemberToolAccessDO>()
+                        .eq(MemberToolAccessDO::getToolId, toolId)
+                        .eq(MemberToolAccessDO::getUserId, userId)
+                        .eq(MemberToolAccessDO::getSiteId, siteId)
+        );
+        boolean newer = false;
+        // 构建或更新权限信息
+        if (access == null) {
+            newer = true;
+            access = new MemberToolAccessDO().setUserId(userId).setToolId(toolId).setSiteId(siteId);
+        }
+        access.setAccessType(LIFETIME.getName());
+        access.setExpiredAt(null);
+        if(Boolean.TRUE.equals(newer)){
+            toolAccessMapper.insert(access);
+        }else{
+            toolAccessMapper.updateById(access);
+        }
+        return newer;
+    }
+
     private void applyAccessRights(MemberToolAccessDO access, CmsToolsDTO tool, Integer quantity) {
         Integer type = tool.getPaymentType();
         if (type == null) return;

@@ -55,4 +55,9 @@ public class CmsToolsServiceImpl implements CmsToolsService {
                         .select(CmsToolsDO::getContentId, CmsToolsDO::getName)
         );
     }
+
+    @Override
+    public List<CmsToolsDO> getToolsByIds(List<Long> ids) {
+        return toolsMapper.selectByIds(ids);
+    }
 }

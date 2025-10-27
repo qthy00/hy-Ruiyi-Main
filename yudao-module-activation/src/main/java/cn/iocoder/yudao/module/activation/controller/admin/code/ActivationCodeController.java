@@ -11,7 +11,6 @@ import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
 import cn.iocoder.yudao.module.activation.enums.ActivationCodeStatusEnum;
 import cn.iocoder.yudao.module.activation.service.code.ActivationCodeBatchService;
 import cn.iocoder.yudao.module.activation.service.code.ActivationCodeService;
-import cn.iocoder.yudao.module.activation.service.rule.ActivationRuleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,9 +40,6 @@ public class ActivationCodeController {
 
     @Resource
     private ActivationCodeBatchService codeBatchService;
-
-    @Resource
-    private ActivationRuleService activationRuleService;
 
     @PostMapping("/create")
     @Operation(summary = "创建激活码")

@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -35,8 +36,6 @@ public class ActivationRuleController {
 
     @Resource
     private ActivationRuleService ruleService;
-
-
 
     @PostMapping("/create")
     @Operation(summary = "创建激活码规则配置")
@@ -92,8 +91,8 @@ public class ActivationRuleController {
         LocalDateTime[] validTime = {rule.getValidFrom(), rule.getValidTo()};
         ActivationRuleListRespVO respVO = BeanUtils.toBean(rule, ActivationRuleListRespVO.class);
         respVO.setValidTime(validTime);
-        List<String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
-        respVO.setDataNames(dataNames);
+        Map<Long, String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
+        respVO.setDataNames(new ArrayList<>(dataNames.values()));
         return success(respVO);
     }
 
@@ -112,8 +111,8 @@ public class ActivationRuleController {
             ActivationRuleListRespVO respVO = BeanUtils.toBean(rule, ActivationRuleListRespVO.class);
             respVO.setValidTime(validTime);
 
-            List<String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
-            respVO.setDataNames(dataNames);
+            Map<Long, String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
+            respVO.setDataNames(new ArrayList<>(dataNames.values()));
             result.add(respVO);
         }
         return success(new PageResult<>(result, pageResult.getTotal()));
@@ -146,8 +145,8 @@ public class ActivationRuleController {
 
             ActivationRuleListRespVO respVO = BeanUtils.toBean(rule, ActivationRuleListRespVO.class);
             respVO.setValidTime(validTime);
-            List<String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
-            respVO.setDataNames(dataNames);
+            Map<Long, String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
+            respVO.setDataNames(new ArrayList<>(dataNames.values()));
             respVO.setValidTime(validTime);
             result.add(respVO);
         }

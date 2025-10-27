@@ -78,5 +78,13 @@ public class ActivationCodeDO extends BaseDO {
      */
     private LocalDateTime expireTime;
 
+    /**
+     * 用途标识，例如 tool、vip、coupon
+     */
+    private String purpose;
 
+    /**
+     * 所激活的数据ID
+     */
+    private Long activatedDataId;
 }

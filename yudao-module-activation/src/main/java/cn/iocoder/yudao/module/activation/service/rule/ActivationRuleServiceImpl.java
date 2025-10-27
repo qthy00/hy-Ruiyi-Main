@@ -103,24 +103,18 @@ public class ActivationRuleServiceImpl implements ActivationRuleService {
 
 
     @Override
-    public List<String> handleDataNames(List<Long> dataIds, String purpose) {
-        List<String> dataNames = new ArrayList<>();
+    public Map<Long, String> handleDataNames(List<Long> dataIds, String purpose) {
+        Map<Long, String> dataNames = new HashMap<>();
         switch (purpose) {
             case "tools":
                 List<CmsToolsDO> list = toolsService.getToolsSimpleList();
-                Map<Long, String> dataNameMap = list.stream()
+                dataNames = list.stream()
                         .collect(Collectors.toMap(
                                 CmsToolsDO::getContentId,
                                 CmsToolsDO::getName,
                                 (existing, replacement) -> replacement, // 重复键时保留新值
                                 HashMap::new // 显式使用HashMap，允许值为null
                         ));
-
-                dataNames = Objects.requireNonNullElse(dataIds, Collections.emptyList())
-                        .stream()
-                        .map(dataNameMap::get) // 直接映射id到名称
-                        .toList();
-
                 break;
             case "download", "coupon", "point":
             default:

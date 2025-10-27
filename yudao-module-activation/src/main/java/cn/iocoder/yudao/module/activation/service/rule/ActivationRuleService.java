@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.activation.dal.dataobject.rule.ActivationRuleDO;
 import jakarta.validation.Valid;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 激活码规则配置 Service 接口
@@ -62,5 +63,5 @@ public interface ActivationRuleService {
 
     List<ActivationRuleDO> getRuleList();
 
-    List<String> handleDataNames(List<Long> dataIds, String purpose);
+    Map<Long, String> handleDataNames(List<Long> dataIds, String purpose);
 }
