@@ -2,6 +2,11 @@ package cn.iocoder.yudao.module.activation.controller.admin.code.vo;
 
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
+import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
+import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
+import cn.iocoder.yudao.framework.excel.core.convert.ListToStringConverter;
+import cn.iocoder.yudao.framework.excel.core.convert.MoneyConvert;
+import cn.iocoder.yudao.module.system.enums.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -21,8 +26,8 @@ public class ActivationCodeBatchRespVO {
     @ExcelProperty("批次名称")
     private String name;
 
-    @Schema(description = "对应商品名", example = "29931")
-    @ExcelProperty("对应商品名")
+    @Schema(description = "关联商品", example = "29931")
+    @ExcelProperty(value = "关联商品", converter = ListToStringConverter.class)
     private List<String> dataNames;
 
     @Schema(description = "批次描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "你说的对")
@@ -34,7 +39,6 @@ public class ActivationCodeBatchRespVO {
     private Integer quantity;
 
     @Schema(description = "已生成数量", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("已生成数量")
     private Integer generatedQuantity;
 
     @Schema(description = "已销售数量", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -46,7 +50,7 @@ public class ActivationCodeBatchRespVO {
     private Integer activatedQuantity;
 
     @Schema(description = "单个激活码价格", requiredMode = Schema.RequiredMode.REQUIRED, example = "3749")
-    @ExcelProperty("单个激活码价格")
+    @ExcelProperty(value = "激活码价格（元/个）", converter = MoneyConvert.class)
     private Integer price;
 
     @Schema(description = "失效时间")
@@ -54,7 +58,8 @@ public class ActivationCodeBatchRespVO {
     private LocalDateTime validTo;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty("状态")
+    @ExcelProperty(value = "状态", converter = DictConvert.class)
+    @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 
 }

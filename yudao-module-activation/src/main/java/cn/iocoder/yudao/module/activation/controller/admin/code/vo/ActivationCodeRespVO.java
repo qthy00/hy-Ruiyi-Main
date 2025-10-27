@@ -2,6 +2,10 @@ package cn.iocoder.yudao.module.activation.controller.admin.code.vo;
 
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
+import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
+import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
+import cn.iocoder.yudao.framework.excel.core.convert.MoneyConvert;
+import cn.iocoder.yudao.module.system.enums.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -25,7 +29,8 @@ public class ActivationCodeRespVO {
     private String code;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty("状态")
+    @ExcelProperty(value = "状态", converter = DictConvert.class)
+    @DictFormat(DictTypeConstants.ACTIVATION_CODE_STATUS)
     private Integer status;
 
     @Schema(description = "激活时间")
@@ -33,11 +38,10 @@ public class ActivationCodeRespVO {
     private LocalDateTime activatedTime;
 
     @Schema(description = "销售价格", example = "31228")
-    @ExcelProperty("销售价格")
+    @ExcelProperty(value ="销售价格(元)", converter = MoneyConvert.class)
     private Integer price;
 
     @Schema(description = "销售时间")
-    @ExcelProperty("销售时间")
     private LocalDateTime soldTime;
 
     @Schema(description = "激活码失效时间")

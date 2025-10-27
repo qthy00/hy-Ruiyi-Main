@@ -25,4 +25,5 @@ public interface CmsToolsService extends HasDAO<CmsToolsDAO> {
     List<CmsToolsDO> getToolsSimpleList();
 
     List<CmsToolsDO> getToolsByIds(List<Long> ids);
+
 }

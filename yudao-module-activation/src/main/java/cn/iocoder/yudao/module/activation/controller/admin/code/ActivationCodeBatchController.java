@@ -107,10 +107,10 @@ public class ActivationCodeBatchController {
     public void exportCodeBatchExcel(@Valid ActivationCodeBatchPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<ActivationCodeBatchDO> list = codeBatchService.getCodeBatchPage(pageReqVO).getList();
+        List<ActivationCodeBatchRespVO> list = codeBatchService.getCodeBatchPageList(pageReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "激活码批次.xls", "数据", ActivationCodeBatchRespVO.class,
-                        BeanUtils.toBean(list, ActivationCodeBatchRespVO.class));
+                        list);
     }
 
 }

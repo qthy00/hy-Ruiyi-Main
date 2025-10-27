@@ -30,7 +30,7 @@ public class ActivationOrderRespVO {
     private Integer status;
 
     @Schema(description = "创建时间")
-    private LocalDateTime[] createTime;
+    private LocalDateTime createTime;
 
     @Schema(description = "支付订单编号")
     private Long payOrderId;

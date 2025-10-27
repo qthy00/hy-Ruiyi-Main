@@ -8,7 +8,6 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
 import cn.iocoder.yudao.module.activation.controller.admin.code.vo.*;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
-import cn.iocoder.yudao.module.activation.enums.ActivationCodeStatusEnum;
 import cn.iocoder.yudao.module.activation.service.code.ActivationCodeBatchService;
 import cn.iocoder.yudao.module.activation.service.code.ActivationCodeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,7 +21,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
@@ -94,17 +92,9 @@ public class ActivationCodeController {
         List<ActivationCodeDO> list = codeService.getCodePage(pageReqVO).getList();
         String filename = "激活码" + list.getFirst().getBatchId() + "批次.xls";
 
-
-        List<ActivationCodeExcelVO> bean = new ArrayList<>();
-        list.forEach(item -> {
-            ActivationCodeExcelVO vo = BeanUtils.toBean(item, ActivationCodeExcelVO.class);
-            vo.setSoldPrice("￥ " + item.getPrice() / 100);
-            vo.setStatusName(ActivationCodeStatusEnum.getName(item.getStatus()));
-            bean.add(vo);
-        });
-
         // 导出 Excel
-        ExcelUtils.write(response, filename, "数据", ActivationCodeExcelVO.class, bean);
+        ExcelUtils.write(response, filename, "数据", ActivationCodeRespVO.class,
+                BeanUtils.toBean(list, ActivationCodeRespVO.class));
     }
 
 }

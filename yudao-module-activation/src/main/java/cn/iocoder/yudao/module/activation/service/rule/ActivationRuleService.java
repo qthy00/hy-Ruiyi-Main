@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 激活码规则配置 Service 接口
@@ -64,4 +65,6 @@ public interface ActivationRuleService {
     List<ActivationRuleDO> getRuleList();
 
     Map<Long, String> handleDataNames(List<Long> dataIds, String purpose);
+
+    Map<Long, String> handleDataNames4Map(Map<String, Set<Long>> purposeToDataIdsMap);
 }

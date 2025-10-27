@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.activation.controller.admin.rule;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
@@ -21,9 +22,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -101,23 +101,39 @@ public class ActivationRuleController {
     @PreAuthorize("@ss.hasPermission('activation:rule:query')")
     public CommonResult<PageResult<ActivationRuleListRespVO>> getRulePage(@Valid ActivationRulePageReqVO reqVO) {
         PageResult<ActivationRuleDO> pageResult = ruleService.getRulePage(reqVO);
-        if (pageResult.getList().isEmpty()) {
-            return success(new PageResult<>(pageResult.getTotal()));
+        List<ActivationRuleDO> list = pageResult.getList();
+        if (CollUtil.isEmpty(list)) {
+            return success(new PageResult<>(new ArrayList<>(), pageResult.getTotal()));
         }
-        List<ActivationRuleListRespVO> result = new ArrayList<>();
-        for (ActivationRuleDO rule : pageResult.getList()) {
-            LocalDateTime[] validTime = {rule.getValidFrom(), rule.getValidTo()};
+        List<ActivationRuleListRespVO> result = getActivationRuleListRespVOS(list);
 
-            ActivationRuleListRespVO respVO = BeanUtils.toBean(rule, ActivationRuleListRespVO.class);
-            respVO.setValidTime(validTime);
-
-            Map<Long, String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
-            respVO.setDataNames(new ArrayList<>(dataNames.values()));
-            result.add(respVO);
-        }
         return success(new PageResult<>(result, pageResult.getTotal()));
     }
 
+    private List<ActivationRuleListRespVO> getActivationRuleListRespVOS(List<ActivationRuleDO> list) {
+        // 1. 按purpose分组，收集去重的dataIds
+        Map<String, Set<Long>> purposeToDataIdsMap  = list.stream()
+                .collect(Collectors.groupingBy(
+                        ActivationRuleDO::getPurpose,
+                        Collectors.flatMapping(rule -> rule.getDataIds().stream(),
+                                Collectors.toSet())));
+        // 2. 批量查询所有dataId对应的名称（按purpose分组查询）
+        Map<Long, String> dataIdToNameMap  = ruleService.handleDataNames4Map(purposeToDataIdsMap);
+        // 3. 转换为VO列表
+
+        return list.stream()
+                .map(item -> {
+                    ActivationRuleListRespVO vo = BeanUtils.toBean(item, ActivationRuleListRespVO.class);
+                    LocalDateTime[] validTime = {item.getValidFrom(), item.getValidTo()};
+                    vo.setValidTime(validTime);
+                    List<String> dataNameList = item.getDataIds().stream()
+                            .map(dataIdToNameMap::get)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+                    vo.setDataNames(dataNameList);
+                    return vo;
+                }).toList();
+    }
 
 
     @GetMapping("/simple-list")
@@ -138,19 +154,10 @@ public class ActivationRuleController {
                                 HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<ActivationRuleDO> list = ruleService.getRulePage(pageReqVO).getList();
-        // 导出 Excel
         List<ActivationRuleListRespVO> result = new ArrayList<>();
-        for (ActivationRuleDO rule : list) {
-            LocalDateTime[] validTime = {rule.getValidFrom(), rule.getValidTo()};
-
-            ActivationRuleListRespVO respVO = BeanUtils.toBean(rule, ActivationRuleListRespVO.class);
-            respVO.setValidTime(validTime);
-            Map<Long, String> dataNames = ruleService.handleDataNames(rule.getDataIds(), rule.getPurpose());
-            respVO.setDataNames(new ArrayList<>(dataNames.values()));
-            respVO.setValidTime(validTime);
-            result.add(respVO);
+        if (CollUtil.isNotEmpty(list)) {
+            result = getActivationRuleListRespVOS(list);
         }
-
         ExcelUtils.write(response, "激活码规则配置.xls", "数据", ActivationRuleListRespVO.class,
                 result);
     }

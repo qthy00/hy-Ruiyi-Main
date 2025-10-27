@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.activation.service.rule;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -107,7 +108,7 @@ public class ActivationRuleServiceImpl implements ActivationRuleService {
         Map<Long, String> dataNames = new HashMap<>();
         switch (purpose) {
             case "tools":
-                List<CmsToolsDO> list = toolsService.getToolsSimpleList();
+                List<CmsToolsDO> list = toolsService.getToolsByIds(dataIds);
                 dataNames = list.stream()
                         .collect(Collectors.toMap(
                                 CmsToolsDO::getContentId,
@@ -121,5 +122,18 @@ public class ActivationRuleServiceImpl implements ActivationRuleService {
                 break;
         }
         return dataNames;
+    }
+
+    @Override
+    public Map<Long, String> handleDataNames4Map(Map<String, Set<Long>> purposeToDataIdsMap) {
+        Map<Long, String> dataIdToNameMap  = new HashMap<>();
+        purposeToDataIdsMap.forEach((purpose, dataIds) -> {
+            if (CollUtil.isEmpty(dataIds)) {
+                return; // 跳过空集合，避免无效查询
+            }
+            Map<Long, String> names = handleDataNames(new ArrayList<>(dataIds), purpose);
+            dataIdToNameMap.putAll(names);
+        });
+        return dataIdToNameMap;
     }
 }

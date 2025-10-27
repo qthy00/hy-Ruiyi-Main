@@ -104,12 +104,12 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
         ActivationCodeBatchDO batch = getCodeBatch(reqVO.getBatchId());
         // 已经生成过激活码了则不必重复生成
         List<ActivationCodeDO> existCodes = codeMapper.selectList(ActivationCodeDO::getBatchId, batch.getId());
-        if(CollUtil.isNotEmpty( existCodes)){
+        if (CollUtil.isNotEmpty(existCodes)) {
             return;
         }
         ActivationRuleDO rule = activationRuleService.getRule(batch.getRuleId());
         // 需要押金的情况下检查押金是否已支付
-        if(rule.getDepositRatio() > 0){
+        if (rule.getDepositRatio() > 0) {
             PayOrderDO payOrder = payOrderService.getOrder(reqVO.getPayOrderId());
             if (!PayOrderStatusEnum.isSuccess(payOrder.getStatus())) {
                 throw exception(ACTIVATION_PAY_ORDER_NOT_SUCCESS);
@@ -229,10 +229,10 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
     }
 
     @Override
-        public void deleteCodeBatchListByIds(List<Long> ids) {
+    public void deleteCodeBatchListByIds(List<Long> ids) {
         // 删除
         codeBatchMapper.deleteByIds(ids);
-        }
+    }
 
 
     private void validateCodeBatchExists(Long id) {
@@ -244,7 +244,7 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
     @Override
     public ActivationCodeBatchDO getCodeBatch(Long id) {
         ActivationCodeBatchDO batchDO = codeBatchMapper.selectById(id);
-        if(batchDO == null){
+        if (batchDO == null) {
             throw exception(ACTIVATION_CODE_BATCH_NOT_EXISTS);
         }
         return batchDO;
@@ -258,15 +258,35 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
     @Override
     public PageResult<ActivationCodeBatchRespVO> getCodeBatchPageList(ActivationCodeBatchPageReqVO pageReqVO) {
         PageResult<ActivationCodeBatchDO> pageResult = codeBatchMapper.selectPage(pageReqVO);
-        List<ActivationCodeBatchRespVO> respVO = new ArrayList<>();
-        if (pageResult.getList() != null) {
-            pageResult.getList().forEach(item -> {
-                ActivationCodeBatchRespVO vo = BeanUtils.toBean(item, ActivationCodeBatchRespVO.class);
-                Map<Long, String> dataNames = activationRuleService.handleDataNames(item.getDataIds(), item.getPurpose());
-                vo.setDataNames(new ArrayList<>(dataNames.values()));
-                respVO.add(vo);
-            });
+        List<ActivationCodeBatchDO> batchList = pageResult.getList();
+        // 处理空列表，直接返回空结果（避免后续空判断）
+        if (CollUtil.isEmpty(batchList)) {
+            return new PageResult<>(new ArrayList<>(), pageResult.getTotal());
         }
+
+        // 1. 按purpose分组，收集去重的dataIds
+        Map<String, Set<Long>> purposeToDataIdsMap  = pageResult.getList().stream()
+                .collect(Collectors.groupingBy(
+                        ActivationCodeBatchDO::getPurpose,
+                        Collectors.flatMapping(code -> code.getDataIds().stream(),
+                                Collectors.toSet())));
+
+
+        // 2. 批量查询所有dataId对应的名称（按purpose分组查询）
+        Map<Long, String> dataIdToNameMap  = activationRuleService.handleDataNames4Map(purposeToDataIdsMap);
+        // 3. 转换为VO列表
+        List<ActivationCodeBatchRespVO> respVO = batchList.stream()
+                .map(item -> {
+                    ActivationCodeBatchRespVO vo = BeanUtils.toBean(item, ActivationCodeBatchRespVO.class);
+                    // 收集当前item所有dataId对应的名称
+                    List<String> dataNameList = item.getDataIds().stream()
+                            .map(dataIdToNameMap::get)
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
+                    vo.setDataNames(dataNameList);
+                    return vo;
+                }).toList();
+
         return new PageResult<>(respVO, pageResult.getTotal());
     }
 

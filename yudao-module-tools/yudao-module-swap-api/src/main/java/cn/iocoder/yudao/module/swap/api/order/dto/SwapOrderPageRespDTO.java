@@ -33,7 +33,7 @@ public class SwapOrderPageRespDTO {
 
     private Integer status;
 
-    private LocalDateTime[] createTime;
+    private LocalDateTime createTime;
 
     /**
      * 支付订单编号
