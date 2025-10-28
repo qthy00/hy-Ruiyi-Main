@@ -103,7 +103,7 @@ public class ActivationRuleController {
         PageResult<ActivationRuleDO> pageResult = ruleService.getRulePage(reqVO);
         List<ActivationRuleDO> list = pageResult.getList();
         if (CollUtil.isEmpty(list)) {
-            return success(new PageResult<>(new ArrayList<>(), pageResult.getTotal()));
+            return success(PageResult.empty());
         }
         List<ActivationRuleListRespVO> result = getActivationRuleListRespVOS(list);
 

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.activation.service.code;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -79,6 +80,7 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
         if (rule.getPrice() > 0) {
             SwapOrderCreateDTO order = new SwapOrderCreateDTO();
             order.setUserId(userId).setItemId(rule.getId());
+            order.setUserType(UserTypeEnum.ADMIN.getValue());
             order.setType(SwapOrderTypeEnum.ACTIVATION_DEPOSIT);
             order.setQuantity(reqVO.getQuantity());
             order.setRemark(reqVO.getName());

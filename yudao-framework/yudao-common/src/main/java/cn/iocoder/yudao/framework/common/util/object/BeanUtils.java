@@ -97,4 +97,15 @@ public class BeanUtils {
                 ));
     }
 
+    public static <K, S, T> Map<K, T> toBeanMap(Map<K, S> source, Class<T> targetType) {
+        if (source == null) {
+            return null;
+        }
+        return source.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> toBean(entry.getValue(), targetType)
+                ));
+    }
+
 }

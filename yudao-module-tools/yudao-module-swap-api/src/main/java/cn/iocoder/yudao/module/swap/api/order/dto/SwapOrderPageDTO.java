@@ -18,6 +18,8 @@ public class SwapOrderPageDTO {
 
     private Long userId;
 
+    private Integer userType;
+
     private Integer status;
 
     private LocalDateTime[] createTime;

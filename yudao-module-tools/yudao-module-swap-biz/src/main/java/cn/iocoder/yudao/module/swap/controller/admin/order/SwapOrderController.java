@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.swap.controller.admin.order;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -52,8 +53,10 @@ public class SwapOrderController {
     @PreAuthorize("@ss.hasPermission('swap:order:query')")
     public CommonResult<PageResult<SwapOrderRespVO>> getOrderPage(@Valid SwapOrderPageReqVO pageReqVO) {
         // 查询订单
+        pageReqVO.setUserType(UserTypeEnum.MEMBER.getValue());
         PageResult<SwapOrderDO> pageResult = orderService.getOrderPage(pageReqVO);
-        if (CollUtil.isEmpty(pageResult.getList())) {
+        List<SwapOrderDO> list = pageResult.getList();
+        if (CollUtil.isEmpty(list)) {
             return success(PageResult.empty());
         }
         // 获取用户信息
@@ -63,7 +66,7 @@ public class SwapOrderController {
         List<SwapOrderRespVO> voList = BeanUtils.toBean(pageResult.getList(), SwapOrderRespVO.class);
         voList.forEach(vo -> {
             MemberUserRespDTO user = userMap.get(vo.getUserId());
-            vo.setUserNickname(user.getNickname());
+            vo.setUserNickname(user == null ? null : user.getNickname());
         });
 
 

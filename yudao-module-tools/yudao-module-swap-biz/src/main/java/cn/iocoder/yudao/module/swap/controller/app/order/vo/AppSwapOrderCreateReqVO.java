@@ -21,6 +21,9 @@ public class AppSwapOrderCreateReqVO {
     @Schema(description = "用户编号", example = "1024")
     private Long userId;
 
+    @Schema(description = "用户类型")
+    private Integer userType;
+
     @Schema(description = "站点编号", example = "1024")
     private Long siteId;
 

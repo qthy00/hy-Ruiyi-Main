@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.activation.controller.admin.order;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -11,7 +12,6 @@ import cn.iocoder.yudao.module.swap.api.order.dto.SwapOrderCreateRespDTO;
 import cn.iocoder.yudao.module.swap.api.order.dto.SwapOrderPageDTO;
 import cn.iocoder.yudao.module.swap.api.order.dto.SwapOrderPageRespDTO;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderTypeEnum;
-import cn.iocoder.yudao.module.system.service.user.AdminUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -39,8 +39,6 @@ public class ActivationOrderController {
     @Resource
     private SwapOrderApi swapOrderApi;
 
-    @Resource
-    private AdminUserService adminUserService;
 
     @PostMapping("/create")
     @Operation(summary = "创建激活码商户订单")
@@ -49,6 +47,7 @@ public class ActivationOrderController {
         Long userId = getLoginUserId();
         createReqVO.setUserId(userId);
         createReqVO.setType(SwapOrderTypeEnum.ACTIVATION_DEPOSIT);
+        createReqVO.setUserType(UserTypeEnum.ADMIN.getValue());
         SwapOrderCreateRespDTO order = swapOrderApi.createOrder(createReqVO);
         return success(order);
     }
@@ -59,7 +58,7 @@ public class ActivationOrderController {
     public CommonResult<PageResult<ActivationOrderRespVO>> getOrderPage(@Valid SwapOrderPageDTO pageReqVO) {
         Long userId = getLoginUserId();
         List<Integer> types = List.of(SwapOrderTypeEnum.ACTIVATION_DEPOSIT.getType(), SwapOrderTypeEnum.ACTIVATION.getType());
-        pageReqVO.setUserId(userId).setTypes(types);
+        pageReqVO.setUserId(userId).setTypes(types).setUserType(UserTypeEnum.ADMIN.getValue());
         // 查询订单
         PageResult<SwapOrderPageRespDTO> pageResult = swapOrderApi.getOrderPage(pageReqVO);
         if (CollUtil.isEmpty(pageResult.getList())) {

@@ -105,6 +105,7 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
         SwapOrderDO order = BeanUtils.toBean(calculateRespBO, SwapOrderDO.class);
         order.setId(IdUtils.getSnowflakeId());
         order.setUserId(createReqVO.getUserId());
+        order.setUserType(createReqVO.getUserType() == null ? UserTypeEnum.MEMBER.getValue() : createReqVO.getUserType());
         order.setSiteId(createReqVO.getSiteId() != null ? createReqVO.getSiteId() : 0);
         order.setUserRemark(createReqVO.getRemark());
         order.setNo(swapNoRedisDAO.generate(SwapNoRedisDAO.SWAP_ORDER_NO_PREFIX));

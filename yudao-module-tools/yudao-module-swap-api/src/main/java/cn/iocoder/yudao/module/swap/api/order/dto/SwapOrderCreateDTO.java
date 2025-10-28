@@ -14,6 +14,8 @@ public class SwapOrderCreateDTO {
 
     private SwapOrderTypeEnum type;
 
+    private Integer userType;
+
     private Long userId;
 
     private Long itemId;

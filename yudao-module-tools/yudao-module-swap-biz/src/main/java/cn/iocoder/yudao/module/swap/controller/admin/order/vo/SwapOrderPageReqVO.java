@@ -1,10 +1,13 @@
 package cn.iocoder.yudao.module.swap.controller.admin.order.vo;
 
-import cn.iocoder.yudao.framework.common.validation.Mobile;
-import lombok.*;
-import io.swagger.v3.oas.annotations.media.Schema;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.validation.Mobile;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -21,6 +24,9 @@ public class SwapOrderPageReqVO extends PageParam {
 
     @Schema(description = "用户编号", example = "13636")
     private Long userId;
+
+    @Schema(description = "用户类型")
+    private Integer userType;
 
     @Schema(description = "订单类型")
     private List<Integer> types;

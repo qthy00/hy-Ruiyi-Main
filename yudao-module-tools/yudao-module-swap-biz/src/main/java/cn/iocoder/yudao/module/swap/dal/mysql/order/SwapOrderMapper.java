@@ -25,6 +25,7 @@ public interface SwapOrderMapper extends BaseMapperX<SwapOrderDO> {
         return selectPage(reqVO, new LambdaQueryWrapperX<SwapOrderDO>()
                 .eqIfPresent(SwapOrderDO::getNo, reqVO.getNo())
                 .eqIfPresent(SwapOrderDO::getUserId, reqVO.getUserId())
+                .eqIfPresent(SwapOrderDO::getUserType, reqVO.getUserType())
                 .eqIfPresent(SwapOrderDO::getStatus, reqVO.getStatus())
                 .inIfPresent(SwapOrderDO::getType, reqVO.getTypes())
                 .inIfPresent(SwapOrderDO::getUserId, userIds)
