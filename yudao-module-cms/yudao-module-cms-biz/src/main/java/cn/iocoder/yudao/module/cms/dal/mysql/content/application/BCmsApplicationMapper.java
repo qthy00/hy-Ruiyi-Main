@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 /**
- * 应用程序详情 Mapper
+ * 应用程序详情 备份 Mapper
  *
  * @author Lilia
  */

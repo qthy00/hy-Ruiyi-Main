@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.content.media;
 
 import cn.iocoder.yudao.module.cms.dal.dao.BCmsAudioDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsAudioDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsAudioMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.CmsAudioMapper;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -9,12 +10,10 @@ import cn.iocoder.yudao.module.cms.utils.MediaUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-
-import java.util.*;
-
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
-
 import ws.schild.jave.info.MultimediaInfo;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * 音频 Service 实现类
@@ -48,7 +47,7 @@ public class CmsAudioServiceImpl implements CmsAudioService {
         audio.setChannels(-1);
         audio.setBitRate(-1);
         audio.setSamplingRate(-1);
-        String url = InternalUrlUtils.getActualPreviewUrl(audio.getPath());
+        String url = InternalUrlUtils.getActualPreviewUrl(audio.getDownloadUrl());
         MultimediaInfo multimediaInfo = MediaUtils.getMultimediaInfo(url);
         if (Objects.nonNull(multimediaInfo)) {
             audio.setFormat(multimediaInfo.getFormat());

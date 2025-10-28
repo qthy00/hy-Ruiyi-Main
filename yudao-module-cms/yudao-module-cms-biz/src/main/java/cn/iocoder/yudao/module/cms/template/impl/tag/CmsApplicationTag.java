@@ -7,11 +7,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplica
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.application.CmsApplicationMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.StaticizeConstants;
-import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import cn.iocoder.yudao.module.staticize.enums.TagAttrDataType;
-import cn.iocoder.yudao.module.staticize.tag.AbstractListTag;
 import cn.iocoder.yudao.module.staticize.tag.AbstractTag;
 import cn.iocoder.yudao.module.staticize.tag.TagAttr;
 import freemarker.core.Environment;
@@ -77,7 +74,7 @@ public class CmsApplicationTag extends AbstractTag {
         if (Objects.isNull(applicationDetail)) {
             throw new TemplateException("Article details not found: " + contentId, env);
         }
-        contentHtml = applicationDetail.getContentHtml();
+        contentHtml = applicationDetail.getDetail();
 
         TagApplicationVO data = TagApplicationVO.newInstance(content, applicationDetail);
 

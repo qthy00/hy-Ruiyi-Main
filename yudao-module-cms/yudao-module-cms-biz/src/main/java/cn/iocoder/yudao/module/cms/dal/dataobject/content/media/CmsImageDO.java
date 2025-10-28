@@ -1,17 +1,23 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.content.media;
 
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
-import lombok.*;
-import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.*;
 import org.springframework.beans.BeanUtils;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 图片 DO
  *
  * @author Lilia
  */
-@TableName(CmsImageDO.TABLE_NAME)
+@TableName(value = CmsImageDO.TABLE_NAME, autoResultMap = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -38,7 +44,31 @@ public class CmsImageDO extends BaseDO implements IBackupable<BCmsImage> {
     /**
      * 图片标题
      */
-    private String title;
+    private String imageName;
+    /**
+     * 格式
+     */
+    private String format;
+    /**
+     * 图片文件大小
+     */
+    private Long fileSize;
+
+
+    @TableField(exist = false)
+    private String fileSizeName;
+    /**
+     * 文件MD5
+     */
+    private String md5;
+    /**
+     * 图片宽度
+     */
+    private Integer width;
+    /**
+     * 图片高度
+     */
+    private Integer height;
     /**
      * 图片摘要
      */
@@ -51,41 +81,83 @@ public class CmsImageDO extends BaseDO implements IBackupable<BCmsImage> {
      * 图片路径
      */
     private String path;
+    /**
+     * 分辨率（如300dpi、72dpi，印刷素材关键参数）
+     */
+    private String resolution;
+    /**
+     * 图层数量
+     */
+    private String layerCount;
+    /**
+     * 色彩模式
+     */
+    private String colorMode;
+    /**
+     * 主色调
+     */
+    @TableField(typeHandler = StringListTypeHandler.class)
+    private List<String> colors;
+    /**
+     * 版权归属,单独管理,int 单选
+     */
+    private Integer copyright;
+    /**
+     * 授权范围
+     */
+    private String copyrightScope;
+    /**
+     * 发布日期
+     */
+    private LocalDateTime releaseDate;
+    /**
+     * 作者
+     */
+    private String author;
+    /**
+     * 预览地址(缩略图地址）
+     */
+    private String preview;
 
     @TableField(exist = false)
     private String src;
     /**
-     * 图片类型
+     * 是否下载远程图片
      */
-    private String imageType;
+    private Boolean downloadRemoteImage;
     /**
-     * 图片文件大小
+     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
      */
-    private Long fileSize;
+    private Integer payMode;
+    /**
+     * 下载所需金额（单位：分）
+     */
+    private Integer downloadPrice;
+    /**
+     * 下载次数
+     */
+    private Integer downloadCount;
+    /**
+     * 下载所需积分
+     */
+    private Integer downloadPoint;
+    /**
+     * 下载地址：站内
+     */
+    private String downloadUrl;
+    /**
+     * 下载地址：网盘
+     */
+    private String downloadUrlWp;
+    /**
+     * 下载地址：采集
+     */
+    private String downloadUrlCj;
+    /**
+     * 解压密码
+     */
+    private String extractPassword;
 
-
-    @TableField(exist = false)
-    private String fileSizeName;
-    /**
-     * 图片宽度
-     */
-    private Integer width;
-    /**
-     * 图片高度
-     */
-    private Integer height;
-    /**
-     * 跳转链接
-     */
-    private String redirectUrl;
-    /**
-     * 点击量
-     */
-    private String hitCount;
-    /**
-     * 版权
-     */
-    private Integer copyright;
     /**
      * 排序字段
      */

@@ -162,7 +162,7 @@ public class ApplicationContentType implements IContentType {
         content.setContentEntity(contentEntity);
         content.setExtendEntity(extendEntity);
         content.setParams(dto.getParams());
-        if (content.hasExtendEntity() && StringUtils.isEmpty(extendEntity.getContentHtml())) {
+        if (content.hasExtendEntity() && StringUtils.isEmpty(extendEntity.getDetail())) {
             throw exception(PARAMS_NOT_EXISTS, "contentHtml");
         }
         return content;

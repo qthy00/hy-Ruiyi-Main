@@ -190,7 +190,7 @@ public class VideoContentType implements IContentType {
                 video.setSrc(InternalUrlUtils.getActualPreviewUrl(video.getPath()));
                 video.setFileSizeName(FileUtils.byteCountToDisplaySize(video.getFileSize()));
                 if (StrUtils.isNotEmpty(video.getCover())) {
-                    video.setCoverSrc(InternalUrlUtils.getActualPreviewUrl(video.getCover()));
+                    video.setCover(InternalUrlUtils.getActualPreviewUrl(video.getCover()));
                 }
             });
             vo = VideoAlbumVO.newInstance(contentEntity, list);

@@ -2,22 +2,31 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.application;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.datasource.domain.BackupBaseEntity;
+import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 import org.springframework.beans.BeanUtils;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
 /**
- * 应用程序详情 DO
+ * 应用程序详情 备份 DO
  *
  * @author Lilia
  */
-@TableName(BCmsApplicationDO.TABLE_NAME)
+@TableName(value = BCmsApplicationDO.TABLE_NAME, autoResultMap = true)
 @Data
 public class BCmsApplicationDO extends BackupBaseEntity<CmsApplicationDO> {
 
     public static final String TABLE_NAME = DataSourceEnum.BACKUP_TABLE_PREFIX + CmsApplicationDO.TABLE_NAME;
 
+    /**
+     * 编号
+     */
+    private Long id;
     /**
      * 所属内容ID
      */
@@ -27,33 +36,22 @@ public class BCmsApplicationDO extends BackupBaseEntity<CmsApplicationDO> {
      */
     private Long siteId;
     /**
-     * 文章正文（json格式）
+     * 应用名称
      */
-    private String contentHtml;
+    private String softName;
     /**
-     * 是否下载远程图片
+     * 应用图标
      */
-    private Boolean downloadRemoteImage;
-    /**
-     * 控件类型
-     */
-    private String controlType;
-    /**
-     * 下载名称
-     */
-    private String downName;
-    /**
-     * 图标-站内url
-     */
-    private String downLogo;
+    private String softLogo;
     /**
      * 预览视频播放
      */
     private String previewVideo;
     /**
-     * 文件大小-保存字节数后转对应M,G等单位
+     * 文件大小
      */
     private Long fileSize;
+
 
     @TableField(exist = false)
     private String fileSizeName;
@@ -68,7 +66,7 @@ public class BCmsApplicationDO extends BackupBaseEntity<CmsApplicationDO> {
     /**
      * 评级
      */
-    private Double rating;
+    private BigDecimal rating;
     /**
      * 文件MD5值
      */
@@ -86,29 +84,86 @@ public class BCmsApplicationDO extends BackupBaseEntity<CmsApplicationDO> {
      */
     private Integer softType;
     /**
-     * 下载消耗积分
+     * 运行环境,单独管理,int 单选
      */
-    private Integer points;
-    /**
-     * 下载地址-站内
-     */
-    private String downUrl;
-    /**
-     * 下载地址-站外
-     */
-    private String downUrlWp;
-    /**
-     * 下载地址-采集
-     */
-    private String downUrlCj;
+    private Integer softEnv;
     /**
      * 简介
      */
     private String description;
     /**
-     * 详情
+     * 文章正文（json格式）
      */
-    private String detailed;
+    private String detail;
+    /**
+     * 语言
+     */
+    private Integer language;
+    /**
+     * 国家
+     */
+    private Integer country;
+    /**
+     * 版权归属,单独管理,int 单选
+     */
+    private Integer copyright;
+    /**
+     * 授权范围
+     */
+    private String copyrightScope;
+    /**
+     * 发布日期
+     */
+    private LocalDateTime releaseDate;
+    /**
+     * 封面
+     */
+    private String cover;
+    /**
+     * 图片集
+     */
+    @TableField(typeHandler = StringListTypeHandler.class)
+    private List<String> imageSet;
+    /**
+     * 是否下载远程图片
+     */
+    private Boolean downloadRemoteImage;
+    /**
+     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
+     */
+    private Integer payMode;
+    /**
+     * 下载所需金额（单位：分）
+     */
+    private Integer downloadPrice;
+    /**
+     * 下载次数
+     */
+    private Integer downloadCount;
+    /**
+     * 下载所需积分
+     */
+    private Integer downloadPoint;
+    /**
+     * 下载地址：站内
+     */
+    private String downloadUrl;
+    /**
+     * 下载地址：网盘
+     */
+    private String downloadUrlWp;
+    /**
+     * 下载地址：采集
+     */
+    private String downloadUrlCj;
+    /**
+     * 解压密码
+     */
+    private String extractPassword;
+    /**
+     * 控件类型
+     */
+    private String controlType;
     /**
      * 排序字段
      */

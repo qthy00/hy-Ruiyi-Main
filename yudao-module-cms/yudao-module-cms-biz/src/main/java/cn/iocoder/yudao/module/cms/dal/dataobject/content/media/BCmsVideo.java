@@ -2,17 +2,21 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.media;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.datasource.domain.BackupBaseEntity;
+import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 import org.springframework.beans.BeanUtils;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 视频 DO
  *
  * @author Lilia
  */
-@TableName(BCmsVideo.TABLE_NAME)
+@TableName(value = BCmsVideo.TABLE_NAME, autoResultMap = true)
 @Data
 public class BCmsVideo extends BackupBaseEntity<CmsVideoDO> {
 
@@ -34,44 +38,31 @@ public class BCmsVideo extends BackupBaseEntity<CmsVideoDO> {
     /**
      * 视频标题
      */
-    private String title;
-    /**
-     * 简介
-     */
-    private String description;
-    /**
-     * 类型
-     */
-    private String type;
-    /**
-     * 目录
-     */
-    private String path;
-
-    /**
-     * 预览路径
-     */
-    @TableField(exist = false)
-    private String src;
-    /**
-     * 文件大小
-     */
-    private Long fileSize;
-
-    @TableField(exist = false)
-    private String fileSizeName;
+    private String videoName;
     /**
      * 格式
      */
     private String format;
     /**
+     * 图片文件大小
+     */
+    private Long fileSize;
+
+
+    @TableField(exist = false)
+    private String fileSizeName;
+    /**
+     * 文件MD5
+     */
+    private String md5;
+    /**
      * 时长
      */
     private Long duration;
     /**
-     * 视频编码方式
+     * 分辨率（如300dpi、72dpi，印刷素材关键参数）
      */
-    private String decoder;
+    private String resolution;
     /**
      * 宽
      */
@@ -81,17 +72,114 @@ public class BCmsVideo extends BackupBaseEntity<CmsVideoDO> {
      */
     private Integer height;
     /**
+     * 视频编码方式
+     */
+    private String videoDecoder;
+    /**
+     * 音频编码方式
+     */
+    private String audioDecoder;
+    /**
+     * 帧率
+     */
+    private String frameRate;
+    /**
      * 比特率
      */
     private Integer bitRate;
     /**
-     * 帧率
+     * 语言
      */
-    private Integer frameRate;
+    private Integer language;
     /**
-     * 版权
+     * 国家
+     */
+    private Integer country;
+    /**
+     * 字幕
+     */
+    private Integer subtitle;
+    /**
+     * 导演/创作者
+     */
+    private String director;
+    /**
+     * 演员
+     */
+    @TableField(typeHandler = StringListTypeHandler.class)
+    private List<String> actor;
+    /**
+     * 版权归属,单独管理,int 单选
      */
     private Integer copyright;
+    /**
+     * 授权范围
+     */
+    private String copyrightScope;
+    /**
+     * 发布日期
+     */
+    private LocalDateTime releaseDate;
+    /**
+     * 封面
+     */
+    private String cover;
+    /**
+     * 图片集
+     */
+    @TableField(typeHandler = StringListTypeHandler.class)
+    private List<String> imageSet;
+    /**
+     * 视频地址
+     */
+    private String path;
+    /**
+     * 简介
+     */
+    private String description;
+    /**
+     * 是否下载远程图片
+     */
+    private Boolean downloadRemoteImage;
+    /**
+     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
+     */
+    private Integer payMode;
+    /**
+     * 下载所需金额（单位：分）
+     */
+    private Integer downloadPrice;
+    /**
+     * 下载次数
+     */
+    private Integer downloadCount;
+    /**
+     * 下载所需积分
+     */
+    private Integer downloadPoint;
+    /**
+     * 下载地址：站内
+     */
+    private String downloadUrl;
+    /**
+     * 下载地址：网盘
+     */
+    private String downloadUrlWp;
+    /**
+     * 下载地址：采集
+     */
+    private String downloadUrlCj;
+    /**
+     * 解压密码
+     */
+    private String extractPassword;
+
+    /**
+     * 预览路径
+     */
+    @TableField(exist = false)
+    private String src;
+
     /**
      * 排序字段
      */
@@ -100,17 +188,6 @@ public class BCmsVideo extends BackupBaseEntity<CmsVideoDO> {
      * 备注
      */
     private String remark;
-    /**
-     * 封面
-     */
-    private String cover;
-
-
-    /**
-     * 视频封面图预览路径
-     */
-    @TableField(exist = false)
-    private String coverSrc;
 
     @Override
     public CmsVideoDO toSourceEntity() {

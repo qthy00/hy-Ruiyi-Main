@@ -3,11 +3,12 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo.application;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
-import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -20,35 +21,23 @@ import java.util.Objects;
 public class ApplicationVO extends ContentVO {
 
     /**
-     * 文章正文（html格式）
+     * 应用名称
      */
-    private String contentHtml;
+    private String softName;
     /**
-     * 是否下载远程图片
+     * 应用图标
      */
-    private Boolean downloadRemoteImage;
-    /**
-     * 文档格式
-     */
-    private String controlType;
-    /**
-     * 下载名称
-     */
-    private String downName;
-    /**
-     * 图标-站内url
-     */
-    private String downLogo;
+    private String softLogo;
     /**
      * 预览视频播放
      */
     private String previewVideo;
     /**
-     * 文件大小-保存字节数后转对应M,G等单位
+     * 文件大小
      */
     private Long fileSize;
 
-    @TableField(exist = false)
+
     private String fileSizeName;
     /**
      * 版本
@@ -61,7 +50,7 @@ public class ApplicationVO extends ContentVO {
     /**
      * 评级
      */
-    private Double rating;
+    private BigDecimal rating;
     /**
      * 文件MD5值
      */
@@ -79,39 +68,100 @@ public class ApplicationVO extends ContentVO {
      */
     private Integer softType;
     /**
-     * 下载消耗积分
+     * 运行环境,单独管理,int 单选
      */
-    private Integer points;
-    /**
-     * 下载地址-站内
-     */
-    private String downUrl;
-    /**
-     * 下载地址-站外
-     */
-    private String downUrlWp;
-    /**
-     * 下载地址-采集
-     */
-    private String downUrlCj;
+    private Integer softEnv;
     /**
      * 简介
      */
     private String description;
     /**
-     * 详情
+     * 文章正文（json格式）
      */
-    private String detailed;
+    private String detail;
+    /**
+     * 语言
+     */
+    private Integer language;
+    /**
+     * 国家
+     */
+    private Integer country;
+    /**
+     * 版权归属,单独管理,int 单选
+     */
+    private Integer copyright;
+    /**
+     * 授权范围
+     */
+    private String copyrightScope;
+    /**
+     * 发布日期
+     */
+    private LocalDateTime releaseDate;
+    /**
+     * 封面
+     */
+    private String cover;
+    /**
+     * 图片集
+     */
+    private List<String> imageSet;
+    /**
+     * 是否下载远程图片
+     */
+    private Boolean downloadRemoteImage;
+    /**
+     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
+     */
+    private Integer payMode;
+    /**
+     * 下载所需金额（单位：分）
+     */
+    private Integer downloadPrice;
+    /**
+     * 下载次数
+     */
+    private Integer downloadCount;
+    /**
+     * 下载所需积分
+     */
+    private Integer downloadPoint;
+    /**
+     * 下载地址：站内
+     */
+    private String downloadUrl;
+    /**
+     * 下载地址：网盘
+     */
+    private String downloadUrlWp;
+    /**
+     * 下载地址：采集
+     */
+    private String downloadUrlCj;
+    /**
+     * 解压密码
+     */
+    private String extractPassword;
+    /**
+     * 控件类型
+     */
+    private String controlType;
+    /**
+     * 排序字段
+     */
+    private Integer sortFlag;
+
 
     public static ApplicationVO newInstance(CmsContentDO content, CmsApplicationDO application) {
         ApplicationVO vo = new ApplicationVO();
         vo.initByContent(content, true);
         if (Objects.nonNull(application)) {
-            vo.setContentHtml(application.getContentHtml());
+            vo.setDetail(application.getDetail());
             vo.setDownloadRemoteImage(application.getDownloadRemoteImage());
             vo.setControlType(application.getControlType());
-            vo.setDownName(application.getDownName());
-            vo.setDownLogo(application.getDownLogo());
+            vo.setSoftName(application.getSoftName());
+            vo.setSoftLogo(application.getSoftLogo());
             vo.setPreviewVideo(application.getPreviewVideo());
             vo.setFileSize(application.getFileSize());
             vo.setFileSizeName(application.getFileSizeName());
@@ -122,12 +172,25 @@ public class ApplicationVO extends ContentVO {
             vo.setSoftDev(application.getSoftDev());
             vo.setSoftWebsite(application.getSoftWebsite());
             vo.setSoftType(application.getSoftType());
-            vo.setPoints(application.getPoints());
-            vo.setDownUrl(application.getDownUrl());
-            vo.setDownUrlWp(application.getDownUrlWp());
-            vo.setDownUrlCj(application.getDownUrlCj());
+            vo.setSoftEnv(application.getSoftEnv());
             vo.setDescription(application.getDescription());
-            vo.setDetailed(application.getDetailed());
+            vo.setDetail(application.getDetail());
+            vo.setLanguage(application.getLanguage());
+            vo.setCountry(application.getCountry());
+            vo.setCopyright(application.getCopyright());
+            vo.setCopyrightScope(application.getCopyrightScope());
+            vo.setReleaseDate(application.getReleaseDate());
+            vo.setCover(application.getCover());
+            vo.setImageSet(application.getImageSet());
+            vo.setPayMode(application.getPayMode());
+            vo.setDownloadPrice(application.getDownloadPrice());
+            vo.setDownloadCount(application.getDownloadCount());
+            vo.setDownloadPoint(application.getDownloadPoint());
+            vo.setDownloadUrl(application.getDownloadUrl());
+            vo.setDownloadUrlWp(application.getDownloadUrlWp());
+            vo.setDownloadUrlCj(application.getDownloadUrlCj());
+            vo.setExtractPassword(application.getExtractPassword());
+
         }
         return vo;
     }

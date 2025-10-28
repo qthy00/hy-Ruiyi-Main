@@ -46,8 +46,8 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
                 video.setContentId(this.getContentEntity().getId());
                 video.setSiteId(this.getContentEntity().getSiteId());
                 video.setSortFlag(i);
-                if (!TYPE_SHARE.equals(video.getType())) {
-                    video.setType(FileExUtils.getExtension(video.getPath()).toUpperCase());
+                if (!TYPE_SHARE.equals(video.getFormat())) {
+                    video.setFormat(FileExUtils.getExtension(video.getPath()).toUpperCase());
                     this.getVideoService().progressVideoInfo(video);
                 }
             }
@@ -81,15 +81,15 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
             CmsVideoDO video = videoList.get(i);
             if (IdUtils.validate(video.getId())) {
                 CmsVideoDO dbVideo = oldVideoMap.get(video.getId());
-                dbVideo.setTitle(video.getTitle());
+                dbVideo.setVideoName(video.getVideoName());
                 dbVideo.setDescription(video.getDescription());
                 dbVideo.setRemark(video.getRemark());
                 dbVideo.setSortFlag(i);
                 if (!dbVideo.getPath().equals(video.getPath())) {
                     dbVideo.setPath(video.getPath());
-                    dbVideo.setType(video.getType());
-                    if (!TYPE_SHARE.equals(video.getType())) {
-                        dbVideo.setType(FileExUtils.getExtension(dbVideo.getPath()).toUpperCase());
+                    dbVideo.setFormat(video.getFormat());
+                    if (!TYPE_SHARE.equals(video.getFormat())) {
+                        dbVideo.setFormat(FileExUtils.getExtension(dbVideo.getPath()).toUpperCase());
                         this.getVideoService().progressVideoInfo(dbVideo);
                     }
                 }
@@ -100,8 +100,8 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
                 video.setContentId(this.getContentEntity().getId());
                 video.setSiteId(this.getSiteId());
                 video.setSortFlag(i);
-                if (!TYPE_SHARE.equals(video.getType())) {
-                    video.setType(FileExUtils.getExtension(video.getPath()).toUpperCase());
+                if (!TYPE_SHARE.equals(video.getFormat())) {
+                    video.setFormat(FileExUtils.getExtension(video.getPath()).toUpperCase());
                     this.getVideoService().progressVideoInfo(video);
                 }
                 this.getVideoService().progressVideoInfo(video);

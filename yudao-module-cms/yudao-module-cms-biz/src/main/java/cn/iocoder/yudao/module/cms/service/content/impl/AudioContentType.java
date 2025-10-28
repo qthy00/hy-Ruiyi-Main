@@ -188,7 +188,7 @@ public class AudioContentType implements IContentType {
                     .eq(CmsAudioDO::getContentId, contentId)
                     .orderByAsc(CmsAudioDO::getSortFlag).list();
             list.forEach(audio -> {
-                audio.setSrc(InternalUrlUtils.getActualPreviewUrl(audio.getPath()));
+                audio.setSrc(InternalUrlUtils.getActualPreviewUrl(audio.getDownloadUrl()));
                 audio.setFileSizeName(FileUtils.byteCountToDisplaySize(audio.getFileSize()));
             });
             vo = AudioAlbumVO.newInstance(contentEntity, list);

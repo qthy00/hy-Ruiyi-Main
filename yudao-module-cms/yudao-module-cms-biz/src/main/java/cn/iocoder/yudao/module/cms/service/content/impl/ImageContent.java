@@ -38,7 +38,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
                 image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(this.getContentEntity().getId());
                 image.setSiteId(this.getContentEntity().getSiteId());
-                image.setImageType(FileExUtils.getExtension(image.getPath()));
+                image.setFormat(FileExUtils.getExtension(image.getPath()));
                 image.setSortFlag(i);
             }
             this.getImageService().dao().saveBatch(images);
@@ -70,7 +70,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
                 image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(this.getContentEntity().getId());
                 image.setSiteId(this.getContentEntity().getSiteId());
-                image.setImageType(FileExUtils.getExtension(image.getPath()));
+                image.setFormat(FileExUtils.getExtension(image.getPath()));
                 image.setSortFlag(i);
                 this.getImageService().dao().save(image);
             }

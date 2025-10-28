@@ -94,7 +94,7 @@ public class MediaCoreDataHandler implements ICoreDataHandler {
                     data.setSiteId(context.getSite().getId());
                     data.setContentId(context.getContentIdMap().get(data.getContentId()));
                     data.setCreator(context.getOperator());
-                    data.setPath(context.dealInternalUrl(data.getPath()));
+                    data.setDownloadUrl(context.dealInternalUrl(data.getDownloadUrl()));
                     audioService.dao().save(data);
                 } catch (Exception e) {
                     AsyncTaskManager.addErrMessage("导入音频内容数据`" + oldAudioId + "`失败：" + e.getMessage());

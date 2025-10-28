@@ -7,6 +7,10 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplica
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -25,108 +29,136 @@ public class TagApplicationVO extends TagBaseVO {
     @Schema(description = "所属站点ID")
     private Long siteId;
     /**
-     * 文章正文（json格式）
+     * 应用名称
      */
-    @Schema(description = "信息正文")
-    private String ApplicationContent;
+    private String softName;
     /**
-     * 控件类型
+     * 应用图标
      */
-    @Schema(description = "控件类型")
-    private String controlType;
-    /**
-     * 下载名称
-     */
-    @Schema(description = "下载名称")
-    private String downName;
-    /**
-     * 图标-站内url
-     */
-    @Schema(description = "图标")
-    private String downLogo;
+    private String softLogo;
     /**
      * 预览视频播放
      */
-    @Schema(description = "预览视频播放")
     private String previewVideo;
     /**
-     * 文件大小-保存字节数后转对应M,G等单位
+     * 文件大小
      */
-    @Schema(description = "文件大小")
     private Long fileSize;
 
-    @Schema(description = "文件大小")
+
     private String fileSizeName;
     /**
      * 版本
      */
-    @Schema(description = "版本")
     private String version;
     /**
      * 文件格式
      */
-    @Schema(description = "文件格式")
     private String format;
     /**
      * 评级
      */
-    @Schema(description = "评级")
-    private Double rating;
+    private BigDecimal rating;
     /**
      * 文件MD5值
      */
-    @Schema(description = "文件MD5值")
     private String md5;
     /**
      * 开发商,单独管理,int 单选
      */
-    @Schema(description = "开发商")
     private Integer softDev;
     /**
      * 官网,单独管理,int 单选
      */
-    @Schema(description = "官网")
     private Integer softWebsite;
     /**
      * 类型,单独管理,int 单选
      */
-    @Schema(description = "类型")
     private Integer softType;
     /**
-     * 下载消耗积分
+     * 运行环境,单独管理,int 单选
      */
-    @Schema(description = "下载消耗积分")
-    private Integer points;
-    /**
-     * 下载地址-站内
-     */
-    @Schema(description = "下载地址-站内")
-    private String downUrl;
-    /**
-     * 下载地址-站外
-     */
-    @Schema(description = "下载地址-站外")
-    private String downUrlWp;
-    /**
-     * 下载地址-采集
-     */
-    @Schema(description = "下载地址-采集")
-    private String downUrlCj;
+    private Integer softEnv;
     /**
      * 简介
      */
-    @Schema(description = "简介")
     private String description;
+    /**
+     * 文章正文（json格式）
+     */
+    private String detail;
+    /**
+     * 语言
+     */
+    private Integer language;
+    /**
+     * 国家
+     */
+    private Integer country;
+    /**
+     * 版权归属,单独管理,int 单选
+     */
+    private Integer copyright;
+    /**
+     * 授权范围
+     */
+    private String copyrightScope;
+    /**
+     * 发布日期
+     */
+    private LocalDateTime releaseDate;
+    /**
+     * 封面
+     */
+    private String cover;
     /**
      * 图片集
      */
-    @Schema(description = "图片集")
-    private String images;
+    private List<String> imageSet;
     /**
-     * 详情
+     * 是否下载远程图片
      */
-    @Schema(description = "详情")
-    private String detailed;
+    private Boolean downloadRemoteImage;
+    /**
+     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
+     */
+    private Integer payMode;
+    /**
+     * 下载所需金额（单位：分）
+     */
+    private Integer downloadPrice;
+    /**
+     * 下载次数
+     */
+    private Integer downloadCount;
+    /**
+     * 下载所需积分
+     */
+    private Integer downloadPoint;
+    /**
+     * 下载地址：站内
+     */
+    private String downloadUrl;
+    /**
+     * 下载地址：网盘
+     */
+    private String downloadUrlWp;
+    /**
+     * 下载地址：采集
+     */
+    private String downloadUrlCj;
+    /**
+     * 解压密码
+     */
+    private String extractPassword;
+    /**
+     * 控件类型
+     */
+    private String controlType;
+    /**
+     * 排序字段
+     */
+    private Integer sortFlag;
 
     public static TagApplicationVO newInstance(CmsContentDO content, CmsApplicationDO application) {
         TagApplicationVO vo = BeanUtils.toBean(application, TagApplicationVO.class);

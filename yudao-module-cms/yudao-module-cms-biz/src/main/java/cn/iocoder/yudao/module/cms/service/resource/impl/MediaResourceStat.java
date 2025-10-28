@@ -51,7 +51,7 @@ public class MediaResourceStat implements CmsResourceStat {
         long total = audioDAO.lambdaQuery().eq(CmsAudioDO::getSiteId, siteId).count();
         while (true) {
             LambdaQueryWrapper<CmsAudioDO> q = new LambdaQueryWrapper<CmsAudioDO>()
-                    .select(List.of(CmsAudioDO::getPath))
+                    .select(List.of(CmsAudioDO::getDownloadUrl))
                     .eq(CmsAudioDO::getSiteId, siteId)
                     .gt(CmsAudioDO::getId, lastId)
                     .orderByAsc(CmsAudioDO::getId);
@@ -61,7 +61,7 @@ public class MediaResourceStat implements CmsResourceStat {
                         "正在统计音频资源引用：" + count + " / " + total + "]");
                 lastId = audio.getId();
                 // 音频
-                InternalURL internalURL = InternalUrlUtils.parseInternalUrl(audio.getPath());
+                InternalURL internalURL = InternalUrlUtils.parseInternalUrl(audio.getDownloadUrl());
                 if (Objects.nonNull(internalURL)) {
                     quotedResources.compute(internalURL.getId(), (k, v) -> Objects.isNull(v) ? 1 : v + 1);
                 }
@@ -96,7 +96,7 @@ public class MediaResourceStat implements CmsResourceStat {
                     quotedResources.compute(internalURL.getId(), (k, v) -> Objects.isNull(v) ? 1 : v + 1);
                 }
                 // 视频
-                if (!VideoContent.TYPE_SHARE.equals(video.getType())) {
+                if (!VideoContent.TYPE_SHARE.equals(video.getFormat())) {
                     internalURL = InternalUrlUtils.parseInternalUrl(video.getPath());
                     if (Objects.nonNull(internalURL)) {
                         quotedResources.compute(internalURL.getId(), (k, v) -> Objects.isNull(v) ? 1 : v + 1);

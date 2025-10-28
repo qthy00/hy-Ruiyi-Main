@@ -42,16 +42,6 @@ public class SwapOrderServiceImpl implements SwapOrderService {
     private MemberUserApi memberUserApi;
 
 
-
-    @Override
-    public Long createOrder(SwapOrderSaveReqVO createReqVO) {
-        // 插入
-        SwapOrderDO order = BeanUtils.toBean(createReqVO, SwapOrderDO.class);
-        orderMapper.insert(order);
-        // 返回
-        return order.getId();
-    }
-
     @Override
     public void updateOrder(SwapOrderSaveReqVO updateReqVO) {
         // 校验存在

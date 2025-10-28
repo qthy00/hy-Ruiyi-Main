@@ -14,6 +14,7 @@ import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import org.springframework.beans.BeanUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -220,6 +221,14 @@ public class CmsContentDO extends BaseNoDelDO implements IBackupable<BCmsContent
      * 备注
      */
     private String remark;
+    /**
+     * 评分
+     */
+    private BigDecimal rating;
+    /**
+     * 评分人数
+     */
+    private Integer ratingCount;
     /**
      * 喜欢数
      */

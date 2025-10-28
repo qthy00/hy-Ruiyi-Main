@@ -41,7 +41,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
                 audio.setId(IdUtils.getSnowflakeId());
                 audio.setContentId(this.getContentEntity().getId());
                 audio.setSiteId(this.getContentEntity().getSiteId());
-                audio.setType(FileExUtils.getExtension(audio.getPath()).toUpperCase());
+                audio.setType(FileExUtils.getExtension(audio.getDownloadUrl()).toUpperCase());
                 audio.setSortFlag(i);
                 this.getAudioService().progressAudioInfo(audio);
             }
@@ -75,14 +75,14 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
             CmsAudioDO audio = audioList.get(i);
             if (IdUtils.validate(audio.getId())) {
                 CmsAudioDO dbAudio = oldAudioMap.get(audio.getId());
-                dbAudio.setTitle(audio.getTitle());
+                dbAudio.setAudioName(audio.getAudioName());
                 dbAudio.setRemark(audio.getRemark());
                 dbAudio.setAuthor(audio.getAuthor());
                 dbAudio.setDescription(audio.getDescription());
                 dbAudio.setSortFlag(i);
-                if (dbAudio.getPath().equals(audio.getPath())) {
-                    dbAudio.setPath(audio.getPath());
-                    dbAudio.setType(FileExUtils.getExtension(audio.getPath()).toUpperCase());
+                if (dbAudio.getDownloadUrl().equals(audio.getDownloadUrl())) {
+                    dbAudio.setDownloadUrl(audio.getDownloadUrl());
+                    dbAudio.setType(FileExUtils.getExtension(audio.getDownloadUrl()).toUpperCase());
                     this.getAudioService().progressAudioInfo(dbAudio);
                 }
                 this.getAudioService().dao().updateById(dbAudio);
@@ -91,7 +91,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
                 audio.setContentId(this.getContentEntity().getId());
                 audio.setSiteId(this.getContentEntity().getSiteId());
                 audio.setSiteId(this.getSiteId());
-                audio.setType(FileExUtils.getExtension(audio.getPath()).toUpperCase());
+                audio.setType(FileExUtils.getExtension(audio.getDownloadUrl()).toUpperCase());
                 audio.setSortFlag(i);
                 this.getAudioService().progressAudioInfo(audio);
                 this.getAudioService().dao().save(audio);

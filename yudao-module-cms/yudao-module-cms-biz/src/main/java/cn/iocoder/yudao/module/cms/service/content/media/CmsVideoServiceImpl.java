@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.dal.dao.BCmsVideoDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsVideoDAO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsVideoMapper;
@@ -20,16 +21,14 @@ import cn.iocoder.yudao.module.infra.enums.FileStorageTypeConstants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.springframework.stereotype.Service;
+import ws.schild.jave.EncoderException;
+import ws.schild.jave.info.MultimediaInfo;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
-import java.util.*;
-
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
-
-import ws.schild.jave.EncoderException;
-import ws.schild.jave.info.MultimediaInfo;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * 视频 Service 实现类
@@ -67,7 +66,7 @@ public class CmsVideoServiceImpl implements CmsVideoService {
         video.setWidth(0);
         video.setHeight(0);
         video.setBitRate(-1);
-        video.setFrameRate(-1);
+        video.setFrameRate("-1");
         String url = InternalUrlUtils.getActualPreviewUrl(video.getPath());
         MultimediaInfo multimediaInfo = MediaUtils.getMultimediaInfo(url);
         if (Objects.nonNull(multimediaInfo)) {
@@ -75,9 +74,9 @@ public class CmsVideoServiceImpl implements CmsVideoService {
             video.setDuration(multimediaInfo.getDuration());
             video.setWidth(multimediaInfo.getVideo().getSize().getWidth());
             video.setHeight(multimediaInfo.getVideo().getSize().getHeight());
-            video.setDecoder(multimediaInfo.getVideo().getDecoder());
+            video.setVideoDecoder(multimediaInfo.getVideo().getDecoder());
             video.setBitRate(multimediaInfo.getVideo().getBitRate());
-            video.setFrameRate(Float.valueOf(multimediaInfo.getVideo().getFrameRate()).intValue());
+            video.setFrameRate(String.valueOf(multimediaInfo.getVideo().getFrameRate()));
         }
     }
 

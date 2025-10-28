@@ -5,6 +5,9 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -23,77 +26,198 @@ public class TagVideoVO extends TagBaseVO {
     @Schema(description = "所属站点ID")
     private Long siteId;
 
-    @Schema(description = "视频封面图")
-    private String cover;
-
-    @Schema(description = "视频封面图")
-    private String coverSrc;
-
-    @Schema(description = "视频标题")
-    private String title;
-
-    @Schema(description = "简介")
+    /**
+     * 视频标题
+     */
+    private String videoName;
+    /**
+     * 视频介绍
+     */
     private String description;
-
-    @Schema(description = "视频类型")
-    private String type;
-
-    @Schema(description = "视频路径，如果type==SHARE则存放第三方引用代码")
-    private String path;
-
-    @Schema(description = "预览路径")
-    private String src;
-
-    @Schema(description = "文件大小")
+    /**
+     * 格式
+     */
+    private String format;
+    /**
+     * 图片文件大小
+     */
     private Long fileSize;
 
-    @Schema(description = "视频格式")
-    private String format;
 
-    @Schema(description = "时长，单位：毫秒")
+    private String fileSizeName;
+    /**
+     * 文件MD5
+     */
+    private String md5;
+    /**
+     * 时长
+     */
     private Long duration;
-
-    @Schema(description = "编码方式")
-    private String decoder;
-
-    @Schema(description = "视频宽度")
+    /**
+     * 分辨率（如300dpi、72dpi，印刷素材关键参数）
+     */
+    private String resolution;
+    /**
+     * 宽
+     */
     private Integer width;
-
-    @Schema(description = "视频高度")
+    /**
+     * 长
+     */
     private Integer height;
-
-    @Schema(description = "比特率")
+    /**
+     * 视频编码方式
+     */
+    private String videoDecoder;
+    /**
+     * 音频编码方式
+     */
+    private String audioDecoder;
+    /**
+     * 帧率
+     */
+    private String frameRate;
+    /**
+     * 比特率
+     */
     private Integer bitRate;
+    /**
+     * 语言
+     */
+    private Integer language;
+    /**
+     * 国家
+     */
+    private Integer country;
+    /**
+     * 字幕
+     */
+    private Integer subtitle;
+    /**
+     * 导演/创作者
+     */
+    private String director;
+    /**
+     * 演员
+     */
+    private List<String> actor;
+    /**
+     * 版权归属,单独管理,int 单选
+     */
+    private Integer copyright;
+    /**
+     * 授权范围
+     */
+    private String copyrightScope;
+    /**
+     * 发布日期
+     */
+    private LocalDateTime releaseDate;
+    /**
+     * 封面
+     */
+    private String cover;
+    /**
+     * 图片集
+     */
+    private List<String> imageSet;
+    /**
+     * 视频地址
+     */
+    private String path;
 
-    @Schema(description = "帧率")
-    private Integer frameRate;
+    /**
+     * 是否下载远程图片
+     */
+    private Boolean downloadRemoteImage;
+    /**
+     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
+     */
+    private Integer payMode;
+    /**
+     * 下载所需金额（单位：分）
+     */
+    private Integer downloadPrice;
+    /**
+     * 下载次数
+     */
+    private Integer downloadCount;
+    /**
+     * 下载所需积分
+     */
+    private Integer downloadPoint;
+    /**
+     * 下载地址：站内
+     */
+    private String downloadUrl;
+    /**
+     * 下载地址：网盘
+     */
+    private String downloadUrlWp;
+    /**
+     * 下载地址：采集
+     */
+    private String downloadUrlCj;
+    /**
+     * 解压密码
+     */
+    private String extractPassword;
 
-    @Schema(description = "排序值")
+    /**
+     * 预览路径
+     */
+    private String src;
+
+    /**
+     * 排序字段
+     */
     private Integer sortFlag;
+    /**
+     * 备注
+     */
+    private String remark;
 
     public static TagVideoVO newInstance(CmsVideoDO video) {
         TagVideoVO vo = new TagVideoVO();
         vo.setVideoId(video.getId());
         vo.setContentId(video.getContentId());
         vo.setSiteId(video.getSiteId());
-        vo.setCover(video.getCover());
-        vo.setTitle(video.getTitle());
-        vo.setDescription(video.getDescription());
-        vo.setType(video.getType());
-        vo.setPath(video.getPath());
-        vo.setFileSize(video.getFileSize());
+        vo.setVideoName(video.getVideoName());
         vo.setFormat(video.getFormat());
+        vo.setFileSize(video.getFileSize());
+        vo.setFileSizeName(video.getFileSizeName());
+        vo.setMd5(video.getMd5());
         vo.setDuration(video.getDuration());
-        vo.setDecoder(video.getDecoder());
+        vo.setResolution(video.getResolution());
         vo.setWidth(video.getWidth());
         vo.setHeight(video.getHeight());
+        vo.setVideoDecoder(video.getVideoDecoder());
+        vo.setAudioDecoder(video.getAudioDecoder());
+        vo.setFrameRate(video.getFrameRate());
+        vo.setLanguage(video.getLanguage());
+        vo.setCountry(video.getCountry());
+        vo.setSubtitle(video.getSubtitle());
+        vo.setDirector(video.getDirector());
+        vo.setActor(video.getActor());
         vo.setBitRate(video.getBitRate());
         vo.setFrameRate(video.getFrameRate());
+        vo.setCopyright(video.getCopyright());
+        vo.setCopyrightScope(video.getCopyrightScope());
+        vo.setReleaseDate(video.getReleaseDate());
+        vo.setImageSet(video.getImageSet());
+        vo.setCover(video.getCover());
+        vo.setPath(video.getPath());
+        vo.setDownloadRemoteImage(video.getDownloadRemoteImage());
+        vo.setPayMode(video.getPayMode());
+        vo.setDownloadPrice(video.getDownloadPrice());
+        vo.setDownloadCount(video.getDownloadCount());
+        vo.setDownloadPoint(video.getDownloadPoint());
+        vo.setDownloadUrl(video.getDownloadUrl());
+        vo.setDownloadUrlWp(video.getDownloadUrlWp());
+        vo.setDownloadUrlCj(video.getDownloadUrlCj());
+        vo.setExtractPassword(video.getExtractPassword());
+        vo.setSrc(video.getSrc());
         vo.setSortFlag(video.getSortFlag());
-        vo.setCreateBy(video.getCreator());
-        vo.setUpdateBy(video.getUpdater());
-        vo.setCreateTime(video.getCreateTime());
-        vo.setUpdateTime(video.getUpdateTime());
         vo.setRemark(video.getRemark());
         return vo;
     }

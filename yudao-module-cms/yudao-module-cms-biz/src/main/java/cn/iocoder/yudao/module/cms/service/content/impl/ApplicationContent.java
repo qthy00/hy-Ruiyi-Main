@@ -73,19 +73,19 @@ public class ApplicationContent extends AbstractContent<CmsApplicationDO>{
      */
     private void processApplicationContent(CmsApplicationDO application) {
         // 处理内部链接
-        String contentHtml = ResourceUtils.dealHtmlInternalUrl(application.getContentHtml());
+        String contentHtml = ResourceUtils.dealHtmlInternalUrl(application.getDetail());
 
         // 处理文章正文远程图片
         if (YesOrNo.isYes(application.getDownloadRemoteImage())) {
             AsyncTaskManager.setTaskPercent(90);
             contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
         }
-        application.setContentHtml(contentHtml);
+        application.setDetail(contentHtml);
 
         // 正文首图作为logo
         if (StrUtils.isEmpty(this.getContentEntity().getImages())
                 && AutoArticleLogo.getValue(this.getSite().getConfigProps())) {
-            String firstImage = this.getFirstImage(application.getContentHtml());
+            String firstImage = this.getFirstImage(application.getDetail());
             if (Objects.nonNull(firstImage)) {
                 this.getContentEntity().setImages(List.of(firstImage));
             }
@@ -141,7 +141,7 @@ public class ApplicationContent extends AbstractContent<CmsApplicationDO>{
         if (this.getContentEntity().isLinkContent()) {
             return super.getFullText();
         }
-        return super.getFullText() + StringUtils.SPACE + HtmlUtil.clean(this.getExtendEntity().getContentHtml());
+        return super.getFullText() + StringUtils.SPACE + HtmlUtil.clean(this.getExtendEntity().getDetail());
     }
 
     @Override

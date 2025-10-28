@@ -67,8 +67,8 @@ public class WordEventListener {
 
 		if (ApplicationContentType.ID.equals(content.getContentType())) {
 			CmsApplicationDO applicationDO = (CmsApplicationDO) content.getExtendEntity();
-			String processedHtml = processContentHtml(content, applicationDO.getContentHtml(), catalogMap);
-			applicationDO.setContentHtml(processedHtml);
+			String processedHtml = processContentHtml(content, applicationDO.getDetail(), catalogMap);
+			applicationDO.setDetail(processedHtml);
 		}
 	}
 

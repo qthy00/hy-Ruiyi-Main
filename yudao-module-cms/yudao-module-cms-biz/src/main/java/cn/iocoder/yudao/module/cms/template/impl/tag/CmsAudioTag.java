@@ -74,7 +74,7 @@ public class CmsAudioTag extends AbstractListTag {
         TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
         List<TagAudioVO> dataList = pageResult.getRecords().stream().map(audio -> {
             TagAudioVO vo = TagAudioVO.newInstance(audio);
-            vo.setSrc(InternalUrlUtils.getActualUrl(audio.getPath(), context.getPublishPipeCode(), context.isPreview()));
+            vo.setSrc(InternalUrlUtils.getActualUrl(audio.getDownloadUrl(), context.getPublishPipeCode(), context.isPreview()));
             return vo;
         }).toList();
         return TagPageData.of(dataList, pageResult.getTotal());
