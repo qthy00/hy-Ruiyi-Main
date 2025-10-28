@@ -39,7 +39,7 @@ public class CmsQuestionDO implements IBackupable<BCmsQuestionDO> {
      */
     private Long siteId;
     /**
-     * 题目类型[0单项,1多选,2不定项,3判断,4填空,5简答,6案例,7复合]
+     * 题目类型[0单项,1多选,2不定项,3判断,4填空,5简答,6案例,8复合]
      */
     private Integer type;
     /**

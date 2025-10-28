@@ -2,10 +2,12 @@ package cn.iocoder.yudao.module.cms.member.controller.app.qBank.record;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppAnswerRecordsSaveReqVO;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppAnswerStatsReqVO;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.record.vo.AppQuestionAnswerRespVO;
 import cn.iocoder.yudao.module.cms.member.service.qBank.record.QBankMemberRecordsService;
+import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import cn.iocoder.yudao.module.member.controller.admin.tool.vo.MemberToolAccessRespVO;
 import cn.iocoder.yudao.module.member.service.tool.MemberToolAccessService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -44,6 +46,9 @@ public class AppAnswerRecordsController {
     @Resource
     private MemberToolAccessService toolAccessService;
 
+    @Resource
+    private CmsToolsService toolsService;
+
     @PostMapping("/record")
     @Operation(summary = "创建做题记录")
     public CommonResult<List<AppQuestionAnswerRespVO>> createRecords(@RequestBody AppAnswerRecordsSaveReqVO createReqVO) {
@@ -52,9 +57,12 @@ public class AppAnswerRecordsController {
 
         MemberToolAccessRespVO toolAccess = toolAccessService.updateToolAccessDecrement(createReqVO.getToolId(), userId, siteId);
         if(toolAccess != null) {
-            if("free".equals(toolAccess.getType()) || "trial".equals(toolAccess.getType())){
+            CmsToolsDO tool = toolsService.dao().getById(createReqVO.getToolId());
+            long limit = tool != null ? tool.getTrialNum() : 20;
+
+            if("trial".equals(toolAccess.getType())){
                 Long count = qBankMemberRecordsService.selectCountByCategoryId(createReqVO.getCategoryId(), userId);
-                if(count > 20) {
+                if(count > (limit - 1)) {
                     return error(1_030_001_404, "试用次数已用完，请购买完整版。");
                 }
             }

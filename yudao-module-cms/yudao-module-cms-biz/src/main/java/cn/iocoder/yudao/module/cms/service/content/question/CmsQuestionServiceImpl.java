@@ -262,6 +262,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         List<CmsQuestionDO> questionList = questionMapper.selectList(
                 new LambdaQueryWrapperX<CmsQuestionDO>()
                         .in(CmsQuestionDO::getContentId, selectedContentIds)
+                        .orderByAsc(CmsQuestionDO::getType)
         );
 
         // 3：按 contentId 分组，保持顺序
@@ -288,7 +289,8 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
             vo.setQuestionList(BeanUtils.toBean(questions, AppQuestionVO.class));
             respVOS.add(vo);
         }
-
+        // 5：按题目类型（type）升序排序结果列表
+        respVOS.sort(Comparator.comparingInt(AppCmsQuestionRespVO::getType));
         return respVOS;
     }
 

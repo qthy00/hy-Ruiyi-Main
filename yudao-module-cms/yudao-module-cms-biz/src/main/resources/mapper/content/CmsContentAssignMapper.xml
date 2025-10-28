@@ -65,7 +65,7 @@
                 </when>
             </choose>
         </where>
-        ORDER BY q.content_id DESC
+        ORDER BY q.type ASC, q.id DESC
         LIMIT #{offset}, #{reqVO.pageSize}
     </select>
 

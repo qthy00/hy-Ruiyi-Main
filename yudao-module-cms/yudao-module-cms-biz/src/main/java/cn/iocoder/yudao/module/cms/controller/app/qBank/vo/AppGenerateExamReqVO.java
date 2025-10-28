@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.app.qBank.vo;
 
 import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -16,6 +17,9 @@ import java.util.List;
 @Data
 public class AppGenerateExamReqVO {
 
+    @Schema(description = "工具ID")
+    @NotNull
+    private Long toolId;
 
     @Schema(description = "试卷id")
     private Long paperId;
@@ -27,6 +31,7 @@ public class AppGenerateExamReqVO {
     private String title;
 
     @Schema(description = "科目id")
+    @NotNull
     private Long subjectId;
 
     @Schema(description = "考试时长（分钟）")
