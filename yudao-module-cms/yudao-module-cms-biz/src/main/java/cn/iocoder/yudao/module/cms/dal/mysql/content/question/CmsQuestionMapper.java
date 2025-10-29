@@ -3,10 +3,12 @@ package cn.iocoder.yudao.module.cms.dal.mysql.content.question;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.CmsQuestionAIReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dto.SectionWithTotalDTO;
@@ -72,4 +74,24 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
 
 
     List<SectionWithTotalDTO> selectSectionsWithTotalByChapterIds(@Param("chapterIds") List<Long> chapterIds);
+
+    default CmsQuestionDO selectQuestionForAI(CmsQuestionAIReqVO reqVO) {
+        MPJLambdaWrapperX<CmsQuestionDO> wrapper = new MPJLambdaWrapperX<CmsQuestionDO>()
+                .selectAll(CmsQuestionDO.class)
+                .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsQuestionDO::getContentId)
+                .eq(CmsQuestionDO::getAiHandle, false)
+                .orderByDesc(CmsQuestionDO::getContentId)
+                .last(" LIMIT 1");
+
+        if(reqVO.getType() != null && "categoryId".equals(reqVO.getType())) {
+            wrapper.eq(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId());
+        }else if(reqVO.getType() != null && "subjectId".equals(reqVO.getType())){
+            wrapper.eq(CmsContentAssignDO::getSubjectId, reqVO.getSubjectId());
+        }else{
+            wrapper.eqIfExists(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId())
+                    .eqIfExists(CmsContentAssignDO::getSubjectId, reqVO.getSubjectId())
+                    .eqIfExists(CmsContentAssignDO::getChapterId, reqVO.getChapterId());
+        }
+        return selectOne(wrapper);
+    }
 }

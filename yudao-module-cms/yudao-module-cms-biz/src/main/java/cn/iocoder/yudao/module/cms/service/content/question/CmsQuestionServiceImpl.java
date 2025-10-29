@@ -11,13 +11,11 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassification
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectWithChapterVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppQuestionVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppWrongQuestionRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dao.BCmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.BCmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
@@ -26,20 +24,27 @@ import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContent;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
 import cn.iocoder.yudao.module.cms.utils.CmsCommonUtils;
+import cn.iocoder.yudao.module.cms.utils.QBankUtils;
 import cn.iocoder.yudao.module.member.dal.dataobject.qBank.mistakes.CmsExamMistakesDO;
 import cn.iocoder.yudao.module.member.service.qBank.mistakes.CmsExamMistakesService;
-import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.PARAMS_NOT_EXISTS;
 
 /**
  * 考试类信息主表 Service 实现类
@@ -66,7 +71,9 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 
     private final CmsExamMistakesService cmsExamMistakesService;
 
-    private final DictDataApi dictDataApi;
+    private final CmsColumnService catalogService;
+
+    private final ClassificationCompleter classificationCompleter;
 
 
     @Override
@@ -77,8 +84,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     @Override
     public List<CmsClassificationsRespVO> getClassifications(Long contentId) {
 
-        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, contentId);
-        List<CmsClassificationsReqVO> classificationsVO = BeanUtils.toBean(list, CmsClassificationsReqVO.class);
+        List<CmsClassificationsReqVO> classificationsVO = getClassificationInfo(contentId);
 
         return classificationsVO.stream().map(c -> {
             List<String> value = new ArrayList<>();
@@ -95,6 +101,12 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
                     .setCategoryName(c.getCategoryName())
                     .setSubjectTree(tree);
         }).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CmsClassificationsReqVO> getClassificationInfo(Long contentId) {
+        List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, contentId);
+        return BeanUtils.toBean(list, CmsClassificationsReqVO.class);
     }
 
 
@@ -347,6 +359,11 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         return questionMapper.selectById(id);
     }
 
+    @Override
+    public CmsQuestionDO getQuestionForAI(CmsQuestionAIReqVO reqVO) {
+        return questionMapper.selectQuestionForAI(reqVO);
+    }
+
     private List<Long> selectQuestionContentIds(AppCmsQuestionReqVO reqVO){
         // 1. 计算分页参数（页码从1开始）
         int offset = (reqVO.getPageNo() - 1) * reqVO.getPageSize();
@@ -380,5 +397,103 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 //        }
 
         return pageContentIds;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void saveQuestionByAI(CmsQuestionAISaveReqVO reqVO, Long currentSite) {
+        // 1. 新增场景处理
+        List<CmsClassificationsReqVO> classifications = classificationCompleter.completeClassifications(reqVO.getClassifications());
+
+        if (Boolean.TRUE.equals(reqVO.getIsNewer())) {
+            validateAddParams(reqVO);
+
+            addNewQuestion(reqVO, currentSite, classifications);
+            return;
+        }
+        Long contentId = reqVO.getContentId();
+        if(CollUtil.isNotEmpty(reqVO.getQuestions()) && reqVO.getQuestions().getFirst() != null){
+            contentId = reqVO.getQuestions().getFirst().getContentId();
+        }
+        // 2. 处理分类归属
+        boolean hasSubject = handleClassifications(classifications, contentId);
+        // 3. 处理题目更新
+        if(CollUtil.isNotEmpty(reqVO.getQuestions())){
+            // TODO 更新题目 归属问题是新增还是覆盖
+            updateExistingQuestions(reqVO, hasSubject, currentSite, contentId, classifications);
+
+        }
+        throw exception(PARAMS_NOT_EXISTS,"classifications或questions");
+    }
+
+    private void updateExistingQuestions(CmsQuestionAISaveReqVO reqVO,
+                                         boolean hasSubject,
+                                         Long currentSite,
+                                         Long contentId,
+                                         List<CmsClassificationsReqVO> classifications) {
+        List<CmsQuestionDO> questionList = BeanUtils.toBean(reqVO.getQuestions(), CmsQuestionDO.class);
+        questionList.forEach(q -> q.setAiHandle(true));
+        // 构建内容主实体
+        CmsContentDO contentEntity = new CmsContentDO();
+        contentEntity.setId(contentId);
+        contentEntity.setSiteId(currentSite);
+        contentEntity.setClassifications(classifications);
+        // 执行更新操作
+        QuestionContent content = buildQuestionContent(contentEntity, questionList);
+        content.update(hasSubject);
+    }
+
+    /**
+     * 处理分类归属
+     */
+    private boolean handleClassifications(List<CmsClassificationsReqVO> classifications, Long contentId) {
+        // 分类信息为空时，无需处理
+        if (CollUtil.isEmpty(classifications)) {
+            return false;
+        }
+        if(contentId == null){
+            throw exception(PARAMS_NOT_EXISTS,"contentId");
+        }
+        // TODO 明确归属逻辑：新增还是覆盖（建议通过参数控制或配置决定）
+        catalogService.handleClassifications(classifications, contentId, true);
+        return true;
+    }
+
+    private void addNewQuestion(CmsQuestionAISaveReqVO reqVO, Long siteId, List<CmsClassificationsReqVO> classifications) {
+        // 构建内容主实体
+        CmsContentDO contentEntity = new CmsContentDO();
+        contentEntity.setId(IdUtils.getSnowflakeId());
+        contentEntity.setSiteId(siteId);
+        contentEntity.setClassifications(classifications);
+        // 转换题目列表
+        List<CmsQuestionDO> questionList = BeanUtils.toBean(reqVO.getQuestions(), CmsQuestionDO.class);
+        contentEntity.setTitle(QBankUtils.generateContentTitle(questionList));
+
+        QuestionContent content = buildQuestionContent(contentEntity, questionList);
+        content.add();
+    }
+
+    /**
+     * 构建QuestionContent对象（提取重复逻辑）
+     */
+    private QuestionContent buildQuestionContent(CmsContentDO contentEntity, List<CmsQuestionDO> questionList) {
+        // 固定AI操作人（可考虑抽为常量）
+        AdminUserRespDTO aiOperator = new AdminUserRespDTO().setId(1L).setUsername("ai");
+
+        QuestionContent content = new QuestionContent();
+        content.setContentEntity(contentEntity);
+        content.setExtendEntity(questionList);
+        content.setOperator(aiOperator);
+        return content;
+    }
+
+    private void validateAddParams(CmsQuestionAISaveReqVO reqVO) {
+        // 新增题目
+        if(CollUtil.isEmpty(reqVO.getClassifications())) {
+            throw exception(PARAMS_NOT_EXISTS,"classifications");
+        }
+        if(CollUtil.isEmpty(reqVO.getQuestions())) {
+            throw exception(PARAMS_NOT_EXISTS,"questions");
+        }
     }
 }

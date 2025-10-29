@@ -8,6 +8,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterNodeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
+import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.CmsQuestionAIReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
@@ -474,4 +476,32 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     public List<Integer> getQuestionType(Long id) {
         return cmsContentAssignMapper.getQuestionType(id);
     }
+
+    @Override
+    public Map<String, List<CmsSubjectTreeVO>> getBelong(CmsQuestionAIReqVO reqVO) {
+        Map<String, List<CmsSubjectTreeVO>> result = new HashMap<>();
+        if(IdUtils.validate(reqVO.getChapterId())) {
+            List<CmsSectionDO> sections = cmsSectionService.getSectionListByChapterIds(List.of(reqVO.getChapterId()));
+            List<CmsSubjectTreeVO> subjectTree = BeanUtils.toBean(sections, CmsSubjectTreeVO.class);
+            result.put("小节列表", subjectTree);
+        }else if(IdUtils.validate(reqVO.getSubjectId())) {
+            List<AppCmsChapterRespVO> chapters = cmsChapterService.getChapterListBySubjectId(reqVO.getSubjectId());
+            Set<Long> chapterIds = chapters.stream().map(AppCmsChapterRespVO::getId).collect(Collectors.toSet());
+            Map<Long, List<CmsSectionDO>> sectionsByChapter = cmsSectionService.getSectionListByChapterIds(new ArrayList<>(chapterIds))
+                    .stream().collect(Collectors.groupingBy(CmsSectionDO::getChapterId));
+            List<CmsSubjectTreeVO> subjectTree = chapters.stream().map(chapter -> createTreeNode("chapter:", chapter.getId(), chapter.getName(),
+                    sectionsByChapter.getOrDefault(chapter.getId(), Collections.emptyList()).stream()
+                            .map(section -> createTreeNode("section:", section.getId(), section.getName(), null))
+                            .collect(Collectors.toList())))
+                    .toList();
+            result.put("章节列表", subjectTree);
+        }else if (IdUtils.validate(reqVO.getCategoryId())){
+            List<CmsSubjectTreeVO> subjectTree = this.getSubjectTree(reqVO.getCategoryId());
+            result.put("科目列表", subjectTree);
+        }
+        return result;
+    }
+
+
+
 }

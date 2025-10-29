@@ -115,6 +115,10 @@ public class CmsQuestionDO implements IBackupable<BCmsQuestionDO> {
      * 题目指纹
      */
     private Long fingerprint;
+    /**
+     * 是否AI处理
+     */
+    private Boolean aiHandle;
 
     /**
      * 题目归属

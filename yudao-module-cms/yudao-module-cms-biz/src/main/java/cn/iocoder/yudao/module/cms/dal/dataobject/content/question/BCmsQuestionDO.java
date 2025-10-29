@@ -108,6 +108,10 @@ public class BCmsQuestionDO extends BackupBaseEntity<CmsQuestionDO> {
      * 题目指纹
      */
     private Long fingerprint;
+    /**
+     * 是否AI处理
+     */
+    private Boolean aiHandle;
 
     @Override
     public CmsQuestionDO toSourceEntity() {

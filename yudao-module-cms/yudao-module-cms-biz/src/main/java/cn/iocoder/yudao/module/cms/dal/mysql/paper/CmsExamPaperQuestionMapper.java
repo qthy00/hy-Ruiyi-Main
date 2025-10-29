@@ -4,7 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.paper.vo.CmsExamPaperQuestionPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.QuestionWithAnswerVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.QuestionWithAnswerVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.paper.CmsExamPaperQuestionDO;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import org.apache.ibatis.annotations.*;

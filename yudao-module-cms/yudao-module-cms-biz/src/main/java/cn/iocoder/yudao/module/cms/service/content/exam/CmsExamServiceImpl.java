@@ -7,7 +7,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassification
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamDeleteReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.*;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.paper.CmsExamPaperDO;

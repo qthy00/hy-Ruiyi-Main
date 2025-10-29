@@ -98,7 +98,6 @@ public interface ErrorCodeConstants {
     ErrorCode PAGE_INDEX_OUT_OF_BOUNDS = new ErrorCode(1_030_004_101, "分页页码`{}`超出最大页码`{}`。");
 
 
-
     ErrorCode INVALID_ATTR_VALUE = new ErrorCode(1_030_004_201, "标签 <@{}> 属性值 `{}` = `{}` 数据错误。");
 
     // ========== 相关内容 1_030_004_300 ==========

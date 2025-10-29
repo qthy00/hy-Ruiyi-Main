@@ -4,11 +4,10 @@ package cn.iocoder.yudao.module.cms.service.content.question;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.service.HasDAO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppWrongQuestionRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import jakarta.validation.Valid;
@@ -29,6 +28,7 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
     CmsQuestionDAO dao();
 
     List<CmsClassificationsRespVO> getClassifications(Long contentId);
+    List<CmsClassificationsReqVO> getClassificationInfo(Long contentId);
 
     List<CmsQuestionDO> getQuestionList(Long contentId);
     List<CmsQuestionDO> getQuestionList(Set<Long> contentIds);
@@ -59,4 +59,8 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
     Long countQuestions(@Valid AppCmsQuestionReqVO reqVO);
 
     CmsQuestionDO getQuestionById(Long id);
+
+    CmsQuestionDO getQuestionForAI(CmsQuestionAIReqVO reqVO);
+
+    void saveQuestionByAI(CmsQuestionAISaveReqVO reqVO, Long currentSite);
 }

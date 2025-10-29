@@ -149,7 +149,7 @@ public class CmsChapterServiceImpl implements CmsChapterService {
 
     @Override
     public CmsChapterDO getChapterBySubjectId(Long id) {
-        return cmsChapterMapper.selectOne(CmsChapterDO::getSubjectId, id);
+        return cmsChapterMapper.selectFirstOne(CmsChapterDO::getSubjectId, id);
     }
 
     @Override

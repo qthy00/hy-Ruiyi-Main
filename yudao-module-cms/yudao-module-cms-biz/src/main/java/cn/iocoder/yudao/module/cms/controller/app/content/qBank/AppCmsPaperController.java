@@ -1,9 +1,9 @@
-package cn.iocoder.yudao.module.cms.controller.app.qBank;
+package cn.iocoder.yudao.module.cms.controller.app.content.qBank;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppExamPaperRespVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppGenerateExamReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.AppExamPaperRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.AppGenerateExamReqVO;
 import cn.iocoder.yudao.module.cms.service.content.exam.CmsExamService;
 import cn.iocoder.yudao.module.member.controller.admin.tool.vo.MemberToolAccessRespVO;
 import cn.iocoder.yudao.module.member.service.tool.MemberToolAccessService;

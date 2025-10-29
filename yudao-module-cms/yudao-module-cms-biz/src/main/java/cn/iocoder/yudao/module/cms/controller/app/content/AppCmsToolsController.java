@@ -14,7 +14,6 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
 import cn.iocoder.yudao.module.cms.dal.redis.UsageCountMonitoredDAO;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
-import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
 import cn.iocoder.yudao.module.cms.service.words.CmsTagWordService;
@@ -49,8 +48,6 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUN
 @Validated
 @RequiredArgsConstructor
 public class AppCmsToolsController {
-
-    private final CmsColumnService catalogService;
 
     private final CmsContentService contentService;
 

@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.content;
 
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.AppCmsQuestionReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import org.apache.ibatis.annotations.*;
 

@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.controller.app.qBank.vo;
+package cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo;
 
 import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;
 import io.swagger.v3.oas.annotations.media.Schema;

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.subject;
 
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.CmsQuestionAIReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 
@@ -98,4 +99,6 @@ public interface CmsSubjectService {
     void moveSubject(CmsSubjectMoveReqVO reqVO);
 
     List<Integer> getQuestionType(Long id);
+
+    Map<String, List<CmsSubjectTreeVO>> getBelong(CmsQuestionAIReqVO reqVO);
 }

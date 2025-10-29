@@ -4,18 +4,15 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
-import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.listener.event.AfterContentPublishEvent;
 import cn.iocoder.yudao.module.cms.listener.event.AfterQuestionSaveEvent;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -141,6 +138,7 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
             }
         }
 
+        //同步更新Elastic数据
         List<CmsClassificationsReqVO> classifications = content.getClassifications();
         if (CollUtil.isNotEmpty(questionList)) {
             questionList.forEach(q -> q.setClassifications(classifications));
@@ -173,6 +171,63 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
         }
     }
 
+
+    public void update(Boolean isSubject) {
+        CmsContentDO content = this.getContentEntity();
+        Long contentId = content.getId();
+        Long siteId = content.getSiteId();
+
+        List<CmsQuestionDO> questionList = this.getExtendEntity();
+        // 先删除旧数据
+        List<Long> validIds = questionList.stream()
+                .map(CmsQuestionDO::getId)
+                .filter(IdUtils::validate)
+                .toList();
+
+        List<CmsQuestionDO> toDelete = this.getQuestionService().dao().list(
+                new LambdaQueryWrapper<CmsQuestionDO>()
+                        .eq(CmsQuestionDO::getContentId, contentId)
+                        .notIn(!validIds.isEmpty(), CmsQuestionDO::getId, validIds)
+        );
+        List<Long> deleteIds = toDelete.stream().map(CmsQuestionDO::getId).toList();
+        this.getQuestionService().dao().removeBatchByIds(deleteIds);
+
+        // 查找需要修改的数据
+        Map<Long, CmsQuestionDO> existingMap = this.getQuestionService().dao().lambdaQuery()
+                .eq(CmsQuestionDO::getContentId, contentId)
+                .list()
+                .stream()
+                .collect(Collectors.toMap(CmsQuestionDO::getId, q -> q));
+
+        boolean hasMultipleQuestions = questionList.size() > 1;
+        Integer oldSubjected = questionList.getFirst().getSubjected();
+        int hasSubject = !isSubject ?
+                ( oldSubjected == null ? 0 : oldSubjected) :
+                ( hasSubject(content.getClassifications()) ? 1 : 0 );
+
+        for (int i = 0; i < questionList.size(); i++) {
+            CmsQuestionDO question = questionList.get(i);
+            if (IdUtils.validate(question.getId()) && existingMap.containsKey(question.getId())) {
+                CmsQuestionDO dbQuestion = existingMap.get(question.getId());
+                updateExistingQuestion(dbQuestion, question, i, contentId, hasMultipleQuestions, hasSubject);
+                this.getQuestionService().dao().updateById(dbQuestion);
+
+            } else {
+                question.setId(IdUtils.getSnowflakeId());
+                populateCommonFields(question, i, contentId, siteId, hasMultipleQuestions, hasSubject);
+                this.getQuestionService().setQuestionFingerprint(question);
+                this.getQuestionService().dao().save(question);
+
+            }
+        }
+
+        if (isSubject) {
+            List<CmsClassificationsReqVO> classifications = content.getClassifications();
+            questionList.forEach(q -> q.setClassifications(classifications));
+            SpringUtil.publishEvent(new AfterQuestionSaveEvent(this, questionList, deleteIds, siteId));
+        }
+
+    }
 
     @Override
     public void moveTo0() {

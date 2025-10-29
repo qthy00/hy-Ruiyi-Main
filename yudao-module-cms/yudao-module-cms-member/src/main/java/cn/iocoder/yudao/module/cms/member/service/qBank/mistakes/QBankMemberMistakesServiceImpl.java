@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.member.service.qBank.mistakes;
 
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppWrongQuestionRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.AppWrongQuestionRespVO;
 import cn.iocoder.yudao.module.cms.member.controller.app.qBank.mistake.vo.AppMistakeStatsRespVO;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.member.dal.mysql.qBank.mistakes.CmsExamMistakesMapper;
