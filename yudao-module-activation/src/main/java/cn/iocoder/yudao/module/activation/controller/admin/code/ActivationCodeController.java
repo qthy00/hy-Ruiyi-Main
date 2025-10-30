@@ -6,7 +6,10 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-import cn.iocoder.yudao.module.activation.controller.admin.code.vo.*;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeOpReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodePageReqVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeRespVO;
+import cn.iocoder.yudao.module.activation.controller.admin.code.vo.ActivationCodeSaveReqVO;
 import cn.iocoder.yudao.module.activation.dal.dataobject.code.ActivationCodeDO;
 import cn.iocoder.yudao.module.activation.service.code.ActivationCodeBatchService;
 import cn.iocoder.yudao.module.activation.service.code.ActivationCodeService;
@@ -16,6 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -53,6 +57,15 @@ public class ActivationCodeController {
     @PreAuthorize("@ss.hasPermission('activation:code:update')")
     public CommonResult<Boolean> updateCode(@Valid @RequestBody ActivationCodeOpReqVO updateReqVO) {
         codeService.updateCode(updateReqVO);
+        return success(true);
+    }
+
+    @PutMapping("/invalid")
+    @Operation(summary = "激活码的冻结操作")
+    @PreAuthorize("@ss.hasPermission('activation:code:update')")
+    @Parameter(name = "ids", description = "编号", required = true)
+    public CommonResult<Boolean> invalidCode(@RequestParam("ids") @NotEmpty List<Long> ids) {
+        codeService.invalidCode(ids);
         return success(true);
     }
 

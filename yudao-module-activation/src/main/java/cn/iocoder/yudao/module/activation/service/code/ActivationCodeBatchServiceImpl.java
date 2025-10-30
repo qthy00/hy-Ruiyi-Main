@@ -76,8 +76,8 @@ public class ActivationCodeBatchServiceImpl implements ActivationCodeBatchServic
         // 3. 构建批次信息并保存
         ActivationCodeBatchDO batch = buildActivationCodeBatch(reqVO, rule, generateCount);
         codeBatchMapper.insert(batch);
-        // 检验是否需要支付押金
-        if (rule.getPrice() > 0) {
+        // 检验是否需要支付押金，若需要，则生成订单
+        if (rule.getDepositRatio() > 0) {
             SwapOrderCreateDTO order = new SwapOrderCreateDTO();
             order.setUserId(userId).setItemId(rule.getId());
             order.setUserType(UserTypeEnum.ADMIN.getValue());

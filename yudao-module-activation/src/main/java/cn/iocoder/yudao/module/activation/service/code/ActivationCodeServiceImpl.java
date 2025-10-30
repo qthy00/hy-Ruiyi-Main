@@ -28,6 +28,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.activation.enums.ErrorCodeConstants.ACTIVATION_CODE_IS_INVALID;
 import static cn.iocoder.yudao.module.activation.enums.ErrorCodeConstants.ACTIVATION_CODE_NOT_EXISTS;
 
 /**
@@ -140,7 +141,7 @@ public class ActivationCodeServiceImpl implements ActivationCodeService {
         // 6. 商品状态校验（确保商品可激活）
         Boolean valid = handleGoodsValid(reqVO.getDataId(), codeEntity.getPurpose(), userId);
         if(!valid) {
-            return;
+            throw exception(new ErrorCode(1_040_400_404, "您已拥有该产品使用权限，无需激活"));
         }
         // 7. 校验通过：更新激活码状态为“已激活”
         codeEntity.setStatus(ActivationCodeStatusEnum.ACTIVATED);
@@ -150,11 +151,56 @@ public class ActivationCodeServiceImpl implements ActivationCodeService {
         codeMapper.updateById(codeEntity);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void invalidCode(List<Long> ids) {
+        for (Long codeId : ids) {
+            // 1. 查询激活码信息（带锁，防止并发操作）
+            ActivationCodeDO code = codeMapper.selectById(codeId);
+            if (code == null) {
+                throw exception(ACTIVATION_CODE_NOT_EXISTS);
+            }
+            // 2. 校验是否已作废（避免重复操作）
+            if (code.getStatus() == ActivationCodeStatusEnum.INVALID) {
+                throw exception(ACTIVATION_CODE_IS_INVALID);
+            }
+            // 3. 若激活码已被用户激活，同步失效关联的工具权限
+            Boolean success = true;
+            if (code.getStatus() == ActivationCodeStatusEnum.ACTIVATED) { // 作废前已激活
+                success = invalidRelatedPermission(code.getActivatedDataId(), code.getPurpose(), code.getActivatedBy());
+            }
+            // 4. 更新激活码状态为“已作废”
+            if(success) {
+                code.setStatus(ActivationCodeStatusEnum.INVALID);
+                codeMapper.updateById(code);
+            }
+        }
+
+    }
+
+    /**
+     * 失效激活码关联的用户权限
+     * @param dataId 激活码ID
+     * @param purpose 激活码类型
+     * @param activationCodeId 激活该码的用户ID
+     */
+    private Boolean invalidRelatedPermission(Long dataId, String purpose, Long activationCodeId) {
+        switch (purpose) {
+            case "tools":
+                return memberToolAccessService.invalidToolAccessByActivation(dataId, activationCodeId, ServletUtils.getCurrentSite());
+            case "download", "coupon", "point":
+            default:
+                break;
+        }
+
+        return false;
+    }
+
     private Boolean handleGoodsValid(Long dataId, String purpose, Long userId) {
         switch (purpose) {
             case "tools":
                 CmsContentDO content = cmsContentService.getContent(dataId);
-                if(content == null || !ContentStatus.PUBLISHED.equals(content.getStatus())){
+                if(content == null || ContentStatus.OFFLINE.equals(content.getStatus())){
                     throw exception(new ErrorCode(1_040_400_404, "激活码关联的产品未上线或已下架"));
                 }
                 // 9. 为用户创建工具权限记录

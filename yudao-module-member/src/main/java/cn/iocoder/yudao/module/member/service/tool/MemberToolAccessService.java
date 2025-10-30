@@ -31,6 +31,7 @@ public interface MemberToolAccessService {
     @Transactional(rollbackFor = Exception.class)
     Boolean updateToolAccessByActivation(Long toolId, Long userId, Long siteId);
 
+    Boolean invalidToolAccessByActivation(Long toolId, Long userId, Long siteId);
     /**
      * 删除用户工具访问记录
      *
@@ -56,4 +57,6 @@ public interface MemberToolAccessService {
     PageResult<MemberToolAccessDO> getToolAccessPage(MemberToolAccessPageReqVO pageReqVO);
 
     void clearCache(Long toolId, Long userId);
+
+
 }

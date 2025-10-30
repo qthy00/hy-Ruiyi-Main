@@ -56,4 +56,5 @@ public interface ActivationCodeService {
     void activate(@Valid ActivationCodeActivateReqVO reqVO);
 
 
+    void invalidCode(List<Long> ids);
 }
