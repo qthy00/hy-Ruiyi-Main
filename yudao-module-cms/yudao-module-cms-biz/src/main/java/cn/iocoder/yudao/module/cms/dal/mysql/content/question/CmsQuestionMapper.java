@@ -83,6 +83,10 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
                 .orderByDesc(CmsQuestionDO::getContentId)
                 .last(" LIMIT 1");
 
+        if(reqVO == null) {
+            return selectOne(wrapper);
+        }
+
         if(reqVO.getType() != null && "categoryId".equals(reqVO.getType())) {
             wrapper.eq(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId());
         }else if(reqVO.getType() != null && "subjectId".equals(reqVO.getType())){

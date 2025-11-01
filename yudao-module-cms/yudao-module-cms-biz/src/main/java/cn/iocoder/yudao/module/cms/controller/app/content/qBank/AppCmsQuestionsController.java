@@ -96,22 +96,21 @@ public class AppCmsQuestionsController {
     @PostMapping("/ai")
     @PermitAll
     @Operation(summary = "获取题目用于AI处理")
-    public CommonResult<CmsQuestionAIRespVO> getQuestionForAI(@Valid @RequestBody CmsQuestionAIReqVO reqVO) {
-        if(!IdUtils.validate(reqVO.getCategoryId()) && !IdUtils.validate(reqVO.getSubjectId()) &&
-                !IdUtils.validate(reqVO.getChapterId()))
-            return error(100_400_404,"请先传参，参数不能为空");
+    public CommonResult<CmsQuestionAIRespVO> getQuestionForAI(@RequestBody(required = false) CmsQuestionAIReqVO reqVO) {
 
         CmsQuestionDO question = questionService.getQuestionForAI(reqVO);
         if(question == null) {
             return error(100_401_404,"没有找到题目");
         }
         CmsQuestionAIRespVO.AppQuestionAIVO vo = BeanUtils.toBean(question, CmsQuestionAIRespVO.AppQuestionAIVO.class);
-        List<CmsClassificationsReqVO> classifications = questionService.getClassificationInfo(question.getContentId());
-        vo.setClassifications(classifications);
         if(question.getType() == 8) {
             List<CmsQuestionDO> subList = questionService.getQuestionList(question.getContentId());
             subList.sort(Comparator.comparingInt(CmsQuestionDO::getParentSonOrder));
             vo.setSubQuestions(BeanUtils.toBean(subList, BaseQuestionVO.class));
+        }
+        if(reqVO != null){
+            List<CmsClassificationsReqVO> classifications = questionService.getClassificationInfo(question.getContentId());
+            vo.setClassifications(classifications);
         }
         CmsQuestionAIRespVO respVO = new CmsQuestionAIRespVO();
         respVO.setQuestionData(vo);

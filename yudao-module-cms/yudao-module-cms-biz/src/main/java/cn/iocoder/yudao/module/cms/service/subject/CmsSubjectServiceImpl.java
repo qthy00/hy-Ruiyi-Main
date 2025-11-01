@@ -479,6 +479,10 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
 
     @Override
     public Map<String, List<CmsSubjectTreeVO>> getBelong(CmsQuestionAIReqVO reqVO) {
+        if(reqVO == null ||
+                ( reqVO.getChapterId() == null && reqVO.getSubjectId() == null || reqVO.getCategoryId() == null )
+        ) return null;
+
         Map<String, List<CmsSubjectTreeVO>> result = new HashMap<>();
         if(IdUtils.validate(reqVO.getChapterId())) {
             List<CmsSectionDO> sections = cmsSectionService.getSectionListByChapterIds(List.of(reqVO.getChapterId()));
