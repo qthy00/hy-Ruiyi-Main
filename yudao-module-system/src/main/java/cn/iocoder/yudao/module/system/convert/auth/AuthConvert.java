@@ -17,7 +17,6 @@ import org.mapstruct.factory.Mappers;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
-import java.util.stream.Stream;
 
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
@@ -82,10 +81,6 @@ public interface AuthConvert {
             }
 
             parentNode.getChildren().add(node);
-
-            System.out.println(node);
-            System.out.println(parentNode.getChildren());
-            System.out.println(parentNode.getChildren().size());
             //parentNode.getChildren().addLast(node);
 
         }

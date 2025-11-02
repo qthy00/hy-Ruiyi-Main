@@ -38,10 +38,6 @@ public class CmsArticleDO implements IBackupable<BCmsArticle> {
      */
     private String pageTitles;
     /**
-     * 是否下载远程图片
-     */
-    private Boolean downloadRemoteImage;
-    /**
      * 控件类型
      */
     private String format;

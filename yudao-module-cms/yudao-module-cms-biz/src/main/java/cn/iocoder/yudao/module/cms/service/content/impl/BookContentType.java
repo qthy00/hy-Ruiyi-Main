@@ -18,7 +18,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.book.BCmsBookDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.book.CmsBookDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.dal.dto.CmsBookDTO;
+import cn.iocoder.yudao.module.cms.dal.dto.content.CmsBookDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;
@@ -194,7 +194,6 @@ public class BookContentType implements IContentType {
             vo.setId(IdUtils.getSnowflakeId());
             vo.setContentType(ID);
             CmsSiteDO site = siteService.getSite(catalog.getSiteId());
-            vo.setDownloadRemoteImage(DownloadRemoteImage.getValue(site.getConfigProps()));
             // 发布通道初始数据
             List<CmsPublishPipeDO> publishPipes = this.publishPipeService.getPublishPipeList(catalog.getSiteId());
             vo.setPublishPipe(publishPipes.stream().map(CmsPublishPipeDO::getCode).toArray(String[]::new));

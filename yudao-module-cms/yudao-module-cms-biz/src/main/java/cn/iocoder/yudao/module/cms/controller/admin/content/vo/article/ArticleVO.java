@@ -21,12 +21,6 @@ public class ArticleVO extends ContentVO {
      * 文章正文（html格式）
      */
     private String contentHtml;
-
-    /**
-     * 是否下载远程图片
-     */
-    private Boolean downloadRemoteImage;
-
     /**
      * 分页标题
      */
@@ -42,7 +36,6 @@ public class ArticleVO extends ContentVO {
         vo.initByContent(content, true);
         if (Objects.nonNull(articleDetail)) {
             vo.setContentHtml(articleDetail.getContentHtml());
-            vo.setDownloadRemoteImage(articleDetail.getDownloadRemoteImage());
             vo.setPageTitles(articleDetail.getPageTitles());
             vo.setFormat(articleDetail.getFormat());
         }

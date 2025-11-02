@@ -1,10 +1,10 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.content.media;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
-import cn.iocoder.yudao.framework.datasource.domain.BackupBaseEntity;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseBackupContentDO;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import lombok.*;
+import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDateTime;
@@ -16,42 +16,15 @@ import java.time.LocalDateTime;
  */
 @TableName(BCmsAudio.TABLE_NAME)
 @Data
-public class BCmsAudio extends BackupBaseEntity<CmsAudioDO> {
+public class BCmsAudio extends BaseBackupContentDO<CmsAudioDO> {
 
     public static final String TABLE_NAME = DataSourceEnum.BACKUP_TABLE_PREFIX + CmsAudioDO.TABLE_NAME;
 
 
     /**
-     * 音频ID
-     */
-    private Long id;
-    /**
-     * 所属内容ID
-     */
-    private Long contentId;
-    /**
-     * 所属站点ID
-     */
-    private Long siteId;
-    /**
      * 音频标题
      */
     private String audioName;
-    /**
-     * 格式
-     */
-    private String format;
-    /**
-     * 文件大小
-     */
-    private Long fileSize;
-
-    @TableField(exist = false)
-    private String fileSizeName;
-    /**
-     * 文件MD5
-     */
-    private String md5;
     /**
      * 时长
      */
@@ -73,17 +46,9 @@ public class BCmsAudio extends BackupBaseEntity<CmsAudioDO> {
      */
     private String decoder;
     /**
-     * 作者
-     */
-    private String author;
-    /**
      * 帧率
      */
     private String frameRate;
-    /**
-     * 版权归属,单独管理,int 单选
-     */
-    private Integer copyright;
     /**
      * 授权范围
      */
@@ -93,10 +58,6 @@ public class BCmsAudio extends BackupBaseEntity<CmsAudioDO> {
      */
     private LocalDateTime releaseDate;
     /**
-     * 封面图
-     */
-    private String coverImage;
-    /**
      * 音频预览地址
      */
     private String preview;
@@ -104,43 +65,6 @@ public class BCmsAudio extends BackupBaseEntity<CmsAudioDO> {
      * 简介
      */
     private String description;
-    /**
-     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
-     */
-    private Integer payMode;
-
-    /**
-     * 是否下载远程图片
-     */
-    private Boolean downloadRemoteImage;
-    /**
-     * 下载所需金额（单位：分）
-     */
-    private Integer downloadPrice;
-    /**
-     * 下载次数
-     */
-    private Integer downloadCount;
-    /**
-     * 下载所需积分
-     */
-    private Integer downloadPoint;
-    /**
-     * 下载地址：站内
-     */
-    private String downloadUrl;
-    /**
-     * 下载地址：网盘
-     */
-    private String downloadUrlWp;
-    /**
-     * 下载地址：采集
-     */
-    private String downloadUrlCj;
-    /**
-     * 解压密码
-     */
-    private String extractPassword;
     /**
      * 类型
      */
@@ -154,10 +78,6 @@ public class BCmsAudio extends BackupBaseEntity<CmsAudioDO> {
      * 排序字段
      */
     private Integer sortFlag;
-    /**
-     * 备注
-     */
-    private String remark;
     /**
      * 音质：0-普通，1- Lossless
      */

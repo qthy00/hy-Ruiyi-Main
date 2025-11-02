@@ -1,9 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo.media;
 
-import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.TagBaseVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -42,7 +40,6 @@ public class TagImageVO extends TagBaseVO {
     private Long fileSize;
 
 
-    @TableField(exist = false)
     private String fileSizeName;
     /**
      * 文件MD5
@@ -83,12 +80,11 @@ public class TagImageVO extends TagBaseVO {
     /**
      * 主色调
      */
-    @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> colors;
     /**
      * 版权归属,单独管理,int 单选
      */
-    private Integer copyright;
+    private String copyright;
     /**
      * 授权范围
      */
@@ -101,12 +97,8 @@ public class TagImageVO extends TagBaseVO {
      * 作者
      */
     private String author;
-    /**
-     * 预览地址(缩略图地址）
-     */
-    private String preview;
 
-    @TableField(exist = false)
+
     private String src;
     /**
      * 是否下载远程图片
@@ -123,7 +115,7 @@ public class TagImageVO extends TagBaseVO {
     /**
      * 下载次数
      */
-    private Integer downloadCount;
+    private Long downloadCount;
     /**
      * 下载所需积分
      */
@@ -172,9 +164,7 @@ public class TagImageVO extends TagBaseVO {
         vo.setCopyrightScope(image.getCopyrightScope());
         vo.setReleaseDate(image.getReleaseDate());
         vo.setAuthor(image.getAuthor());
-        vo.setPreview(image.getPreview());
         vo.setSrc(image.getSrc());
-        vo.setDownloadRemoteImage(image.getDownloadRemoteImage());
         vo.setPayMode(image.getPayMode());
         vo.setDownloadPrice(image.getDownloadPrice());
         vo.setDownloadCount(image.getDownloadCount());
@@ -189,7 +179,6 @@ public class TagImageVO extends TagBaseVO {
         vo.setWidth(image.getWidth());
         vo.setHeight(image.getHeight());
         vo.setSortFlag(image.getSortFlag());
-        vo.setRemark(image.getRemark());
         return vo;
     }
 }

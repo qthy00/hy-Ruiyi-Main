@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
-import cn.iocoder.yudao.module.cms.dal.dto.ContentDTO;
+import cn.iocoder.yudao.module.cms.dal.dto.content.ContentDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;

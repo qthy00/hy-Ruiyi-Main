@@ -74,7 +74,7 @@ public class TagAudioVO extends TagBaseVO {
     /**
      * 版权归属,单独管理,int 单选
      */
-    private Integer copyright;
+    private String copyright;
     /**
      * 授权范围
      */
@@ -99,11 +99,6 @@ public class TagAudioVO extends TagBaseVO {
      * 收费模式：0-免费，1-会员免费，2-积分，3-收费
      */
     private Integer payMode;
-
-    /**
-     * 是否下载远程图片
-     */
-    private Boolean downloadRemoteImage;
     /**
      * 下载所需金额（单位：分）
      */
@@ -111,7 +106,7 @@ public class TagAudioVO extends TagBaseVO {
     /**
      * 下载次数
      */
-    private Integer downloadCount;
+    private Long downloadCount;
     /**
      * 下载所需积分
      */
@@ -175,14 +170,12 @@ public class TagAudioVO extends TagBaseVO {
         vo.setChannels(audio.getChannels());
         vo.setBitRate(audio.getBitRate());
         vo.setSamplingRate(audio.getSamplingRate());
-        vo.setCoverImage(audio.getCoverImage());
         vo.setPreview(audio.getPreview());
         vo.setReleaseDate(audio.getReleaseDate());
         vo.setFrameRate(audio.getFrameRate());
         vo.setCopyright(audio.getCopyright());
         vo.setCopyrightScope(audio.getCopyrightScope());
         vo.setPayMode(audio.getPayMode());
-        vo.setDownloadRemoteImage(audio.getDownloadRemoteImage());
         vo.setDownloadPrice(audio.getDownloadPrice());
         vo.setDownloadCount(audio.getDownloadCount());
         vo.setDownloadPoint(audio.getDownloadPoint());
@@ -193,7 +186,6 @@ public class TagAudioVO extends TagBaseVO {
         vo.setVoice(audio.getVoice());
         vo.setArea(audio.getArea());
         vo.setSortFlag(audio.getSortFlag());
-        vo.setRemark(audio.getRemark());
         return vo;
     }
 }

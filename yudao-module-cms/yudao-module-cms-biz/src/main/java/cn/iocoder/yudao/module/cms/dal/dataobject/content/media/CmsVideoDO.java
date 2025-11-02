@@ -2,12 +2,12 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.media;
 
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseContentDO;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import org.springframework.beans.BeanUtils;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -22,23 +22,10 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsVideoDO extends BaseDO implements IBackupable<BCmsVideo> {
+public class CmsVideoDO extends BaseContentDO implements IBackupable<BCmsVideo> {
 
     public static final String TABLE_NAME = "cms_models_video";
 
-    /**
-     * 编号
-     */
-    @TableId
-    private Long id;
-    /**
-     * 所属内容ID
-     */
-    private Long contentId;
-    /**
-     * 所属站点ID
-     */
-    private Long siteId;
     /**
      * 视频标题
      */
@@ -47,22 +34,6 @@ public class CmsVideoDO extends BaseDO implements IBackupable<BCmsVideo> {
      * 视频介绍
      */
     private String description;
-    /**
-     * 格式
-     */
-    private String format;
-    /**
-     * 图片文件大小
-     */
-    private Long fileSize;
-
-
-    @TableField(exist = false)
-    private String fileSizeName;
-    /**
-     * 文件MD5
-     */
-    private String md5;
     /**
      * 时长
      */
@@ -108,30 +79,14 @@ public class CmsVideoDO extends BaseDO implements IBackupable<BCmsVideo> {
      */
     private Integer subtitle;
     /**
-     * 导演/创作者
-     */
-    private String director;
-    /**
      * 演员
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> actor;
     /**
-     * 版权归属,单独管理,int 单选
-     */
-    private Integer copyright;
-    /**
      * 授权范围
      */
     private String copyrightScope;
-    /**
-     * 发布日期
-     */
-    private LocalDateTime releaseDate;
-    /**
-     * 封面
-     */
-    private String cover;
     /**
      * 图片集
      */
@@ -143,56 +98,9 @@ public class CmsVideoDO extends BaseDO implements IBackupable<BCmsVideo> {
     private String path;
 
     /**
-     * 是否下载远程图片
-     */
-    private Boolean downloadRemoteImage;
-    /**
-     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
-     */
-    private Integer payMode;
-    /**
-     * 下载所需金额（单位：分）
-     */
-    private Integer downloadPrice;
-    /**
-     * 下载次数
-     */
-    private Integer downloadCount;
-    /**
-     * 下载所需积分
-     */
-    private Integer downloadPoint;
-    /**
-     * 下载地址：站内
-     */
-    private String downloadUrl;
-    /**
-     * 下载地址：网盘
-     */
-    private String downloadUrlWp;
-    /**
-     * 下载地址：采集
-     */
-    private String downloadUrlCj;
-    /**
-     * 解压密码
-     */
-    private String extractPassword;
-
-    /**
-     * 预览路径
-     */
-    @TableField(exist = false)
-    private String src;
-
-    /**
      * 排序字段
      */
     private Integer sortFlag;
-    /**
-     * 备注
-     */
-    private String remark;
 
     @Override
     public BCmsVideo toBackupEntity() {

@@ -76,10 +76,10 @@ public class WpsContent extends AbstractContent<CmsWpsDO>{
         String contentHtml = ResourceUtils.dealHtmlInternalUrl(wps.getDetail());
 
         // 处理文章正文远程图片
-        if (YesOrNo.isYes(wps.getDownloadRemoteImage())) {
+
             AsyncTaskManager.setTaskPercent(90);
             contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
-        }
+
         wps.setDetail(contentHtml);
 
         // 正文首图作为logo

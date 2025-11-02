@@ -33,10 +33,6 @@ public class BCmsArticle extends BackupBaseEntity<CmsArticleDO> {
      */
     private String pageTitles;
     /**
-     * 是否下载远程图片
-     */
-    private Boolean downloadRemoteImage;
-    /**
      * 控件类型
      */
     private String format;

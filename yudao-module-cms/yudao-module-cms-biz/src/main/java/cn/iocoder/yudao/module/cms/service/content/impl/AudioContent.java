@@ -76,7 +76,6 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
             if (IdUtils.validate(audio.getId())) {
                 CmsAudioDO dbAudio = oldAudioMap.get(audio.getId());
                 dbAudio.setAudioName(audio.getAudioName());
-                dbAudio.setRemark(audio.getRemark());
                 dbAudio.setAuthor(audio.getAuthor());
                 dbAudio.setDescription(audio.getDescription());
                 dbAudio.setSortFlag(i);

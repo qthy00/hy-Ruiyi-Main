@@ -96,7 +96,7 @@ public class TagVideoVO extends TagBaseVO {
     /**
      * 导演/创作者
      */
-    private String director;
+    private String author;
     /**
      * 演员
      */
@@ -104,7 +104,7 @@ public class TagVideoVO extends TagBaseVO {
     /**
      * 版权归属,单独管理,int 单选
      */
-    private Integer copyright;
+    private String copyright;
     /**
      * 授权范围
      */
@@ -141,7 +141,7 @@ public class TagVideoVO extends TagBaseVO {
     /**
      * 下载次数
      */
-    private Integer downloadCount;
+    private Long downloadCount;
     /**
      * 下载所需积分
      */
@@ -172,10 +172,7 @@ public class TagVideoVO extends TagBaseVO {
      * 排序字段
      */
     private Integer sortFlag;
-    /**
-     * 备注
-     */
-    private String remark;
+
 
     public static TagVideoVO newInstance(CmsVideoDO video) {
         TagVideoVO vo = new TagVideoVO();
@@ -197,7 +194,7 @@ public class TagVideoVO extends TagBaseVO {
         vo.setLanguage(video.getLanguage());
         vo.setCountry(video.getCountry());
         vo.setSubtitle(video.getSubtitle());
-        vo.setDirector(video.getDirector());
+        vo.setAuthor(video.getAuthor());
         vo.setActor(video.getActor());
         vo.setBitRate(video.getBitRate());
         vo.setFrameRate(video.getFrameRate());
@@ -207,7 +204,6 @@ public class TagVideoVO extends TagBaseVO {
         vo.setImageSet(video.getImageSet());
         vo.setCover(video.getCover());
         vo.setPath(video.getPath());
-        vo.setDownloadRemoteImage(video.getDownloadRemoteImage());
         vo.setPayMode(video.getPayMode());
         vo.setDownloadPrice(video.getDownloadPrice());
         vo.setDownloadCount(video.getDownloadCount());
@@ -218,7 +214,7 @@ public class TagVideoVO extends TagBaseVO {
         vo.setExtractPassword(video.getExtractPassword());
         vo.setSrc(video.getSrc());
         vo.setSortFlag(video.getSortFlag());
-        vo.setRemark(video.getRemark());
+
         return vo;
     }
 }

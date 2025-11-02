@@ -17,7 +17,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsAudio;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
-import cn.iocoder.yudao.module.cms.dal.dto.AudioAlbumDTO;
+import cn.iocoder.yudao.module.cms.dal.dto.content.AudioAlbumDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsAudioMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;

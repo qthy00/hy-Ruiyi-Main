@@ -76,10 +76,10 @@ public class CodeContent extends AbstractContent<CmsCodeDO>{
         String contentHtml = ResourceUtils.dealHtmlInternalUrl(code.getDetail());
 
         // 处理文章正文远程图片
-        if (YesOrNo.isYes(code.getDownloadRemoteImage())) {
+
             AsyncTaskManager.setTaskPercent(90);
             contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
-        }
+
         code.setDetail(contentHtml);
 
         // 正文首图作为logo

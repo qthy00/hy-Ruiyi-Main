@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.dal.dto;
+package cn.iocoder.yudao.module.cms.dal.dto.content;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -17,11 +17,6 @@ public class ArticleDTO extends ContentDTO {
      * 文章正文（html格式）
      */
     private String contentHtml;
-
-    /**
-     * 是否下载远程图片
-     */
-    private Boolean downloadRemoteImage;
 
     /**
      * 分页标题

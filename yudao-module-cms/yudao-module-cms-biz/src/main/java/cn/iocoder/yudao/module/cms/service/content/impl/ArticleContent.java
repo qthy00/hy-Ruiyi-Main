@@ -3,16 +3,14 @@ package cn.iocoder.yudao.module.cms.service.content.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.html.HtmlUtil;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
-import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.property.impl.AutoArticleLogo;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 
@@ -81,10 +79,9 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
         String contentHtml = articleDetail.getContentHtml();
 
         // 处理文章正文远程图片
-        if (YesOrNo.isYes(articleDetail.getDownloadRemoteImage())) {
-            AsyncTaskManager.setTaskPercent(90);
-            contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
-        }
+        AsyncTaskManager.setTaskPercent(90);
+        contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
+
         articleDetail.setContentHtml(contentHtml);
 
         // 正文首图作为logo

@@ -11,7 +11,6 @@ import cn.iocoder.yudao.module.cms.service.property.impl.AutoArticleLogo;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 
@@ -76,10 +75,9 @@ public class ApplicationContent extends AbstractContent<CmsApplicationDO>{
         String contentHtml = ResourceUtils.dealHtmlInternalUrl(application.getDetail());
 
         // 处理文章正文远程图片
-        if (YesOrNo.isYes(application.getDownloadRemoteImage())) {
-            AsyncTaskManager.setTaskPercent(90);
-            contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
-        }
+        AsyncTaskManager.setTaskPercent(90);
+        contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
+
         application.setDetail(contentHtml);
 
         // 正文首图作为logo

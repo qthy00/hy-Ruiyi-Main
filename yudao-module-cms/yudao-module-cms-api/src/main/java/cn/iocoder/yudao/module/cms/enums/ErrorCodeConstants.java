@@ -90,6 +90,7 @@ public interface ErrorCodeConstants {
     ErrorCode CONTENT_BOOK_NOT_EXISTS = new ErrorCode(1_030_004_012, "图书模型不存在");
     ErrorCode CONTENT_3D_MODEL_NOT_EXISTS = new ErrorCode(1_030_004_013, "三维模型不存在");
     ErrorCode CONTENT_CODE_NOT_EXISTS = new ErrorCode(1_030_004_014, "开发源码不存在");
+    ErrorCode CONTENT_COMMON_DOWNLOAD_NOT_EXISTS = new ErrorCode(1_030_004_015, "通用下载模型不存在");
 
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_EXISTS = new ErrorCode(1_030_004_051, "试题-待确认答案表（采集数据）缺失");
     ErrorCode EXAM_QUESTION_UNCHECKED_NOT_FOUND = new ErrorCode(1_030_004_052, "试题-待确认答案表（采集数据）未找到ID：{}");

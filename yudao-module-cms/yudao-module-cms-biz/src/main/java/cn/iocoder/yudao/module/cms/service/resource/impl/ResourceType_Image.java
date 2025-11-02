@@ -42,13 +42,11 @@ import java.util.Objects;
 public class ResourceType_Image implements IResourceType {
 
 
-
-
     public final static String ID = "image";
 
-    public static final  String NAME = "图片";
+    public static final String NAME = "图片";
 
-    public final static String[] SuffixArray = { "jpg", "jpeg", "gif", "png", "ico", "webp", "svg" };
+    public final static String[] SuffixArray = {"jpg", "jpeg", "gif", "png", "ico", "webp", "svg"};
 
     private final CmsSiteService siteService;
 
@@ -175,8 +173,34 @@ public class ResourceType_Image implements IResourceType {
         try {
             BufferedImage watermarkImage = ImageIO.read(watermarkImageFile);
             String ext = FilenameUtils.getExtension(output.getName());
+
+            // 目标图片（原图）的宽高
+            int targetWidth = image.getWidth();
+            int targetHeight = image.getHeight();
+
+            // 水印图片的宽高（固定为8192x8192）
+            int watermarkWidth = watermarkImage.getWidth();
+            int watermarkHeight = watermarkImage.getHeight();
+
+            // 计算从水印图中截取的起始坐标（根据位置自适应）
+            int[] cropPos = calculateCropPosition(
+                    targetWidth, targetHeight,
+                    watermarkWidth, watermarkHeight,
+                    args.getPosition()
+            );
+            int x = cropPos[0];
+            int y = cropPos[1];
+
+            // 截取与目标图等大的水印区域（若水印图小于目标图则全取，此处水印更大）
+            BufferedImage croppedWatermark = watermarkImage.getSubimage(
+                    x, y,
+                    Math.min(targetWidth, watermarkWidth),
+                    Math.min(targetHeight, watermarkHeight)
+            );
+
+            // 添加水印（比例设为1.0，不缩放；通过截取已保证尺寸匹配）
             ImageHelper.of(image).format(ext).watermark(
-                    watermarkImage,
+                    croppedWatermark,
                     args.getRatio() * 0.01f,
                     args.getOpacity(),
                     WatermarkPosition.str2Position(args.getPosition())
@@ -188,6 +212,42 @@ public class ResourceType_Image implements IResourceType {
             log.error("添加水印失败", e);
             return false;
         }
+    }
+
+    /**
+     * 根据目标位置计算水印图的截取起始坐标
+     */
+    private int[] calculateCropPosition(int targetW, int targetH, int watermarkW, int watermarkH, String position) {
+        int x = 0;
+        int y = 0;
+        WatermarkPosition pos = WatermarkPosition.str2Position(position);
+
+        // 根据不同位置计算截取起点，确保截取区域与目标位置对应
+        switch (pos) {
+            case TOP_LEFT:
+                break;
+            case TOP_RIGHT:
+                x = watermarkW - targetW;  // 右对齐
+                break;
+            case BOTTOM_LEFT:
+                y = watermarkH - targetH;  // 下对齐
+                break;
+            case BOTTOM_RIGHT:
+                x = watermarkW - targetW;
+                y = watermarkH - targetH;
+                break;
+            case CENTER:
+            default:
+                // 中央对齐（水印图中心与目标图中心对齐）
+                x = (watermarkW - targetW) / 2;
+                y = (watermarkH - targetH) / 2;
+                break;
+        }
+
+        // 确保坐标非负（防止目标图大于水印图的极端情况，此处水印更大，可省略）
+        x = Math.max(x, 0);
+        y = Math.max(y, 0);
+        return new int[]{x, y};
     }
 
     private void generateThumbnail(CmsSiteDO site, CmsResourceDO resource, File tempFile, String resourcePath) {
@@ -210,7 +270,6 @@ public class ResourceType_Image implements IResourceType {
             log.error("缩略图生成失败: {}", e.getMessage());
         }
     }
-
 
 
     private void updateResource(CmsResourceDO resource) {

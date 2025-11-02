@@ -19,7 +19,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.BCmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsHistory;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
-import cn.iocoder.yudao.module.cms.dal.dto.ToolsDTO;
+import cn.iocoder.yudao.module.cms.dal.dto.content.ToolsDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentOpType;

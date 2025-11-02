@@ -83,7 +83,6 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
                 CmsVideoDO dbVideo = oldVideoMap.get(video.getId());
                 dbVideo.setVideoName(video.getVideoName());
                 dbVideo.setDescription(video.getDescription());
-                dbVideo.setRemark(video.getRemark());
                 dbVideo.setSortFlag(i);
                 if (!dbVideo.getPath().equals(video.getPath())) {
                     dbVideo.setPath(video.getPath());

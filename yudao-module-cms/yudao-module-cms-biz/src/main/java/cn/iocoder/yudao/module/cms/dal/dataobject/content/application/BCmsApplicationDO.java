@@ -1,15 +1,13 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.content.application;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
-import cn.iocoder.yudao.framework.datasource.domain.BackupBaseEntity;
 import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseBackupContentDO;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import lombok.*;
+import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -19,22 +17,10 @@ import java.util.List;
  */
 @TableName(value = BCmsApplicationDO.TABLE_NAME, autoResultMap = true)
 @Data
-public class BCmsApplicationDO extends BackupBaseEntity<CmsApplicationDO> {
+public class BCmsApplicationDO extends BaseBackupContentDO<CmsApplicationDO> {
 
     public static final String TABLE_NAME = DataSourceEnum.BACKUP_TABLE_PREFIX + CmsApplicationDO.TABLE_NAME;
 
-    /**
-     * 编号
-     */
-    private Long id;
-    /**
-     * 所属内容ID
-     */
-    private Long contentId;
-    /**
-     * 所属站点ID
-     */
-    private Long siteId;
     /**
      * 应用名称
      */
@@ -48,29 +34,9 @@ public class BCmsApplicationDO extends BackupBaseEntity<CmsApplicationDO> {
      */
     private String previewVideo;
     /**
-     * 文件大小
-     */
-    private Long fileSize;
-
-
-    @TableField(exist = false)
-    private String fileSizeName;
-    /**
      * 版本
      */
     private String version;
-    /**
-     * 文件格式
-     */
-    private String format;
-    /**
-     * 评级
-     */
-    private BigDecimal rating;
-    /**
-     * 文件MD5值
-     */
-    private String md5;
     /**
      * 开发商,单独管理,int 单选
      */
@@ -92,10 +58,6 @@ public class BCmsApplicationDO extends BackupBaseEntity<CmsApplicationDO> {
      */
     private String description;
     /**
-     * 文章正文（json格式）
-     */
-    private String detail;
-    /**
      * 语言
      */
     private Integer language;
@@ -104,62 +66,14 @@ public class BCmsApplicationDO extends BackupBaseEntity<CmsApplicationDO> {
      */
     private Integer country;
     /**
-     * 版权归属,单独管理,int 单选
-     */
-    private Integer copyright;
-    /**
      * 授权范围
      */
     private String copyrightScope;
-    /**
-     * 发布日期
-     */
-    private LocalDateTime releaseDate;
-    /**
-     * 封面
-     */
-    private String cover;
     /**
      * 图片集
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> imageSet;
-    /**
-     * 是否下载远程图片
-     */
-    private Boolean downloadRemoteImage;
-    /**
-     * 收费模式：0-免费，1-会员免费，2-积分，3-收费
-     */
-    private Integer payMode;
-    /**
-     * 下载所需金额（单位：分）
-     */
-    private Integer downloadPrice;
-    /**
-     * 下载次数
-     */
-    private Integer downloadCount;
-    /**
-     * 下载所需积分
-     */
-    private Integer downloadPoint;
-    /**
-     * 下载地址：站内
-     */
-    private String downloadUrl;
-    /**
-     * 下载地址：网盘
-     */
-    private String downloadUrlWp;
-    /**
-     * 下载地址：采集
-     */
-    private String downloadUrlCj;
-    /**
-     * 解压密码
-     */
-    private String extractPassword;
     /**
      * 控件类型
      */

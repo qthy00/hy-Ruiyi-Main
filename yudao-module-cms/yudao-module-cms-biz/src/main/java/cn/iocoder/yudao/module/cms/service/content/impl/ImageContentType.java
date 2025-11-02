@@ -17,7 +17,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsImage;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
-import cn.iocoder.yudao.module.cms.dal.dto.ImageAlbumDTO;
+import cn.iocoder.yudao.module.cms.dal.dto.content.ImageAlbumDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsImageMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;

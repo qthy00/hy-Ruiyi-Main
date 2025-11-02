@@ -76,10 +76,10 @@ public class BookContent extends AbstractContent<CmsBookDO>{
         String contentHtml = ResourceUtils.dealHtmlInternalUrl(book.getDetail());
 
         // 处理文章正文远程图片
-        if (YesOrNo.isYes(book.getDownloadRemoteImage())) {
+
             AsyncTaskManager.setTaskPercent(90);
             contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
-        }
+
         book.setDetail(contentHtml);
 
         // 正文首图作为logo

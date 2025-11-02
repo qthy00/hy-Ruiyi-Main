@@ -182,7 +182,6 @@ public class MemberContributeApiController {
 			extendEntity.setContentId(contentEntity.getId());
 			extendEntity.setSiteId(contentEntity.getSiteId());
 			extendEntity.setContentHtml(dto.getContentHtml());
-			extendEntity.setDownloadRemoteImage(YesOrNo.NO);
 
 			ArticleContent content = new ArticleContent();
 			content.setContentEntity(contentEntity);
