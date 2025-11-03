@@ -268,6 +268,7 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
         target.setParentQuestion(source.getParentQuestion());
         target.setYear(source.getYear());
         target.setSubjected(hasSubject);
+        target.setAiHandle(source.getAiHandle());
         this.getQuestionService().setQuestionFingerprint(target);
     }
 
