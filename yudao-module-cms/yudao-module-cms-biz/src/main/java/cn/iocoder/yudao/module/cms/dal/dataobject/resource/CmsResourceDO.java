@@ -1,13 +1,12 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.resource;
 
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 import java.io.Serial;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
 /**
  * CMS资源 DO
@@ -102,9 +101,6 @@ public class CmsResourceDO extends BaseDO {
      */
     @TableField(exist = false)
     private String fileSizeName;
-
-    @TableField(exist = false)
-    private String src;
 
     /**
      * 唯一标识，md5字符串

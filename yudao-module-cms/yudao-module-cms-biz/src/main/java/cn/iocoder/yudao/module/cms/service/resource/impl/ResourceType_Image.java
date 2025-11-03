@@ -9,7 +9,10 @@ import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
-import cn.iocoder.yudao.module.cms.service.property.impl.*;
+import cn.iocoder.yudao.module.cms.service.property.impl.ImageWatermarkArgsProperty;
+import cn.iocoder.yudao.module.cms.service.property.impl.ImageWatermarkProperty;
+import cn.iocoder.yudao.module.cms.service.property.impl.ThumbnailHeightProperty;
+import cn.iocoder.yudao.module.cms.service.property.impl.ThumbnailWidthProperty;
 import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
@@ -26,7 +29,10 @@ import org.springframework.stereotype.Component;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.*;
+import java.awt.image.ColorModel;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -100,6 +106,8 @@ public class ResourceType_Image implements IResourceType {
 
             resource.setWidth(image.getWidth());
             resource.setHeight(image.getHeight());
+            ColorModel colorModel = image.getColorModel();
+            int imageType = image.getType();
 
             if (applyWatermark(site, image, tempFile, resource.getConfigId())) {
                 uploadWatermarkedImage(resource, tempFile);
@@ -133,7 +141,7 @@ public class ResourceType_Image implements IResourceType {
     }
 
     private void uploadWatermarkedImage(CmsResourceDO resource, File tempFile) throws Exception {
-        String name = "wm_" + FilenameUtils.getName(resource.getPath());
+        String name = ImageUtils.getWatermarkFileName(resource.getPath());
         Path path = tempFile.toPath();
         byte[] bytes = Files.readAllBytes(path);
 
@@ -257,12 +265,14 @@ public class ResourceType_Image implements IResourceType {
 
         try {
             String ext = FilenameUtils.getExtension(resource.getName());
-            String thumbnailPath = ImageUtils.getThumbnailFileName(resourcePath, w, h);
+            String fileName = FilenameUtils.getName(resourcePath);
+            String thumbnailName = ImageUtils.getThumbnailFileName(fileName, w, h);
+            String thumbnailPath = resourcePath.replace(fileName, thumbnailName);
             File output = new File(ResourceUtils.getResourceTempDirectory(site) + thumbnailPath);
 
             ImageHelper.of(tempFile).format(ext).resize(w, h).toFile(output);
             byte[] bytes = Files.readAllBytes(output.toPath());
-            fileService.upload(resource.getConfigId(), bytes, FilenameUtils.getName(thumbnailPath), "image", "cms");
+            fileService.upload(resource.getConfigId(), bytes, thumbnailName, "image", "cms");
 
             deleteTempFile(output.toPath());
             log.debug("缩略图生成成功: {}", output.getAbsolutePath());
@@ -279,4 +289,7 @@ public class ResourceType_Image implements IResourceType {
             log.error("更新资源数据库信息失败: {}", resource.getId(), e);
         }
     }
+
+
+
 }

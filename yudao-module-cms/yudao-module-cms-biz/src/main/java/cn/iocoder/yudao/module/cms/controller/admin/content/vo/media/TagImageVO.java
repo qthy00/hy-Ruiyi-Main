@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo.media;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.TagBaseVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -56,7 +57,7 @@ public class TagImageVO extends TagBaseVO {
     /**
      * 图片摘要
      */
-    private String description;
+    private String detail;
     /**
      * 图片原文件名
      */
@@ -76,7 +77,7 @@ public class TagImageVO extends TagBaseVO {
     /**
      * 色彩模式
      */
-    private String colorMode;
+    private Integer colorMode;
     /**
      * 主色调
      */
@@ -88,7 +89,7 @@ public class TagImageVO extends TagBaseVO {
     /**
      * 授权范围
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 发布日期
      */
@@ -173,7 +174,6 @@ public class TagImageVO extends TagBaseVO {
         vo.setDownloadUrlWp(image.getDownloadUrlWp());
         vo.setDownloadUrlCj(image.getDownloadUrlCj());
         vo.setExtractPassword(image.getExtractPassword());
-        vo.setDescription(image.getDescription());
         vo.setFileName(image.getFileName());
         vo.setPath(image.getPath());
         vo.setWidth(image.getWidth());

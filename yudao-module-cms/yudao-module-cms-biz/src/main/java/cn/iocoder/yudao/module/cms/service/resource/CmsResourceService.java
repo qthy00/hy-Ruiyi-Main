@@ -1,18 +1,20 @@
 package cn.iocoder.yudao.module.cms.service.resource;
 
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+
 import java.io.File;
 import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
-
-import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
 /**
  * CMS资源 Service 接口
@@ -20,8 +22,6 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
  * @author Lilia
  */
 public interface CmsResourceService {
-
-
 
     /**
      * 创建CMS资源

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.download;
 
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseContentDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 import org.springframework.beans.BeanUtils;
@@ -30,7 +31,7 @@ public class CmsCommonDownloadDO extends BaseContentDO implements IBackupable<BC
     /**
      * 版权授权范围：个人非商用、企业商用
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
 
 
 

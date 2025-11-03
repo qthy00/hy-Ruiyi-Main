@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.media;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseContentDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
@@ -38,10 +39,7 @@ public class CmsImageDO extends BaseContentDO implements IBackupable<BCmsImage> 
      * 图片高度
      */
     private Integer height;
-    /**
-     * 图片摘要
-     */
-    private String description;
+
     /**
      * 图片原文件名
      */
@@ -59,9 +57,9 @@ public class CmsImageDO extends BaseContentDO implements IBackupable<BCmsImage> 
      */
     private String layerCount;
     /**
-     * 色彩模式
+     * 色彩模式（如RGB、CMYK、灰度，设计素材需明确）
      */
-    private String colorMode;
+    private Integer colorMode;
     /**
      * 主色调
      */
@@ -70,7 +68,7 @@ public class CmsImageDO extends BaseContentDO implements IBackupable<BCmsImage> 
     /**
      * 授权范围
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 作者
      */

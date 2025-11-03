@@ -421,7 +421,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         if(CollUtil.isNotEmpty(reqVO.getQuestions())){
             // TODO 更新题目 归属问题是新增还是覆盖
             updateExistingQuestions(reqVO, hasSubject, currentSite, contentId, classifications);
-
+            return;
         }
         throw exception(PARAMS_NOT_EXISTS,"classifications或questions");
     }

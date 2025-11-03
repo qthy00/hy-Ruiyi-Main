@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo.application;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.BaseContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -65,7 +66,7 @@ public class ApplicationVO extends BaseContentVO {
     /**
      * 授权范围
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 图片集
      */

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.dto.content;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.application.CmsApplicationDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
@@ -61,7 +62,7 @@ public class ApplicationDTO extends BaseContentDTO {
     /**
      * 授权范围
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 图片集
      */

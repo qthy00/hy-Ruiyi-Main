@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo.media;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.TagBaseVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -108,7 +109,7 @@ public class TagVideoVO extends TagBaseVO {
     /**
      * 授权范围
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 发布日期
      */

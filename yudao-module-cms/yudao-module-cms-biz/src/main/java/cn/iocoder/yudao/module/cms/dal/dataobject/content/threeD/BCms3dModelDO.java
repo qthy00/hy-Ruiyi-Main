@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.threeD;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseBackupContentDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
@@ -61,7 +62,7 @@ public class BCms3dModelDO extends BaseBackupContentDO<Cms3dModelDO> {
     /**
      * 版权授权范围：个人非商用、企业商用
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 预览视频（展示模型旋转/动画效果，无则为空）
      */

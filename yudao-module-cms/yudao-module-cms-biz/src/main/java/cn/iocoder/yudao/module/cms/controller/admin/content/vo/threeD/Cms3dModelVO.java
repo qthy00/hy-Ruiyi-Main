@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo.threeD;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.BaseContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.threeD.Cms3dModelDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -60,7 +61,7 @@ public class Cms3dModelVO extends BaseContentVO {
     /**
      * 版权授权范围：个人非商用、企业商用
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 预览视频（展示模型旋转/动画效果，无则为空）
      */

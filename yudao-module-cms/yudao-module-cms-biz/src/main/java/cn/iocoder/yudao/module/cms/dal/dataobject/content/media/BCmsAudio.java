@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.media;
 
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseBackupContentDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -52,7 +53,7 @@ public class BCmsAudio extends BaseBackupContentDO<CmsAudioDO> {
     /**
      * 授权范围
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 发布日期
      */

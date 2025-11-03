@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo.download;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.BaseContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.download.CmsCommonDownloadDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -24,7 +25,7 @@ public class CommonDownloadVO extends BaseContentVO {
     /**
      * 版权授权范围：个人非商用、企业商用
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
 
 
     public static CommonDownloadVO newInstance(CmsContentDO content, CmsCommonDownloadDO download) {

@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.application;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
 import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseContentDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
@@ -73,7 +74,7 @@ public class CmsApplicationDO extends BaseContentDO implements IBackupable<BCmsA
     /**
      * 授权范围
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 图片集
      */

@@ -105,7 +105,7 @@ public class CmsVideoServiceImpl implements CmsVideoService {
                 MediaUtils.generateVideoScreenshot(new File(videoPath), screenshotFile, timestamp);
             }
             CmsResourceDO imgResource = this.resourceService.addImageFromFile(site, screenshotFile);
-            imgResource.setSrc(this.resourceService.getResourceLink(imgResource, null, true));
+//            imgResource.setSrc(this.resourceService.getResourceLink(imgResource, null, true));
             //imgResource.setInternalUrl(InternalDataType_Resource.getInternalUrl(imgResource));
             return imgResource;
         } finally {

@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseBackupContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.download.BCmsCommonDownloadDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -51,7 +52,7 @@ public class BCmsWpsDO extends BaseBackupContentDO<CmsWpsDO> {
     /**
      * 版权授权范围：个人非商用、企业商用
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 图片集（多张图片URL用逗号分隔）
      */

@@ -3,6 +3,7 @@ package cn.iocoder.yudao.framework.common.util.image;
 import cn.iocoder.yudao.framework.common.exception.ImageException;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -95,7 +96,21 @@ public class ImageUtils {
     public static String getThumbnailFileName(String fileName, int width, int height) {
         String prefix = StringUtils.substringBeforeLast(fileName, ".");
         String suffix = StringUtils.substringAfterLast(fileName, ".");
-        return prefix + "_" + width + "x" + height + "." + suffix;
+        String name = generateDerivativeFileNameV1(prefix, "thumb");
+        return name + "_" + width + "x" + height + "." + suffix;
+    }
+
+    /**
+     * 获取水印图文件名
+     *
+     * @param fileName
+     * @return
+     */
+    public static String getWatermarkFileName(String fileName) {
+        String prefix = StringUtils.substringBeforeLast(fileName, ".");
+        String suffix = StringUtils.substringAfterLast(fileName, ".");
+        String name = generateDerivativeFileNameV1(prefix, "watermark");
+        return name + "_" + "wm" + "." + suffix;
     }
 
     public static BufferedImage text2Image(String text, Font font, Color color) throws IOException {
@@ -153,5 +168,28 @@ public class ImageUtils {
             return false;
         }
         return isBase64Image(v.toString());
+    }
+
+
+    /**
+     * 生成衍生图文件名（v1版本算法）
+     * @param originalMd5 原图MD5（32位）
+     * @param processType 处理类型（如"thumb_200x300"）
+     * @return 衍生图文件名（含版本标识）
+     */
+    public static String generateDerivativeFileNameV1(String originalMd5, String processType) {
+        // 1. 基础输入：原图MD5 + 处理类型 + 系统盐值（第一层混淆）
+        String baseInput = originalMd5 + "|" + processType + "|" + "qthy_saas_100";
+
+        // 2. 第一次哈希：SHA-256（64位，降低碰撞概率）
+        String sha256Hash = DigestUtils.sha256Hex(baseInput);
+
+        // 3. 字符变换：截取前40位 → 反转 → 再取前32位（第二层混淆）
+        String transformed = new StringBuilder(sha256Hash.substring(0, 40))
+                .reverse()
+                .substring(0, 32);
+
+        // 4. 最终文件名：版本标识 + 变换后字符串 + 原扩展名（保留扩展名便于识别）
+        return "v1_" + transformed;
     }
 }

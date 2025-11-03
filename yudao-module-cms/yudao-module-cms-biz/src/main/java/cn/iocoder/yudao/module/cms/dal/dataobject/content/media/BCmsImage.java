@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content.media;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.mybatis.core.type.StringListTypeHandler;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BaseBackupContentDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -35,10 +36,6 @@ public class BCmsImage extends BaseBackupContentDO<CmsImageDO> {
      */
     private Integer height;
     /**
-     * 图片摘要
-     */
-    private String description;
-    /**
      * 图片原文件名
      */
     private String fileName;
@@ -57,7 +54,7 @@ public class BCmsImage extends BaseBackupContentDO<CmsImageDO> {
     /**
      * 色彩模式
      */
-    private String colorMode;
+    private Integer colorMode;
     /**
      * 主色调
      */
@@ -66,7 +63,7 @@ public class BCmsImage extends BaseBackupContentDO<CmsImageDO> {
     /**
      * 授权范围
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 排序字段
      */

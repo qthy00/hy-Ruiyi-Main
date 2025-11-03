@@ -30,8 +30,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -65,22 +63,6 @@ public class CmsResourceController {
                         "accepts", StringUtils.join(rt.getUsableSuffix(), ","))
                 ).toList();
         return success(list);
-    }
-
-    @PostMapping("/create")
-    @Operation(summary = "创建CMS资源")
-    @PreAuthorize("@ss.hasPermission('cms:resource:create')")
-    public CommonResult<CmsResourceDO> createResource(@Valid ResourceUploadReqVO uploadReqVO) throws IOException, NoSuchAlgorithmException {
-        MultipartFile file = uploadReqVO.getFile();
-        // 文件大小校验
-        Long acceptSize = ResourceUploadAcceptSize.getValue();
-        if (file.getSize() > acceptSize) {
-            throw exception(RESOURCE_ACCEPT_SIZE_LIMIT);
-        }
-        Long siteId = ServletUtils.getCurrentSite();
-        uploadReqVO.setSiteId(siteId);
-        CmsResourceDO resource = this.resourceService.addResource(uploadReqVO);
-        return success(resource);
     }
 
     @PutMapping("/update")
@@ -126,7 +108,6 @@ public class CmsResourceController {
             pageResult.getList().forEach(r -> {
                 IResourceType rt = ContentCoreUtils.getResourceType(r.getResourceType());
                 r.setResourceTypeName(rt.getName());
-                r.setSrc(r.getPath());
                 r.setFileSizeName(FileUtils.byteCountToDisplaySize(r.getFileSize()));
             });
         }
@@ -136,7 +117,6 @@ public class CmsResourceController {
 
     @PostMapping("/upload")
     @Operation(summary = "上传文件", description = "后端上传文件")
-    @PreAuthorize("@ss.hasPermission('cms:resource:update')")
     public CommonResult<CmsResourceDO> uploadFile(@Valid ResourceUploadReqVO uploadReqVO) throws Exception {
         MultipartFile file = uploadReqVO.getFile();
         // 文件大小校验
@@ -144,10 +124,9 @@ public class CmsResourceController {
         if (file.getSize() > acceptSize) {
             throw exception(RESOURCE_ACCEPT_SIZE_LIMIT);
         }
-        Long siteId = ServletUtils.getCurrentSite();
-        uploadReqVO.setSiteId(siteId);
+        uploadReqVO.setSiteId(ServletUtils.getCurrentSite());
         CmsResourceDO resource = resourceService.addResource(uploadReqVO);
-        resource.setSrc(resource.getPath());
+        resource.setFileSizeName(FileUtils.byteCountToDisplaySize(resource.getFileSize()));
         return success(resource);
     }
 

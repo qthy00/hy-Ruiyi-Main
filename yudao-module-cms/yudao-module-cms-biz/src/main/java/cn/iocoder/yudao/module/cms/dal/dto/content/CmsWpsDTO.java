@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.dto.content;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.wps.CmsWpsDO;
+import cn.iocoder.yudao.module.cms.enums.CopyrightScopeEnum;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
 
@@ -41,7 +42,7 @@ public class CmsWpsDTO extends BaseContentDTO {
     /**
      * 版权授权范围：个人非商用、企业商用
      */
-    private String copyrightScope;
+    private CopyrightScopeEnum copyrightScope;
     /**
      * 图片集（多张图片URL用逗号分隔）
      */
