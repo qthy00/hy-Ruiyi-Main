@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
@@ -179,7 +180,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 
         List<CmsContentAssignDO> assignDOList = cmsContentAssignMapper.selectList(
                 new LambdaQueryWrapperX<CmsContentAssignDO>()
-                .in(CmsContentAssignDO::getInfoId, contentIds)
+                        .in(CmsContentAssignDO::getInfoId, contentIds)
         );
 
         // 提取所有 categoryId
@@ -254,10 +255,10 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     public List<AppCmsQuestionRespVO> getPracticeQuestions(AppCmsQuestionReqVO reqVO) {
 
         Map<Integer, PaperTypeDistributionDTO> typeDistributionMap = new HashMap<>();
-        if(IdUtils.validate(reqVO.getSubjectId())){
+        if (IdUtils.validate(reqVO.getSubjectId())) {
             CmsSubjectDO subject = cmsSubjectService.getSubjects(reqVO.getSubjectId());
             CmsSubjectWithChapterVO.SubjectInfo properties = subject.getProperties();
-            if(properties != null){
+            if (properties != null) {
                 typeDistributionMap = properties.getQuestionInfo().stream()
                         .collect(Collectors.toMap(PaperTypeDistributionDTO::getType, dto -> dto));
             }
@@ -295,7 +296,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 
             AppCmsQuestionRespVO vo = BeanUtils.toBean(questions.get(0), AppCmsQuestionRespVO.class);
             PaperTypeDistributionDTO property = typeDistributionMap.get(vo.getType());
-            if(property != null){
+            if (property != null) {
                 vo.setTypeName(property.getDisplayName());
             }
             vo.setQuestionList(BeanUtils.toBean(questions, AppQuestionVO.class));
@@ -330,7 +331,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         Set<Long> ids = questionList.stream().map(CmsQuestionDO::getId).collect(Collectors.toSet());
 
         List<CmsExamMistakesDO> mistakes = cmsExamMistakesService.selectListByQuestionIds(ids);
-        if(mistakes.isEmpty()){
+        if (mistakes.isEmpty()) {
             return Collections.emptyList();
         }
 
@@ -338,7 +339,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         List<AppWrongQuestionRespVO> respVOS = new ArrayList<>(selectedContentIds.size());
         for (CmsExamMistakesDO mistake : mistakes) {
             CmsQuestionDO question = questionMap.get(mistake.getQuestionId());
-            if (question == null ) {
+            if (question == null) {
                 continue;
             }
             AppWrongQuestionRespVO vo = BeanUtils.toBean(question, AppWrongQuestionRespVO.class);
@@ -364,7 +365,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         return questionMapper.selectQuestionForAI(reqVO);
     }
 
-    private List<Long> selectQuestionContentIds(AppCmsQuestionReqVO reqVO){
+    private List<Long> selectQuestionContentIds(AppCmsQuestionReqVO reqVO) {
         // 1. 计算分页参数（页码从1开始）
         int offset = (reqVO.getPageNo() - 1) * reqVO.getPageSize();
 
@@ -375,7 +376,6 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
             // 非随机抽题：数据库层按顺序分页查询
             pageContentIds = cmsContentAssignMapper.selectQuestionContentIds(reqVO, offset);
         }
-
 
 
 //        List<Long> allContentIds =  cmsContentAssignMapper.selectQuestionContentIds(reqVO);
@@ -412,18 +412,18 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
             return;
         }
         Long contentId = reqVO.getContentId();
-        if(CollUtil.isNotEmpty(reqVO.getQuestions()) && reqVO.getQuestions().getFirst() != null){
+        if (CollUtil.isNotEmpty(reqVO.getQuestions()) && reqVO.getQuestions().getFirst() != null) {
             contentId = reqVO.getQuestions().getFirst().getContentId();
         }
         // 2. 处理分类归属
         boolean hasSubject = handleClassifications(classifications, contentId);
         // 3. 处理题目更新
-        if(CollUtil.isNotEmpty(reqVO.getQuestions())){
+        if (CollUtil.isNotEmpty(reqVO.getQuestions())) {
             // TODO 更新题目 归属问题是新增还是覆盖
             updateExistingQuestions(reqVO, hasSubject, currentSite, contentId, classifications);
             return;
         }
-        throw exception(PARAMS_NOT_EXISTS,"classifications或questions");
+        throw exception(PARAMS_NOT_EXISTS, "classifications或questions");
     }
 
     private void updateExistingQuestions(CmsQuestionAISaveReqVO reqVO,
@@ -433,6 +433,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
                                          List<CmsClassificationsReqVO> classifications) {
         List<CmsQuestionDO> questionList = BeanUtils.toBean(reqVO.getQuestions(), CmsQuestionDO.class);
         questionList.forEach(q -> q.setAiHandle(true));
+        removeEscapeCharacters(questionList);
         // 构建内容主实体
         CmsContentDO contentEntity = new CmsContentDO();
         contentEntity.setId(contentId);
@@ -451,8 +452,8 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         if (CollUtil.isEmpty(classifications)) {
             return false;
         }
-        if(contentId == null){
-            throw exception(PARAMS_NOT_EXISTS,"contentId");
+        if (contentId == null) {
+            throw exception(PARAMS_NOT_EXISTS, "contentId");
         }
         // TODO 明确归属逻辑：新增还是覆盖（建议通过参数控制或配置决定）
         catalogService.handleClassifications(classifications, contentId, true);
@@ -467,10 +468,26 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         contentEntity.setClassifications(classifications);
         // 转换题目列表
         List<CmsQuestionDO> questionList = BeanUtils.toBean(reqVO.getQuestions(), CmsQuestionDO.class);
+        removeEscapeCharacters(questionList);
         contentEntity.setTitle(QBankUtils.generateContentTitle(questionList));
 
         QuestionContent content = buildQuestionContent(contentEntity, questionList);
         content.add();
+    }
+
+    private void removeEscapeCharacters(List<CmsQuestionDO> questionList) {
+        questionList.forEach(q -> {
+                    q.setParentQuestion(StrUtils.removeEscapeCharacters(q.getParentQuestion()));
+                    q.setContent(StrUtils.removeEscapeCharacters(q.getContent()));
+                    q.setAnalysis(StrUtils.removeEscapeCharacters(q.getAnalysis()));
+                    if(CollUtil.isNotEmpty(q.getOptions())){
+                        q.getOptions().forEach((k, v) -> q.getOptions().put(k, StrUtils.removeEscapeCharacters(v)));
+                    }else{
+                        q.setOptions(new HashMap<>());
+                    }
+                }
+        );
+
     }
 
     /**
@@ -489,11 +506,11 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
 
     private void validateAddParams(CmsQuestionAISaveReqVO reqVO) {
         // 新增题目
-        if(CollUtil.isEmpty(reqVO.getClassifications())) {
-            throw exception(PARAMS_NOT_EXISTS,"classifications");
+        if (CollUtil.isEmpty(reqVO.getClassifications())) {
+            throw exception(PARAMS_NOT_EXISTS, "classifications");
         }
-        if(CollUtil.isEmpty(reqVO.getQuestions())) {
-            throw exception(PARAMS_NOT_EXISTS,"questions");
+        if (CollUtil.isEmpty(reqVO.getQuestions())) {
+            throw exception(PARAMS_NOT_EXISTS, "questions");
         }
     }
 }

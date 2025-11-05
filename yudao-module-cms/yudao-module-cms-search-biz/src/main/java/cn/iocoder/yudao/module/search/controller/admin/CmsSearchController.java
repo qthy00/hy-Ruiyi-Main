@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.search.controller.admin;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
@@ -10,7 +11,9 @@ import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchPageReqVO;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO;
+import cn.iocoder.yudao.module.search.dal.doc.DeleteWithLocks;
 import cn.iocoder.yudao.module.search.dal.doc.ESContent;
+import cn.iocoder.yudao.module.search.dal.redis.dto.CmsQuestionRedisDAO;
 import cn.iocoder.yudao.module.search.service.CmsSearchService;
 import cn.iocoder.yudao.module.search.service.ContentIndexService;
 import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
@@ -65,6 +68,8 @@ public class CmsSearchController {
     private final QuestionIndexService questionIndexService;
 
     private final AsyncTaskManager asyncTaskManager;
+
+    private final CmsQuestionRedisDAO questionRedisDAO;
 
     private void checkElasticSearchEnabled() {
         boolean unavailable = this.contentIndexService.isElasticSearchUnavailable();
@@ -121,36 +126,62 @@ public class CmsSearchController {
                 try {
                     int pageNo = 1;
                     final int pageSize = 100;
-                    long total = -1;
                     long processedCount = 0;
                     List<Long> toDelete = new ArrayList<>();
+                    List<String> allLocks = new ArrayList<>();
+                    final int BATCH_DELETE_SIZE = 1000; // 批量删除阈值
+                    // 首次获取总数并固定，避免中间数据变化导致进度异常
+                    PageResult<List<ESQuestionVO>> firstPage = searchService.getGroupPage(pageNo, pageSize);
+                    long total = firstPage.getTotal();
+                    if (total <= 0) {
+                        setProgressInfo(100, "无重复问题组，无需处理");
+                        return;
+                    }
+
                     while (true) {
-                        PageResult<List<ESQuestionVO>> page = searchService.getGroupPage(pageNo, pageSize);
+                        PageResult<List<ESQuestionVO>> page = (pageNo == 1) ? firstPage : searchService.getGroupPage(pageNo, pageSize);
                         List<List<ESQuestionVO>> groupList = page.getList();
 
-                        if (groupList == null || groupList.isEmpty()) {
+                        if (CollUtil.isEmpty(groupList)) {
                             break;
                         }
-                        if (total < 0) {
-                            total = page.getTotal(); // 设置一次总数
-                        }
+
                         for (List<ESQuestionVO> group : groupList) {
                             processedCount++;
-                            setProgressInfo((int) (processedCount * 100 / total),
-                                    String.format("正在合并【%d/%d】", processedCount, total));
-
-                            List<Long> toDeleteContentIds = searchService.getContentIdsForRemoval(group);
+                            int progress = (int) Math.min(processedCount * 100 / total, 100);
+                            setProgressInfo(progress, String.format("正在合并【%d/%d】", processedCount, total));
+                            // 获取待删除ID时加锁，避免并发处理
+                            DeleteWithLocks deleteWithLocks = searchService.getContentIdsForRemoval(group, taskId);
+                            List<Long> toDeleteContentIds = deleteWithLocks.getContentIds();
+                            List<String> groupLocks = deleteWithLocks.getLockKeys();
 
                             if (!toDeleteContentIds.isEmpty()) {
                                 toDelete.addAll(toDeleteContentIds);
+                                allLocks.addAll(groupLocks);
+                                // 达到阈值时批量删除，释放内存
+                                if (toDelete.size() >= BATCH_DELETE_SIZE) {
+                                    try{
+                                        contentService.deleteContent(taskId, toDelete, user);
+                                    }finally {
+                                        questionRedisDAO.releaseLocks(groupLocks, taskId);
+                                    }
+
+                                    toDelete.clear();
+                                    allLocks.clear();
+                                }
                             }
                         }
                         pageNo++;
                     }
-                    setProgressInfo(100, "合并完成");
+
                     if(!toDelete.isEmpty()){
-                        contentService.deleteContent(taskId, toDelete, user);
+                        try{
+                            contentService.deleteContent(taskId, toDelete, user);
+                        }finally {
+                            questionRedisDAO.releaseLocks(allLocks, taskId);
+                        }
                     }
+                    setProgressInfo(100, "合并完成");
                 } catch (Exception e) {
                     log.error("批量合并重复问题失败", e);
                     setProgressInfo(-1, "合并失败: " + e.getMessage());

@@ -20,7 +20,6 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
-import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.listener.event.AfterContentEditorInitEvent;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -562,9 +561,32 @@ public class CmsContentController {
         return success(result);
     }
 
-    private Long resolveCopyId(CmsContentDO content) {
-        return (IdUtils.validate(content.getCopyId()) && ContentCopyType.isMapping(content.getCopyType()))
-                ? content.getCopyId()
-                : content.getId();
+    @PostMapping("/batch-delete")
+    @Operation(summary = "获得软件类资讯表 - 正常信息")
+    @PreAuthorize("@ss.hasPermission('cms:content:delete')")
+    public CommonResult<String> deleteQuestionByQuestionIds(@RequestBody CmsExamDeleteReqVO reqVO) {
+        // 参数校验
+        if (CollUtil.isEmpty(reqVO.getIds())) {
+            throw new IllegalArgumentException("ID列表不能为空");
+        }
+        Long siteId = ServletUtils.getCurrentSite();
+        // 查询题目信息
+        List<CmsQuestionDO> questionList = questionService.getQuestionListByQuery(
+                new LambdaQueryWrapperX<CmsQuestionDO>()
+                        .eq(CmsQuestionDO::getSiteId, siteId)
+                        .in(CmsQuestionDO::getId, reqVO.getIds())
+        );
+
+        // 收集 contentId
+        Set<Long> contentIds = questionList.stream().map(CmsQuestionDO::getContentId)
+                .collect(Collectors.toSet());
+
+        Long userId = getLoginUserId();
+        AdminUserRespDTO operator = adminUserApi.getUser(userId);
+        String taskId = UUID.randomUUID().toString();
+        contentService.deleteContent(taskId, new ArrayList<>(contentIds), operator);
+
+        return success(taskId);
     }
+
 }

@@ -510,4 +510,18 @@ public class StrUtils{
     private static Set<String> processString(String str) {
         return processString(str, null);
     }
+
+    /**
+     * 移除字符串中多余的转义符（主要处理 \" 转换为 "）
+     * @param str 原始字符串（可能包含转义符）
+     * @return 处理后的字符串
+     */
+    public static String removeEscapeCharacters(String str) {
+        if (str == null) {
+            return null;
+        }
+        // 将 \" 替换为 "（反斜杠转义的双引号还原）
+        // 同时处理可能存在的其他多余反斜杠（如 \\ 转义为 \）
+        return str.replace("\\\"", "\"").replace("\\\\", "\\");
+    }
 }

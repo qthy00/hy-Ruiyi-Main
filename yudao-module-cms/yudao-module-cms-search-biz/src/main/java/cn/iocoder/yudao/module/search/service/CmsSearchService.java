@@ -4,7 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchPageReqVO;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO;
 import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
-import cn.iocoder.yudao.module.search.dal.doc.ESContent;
+import cn.iocoder.yudao.module.search.dal.doc.DeleteWithLocks;
 import cn.iocoder.yudao.module.search.vo.ESContentVO;
 import cn.iocoder.yudao.module.search.vo.ESQuestionVO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
@@ -41,5 +41,5 @@ public interface CmsSearchService {
     PageResult<List<ESQuestionVO>> getGroupPage(int pageNo, int pageSize);
 
 
-    List<Long> getContentIdsForRemoval(List<ESQuestionVO> group);
+    DeleteWithLocks getContentIdsForRemoval(List<ESQuestionVO> group, String taskId);
 }

@@ -10,7 +10,9 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.ListOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.DigestUtils;
 
 import java.time.Duration;
 import java.util.*;
@@ -294,18 +296,34 @@ public class CmsQuestionRedisDAO {
     public PageResult<List<ESQuestionVO>> getPagedGroups(Long userId, long page, long size) {
         String orderKey = formatOrderKey(userId);
         Long total = stringRedisTemplate.opsForList().size(orderKey);
+        total = total == null ? 0L : total;
 
         long start = (page - 1) * size;
         long end = start + size - 1;
+        // 处理start超过总数的情况
+        if (start >= total) {
+            return PageResult.empty();
+        }
 
         List<String> groupIds = stringRedisTemplate.opsForList().range(orderKey, start, end);
-        if (groupIds == null || groupIds.isEmpty()) return new PageResult<>(Collections.emptyList(), total);
+        if (groupIds == null || groupIds.isEmpty())  return PageResult.empty();
 
         List<List<ESQuestionVO>> result = new ArrayList<>();
+        List<String> invalidGroupIds = new ArrayList<>(); // 记录无效分组ID
+
         for (String groupId : groupIds) {
+            String lockKey = formatGroupLockKey(userId, groupId);
+            Boolean isLocked = stringRedisTemplate.opsForValue().setIfAbsent(lockKey, "LOCKED", 5, TimeUnit.MINUTES);
+            if (Boolean.FALSE.equals(isLocked)) {
+                log.warn("分组{}已被其他任务锁定，跳过处理", groupId);
+                continue;
+            }
             String groupKey = formatGroupKey(userId, groupId);
             String json = stringRedisTemplate.opsForValue().get(groupKey);
-            if (json == null) continue;
+            if (json == null) {
+                invalidGroupIds.add(groupId);
+                continue;
+            }
 
             try {
                 List<ESQuestionVO> group = JsonUtils.parseObject(json, new TypeReference<List<ESQuestionVO>>() {
@@ -313,10 +331,41 @@ public class CmsQuestionRedisDAO {
                 result.add(group);
             } catch (Exception e) {
                 log.error("反序列化 group 失败: groupId={}", groupId, e);
+                invalidGroupIds.add(groupId);
+            } finally {
+                // 释放锁（若后续需重新处理，可不移除锁；若确定无效，可删除锁）
+                stringRedisTemplate.delete(lockKey);
             }
         }
 
+        // 清理无效分组ID（从orderKey中移除，避免重复处理）
+        if (!invalidGroupIds.isEmpty()) {
+            cleanInvalidGroups(userId, orderKey, invalidGroupIds);
+        }
+
         return new PageResult<>(result, total);
+    }
+
+    // 清理无效分组（从orderKey列表中移除）
+    private void cleanInvalidGroups(Long userId, String orderKey, List<String> invalidGroupIds) {
+        try {
+            // 使用Lua脚本原子性移除列表中的无效ID（避免多次IO）
+            String luaScript = "local list = redis.call('LRANGE', KEYS[1], 0, -1) " +
+                    "for i, v in ipairs(list) do " +
+                    "   for _, invalid in ipairs(ARGV) do " +
+                    "       if v == invalid then " +
+                    "           redis.call('LREM', KEYS[1], 1, v) " +
+                    "       end " +
+                    "   end " +
+                    "end " +
+                    "return 1";
+            DefaultRedisScript<Long> script = new DefaultRedisScript<>(luaScript, Long.class);
+            stringRedisTemplate.execute(script, Collections.singletonList(orderKey),
+                    (Object) invalidGroupIds.toArray(new String[0]));
+            log.info("已清理无效分组ID: {}", invalidGroupIds);
+        } catch (Exception e) {
+            log.error("清理无效分组失败", e);
+        }
     }
 
 
@@ -342,6 +391,11 @@ public class CmsQuestionRedisDAO {
     }
 
 
+    public Boolean lock (String key, String value){
+        return  stringRedisTemplate.opsForValue().setIfAbsent(key, value, 10, TimeUnit.MINUTES);
+    }
+
+
 
     public void delete(Long userId) {
         stringRedisTemplate.delete(formatKey(userId));
@@ -364,5 +418,33 @@ public class CmsQuestionRedisDAO {
         return String.format(DUPLICATE_QUESTION_ORDER, userId);
     }
 
+    // 锁Key生成（区分用户和分组）
+    private String formatGroupLockKey(Long userId, String groupId) {
+        return String.format(DUPLICATE_QUESTION_GROUP_LOCK, userId, groupId);
+    }
 
+    public String buildContentLockKey(Long contentId) {
+        return String.format(DUPLICATE_QUESTION_CONTENT_LOCK, contentId);
+    }
+
+    public String buildGroupLockKey(List<ESQuestionVO> groupList) {
+        String contentIds = groupList.stream()
+                .map(q -> Optional.ofNullable(q.getContentId()).map(String::valueOf).orElse("null"))
+                .sorted()
+                .collect(Collectors.joining(","));
+        return "question:group:lock:" + DigestUtils.md5DigestAsHex(contentIds.getBytes()); // MD5避免Key过长
+    }
+
+    public void releaseLocks(List<String> lockKeys, String taskId) {
+        if (CollUtil.isEmpty(lockKeys)) {
+            return;
+        }
+        for (String lockKey : lockKeys) {
+            String holder = stringRedisTemplate.opsForValue().get(lockKey);
+            if (taskId.equals(holder)) { // 确保只释放自己持有的锁
+                stringRedisTemplate.delete(lockKey);
+                log.debug("任务{}释放锁: {}", taskId, lockKey);
+            }
+        }
+    }
 }
