@@ -1,8 +1,9 @@
 package cn.iocoder.yudao.module.cms.service.resource;
 
+import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import org.apache.commons.lang3.ArrayUtils;
-import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
@@ -48,6 +49,10 @@ public interface IResourceType {
         return ArrayUtils.contains(this.getUsableSuffix(), suffix.toLowerCase());
     }
 
+    default boolean checkMineType(MultipartFile file){
+        return true;
+    }
+
     default String getUploadPath() {
         return UploadResourceDirectory + this.getId() + StrUtils.SLASH;
     }
@@ -63,7 +68,10 @@ public interface IResourceType {
         return bytes;
     }
 
-    default void asyncProcess(CmsResourceDO resource) {
-
+    default void asyncProcess(CmsResourceDO resource) {}
+    default CmsResourceDO syncProcess(CmsResourceDO resource) {
+        return resource;
     }
+
+
 }

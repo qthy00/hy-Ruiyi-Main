@@ -136,16 +136,13 @@ spring:
     virtual-host: /hysaas #虚拟主机
     username: hysaas # RabbitMQ 服务的账号
     password: hysaas # RabbitMQ 服务的密码
+    ssl:
+      enabled: false     # 禁用SSL（关键！）
     listener:
       simple:
         prefetch: 1 # 每次从 RabbitMQ 服务器拉取的消息数量
         acknowledge-mode: auto # 消息确认模式，可选 manual、auto、none。默认为 none
-        deserialization:
-          trust:
-            all: true
-        message-converter:
-          trusted-packages: "cn.iocoder.yudao.module.system.mq.message.sms"
-    connection-timeout: 200 # 连接超时时间，单位：毫秒
+    connection-timeout: 60000 # 连接超时时间，单位：毫秒
     template:
       retry:
         enabled: true # 是否开启重试

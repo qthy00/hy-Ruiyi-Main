@@ -4,6 +4,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.resource;
 import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
@@ -16,6 +17,7 @@ import cn.iocoder.yudao.module.cms.fixed.config.ResourceUploadAcceptSize;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import com.fasterxml.jackson.core.type.TypeReference;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -117,7 +119,7 @@ public class CmsResourceController {
 
     @PostMapping("/upload")
     @Operation(summary = "上传文件", description = "后端上传文件")
-    public CommonResult<CmsResourceDO> uploadFile(@Valid ResourceUploadReqVO uploadReqVO) throws Exception {
+    public CommonResult<CmsResourceRespVO> uploadFile(@Valid ResourceUploadReqVO uploadReqVO) throws Exception {
         MultipartFile file = uploadReqVO.getFile();
         // 文件大小校验
         Long acceptSize = ResourceUploadAcceptSize.getValue();
@@ -126,8 +128,15 @@ public class CmsResourceController {
         }
         uploadReqVO.setSiteId(ServletUtils.getCurrentSite());
         CmsResourceDO resource = resourceService.addResource(uploadReqVO);
-        resource.setFileSizeName(FileUtils.byteCountToDisplaySize(resource.getFileSize()));
-        return success(resource);
+        CmsResourceRespVO respVO = BeanUtils.toBean(resource, CmsResourceRespVO.class);
+        respVO.setFileSizeName(FileUtils.byteCountToDisplaySize(resource.getFileSize()));
+        Object propertiesObj = resource.getProperties();
+        if (propertiesObj != null) {
+            String text = propertiesObj instanceof String ? (String) propertiesObj : JsonUtils.toJsonString(propertiesObj);
+            Map<String, Object> propertiesMap = JsonUtils.parseMap(text, new TypeReference<Map<String, Object>>(){});
+            respVO.setProperty(propertiesMap);
+        }
+        return success(respVO);
     }
 
     @GetMapping("/downlad/{resourceId}")

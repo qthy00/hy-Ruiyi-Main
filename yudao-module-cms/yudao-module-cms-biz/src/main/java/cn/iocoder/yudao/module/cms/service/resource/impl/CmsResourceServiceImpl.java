@@ -78,13 +78,20 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         String suffix = FileExUtils.getExtension(Objects.requireNonNull(reqVO.getFile().getOriginalFilename()));
         IResourceType resourceType = ResourceUtils.getResourceTypeBySuffix(suffix);
         if(resourceType == null){
-            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE,suffix);
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
+        }
+        // 再次校验文件类型是否允许
+        if (!resourceType.checkMineType(reqVO.getFile())) {
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
         }
         byte[] bytes = reqVO.getFile().getBytes();
         String md5 = HyMd5_.getMd5(bytes);
 
         CmsResourceDO resource = getResourceByMd5(md5);
-        if(resource != null ) {
+        if(resource != null) {
+            if(resource.getProperties() == null ){
+                resource = resourceType.syncProcess(resource);
+            }
             return resource;
         }
 
@@ -99,8 +106,14 @@ public class CmsResourceServiceImpl implements CmsResourceService {
 
         CmsSiteDO site = siteService.getSite(reqVO.getSiteId());
         // 处理资源
-        this.processResource(resource, resourceType, site, bytes);
+        this.processResource(resource, site, bytes);
         resourceMapper.insert(resource);
+        // 默认缩略图处理
+        if(Boolean.FALSE.equals(reqVO.getIsAsync())){
+            resource = resourceType.syncProcess(resource);
+        }else{
+            resourceType.asyncProcess(resource);
+        }
         return resource;
     }
 
@@ -196,8 +209,10 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
         resource.setSuffix(suffix);
         // 处理资源
-        this.processResource(resource, resourceType, site, imageBytes);
+        this.processResource(resource, site, imageBytes);
         this.resourceMapper.insert(resource);
+        // 默认缩略图处理
+        resourceType.asyncProcess(resource);
         return resource;
     }
 
@@ -324,13 +339,15 @@ public class CmsResourceServiceImpl implements CmsResourceService {
                 .setStatus(CommonStatusEnum.ENABLE.getStatus())
                 .setName("base64_" + System.currentTimeMillis() + StrUtils.DOT + suffix);
 
-        this.processResource(resource, resourceType, site, imageBytes);
+        this.processResource(resource, site, imageBytes);
         this.resourceMapper.insert(resource);
+        // 默认缩略图处理
+        resourceType.asyncProcess(resource);
         return resource;
     }
 
     @Override
-    public void processResource(CmsResourceDO resource, IResourceType resourceType, CmsSiteDO site, byte[] bytes) throws IOException {
+    public void processResource(CmsResourceDO resource,  CmsSiteDO site, byte[] bytes) {
         resource.setWidth(0);
         resource.setHeight(0);
         // 读取存储配置
@@ -345,8 +362,6 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         resource.setIdentifier(file.getMd5());
         resource.setFileSize(Long.valueOf(file.getSize()));
         resource.setFileId(file.getId());
-        // 默认缩略图处理
-        resourceType.asyncProcess(resource);
     }
 
     @Override
@@ -390,8 +405,10 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
 
         byte[] bytes = FileUtils.readFileToByteArray(imageFile);
-        this.processResource(resource, resourceType, site, bytes);
+        this.processResource(resource, site, bytes);
         this.resourceMapper.insert(resource);
+        // 默认缩略图处理
+        resourceType.asyncProcess(resource);
         return resource;
     }
 

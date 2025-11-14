@@ -1,13 +1,16 @@
 package cn.iocoder.yudao.module.cms.service.resource.impl;
 
 import cn.hutool.core.io.file.FileNameUtil;
+import cn.iocoder.yudao.framework.common.util.file.FileValidationUtils;
 import cn.iocoder.yudao.framework.common.util.file.HyMd5_;
+import cn.iocoder.yudao.framework.common.util.image.FastImageMainColors;
 import cn.iocoder.yudao.framework.common.util.image.ImageHelper;
 import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
 import cn.iocoder.yudao.framework.common.util.image.enums.WatermarkPosition;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.dto.resource.Properties_Image;
 import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
 import cn.iocoder.yudao.module.cms.service.property.impl.ImageWatermarkArgsProperty;
 import cn.iocoder.yudao.module.cms.service.property.impl.ImageWatermarkProperty;
@@ -26,16 +29,18 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.awt.image.ColorModel;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Objects;
+import java.util.*;
+
+import static cn.iocoder.yudao.framework.common.util.image.FastImageMainColors.ExtractAlgorithm.K_MEANS;
 
 /**
  * @author Lilia
@@ -52,7 +57,26 @@ public class ResourceType_Image implements IResourceType {
 
     public static final String NAME = "图片";
 
-    public final static String[] SuffixArray = {"jpg", "jpeg", "gif", "png", "ico", "webp", "svg"};
+    public final static String[] SuffixArray = { "jpg", "jpeg", "png", "gif", "bmp", "ico", "jfif", "webp" };
+
+    private static final Set<String> ALLOWED_IMAGE_MIME_TYPES;
+
+    static {
+        // 静态代码块，初始化 MIME 类型集合
+        ALLOWED_IMAGE_MIME_TYPES = new HashSet<>(Arrays.asList(
+                "image/png",
+                "image/jpeg",
+                "image/webp",
+//                "image/svg+xml",
+                "image/bmp",
+                "image/gif",
+                "image/x-icon"
+//                "image/tiff",
+//                "image/vnd.adobe.photoshop",
+//                "application/postscript", // 用于 AI 文件
+//                "application/pdf"         // 部分新的 AI 文件可能是 PDF 格式
+        ));
+    }
 
     private final CmsSiteService siteService;
 
@@ -78,6 +102,15 @@ public class ResourceType_Image implements IResourceType {
         return SuffixArray;
     }
 
+    @Override
+    public boolean checkMineType(MultipartFile file){
+        try {
+            return FileValidationUtils.isImage(file, ALLOWED_IMAGE_MIME_TYPES);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public static boolean isImage(String path) {
         String ext = FileNameUtil.extName(path);
         return Objects.nonNull(path) && ArrayUtils.contains(SuffixArray, ext);
@@ -88,26 +121,42 @@ public class ResourceType_Image implements IResourceType {
         asyncTaskManager.execute(() -> processResource(resource));
     }
 
-    private void processResource(CmsResourceDO resource) {
+    // 新增同步方法（直接调用核心逻辑）
+    @Override
+    public CmsResourceDO syncProcess(CmsResourceDO resource) {
+        return processResource(resource); // 无异步包装，直接同步执行
+    }
+
+    private CmsResourceDO processResource(CmsResourceDO resource) {
         Long siteId = resource.getSiteId();
         CmsSiteDO site = siteService.getSite(siteId);
         String resourcePath = ResourceUtils.resolveStoragePath(resource.getPath(), resource.getConfigId());
 
         File tempFile = createTempFile(site, resourcePath);
         byte[] fileBytes = fetchFileBytes(resource, tempFile);
-        if (fileBytes == null) return;
+        if (fileBytes == null) return  resource;
 
         try (ByteArrayInputStream bais = new ByteArrayInputStream(fileBytes)) {
             BufferedImage image = ImageIO.read(bais);
             if (image == null) {
                 log.warn("无法识别的图片格式: {}", resource.getPath());
-                return;
+                return  resource;
             }
 
             resource.setWidth(image.getWidth());
             resource.setHeight(image.getHeight());
-            ColorModel colorModel = image.getColorModel();
-            int imageType = image.getType();
+            String colorMode = getColorModeByType(image.getType());
+            List<String> colors = FastImageMainColors.extractMainColors(image, K_MEANS);
+            Map<String, Float> dpiMap = ImageUtils.getImagePhysicalResolution(fileBytes);
+
+            Properties_Image properties = new Properties_Image();
+            properties.setColorMode(colorMode);
+            properties.setColors(colors);
+            if(dpiMap.get("horizontalDpi") != null || dpiMap.get("verticalDpi") != null ){
+                properties.setResolution(String.format("水平 %.0f dpi，垂直 %.0f dpi",
+                        dpiMap.get("horizontalDpi"), dpiMap.get("verticalDpi")));
+            }
+            resource.setProperties(properties);
 
             if (applyWatermark(site, image, tempFile, resource.getConfigId())) {
                 uploadWatermarkedImage(resource, tempFile);
@@ -119,6 +168,27 @@ public class ResourceType_Image implements IResourceType {
         } finally {
             updateResource(resource);
         }
+
+        return resource;
+    }
+
+    private static String getColorModeByType(int type) {
+        return switch (type) {
+            case BufferedImage.TYPE_INT_RGB -> "24位RGB";
+            case BufferedImage.TYPE_INT_ARGB -> "32位ARGB(含透明通道)";
+            case BufferedImage.TYPE_INT_ARGB_PRE -> "32位ARGB(预乘透明度)";
+            case BufferedImage.TYPE_INT_BGR -> "24位BGR";
+            case BufferedImage.TYPE_3BYTE_BGR -> "24位BGR(字节存储)";
+            case BufferedImage.TYPE_4BYTE_ABGR -> "32位ABGR(含透明通道)";
+            case BufferedImage.TYPE_4BYTE_ABGR_PRE -> "32位ABGR(预乘透明度)";
+            case BufferedImage.TYPE_USHORT_565_RGB -> "16位5-6-5 RGB";
+            case BufferedImage.TYPE_USHORT_555_RGB -> "16位5-5-5 RGB";
+            case BufferedImage.TYPE_BYTE_GRAY -> "8位灰度图";
+            case BufferedImage.TYPE_USHORT_GRAY -> "16位灰度图";
+            case BufferedImage.TYPE_BYTE_BINARY -> "1位二进制黑白模式";
+            case BufferedImage.TYPE_BYTE_INDEXED -> "索引颜色模式";
+            default -> "未知模式";
+        };
     }
 
     private File createTempFile(CmsSiteDO site, String resourcePath) {

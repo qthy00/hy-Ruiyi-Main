@@ -31,4 +31,7 @@ public class ResourceUploadReqVO {
     @Schema(description = "备注")
     private String remark;
 
+    @Schema(description = "是否同步处理资源")
+    private Boolean isAsync;
+
 }

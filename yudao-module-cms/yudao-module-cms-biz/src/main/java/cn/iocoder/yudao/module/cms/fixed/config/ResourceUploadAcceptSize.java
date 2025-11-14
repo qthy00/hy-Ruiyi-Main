@@ -20,9 +20,9 @@ public class ResourceUploadAcceptSize extends FixedConfig {
 	private static final ConfigApi configApi = SpringUtils.getBean(ConfigApi.class);
 
 	/**
-	 * 默认允许上传大小：20M，单位：byte
+	 * 默认允许上传大小：2G，单位：byte
 	 */
-	public static final Long DEFAULT_ACCEPT_SIZE = 20 * 1024 * 1024L;
+	public static final Long DEFAULT_ACCEPT_SIZE = 2 * 1024 * 1024 * 1024L;
 
 	public ResourceUploadAcceptSize() {
 		super(ID, "素材库资源上传大小限制", DEFAULT_ACCEPT_SIZE.toString(), null);

@@ -104,7 +104,7 @@ public interface CmsResourceService {
 
     void deleteByQuery(LambdaQueryWrapper<CmsResourceDO> wrapper);
 
-    void processResource(CmsResourceDO resource, IResourceType resourceType, CmsSiteDO site, byte[] bytes) throws IOException;
+    void processResource(CmsResourceDO resource, CmsSiteDO site, byte[] bytes) throws IOException;
 
     /**
      * 下载资源文件

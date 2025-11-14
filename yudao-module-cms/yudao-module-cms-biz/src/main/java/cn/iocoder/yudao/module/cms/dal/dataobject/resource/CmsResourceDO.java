@@ -1,9 +1,12 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.resource;
 
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import cn.iocoder.yudao.module.cms.dal.dto.resource.Properties_Image;
+import cn.iocoder.yudao.module.cms.dal.dto.resource.Properties_Video;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 
 import java.io.Serial;
@@ -40,7 +43,6 @@ public class CmsResourceDO extends BaseDO {
      * 文件id
      */
     private Long fileId;
-
     /**
      * 配置id
      */
@@ -49,13 +51,11 @@ public class CmsResourceDO extends BaseDO {
      * 资源类型
      */
     private String resourceType;
-
     /**
      * 资源类型名称
      */
     @TableField(exist = false)
     private String resourceTypeName;
-
     /**
      * 存储类型（本地=local，阿里SSO=sso）
      */
@@ -85,6 +85,11 @@ public class CmsResourceDO extends BaseDO {
      */
     private Long fileSize;
     /**
+     * 备注
+     */
+    @TableField(exist = false)
+    private String fileSizeName;
+    /**
      * 来源地址
      */
     private String sourceUrl;
@@ -97,16 +102,36 @@ public class CmsResourceDO extends BaseDO {
      */
     private String usageInfo;
     /**
-     * 备注
-     */
-    @TableField(exist = false)
-    private String fileSizeName;
-
-    /**
      * 唯一标识，md5字符串
      */
     private String identifier;
 
+
     private String remark;
+    /**
+     * 资源属性
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private Object properties;
+
+    @SuppressWarnings("unchecked")
+    public <T> T getProperties() {
+        return (T) properties;
+    }
+
+    // 方便的类型转换方法
+    public Properties_Image getImageProperties() {
+        if ("image".equals(this.resourceType) && this.properties instanceof Properties_Image) {
+            return (Properties_Image) this.properties;
+        }
+        return null;
+    }
+
+    public Properties_Video getVideoProperties() {
+        if ("video".equals(this.resourceType) && this.properties instanceof Properties_Video) {
+            return (Properties_Video) this.properties;
+        }
+        return null;
+    }
 
 }

@@ -1,11 +1,12 @@
 package cn.iocoder.yudao.module.cms.controller.admin.resource.vo;
 
+import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
+import cn.idev.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import java.util.*;
-import org.springframework.format.annotation.DateTimeFormat;
+import lombok.Data;
+
 import java.time.LocalDateTime;
-import cn.idev.excel.annotation.*;
+import java.util.Map;
 
 @Schema(description = "管理后台 - CMS资源 Response VO")
 @Data
@@ -74,5 +75,9 @@ public class CmsResourceRespVO {
     @Schema(description = "备注", example = "你说的对")
     @ExcelProperty("备注")
     private String remark;
+
+    @Schema(description = "资源特有属性值")
+    @ExcelProperty("资源特有属性")
+    private Map<String, Object> property;
 
 }

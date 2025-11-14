@@ -2,6 +2,11 @@ package cn.iocoder.yudao.framework.common.util.image;
 
 import cn.iocoder.yudao.framework.common.exception.ImageException;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
+import com.drew.imaging.ImageMetadataReader;
+import com.drew.metadata.Directory;
+import com.drew.metadata.Metadata;
+import com.drew.metadata.exif.ExifIFD0Directory;
+import com.drew.metadata.png.PngDirectory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -12,11 +17,12 @@ import org.springframework.util.ResourceUtils;
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.*;
 import java.util.List;
+import java.util.*;
 
 /**
  * @author Lilia
@@ -192,4 +198,61 @@ public class ImageUtils {
         // 4. 最终文件名：版本标识 + 变换后字符串 + 原扩展名（保留扩展名便于识别）
         return "v1_" + transformed;
     }
+
+
+    /**
+     * 获取图片物理分辨率（dpi）
+     * @param fileBytes 图片Buffer
+     * @return Map<String, Float> 包含 "horizontalDpi"（水平dpi）和 "verticalDpi"（垂直dpi），默认72dpi
+     */
+    public static Map<String, Float> getImagePhysicalResolution(byte[] fileBytes) {
+        Map<String, Float> result = new HashMap<>();
+
+        try (InputStream is = new ByteArrayInputStream(fileBytes)) {
+            Metadata metadata = ImageMetadataReader.readMetadata(is);
+
+            for (Directory directory : metadata.getDirectories()) {
+                // 1️⃣ EXIF（常见于 JPEG、TIFF）
+                if (directory.containsTag(ExifIFD0Directory.TAG_X_RESOLUTION) &&
+                        directory.containsTag(ExifIFD0Directory.TAG_Y_RESOLUTION)) {
+
+                    float xDpi = directory.getFloat(ExifIFD0Directory.TAG_X_RESOLUTION);
+                    float yDpi = directory.getFloat(ExifIFD0Directory.TAG_Y_RESOLUTION);
+
+                    // 判断分辨率单位（2 = inches，3 = centimeters）
+                    int unit = directory.getInt(ExifIFD0Directory.TAG_RESOLUTION_UNIT);
+                    if (unit == 3) { // cm 转 inch
+                        xDpi *= 2.54f;
+                        yDpi *= 2.54f;
+                    }
+
+                    result.put("horizontalDpi", xDpi);
+                    result.put("verticalDpi", yDpi);
+                    return result;
+                }
+
+                // 2️⃣ PNG
+                if (directory instanceof PngDirectory) {
+                    if (directory.containsTag(PngDirectory.TAG_PIXELS_PER_UNIT_X) &&
+                            directory.containsTag(PngDirectory.TAG_PIXELS_PER_UNIT_Y)) {
+
+                        double xPixelsPerMeter = directory.getDouble(PngDirectory.TAG_PIXELS_PER_UNIT_X);
+                        double yPixelsPerMeter = directory.getDouble(PngDirectory.TAG_PIXELS_PER_UNIT_Y);
+
+                        // 转换为 DPI（1 meter = 39.37 inches）
+                        float xDpi = (float) (xPixelsPerMeter / 39.37);
+                        float yDpi = (float) (yPixelsPerMeter / 39.37);
+
+                        result.put("horizontalDpi", xDpi);
+                        result.put("verticalDpi", yDpi);
+                        return result;
+                    }
+                }
+            }
+        } catch (Exception e) {
+          log.error("图片物理分辨率解析失败", e);
+        }
+        return result;
+    }
+
 }

@@ -72,6 +72,7 @@
         <F>1.16.7</F>
         <commons-io.version>2.17.0</commons-io.version>
         <commons-compress.version>1.27.1</commons-compress.version>
+        <metadata-extractor.version>2.19.0</metadata-extractor.version>
         <aws-java-sdk-s3.version>1.12.777</aws-java-sdk-s3.version>
         <awssdk.version>2.31.60</awssdk.version>
         <justauth.version>1.16.7</justauth.version>
@@ -526,6 +527,11 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-compress</artifactId>
                 <version>${commons-compress.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.drewnoakes</groupId>
+                <artifactId>metadata-extractor</artifactId>
+                <version>${metadata-extractor.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.tika</groupId>
