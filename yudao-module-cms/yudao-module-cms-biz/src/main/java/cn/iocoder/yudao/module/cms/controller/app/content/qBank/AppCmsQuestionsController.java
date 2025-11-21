@@ -120,7 +120,7 @@ public class AppCmsQuestionsController {
 
     @PostMapping("/ai-belong")
     @PermitAll
-    @Operation(summary = "获取题目归属信息")
+    @Operation(summary = "获取用于AI处理的归属信息")
     public CommonResult<CmsQuestionAIRespVO> getQuestionBelongForAI(@RequestBody(required = false) CmsQuestionAIReqVO reqVO) {
         CmsQuestionAIRespVO respVO = new CmsQuestionAIRespVO();
         respVO.setBelong(subjectService.getBelong(reqVO));
