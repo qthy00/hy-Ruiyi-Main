@@ -217,7 +217,7 @@ public class CmsContentController {
         pageReqVO.setSiteId(siteId);
         pageReqVO.setUserId(userId);
         String contentType = pageReqVO.getContentType();
-        if(pageReqVO.getSubjected() == 0 ){
+        if(pageReqVO.getSubjected() != null && pageReqVO.getSubjected() == 0 ){
             contentType = QuestionContentType.ID;
         }
         if (StringUtils.isEmpty(contentType)) {
