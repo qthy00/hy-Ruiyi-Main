@@ -114,6 +114,15 @@ public class AppCmsQuestionsController {
         }
         CmsQuestionAIRespVO respVO = new CmsQuestionAIRespVO();
         respVO.setQuestionData(vo);
+        respVO.setBelong(null);
+        return success(respVO);
+    }
+
+    @PostMapping("/ai-belong")
+    @PermitAll
+    @Operation(summary = "获取题目归属信息")
+    public CommonResult<CmsQuestionAIRespVO> getQuestionBelongForAI(@RequestBody(required = false) CmsQuestionAIReqVO reqVO) {
+        CmsQuestionAIRespVO respVO = new CmsQuestionAIRespVO();
         respVO.setBelong(subjectService.getBelong(reqVO));
         return success(respVO);
     }

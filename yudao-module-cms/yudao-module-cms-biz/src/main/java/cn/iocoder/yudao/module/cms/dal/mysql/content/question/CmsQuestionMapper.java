@@ -82,7 +82,6 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
                 .eq(CmsQuestionDO::getAiHandle, false)
                 .orderByDesc(CmsQuestionDO::getContentId)
                 .last(" LIMIT 1");
-
         if(reqVO == null) {
             return selectOne(wrapper);
         }

@@ -217,6 +217,9 @@ public class CmsContentController {
         pageReqVO.setSiteId(siteId);
         pageReqVO.setUserId(userId);
         String contentType = pageReqVO.getContentType();
+        if(pageReqVO.getSubjected() == 0 ){
+            contentType = QuestionContentType.ID;
+        }
         if (StringUtils.isEmpty(contentType)) {
             List<String> allowedContentTypes = catalogService.getAllowedContentTypes(pageReqVO.getCatalogId(), siteId);
             if (CollUtil.isNotEmpty(allowedContentTypes) && allowedContentTypes.size() == 1 &&
