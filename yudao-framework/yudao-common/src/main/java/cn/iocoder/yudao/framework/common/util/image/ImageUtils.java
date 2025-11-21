@@ -9,6 +9,7 @@ import com.drew.metadata.exif.ExifIFD0Directory;
 import com.drew.metadata.png.PngDirectory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -92,7 +93,7 @@ public class ImageUtils {
     }
 
     /**
-     * 获取缩略图文件名
+     * 根据原图文件名获取缩略图文件名
      *
      * @param fileName
      * @param width
@@ -105,6 +106,21 @@ public class ImageUtils {
         String name = generateDerivativeFileNameV1(prefix, "thumb");
         return name + "_" + width + "x" + height + "." + suffix;
     }
+
+    /**
+     * 根据原图地址获取缩略图地址
+     *
+     * @param path
+     * @param width
+     * @param height
+     * @return
+     */
+    public static String getThumbnailPath(String path, int width, int height) {
+        String fileName = FilenameUtils.getName(path);
+        String thumbnailName = getThumbnailFileName(fileName, width, height);
+        return path.replace(fileName, thumbnailName);
+    }
+
 
     /**
      * 获取水印图文件名

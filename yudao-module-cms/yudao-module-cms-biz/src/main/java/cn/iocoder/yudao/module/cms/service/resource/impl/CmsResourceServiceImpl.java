@@ -2,24 +2,31 @@ package cn.iocoder.yudao.module.cms.service.resource.impl;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.file.HyMd5_;
 import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceStat;
-import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
+import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageTypeProperty;
+import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
+import cn.iocoder.yudao.module.cms.service.resource.CmsResourceStat;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
+import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
 import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
 import cn.iocoder.yudao.module.infra.service.file.FileService;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageTypeProperty;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
-import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
-import cn.iocoder.yudao.module.cms.utils.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -30,19 +37,10 @@ import org.apache.tomcat.util.http.fileupload.IOUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
-import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.NoSuchAlgorithmException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Matcher;
 
@@ -380,7 +378,7 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     }
 
     @Override
-    public CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException {
+    public CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException, NoSuchAlgorithmException {
         if (Objects.isNull(imageFile) || !imageFile.exists()) {
             return null;
         }
@@ -389,22 +387,25 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         if(resourceType == null){
             throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
         }
-        CmsResourceDO resource = new CmsResourceDO();
+
+        byte[] bytes = FileUtils.readFileToByteArray(imageFile);
+        String md5 = HyMd5_.getMd5(bytes);
+
+        CmsResourceDO resource = getResourceByMd5(md5);
+        if(resource != null) {
+            if(resource.getProperties() == null ){
+                resource = resourceType.syncProcess(resource);
+            }
+            return resource;
+        }
+        resource = new CmsResourceDO();
+        resource.setId(IdUtils.getSnowflakeId());
         resource.setSiteId(site.getId());
         resource.setResourceType(resourceType.getId());
         resource.setName(resource.getId().toString() + "." + suffix);
         resource.setSuffix(suffix);
-
-        String siteResourceRoot = SiteUtils.getSiteResourceRoot(site);
-        String fileName = resource.getId() + StrUtils.DOT + suffix;
-        String dir = resourceType.getUploadPath()
-                + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")) + StrUtils.SLASH;
-        FileExUtils.mkdirs(siteResourceRoot + dir);
-
-        resource.setPath(dir + fileName);
         resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
 
-        byte[] bytes = FileUtils.readFileToByteArray(imageFile);
         this.processResource(resource, site, bytes);
         this.resourceMapper.insert(resource);
         // 默认缩略图处理

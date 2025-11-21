@@ -101,7 +101,7 @@ public class CmsResourceController {
         if(!IdUtils.validate(pageReqVO.getSiteId())) {
             pageReqVO.setSiteId(ServletUtils.getCurrentSite());
         }
-        if (pageReqVO.getOwner()) {
+        if (Boolean.TRUE.equals(pageReqVO.getOwner())) {
             Long userId = getLoginUserId();
             pageReqVO.setCreator(String.valueOf(userId));
         }

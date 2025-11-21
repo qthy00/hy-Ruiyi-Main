@@ -77,7 +77,7 @@ public class CmsSensitiveWordController {
         return success(BeanUtils.toBean(pageResult, CmsSensitiveWordRespVO.class));
     }
 
-    @GetMapping("/check")
+    @PostMapping("/check")
     @Operation(summary = "查找指定内容中的敏感词")
     @PreAuthorize("@ss.hasPermission('cms:sensitive-word:query')")
     public CommonResult<Set<String>> exportSensitiveWordExcel(@RequestBody String text) {

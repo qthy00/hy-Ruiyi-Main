@@ -86,7 +86,7 @@ public interface CmsResourceService {
      * @param site 所属站点
      * @param imageFile 图片文件
      */
-    CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException;
+    CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException, NoSuchAlgorithmException;
 
     /**
      * 获取资源访问路径

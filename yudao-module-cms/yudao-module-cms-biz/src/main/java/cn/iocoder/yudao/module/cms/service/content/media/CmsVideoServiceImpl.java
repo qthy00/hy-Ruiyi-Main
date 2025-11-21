@@ -27,6 +27,7 @@ import ws.schild.jave.info.MultimediaInfo;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Objects;
 
@@ -83,18 +84,21 @@ public class CmsVideoServiceImpl implements CmsVideoService {
     @Override
     public CmsResourceDO videoScreenshot(CmsSiteDO site, String videoPath, Long timestamp)
             throws EncoderException, IOException {
-        InternalURL internalURL = InternalUrlUtils.parseInternalUrl(videoPath);
-        if (Objects.isNull(internalURL)) {
-            throw new RuntimeException("InternalUrl parse failed.");
-        }
         String siteResourceRoot = SiteUtils.getSiteResourceRoot(site);
-        String storageType = internalURL.getParams().get(InternalDataType_Resource.InternalUrl_Param_StorageType);
-        if (FileStorageTypeConstants.LOCAL.equals(storageType)) {
-            videoPath = siteResourceRoot + internalURL.getPath();
-        } else {
-            IInternalDataType idt = ContentCoreUtils.getInternalDataType(InternalDataType_Resource.ID);
-            videoPath = idt.getLink(internalURL, 1, "", false);
+        if(InternalUrlUtils.isInternalUrl(videoPath)) {
+            InternalURL internalURL = InternalUrlUtils.parseInternalUrl(videoPath);
+            if (Objects.isNull(internalURL)) {
+                throw new RuntimeException("InternalUrl parse failed.");
+            }
+            String storageType = internalURL.getParams().get(InternalDataType_Resource.InternalUrl_Param_StorageType);
+            if (FileStorageTypeConstants.LOCAL.equals(storageType)) {
+                videoPath = siteResourceRoot + internalURL.getPath();
+            } else {
+                IInternalDataType idt = ContentCoreUtils.getInternalDataType(InternalDataType_Resource.ID);
+                videoPath = idt.getLink(internalURL, 1, "", false);
+            }
         }
+
         File screenshotFile = new File(siteResourceRoot + "tmp/video_screenshot/" + IdUtils.simpleUUID() + ".jpg");
         FileUtils.forceMkdirParent(screenshotFile);
 
@@ -104,10 +108,11 @@ public class CmsVideoServiceImpl implements CmsVideoService {
             } else {
                 MediaUtils.generateVideoScreenshot(new File(videoPath), screenshotFile, timestamp);
             }
-            CmsResourceDO imgResource = this.resourceService.addImageFromFile(site, screenshotFile);
-//            imgResource.setSrc(this.resourceService.getResourceLink(imgResource, null, true));
-            //imgResource.setInternalUrl(InternalDataType_Resource.getInternalUrl(imgResource));
-            return imgResource;
+            // imgResource.setSrc(this.resourceService.getResourceLink(imgResource, null, true));
+            // imgResource.setInternalUrl(InternalDataType_Resource.getInternalUrl(imgResource));
+            return this.resourceService.addImageFromFile(site, screenshotFile);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
         } finally {
             if (screenshotFile.exists()) {
                 FileUtils.delete(screenshotFile);

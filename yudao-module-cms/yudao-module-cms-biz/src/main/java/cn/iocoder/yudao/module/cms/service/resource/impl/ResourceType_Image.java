@@ -161,8 +161,8 @@ public class ResourceType_Image implements IResourceType {
             if (applyWatermark(site, image, tempFile, resource.getConfigId())) {
                 uploadWatermarkedImage(resource, tempFile);
             }
-            generateThumbnail(site, resource, tempFile, resourcePath);
-
+            String thumbnail = generateThumbnail(site, resource, tempFile, resourcePath);
+            properties.setThumbnail(thumbnail);
         } catch (Exception e) {
             log.error("图片处理失败: {}", resource.getPath(), e);
         } finally {
@@ -328,16 +328,17 @@ public class ResourceType_Image implements IResourceType {
         return new int[]{x, y};
     }
 
-    private void generateThumbnail(CmsSiteDO site, CmsResourceDO resource, File tempFile, String resourcePath) {
+    private String generateThumbnail(CmsSiteDO site, CmsResourceDO resource, File tempFile, String resourcePath) {
         int w = ThumbnailWidthProperty.getValue(site.getConfigProps());
         int h = ThumbnailHeightProperty.getValue(site.getConfigProps());
-        if (w <= 0 || h <= 0) return;
+        String thumbnailPath = null;
+        if (w <= 0 || h <= 0) return null;
 
         try {
             String ext = FilenameUtils.getExtension(resource.getName());
             String fileName = FilenameUtils.getName(resourcePath);
             String thumbnailName = ImageUtils.getThumbnailFileName(fileName, w, h);
-            String thumbnailPath = resourcePath.replace(fileName, thumbnailName);
+            thumbnailPath = resourcePath.replace(fileName, thumbnailName);
             File output = new File(ResourceUtils.getResourceTempDirectory(site) + thumbnailPath);
 
             ImageHelper.of(tempFile).format(ext).resize(w, h).toFile(output);
@@ -349,6 +350,7 @@ public class ResourceType_Image implements IResourceType {
         } catch (Exception e) {
             log.error("缩略图生成失败: {}", e.getMessage());
         }
+        return thumbnailPath;
     }
 
 

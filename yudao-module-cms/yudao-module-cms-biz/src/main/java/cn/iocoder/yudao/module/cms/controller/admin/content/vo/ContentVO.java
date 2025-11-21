@@ -70,8 +70,6 @@ public class ContentVO implements InitByContent {
      * 新多图封面预览路径
      */
     private List<String> imagesSrc = List.of();
-
-
     /**
      * 发布链接
      */

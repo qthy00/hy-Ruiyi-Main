@@ -3,12 +3,11 @@ package cn.iocoder.yudao.module.cms.service.content;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import org.springframework.beans.BeanUtils;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Lilia
@@ -32,13 +31,13 @@ public interface InitByContent {
         BeanUtils.copyProperties(content, this);
         this.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
         if (StrUtils.isNotEmpty(content.getImages())) {
-            this.setLogo(content.getImages().get(0));
+//            this.setLogo(content.getImages().get(0));
             if (preview) {
                 this.setImagesSrc(content.getImages().stream().map(InternalUrlUtils::getActualPreviewUrl).toList());
             }
         } else {
             this.setImages(List.of());
-            this.setImagesSrc(List.of());
+//            this.setImagesSrc(List.of());
         }
         this.setTags(ContentTagConvert.convertTag(content.getTags()));
     }

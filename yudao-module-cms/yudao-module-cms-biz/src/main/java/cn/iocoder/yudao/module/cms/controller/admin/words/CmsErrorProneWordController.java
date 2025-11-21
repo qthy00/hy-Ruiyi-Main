@@ -77,7 +77,7 @@ public class CmsErrorProneWordController {
         return success(BeanUtils.toBean(pageResult, CmsErrorProneWordRespVO.class));
     }
 
-    @GetMapping("/check")
+    @PostMapping("/check")
     @Operation(summary = "查找指定内容中的易错词")
     @PreAuthorize("@ss.hasPermission('cms:error-prone-word:query')")
     public CommonResult<List<Map<String, String>>> exportSensitiveWordExcel(@RequestBody String text) {

@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -12,8 +13,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.ImageAlbumV
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsImage;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
@@ -154,6 +155,12 @@ public class ImageContentType implements IContentType {
         CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
         // 图集扩展信息
         List<CmsImageDO> imageList = dto.getImageList();
+
+        if(CollUtil.isNotEmpty(imageList) && CollUtil.isEmpty(contentEntity.getImages())){
+            CmsImageDO image = imageList.getFirst();
+            String thumbnailPath = ImageUtils.getThumbnailPath(image.getPath(), image.getWidth(), image.getHeight());
+            contentEntity.setImages(List.of(thumbnailPath));
+        }
 
         ImageContent content = new ImageContent();
         content.setContentEntity(contentEntity);

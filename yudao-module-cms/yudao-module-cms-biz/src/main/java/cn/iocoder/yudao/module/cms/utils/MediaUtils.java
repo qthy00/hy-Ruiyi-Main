@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.utils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.StopWatch;
+import org.springframework.beans.factory.annotation.Value;
 import ws.schild.jave.*;
 import ws.schild.jave.encode.AudioAttributes;
 import ws.schild.jave.encode.EncodingAttributes;
@@ -24,6 +25,9 @@ import java.util.function.Supplier;
  **/
 @Slf4j
 public class MediaUtils {
+
+    @Value("${ffmpeg.path}")
+    private static String ffmpegPath;
 
     /**
      * 获取音视频文件信息
@@ -150,6 +154,8 @@ public class MediaUtils {
             timestamp = 1;
         }
         MultimediaObject multimediaObject = new MultimediaObject(source);
+
+//        System.setProperty("it.sauronsoftware.jave.ffmpeg.path", ffmpegPath);
         ScreenExtractor screenExtractor = new ScreenExtractor();
         int width = -1;
         int height = -1;
@@ -165,6 +171,8 @@ public class MediaUtils {
             timestamp = 1;
         }
         MultimediaObject multimediaObject = new MultimediaObject(url, true);
+
+//        System.setProperty("it.sauronsoftware.jave.ffmpeg.path", ffmpegPath);
         ScreenExtractor screenExtractor = new ScreenExtractor();
         int width = -1;
         int height = -1;

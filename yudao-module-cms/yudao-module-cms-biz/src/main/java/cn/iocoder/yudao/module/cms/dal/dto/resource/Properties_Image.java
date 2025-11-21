@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.dal.dto.resource;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
 
 import java.util.List;
@@ -16,16 +15,18 @@ public class Properties_Image {
     /**
      * 分辨率
      */
-    @TableField(exist = false)
     private String resolution;
     /**
      * 色彩模式
      */
-    @TableField(exist = false)
     private String colorMode;
     /**
      * 主色调
      */
-    @TableField(exist = false)
     private List<String> colors;
+    /**
+     * 缩略图
+     */
+    private String thumbnail;
+
 }
