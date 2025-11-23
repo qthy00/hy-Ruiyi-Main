@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.mysql.content.question;
 
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
@@ -86,14 +87,18 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
             return selectOne(wrapper);
         }
 
-        if(reqVO.getType() != null && "categoryId".equals(reqVO.getType())) {
+        if(IdUtils.validate(reqVO.getCategoryId())) {
             wrapper.eq(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId());
-        }else if(reqVO.getType() != null && "subjectId".equals(reqVO.getType())){
+            wrapper.eq(CmsContentAssignDO::getSubjectId, 0L);
+            wrapper.eq(CmsContentAssignDO::getChapterId, 0L);
+            wrapper.eq(CmsContentAssignDO::getSectionId, 0L);
+        }else if(IdUtils.validate(reqVO.getSubjectId())){
             wrapper.eq(CmsContentAssignDO::getSubjectId, reqVO.getSubjectId());
-        }else{
-            wrapper.eqIfExists(CmsContentAssignDO::getCategoryId, reqVO.getCategoryId())
-                    .eqIfExists(CmsContentAssignDO::getSubjectId, reqVO.getSubjectId())
-                    .eqIfExists(CmsContentAssignDO::getChapterId, reqVO.getChapterId());
+            wrapper.eq(CmsContentAssignDO::getChapterId, 0L);
+            wrapper.eq(CmsContentAssignDO::getSectionId, 0L);
+        }else if(IdUtils.validate(reqVO.getChapterId())){
+            wrapper.eq(CmsContentAssignDO::getChapterId, reqVO.getChapterId());
+            wrapper.eq(CmsContentAssignDO::getSectionId, 0L);
         }
         return selectOne(wrapper);
     }
