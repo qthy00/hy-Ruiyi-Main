@@ -20,7 +20,7 @@ public class CmsWpsDTO extends BaseContentDTO {
      */
     private String fileName;
     /**
-     * 图书语言
+     * 文档语言
      */
     private Integer language;
     /**

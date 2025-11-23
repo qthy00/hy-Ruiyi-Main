@@ -98,6 +98,8 @@
         <yitter.version>1.0.6</yitter.version>
         <!-- freemarker -->
         <freemarker.version>2.3.33</freemarker.version>
+        <!-- 文档转换 -->
+        <jodconverter.version>4.4.6</jodconverter.version>
 
     </properties>
 
@@ -782,6 +784,13 @@
                 <groupId>org.freemarker</groupId>
                 <artifactId>freemarker</artifactId>
                 <version>${freemarker.version}</version>
+            </dependency>
+
+            <!-- 文档格式转换工具库 -->
+            <dependency>
+                <groupId>org.jodconverter</groupId>
+                <artifactId>jodconverter-local</artifactId>
+                <version>${jodconverter.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -27,7 +27,6 @@ import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.content.wps.CmsWpsService;
-import cn.iocoder.yudao.module.cms.service.property.impl.DownloadRemoteImage;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -58,7 +57,7 @@ public class WpsContentType implements IContentType {
 
     public final static String ID = "wps";
 
-    private final static String NAME = "资源";
+    private final static String NAME = "办公文档";
 
     private final CmsSiteService siteService;
 

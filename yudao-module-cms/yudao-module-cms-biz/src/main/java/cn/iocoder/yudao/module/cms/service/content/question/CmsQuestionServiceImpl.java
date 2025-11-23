@@ -423,7 +423,9 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
             updateExistingQuestions(reqVO, hasSubject, currentSite, contentId, classifications);
             return;
         }
-        throw exception(PARAMS_NOT_EXISTS, "classifications或questions");
+        if(CollUtil.isEmpty(reqVO.getQuestions()) && CollUtil.isEmpty(classifications)){
+            throw exception(PARAMS_NOT_EXISTS, "classifications或questions");
+        }
     }
 
     private void updateExistingQuestions(CmsQuestionAISaveReqVO reqVO,
@@ -455,7 +457,6 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         if (contentId == null) {
             throw exception(PARAMS_NOT_EXISTS, "contentId");
         }
-        // TODO 明确归属逻辑：新增还是覆盖（建议通过参数控制或配置决定）
         catalogService.handleClassifications(classifications, contentId, true);
         return true;
     }
@@ -480,6 +481,7 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
                     q.setParentQuestion(StrUtils.removeEscapeCharacters(q.getParentQuestion()));
                     q.setContent(StrUtils.removeEscapeCharacters(q.getContent()));
                     q.setAnalysis(StrUtils.removeEscapeCharacters(q.getAnalysis()));
+                    q.setAnswer(StrUtils.removeEscapeCharacters(q.getAnswer()));
                     if(CollUtil.isNotEmpty(q.getOptions())){
                         q.getOptions().forEach((k, v) -> q.getOptions().put(k, StrUtils.removeEscapeCharacters(v)));
                     }else{

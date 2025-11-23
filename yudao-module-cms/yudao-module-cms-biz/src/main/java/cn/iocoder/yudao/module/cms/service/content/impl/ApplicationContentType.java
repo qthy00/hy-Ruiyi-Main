@@ -57,7 +57,7 @@ public class ApplicationContentType implements IContentType {
 
     public final static String ID = "application";
 
-    private final static String NAME = "资源";
+    private final static String NAME = "软件应用";
 
     private final CmsSiteService siteService;
 

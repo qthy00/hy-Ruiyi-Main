@@ -120,7 +120,8 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
                 .stream()
                 .collect(Collectors.toMap(CmsQuestionDO::getId, q -> q));
 
-        boolean hasMultipleQuestions = questionList.size() > 1;
+        boolean hasMultipleQuestions = questionList.size() > 1 ||
+                (questionList.getFirst() != null && questionList.getFirst().getType() == 8);
 
         for (int i = 0; i < questionList.size(); i++) {
             CmsQuestionDO question = questionList.get(i);
@@ -266,6 +267,7 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
         target.setParentId(hasMultiple ? contentId : 0L);
         target.setParentSonOrder(source.getParentSonOrder() == null ? index : source.getParentSonOrder());
         target.setParentQuestion(source.getParentQuestion());
+        target.setParentSonType(source.getParentSonType());
         target.setYear(source.getYear());
         target.setSubjected(hasSubject);
         target.setAiHandle(source.getAiHandle());
