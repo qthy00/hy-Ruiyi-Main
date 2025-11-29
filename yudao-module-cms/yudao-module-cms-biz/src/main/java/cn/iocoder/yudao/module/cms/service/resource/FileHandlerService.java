@@ -140,7 +140,7 @@ public class FileHandlerService implements InitializingBean {
         String cacheFilePrefixName = null;
         try {
             //统一文件名处理 下面根据类型 各自添加后缀
-            cacheFilePrefixName = name.substring(0, name.lastIndexOf(".")) + suffix + ".";
+            cacheFilePrefixName = resource.getId().toString() + suffix + ".";
         } catch (Exception e) {
             log.error("获取文件名后缀错误：", e);
         }
@@ -185,7 +185,7 @@ public class FileHandlerService implements InitializingBean {
             }
 
         }
-        String cacheFileName = this.getCacheFileName(type, name, cacheFilePrefixName, isHtmlView, isCompressFile);
+        String cacheFileName = this.getCacheFileName(type, resource.getId().toString(), cacheFilePrefixName, isHtmlView, isCompressFile);
         attribute.setCacheName(cacheFileName);
         attribute.setPreviewPath(CmsConfig.getResourcePreview() + cacheFileName);
         attribute.setCacheListName(cacheFilePrefixName + "ListName"); //文件列表缓存文件名
