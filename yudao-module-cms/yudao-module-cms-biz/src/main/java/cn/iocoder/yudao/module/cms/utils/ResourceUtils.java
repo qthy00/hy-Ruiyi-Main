@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.utils;
 
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageArgsProperty;
@@ -16,6 +17,7 @@ import cn.iocoder.yudao.module.infra.service.file.FileConfigService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -178,4 +180,11 @@ public class ResourceUtils {
     }
 
 
+    public static File createTempFile(CmsSiteDO site, String resourcePath) {
+        String tempDirectory = ResourceUtils.getResourceTempDirectory(site);
+        File tempFile = new File(tempDirectory + resourcePath);
+        FileExUtils.mkdirs(tempFile.getParent());
+        tempFile.deleteOnExit(); // 万一异常也自动清除
+        return tempFile;
+    }
 }

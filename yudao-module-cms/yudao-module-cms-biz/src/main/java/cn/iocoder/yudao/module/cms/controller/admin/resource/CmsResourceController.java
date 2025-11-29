@@ -8,19 +8,21 @@ import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePageReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.dto.resource.FileAttribute;
 import cn.iocoder.yudao.module.cms.fixed.config.ResourceUploadAcceptSize;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
+import cn.iocoder.yudao.module.cms.service.resource.FileHandlerService;
 import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
+import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -49,6 +51,10 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.RESOURCE_ACCE
 public class CmsResourceController {
 
     private final CmsResourceService resourceService;
+
+    private final FileHandlerService fileHandlerService;
+
+    private final CmsSiteService siteService;
 
 
     @GetMapping("/types")
@@ -145,6 +151,19 @@ public class CmsResourceController {
     public void downloadResourceFile(@PathVariable Long resourceId, HttpServletResponse response) throws Exception {
         CmsResourceDO resource = this.resourceService.getResource(resourceId);
         this.resourceService.downloadResource(resource, response);
+    }
+
+    @GetMapping("/preview/{resourceId}")
+    @Operation(summary = "预览文件")
+    public CommonResult<CmsResourcePreviewRespVO> getPdfPageByImg(@PathVariable Long resourceId,
+                                               @RequestParam(defaultValue = "all") String page,
+                                                                  HttpServletRequest req) {
+        CmsResourceDO resource = this.resourceService.getResource(resourceId);
+        Long siteId = ServletUtils.getCurrentSite();
+        CmsSiteDO site = siteService.getSite(siteId);
+
+        FileAttribute fileAttribute = fileHandlerService.getFileAttribute(resource, site, req);
+        return success(this.resourceService.previewResourceByImg(fileAttribute, page));
     }
 
 }

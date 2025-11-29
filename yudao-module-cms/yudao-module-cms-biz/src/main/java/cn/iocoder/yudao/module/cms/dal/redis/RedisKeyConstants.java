@@ -107,4 +107,11 @@ public interface RedisKeyConstants {
      * VALUE 数据格式
      */
     String CMS_TOOL_USAGE_MONITOR = "cms:stat:tu:%s:%s";
+
+
+    String CMS_FILE_PREVIEW_PDF_KEY = "cms:converted-preview-pdf-file";
+    String CMS_FILE_PREVIEW_IMGS_KEY = "cms:converted-preview-imgs-file";  //压缩包内图片文件集合
+    String CMS_FILE_PREVIEW_PDF_IMGS_KEY = "cms:converted-preview-pdfimgs-file";
+    String CMS_FILE_PREVIEW_MEDIA_KEY = "cms:converted-preview-media-file";
+
 }

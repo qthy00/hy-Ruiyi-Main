@@ -34,7 +34,6 @@ import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -44,7 +43,6 @@ import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.DATA_NOT_FOUND_BY_ID;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.PARAMS_NOT_EXISTS;
 
 /**
  * @author Lilia
@@ -146,7 +144,7 @@ public class WpsContentType implements IContentType {
     private WpsContent readFrom0(CmsWpsDTO dto) {
         // 内容基础信息
         CmsContentDO contentEntity = dto.convertToContentEntity(this.contentService);
-        // 文章扩展信息
+        // 扩展信息
         CmsWpsDO extendEntity = new CmsWpsDO();
         if (ContentOpType.UPDATE.equals(dto.getOpType())) {
             Optional<CmsWpsDO> opt = this.wpsService.dao().getOptById(contentEntity.getId());
@@ -155,15 +153,12 @@ public class WpsContentType implements IContentType {
             }
         }
 
-        BeanUtils.copyProperties(dto, extendEntity);
+        BeanUtils.copyProperties(dto.getWpsInfo(), extendEntity);
         extendEntity.setContentId(contentEntity.getId());
         WpsContent content = new WpsContent();
         content.setContentEntity(contentEntity);
         content.setExtendEntity(extendEntity);
         content.setParams(dto.getParams());
-        if (content.hasExtendEntity() && StringUtils.isEmpty(extendEntity.getDetail())) {
-            throw exception(PARAMS_NOT_EXISTS, "contentHtml");
-        }
         return content;
     }
 

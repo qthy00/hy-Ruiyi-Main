@@ -7,7 +7,6 @@ import cn.iocoder.yudao.framework.common.util.image.FastImageMainColors;
 import cn.iocoder.yudao.framework.common.util.image.ImageHelper;
 import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
 import cn.iocoder.yudao.framework.common.util.image.enums.WatermarkPosition;
-import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dto.resource.Properties_Image;
@@ -132,7 +131,7 @@ public class ResourceType_Image implements IResourceType {
         CmsSiteDO site = siteService.getSite(siteId);
         String resourcePath = ResourceUtils.resolveStoragePath(resource.getPath(), resource.getConfigId());
 
-        File tempFile = createTempFile(site, resourcePath);
+        File tempFile = ResourceUtils.createTempFile(site, resourcePath);
         byte[] fileBytes = fetchFileBytes(resource, tempFile);
         if (fileBytes == null) return  resource;
 
@@ -189,14 +188,6 @@ public class ResourceType_Image implements IResourceType {
             case BufferedImage.TYPE_BYTE_INDEXED -> "索引颜色模式";
             default -> "未知模式";
         };
-    }
-
-    private File createTempFile(CmsSiteDO site, String resourcePath) {
-        String tempDirectory = ResourceUtils.getResourceTempDirectory(site);
-        File tempFile = new File(tempDirectory + resourcePath);
-        FileExUtils.mkdirs(tempFile.getParent());
-        tempFile.deleteOnExit(); // 万一异常也自动清除
-        return tempFile;
     }
 
     private byte[] fetchFileBytes(CmsResourceDO resource, File tempFile) {

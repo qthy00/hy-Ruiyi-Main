@@ -7,10 +7,8 @@ import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 
 
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.io.File;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -22,6 +20,9 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.CMS_INVALID_P
  * @date 2025/2/16 19:18
  **/
 public class ConfigPropertyUtils {
+
+    private static final String MAIN_DIRECTORY_NAME = "yudao-server";
+
     /**
      * 敏感数据替换占位符
      */
@@ -151,4 +152,60 @@ public class ConfigPropertyUtils {
         }
         return intV;
     }
+
+
+    public static String getHomePath() {
+        String userDir = System.getenv("HYSAAS_BIN_FOLDER");
+        if (userDir == null) {
+            userDir = System.getProperty("user.dir");
+        }
+        if (userDir.endsWith("bin")) {
+            userDir = userDir.substring(0, userDir.length() - 4);
+        } else {
+            String separator = File.separator;
+            if (userDir.endsWith(MAIN_DIRECTORY_NAME)) {
+                userDir = userDir + separator + "src" + separator +  "main";
+            } else {
+                userDir = userDir + separator + MAIN_DIRECTORY_NAME + separator + "src" + separator + "main";
+            }
+        }
+        return userDir;
+    }
+
+    // 获取环境变量，如果找不到则返回默认值
+    @SuppressWarnings("SameParameterValue")
+    private static String getEnvOrDefault(String key, String def) {
+        String value = System.getenv(key);
+        return value == null ? def : value;
+    }
+
+    // 返回参数列表中第一个真实存在的路径，或者 null
+    private static String firstExists(File... paths) {
+        for (File path : paths) {
+            if (path.exists()) {
+                return path.getAbsolutePath();
+            }
+        }
+        return null;
+    }
+
+    public static String getUserDir() {
+        String userDir = System.getProperty("user.dir");
+        String binFolder = getEnvOrDefault("HYSAAS_BIN_FOLDER", userDir);
+
+        File pluginPath = new File(binFolder);
+
+        // 如果指定了 bin 或其父目录，则返回父目录
+        if (new File(pluginPath, "bin").exists()) {
+            return pluginPath.getAbsolutePath();
+
+        } else if (pluginPath.exists() && pluginPath.getName().equals("bin")) {
+            return pluginPath.getParentFile().getAbsolutePath();
+
+        } else {
+            return firstExists(new File(pluginPath, MAIN_DIRECTORY_NAME),
+                    new File(pluginPath.getParentFile(), MAIN_DIRECTORY_NAME));
+        }
+    }
+
 }

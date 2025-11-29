@@ -48,7 +48,7 @@ public class BCmsWpsDO extends BaseBackupContentDO<CmsWpsDO> {
      * 主色调，如#FF0000
      */
     @TableField(typeHandler = StringListTypeHandler.class)
-    private String colors;
+    private List<String> colors;
     /**
      * 版权授权范围：个人非商用、企业商用
      */

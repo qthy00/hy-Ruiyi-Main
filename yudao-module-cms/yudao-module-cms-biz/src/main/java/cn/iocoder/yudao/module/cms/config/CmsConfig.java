@@ -33,9 +33,13 @@ import java.io.IOException;
 @EnableConfigurationProperties({ CmsProperties.class, CmsPublishProperties.class })
 public class CmsConfig implements WebMvcConfigurer {
 
+    public static final String BEAN_NAME = "cmsConfig";
+
     private static String CACHE_PREFIX = "cms:";
 
     private static String RESOURCE_ROOT;
+
+    private static String RESOURCE_PREVIEW;
 
 
     private final CmsProperties properties;
@@ -53,6 +57,12 @@ public class CmsConfig implements WebMvcConfigurer {
         properties.setResourceRoot(RESOURCE_ROOT);
         log.info("ResourceRoot: {}", RESOURCE_ROOT);
 
+        RESOURCE_PREVIEW = properties.getResourcePreview();
+        if (StringUtils.isEmpty(RESOURCE_PREVIEW)) {
+            RESOURCE_PREVIEW = SpringUtils.getAppParentDirectory() + "/wwwroot_release/preview/";
+        }
+        RESOURCE_PREVIEW = StringUtils.appendIfMissing(FileExUtils.normalizePath(RESOURCE_PREVIEW), "/");
+        properties.setResourcePreview(RESOURCE_PREVIEW);
         this.properties = properties;
         //this.redisCache = redisCache;
     }
@@ -75,6 +85,11 @@ public class CmsConfig implements WebMvcConfigurer {
     public static String getResourceRoot() {
         return RESOURCE_ROOT;
     }
+    public static String getResourcePreview() {
+        return RESOURCE_PREVIEW;
+    }
+
+
 
     public static String getResourcePreviewPrefix() {
         //后台访问地址+预览地址

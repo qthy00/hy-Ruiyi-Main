@@ -29,6 +29,11 @@ public class BaseContentDO extends BaseDO {
      */
     private Long siteId;
     /**
+     * 所属内容ID（主表ID）
+     */
+    private Long resourceId;
+
+    /**
      * 文件格式
      */
     private String format;

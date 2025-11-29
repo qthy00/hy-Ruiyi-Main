@@ -461,6 +461,7 @@ public class StrUtils{
      * 保证路径以 `/` 结尾
      */
     public static String ensureTrailingSlash(String path) {
+        if(isEmpty(path)) return "/";
         return path.endsWith("/") ? path : path + "/";
     }
 

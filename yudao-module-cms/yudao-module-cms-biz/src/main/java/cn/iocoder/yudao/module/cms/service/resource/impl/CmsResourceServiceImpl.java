@@ -12,10 +12,12 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePreviewRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.dto.resource.FileAttribute;
 import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
 import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageTypeProperty;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
@@ -377,6 +379,8 @@ public class CmsResourceServiceImpl implements CmsResourceService {
         }
     }
 
+
+
     @Override
     public CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException, NoSuchAlgorithmException {
         if (Objects.isNull(imageFile) || !imageFile.exists()) {
@@ -433,6 +437,23 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     @Override
     public void deleteByQuery(LambdaQueryWrapper<CmsResourceDO> wrapper) {
         resourceMapper.delete(wrapper);
+    }
+
+
+
+    @Override
+    public CmsResourcePreviewRespVO previewResourceByImg(FileAttribute attribute, String page) {
+        IResourceType resourceType = attribute.getType();
+
+        Map<String, Object> result = resourceType.filePreviewHandle(attribute, page);
+        Object object = result.get("images");
+        List<String> retrievedList = null;
+        if (object instanceof List<?>) {
+            retrievedList = (List<String>) object;
+        }
+        return new CmsResourcePreviewRespVO()
+                .setImages(retrievedList)
+                .setTotalPages((Integer) result.getOrDefault("totalPages", 0));
     }
 
 

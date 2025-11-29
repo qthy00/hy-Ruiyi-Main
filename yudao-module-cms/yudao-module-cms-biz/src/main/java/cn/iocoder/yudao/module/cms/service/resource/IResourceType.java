@@ -2,10 +2,13 @@ package cn.iocoder.yudao.module.cms.service.resource;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
+import cn.iocoder.yudao.module.cms.dal.dto.resource.FileAttribute;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author Lilia
@@ -74,4 +77,7 @@ public interface IResourceType {
     }
 
 
+    default Map<String, Object> filePreviewHandle(FileAttribute attribute, String page){
+        return new HashMap<>();
+    }
 }

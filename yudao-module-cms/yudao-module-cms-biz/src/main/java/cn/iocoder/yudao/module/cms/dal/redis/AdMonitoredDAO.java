@@ -96,7 +96,6 @@ public class AdMonitoredDAO {
         stringRedisTemplate.delete(CMS_AD_NAME_MONITOR);
     }
 
-
     public Boolean hasKeyUrl() {
         return stringRedisTemplate.hasKey(CMS_AD_URL_MONITOR);
     }

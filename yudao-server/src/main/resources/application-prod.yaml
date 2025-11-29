@@ -371,6 +371,17 @@ qthy:
   cms: # CMS配置
     server: 60.190.126.126  #后台访问地址
     resource-root: /www/wwwroot/web/   #资源根目录
+    resource-preview: /wwwqthy/102/hyserver/preview/   #资源预览根目录
+    resource-covers: /wwwqthy/102/hyserver/prefiles   #资源封面存储根目录
+    resource-preview-host: https://dd.qthy.cc/102/hyserver/preview/  #资源预览服务器根目录
+    publish:
+      strategy: ThreadPool
+    cad:
+      preview-type: ${HY_CAD_PREVIEW_TYPE:svg}
+      thread: 5
+      timeout: 90
+    tif:
+      preview-type: ${HY_TIF_PREVIEW_TYPE:tif}
   freemarker:
     templateLoaderPath: /www/wwwroot/web
 bt:
@@ -383,3 +394,65 @@ elasticsearch:
   fingerprint: AE:4B:A8:C0:A3:1A:A7:51:72:65:F4:E7:BD:E2:4D:5A:BB:37:2D:ED:7A:CD:77:36:A3:97:28:1F:FC:EC:C7:1A
   userName: qthy
   password: qthy149498
+
+--- #################### Office相关配置 ####################
+office:
+  home: ${HY_OFFICE_HOME:default}
+  plugin:
+    server:
+      ports: 3001,3002
+    task:
+      timeout: 5m
+      max-tasks-per-process: 200
+      task-execution-timeout: 5m
+  page-range: ${HY_OFFICE_PAGERANGE:false}
+  #  watermark: C://Users//qthy-Lilia//Pictures//wm-8192x8192//watermark.png
+  watermark:
+    text: HaoYou 好游科技
+    font: /usr/share/fonts/Alimama_DongFangDaKai_Regular.ttf
+    fontsize: 30
+  quality: ${HY_OFFICE_QUALITY:80}
+  max-image-resolution: ${HY_OFFICE_MAXIMAGERESOLUTION:150}
+  export-bookmarks: ${HY_OFFICE_EXPORTBOOKMARKS:true}
+  export-notes: ${HY_OFFICE_EXPORTNOTES:true}
+  document-open-passwords: ${HY_OFFICE_DOCUMENTOPENPASSWORD:true}
+  type:
+    web: ${HY_OFFICE_TYPE_WEB:web}
+  preview:
+    type: ${HY_OFFICE_PREVIEW_TYPE:image}
+    switch:
+      disabled: ${HY_OFFICE_PREVIEW_SWITCH_DISABLED:false}
+
+
+--- #################### PDF 转 JPG 的 DPI 设置 ####################
+pdf2jpg:
+  dpi: ${HY_PDF2JPG_DPI:144}
+
+# PDF 相关配置
+pdf:
+  # PDF转换超时设置 (低于50页)  温馨提示这里数字仅供参考
+  timeout: ${HY_PDF_TIMEOUT:90}
+  # PDF转换超时设置 (高于50小于200页)
+  timeout80: ${HY_PDF_TIMEOUT80:180}
+  # PDF转换超时设置 (大于200页)
+  timeout200: ${HY_PDF_TIMEOUT200:300}
+  # PDF转换线程设置
+  thread: ${HY_PDF_THREAD:5}
+  # 是否禁止演示模式
+  presentationMode:
+    disable: ${HY_PDF_PRESENTATION_MODE_DISABLE:true}
+  # 是否禁止打开文件
+  openFile:
+    disable: ${HY_PDF_OPEN_FILE_DISABLE:true}
+  # 是否禁止打印转换生成的pdf文件
+  print:
+    disable: ${HY_PDF_PRINT_DISABLE:true}
+  # 是否禁止下载转换生成的pdf文件
+  download:
+    disable: ${HY_PDF_DOWNLOAD_DISABLE:true}
+  # 是否禁止bookmark
+  bookmark:
+    disable: ${HY_PDF_BOOKMARK_DISABLE:true}
+  # 是否禁止签名
+  disable:
+    editing: ${HY_PDF_DISABLE_EDITING:false}

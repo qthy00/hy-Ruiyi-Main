@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.config.properties;
 
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -18,6 +17,16 @@ public class CmsProperties {
      *	资源文件根目录
      */
     private String resourceRoot;
+
+    /**
+     *	资源文件预览根目录
+     */
+    private String resourcePreview;
+
+    /**
+     *	资源文件预览根目录
+     */
+    private String resourcePreviewHost;
 
     /**
      * 缓存名统一前缀

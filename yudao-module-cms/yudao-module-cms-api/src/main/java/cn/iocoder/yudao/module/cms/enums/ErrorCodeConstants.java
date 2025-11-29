@@ -139,10 +139,16 @@ public interface ErrorCodeConstants {
     ErrorCode RESOURCE_ACCEPT_SIZE_LIMIT = new ErrorCode(1_030_010_010, "上传文件超过限制");
     ErrorCode CMS_RESOURCE_FILE_STORAGE_TYPE_NOT_EXISTS = new ErrorCode(1_030_010_011, "存储策略不存在");
 
-
-
-    // ========== 文件管理 1_030_007_200 ==========
     ErrorCode FILE_PATH_PARAM_ERROR = new ErrorCode(1_030_007_201, "目录参数错误：{}");
+    ErrorCode FILE_NEED_PASSWORD = new ErrorCode(1_030_007_202, "该文件需要密码才能访问");
+    ErrorCode FILE_PASSWORD_ERROR = new ErrorCode(1_030_007_202, "该文件的访问密码错误，请确认");
+    ErrorCode FILE_OFFICE_TRANSFORM_IMAGE_ERROR = new ErrorCode(1_030_007_203, "office转图片异常，请联系管理员");
+    ErrorCode FILE_TRANSFORM_IMAGE_ERROR = new ErrorCode(1_030_007_204, "文件转图片异常，请联系管理员");
+    ErrorCode FILE_INVALID_PAGE_SPEC_PARAM = new ErrorCode(1_030_007_205, "无效的页码规格：{}");
+    ErrorCode FILE_CREATE_DIRECTORY_ERROR = new ErrorCode(1_030_007_206, "创建转换文件目录失败:：{}");
+    ErrorCode FILE_CONVERT_ERROR = new ErrorCode(1_030_007_206, "Office文件转换PDF失败：{}");
+    ErrorCode FILE_PREPARE_ERROR = new ErrorCode(1_030_007_206, "预处理文件失败：{}");
+
 
 
     // ========== 发布通道 1_030_008_000 ==========

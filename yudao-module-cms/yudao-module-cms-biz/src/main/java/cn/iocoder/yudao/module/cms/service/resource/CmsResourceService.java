@@ -3,10 +3,12 @@ package cn.iocoder.yudao.module.cms.service.resource;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePreviewRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.dto.resource.FileAttribute;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -110,4 +112,7 @@ public interface CmsResourceService {
      * 下载资源文件
      */
     void downloadResource(CmsResourceDO resource, HttpServletResponse response) throws Exception;
+
+
+    CmsResourcePreviewRespVO previewResourceByImg(FileAttribute attribute, String page);
 }
