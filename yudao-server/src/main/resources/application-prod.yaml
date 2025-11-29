@@ -372,7 +372,7 @@ qthy:
     server: 60.190.126.126  #后台访问地址
     resource-root: /www/wwwroot/web/   #资源根目录
     resource-preview: /wwwqthy/102/hyserver/preview/   #资源预览根目录
-    resource-covers: /wwwqthy/102/hyserver/prefiles   #资源封面存储根目录
+    resource-covers: /wwwqthy/102/hyserver/prefiles/   #资源封面存储根目录
     resource-preview-host: https://dd.qthy.cc/102/hyserver/preview/  #资源预览服务器根目录
     publish:
       strategy: ThreadPool
@@ -400,7 +400,7 @@ office:
   home: ${HY_OFFICE_HOME:default}
   plugin:
     server:
-      ports: 3001,3002
+      ports: 3002,3003
     task:
       timeout: 5m
       max-tasks-per-process: 200

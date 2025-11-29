@@ -36,7 +36,7 @@ public class OfficePluginManager {
 
     private LocalOfficeManager officeManager;
 
-    @Value("${office.plugin.server.ports:3001,3002}")
+    @Value("${office.plugin.server.ports:3002}")
     private String serverPorts;
 
     @Value("${office.plugin.task.timeout:5m}")

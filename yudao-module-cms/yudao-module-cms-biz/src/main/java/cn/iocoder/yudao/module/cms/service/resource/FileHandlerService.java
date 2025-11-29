@@ -455,12 +455,12 @@ public class FileHandlerService implements InitializingBean {
             document.setResourceCache(new NotResourceCache());
             PDFRenderer renderer = new PDFRenderer(document);
             // 渲染第一页
-            String imageFilePath = coverDir + File.separator + IdUtils.getSnowflakeId() + PDF2JPG_IMAGE_FORMAT;
+            String imageFilePath = coverDir + IdUtils.getSnowflakeId() + PDF2JPG_IMAGE_FORMAT;
             BufferedImage image = renderer.renderImageWithDPI(0, pdf2JpgDpi, ImageType.RGB);
             ImageIOUtil.writeImage(image, imageFilePath, pdf2JpgDpi);
             image.flush(); // 释放内存
 
-            info.put("cover", imageFilePath.replace(coverDir, previewHost));
+            info.put("cover", imageFilePath.replace(coverDir, previewHost.replace("preview", "prefiles")));
             info.put("pageCount", document.getNumberOfPages());
         } catch (IOException e) {
             throw new RuntimeException(e);
