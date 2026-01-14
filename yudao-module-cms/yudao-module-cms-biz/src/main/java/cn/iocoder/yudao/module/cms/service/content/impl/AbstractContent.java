@@ -355,9 +355,10 @@ public abstract class AbstractContent<T> implements IContent<T> {
 
         CmsContentDO newContent = new CmsContentDO();
         BeanUtils.copyProperties(this.getContentEntity(), newContent,
-                "contentId", "template", "staticPath", "topFlag", "topDate", "isLock", "lockUser");
+                "contentId", "siteId", "template", "staticPath", "topFlag", "topDate", "isLock", "lockUser");
 
         newContent.setId(IdUtils.getSnowflakeId());
+        newContent.setSiteId(toCatalog.getSiteId());
         newContent.setSortFlag(SortUtils.getDefaultSortValue());
         newContent.setCopyType(copyType);
         if (content.getCopyId() > 0 && ContentCopyType.isMapping(content.getCopyType())) {

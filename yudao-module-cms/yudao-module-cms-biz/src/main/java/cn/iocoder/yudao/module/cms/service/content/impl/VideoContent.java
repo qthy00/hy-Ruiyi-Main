@@ -126,6 +126,7 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
             for (CmsVideoDO video : videoList) {
                 video.setId(IdUtils.getSnowflakeId());
                 video.setContentId(newContent.getId());
+                video.setSiteId(newContent.getSiteId());
                 this.getVideoService().dao().save(video);
             }
         }

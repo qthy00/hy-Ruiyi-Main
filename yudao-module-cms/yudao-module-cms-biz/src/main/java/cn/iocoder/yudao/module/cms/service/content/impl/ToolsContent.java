@@ -83,8 +83,9 @@ public class ToolsContent extends AbstractContent<CmsToolsDO>{
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             CmsToolsDO newTool = new CmsToolsDO();
-            BeanUtils.copyProperties(this.getExtendEntity(), newTool, "contentId");
+            BeanUtils.copyProperties(this.getExtendEntity(), newTool, "contentId", "siteId");
             newTool.setContentId(newContent.getId());
+            newTool.setSiteId(newContent.getSiteId());
             this.getToolsService().dao().save(newTool);
         }
     }

@@ -171,6 +171,7 @@ public class AppCmsToolsController {
         respVO.setUpdateTime(content.getUpdateTime());
         Long usage = usageCountMonitoredDAO.getMonthlyUsage(tool.getContentId());
         respVO.setMonthlyUsage(usage);
+        respVO.setRelationCategoryId(tool.getRelationCategory());
 
         return success(respVO);
     }

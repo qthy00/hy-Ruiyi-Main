@@ -94,6 +94,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
             for (CmsImageDO image : albumImages) {
                 image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(newContent.getId());
+                image.setSiteId(newContent.getSiteId());
                 this.getImageService().dao().save(image);
             }
         }

@@ -11,7 +11,6 @@ import cn.iocoder.yudao.module.cms.service.property.impl.AutoArticleLogo;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 
@@ -125,8 +124,9 @@ public class ThreeDModelContent extends AbstractContent<Cms3dModelDO>{
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             Cms3dModelDO new3dModel = new Cms3dModelDO();
-            BeanUtils.copyProperties(this.getExtendEntity(), new3dModel, "contentId");
+            BeanUtils.copyProperties(this.getExtendEntity(), new3dModel, "contentId", "siteId");
             new3dModel.setContentId(newContent.getId());
+            new3dModel.setSiteId(newContent.getSiteId());
             this.get3dModelService().dao().save(new3dModel);
         }
     }

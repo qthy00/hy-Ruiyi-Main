@@ -113,6 +113,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
             for (CmsAudioDO audio : audioList) {
                 audio.setId(IdUtils.getSnowflakeId());
                 audio.setContentId(newContent.getId());
+                audio.setSiteId(newContent.getSiteId());
                 this.getAudioService().dao().save(audio);
             }
         }

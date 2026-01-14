@@ -11,7 +11,6 @@ import cn.iocoder.yudao.module.cms.service.property.impl.AutoArticleLogo;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 
@@ -125,8 +124,9 @@ public class CodeContent extends AbstractContent<CmsCodeDO>{
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             CmsCodeDO newCode = new CmsCodeDO();
-            BeanUtils.copyProperties(this.getExtendEntity(), newCode, "contentId");
+            BeanUtils.copyProperties(this.getExtendEntity(), newCode, "contentId", "siteId");
             newCode.setContentId(newContent.getId());
+            newCode.setSiteId(newContent.getSiteId());
             this.getCodeService().dao().save(newCode);
         }
     }

@@ -124,8 +124,9 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             CmsArticleDO newArticleDetail = new CmsArticleDO();
-            BeanUtils.copyProperties(this.getExtendEntity(), newArticleDetail, "contentId");
+            BeanUtils.copyProperties(this.getExtendEntity(), newArticleDetail, "contentId", "siteId");
             newArticleDetail.setContentId(newContent.getId());
+            newArticleDetail.setSiteId(newContent.getSiteId());
             this.getArticleService().dao().save(newArticleDetail);
         }
     }

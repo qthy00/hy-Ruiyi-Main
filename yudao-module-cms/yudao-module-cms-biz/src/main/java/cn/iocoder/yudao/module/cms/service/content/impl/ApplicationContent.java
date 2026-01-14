@@ -123,8 +123,9 @@ public class ApplicationContent extends AbstractContent<CmsApplicationDO>{
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             CmsApplicationDO newApplication = new CmsApplicationDO();
-            BeanUtils.copyProperties(this.getExtendEntity(), newApplication, "contentId");
+            BeanUtils.copyProperties(this.getExtendEntity(), newApplication, "contentId", "siteId");
             newApplication.setContentId(newContent.getId());
+            newApplication.setSiteId(newContent.getSiteId());
             this.getApplicationService().dao().save(newApplication);
         }
     }

@@ -167,6 +167,7 @@ public class QuestionContent extends AbstractContent<List<CmsQuestionDO>> {
                 question.setId(IdUtils.getSnowflakeId());
                 question.setContentId(newContent.getId());
                 question.setSubjected(0);
+                question.setSiteId(newContent.getSiteId());
                 this.getQuestionService().dao().save(question);
             }
         }

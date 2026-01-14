@@ -123,8 +123,9 @@ public class CommonDownloadContent extends AbstractContent<CmsCommonDownloadDO>{
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
         if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             CmsCommonDownloadDO newCommonDownload = new CmsCommonDownloadDO();
-            BeanUtils.copyProperties(this.getExtendEntity(), newCommonDownload, "contentId");
+            BeanUtils.copyProperties(this.getExtendEntity(), newCommonDownload, "contentId", "siteId");
             newCommonDownload.setContentId(newContent.getId());
+            newCommonDownload.setSiteId(newContent.getSiteId());
             this.getCommonDownloadService().dao().save(newCommonDownload);
         }
     }
