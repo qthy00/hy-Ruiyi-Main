@@ -394,6 +394,15 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     @Override
     public void sendEmailCode(Long userId, AppAuthEmailSendReqVO reqVO) {
         String templateCode = SmsSceneEnum.MEMBER_MAIL.getTemplateCode();
+        MemberUserDO user = null;
+        // 情况 2：如果是重置密码场景，需要校验邮箱是存在的
+        if (Objects.equals(reqVO.getScene(), SmsSceneEnum.MEMBER_RESET_PASSWORD.getScene())) {
+            user = userService.getUserByEmail(reqVO.getEmail());
+            userId = IdUtils.validate(userId) ? userId : user.getId();
+            if (user == null) {
+                throw exception(USER_MOBILE_NOT_EXISTS);
+            }
+        }
 
         MailSendSingleToUserReqDTO dto = new MailSendSingleToUserReqDTO()
                 .setUserId(userId)

@@ -13,7 +13,6 @@ import cn.iocoder.yudao.framework.common.enums.UserTypeEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.infra.api.file.FileApi;
 import cn.iocoder.yudao.module.member.controller.admin.deletion.vo.MemberDeletionSaveReqVO;
 import cn.iocoder.yudao.module.member.controller.admin.user.vo.MemberUserPageReqVO;
@@ -155,7 +154,7 @@ public class MemberUserServiceImpl implements MemberUserService {
         userDO.setId(IdUtils.getSnowflakeId());
         //userDO.setUserName(reqVO.getUserName().toLowerCase());
         userDO.setUid(generateUID());
-        userDO.setRegisterIp(ServletUtils.getClientIP());
+        userDO.setRegisterIp(getClientIP());
         userDO.setRegisterTerminal(getTerminal());
         userDO.setStatus(CommonStatusEnum.ENABLE.getStatus());
         userDO.setNickname("用户" + RandomUtil.randomNumbers(6));
@@ -324,8 +323,19 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Override
     public void resetUserPassword(AppMemberUserResetPasswordReqVO reqVO) {
+        if(reqVO.getMobile() == null && reqVO.getEmail() == null) {
+            throw exception(AUTH_MEMBER_WRONG_ACCOUNT);
+        }
+        MemberUserDO user = null;
         // 检验用户是否存在
-        MemberUserDO user = validateUserExists(reqVO.getMobile());
+        if(StringUtils.isNotEmpty(reqVO.getMobile())){
+            user = validateUserExists(reqVO.getMobile());
+        }else if(StringUtils.isNotEmpty(reqVO.getEmail())){
+            user = memberUserMapper.selectByEmail(reqVO.getEmail());
+        }
+        if (user == null) {
+            throw exception(USER_MOBILE_NOT_EXISTS);
+        }
 
         // 使用验证码
         //smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_RESET_PASSWORD,

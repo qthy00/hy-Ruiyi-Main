@@ -93,7 +93,7 @@ public class AppMemberUserController {
         return success(true);
     }
 
-    @PutMapping("/reset-password")
+    @PostMapping("/reset-password")
     @Operation(summary = "重置密码", description = "用户忘记密码时使用")
     @PermitAll
     public CommonResult<Boolean> resetUserPassword(@RequestBody @Valid AppMemberUserResetPasswordReqVO reqVO) {

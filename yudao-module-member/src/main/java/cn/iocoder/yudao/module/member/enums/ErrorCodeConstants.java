@@ -26,8 +26,9 @@ public interface ErrorCodeConstants {
     ErrorCode AUTH_MISSING_UUID = new ErrorCode(1_004_003_008, "uuid不能为空");
     ErrorCode AUTH_LOGIN_BAD_PASSWORD = new ErrorCode(1_004_003_009, "登录密码不正确");
     ErrorCode AUTH_USERNAME_EXISTS = new ErrorCode(1_004_003_010, "该用户名已存在");
-    ErrorCode AUTH_MEMBER_LOCKED = new ErrorCode(1_004_003_010, "账号已锁定，请稍后再试");
-    ErrorCode AUTH_MEMBER_LOCKED_IP = new ErrorCode(1_004_003_010, "IP请求频率异常，账号已锁定，请稍后再试");
+    ErrorCode AUTH_MEMBER_LOCKED = new ErrorCode(1_004_003_011, "账号已锁定，请稍后再试");
+    ErrorCode AUTH_MEMBER_LOCKED_IP = new ErrorCode(1_004_003_012, "IP请求频率异常，账号已锁定，请稍后再试");
+    ErrorCode AUTH_MEMBER_WRONG_ACCOUNT = new ErrorCode(1_004_003_013, "手机号或邮箱账号缺失。");
 
     // ========== 用户收件地址 1-004-004-000 ==========
     ErrorCode ADDRESS_NOT_EXISTS = new ErrorCode(1_004_004_000, "用户收件地址不存在");
