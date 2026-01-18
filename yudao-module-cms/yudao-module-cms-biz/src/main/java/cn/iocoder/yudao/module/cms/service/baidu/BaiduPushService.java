@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.service.baidu;
 import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.controller.app.seo.vo.AppSeoReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
@@ -82,6 +83,19 @@ public class BaiduPushService {
             }
         });
         return results;
+    }
+
+    public BaiduPushResult pushUrl(AppSeoReqVO reqVO) {
+        String apiUrl = StrUtils.messageFormat(API, reqVO.getDomain(), reqVO.getToken());
+        String body = reqVO.getDomain() + reqVO.getPath();
+        try {
+            String response = HttpUtils.post(URI.create(apiUrl), body, Map.of("Content-Type", "text/plain"));
+            return JsonUtils.parseObject(response, BaiduPushResult.class);
+
+        } catch (Exception e) {
+            log.error("Publish content to baidu failed!", e);
+        }
+        return null;
     }
 
     @Getter
