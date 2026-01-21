@@ -7,7 +7,9 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsCateSpuReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnListReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsCatalogListReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsColumnRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsColumnTreeRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsSpuRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -60,6 +62,27 @@ public class AppCmsColumnController {
         List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(listReqVO);
         return success(BeanUtils.toBean(list, AppCmsColumnRespVO.class));
     }
+
+    @GetMapping("/custom_list")
+    @Operation(summary = "获得Cms栏目列表")
+    @PermitAll
+    public CommonResult<List<AppCmsColumnRespVO>> getCmsCatalogList(@Valid AppCmsCatalogListReqVO reqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        reqVO.setSiteId(siteId);
+        List<CmsColumnDO> list = cmsColumnService.getCmsCatalogListByApp(reqVO);
+        return success(BeanUtils.toBean(list, AppCmsColumnRespVO.class));
+    }
+
+    @GetMapping("/tree")
+    @Operation(summary = "获得Cms栏目列表树")
+    @PermitAll
+    public CommonResult<List<AppCmsColumnTreeRespVO>> getCmsCatalogTree(@Valid AppCmsCatalogListReqVO reqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        reqVO.setSiteId(siteId);
+        List<AppCmsColumnTreeRespVO> list = cmsColumnService.getCmsCatalogTreeByApp(reqVO);
+        return success(list);
+    }
+
 
     @GetMapping("/spu-page")
     @Operation(summary = "获得栏目下商品 SPU 分页")

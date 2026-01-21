@@ -23,5 +23,7 @@ public class AppCmsContentRespVO {
     @Schema(description = "发布时间")
     private LocalDateTime publishDate;
 
+    @Schema(description = "栏目名")
+    private String categoryName;
 
 }

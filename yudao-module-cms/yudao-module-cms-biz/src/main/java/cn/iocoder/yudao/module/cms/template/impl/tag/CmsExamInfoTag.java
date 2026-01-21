@@ -7,14 +7,13 @@ import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.TagExamInfoVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.subject.CmsSubjectMapper;
-import cn.iocoder.yudao.module.cms.fixed.dict.QuestionType;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.utils.QBankUtils;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 import cn.iocoder.yudao.module.staticize.enums.TagAttrDataType;
 import cn.iocoder.yudao.module.staticize.tag.AbstractListTag;
 import cn.iocoder.yudao.module.staticize.tag.TagAttr;
 import cn.iocoder.yudao.module.staticize.tag.TagAttrOption;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import freemarker.core.Environment;
 import lombok.RequiredArgsConstructor;
@@ -22,10 +21,6 @@ import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
-import java.time.chrono.ChronoLocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -86,7 +81,7 @@ public class CmsExamInfoTag extends AbstractListTag {
         // 2. 校验层级合法性
         String level = MapUtils.getString(attrs, ATTR_LEVEL);
         // 3. 构建栏目查询条件
-        List<CmsColumnDO> catalogList = resolveCatalogList(siteId, catalog, level);
+        List<CmsColumnDO> catalogList = catalogService.resolveCatalogList(siteId, catalog, level);
 
         Set<Long> filterCatalogIds = catalogList.stream().map(CmsColumnDO::getId).collect(Collectors.toSet());
         // 4. 获取所有学科
@@ -112,14 +107,18 @@ public class CmsExamInfoTag extends AbstractListTag {
 
         // 构造 VO 列表
         List<TagExamInfoVO> voList = filteredSubjects.stream()
-                .map(subject -> buildTagExamInfoVO(subject, catalogMap))
+                .map(subject -> QBankUtils.buildTagExamInfoVO(subject, catalogMap, catalogService))
                 .toList();
-        List<TagExamInfoVO> list = filterLatestByName(voList, attrs);
+
+        Boolean groupByName = MapUtils.getBoolean(attrs, ATTR_GROUP);
+        if(Boolean.TRUE.equals(groupByName)) {
+            voList = QBankUtils.filterLatestByName(voList);
+        }
         // 6. 手动分页（因为数据库分页是未经过滤的）
-        int total = list.size();
+        int total = voList.size();
         int fromIndex = Math.max(0, Math.min((pageIndex - 1) * size, total));
         int toIndex = Math.max(fromIndex, Math.min(fromIndex + size, total));
-        List<TagExamInfoVO> pageList = list.subList(fromIndex, toIndex);
+        List<TagExamInfoVO> pageList = voList.subList(fromIndex, toIndex);
         return TagPageData.of(pageList, total);
     }
 
@@ -205,132 +204,5 @@ public class CmsExamInfoTag extends AbstractListTag {
             return this.catalogService.getCatalogByAlias(siteId, alias);
         }
         return null;
-    }
-
-    private List<CmsColumnDO> resolveCatalogList(long siteId, CmsColumnDO catalog, String level) {
-        if (StringUtils.isEmpty(level)) return Collections.emptyList();
-
-        LambdaQueryWrapper<CmsColumnDO> q = new LambdaQueryWrapper<CmsColumnDO>()
-                .eq(CmsColumnDO::getSiteId, siteId)
-                .eq(CmsColumnDO::getVisibleFlag, YesOrNo.YES)
-                .ne(CmsColumnDO::getTagIgnore, YesOrNo.YES);
-
-        if (catalog != null) {
-            if (CatalogTagLevel.isCurrent(level)) {
-                q.eq(CmsColumnDO::getParentId, catalog.getParentId());
-            } else if (CatalogTagLevel.isChild(level)) {
-                q.eq(CmsColumnDO::getParentId, catalog.getId());
-            } else if (CatalogTagLevel.isCurrentAndChild(level)) {
-                q.likeLeft(CmsColumnDO::getParentList, catalog.getParentList());
-            } else if (CatalogTagLevel.isLast(level)) {
-                q.eq(CmsColumnDO::getParentId, catalog.getId());
-                q.eq(CmsColumnDO::getIsLast, true);
-            } else if (CatalogTagLevel.isSelf(level)) {
-                q.eq(CmsColumnDO::getId, catalog.getId());
-            }
-        }
-
-        q.orderByAsc(CmsColumnDO::getMyOrder);
-        return catalogService.selectListByQuery(q);
-    }
-
-    private TagExamInfoVO buildTagExamInfoVO(CmsSubjectDO subject, Map<Long, CmsColumnDO> catalogMap) {
-        TagExamInfoVO vo = new TagExamInfoVO();
-        vo.setId(subject.getId());
-        vo.setSubject(StringUtils.isNotBlank(subject.getAliasName()) ? subject.getAliasName() : subject.getName());
-        // 设置考试名称
-        //Optional.ofNullable(subject.getCategoryIds())
-        //        .filter(CollUtil::isNotEmpty)
-        //        .map(ids -> catalogMap.get(ids.getFirst()))
-        //        .map(CmsColumnDO::getName)
-        //        .ifPresent(vo::setName);
-
-        List<Long> categoryIds = subject.getCategoryIds();
-        if (CollUtil.isNotEmpty(categoryIds)) {
-            Long firstId = categoryIds.getFirst();
-            CmsColumnDO column = catalogMap.get(firstId);
-            if (column != null ) {
-                vo.setName(column.getName());
-
-                String parentList = column.getParentList();
-                if(StringUtils.isNotBlank(parentList)){
-                    String[] parentIds = parentList.split(":");
-                    if(parentIds.length > 1){
-                        Long parentId = Long.valueOf(parentIds[0]);
-                        CmsColumnDO parentColumn = catalogService.getCatalog(parentId);
-                        if(parentColumn != null){
-                            vo.setCategory(parentColumn.getName());
-                        }
-                    }
-                }
-            }
-        }
-
-
-        // 设置考试属性
-        Optional.ofNullable(subject.getProperties()).ifPresent(props -> {
-            vo.setExamTime(props.getExamTime());
-            vo.setScoreTime(props.getScoreTime());
-            vo.setRegisterTime(props.getRegisterTime());
-            vo.setCondition(props.getCondition());
-
-            // 设置题目信息
-            List<TagExamInfoVO.Property> questionInfo = Optional.ofNullable(props.getQuestionInfo())
-                    .orElse(Collections.emptyList())
-                    .stream()
-                    .map(property -> {
-                        TagExamInfoVO.Property newProp = new TagExamInfoVO.Property();
-                        newProp.setCount(property.getCount());
-                        newProp.setScore(property.getScore());
-                        newProp.setType(property.getType() != null ? QuestionType.getLabel(property.getType()) : null);
-                        return newProp;
-                    })
-                    .collect(Collectors.toList());
-
-            vo.setQuestionInfo(questionInfo);
-        });
-
-        return vo;
-    }
-
-    public static List<TagExamInfoVO> filterLatestByName(List<TagExamInfoVO> list, Map<String, String> attrs) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        LocalDateTime today = LocalDateTime.now();
-
-        Boolean groupByName = MapUtils.getBoolean(attrs, ATTR_GROUP);
-        if (!groupByName) {
-            // 不分组
-            return list;
-        }
-
-        // 预处理：过滤出 examTime 不为空且早于 today 的，加一年并设置回对象
-        List<TagExamInfoVO> adjustedList = list.stream()
-                .map(e -> {
-                    try {
-                        if (e.getExamTime() != null) {
-                            LocalDateTime original = LocalDateTime.parse(e.getExamTime(), formatter);
-                            if (original.isBefore(today)) {
-                                // 加一年并更新对象（如不想改原对象，可克隆一份）
-                                LocalDateTime updated = original.plusYears(1);
-                                e.setExamTime(updated.format(formatter));
-                                return e;
-                            }
-                        }
-                    } catch (DateTimeParseException ignore) {}
-                    return null;
-                })
-                .filter(Objects::nonNull)
-                .toList();
-
-        // 按 name 分组，取最早的一条（基于加一年后的时间）
-        return new ArrayList<>(adjustedList.stream()
-                .collect(Collectors.groupingBy(TagExamInfoVO::getName,
-                        Collectors.collectingAndThen(
-                                Collectors.minBy(Comparator.comparing(e ->
-                                        LocalDateTime.parse(e.getExamTime(), formatter))),
-                                optional -> optional.orElse(null)
-                        )
-                ))
-                .values());
     }
 }

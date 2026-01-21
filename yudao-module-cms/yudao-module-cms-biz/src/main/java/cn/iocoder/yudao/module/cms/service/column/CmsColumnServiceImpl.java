@@ -20,6 +20,8 @@ import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateD
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsCatalogListReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsColumnTreeRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
@@ -41,6 +43,8 @@ import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.subject.CmsSubjectService;
+import cn.iocoder.yudao.module.cms.template.impl.tag.CmsCatalogTag;
+import cn.iocoder.yudao.module.cms.template.impl.tag.CmsExamInfoTag;
 import cn.iocoder.yudao.module.cms.utils.*;
 import cn.iocoder.yudao.module.product.api.spu.ProductSpuApi;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageByIdsReqVO;
@@ -1231,6 +1235,164 @@ public class CmsColumnServiceImpl implements CmsColumnService {
     }
 
 
+    @Override
+    public List<CmsColumnDO> resolveCatalogList(long siteId, CmsColumnDO catalog, String level) {
+        if (StringUtils.isEmpty(level)) level = "Current";
+
+        LambdaQueryWrapper<CmsColumnDO> q = new LambdaQueryWrapper<CmsColumnDO>()
+                .eq(CmsColumnDO::getSiteId, siteId)
+                .eq(CmsColumnDO::getVisibleFlag, YesOrNo.YES)
+                .ne(CmsColumnDO::getTagIgnore, YesOrNo.YES);
+
+        if (catalog != null) {
+            if (CmsExamInfoTag.CatalogTagLevel.isCurrent(level)) {
+                q.eq(CmsColumnDO::getParentId, catalog.getParentId());
+            } else if (CmsExamInfoTag.CatalogTagLevel.isChild(level)) {
+                q.eq(CmsColumnDO::getParentId, catalog.getId());
+            } else if (CmsExamInfoTag.CatalogTagLevel.isCurrentAndChild(level)) {
+                q.likeLeft(CmsColumnDO::getParentList, catalog.getParentList());
+            } else if (CmsExamInfoTag.CatalogTagLevel.isLast(level)) {
+                q.eq(CmsColumnDO::getParentId, catalog.getId());
+                q.eq(CmsColumnDO::getIsLast, true);
+            } else if (CmsExamInfoTag.CatalogTagLevel.isSelf(level)) {
+                q.eq(CmsColumnDO::getId, catalog.getId());
+            }
+        }
+
+        q.orderByAsc(CmsColumnDO::getMyOrder);
+        return this.selectListByQuery(q);
+    }
+
+
+
+
+
+
+    @Override
+    public List<CmsColumnDO> getCmsCatalogListByApp(AppCmsCatalogListReqVO reqVO) {
+        Long catalogId = reqVO.getId();
+        Long siteId = reqVO.getSiteId();
+        String alias = reqVO.getAlias();
+        String level = reqVO.getLevel();
+        Boolean isTopic = reqVO.getIsTopic();
+        Integer limit = reqVO.getLimit();
+
+        CmsColumnDO catalog = getCatalog(catalogId);
+        if (Objects.isNull(catalog) && StrUtils.isNotEmpty(alias)) {
+            catalog = getCatalogByAlias(siteId, alias);
+        }
+
+        if (!CmsCatalogTag.CatalogTagLevel.isRoot(level) && Objects.isNull(catalog)) {
+            throw exception(COLUMN_MANAGER_NOT_EXISTS, catalogId + alias);
+        }
+
+        LambdaQueryWrapper<CmsColumnDO> q = new LambdaQueryWrapper<CmsColumnDO>()
+                .eq(CmsColumnDO::getSiteId, siteId)
+                .eq(CmsColumnDO::getVisibleFlag, YesOrNo.YES)
+                .ne(CmsColumnDO::getTagIgnore, YesOrNo.YES);
+
+        if (CmsCatalogTag.CatalogTagLevel.isCurrent(level)) {
+            q.eq(CmsColumnDO::getParentId, catalog.getParentId());
+        } else if (CmsCatalogTag.CatalogTagLevel.isChild(level)) {
+            q.eq(CmsColumnDO::getParentId, catalog.getId());
+        } else if (CmsCatalogTag.CatalogTagLevel.isCurrentAndChild(level)) {
+            q.likeRight(CmsColumnDO::getParentList, catalog.getParentList());
+        } else if (CmsCatalogTag.CatalogTagLevel.isLast(level)) {
+            q.likeRight(CmsColumnDO::getParentList, catalog.getParentList());
+            q.eq(CmsColumnDO::getIsLast, true);
+        } else if (CmsCatalogTag.CatalogTagLevel.isSelf(level)) {
+            q.eq(CmsColumnDO::getId, catalog.getId());
+        }
+
+        q.orderByAsc(CmsColumnDO::getId);
+        if(limit != null){
+            q.last("limit " + limit);
+        }
+
+        List<CmsColumnDO> list = null;
+        if (Boolean.TRUE.equals(isTopic)) {
+            //TODO 专题暂未实现
+            //list = this.topicService.getPageByQuery(pageParam, q);
+        } else {
+            list = cmsColumnMapper.selectList(q);
+        }
+
+        return list;
+    }
+
+    @Override
+    public List<AppCmsColumnTreeRespVO> getCmsCatalogTreeByApp(AppCmsCatalogListReqVO reqVO) {
+        CmsColumnListReqVO req = new CmsColumnListReqVO();
+        req.setSiteId(reqVO.getSiteId());
+        req.setVisibleFlag(YesOrNo.YES);
+        req.setTagIgnore(YesOrNo.NO);
+
+        List<CmsColumnDO> list = getColumnManagerList(req);
+        List<CmsColumnDO> buildTree = buildTree4App(list);
+        List<CmsColumnDO> dos = buildTree.stream().filter(c -> c.getParentId() == 0L).toList();
+
+        return BeanUtils.toBean(dos, AppCmsColumnTreeRespVO.class);
+    }
+
+    private List<CmsColumnDO>  buildTree4App(List<CmsColumnDO> list) {
+
+        List<CmsColumnDO> returnList = new ArrayList<CmsColumnDO>();
+        List<Long> tempList = new ArrayList<Long>();
+        for (CmsColumnDO column : list) {
+            tempList.add(column.getId());
+        }
+        for (CmsColumnDO column : list) {
+            // 如果是顶级节点, 遍历该父节点的所有子节点
+            boolean contains = tempList.contains(column.getParentId());
+            if (!contains) {
+                recursionFn(list, column);
+                returnList.add(column);
+            }
+        }
+        if (returnList.isEmpty()) {
+            returnList = list;
+        }
+
+
+
+        return returnList;
+    }
+
+    /**
+     * 递归列表
+     */
+    private void recursionFn(List<CmsColumnDO> list, CmsColumnDO t) {
+        // 得到子节点列表
+        List<CmsColumnDO> childList = getChildList(list, t);
+        t.setChildren(childList);
+        for (CmsColumnDO tChild : childList) {
+            if (hasChild(list, tChild)) {
+                recursionFn(list, tChild);
+            }
+        }
+    }
+
+    /**
+     * 得到子节点列表
+     */
+    private List<CmsColumnDO> getChildList(List<CmsColumnDO> list, CmsColumnDO t) {
+        List<CmsColumnDO> tlist = new ArrayList<>();
+        for (CmsColumnDO n : list) {
+            if (n.getParentId().longValue() == t.getId().longValue()) {
+                tlist.add(n);
+            }
+        }
+        return tlist;
+    }
+
+    /**
+     * 判断是否有子节点
+     */
+    private boolean hasChild(List<CmsColumnDO> list, CmsColumnDO t) {
+        return !getChildList(list, t).isEmpty();
+    }
+
+
     /**
      * 获得自身的代理对象，解决 AOP 生效问题
      *
@@ -1260,7 +1422,6 @@ public class CmsColumnServiceImpl implements CmsColumnService {
             }
         }
     }
-
 
 
 }

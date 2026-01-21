@@ -1,15 +1,15 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.column;
 
-import java.util.*;
-
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnListReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import org.apache.ibatis.annotations.Mapper;
-import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * @author 好游-叶福东
@@ -31,6 +31,7 @@ public interface CmsColumnMapper extends BaseMapperX<CmsColumnDO> {
                 .eqIfPresent(CmsColumnDO::getIsOpenComment, reqVO.getIsOpenComment())
                 .eqIfPresent(CmsColumnDO::getIsOpenContribute, reqVO.getIsOpenContribute())
                 .eqIfPresent(CmsColumnDO::getVisibleFlag , reqVO.getVisibleFlag())
+                .eqIfPresent(CmsColumnDO::getTagIgnore , reqVO.getTagIgnore())
                 .betweenIfPresent(CmsColumnDO::getCreateTime, reqVO.getCreateTime())
                 .orderByAsc(CmsColumnDO::getMyOrder));
 

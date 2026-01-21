@@ -1,20 +1,24 @@
 package cn.iocoder.yudao.module.cms.controller.app.content;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ArrayUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.vo.AppCmsArticleRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.content.vo.AppCmsContentReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.vo.AppCmsContentRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
+import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
-import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
@@ -31,13 +35,13 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -52,8 +56,6 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @RequiredArgsConstructor
 public class AppCmsContentController {
 
-    private final CmsColumnService catalogService;
-
     private final CmsContentService contentService;
 
     private final CmsTagWordService tagService;
@@ -65,57 +67,53 @@ public class AppCmsContentController {
     @GetMapping("/get")
     @Operation(summary = "获得指定条件的内容")
     @PermitAll
-    @Parameters({
-            @Parameter(name = "condition", description = "扩展Sql语句", required = false),
-            @Parameter(name = "catalogId", description = "栏目ID", required = true),
-            @Parameter(name = "contentType", description = "内容类型", required = false),
-            @Parameter(name = "sort", description = "排序方式", required = false),
-            @Parameter(name = "hasAttr", description = "包含内容属性", required = false),
-            @Parameter(name = "noAttr", description = "不包含内容属性", required = false),
-            @Parameter(name = "tags", description = "标签", required = false),
-    })
-    public CommonResult<ContentVO> getContent(@RequestParam("catalogId") Long catalogId,
-                                                     @RequestParam(value = "tableName", required = false) String condition,
-                                                     @RequestParam(value = "contentType", required = false) String contentType,
-                                                     @RequestParam(value = "sort", required = false) String sort,
-                                                     @RequestParam(value = "hasAttr", required = false) String hasAttr,
-                                                     @RequestParam(value = "noAttr", required = false) String noAttr,
-                                                     @RequestParam(value = "tags", required = false) String tags) {
+    public CommonResult<ContentVO> getContent(@Valid AppCmsContentReqVO reqVO) {
 
         MPJLambdaWrapper<CmsContentDO> q= new MPJLambdaWrapper<CmsContentDO>()
                 .select(CmsContentDO::getId);
 
-        buildQuery(catalogId, condition, contentType, sort, hasAttr, noAttr, tags, q);
+        buildQuery(reqVO, q);
         CmsContentDO content = contentService.getContentByQuery(q);
         if(content == null) return success(null);
         Long contentId = content.getId();
 
-        IContentType ct = ContentCoreUtils.getContentType(contentType);
+        IContentType ct = ContentCoreUtils.getContentType(reqVO.getContentType());
         // 获取初始化数据
-        ContentVO vo = ct.initEditor(catalogId, contentId);
+        ContentVO vo = ct.initEditor(reqVO.getCatalogId(), contentId);
         return success(vo);
     }
 
-    private void buildQuery(Long catalogId, String condition, String contentType, String sort, String hasAttr, String noAttr, String tags, MPJLambdaWrapper<CmsContentDO> q) {
-        q.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId);
-        q.eq(CmsContentAssignDO::getCategoryId, catalogId);
-        if (StringUtils.isNotEmpty(contentType)) {
-            q.eq(CmsContentDO::getContentType, contentType);
+    private void buildQuery(AppCmsContentReqVO reqVO,  MPJLambdaWrapper<CmsContentDO> q) {
+        q.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                .select(CmsContentAssignDO::getCategoryId, CmsContentAssignDO::getCategoryName);
+        if(IdUtils.validate(reqVO.getCatalogId())){
+            q.eq(CmsContentAssignDO::getCategoryId, reqVO.getCatalogId());
         }
-        if (StringUtils.isNotEmpty(hasAttr)) {
-            int attrTotal = ContentAttribute.convertInt(hasAttr.split(","));
+
+        if(CollUtil.isNotEmpty(reqVO.getCatalogIds())){
+            q.in(CmsContentAssignDO::getCategoryId, reqVO.getCatalogIds());
+        }
+
+        if (StringUtils.isNotEmpty(reqVO.getContentType())) {
+            q.eq(CmsContentDO::getSiteId, reqVO.getSiteId());
+            q.eq(CmsContentDO::getContentType, reqVO.getContentType());
+            q.eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED);
+        }
+        if (ArrayUtil.isNotEmpty(reqVO.getHasAttr())) {
+            String[] array = reqVO.getHasAttr().toArray(new String[0]);
+            int attrTotal = ContentAttribute.convertInt(array);
             q.apply(attrTotal > 0, "attributes&{0}={1}", attrTotal, attrTotal);
         }
-        if (StringUtils.isNotEmpty(noAttr)) {
-            String[] contentAttrs = noAttr.split(",");
+        if (ArrayUtil.isNotEmpty(reqVO.getNoAttr())) {
+            String[] contentAttrs = reqVO.getNoAttr().toArray(new String[0]);
             int attrTotal = ContentAttribute.convertInt(contentAttrs);
             for (String attr : contentAttrs) {
                 int bit = ContentAttribute.bit(attr);
                 q.apply(bit > 0, "attributes&{0}<>{1}", attrTotal, bit);
             }
         }
-        if (StringUtils.isNotEmpty(tags)) {
-            List<String> tagList = Arrays.stream(tags.split(","))
+        if (ArrayUtil.isNotEmpty(reqVO.getTags())) {
+            List<String> tagList = reqVO.getTags().stream()
                     .map(String::trim)
                     .filter(StringUtils::isNotEmpty)
                     .distinct()
@@ -132,13 +130,17 @@ public class AppCmsContentController {
                 }
             }
         }
-        q.apply(SafeConditionParser.isSafe(condition), condition);
-        if (CmsContentTag.SortTagAttr.isRecent(sort)) {
+        q.apply(SafeConditionParser.isSafe(reqVO.getCondition()), reqVO.getCondition());
+        if (CmsContentTag.SortTagAttr.isRecent(reqVO.getSort())) {
             q.orderByDesc(CmsContentDO::getPublishDate);
-        } else if(CmsContentTag.SortTagAttr.isViews(sort)) {
+        } else if(CmsContentTag.SortTagAttr.isViews(reqVO.getSort())) {
             q.orderByDesc(CmsContentDO::getViewCount);
         } else {
             q.orderByDesc(CmsContentDO::getSortFlag);
+        }
+
+        if(reqVO.getLimit() != null){
+            q.last("limit " + reqVO.getLimit());
         }
     }
 
@@ -146,30 +148,18 @@ public class AppCmsContentController {
     @GetMapping("/list")
     @Operation(summary = "获得指定条件的内容列表")
     @PermitAll
-    @Parameters({
-            @Parameter(name = "condition", description = "扩展Sql语句", required = false),
-            @Parameter(name = "catalogId", description = "栏目ID", required = true),
-            @Parameter(name = "contentType", description = "内容类型", required = false),
-            @Parameter(name = "sort", description = "排序方式", required = false),
-            @Parameter(name = "hasAttr", description = "包含内容属性", required = false),
-            @Parameter(name = "noAttr", description = "不包含内容属性", required = false),
-            @Parameter(name = "tags", description = "标签", required = false),
-    })
-    public CommonResult<List<AppCmsContentRespVO>> getContentList(@RequestParam("catalogId") Long catalogId,
-                                                                  @RequestParam(value = "tableName", required = false) String condition,
-                                                                  @RequestParam(value = "contentType", required = false) String contentType,
-                                                                  @RequestParam(value = "sort", required = false) String sort,
-                                                                  @RequestParam(value = "hasAttr", required = false) String hasAttr,
-                                                                  @RequestParam(value = "noAttr", required = false) String noAttr,
-                                                                  @RequestParam(value = "tags", required = false) String tags) {
-
+    public CommonResult<List<AppCmsContentRespVO>> getContentList(@Valid AppCmsContentReqVO reqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        reqVO.setSiteId(siteId);
         MPJLambdaWrapper<CmsContentDO> q= new MPJLambdaWrapper<CmsContentDO>()
                 .select(CmsContentDO::getId,
                         CmsContentDO::getTitle,
-                        CmsContentDO::getPublishDate);
+                        CmsContentDO::getPublishDate
+                        );
 
-        buildQuery(catalogId, condition, contentType, sort, hasAttr, noAttr, tags, q);
+        buildQuery(reqVO, q);
         List<CmsContentDO> list = contentService.getContentListByQuery(q);
+
 
         return success(BeanUtils.toBean(list, AppCmsContentRespVO.class));
     }

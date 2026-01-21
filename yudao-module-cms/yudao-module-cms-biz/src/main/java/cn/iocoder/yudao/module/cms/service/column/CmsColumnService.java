@@ -5,6 +5,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.SiteDefaultTemplateDTO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsCatalogListReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsColumnTreeRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
@@ -225,4 +227,9 @@ public interface CmsColumnService {
     void test();
 
 
+    List<CmsColumnDO> resolveCatalogList(long siteId, CmsColumnDO catalog, String level);
+
+    List<CmsColumnDO> getCmsCatalogListByApp(@Valid AppCmsCatalogListReqVO reqVO);
+
+    List<AppCmsColumnTreeRespVO> getCmsCatalogTreeByApp(@Valid AppCmsCatalogListReqVO reqVO);
 }

@@ -1,15 +1,17 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.column;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_ListTemplate;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -240,6 +242,11 @@ public class CmsColumnDO extends BaseDO {
      */
     @TableField(exist = false)
     private Boolean disabled;
+
+    /** 子栏目 */
+    @TableField(exist = false)
+    private List<CmsColumnDO> children = new ArrayList<CmsColumnDO>();
+
 
 
     public Map<String, String> getConfigProps() {

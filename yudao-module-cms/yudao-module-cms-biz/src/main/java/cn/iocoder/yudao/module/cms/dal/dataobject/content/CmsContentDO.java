@@ -61,7 +61,8 @@ public class CmsContentDO extends BaseNoDelDO implements IBackupable<BCmsContent
     @TableField(exist = false)
     private Long categoryId;
 
-    //private Long catalogId;
+    @TableField(exist = false)
+    private String categoryName;
 
 
     /**
