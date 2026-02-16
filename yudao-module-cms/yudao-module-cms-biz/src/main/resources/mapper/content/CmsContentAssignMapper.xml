@@ -195,5 +195,21 @@
         WHERE qa.subject_id = #{subjectId}
         GROUP BY q.type
     </select>
+    <select id="selectSimpleQuestuons"
+            resultType="cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppSimpleQuestionRespVO">
+        SELECT q.id, c.title, q.type,q.content_id, iea.category_id, iea.category_name
+        FROM cms_models_question q
+        INNER JOIN cms_content c on c.id = q.content_id
+        INNER JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+        <choose>
+            <when test="type == 1">
+                ORDER BY q.type ASC
+            </when>
+            <otherwise>
+                ORDER BY q.id ASC
+            </otherwise>
+        </choose>
+        LIMIT #{limit}
+    </select>
 
 </mapper>

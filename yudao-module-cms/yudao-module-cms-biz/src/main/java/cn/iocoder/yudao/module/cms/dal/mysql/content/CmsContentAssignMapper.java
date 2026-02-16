@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.dal.mysql.content;
 
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppSimpleQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import org.apache.ibatis.annotations.*;
 
@@ -42,4 +43,7 @@ public interface CmsContentAssignMapper extends BaseMapperX<CmsContentAssignDO> 
     Long selectTotalQuestionContentIds(@Param("reqVO") AppCmsQuestionReqVO reqVO);
 
     List<Integer> getQuestionType(@Param("subjectId") Long subjectId);
+
+    List<AppSimpleQuestionRespVO> selectSimpleQuestuons(@Param("limit") Integer limit, @Param("type") Integer type);
+
 }

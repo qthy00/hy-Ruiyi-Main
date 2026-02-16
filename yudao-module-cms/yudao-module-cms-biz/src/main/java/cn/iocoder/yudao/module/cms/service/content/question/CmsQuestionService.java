@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassification
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.*;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppSimpleQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import jakarta.validation.Valid;
@@ -63,4 +64,6 @@ public interface CmsQuestionService extends HasDAO<CmsQuestionDAO> {
     CmsQuestionDO getQuestionForAI(CmsQuestionAIReqVO reqVO);
 
     void saveQuestionByAI(CmsQuestionAISaveReqVO reqVO, Long currentSite);
+
+    List<AppSimpleQuestionRespVO> getSimpleQuestionsInfo(Integer type, Integer limit, Long siteId);
 }

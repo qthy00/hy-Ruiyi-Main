@@ -13,6 +13,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuest
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectWithChapterVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.*;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppSimpleQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dao.BCmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
@@ -24,6 +25,7 @@ import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
+import cn.iocoder.yudao.module.cms.fixed.dict.QuestionType;
 import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.impl.QuestionContent;
@@ -426,6 +428,28 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         if(CollUtil.isEmpty(reqVO.getQuestions()) && CollUtil.isEmpty(classifications)){
             throw exception(PARAMS_NOT_EXISTS, "classifications或questions");
         }
+    }
+
+    @Override
+    public List<AppSimpleQuestionRespVO> getSimpleQuestionsInfo(Integer type, Integer limit, Long siteId) {
+        if (type == null) {
+            type = 1;
+        }
+
+        if(limit == null){
+            limit = 15;
+        }
+
+        List<AppSimpleQuestionRespVO> resp = cmsContentAssignMapper.selectSimpleQuestuons(limit, type);
+
+        for (AppSimpleQuestionRespVO respVO : resp) {
+            String label = QuestionType.getLabel(respVO.getType());
+            if (label != null) {
+                respVO.setTypeName(label);
+            }
+        }
+
+        return resp;
     }
 
     private void updateExistingQuestions(CmsQuestionAISaveReqVO reqVO,
