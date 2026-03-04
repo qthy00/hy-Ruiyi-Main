@@ -12,6 +12,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.vo.AppCmsArticleRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.vo.AppCmsContentReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.content.vo.AppCmsContentRespVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
@@ -19,6 +20,7 @@ import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
@@ -56,6 +58,8 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @RequiredArgsConstructor
 public class AppCmsContentController {
 
+    private final CmsColumnService catalogService;
+
     private final CmsContentService contentService;
 
     private final CmsTagWordService tagService;
@@ -68,6 +72,11 @@ public class AppCmsContentController {
     @Operation(summary = "获得指定条件的内容")
     @PermitAll
     public CommonResult<ContentVO> getContent(@Valid AppCmsContentReqVO reqVO) {
+
+        if(!IdUtils.validate(reqVO.getSiteId()) && IdUtils.validate(reqVO.getCatalogId())){
+            CmsColumnDO catalog = catalogService.getCatalog(reqVO.getCatalogId());
+            reqVO.setSiteId(catalog.getSiteId());
+        }
 
         MPJLambdaWrapper<CmsContentDO> q= new MPJLambdaWrapper<CmsContentDO>()
                 .select(CmsContentDO::getId);
