@@ -84,6 +84,8 @@ public class AppCmsColumnController {
     }
 
 
+
+
     @GetMapping("/spu-page")
     @Operation(summary = "获得栏目下商品 SPU 分页")
     public CommonResult<PageResult<AppCmsSpuRespVO>> getSpuPage(@Valid CmsCateSpuReqVO pageReqVO) {

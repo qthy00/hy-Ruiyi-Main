@@ -295,21 +295,16 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
     }
     @Override
     public List<CmsSubjectDO> getSubjectsByCateId(Long categoryId) {
+        if (categoryId == null) {
+            return Collections.emptyList();
+        }
         List<CmsSubjectDO> list = cmsSubjectMapper.selectList(
                 new LambdaQueryWrapperX<CmsSubjectDO>()
-                        .like(CmsSubjectDO::getCategoryIds, categoryId.toString())
+                        // FIND_IN_SET(要匹配的ID, 逗号分隔的字符串字段)：返回匹配位置，0则不匹配
+                        .apply("FIND_IN_SET({0}, category_ids)", categoryId.toString())
                         .orderByAsc(CmsSubjectDO::getMyOrder)
         );
-        if(CollUtil.isEmpty(list)) return List.of();
-
-        List<CmsSubjectDO> toList = new ArrayList<>();
-        for (CmsSubjectDO subject : list) {
-            List<Long> ids = subject.getCategoryIds();
-            if (ids != null && ids.contains(categoryId)) {
-                toList.add(subject);
-            }
-        }
-        return toList;
+        return CollUtil.isEmpty(list) ? Collections.emptyList() : list;
     }
 
     public List<CmsSubjectDO> getSubjectsByCateIds(Set<Long> categoryIds) {
@@ -321,7 +316,7 @@ public class CmsSubjectServiceImpl implements CmsSubjectService {
                         .and(wrapper -> {
                             for (Long categoryId : categoryIds) {
                                 wrapper.or()
-                                        .like(CmsSubjectDO::getCategoryIds, categoryId.toString());
+                                        .apply("FIND_IN_SET({0}, category_ids)", categoryId.toString());
                             }
                         })
                         .orderByAsc(CmsSubjectDO::getMyOrder)

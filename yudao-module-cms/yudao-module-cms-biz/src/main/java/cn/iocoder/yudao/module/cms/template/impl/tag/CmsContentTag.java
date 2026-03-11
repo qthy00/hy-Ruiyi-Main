@@ -222,7 +222,8 @@ public class CmsContentTag extends AbstractListTag {
                 if(CollUtil.isNotEmpty(tagIds)){
                     q.and(wrapper -> {
                         for (Long tagId : tagIds) {
-                            wrapper.or().like(CmsContentDO::getTags, tagId.toString());
+                            wrapper.or().apply("FIND_IN_SET({0}, tags)", tagId.toString());
+//                            wrapper.or().like(CmsContentDO::getTags, tagId.toString());
                         }
                     });
                 }

@@ -47,10 +47,10 @@ public interface CmsSubjectService {
     CmsSubjectDO getSubjects(Long id);
 
     /**
-     * 获得科目分页
+     * 根据栏目ID获得科目列表
      *
-     * @param reqVO 分页查询
-     * @return 科目分页
+     * @param reqVO 查询
+     * @return 科目列表
      */
     List<CmsSubjectRespVO> getSubjectListByCateId(CmsSubjectReqVO reqVO);
 

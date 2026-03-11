@@ -3,13 +3,18 @@ package cn.iocoder.yudao.module.cms.controller.app.qBank;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.TagExamInfoVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsCatalogListReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsColumnTreeRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppExamDetailRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppQBankExamReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppSimpleQuestionRespVO;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.content.question.CmsQuestionService;
 import cn.iocoder.yudao.module.cms.service.qBank.CmsQBankService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,9 +40,21 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 @RequiredArgsConstructor
 public class AppQBankController {
 
+    private final CmsColumnService cmsColumnService;
+
     private final CmsQBankService qBankService;
 
     private final CmsQuestionService questionService;
+
+    @GetMapping("/exam-detail")
+    @Operation(summary = "获取首页考试详情数据")
+    @Parameter(name = "catalogId", description = "栏目ID")
+    @PermitAll
+    public CommonResult<AppExamDetailRespVO> getHomeExamInfo(@RequestParam(value = "catalogId") Long catalogId) {
+        Long siteId = ServletUtils.getCurrentSite();
+        AppExamDetailRespVO result = qBankService.getExamDetail(catalogId, siteId);
+        return success(result);
+    }
 
     @GetMapping("/exam-info")
     @Operation(summary = "获得考试信息")
