@@ -105,17 +105,34 @@ public class CmsQBankServiceImpl implements CmsQBankService {
         if (catalog == null) {
             return respVO;
         }
-
         respVO.setId(catalog.getId());
         respVO.setName(catalog.getName());
         // 设置栏目封面（如果有logo字段则使用，否则为空）
         respVO.setImage(catalog.getLogo());
 
-        // 2. 获取该栏目下的所有科目
+        List<Long> catalogIds = new ArrayList<>();
+        if(Boolean.FALSE.equals(catalog.getIsLast())){
+            List<CmsColumnDO> children = catalogService.getChildrenCatalogs(catalog, true);
+            if(CollUtil.isEmpty(children)){
+                return respVO;
+            }
+            catalogIds = children.stream()
+                    .map(CmsColumnDO::getId)
+                    .filter(Objects::nonNull)
+                    .toList();
+        }
+        //  处理catalogIds为空的情况（无数据直接返回）
+        if (CollUtil.isEmpty(catalogIds)) {
+            return respVO;
+        }
+        // 2. 获取子栏目下的所有科目
         List<CmsSubjectDO> subjects = subjectMapper.selectList(new LambdaQueryWrapper<CmsSubjectDO>()
                 .eq(CmsSubjectDO::getSiteId, siteId)
-                .apply("FIND_IN_SET({0}, category_ids)", catalogId.toString())
-                .orderByAsc(CmsSubjectDO::getMyOrder));
+                // 核心优化：多ID匹配FIND_IN_SET，拼接所有子栏目ID
+                .apply("FIND_IN_SET(category_ids, {0})", String.join(",", catalogIds.stream().map(String::valueOf).toList()))
+                .orderByAsc(CmsSubjectDO::getMyOrder)
+                // SQL层面去重（优先推荐，性能比内存去重好）
+                .groupBy(CmsSubjectDO::getId));
 
         // 3. 构造科目列表
         List<AppExamDetailRespVO.Subject> subjectList = subjects.stream()
@@ -133,15 +150,15 @@ public class CmsQBankServiceImpl implements CmsQBankService {
         Integer daysLeft = calculateDaysLeft(subjects);
         respVO.setDaysLeft(daysLeft);
 
-//         5. 组装资讯列表（从栏目信息或扩展配置中获取，这里使用模拟数据逻辑）
+        // 5. 组装资讯列表（从栏目信息或扩展配置中获取，这里使用模拟数据逻辑）
         List<AppExamDetailRespVO.NewsItem> newsList = buildNewsList(catalog);
         respVO.setNews(newsList);
-//
-//        // 6. 组装资料列表
-//        List<AppExamDetailRespVO.Material> materialList = buildMaterialList(catalog);
-//        respVO.setMaterials(materialList);
-//
-//        // 7. 组装报名信息、考试信息、成绩查询信息
+
+        // 6. 组装资料列表
+        List<AppExamDetailRespVO.Material> materialList = buildMaterialList(catalog);
+        respVO.setMaterials(materialList);
+
+        // 7. 组装报名信息、考试信息、成绩查询信息
 //        respVO.setRegistrationItems(buildRegistrationItems(subjects));
 //        respVO.setExamItems(buildExamItems(subjects));
 //        respVO.setScoreItems(buildScoreItems(subjects));

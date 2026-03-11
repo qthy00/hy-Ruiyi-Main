@@ -232,4 +232,13 @@ public interface CmsColumnService {
     List<CmsColumnDO> getCmsCatalogListByApp(@Valid AppCmsCatalogListReqVO reqVO);
 
     List<AppCmsColumnTreeRespVO> getCmsCatalogTreeByApp(@Valid AppCmsCatalogListReqVO reqVO);
+
+    /**
+     * 获取子栏目列表
+     *
+     * @param catalog 栏目
+     * @param isLast    是否只获取最后一级
+     * @return 子栏目列表
+     */
+    List<CmsColumnDO> getChildrenCatalogs(CmsColumnDO catalog, Boolean isLast);
 }

@@ -1334,6 +1334,21 @@ public class CmsColumnServiceImpl implements CmsColumnService {
         return BeanUtils.toBean(dos, AppCmsColumnTreeRespVO.class);
     }
 
+    @Override
+    public List<CmsColumnDO> getChildrenCatalogs(CmsColumnDO catalog, Boolean isLast) {
+        if(catalog == null) return Collections.emptyList();
+        LambdaQueryWrapper<CmsColumnDO> q = new LambdaQueryWrapper<CmsColumnDO>()
+                .eq(CmsColumnDO::getVisibleFlag, YesOrNo.YES);
+        if(isLast){
+            q.likeRight(CmsColumnDO::getParentList, catalog.getParentList());
+            q.eq(CmsColumnDO::getIsLast, true);
+        }else {
+            q.eq(CmsColumnDO::getParentId, catalog.getId());
+        }
+
+        return cmsColumnMapper.selectList(q);
+    }
+
     private List<CmsColumnDO>  buildTree4App(List<CmsColumnDO> list) {
 
         List<CmsColumnDO> returnList = new ArrayList<CmsColumnDO>();
