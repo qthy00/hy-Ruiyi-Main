@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.annotation.security.PermitAll;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,6 +43,7 @@ public class AppCmsSubjectController {
     @GetMapping("/list")
     @Operation(summary = "获得指定栏目下的科目列表")
     @Parameter(name = "id", description = "栏目编号", required = true)
+    @PermitAll
     public CommonResult<List<AppCmsSubjectRespVO>> getCmsSubjectListByColumnId(@RequestParam("id")Long id) {
         List<CmsSubjectDO> list = cmsSubjectService.getSubjectsByCateId(id);
         return success(BeanUtils.toBean(list, AppCmsSubjectRespVO.class));

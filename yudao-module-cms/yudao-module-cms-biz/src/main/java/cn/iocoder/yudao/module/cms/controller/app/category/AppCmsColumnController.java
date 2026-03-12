@@ -19,6 +19,7 @@ import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.annotation.security.PermitAll;
@@ -26,6 +27,7 @@ import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -83,6 +85,16 @@ public class AppCmsColumnController {
         return success(list);
     }
 
+
+    @GetMapping("/get")
+    @Operation(summary = "查询栏目详情数据")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PermitAll
+    public CommonResult<AppCmsColumnRespVO> getColumnManager(@RequestParam("id") Long id) {
+        CmsColumnDO catalog = cmsColumnService.getCatalog(id);
+        AppCmsColumnRespVO respVO = BeanUtils.toBean(catalog, AppCmsColumnRespVO.class);
+        return success(respVO);
+    }
 
 
 
