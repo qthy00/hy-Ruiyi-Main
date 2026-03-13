@@ -19,6 +19,7 @@ public enum SwapOrderTypeEnum implements ArrayValuable<Integer> {
     TOOLS(0, "工具订单"),
     ACTIVATION(1, "激活码订单"),
     ACTIVATION_DEPOSIT(2, "激活码押金订单"),
+    QUESTION_BANK(3, "题库订单"),
     ;
 
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(SwapOrderTypeEnum::getType).toArray(Integer[]::new);
@@ -47,6 +48,10 @@ public enum SwapOrderTypeEnum implements ArrayValuable<Integer> {
 
     public static boolean isActivationDeposit(Integer type) {
         return ObjectUtil.equal(type, ACTIVATION_DEPOSIT.getType());
+    }
+
+    public static boolean isQuestionBank(Integer type) {
+        return ObjectUtil.equal(type, QUESTION_BANK.getType());
     }
 
 

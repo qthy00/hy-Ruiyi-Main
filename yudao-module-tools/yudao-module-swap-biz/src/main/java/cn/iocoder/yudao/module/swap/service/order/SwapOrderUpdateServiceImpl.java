@@ -202,6 +202,14 @@ public class SwapOrderUpdateServiceImpl implements SwapOrderUpdateService{
                     order.getSiteId(),
                     order.getQuantity());
         }
+
+        // 题库订单 - 支付成功后更新用户题库权限
+        if (SwapOrderTypeEnum.isQuestionBank(order.getType())) {
+            // itemId就是题库套餐ID，quantity表示购买数量（或有效期天数）
+            memberToolAccessApi.updateToolAccess(order.getItemId(), order.getUserId(),
+                    order.getSiteId(),
+                    order.getQuantity() != null && order.getQuantity() > 0 ? order.getQuantity() : 1);
+        }
         // 5. 记录订单日志
         SwapOrderLogUtils.setOrderInfo(order.getId(), order.getStatus(), SwapOrderStatusEnum.COMPLETED.getStatus());
         SwapOrderLogUtils.setUserInfo(order.getUserId(), UserTypeEnum.MEMBER.getValue());

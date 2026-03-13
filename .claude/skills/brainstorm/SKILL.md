@@ -1,5 +1,5 @@
 ---
-name: brainstorm 
+name: brainstorm
 description: |
   当需要探索方案、头脑风暴、创意思维时自动使用此 Skill。
 
@@ -22,34 +22,61 @@ description: |
 
 ### 后端技术边界
 
-| 层面      | 已有能力                | 不在范围内                         |
-|:--------|:--------------------|:------------------------------|
-| **框架**  | SpringBoot 3.5.8    | Spring Cloud 微服务              |
-| **ORM** | MyBatis-Plus 3.5.14 | JPA/Hibernate                 |
-| **缓存**  | Redis + Redisson    | Memcached                     |
-| **消息**  | RabbitMQ            | Kafka、RocketMQ、 Redis Streams |
-| **定时**  | @Scheduled、 Quartz  | SnailJob、 XXL-Job             |
-| **认证**  | Sa-Token 1.44.0     | Spring Security               |
-| **AI**  | LangChain4j 0.35.0  | 其他AI框架                        |
+| 层面      | 技术                          | 说明                        |
+|:---------|:----------------------------|:--------------------------|
+| **框架**  | Spring Boot 3.5.3           | 单体应用，非Spring Cloud      |
+| **ORM**  | MyBatis Plus 3.5.12         | 不使用JPA/Hibernate         |
+| **缓存**  | Redis + Redisson 3.49.0     | 分布式锁、缓存                |
+| **消息**  | RabbitMQ / RocketMQ 2.3.3   | 消息队列                    |
+| **定时**  | Quartz 2.3.2                | 定时任务调度                  |
+| **认证**  | Spring Security 6.3.1       | JWT令牌                    |
+| **工作流** | Flowable 7.0.1             | 流程引擎                    |
+| **AI**   | 集成多种AI服务（文心一言/通义千问/DeepSeek）| 大模型集成 |
 
 ### 前端技术边界
 
-| 端      | 框架         | UI组件                | 状态管理 |
-|:--------|:-----------|:--------------------|:--------|
-| **PC端**  | Vue 3.5.13 | Element Plus 2.2.17 | Pinia   |
-| **移动端** | Uniapp + Vue 3.5.13   | WD UI （wd-* 组件）     | Pinia    |
+| 端      | 框架              | UI组件           | 状态管理 | 开发规范        |
+|:--------|:-----------------|:----------------|:--------|:--------------|
+| **PC端**  | Vue 3 + TypeScript | Element Plus    | Pinia   | Composition API |
+| **移动端** | UniApp + Vue 3    | WD UI / uView   | Pinia   | Vue 3 语法      |
 
-### 可扩展的 35 个Common 模块
+### 项目模块结构
 
 ```
-核心：core, web, security, log
-数据：mybatis, redis, json, encrrypt, excel, sensitive, oss, serialmap
-认证：satoken, tenant, social
-通信：mail, sms, websocket, sse, message, http
-业务：job, rocketmq, rabbitmq, mqtt, idempotent, ratelimiter
-微信：miniapp, mp, pay, pay-core, pay-wechat, pay-alipay, pay-balance, pay-union
-其他：doc, openapi, langchain4j, media, test
+yudao-project/
+├── yudao-dependencies/         # BOM依赖管理
+├── yudao-framework/            # 框架扩展模块
+│   ├── yudao-spring-boot-starter-web/
+│   ├── yudao-spring-boot-starter-security/
+│   ├── yudao-spring-boot-starter-mybatis/
+│   ├── yudao-spring-boot-starter-redis/
+│   └── yudao-common/          # 公共工具类
+├── yudao-server/              # 服务启动入口
+├── yudao-module-system/       # 系统管理（必选）
+├── yudao-module-infra/        # 基础设施（必选）
+├── yudao-module-cms/          # CMS内容管理
+│   ├── yudao-module-cms-api/
+│   ├── yudao-module-cms-biz/
+│   ├── yudao-module-cms-member/
+│   └── yudao-module-cms-search-biz/
+├── yudao-module-member/       # 会员中心
+├── yudao-module-bpm/          # 工作流
+├── yudao-module-pay/          # 支付
+├── yudao-module-mall/         # 商城
+└── yudao-module-ai/           # AI大模型
 ```
+
+### 可复用的框架能力
+
+| 能力         | 位置                          | 用途                |
+|:-----------:|:-----------------------------|:------------------|
+| 多租户       | TenantBaseDO + 拦截器          | 数据隔离            |
+| 数据权限     | @DataPermission 注解          | 行级数据控制         |
+| 文件存储     | FileClient 接口 + 多实现       | 本地/S3/FTP/数据库   |
+| 代码生成器   | /infra/codegen/**             | 快速生成CRUD        |
+| API日志     | @ApiAccessLog                 | 访问记录            |
+| 操作日志     | @OperateLog                   | 业务操作记录         |
+| 接口限流     | @RateLimiter                  | 防刷                |
 
 ## 思维模式
 
@@ -57,48 +84,52 @@ description: |
 
 1. **不评判**：先不考虑可行性，尽可能多地列出想法
 2. **联想**：从一个想法延伸到相关想法
-3. **模块复用**：能否用现有的 35 个 common 模块解决？
-4. **跨界借鉴**：其他系统怎么做的？
-5. **反向思考**：如果要让问题更糟，会怎么做？反过来就是解决方案
+3. **模块复用**：能否用现有的 yudao-module-xxx 模块解决？
+4. **复用框架能力**：多租户、数据权限、代码生成器、文件存储等
+5. **跨界借鉴**：其他CMS/商城/系统怎么做的？
+6. **反向思考**：如果要让问题更糟，会怎么做？反过来就是解决方案
 
 ### 收敛思维 - 筛选最优方案
 
 1. **复用优先**：能否复用现有模块/代码？
 2. **可行性**：在现有技术栈内能否实现？
-3. **多端一致**：是否需要PC端和移动端同时支持？
-4. **多租户兼容**：是否支持多租户数据隔离？
+3. **多端一致**：PC端(Element Plus)和移动端(UniApp)是否需要同时支持？
+4. **多租户兼容**：是否需要租户数据隔离？（继承TenantBaseDO）
 5. **多数据库**：是否需要兼容 MySQL/Oracle/PostgreSQL/SQL Server？
 6. **成本**：开发时间和复杂度如何？
 7. **风险**：有什么潜在问题？
+8. **前端兼容**：Vue 3 + Element Plus组件是否满足需求？
 
 ---
 
 ## 本项目专属决策维度
 
-### 必须要考虑的 5 个维度
+### 必须要考虑的 6 个维度
 
-| 维度       | 问题                        | 影响范围                            | 
-|:---------|:--------------------------|:--------------------------------|
-| **多租户**  | 数据是否需要租户隔离？               | Entity 继承 TenantEntity、 Sql自动过滤 |
-| **多端**   | PC端、移动端、小程序都需要吗？          | API设计、权限控制                      |
-| **多数据库** | 需要兼容哪些数据库？                | SQL语法、  `likeCast()`            |
-| **模块归属** | 属于base/mall/crm/iot 哪个模块？ | 表前缀、包路径                         |
-| **权限粒度** | 需要什么级别的权限控制？              | 菜单权限、数据权限                       |
+| 维度       | 问题                        | 检查方式                            |
+|:---------|:--------------------------|:----------------------------------|
+| **多租户**  | 数据是否需要租户隔离？               | Entity 继承 TenantBaseDO、SQL自动过滤 |
+| **多端**   | PC端、移动端、小程序都需要吗？          | API设计、权限控制、前端组件选型            |
+| **多数据库** | 需要兼容哪些数据库？                | SQL语法、likeCast()、@TableName注解   |
+| **模块归属** | 属于system/infra/cms/member/bpm哪个模块？ | 表前缀、包路径、依赖关系                |
+| **权限粒度** | 需要什么级别的权限控制？              | 菜单权限、数据权限、API权限              |
+| **前端方案** | 选用什么UI组件和状态管理？            | Element Plus/UniApp组件库            |
 
 ### 方案评估矩阵（本项目版）
 
 ```markdown
-| 方案       | 复用度（25%）        | 多端（20%）       | 多租户（20%）| 多数据库（15%）| 开发量（20%）| 总分（10分）|
-|:---------|:------------------|:---------------|:-----------|:-----------|:------------|:----------|
-| 方案A     | 9                | 8            | 10        |10        | 7           | 8.65       |
-| 方案B     | 6              | 10           | 10         | 8         | 8           | 8.30       |
-| 方案C     | 10              | 6            | 8          | 6        | 9           | 8.00      |
+| 方案       | 复用度（20%）        | 多端（15%）       | 多租户（15%）| 多数据库（10%）| 前端兼容（15%）| 开发量（25%）| 总分（10分）|
+|:---------|:------------------|:---------------|:-----------|:-----------|:------------|:------------|:----------|
+| 方案A     | 9                | 8            | 10        | 10        | 9           | 7           | 8.65       |
+| 方案B     | 6              | 10           | 10         | 8         | 10          | 8           | 8.30       |
+| 方案C     | 10              | 6            | 8          | 6         | 7           | 9           | 8.00      |
 
 评分说明：1-10分，分数越高越好
 - 复用度：能复用多少现有代码/模块
 - 多端：PC端和移动端支持程度
 - 多租户：租户隔离支持程度
 - 多数据库：跨数据库兼容性
+- 前端兼容：Vue 3 + Element Plus/UniApp支持程度
 - 开发量：开发工作量（分数越高=工作量越少）
 ```
 
@@ -119,8 +150,8 @@ description: |
 - **期望结果**：[希望达到的效果]
 
 ### 本项目约束
-- **模块归属**：base / mall / crm / iot / 新模块
-- **多端支持**：PC端 / 移动端 / 小程序 / 都需要
+- **后端模块归属**：system / infra / cms / member / bpm / pay / mall / ai / 新模块
+- **前端方案**：PC端(Element Plus) / 移动端(UniApp) / 都需要
 - **租户**：需要租户隔离 / 不需要（系统级）
 - **数据库**：只支持MySQL / 需要多数据库兼容
 ```
@@ -128,23 +159,28 @@ description: |
 ### 2. 可复用资源盘点
 
 ```markdown
-## 现在资源
+## 可用资源
 
-### 可复用的Common模块
-| 模块     | 是否可用                  | 用途         |
-|:--------|:-----------------------|:----------|
-| ruoyi-common-redis    | 是                       | 缓存、分布式锁     |
-| ...      |                        |    |
+### 后端可复用模块/功能
+| 模块/功能   | 位置                  | 可复用部分        |
+|:-----------|:---------------------|:----------|
+| CMS内容管理 | yudao-module-cms      | 内容CRUD、栏目管理 |
+| 用户管理   | yudao-module-system  | 用户/角色/部门    |
+| 文件管理   | yudao-module-infra   | FileClient多存储 |
+| 代码生成器 | yudao-module-infra   | 生成前后端CRUD   |
+| 工作流     | yudao-module-bpm     | Flowable流程   |
+| 支付       | yudao-module-pay     | 支付宝/微信支付  |
 
-### 可参考的现有功能
-| 功能    | 位置                  | 可复用部分        |
-|:--------|:-----------------------|:----------|
-| 广告管理   | base/Ad                       | 完整CRUD模板    |
-| 平台配置 | base/platform                    | 配置管理模式  |
-| ...      |                        |    |
+### 前端可复用组件/页面
+| 组件/页面 | 位置 | 可复用部分 |
+|:---------|:-----|:----------|
+| 通用表格 | /views/system/xxx | CRUD模板 |
+| 表单弹窗 | /views/components | 增改删模板 |
+| 树形组件 | /views/components/Tree | 树形结构 |
 
 ### 需要新开发的部分
-- [ ] [需要开发的内容]
+- [ ] [后端需要开发的内容]
+- [ ] [前端需要开发的内容]
 ```
 
 ### 3. 方案列举
@@ -154,22 +190,47 @@ description: |
 
 ### 方案A：最大复用（推荐优先考虑）
 - **描述**：基于现有模块组合实现
-- **复用**：[列出复用的模块/代码]
-- **新开发**：[列出必须新鞋的部分]
-- **优点**：开发快、稳定性高
+- **后端复用**：[列出复用的模块]
+- **前端复用**：[复用的组件/页面]
+- **新开发**：[需要新开发的部分]
+- **优点**：开发快、稳定性高、代码统一
 - **缺点**：[可能的限制]
 
 ### 方案B：适度扩展
 - **描述**：在现有基础上扩展新功能
-- **复用**：[列出复用的模块/代码]
-- **新开发**：[列出必须新鞋的部分]
+- **后端复用**：[列出复用的模块]
+- **前端复用**：[复用的组件/页面]
+- **新开发**：[需要新开发的部分]
 - **优点**：平衡复用与定制
 - **缺点**：[可能的限制]
 
 ### 方案C：全新开发
 - **描述**：从零开始实现
-
-
+- **适用场景**：现有模块无法满足需求
+- **风险**：开发周期长、需要维护更多代码
 ```
 
-sequential-thinking MCP
+---
+
+## 前后端联调注意事项
+
+### API设计规范
+- RESTful风格
+- 管理端：`/admin-api/模块名/资源/**`
+- 会员端：`/app-api/模块名/资源/**`
+- 返回统一格式：Result<>(PageResult<>)
+
+### 前端交互模式
+- 表格查询：使用PageParam分页参数
+- 弹窗表单：el-dialog + el-form
+- 树形结构：el-tree
+- 文件上传：infra/file/upload
+- 消息提示：ElMessage / ElMessageBox
+
+### 状态管理
+- 公共状态：Pinia store
+- 用户信息：userStore
+- 权限信息：permissionStore
+
+---
+
