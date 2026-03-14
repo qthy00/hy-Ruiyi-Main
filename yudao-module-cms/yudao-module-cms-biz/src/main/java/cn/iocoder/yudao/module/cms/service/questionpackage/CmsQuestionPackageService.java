@@ -19,6 +19,13 @@ public interface CmsQuestionPackageService {
     Long createQuestionPackage(CmsQuestionPackageSaveReqVO createReqVO);
 
     /**
+     * 批量创建题库套餐
+     *
+     * @param batchSaveReqVO 批量创建信息
+     */
+    Boolean batchCreateQuestionPackage(CmsQuestionPackageBatchSaveReqVO batchSaveReqVO);
+
+    /**
      * 更新题库套餐
      */
     void updateQuestionPackage(CmsQuestionPackageSaveReqVO updateReqVO);

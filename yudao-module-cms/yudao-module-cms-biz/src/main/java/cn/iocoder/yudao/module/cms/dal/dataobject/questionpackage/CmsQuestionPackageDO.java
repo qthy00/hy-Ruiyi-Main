@@ -34,6 +34,10 @@ public class CmsQuestionPackageDO extends TenantBaseDO {
     private String name;
 
     /**
+     * 站点ID
+     */
+    private Long siteId;
+    /**
      * 关联栏目ID（终极栏目，即证书/考试分类）
      */
     private Long columnId;

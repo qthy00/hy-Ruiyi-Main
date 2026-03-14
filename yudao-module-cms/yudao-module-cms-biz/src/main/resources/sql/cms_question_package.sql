@@ -2,6 +2,7 @@
 CREATE TABLE IF NOT EXISTS `cms_question_package` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '套餐ID',
     `name` varchar(100) NOT NULL COMMENT '套餐名称',
+    `site_id` bigint NOT NULL COMMENT '关联站点ID',
     `column_id` bigint NOT NULL COMMENT '关联栏目ID（终极栏目）',
     `price` int NOT NULL DEFAULT 0 COMMENT '套餐价格（单位：分）',
     `original_price` int NOT NULL DEFAULT 0 COMMENT '原价（单位：分）',

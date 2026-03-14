@@ -3,7 +3,11 @@ package cn.iocoder.yudao.module.cms.controller.admin.questionpackage;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.*;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageBatchSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackagePageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.questionpackage.CmsQuestionPackageDO;
 import cn.iocoder.yudao.module.cms.service.questionpackage.CmsQuestionPackageService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,7 +34,16 @@ public class CmsQuestionPackageController {
     @Operation(summary = "创建题库套餐")
     @PreAuthorize("@ss.hasPermission('cms:question-package:create')")
     public CommonResult<Long> createQuestionPackage(@Validated @RequestBody CmsQuestionPackageSaveReqVO createReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        createReqVO.setSiteId(siteId);
         return success(questionPackageService.createQuestionPackage(createReqVO));
+    }
+
+    @PostMapping("/batch-create")
+    @Operation(summary = "批量创建题库套餐")
+    @PreAuthorize("@ss.hasPermission('cms:question-package:create')")
+    public CommonResult<Boolean> batchCreateQuestionPackage(@Validated @RequestBody CmsQuestionPackageBatchSaveReqVO batchSaveReqVO) {
+        return success(questionPackageService.batchCreateQuestionPackage(batchSaveReqVO));
     }
 
     @PutMapping("/update")
@@ -63,6 +76,8 @@ public class CmsQuestionPackageController {
     @Operation(summary = "获取题库套餐分页")
     @PreAuthorize("@ss.hasPermission('cms:question-package:query')")
     public CommonResult<PageResult<CmsQuestionPackageRespVO>> getQuestionPackagePage(@Validated CmsQuestionPackagePageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
         PageResult<CmsQuestionPackageDO> pageResult = questionPackageService.getQuestionPackagePage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsQuestionPackageRespVO.class));
     }

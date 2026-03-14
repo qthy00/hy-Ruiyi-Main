@@ -16,6 +16,9 @@ public class CmsQuestionPackagePageReqVO extends PageParam {
     @Schema(description = "套餐名称", example = "教师资格证")
     private String name;
 
+    @Schema(description = "站点ID", example = "1")
+    private Long siteId;
+
     @Schema(description = "关联栏目ID", example = "100")
     private Long columnId;
 

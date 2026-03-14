@@ -3,8 +3,6 @@ package cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.math.BigDecimal;
-
 @Schema(description = "管理后台 - 题库套餐新增/修改 Request VO")
 @Data
 public class CmsQuestionPackageSaveReqVO {
@@ -14,6 +12,9 @@ public class CmsQuestionPackageSaveReqVO {
 
     @Schema(description = "套餐名称", example = "教师资格证题库-冲刺班")
     private String name;
+
+    @Schema(description = "站点ID", example = "1")
+    private Long siteId;
 
     @Schema(description = "关联栏目ID（终极栏目）", example = "100")
     private Long columnId;
