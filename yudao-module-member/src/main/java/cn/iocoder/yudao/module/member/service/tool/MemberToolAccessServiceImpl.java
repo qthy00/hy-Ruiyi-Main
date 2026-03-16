@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -283,6 +284,19 @@ public class MemberToolAccessServiceImpl implements MemberToolAccessService {
     @Override
     public void clearCache(Long toolId, Long userId) {
         memberToolDAO.delete(userId, toolId);
+    }
+
+    @Override
+    public List<MemberToolAccessRespVO> getUserTools(Long userId, Long siteId) {
+        if (userId == null || siteId == null) {
+            return List.of();
+        }
+        // 查询用户的所有权限记录
+        List<MemberToolAccessDO> accessList = toolAccessMapper.selectListByUserIdAndSiteId(userId, siteId);
+        // 转换为VO列表
+        return accessList.stream()
+                .map(MemberToolAccessRespVO::from)
+                .toList();
     }
 
 }

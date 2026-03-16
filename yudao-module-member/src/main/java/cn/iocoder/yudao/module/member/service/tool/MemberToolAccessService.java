@@ -6,6 +6,8 @@ import cn.iocoder.yudao.module.member.dal.dataobject.tool.MemberToolAccessDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 /**
  * 用户工具访问记录 Service 接口
  *
@@ -58,5 +60,13 @@ public interface MemberToolAccessService {
 
     void clearCache(Long toolId, Long userId);
 
+    /**
+     * 获取用户有权限的所有工具信息
+     *
+     * @param userId 用户ID
+     * @param siteId 站点ID
+     * @return 用户工具访问记录列表
+     */
+    List<MemberToolAccessRespVO> getUserTools(Long userId, Long siteId);
 
 }

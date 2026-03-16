@@ -14,6 +14,9 @@ import java.time.LocalDateTime;
 @Builder
 public class MemberToolAccessRespVO {
 
+    @Schema(description = "工具ID")
+    private boolean toolId;
+
     @Schema(description = "用户是否有工具的访问权限")
     private boolean hasAccess;
 

@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 
@@ -55,5 +57,16 @@ public class AppUserToolController {
     public CommonResult<Boolean> clearCache( Long toolId, Long userId) {
         toolAccessService.clearCache(toolId, userId);
         return success(true);
+    }
+
+    @GetMapping("/list")
+    @Operation(summary = "获取用户有权限的所有工具信息")
+    public CommonResult<List<MemberToolAccessRespVO>> getUserTools() {
+        Long userId = getLoginUserId();
+        Long siteId = ServletUtils.getCurrentSite();
+
+        List<MemberToolAccessRespVO> toolAccessList = toolAccessService.getUserTools(userId, siteId);
+
+        return success(toolAccessList);
     }
 }
