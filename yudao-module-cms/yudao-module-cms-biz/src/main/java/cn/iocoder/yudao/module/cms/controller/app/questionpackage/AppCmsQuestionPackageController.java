@@ -17,14 +17,14 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "客户端 - 题库套餐")
 @RestController
-@RequestMapping("/app-api/cms/question-package")
+@RequestMapping("/cms/question-package")
 @RequiredArgsConstructor
 @Validated
 public class AppCmsQuestionPackageController {
 
     private final CmsQuestionPackageService questionPackageService;
 
-    @GetMapping("/list-by-column")
+    @GetMapping("/list")
     @Operation(summary = "根据栏目获取题库套餐列表")
     @Parameter(name = "columnId", description = "栏目ID（证书分类）", required = true)
     public CommonResult<List<AppCmsQuestionPackageRespVO>> getQuestionPackageListByColumnId(@RequestParam("columnId") Long columnId) {
