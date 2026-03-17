@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageBatchSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageBatchUpdateReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackagePageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageSaveReqVO;
@@ -60,6 +61,22 @@ public class CmsQuestionPackageController {
     @PreAuthorize("@ss.hasPermission('cms:question-package:delete')")
     public CommonResult<Boolean> deleteQuestionPackage(@RequestParam("id") Long id) {
         questionPackageService.deleteQuestionPackage(id);
+        return success(true);
+    }
+
+    @PutMapping("/batch-update")
+    @Operation(summary = "批量编辑题库套餐")
+    @PreAuthorize("@ss.hasPermission('cms:question-package:update')")
+    public CommonResult<Boolean> batchUpdateQuestionPackage(@Validated @RequestBody CmsQuestionPackageBatchUpdateReqVO batchUpdateReqVO) {
+        questionPackageService.batchUpdateQuestionPackage(batchUpdateReqVO);
+        return success(true);
+    }
+
+    @DeleteMapping("/batch-delete")
+    @Operation(summary = "批量删除题库套餐")
+    @PreAuthorize("@ss.hasPermission('cms:question-package:delete')")
+    public CommonResult<Boolean> batchDeleteQuestionPackage(@RequestParam("ids") List<Long> ids) {
+        questionPackageService.batchDeleteQuestionPackage(ids);
         return success(true);
     }
 

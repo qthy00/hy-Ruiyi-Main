@@ -55,4 +55,18 @@ public interface CmsQuestionPackageService {
      */
     CmsQuestionPackageDO getQuestionPackageByColumnId(Long columnId);
 
+    /**
+     * 批量更新题库套餐
+     *
+     * @param batchUpdateReqVO 批量更新信息
+     */
+    void batchUpdateQuestionPackage(CmsQuestionPackageBatchUpdateReqVO batchUpdateReqVO);
+
+    /**
+     * 批量删除题库套餐
+     *
+     * @param ids 套餐ID列表
+     */
+    void batchDeleteQuestionPackage(List<Long> ids);
+
 }

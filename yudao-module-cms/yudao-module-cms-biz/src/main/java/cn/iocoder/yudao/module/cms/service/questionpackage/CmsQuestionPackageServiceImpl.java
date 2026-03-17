@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageBatchSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageBatchUpdateReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackagePageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.questionpackage.vo.CmsQuestionPackageSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
@@ -12,6 +13,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.questionpackage.CmsQuestionPac
 import cn.iocoder.yudao.module.cms.dal.mysql.questionpackage.CmsQuestionPackageMapper;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -130,6 +132,55 @@ public class CmsQuestionPackageServiceImpl implements CmsQuestionPackageService 
             questionPackageMapper.insertBatch(questionPackageList); // 批量插入方法
         }
         return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchUpdateQuestionPackage(CmsQuestionPackageBatchUpdateReqVO batchUpdateReqVO) {
+        List<Long> ids = batchUpdateReqVO.getIds();
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+
+        // 使用 LambdaUpdateWrapper 构建批量更新条件
+        LambdaUpdateWrapper<CmsQuestionPackageDO> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.in(CmsQuestionPackageDO::getId, ids);
+
+        // 构建更新对象，只更新非空字段
+        CmsQuestionPackageDO updateDO = new CmsQuestionPackageDO();
+        if (batchUpdateReqVO.getPrice() != null) {
+            updateDO.setPrice(batchUpdateReqVO.getPrice());
+        }
+        if (batchUpdateReqVO.getOriginalPrice() != null) {
+            updateDO.setOriginalPrice(batchUpdateReqVO.getOriginalPrice());
+        }
+        if (batchUpdateReqVO.getValidDays() != null) {
+            updateDO.setValidDays(batchUpdateReqVO.getValidDays());
+        }
+        if (batchUpdateReqVO.getQuestionLimit() != null) {
+            updateDO.setQuestionLimit(batchUpdateReqVO.getQuestionLimit());
+        }
+        if (batchUpdateReqVO.getPracticeLimit() != null) {
+            updateDO.setPracticeLimit(batchUpdateReqVO.getPracticeLimit());
+        }
+        if (batchUpdateReqVO.getSort() != null) {
+            updateDO.setSort(batchUpdateReqVO.getSort());
+        }
+        if (batchUpdateReqVO.getStatus() != null) {
+            updateDO.setStatus(batchUpdateReqVO.getStatus());
+        }
+
+        // 执行批量更新
+        questionPackageMapper.update(updateDO, updateWrapper);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchDeleteQuestionPackage(List<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        questionPackageMapper.deleteByIds(ids);
     }
 
 }
