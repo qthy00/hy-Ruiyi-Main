@@ -4,6 +4,8 @@ import cn.iocoder.yudao.module.activation.dal.dataobject.rule.ActivationRuleDO;
 import cn.iocoder.yudao.module.activation.service.rule.ActivationRuleService;
 import cn.iocoder.yudao.module.cms.api.content.CmsContentApi;
 import cn.iocoder.yudao.module.cms.api.content.dto.CmsToolsDTO;
+import cn.iocoder.yudao.module.cms.api.questionpackage.CmsQuestionPackageApi;
+import cn.iocoder.yudao.module.cms.api.questionpackage.dto.CmsQuestionPackageDTO;
 import cn.iocoder.yudao.module.swap.controller.app.order.vo.AppSwapOrderCreateReqVO;
 import cn.iocoder.yudao.module.swap.enums.order.PaymentTypeEnum;
 import cn.iocoder.yudao.module.swap.enums.order.SwapOrderTypeEnum;
@@ -26,6 +28,9 @@ public class SwapPriceServiceImpl implements SwapPriceService{
     private CmsContentApi cmsContentApi;
 
     @Resource
+    private CmsQuestionPackageApi cmsQuestionPackageApi;
+
+    @Resource
     private ActivationRuleService activationRuleService;
 
     @Override
@@ -34,7 +39,40 @@ public class SwapPriceServiceImpl implements SwapPriceService{
                 SwapOrderTypeEnum.ACTIVATION.equals(calculateReqDTO.getType())){
             return calculateActivationPrice(calculateReqDTO);
         }
+        if(SwapOrderTypeEnum.QUESTION_BANK.equals(calculateReqDTO.getType())){
+            return calculateQuestionPackagePrice(calculateReqDTO);
+        }
         return calculateToolsPrice(calculateReqDTO);
+    }
+
+    private SwapPriceCalculateRespBO calculateQuestionPackagePrice(AppSwapOrderCreateReqVO calculateReqDTO) {
+        CmsQuestionPackageDTO questionPackage = cmsQuestionPackageApi.getQuestionPackage(calculateReqDTO.getItemId());
+        if (questionPackage == null) {
+            throw new RuntimeException("题库套餐不存在");
+        }
+
+        int quantity = 1;
+        int totalPrice = questionPackage.getOriginalPrice() != null ? questionPackage.getOriginalPrice() : questionPackage.getPrice();
+        int payPrice = questionPackage.getPrice();
+        int discountPrice = totalPrice - payPrice;
+
+        String description = questionPackage.getDescription();
+        if (description == null) {
+            description = "有效期" + questionPackage.getValidDays() + "天";
+        }
+
+        return new SwapPriceCalculateRespBO()
+                .setItemId(calculateReqDTO.getItemId())
+                .setType(SwapOrderTypeEnum.QUESTION_BANK.getType())
+                .setQuantity(quantity)
+                .setTotalPrice(totalPrice)
+                .setDiscountPrice(discountPrice)
+                .setPointPrice(0)
+                .setVipPrice(0)
+                .setPayPrice(payPrice)
+                .setItemName(questionPackage.getName())
+                .setItemDescription(description)
+                .setItemLogo(questionPackage.getIcon());
     }
 
 

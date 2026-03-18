@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.subject;
 
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
-import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.CmsQuestionAIReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.CmsQuestionAIReqVO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.subject.CmsSubjectDO;
 

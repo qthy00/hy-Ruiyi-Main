@@ -7,6 +7,7 @@ import cn.iocoder.yudao.module.cms.service.questionpackage.CmsQuestionPackageSer
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.security.PermitAll;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -27,6 +28,7 @@ public class AppCmsQuestionPackageController {
     @GetMapping("/list")
     @Operation(summary = "根据栏目获取题库套餐列表")
     @Parameter(name = "columnId", description = "栏目ID（证书分类）", required = true)
+    @PermitAll
     public CommonResult<List<AppCmsQuestionPackageRespVO>> getQuestionPackageListByColumnId(@RequestParam("columnId") Long columnId) {
         List<CmsQuestionPackageDO> list = questionPackageService.getQuestionPackageListByColumnId(columnId);
         // 只返回客户端需要的字段

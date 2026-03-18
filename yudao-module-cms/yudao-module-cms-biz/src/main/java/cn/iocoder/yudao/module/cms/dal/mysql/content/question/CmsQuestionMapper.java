@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassification
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal;
-import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.CmsQuestionAIReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.CmsQuestionAIReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dto.SectionWithTotalDTO;
@@ -19,6 +19,7 @@ import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.util.List;
@@ -102,4 +103,22 @@ public interface CmsQuestionMapper extends BaseMapperX<CmsQuestionDO> {
         }
         return selectOne(wrapper);
     }
+
+    /**
+     * 根据科目ID和题目类型随机查询题目ID列表
+     *
+     * @param subjectId 科目ID
+     * @param type      题目类型（0单选/1多选）
+     * @param limit     查询数量
+     * @return 题目ID列表
+     */
+    @Select("SELECT q.id FROM cms_models_question q " +
+            "INNER JOIN cms_info_exam_assign a ON q.content_id = a.info_id " +
+            "WHERE a.subject_id = #{subjectId} " +
+            "AND q.type = #{type} " +
+            "ORDER BY RAND() " +
+            "LIMIT #{limit}")
+    List<Long> selectRandomQuestionIdsByType(@Param("subjectId") Long subjectId,
+                                              @Param("type") Integer type,
+                                              @Param("limit") Integer limit);
 }

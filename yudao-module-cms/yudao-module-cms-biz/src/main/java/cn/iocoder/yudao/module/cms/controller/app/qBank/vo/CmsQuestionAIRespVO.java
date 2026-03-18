@@ -1,4 +1,4 @@
-package cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo;
+package cn.iocoder.yudao.module.cms.controller.app.qBank.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;

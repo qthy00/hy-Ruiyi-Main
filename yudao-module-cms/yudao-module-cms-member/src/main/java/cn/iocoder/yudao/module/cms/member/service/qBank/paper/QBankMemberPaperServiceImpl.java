@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
-import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.QuestionWithAnswerVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.QuestionWithAnswerVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.paper.CmsExamPaperDO;
 import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;

@@ -9,7 +9,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReq
 import cn.iocoder.yudao.module.cms.controller.admin.section.vo.CmsSectionRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.*;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterRespVO;
-import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.CmsQuestionAIReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.CmsQuestionAIReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.chapter.CmsChapterDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;

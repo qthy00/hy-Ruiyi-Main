@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.content.question;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.json.JSONUtil;
+import cn.iocoder.yudao.framework.common.exception.ServiceException;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
@@ -12,8 +14,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassification
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectWithChapterVO;
-import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.*;
-import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppSimpleQuestionRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dao.BCmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsQuestionDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
@@ -25,6 +26,8 @@ import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.BCmsQuestionMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper;
+import cn.iocoder.yudao.module.cms.dal.redis.dto.DailyPracticeRedisDTO;
+import cn.iocoder.yudao.module.cms.enums.DailyPracticeCountEnum;
 import cn.iocoder.yudao.module.cms.fixed.dict.QuestionType;
 import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -39,11 +42,19 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -77,6 +88,10 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
     private final CmsColumnService catalogService;
 
     private final ClassificationCompleter classificationCompleter;
+
+    private final RedissonClient redissonClient;
+
+    private final StringRedisTemplate stringRedisTemplate;
 
 
     @Override
@@ -538,5 +553,393 @@ public class CmsQuestionServiceImpl implements CmsQuestionService {
         if (CollUtil.isEmpty(reqVO.getQuestions())) {
             throw exception(PARAMS_NOT_EXISTS, "questions");
         }
+    }
+
+    // ==================== 每日一练实现 ====================
+
+    private static final String DAILY_PRACTICE_KEY_PREFIX = "daily:practice:";
+    private static final String DAILY_PRACTICE_LOCK_PREFIX = "lock:daily:practice:";
+    private static final long LOCK_WAIT_TIME_MS = 500L;
+    private static final long LOCK_LEASE_TIME_S = 10L;
+    private static final int LOCK_RETRY_TIMES = 3;
+    private static final long REDIS_EXPIRE_HOURS = 24L;
+    private static final int HISTORY_DAYS = 6; // 前6日
+
+    @Override
+    public DailyPracticeRespVO getDailyPracticeQuestions(Long userId, Long subjectId, Integer amount, String date) {
+        // 1. 计算/解析日期（03:00为分界）
+        LocalDate targetDate = parseDailyPracticeDate(date);
+        String dateStr = targetDate.format(DateTimeFormatter.ISO_LOCAL_DATE);
+
+        // 2. 校验日期是否在前6日内（当天及前6日）
+        validateDateInRange(targetDate);
+
+        // 3. 构建Redis Key
+        String redisKey = buildDailyPracticeKey(userId, subjectId, dateStr);
+
+        // 4. 先尝试从Redis获取
+        String cachedData = stringRedisTemplate.opsForValue().get(redisKey);
+        if (StringUtils.isNotBlank(cachedData)) {
+            DailyPracticeRedisDTO practiceData = JSONUtil.toBean(cachedData, DailyPracticeRedisDTO.class);
+            // 如果已完成，返回完成状态
+            if (Boolean.TRUE.equals(practiceData.getCompleted())) {
+                return DailyPracticeRespVO.builder()
+                        .hasCompleted(true)
+                        .list(Collections.emptyList())
+                        .build();
+            }
+            // 返回指定数量的题目
+            return buildDailyPracticeResponse(practiceData, amount);
+        }
+
+        // 5. 未生成过，需要生成（加分布式锁）
+        String lockKey = buildDailyPracticeLockKey(userId, subjectId, dateStr);
+        RLock lock = redissonClient.getLock(lockKey);
+
+        boolean locked = false;
+        int retryCount = 0;
+        while (!locked && retryCount < LOCK_RETRY_TIMES) {
+            try {
+                locked = lock.tryLock(LOCK_WAIT_TIME_MS, LOCK_LEASE_TIME_S, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new ServiceException(500, "获取锁被中断");
+            }
+            retryCount++;
+            if (!locked && retryCount < LOCK_RETRY_TIMES) {
+                try {
+                    Thread.sleep(LOCK_WAIT_TIME_MS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+
+        if (!locked) {
+            throw new ServiceException(500, "系统繁忙，请稍后重试");
+        }
+
+        try {
+            // 双重检查
+            cachedData = stringRedisTemplate.opsForValue().get(redisKey);
+            if (StringUtils.isNotBlank(cachedData)) {
+                DailyPracticeRedisDTO practiceData = JSONUtil.toBean(cachedData, DailyPracticeRedisDTO.class);
+                return buildDailyPracticeResponse(practiceData, amount);
+            }
+
+            // 6. 生成20道随机题目（16单选+4多选）
+            List<Long> questionIds = generateDailyPracticeQuestions(subjectId);
+
+            // 7. 存入Redis
+            DailyPracticeRedisDTO practiceData = DailyPracticeRedisDTO.builder()
+                    .questionIds(questionIds)
+                    .completed(false)
+                    .createTime(LocalDateTime.now())
+                    .subjectId(subjectId)
+                    .build();
+
+            stringRedisTemplate.opsForValue().set(
+                    redisKey,
+                    JSONUtil.toJsonStr(practiceData),
+                    REDIS_EXPIRE_HOURS,
+                    TimeUnit.HOURS
+            );
+
+            // 8. 返回指定数量的题目
+            return buildDailyPracticeResponse(practiceData, amount);
+
+        } finally {
+            if (lock.isHeldByCurrentThread()) {
+                lock.unlock();
+            }
+        }
+    }
+
+    @Override
+    public DailyPracticeSubmitRespVO submitDailyPractice(Long userId, DailyPracticeSubmitReqVO reqVO, String date) {
+        // 1. 计算/解析日期
+        LocalDate targetDate = parseDailyPracticeDate(date);
+        String dateStr = targetDate.format(DateTimeFormatter.ISO_LOCAL_DATE);
+
+        // 2. 校验日期是否在前6日内
+        validateDateInRange(targetDate);
+
+        // 3. 获取Redis中的练习数据
+        String redisKey = buildDailyPracticeKey(userId, reqVO.getSubjectId(), dateStr);
+        String cachedData = stringRedisTemplate.opsForValue().get(redisKey);
+
+        if (StringUtils.isBlank(cachedData)) {
+            throw new ServiceException(500, "未找到练习记录");
+        }
+
+        DailyPracticeRedisDTO practiceData = JSONUtil.toBean(cachedData, DailyPracticeRedisDTO.class);
+
+        if (Boolean.TRUE.equals(practiceData.getCompleted())) {
+            throw new ServiceException(500, "该日练习已提交");
+        }
+
+        // 4. 获取所有题目信息
+        List<Long> allQuestionIds = practiceData.getQuestionIds();
+        List<CmsQuestionDO> questions = questionMapper.selectList(
+                new LambdaQueryWrapperX<CmsQuestionDO>()
+                        .in(CmsQuestionDO::getId, allQuestionIds)
+        );
+        Map<Long, CmsQuestionDO> questionMap = questions.stream()
+                .collect(Collectors.toMap(CmsQuestionDO::getId, q -> q));
+
+        // 5. 校验并计算答题结果
+        int correctCount = 0;
+        List<DailyPracticeSubmitRespVO.QuestionAnalysis> analysisList = new ArrayList<>();
+
+        for (DailyPracticeSubmitReqVO.QuestionAnswer answer : reqVO.getAnswers()) {
+            CmsQuestionDO question = questionMap.get(answer.getQuestionId());
+            if (question == null) {
+                continue;
+            }
+
+            boolean isCorrect = Objects.equals(
+                    normalizeAnswer(answer.getUserAnswer()),
+                    normalizeAnswer(question.getAnswer())
+            );
+
+            if (isCorrect) {
+                correctCount++;
+            }
+
+            analysisList.add(DailyPracticeSubmitRespVO.QuestionAnalysis.builder()
+                    .questionId(answer.getQuestionId())
+                    .isCorrect(isCorrect)
+                    .correctAnswer(question.getAnswer())
+                    .analysis(question.getAnalysis())
+                    .userAnswer(answer.getUserAnswer())
+                    .build());
+        }
+
+        int totalCount = reqVO.getAnswers().size();
+        double correctRate = totalCount > 0 ? (correctCount * 100.0 / totalCount) : 0.0;
+
+        // 6. 标记为已完成，并保存正确率
+        practiceData.setCompleted(true);
+        // 扩展：在Redis中保存正确率供历史查询使用
+        stringRedisTemplate.opsForValue().set(
+                redisKey,
+                JSONUtil.toJsonStr(practiceData),
+                REDIS_EXPIRE_HOURS,
+                TimeUnit.HOURS
+        );
+
+        // 7. 返回结果
+        return DailyPracticeSubmitRespVO.builder()
+                .totalCount(totalCount)
+                .correctCount(correctCount)
+                .correctRate(Math.round(correctRate * 10.0) / 10.0) // 保留一位小数
+                .duration(reqVO.getDuration())
+                .analysisList(analysisList)
+                .build();
+    }
+
+    @Override
+    public DailyPracticeHistoryRespVO getDailyPracticeHistory(Long userId, Long subjectId) {
+        // 1. 获取当前日期（03:00分界）
+        LocalDate today = getCurrentDailyPracticeDate();
+
+        // 2. 查询前6日的状态（包括当天）
+        List<DailyPracticeHistoryRespVO.DailyPracticeRecord> records = new ArrayList<>();
+
+        for (int i = HISTORY_DAYS; i >= 0; i--) {
+            LocalDate date = today.minusDays(i);
+            String dateStr = date.format(DateTimeFormatter.ISO_LOCAL_DATE);
+            String redisKey = buildDailyPracticeKey(userId, subjectId, dateStr);
+
+            String cachedData = stringRedisTemplate.opsForValue().get(redisKey);
+
+            DailyPracticeHistoryRespVO.DailyPracticeRecord record = buildHistoryRecord(date, cachedData, i == 0);
+            records.add(record);
+        }
+
+        return DailyPracticeHistoryRespVO.builder()
+                .records(records)
+                .build();
+    }
+
+    /**
+     * 构建历史记录
+     */
+    private DailyPracticeHistoryRespVO.DailyPracticeRecord buildHistoryRecord(
+            LocalDate date, String cachedData, boolean isToday) {
+
+        if (StringUtils.isBlank(cachedData)) {
+            // 未生成过练习
+            return DailyPracticeHistoryRespVO.DailyPracticeRecord.builder()
+                    .date(date)
+                    .completed(false)
+                    .canMakeUp(!isToday) // 非当天可补做
+                    .questionCount(0)
+                    .correctRate(null)
+                    .build();
+        }
+
+        DailyPracticeRedisDTO practiceData = JSONUtil.toBean(cachedData, DailyPracticeRedisDTO.class);
+        boolean completed = Boolean.TRUE.equals(practiceData.getCompleted());
+
+        return DailyPracticeHistoryRespVO.DailyPracticeRecord.builder()
+                .date(date)
+                .completed(completed)
+                .canMakeUp(!completed && !isToday) // 未完成且非当天才可补做
+                .questionCount(practiceData.getQuestionIds() != null ? practiceData.getQuestionIds().size() : 0)
+                .correctRate(null) // 可从扩展字段中读取
+                .build();
+    }
+
+    /**
+     * 获取当前每日一练日期（03:00为分界）
+     */
+    private LocalDate getCurrentDailyPracticeDate() {
+        LocalDateTime now = LocalDateTime.now();
+        if (now.getHour() >= 3) {
+            return now.toLocalDate();
+        } else {
+            return now.toLocalDate().minusDays(1);
+        }
+    }
+
+    /**
+     * 解析每日一练日期（03:00为分界）
+     * 如果传入date为空，则返回当前日期
+     */
+    private LocalDate parseDailyPracticeDate(String date) {
+        if (StringUtils.isBlank(date)) {
+            return getCurrentDailyPracticeDate();
+        }
+        try {
+            return LocalDate.parse(date, DateTimeFormatter.ISO_LOCAL_DATE);
+        } catch (Exception e) {
+            throw new ServiceException(400, "日期格式错误，应为YYYY-MM-DD");
+        }
+    }
+
+    /**
+     * 校验日期是否在前6日内（包括当天）
+     */
+    private void validateDateInRange(LocalDate targetDate) {
+        LocalDate today = getCurrentDailyPracticeDate();
+        LocalDate minDate = today.minusDays(HISTORY_DAYS);
+
+        if (targetDate.isBefore(minDate) || targetDate.isAfter(today)) {
+            throw new ServiceException(400, "只能查询或提交前6日内的练习");
+        }
+    }
+
+    /**
+     * 构建Redis Key
+     */
+    private String buildDailyPracticeKey(Long userId, Long subjectId, String dateStr) {
+        return DAILY_PRACTICE_KEY_PREFIX + userId + ":" + subjectId + ":" + dateStr;
+    }
+
+    /**
+     * 构建分布式锁Key
+     */
+    private String buildDailyPracticeLockKey(Long userId, Long subjectId, String dateStr) {
+        return DAILY_PRACTICE_LOCK_PREFIX + userId + ":" + subjectId + ":" + dateStr;
+    }
+
+    /**
+     * 生成每日一练题目（16单选+4多选，不足时互补）
+     */
+    private List<Long> generateDailyPracticeQuestions(Long subjectId) {
+        // 1. 查询单选题（目标16道）
+        List<Long> singleChoiceIds = questionMapper.selectRandomQuestionIdsByType(
+                subjectId, DailyPracticeCountEnum.SINGLE_CHOICE_TYPE, DailyPracticeCountEnum.SINGLE_CHOICE_TARGET);
+
+        // 2. 查询多选题（目标4道）
+        List<Long> multiChoiceIds = questionMapper.selectRandomQuestionIdsByType(
+                subjectId, DailyPracticeCountEnum.MULTI_CHOICE_TYPE, DailyPracticeCountEnum.MULTI_CHOICE_TARGET);
+
+        // 3. 补充不足的数量
+        int singleLack = DailyPracticeCountEnum.SINGLE_CHOICE_TARGET - singleChoiceIds.size();
+        int multiLack = DailyPracticeCountEnum.MULTI_CHOICE_TARGET - multiChoiceIds.size();
+
+        if (singleLack > 0 && multiChoiceIds.size() > DailyPracticeCountEnum.MULTI_CHOICE_TARGET) {
+            // 单选不足，多选有多，用多选补足
+            int supplement = Math.min(singleLack, multiChoiceIds.size() - DailyPracticeCountEnum.MULTI_CHOICE_TARGET);
+            for (int i = 0; i < supplement; i++) {
+                singleChoiceIds.add(multiChoiceIds.remove(multiChoiceIds.size() - 1));
+            }
+        } else if (multiLack > 0 && singleChoiceIds.size() > DailyPracticeCountEnum.SINGLE_CHOICE_TARGET) {
+            // 多选不足，单选有多，用单选补足
+            int supplement = Math.min(multiLack, singleChoiceIds.size() - DailyPracticeCountEnum.SINGLE_CHOICE_TARGET);
+            for (int i = 0; i < supplement; i++) {
+                multiChoiceIds.add(singleChoiceIds.remove(singleChoiceIds.size() - 1));
+            }
+        }
+
+        // 4. 合并列表（单选在前，多选在后）
+        List<Long> result = new ArrayList<>();
+        result.addAll(singleChoiceIds);
+        result.addAll(multiChoiceIds);
+
+        return result;
+    }
+
+    /**
+     * 构建每日一练响应
+     */
+    private DailyPracticeRespVO buildDailyPracticeResponse(DailyPracticeRedisDTO practiceData, Integer amount) {
+        List<Long> questionIds = practiceData.getQuestionIds();
+
+        // 取指定数量的题目ID
+        List<Long> selectedIds = questionIds.stream()
+                .limit(Math.min(amount, questionIds.size()))
+                .collect(Collectors.toList());
+
+        if (CollUtil.isEmpty(selectedIds)) {
+            return DailyPracticeRespVO.builder()
+                    .hasCompleted(false)
+                    .list(Collections.emptyList())
+                    .build();
+        }
+
+        // 查询题目详情
+        List<CmsQuestionDO> questions = questionMapper.selectList(
+                new LambdaQueryWrapperX<CmsQuestionDO>()
+                        .in(CmsQuestionDO::getId, selectedIds)
+        );
+
+        // 按原始顺序排序
+        Map<Long, CmsQuestionDO> questionMap = questions.stream()
+                .collect(Collectors.toMap(CmsQuestionDO::getId, q -> q));
+
+        List<AppCmsQuestionRespVO> questionVOs = selectedIds.stream()
+                .map(questionMap::get)
+                .filter(Objects::nonNull)
+                .map(q -> {
+                    AppCmsQuestionRespVO vo = BeanUtils.toBean(q, AppCmsQuestionRespVO.class);
+                    if (q.getType() == 8) {
+                        // 复合题，查询子题
+                        List<CmsQuestionDO> subList = questionMapper.selectList(
+                                new LambdaQueryWrapperX<CmsQuestionDO>()
+                                        .eq(CmsQuestionDO::getContentId, q.getContentId())
+                        );
+                        vo.setQuestionList(BeanUtils.toBean(subList, AppQuestionVO.class));
+                    }
+                    return vo;
+                })
+                .collect(Collectors.toList());
+
+        return DailyPracticeRespVO.builder()
+                .hasCompleted(Boolean.TRUE.equals(practiceData.getCompleted()))
+                .list(questionVOs)
+                .build();
+    }
+
+    /**
+     * 标准化答案（去除空格、转大写）
+     */
+    private String normalizeAnswer(String answer) {
+        if (StringUtils.isBlank(answer)) {
+            return "";
+        }
+        return answer.replaceAll("\\s+", "").toUpperCase();
     }
 }

@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.member.controller.app.qBank.paper.vo;
 
-import cn.iocoder.yudao.module.cms.controller.app.content.qBank.vo.QuestionWithAnswerVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.QuestionWithAnswerVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
