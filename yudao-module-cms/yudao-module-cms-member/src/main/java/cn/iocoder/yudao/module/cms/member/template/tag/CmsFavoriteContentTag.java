@@ -1,18 +1,3 @@
-/*
- * Copyright 2022-2024 兮玥(190785909@qq.com)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package cn.iocoder.yudao.module.cms.member.template.tag;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
@@ -20,6 +5,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.TagContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.member.dal.dataobject.favorite.FavoriteDO;
@@ -38,6 +25,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -53,6 +41,8 @@ public class CmsFavoriteContentTag extends AbstractListTag {
 	private final CmsContentService contentService;
 
 	private final FavoriteService memberFavoritesService;
+
+	private final CmsContentAssignMapper cmsContentAssignMapper;
 	
 	@Override
 	public List<TagAttr> getTagAttrs() {
@@ -79,10 +69,18 @@ public class CmsFavoriteContentTag extends AbstractListTag {
 		List<Long> contentIds = pageResult.getList().stream().map(FavoriteDO::getDataId).toList();
 		List<CmsContentDO> contents = this.contentService.dao().listByIds(contentIds);
 
+		List<CmsContentAssignDO> assignDOS = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, contentIds);
+		Map<Long, List<Long>> contentToCatalogMap = assignDOS.stream()
+				.collect(Collectors.groupingBy(
+						CmsContentAssignDO::getInfoId,
+						Collectors.mapping(CmsContentAssignDO::getCategoryId, Collectors.toList())
+				));
+
 		TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
 		List<TagContentVO> list = contents.stream().map(c -> {
+			Long catalogId = contentToCatalogMap.get(c.getId()) != null ? contentToCatalogMap.get(c.getId()).getFirst() : null;
 			TagContentVO dto = TagContentVO.newInstance(c, context.getPublishPipeCode(), context.isPreview());
-			dto.setLink(this.contentService.getContentLink(c, 1, context.getPublishPipeCode(), context.isPreview()));
+			dto.setLink(this.contentService.getContentLink(c, 1, context.getPublishPipeCode(), context.isPreview(), catalogId));
 			return dto;
 		}).toList();
 		return TagPageData.of(list, pageResult.getTotal());

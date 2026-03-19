@@ -7,7 +7,9 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -94,5 +96,81 @@ public class ArrayUtils {
             return list.iterator().next();
         }
         return defaultV;
+    }
+
+    public static <T, R> List<R> mapNotNull(List<T> list, Function<T, R> mapper) {
+        if (Objects.isNull(list)) {
+            return List.of();
+        }
+        return list.stream().map(mapper).filter(Objects::nonNull).toList();
+    }
+
+    public static int indexOf(Integer searchStr, Integer... arr) {
+        if (Objects.isNull(arr) || arr.length == 0) {
+            return -1;
+        }
+        for (int i = 0; i < arr.length; i++) {
+            if (searchStr == null) {
+                if (arr[i] == null) {
+                    return i;
+                }
+            } else {
+                if (searchStr.equals(arr[i])) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    public static boolean contains(Integer searchStr, Integer... arr) {
+        return indexOf(searchStr, arr) > -1;
+    }
+
+
+    public static <T> long sumLongValue(List<T> list, Function<T, Long> getter) {
+        if (Objects.isNull(list)) {
+            return 0;
+        }
+        long sum = 0L;
+        for (T t : list) {
+            Long v = getter.apply(t);
+            if (Objects.nonNull(v)) {
+                sum += v;
+            }
+        }
+        return sum;
+    }
+
+    public static <T> int sumIntValue(List<T> list, Function<T, Integer> getter) {
+        if (Objects.isNull(list)) {
+            return 0;
+        }
+        int sum = 0;
+        for (T t : list) {
+            Integer v = getter.apply(t);
+            sum += Objects.requireNonNullElse(v, 0);
+        }
+        return sum;
+    }
+
+    /**
+     * 从List中随机获取一个元素（排除第一个元素）
+     * @param list 源列表
+     * @param <T> 元素类型
+     * @return 随机元素（排除第一个），若不满足条件则返回null
+     */
+    public static <T> T getRandomElementExceptFirst(List<T> list) {
+        // 校验：列表为空或只有一个元素，无法获取（排除第一个后无元素）
+        if (list == null || list.size() <= 1) {
+            return null;
+        }
+
+        // 生成随机索引：范围是 [1, list.size() - 1]（包含边界）
+        Random random = new Random();
+        int randomIndex = 1 + random.nextInt(list.size() - 1); // 核心：排除索引0
+
+        // 返回随机元素
+        return list.get(randomIndex);
     }
 }

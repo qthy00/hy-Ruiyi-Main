@@ -4,8 +4,12 @@ import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsCateSpuReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnListReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsCatalogListReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsColumnRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsColumnTreeRespVO;
 import cn.iocoder.yudao.module.cms.controller.app.category.vo.AppCmsSpuRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
@@ -15,16 +19,17 @@ import cn.iocoder.yudao.module.member.api.user.MemberUserApi;
 import cn.iocoder.yudao.module.member.api.user.dto.MemberUserRespDTO;
 import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Comparator;
 import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
@@ -51,11 +56,47 @@ public class AppCmsColumnController {
 
     @GetMapping("/list")
     @Operation(summary = "获得Cms栏目列表")
-    public CommonResult<List<AppCmsColumnRespVO>> getCmsCategoryList() {
-        List<CmsColumnDO> list = cmsColumnService.getEnableCategoryList();
-        list.sort(Comparator.comparing(CmsColumnDO::getMyOrder));
+    @PermitAll
+    public CommonResult<List<AppCmsColumnRespVO>> getCmsCategoryList(@Valid CmsColumnListReqVO listReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        listReqVO.setSiteId(siteId);
+        listReqVO.setVisibleFlag(true);
+        List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(listReqVO);
         return success(BeanUtils.toBean(list, AppCmsColumnRespVO.class));
     }
+
+    @GetMapping("/custom_list")
+    @Operation(summary = "获得Cms栏目列表")
+    @PermitAll
+    public CommonResult<List<AppCmsColumnRespVO>> getCmsCatalogList(@Valid AppCmsCatalogListReqVO reqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        reqVO.setSiteId(siteId);
+        List<CmsColumnDO> list = cmsColumnService.getCmsCatalogListByApp(reqVO);
+        return success(BeanUtils.toBean(list, AppCmsColumnRespVO.class));
+    }
+
+    @GetMapping("/tree")
+    @Operation(summary = "获得Cms栏目列表树")
+    @PermitAll
+    public CommonResult<List<AppCmsColumnTreeRespVO>> getCmsCatalogTree(@Valid AppCmsCatalogListReqVO reqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        reqVO.setSiteId(siteId);
+        List<AppCmsColumnTreeRespVO> list = cmsColumnService.getCmsCatalogTreeByApp(reqVO);
+        return success(list);
+    }
+
+
+    @GetMapping("/get")
+    @Operation(summary = "查询栏目详情数据")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PermitAll
+    public CommonResult<AppCmsColumnRespVO> getColumnManager(@RequestParam("id") Long id) {
+        CmsColumnDO catalog = cmsColumnService.getCatalog(id);
+        AppCmsColumnRespVO respVO = BeanUtils.toBean(catalog, AppCmsColumnRespVO.class);
+        return success(respVO);
+    }
+
+
 
     @GetMapping("/spu-page")
     @Operation(summary = "获得栏目下商品 SPU 分页")

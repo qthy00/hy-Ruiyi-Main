@@ -37,11 +37,20 @@ public abstract class AbstractTag implements ITag, TemplateDirectiveModel {
             throws Exception;
 
 
-
+    /**
+     * 执行标签逻辑，返回标签变量
+     *
+     * @param env template的运行环境
+     * @param params 标签属性，即指令的参数
+     * @param loopVars 循环变量，即‘;’号后面的变量，可以多个
+     * @param body 指令标签中间的内容
+     * @throws TemplateException 模板异常
+     * @throws IOException IO异常
+     */
     @Override
-    public void execute(Environment env, Map attrs, TemplateModel[] loopVars, TemplateDirectiveBody body) throws TemplateException, IOException {
+    public void execute(Environment env, Map params, TemplateModel[] loopVars, TemplateDirectiveBody body) throws TemplateException, IOException {
         // 校验标签属性
-        Map<String, String> tagAttrs = this.validTagAttributes(env, attrs);
+        Map<String, String> tagAttrs = this.validTagAttributes(env, params);
 
         // 执行标签逻辑
         this.onTagStart(env, tagAttrs, body);
@@ -79,7 +88,7 @@ public abstract class AbstractTag implements ITag, TemplateDirectiveModel {
     public void onTagEnd(Environment env, Map<String, String> tagAttrs, TemplateDirectiveBody body,
                          Map<String, TemplateModel> tagVariables) throws TemplateException, IOException {
         if (body != null) {
-            if (tagVariables != null) {
+             if (tagVariables != null) {
                 // 保存冲突变量，render后恢复
                 Map<String, TemplateModel> conflictVariables = FreeMarkerUtils.setVariables(env, tagVariables);
                 body.render(env.getOut());

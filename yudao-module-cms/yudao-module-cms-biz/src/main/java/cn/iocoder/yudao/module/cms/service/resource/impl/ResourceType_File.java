@@ -1,0 +1,37 @@
+package cn.iocoder.yudao.module.cms.service.resource.impl;
+
+import cn.iocoder.yudao.module.cms.fixed.config.AllowUploadFileType;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+/**
+ * @author Lilia
+ * @Description
+ * @date 2025/2/16 15:01
+ **/
+@RequiredArgsConstructor
+@Component(IResourceType.BEAN_NAME_PREFIX + ResourceType_File.ID)
+public class ResourceType_File implements IResourceType {
+
+    public final static String ID = "file";
+
+    public static final  String NAME = "文件";
+
+    private final static String[] SuffixArray = AllowUploadFileType.ALLOWED_UPLOAD_EXTENSION.toArray(String[]::new);
+
+    @Override
+    public String getId() {
+        return ID;
+    }
+
+    @Override
+    public String getName() {
+        return NAME;
+    }
+
+    @Override
+    public String[] getUsableSuffix() {
+        return SuffixArray;
+    }
+}

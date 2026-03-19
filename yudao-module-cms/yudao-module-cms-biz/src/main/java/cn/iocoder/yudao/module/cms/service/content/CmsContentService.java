@@ -1,18 +1,18 @@
 package cn.iocoder.yudao.module.cms.service.content;
 
-import java.util.*;
-
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dao.CmsContentDAO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import jakarta.validation.constraints.NotEmpty;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
+import jakarta.validation.Valid;
+
+import java.util.List;
 
 /**
  * 内容信息 Service 接口
@@ -28,7 +28,6 @@ public interface CmsContentService {
      *
      */
     AsyncTask addContent(IContent<?> content);
-    void addContent0(IContent<?> content);
     /**
      * 更新内容信息
      *
@@ -39,7 +38,7 @@ public interface CmsContentService {
      *
      * @param ids 编号
      */
-    void deleteContent(List<Long> ids, AdminUserRespDTO operator);
+    void deleteContent(String taskId, List<Long> ids, AdminUserRespDTO operator);
 
     /**
      * 获得内容信息
@@ -57,10 +56,18 @@ public interface CmsContentService {
      */
     PageResult<CmsContentDO> getContentPage(CmsContentPageReqVO pageReqVO);
 
-    String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview);
+    String getContentLink(CmsContentDO content, int i, String publishPipeCode, boolean isPreview, Long catalogId);
 
     PageResult<CmsContentDO> getContentPageByQuery(PageParam page, LambdaQueryWrapper<CmsContentDO> query);
 
+    PageResult<CmsContentDO> getContentPageByQuery(PageParam page, MPJLambdaWrapper<CmsContentDO> query);
+
+    List<CmsContentDO> getContentListByQuery(MPJLambdaWrapper<CmsContentDO> query);
+
+    Long getContentCountByQuery(MPJLambdaWrapper<CmsContentDO> query);
+    CmsContentDO getContentByQuery(MPJLambdaWrapper<CmsContentDO> query);
+
+    List<CmsContentDO> selectListByQuery(LambdaQueryWrapper<CmsContentDO> query);
 
     /**
      * 校验重复标题，存在重复标题返回true
@@ -78,7 +85,7 @@ public interface CmsContentService {
     /**
      * 删除指定内容静态文件
      */
-    void deleteStaticFiles(CmsContentDO content);
+    void deleteStaticFiles(CmsContentDO content, List<CmsColumnDO> catalogs);
     /**
      * 删除指定栏目内容
      */
@@ -87,9 +94,8 @@ public interface CmsContentService {
      * 转移内容
      */
     void move(@Valid OpContentReqVO reqVO);
-    void moveContent(CmsContentDO content, CmsColumnDO targetCatalog, AdminUserRespDTO operator);
+    void moveContent(CmsContentDO content, CmsColumnDO sourceCatalog, CmsColumnDO targetCatalog, AdminUserRespDTO operator);
 
-    PageResult<CmsContentDO> selectPage(PageParam pageParam, LambdaQueryWrapper<CmsContentDO> query);
     /**
      * 复制内容
      */
@@ -130,4 +136,24 @@ public interface CmsContentService {
      * @param operator 操作人
      */
     void unLock(Long contentId, String operator);
+
+    List<CmsContentDO> getRecycleList(List<Long> contentIds);
+    /**
+     * 恢复回收站删除的内容到指定栏目
+     */
+    void recoverContents(List<Long> backupIds, Long userId);
+
+    void deleteRecycleContents(List<Long> contentIds);
+
+    void updateLikeCount(Long dataId, Integer voteType, Integer oldVoteType);
+
+    void customDeleteContent(String tableName, Long id);
+
+    void test(AdminUserRespDTO user);
+
+    DeleteProgressVO getDeleteProgress(String taskId);
+
+    List<CmsClassificationsRespVO> getClassifications(Long contentId);
+
+
 }

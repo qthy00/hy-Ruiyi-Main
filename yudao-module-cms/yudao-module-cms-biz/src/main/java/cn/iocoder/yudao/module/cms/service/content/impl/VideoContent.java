@@ -4,9 +4,9 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsVideoDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsVideoDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.service.media.CmsVideoService;
+import cn.iocoder.yudao.module.cms.service.content.media.CmsVideoService;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
@@ -46,8 +46,8 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
                 video.setContentId(this.getContentEntity().getId());
                 video.setSiteId(this.getContentEntity().getSiteId());
                 video.setSortFlag(i);
-                if (!TYPE_SHARE.equals(video.getType())) {
-                    video.setType(FileExUtils.getExtension(video.getPath()).toUpperCase());
+                if (!TYPE_SHARE.equals(video.getFormat())) {
+                    video.setFormat(FileExUtils.getExtension(video.getPath()).toUpperCase());
                     this.getVideoService().progressVideoInfo(video);
                 }
             }
@@ -81,15 +81,14 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
             CmsVideoDO video = videoList.get(i);
             if (IdUtils.validate(video.getId())) {
                 CmsVideoDO dbVideo = oldVideoMap.get(video.getId());
-                dbVideo.setTitle(video.getTitle());
+                dbVideo.setVideoName(video.getVideoName());
                 dbVideo.setDescription(video.getDescription());
-                dbVideo.setRemark(video.getRemark());
                 dbVideo.setSortFlag(i);
                 if (!dbVideo.getPath().equals(video.getPath())) {
                     dbVideo.setPath(video.getPath());
-                    dbVideo.setType(video.getType());
-                    if (!TYPE_SHARE.equals(video.getType())) {
-                        dbVideo.setType(FileExUtils.getExtension(dbVideo.getPath()).toUpperCase());
+                    dbVideo.setFormat(video.getFormat());
+                    if (!TYPE_SHARE.equals(video.getFormat())) {
+                        dbVideo.setFormat(FileExUtils.getExtension(dbVideo.getPath()).toUpperCase());
                         this.getVideoService().progressVideoInfo(dbVideo);
                     }
                 }
@@ -100,8 +99,8 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
                 video.setContentId(this.getContentEntity().getId());
                 video.setSiteId(this.getSiteId());
                 video.setSortFlag(i);
-                if (!TYPE_SHARE.equals(video.getType())) {
-                    video.setType(FileExUtils.getExtension(video.getPath()).toUpperCase());
+                if (!TYPE_SHARE.equals(video.getFormat())) {
+                    video.setFormat(FileExUtils.getExtension(video.getPath()).toUpperCase());
                     this.getVideoService().progressVideoInfo(video);
                 }
                 this.getVideoService().progressVideoInfo(video);
@@ -122,11 +121,12 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsVideoDO> videoList = this.getVideoService().getAlbumVideoList(this.getContentEntity().getId());
             for (CmsVideoDO video : videoList) {
                 video.setId(IdUtils.getSnowflakeId());
                 video.setContentId(newContent.getId());
+                video.setSiteId(newContent.getSiteId());
                 this.getVideoService().dao().save(video);
             }
         }
@@ -138,4 +138,7 @@ public class VideoContent extends AbstractContent<List<CmsVideoDO>> {
         }
         return this.videoService;
     }
+
+    @Override
+    public void moveTo0() {}
 }

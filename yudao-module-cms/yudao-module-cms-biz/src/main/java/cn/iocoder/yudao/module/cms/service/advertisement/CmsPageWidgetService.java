@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.cms.service.advertisement;
 
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.security.core.LoginUser;
+import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidgetType;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.validation.*;
@@ -18,27 +20,33 @@ import java.util.List;
 public interface CmsPageWidgetService {
 
     /**
+     * 获取页面部件类型列表
+     */
+    List<IPageWidgetType> getPageWidgetTypes();
+
+    /**
      * 创建页面部件
      *
-     * @param createReqVO 创建信息
-     * @return 编号
      */
-    void createPageWidget(@Valid CmsPageWidgetSaveReqVO createReqVO);
     void savePageWidget(CmsPageWidgetDO pageWidgetEntity);
+    void createPageWidget(IPageWidget pw);
     /**
      * 更新页面部件
      *
-     * @param updateReqVO 更新信息
      */
-    void updatePageWidget(@Valid CmsPageWidgetSaveReqVO updateReqVO);
     void editPageWidget(CmsPageWidgetDO pageWidgetEntity);
     void updatePageWidgetBatch(List<CmsPageWidgetDO> pageWidgets);
+    void updatePageWidget(IPageWidget pw);
+
+    void deletePageWidget(Long id);
+
     /**
      * 删除页面部件
      *
-     * @param id 编号
+     * @param pageWidgetIds 编号
+     * @param operator 操作人
      */
-    void deletePageWidget(Long id);
+    void deletePageWidget(List<Long> pageWidgetIds, String operator);
 
     /**
      * 获得页面部件
@@ -82,5 +90,7 @@ public interface CmsPageWidgetService {
     List<CmsPageWidgetDO> selectListByQuery(LambdaQueryWrapperX<CmsPageWidgetDO> query);
 
 
-    void publishPageWidgets(List<Long> adSpaceIds);
+    void publishPageWidgets(List<Long> pageWidgetId, String operator);
+
+
 }

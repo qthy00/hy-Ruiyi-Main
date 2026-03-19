@@ -1,21 +1,23 @@
 package cn.iocoder.yudao.module.cms.dal.dao;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.mybatis.core.service.BackupServiceImpl;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsArticle;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.BCmsArticleMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsArticleMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.media.BCmsAudioMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.media.CmsAudioMapper;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.BCmsArticle;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.article.BCmsArticleMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -27,10 +29,14 @@ import java.util.List;
 public class CmsArticleDAO extends BackupServiceImpl<CmsArticleMapper, CmsArticleDO,
         BCmsArticleMapper, BCmsArticle> {
 
+    private final BCmsArticleDAO backupDAO;
+
     @Autowired
     public CmsArticleDAO(@Qualifier("cmsArticleMapper") CmsArticleMapper cmsArticleMapper,
-                       @Qualifier("bCmsArticleMapper") BCmsArticleMapper bCmsArticleMapper) {
+                       @Qualifier("bCmsArticleMapper") BCmsArticleMapper bCmsArticleMapper,
+                         BCmsArticleDAO backupDAO) {
         super(cmsArticleMapper, bCmsArticleMapper);
+        this.backupDAO = backupDAO;
     }
 
     public long countBySiteId(Long siteId) {
@@ -72,7 +78,40 @@ public class CmsArticleDAO extends BackupServiceImpl<CmsArticleMapper, CmsArticl
         if (StrUtils.isEmpty(backupIds)) {
             return;
         }
-        this.getBackupMapper().deleteBatchIds(backupIds);
+        this.getBackupMapper().deleteByIds(backupIds);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByContentIdAndBackup(Long contentId, String operator) {
+        List<CmsArticleDO> entities = this.lambdaQuery()
+                .eq(CmsArticleDO::getContentId, contentId)
+                .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByContentIdAndBackup(List<Long> contentIds, String operator) {
+        List<CmsArticleDO> entities = this.lambdaQuery()
+                .in(CmsArticleDO::getContentId, contentIds)
+                .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+    private void deleteBatchAndBackup(String operator, List<CmsArticleDO> entities) {
+        List<BCmsArticle> backupEntities = entities.stream()
+                .map(entity -> {
+                    BCmsArticle backupEntity = BeanUtils.toBean(entity, BCmsArticle.class);
+                    backupEntity.setBackupId(IdUtils.getSnowflakeId());
+                    backupEntity.setBackupBy(operator);
+                    backupEntity.setBackupTime(LocalDateTime.now());
+                    backupEntity.setCreateTime(LocalDateTime.now());
+                    backupEntity.setBackupRemark(DataSourceEnum.BACKUP_REMARK_DELETE);
+                    return backupEntity;
+                })
+                .toList();
+
+        this.backupDAO.saveBatch(backupEntities);
+        this.removeByIds(entities);
     }
 
 }

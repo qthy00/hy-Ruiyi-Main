@@ -6,10 +6,12 @@ spring:
   # 数据源配置项
   autoconfigure:
     exclude:
+      - org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration # 禁用 AI 模块的 Qdrant，手动创建
+      - org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration # 禁用 AI 模块的 Milvus，手动创建
 #       - org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration # 默认 local 环境，不开启 Quartz 的自动配置
-      - de.codecentric.boot.admin.server.config.AdminServerAutoConfiguration # 禁用 Spring Boot Admin 的 Server 的自动配置
-      - de.codecentric.boot.admin.server.ui.config.AdminServerUiAutoConfiguration # 禁用 Spring Boot Admin 的 Server UI 的自动配置
-      - de.codecentric.boot.admin.client.config.SpringBootAdminClientAutoConfiguration # 禁用 Spring Boot Admin 的 Client 的自动配置
+#      - de.codecentric.boot.admin.server.config.AdminServerAutoConfiguration # 禁用 Spring Boot Admin 的 Server 的自动配置
+#      - de.codecentric.boot.admin.server.ui.config.AdminServerUiAutoConfiguration # 禁用 Spring Boot Admin 的 Server UI 的自动配置
+#      - de.codecentric.boot.admin.client.config.SpringBootAdminClientAutoConfiguration # 禁用 Spring Boot Admin 的 Client 的自动配置
   datasource:
     druid: # Druid 【监控】相关的全局配置
       web-stat-filter:
@@ -55,7 +57,7 @@ spring:
           #          url: jdbc:kingbase8://127.0.0.1:54321/test  # 人大金仓 KingbaseES 连接的示例
           #          url: jdbc:postgresql://127.0.0.1:5432/postgres # OpenGauss 连接的示例  60.190.126.126:3498/${spring.datasource.dynamic.datasource.master.name}
           username: qthysql
-          password: SAz8cyu1Y6P4RXmd
+          password: 5SkAs58yPYqvwmBZ
           #          username: sa # SQL Server 连接的示例
           #          password: Yudao@2024 # SQL Server 连接的示例
           #          username: SYSDBA # DM 连接的示例
@@ -67,7 +69,14 @@ spring:
           lazy: true # 开启懒加载，保证启动速度
           url: jdbc:mysql://127.0.0.1:3498/${spring.datasource.dynamic.datasource.slave.name}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true # MySQL Connector/J 8.X 连接的示例
           username: qthysql
-          password: SAz8cyu1Y6P4RXmd
+          password: 5SkAs58yPYqvwmBZ
+#        tdengine: # IoT 数据库（需要 IoT 物联网再开启噢！）
+#          url: jdbc:TAOS-RS://127.0.0.1:6041/ruoyi_vue_pro
+#          driver-class-name: com.taosdata.jdbc.rs.RestfulDriver
+#          username: root
+#          password: taosdata
+#          druid:
+#            validation-query: SELECT SERVER_STATUS() # TDengine 数据源的有效性检查 SQL
 
   # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
   data:
@@ -127,16 +136,13 @@ spring:
     virtual-host: /hysaas #虚拟主机
     username: hysaas # RabbitMQ 服务的账号
     password: hysaas # RabbitMQ 服务的密码
+    ssl:
+      enabled: false     # 禁用SSL（关键！）
     listener:
       simple:
         prefetch: 1 # 每次从 RabbitMQ 服务器拉取的消息数量
         acknowledge-mode: auto # 消息确认模式，可选 manual、auto、none。默认为 none
-        deserialization:
-          trust:
-            all: true
-        message-converter:
-          trusted-packages: "cn.iocoder.yudao.module.system.mq.message.sms"
-    connection-timeout: 200 # 连接超时时间，单位：毫秒
+    connection-timeout: 60000 # 连接超时时间，单位：毫秒
     template:
       retry:
         enabled: true # 是否开启重试
@@ -205,6 +211,8 @@ logging:
     cn.iocoder.yudao.module.iot.dal.mysql: debug
     cn.iocoder.yudao.module.ai.dal.mysql: debug
     cn.iocoder.yudao.module.search.dal.mysql: debug
+    cn.iocoder.yudao.module.tools.dal.mysql: debug
+    cn.iocoder.yudao.module.swap.dal.mysql: debug
     org.springframework.context.support.PostProcessorRegistrationDelegate: ERROR # TODO 芋艿：先禁用，Spring Boot 3.X 存在部分错误的 WARN 提示
   logback:
     rolling policy:
@@ -241,7 +249,13 @@ wx:
       type: RedisTemplate # 采用 RedisTemplate 操作 Redis，会自动从 Spring 中获取
       key-prefix: wa # Redis Key 的前缀
       http-client-type: HttpClient # 采用 HttpClient 请求微信公众号平台
-
+  open:
+    app-id: wx63f9e88d72b0a4ca
+    secret: 3ee0426c6688eec569115517a87c15d0
+    config-storage:
+      type: RedisTemplate # 采用 RedisTemplate 操作 Redis，会自动从 Spring 中获取
+      key-prefix: wo # Redis Key 的前缀
+      http-client-type: HttpClient # 采用 HttpClient 请求微信公众号平台
 --- #################### 芋道相关配置 ####################
 
 # 芋道配置项，设置当前项目所有自定义的配置
@@ -256,9 +270,9 @@ yudao:
       - ${spring.boot.admin.context-path}/** # 不处理 Spring Boot Admin 的请求
       - ${management.endpoints.web.base-path}/** # 不处理 Actuator 的请求
   pay:
-    order-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/order # 支付渠道的【支付】回调地址
-    refund-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/refund # 支付渠道的【退款】回调地址
-    transfer-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/transfer # 支付渠道的【转账】回调地址
+    order-notify-url: https://api.qthy.cc/admin-api/pay/notify/order # 支付渠道的【支付】回调地址
+    refund-notify-url: https://api.qthy.cc/admin-api/pay/notify/refund # 支付渠道的【退款】回调地址
+    transfer-notify-url: https://api.qthy.cc/admin-api/pay/notify/transfer # 支付渠道的【转账】回调地址
   access-log: # 访问日志的配置项
     enable: false
   demo: false # 关闭演示模式
@@ -284,15 +298,18 @@ justauth:
       agent-id: 1000004
       ignore-check-redirect-uri: true
     # noinspection SpringBootApplicationYaml
-    WECHAT_MINI_APP: # 微信小程序
+    WECHAT_MINI_PROGRAM: # 微信小程序
       client-id: ${wx.miniapp.appid}
       client-secret: ${wx.miniapp.secret}
       ignore-check-redirect-uri: true
       ignore-check-state: true # 微信小程序，不会使用到 state，所以不进行校验
-
     WECHAT_MP: # 微信公众号
       client-id: ${wx.mp.app-id}
       client-secret: ${wx.mp.secret}
+      ignore-check-redirect-uri: true
+    WECHAT_OPEN:
+      client-id: ${wx.open.app-id}
+      client-secret: ${wx.open.secret}
       ignore-check-redirect-uri: true
   cache:
     type: REDIS
@@ -318,16 +335,35 @@ iot:
     clearSession: true
 
 qthy:
-  env: prod
+  env: local
   spider: # 爬虫配置
     root-url: /wwwqthy  #/wwwqthy # 爬虫文件存储的根目录
     base-url: /102/hyserver/spider/download # 爬虫文件存储的基础目录
     access-url: https://dd.qthy.cc # 爬虫文件的访问地址
+    watermark: D:\\wwwqthy\\102\\hyserver\\spider\\image\\042506\\16d97d34a6580a6279560762e37a88b8.png
   cms: # CMS配置
-    backend-url: https://localhost:38080/admin-api/  #后台访问地址
+    server: localhost  #后台访问地址
     resource-root: D:\\data\\cms\\   #资源根目录
+    resource-preview: D:\\data\\cms\\preview\\   #资源预览存储根目录
+    resource-covers: D:\\data\\cms\\prefiles\\   #资源封面存储根目录
+    resource-preview-host: https://dd.qthy.cc/102/hyserver/preview/  #资源预览服务器根目录
+    publish:
+      strategy: ThreadPool
+    cad:
+      preview-type: ${HY_CAD_PREVIEW_TYPE:svg}
+      thread: 5
+      timeout: 90
+    tif:
+      preview-type: ${HY_TIF_PREVIEW_TYPE:tif}
   freemarker:
     templateLoaderPath: D:\\data\\cms
+  weibo:
+    key: 2674829957
+    secret: a8879d13c329d706bf8630c3eb00504c
+
+bt:
+  panel-url: https://bt.qthy.cc:49498/
+  api-key: Mo5yhy8onV5mvKnZDq7nHiW48vO8LnNp
 
 elasticsearch:
   host: 60.190.126.126
@@ -335,3 +371,66 @@ elasticsearch:
   fingerprint: AE:4B:A8:C0:A3:1A:A7:51:72:65:F4:E7:BD:E2:4D:5A:BB:37:2D:ED:7A:CD:77:36:A3:97:28:1F:FC:EC:C7:1A
   userName: qthy
   password: qthy149498
+
+
+--- #################### Office相关配置 ####################
+office:
+  home: ${HY_OFFICE_HOME:default}
+  plugin:
+    server:
+      ports: 3001,3002
+    task:
+      timeout: 5m
+      max-tasks-per-process: 200
+      task-execution-timeout: 5m
+  page-range: ${HY_OFFICE_PAGERANGE:false}
+#  watermark: C://Users//qthy-Lilia//Pictures//wm-8192x8192//watermark.png
+  watermark:
+    text: HaoYou 好游科技
+    font: C:\Users\qthy-Lilia\AppData\Local\Microsoft\Windows\Fonts\Alimama_DongFangDaKai_Regular.ttf
+    fontsize: 30
+  quality: ${HY_OFFICE_QUALITY:80}
+  max-image-resolution: ${HY_OFFICE_MAXIMAGERESOLUTION:150}
+  export-bookmarks: ${HY_OFFICE_EXPORTBOOKMARKS:true}
+  export-notes: ${HY_OFFICE_EXPORTNOTES:true}
+  document-open-passwords: ${HY_OFFICE_DOCUMENTOPENPASSWORD:true}
+  type:
+    web: ${HY_OFFICE_TYPE_WEB:web}
+  preview:
+    type: ${HY_OFFICE_PREVIEW_TYPE:image}
+    switch:
+      disabled: ${HY_OFFICE_PREVIEW_SWITCH_DISABLED:false}
+
+
+--- #################### PDF 转 JPG 的 DPI 设置 ####################
+pdf2jpg:
+  dpi: ${HY_PDF2JPG_DPI:144}
+
+# PDF 相关配置
+pdf:
+  # PDF转换超时设置 (低于50页)  温馨提示这里数字仅供参考
+  timeout: ${HY_PDF_TIMEOUT:90}
+  # PDF转换超时设置 (高于50小于200页)
+  timeout80: ${HY_PDF_TIMEOUT80:180}
+  # PDF转换超时设置 (大于200页)
+  timeout200: ${HY_PDF_TIMEOUT200:300}
+  # PDF转换线程设置
+  thread: ${HY_PDF_THREAD:5}
+  # 是否禁止演示模式
+  presentationMode:
+    disable: ${HY_PDF_PRESENTATION_MODE_DISABLE:true}
+  # 是否禁止打开文件
+  openFile:
+    disable: ${HY_PDF_OPEN_FILE_DISABLE:true}
+  # 是否禁止打印转换生成的pdf文件
+  print:
+    disable: ${HY_PDF_PRINT_DISABLE:true}
+  # 是否禁止下载转换生成的pdf文件
+  download:
+    disable: ${HY_PDF_DOWNLOAD_DISABLE:true}
+  # 是否禁止bookmark
+  bookmark:
+    disable: ${HY_PDF_BOOKMARK_DISABLE:true}
+  # 是否禁止签名
+  disable:
+    editing: ${HY_PDF_DISABLE_EDITING:false}

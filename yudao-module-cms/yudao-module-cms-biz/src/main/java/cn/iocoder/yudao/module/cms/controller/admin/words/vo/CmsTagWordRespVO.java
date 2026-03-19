@@ -5,7 +5,7 @@ import lombok.*;
 import java.util.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
+import cn.idev.excel.annotation.*;
 
 @Schema(description = "管理后台 - 标签词 Response VO")
 @Data
@@ -23,6 +23,10 @@ public class CmsTagWordRespVO {
     @Schema(description = "词汇", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("词汇")
     private String word;
+
+    @Schema(description = "编码", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("编码")
+    private String code;
 
     @Schema(description = "跳转链接", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("跳转链接")
@@ -51,5 +55,14 @@ public class CmsTagWordRespVO {
     @Schema(description = "所属站点", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("所属站点")
     private String owner;
+
+    @Schema(description = "所属内容类型")
+    @ExcelProperty("所属内容类型")
+    private String type;
+
+    @Schema(description = "是否需要静态化列表")
+    @ExcelProperty("是否需要静态化列表")
+    private Boolean forList;
+
 
 }

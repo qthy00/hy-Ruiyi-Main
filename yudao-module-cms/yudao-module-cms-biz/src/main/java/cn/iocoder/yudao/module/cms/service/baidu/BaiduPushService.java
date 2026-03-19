@@ -3,9 +3,11 @@ package cn.iocoder.yudao.module.cms.service.baidu;
 import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.module.cms.controller.app.seo.vo.AppSeoReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.property.impl.BaiduPushAccessSecretProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
@@ -38,6 +40,8 @@ public class BaiduPushService {
 
     private final CmsPublishPipeService publishPipeService;
 
+    private final CmsContentAssignMapper cmsContentAssignMapper;
+
     private static final String API = "http://data.zz.baidu.com/urls?site={0}&token={1}";
 
     public List<BaiduPushResult> pushContents(CmsSiteDO site, List<Long> contentIds) {
@@ -57,8 +61,13 @@ public class BaiduPushService {
                 domain = StringUtils.substringAfter(domain, "://");
             }
             List<CmsContentDO> list = contentService.dao().lambdaQuery().in(CmsContentDO::getId, contentIds).list();
-            List<String> urls = list.stream().map(content -> contentService
-                    .getContentLink(content, 1, pp.getCode(), false)).toList();
+            List<String> urls = list.stream().map(content -> {
+                List<Long> categoryIds = cmsContentAssignMapper.getCategoryIdsByContentId(content.getId());
+                if(categoryIds.isEmpty()){
+                    return "";
+                }
+                return contentService.getContentLink(content, 1, pp.getCode(), false, categoryIds.getFirst());
+            }).toList();
 
             String apiUrl = StrUtils.messageFormat(API, domain, secret);
             String body = StringUtils.join(urls, "\n");
@@ -74,6 +83,19 @@ public class BaiduPushService {
             }
         });
         return results;
+    }
+
+    public BaiduPushResult pushUrl(AppSeoReqVO reqVO) {
+        String apiUrl = StrUtils.messageFormat(API, reqVO.getDomain(), reqVO.getToken());
+        String body = reqVO.getDomain() + reqVO.getPath();
+        try {
+            String response = HttpUtils.post(URI.create(apiUrl), body, Map.of("Content-Type", "text/plain"));
+            return JsonUtils.parseObject(response, BaiduPushResult.class);
+
+        } catch (Exception e) {
+            log.error("Publish content to baidu failed!", e);
+        }
+        return null;
     }
 
     @Getter

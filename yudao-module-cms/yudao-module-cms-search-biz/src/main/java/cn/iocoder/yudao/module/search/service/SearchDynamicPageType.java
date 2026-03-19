@@ -22,7 +22,7 @@ public class SearchDynamicPageType implements CmsDynamicPageTypeService {
 
     public static final String TYPE = "Search";
 
-    public static final String REQUEST_PATH = "_search";
+    public static final String REQUEST_PATH = "search";
 
     public static final List<RequestArg> REQUEST_ARGS =  List.of(
             REQUEST_ARG_SITE_ID,
@@ -63,7 +63,7 @@ public class SearchDynamicPageType implements CmsDynamicPageTypeService {
     @Override
     public void initTemplateData(Map<String, String> parameters, TemplateContext templateContext) {
         templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, ServletUtils.getParameters());
-        String link = "_search?q=" + parameters.get("q");
+        String link = "search?q=" + parameters.get("q");
         if (templateContext.isPreview()) {
             link += "&sid=" + parameters.get("sid") + "&pp=" + templateContext.getPublishPipeCode() + "&preview=true";
         }

@@ -1,23 +1,8 @@
-/*
- * Copyright 2022-2024 兮玥(190785909@qq.com)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
+import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -27,12 +12,12 @@ import org.springframework.beans.BeanUtils;
 import java.time.LocalDateTime;
 import java.util.List;
 
+
 /**
- * 内容标签数据对象
- *
- * @author 兮玥
- * @email 190785909@qq.com
- */
+ * @author Lilia
+ * @Description 内容标签数据对象
+ * @date 2025/4/12 05:57
+ **/
 @Getter 
 @Setter
 public class TagContentVO extends TagBaseVO {
@@ -150,6 +135,9 @@ public class TagContentVO extends TagBaseVO {
 
     @Schema(description = "文章浏览数（非实时）")
     private Long viewCount;
+
+    @Schema(description = "状态")
+    private String status;
 
     @Schema(description = "备用字段1")
     private String prop1;

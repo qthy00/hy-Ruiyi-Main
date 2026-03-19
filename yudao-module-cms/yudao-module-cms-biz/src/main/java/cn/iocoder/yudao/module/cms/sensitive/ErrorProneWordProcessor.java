@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.sensitive;
 
+import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsErrorProneWordDO;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.stereotype.Component;
@@ -20,6 +21,17 @@ public class ErrorProneWordProcessor {
      * 易错词表
      */
     private DFAModel<String> wordDFAModel = new DFAModel<>();
+
+    /**
+     * 初始化易错词模型数据
+     *
+     * @param allErrorProneWords
+     */
+    public synchronized void init(List<CmsErrorProneWordDO> allErrorProneWords) {
+        for (CmsErrorProneWordDO word : allErrorProneWords) {
+            this.addWord(word.getWord(), word.getReplaceWord());
+        }
+    }
 
     public void addWord(String word, String replaceWord) {
         this.wordDFAModel.addWord(word, replaceWord);

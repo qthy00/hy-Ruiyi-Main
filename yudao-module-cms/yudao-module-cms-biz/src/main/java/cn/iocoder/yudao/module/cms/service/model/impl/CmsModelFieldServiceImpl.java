@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.model.impl;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.MetaModelField;
@@ -21,7 +22,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.model.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelFieldDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.cms.fixed.MetaFieldType;
+import cn.iocoder.yudao.module.cms.fixed.dict.MetaFieldType;
 
 
 import java.util.List;
@@ -44,9 +45,6 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
 
     @Resource
     private CmsModelService cmsModelService;
-
-    @Resource
-    private MetaFieldType metaFieldType;
 
     @Resource
     private DatabaseApi databaseApi;
@@ -88,6 +86,7 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
             }
         }
         // 插入
+        reqVO.setId(IdUtils.getSnowflakeId());
         modelFieldMapper.insert(reqVO);
         modelDAO.delete(modelId);
         // 返回
@@ -144,7 +143,7 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
     }
 
     private void checkFieldLimit(CmsModelFieldDO fieldDO, String fieldType, String[] usedFields) {
-        int fieldTypeLimit = metaFieldType.getFieldTypeLimit(fieldType);
+        int fieldTypeLimit = MetaFieldType.getFieldTypeLimit(fieldType);
         if(fieldTypeLimit < usedFields.length){
             throw exception(MODEL_FIELD_TYPE_LIMIT);
         }
@@ -237,6 +236,11 @@ public class CmsModelFieldServiceImpl implements CmsModelFieldService {
     public List<CmsModelFieldDO> selectListInModelIds(Set<String> modelIdStrings) {
         return modelFieldMapper.selectList(new LambdaQueryWrapperX<CmsModelFieldDO>()
                 .in(CmsModelFieldDO::getModelId, modelIdStrings));
+    }
+
+    @Override
+    public List<CmsModelFieldDO> selectListByModelId(Long modelId) {
+        return modelFieldMapper.selectListByModelId(modelId);
     }
 
 }

@@ -3,8 +3,10 @@ package cn.iocoder.yudao.module.cms.service.content;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.BCmsContent;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 
 import java.io.InputStream;
+import java.util.List;
 
 /**
  * @author Lilia
@@ -59,7 +61,7 @@ public interface IContentType extends Comparable<IContentType> {
      * @param xContent
      */
     IContent<?> loadContent(CmsContentDO xContent);
-
+    List<IContent<?>> loadContentList(List<CmsContentDO> xContentList, AdminUserRespDTO operator);
     /**
      * 从输入流读取内容数据
      *
@@ -93,4 +95,12 @@ public interface IContentType extends Comparable<IContentType> {
 
     }
 
+    /**
+     * 批量删除内容扩展实体数据
+     *
+     * @param contentEntities 内容实体列表
+     */
+    default void deleteBatch(List<IContent<?>> contentEntities) {
+
+    }
 }

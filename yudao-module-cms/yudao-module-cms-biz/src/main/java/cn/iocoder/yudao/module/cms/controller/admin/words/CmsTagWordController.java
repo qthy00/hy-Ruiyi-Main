@@ -1,7 +1,8 @@
 package cn.iocoder.yudao.module.cms.controller.admin.words;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
-import org.apache.poi.ss.formula.functions.T;
+import io.swagger.v3.oas.annotations.Parameters;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -12,20 +13,15 @@ import io.swagger.v3.oas.annotations.Operation;
 
 import jakarta.validation.constraints.*;
 import jakarta.validation.*;
-import jakarta.servlet.http.*;
-import java.util.*;
-import java.io.IOException;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import java.util.*;
+
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
 
 import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
@@ -50,9 +46,9 @@ public class CmsTagWordController {
     @PostMapping("/batch-create")
     @Operation(summary = "批量创建标签词")
     @PreAuthorize("@ss.hasPermission('cms:tag-word:create')")
-    public CommonResult<Boolean> createTagWordBatch(@Valid @RequestBody CmsTagWordBatchSaveReqVO createReqVO) {
-        tagWordService.batchAddTagWord(createReqVO);
-        return success(true);
+    public CommonResult<List<String>> createTagWordBatch(@Valid @RequestBody CmsTagWordBatchSaveReqVO createReqVO) {
+        List<String> respVO = tagWordService.batchAddTagWord(createReqVO);
+        return success(respVO);
     }
 
     @PutMapping("/update")
@@ -93,17 +89,34 @@ public class CmsTagWordController {
         return success(BeanUtils.toBean(pageResult, CmsTagWordRespVO.class));
     }
 
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出标签词 Excel")
-    @PreAuthorize("@ss.hasPermission('cms:tag-word:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportTagWordExcel(@Valid CmsTagWordPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CmsTagWordDO> list = tagWordService.getTagWordPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "标签词.xls", "数据", CmsTagWordRespVO.class,
-                        BeanUtils.toBean(list, CmsTagWordRespVO.class));
+    @GetMapping("/list")
+    @Operation(summary = "获得标签词列表")
+    @PreAuthorize("@ss.hasPermission('cms:tag-word:query')")
+    @Parameters({
+            @Parameter(name = "groupId", description = "分组编号", required = true, example = "1"),
+            @Parameter(name = "query", description = "查询", required = false, example = "1")
+    })
+    public CommonResult<List<CmsTagWordRespVO>> getTagWordList(@RequestParam("groupId") @Min(1) Long groupId,
+                                                               @RequestParam(value = "query", required = false) String query) {
+        List<CmsTagWordDO> result = tagWordService.getTagWordList(groupId, query);
+        return success(BeanUtils.toBean(result, CmsTagWordRespVO.class));
     }
+
+
+    @GetMapping("/map")
+    @Operation(summary = "获得标签词列表")
+    @PreAuthorize("@ss.hasPermission('cms:tag-word:query')")
+    public CommonResult<Map<String , List<CmsTagWordRespVO>>> getContentTypeTagMap() {
+        Long siteId = ServletUtils.getCurrentSite();
+        if (!IdUtils.validate(siteId)) {
+            return error(1_030_004_053, "系统异常错误：无站点ID");
+        }
+
+        Map<String , List<CmsTagWordRespVO>> result = tagWordService.getContentTypeTagMap(siteId);
+
+
+        return success(result);
+    }
+
 
 }

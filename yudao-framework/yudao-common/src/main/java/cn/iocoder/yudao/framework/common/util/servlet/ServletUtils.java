@@ -7,6 +7,7 @@ import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import jakarta.servlet.ServletRequest;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
@@ -61,8 +62,9 @@ public class ServletUtils {
      */
     public static final String HEADER_ACCEPT_LANGUAGE = "Accept-Language";
 
-    public static final String UNKNOWN = "unknown";
+    public static final String UNKNOWN = "0";
 
+    public static final String INTERNAL_IP = "InternalIP";
     /**
      * 返回 JSON 字符串
      *
@@ -142,12 +144,41 @@ public class ServletUtils {
         return getCurrentSite(request);
     }
 
+
+    public static String getDeviceId(HttpServletRequest request) {
+        String deviceId = request.getHeader("X-DEVICE-ID");
+        return Optional.ofNullable(deviceId)
+                .map(s -> {
+                    try {
+                        return s;
+                    } catch (NumberFormatException e) {
+                        return null;
+                    }
+                })
+                .orElse(null);
+    }
+
+    public static String getDeviceId() {
+        HttpServletRequest request = getRequest();
+        if (request == null) {
+            return null;
+        }
+        return getDeviceId(request);
+    }
+
+
+
+
     public static String getClientIP() {
         HttpServletRequest request = getRequest();
         if (request == null) {
             return null;
         }
-        return JakartaServletUtil.getClientIP(request);
+        String ip = JakartaServletUtil.getClientIP(request);
+        if ("0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip)) {
+            return "127.0.0.1";
+        }
+        return ip;
     }
 
     public static boolean isJsonRequest(ServletRequest request) {
@@ -211,8 +242,34 @@ public class ServletUtils {
         return header;
     }
 
+
+    public static String getReferer() {
+        HttpServletRequest request = getRequest();
+        if (request == null) {
+            return null;
+        }
+        return getHeader(request, HEADER_REFERER);
+    }
+
+
     public static String getReferer(HttpServletRequest request) {
         return getHeader(request, HEADER_REFERER);
+    }
+
+    public static String getCookie(String name) {
+        HttpServletRequest request = getRequest();
+        if (request == null || name == null) {
+            return null;
+        }
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (name.equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -237,6 +294,27 @@ public class ServletUtils {
     }
 
     /**
+     * 根据User-Agent解析客户端浏览器类型
+     *
+     * @return
+     */
+    public static String getBrowserType() {
+        String userAgent = ServletUtils.getUserAgent();
+        return getBrowserType(userAgent);
+    }
+
+    /**
+     * 根据User-Agent解析客户端类型
+     *
+     * @param userAgent
+     * @return
+     */
+    public static String getBrowserType(String userAgent) {
+        UserAgent agent = UserAgentUtil.parse(userAgent);
+        return agent.getBrowser().getName();
+    }
+
+    /**
      * 检测给定字符串是否为未知，多用于检测HTTP请求相关
      *
      * @param checkString 被检测的字符串
@@ -252,9 +330,9 @@ public class ServletUtils {
      * @param ip IP地址
      * @return 结果
      */
-    public static boolean internalIp(String ip) {
+    public static boolean isInternalIp(String ip) {
         byte[] addr = textToNumericFormatV4(ip);
-        return internalIp(addr) || "127.0.0.1".equals(ip);
+        return isInternalIp(addr) || "127.0.0.1".equals(ip);
     }
 
     /**
@@ -263,7 +341,7 @@ public class ServletUtils {
      * @param addr byte地址
      * @return 结果
      */
-    private static boolean internalIp(byte[] addr) {
+    private static boolean isInternalIp(byte[] addr) {
         if (Objects.isNull(addr) || addr.length < 2) {
             return true;
         }
@@ -378,6 +456,17 @@ public class ServletUtils {
         return UserAgentUtil.parse(getUserAgent(request));
     }
 
+    public static boolean  isSuspiciousUA () {
+        String userAgent = getUserAgent();
+        return isSuspiciousUA(userAgent);
+    }
 
+    public static boolean  isSuspiciousUA (String ua) {
+        if (ua == null || ua.isEmpty()) return true;
+        String lower = ua.toLowerCase();
+        return lower.contains("curl") || lower.contains("httpclient")
+                || lower.contains("python") || lower.contains("java")
+                || lower.contains("postman") || lower.contains("go-http-client");
+    }
 
 }

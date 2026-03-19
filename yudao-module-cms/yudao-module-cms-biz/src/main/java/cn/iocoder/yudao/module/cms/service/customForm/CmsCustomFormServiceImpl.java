@@ -6,7 +6,8 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.model.CmsModelDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CustomFormConsts;
-import cn.iocoder.yudao.module.cms.fixed.CustomFormStatus;
+import cn.iocoder.yudao.module.cms.fixed.dict.CustomFormStatus;
+import cn.iocoder.yudao.module.cms.service.customForm.rule.ICustomFormLimitRule;
 import cn.iocoder.yudao.module.cms.service.model.CmsModelService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_CustomFormTemplate;
@@ -63,8 +64,8 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
     private final CmsTemplateService templateService;
 
     private final StaticizeService staticizeService;
-    
-    
+
+    private final Map<String, ICustomFormLimitRule> limitRuleMap;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -96,7 +97,7 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
     @Transactional(rollbackFor = Exception.class)
     public void updateCustomForm(CmsCustomFormSaveReqVO updateReqVO) {
         // 校验存在
-        CmsCustomFormDO form = validateCustomFormExists(updateReqVO.getId());
+        CmsCustomFormDO form = getCustomForm(updateReqVO.getId());
         if(!updateReqVO.getName().equals(form.getName())){
             CmsModelDO model = modelService.getModel(form.getModelId());
             model.setName(updateReqVO.getName());
@@ -104,10 +105,10 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
             modelService.clearCache(model.getId());
         }
         // 更新
-        CmsCustomFormDO updateObj = BeanUtils.toBean(updateReqVO, CmsCustomFormDO.class);
-        updateObj.setTemplates(form.getTemplates());
-        updateReqVO.getTemplates().forEach(item -> updateObj.getTemplates().put(item.get("code"), item.get("template")));
-        customFormMapper.updateById(updateObj);
+        BeanUtils.copyProperties(updateReqVO, form, "templates");
+        form.setTemplates(form.getTemplates());
+        updateReqVO.getTemplates().forEach(item -> form.getTemplates().put(item.get("code"), item.get("template")));
+        customFormMapper.updateById(form);
     }
 
     @Override
@@ -120,17 +121,14 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
         }
     }
 
-    private CmsCustomFormDO validateCustomFormExists(Long id) {
+
+    @Override
+    public CmsCustomFormDO getCustomForm(Long id) {
         CmsCustomFormDO formDO = customFormMapper.selectById(id);
         if (formDO == null) {
             throw exception(CUSTOM_FORM_NOT_EXISTS);
         }
         return formDO;
-    }
-
-    @Override
-    public CmsCustomFormDO getCustomForm(Long id) {
-        return customFormMapper.selectById(id);
     }
 
     @Override
@@ -186,6 +184,11 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
         return customFormMapper.selectList(CmsCustomFormDO::getSiteId, siteId);
     }
 
+    @Override
+    public ICustomFormLimitRule getLimitRule(String ruleId) {
+        return this.limitRuleMap.get(ICustomFormLimitRule.BEAN_PREFIX + ruleId);
+    }
+
     private void customFormStaticize(CmsCustomFormDO form, String publishPipeCode) {
         CmsSiteDO site = this.siteService.getSite(form.getSiteId());
 
@@ -205,7 +208,7 @@ public class CmsCustomFormServiceImpl implements CmsCustomFormService {
             TemplateUtils.initGlobalVariables(site, templateContext);
             // init templateType data to data mode
             ITemplateType templateType = this.templateService.getTemplateType(SiteTemplateType.TypeId);
-            templateType.initTemplateData(form.getSiteId(), templateContext);
+            templateType.initTemplateData(form.getSiteId(), templateContext,null);
             templateContext.getVariables().put(CustomFormConsts.TemplateVariable_CustomForm,
                     CustomFormConsts.getCustomFormVariables(form, site, publishPipeCode));
             // 静态化文件地址

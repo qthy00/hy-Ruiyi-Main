@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo;
 
+import cn.iocoder.yudao.module.cms.controller.admin.pageWidget.vo.CmsPageWidgetRespVO;
 import cn.iocoder.yudao.module.cms.dal.dto.AdSpaceProps;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -11,7 +12,7 @@ import lombok.experimental.Accessors;
  **/
 @Data
 @Accessors(chain = true)
-public class AdSpaceVO extends CmsPageWidgetRespVO{
+public class AdSpaceVO extends CmsPageWidgetRespVO {
 
     /**
      * 广告位自定义属性

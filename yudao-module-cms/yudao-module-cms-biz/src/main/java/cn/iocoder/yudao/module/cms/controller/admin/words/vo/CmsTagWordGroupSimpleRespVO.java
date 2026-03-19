@@ -11,13 +11,16 @@ import lombok.Data;
 @Schema(description = "管理后台 - 标签词组 Response VO")
 @Data
 public class CmsTagWordGroupSimpleRespVO {
-    @Schema(description = "主键ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "3963")
+    @Schema(description = "主键ID",  example = "3963")
     private Long id;
 
-    @Schema(description = "名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
+    @Schema(description = "主键ID",  example = "3963")
+    private Long parentId;
+
+    @Schema(description = "名称",  example = "王五")
     private String name;
 
-    @Schema(description = "唯一编码", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "唯一编码")
     private String code;
 
 }

@@ -3,7 +3,6 @@ package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 import java.util.List;
@@ -44,6 +43,9 @@ public class CmsColumnUpdateReqVO {
     @Schema(description = "是否静态化")
     private Boolean staticFlag;
 
+    @Schema(description = "是否为终极栏目")
+    private Boolean isLast;
+
     @Schema(description = "栏目是否在标签中忽略")
     private Boolean tagIgnore;
 
@@ -65,6 +67,9 @@ public class CmsColumnUpdateReqVO {
 
     @Schema(description = "SEO标题")
     private String seoTitle;
+
+    @Schema(description = "排序")
+    private String myOrder;
 
     @Schema(description = "栏目发布通道数据")
     private List<CmsPublishPipePropVO> publishPipeData;

@@ -18,6 +18,8 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
  */
 public interface CmsDynamicPageService {
 
+    String DYNAMIC_PATH_PREFIX = "dynamic/page/";
+
     /**
      * 创建动态页面
      *

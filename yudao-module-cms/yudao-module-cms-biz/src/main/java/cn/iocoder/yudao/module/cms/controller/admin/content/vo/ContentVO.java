@@ -1,11 +1,11 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.service.content.InitByContent;
 import lombok.Data;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,16 +23,6 @@ public class ContentVO implements InitByContent {
     private Long id;
 
     /**
-     * 栏目ID
-     */
-    private Long catalogId;
-
-    /**
-     * 栏目名称
-     */
-    private String catalogName;
-
-    /**
      * 内容类型
      */
     private String contentType;
@@ -47,10 +37,14 @@ public class ContentVO implements InitByContent {
      */
     private String subTitle;
 
+    private String subTitleLabel;
+
     /**
      * 短标题
      */
     private String shortTitle;
+
+    private String shortTitleLabel;
 
     /**
      * 标题样式
@@ -76,8 +70,6 @@ public class ContentVO implements InitByContent {
      * 新多图封面预览路径
      */
     private List<String> imagesSrc = List.of();
-
-
     /**
      * 发布链接
      */
@@ -143,7 +135,7 @@ public class ContentVO implements InitByContent {
     /**
      * 置顶时间
      */
-    private Date topDate;
+    private LocalDateTime topDate;
 
     /**
      * 关键词
@@ -153,7 +145,7 @@ public class ContentVO implements InitByContent {
     /**
      * TAG
      */
-    private String[] tags;
+    private List<CmsTagsRespVO> tags;
 
     /**
      * 是否锁定
@@ -257,6 +249,21 @@ public class ContentVO implements InitByContent {
      */
     private Map<String, Object> params;
 
+    /**
+     * 收藏数
+     */
+    private Long favoriteCount;
+
+    /**
+     * 文章浏览数
+     */
+    private Long viewCount;
+
+    /**
+     * 栏目归属
+     */
+    private List<CmsClassificationsRespVO> classifications;
+
     @Override
     public void setImages(List<String> images) {
         this.images = images;
@@ -275,6 +282,11 @@ public class ContentVO implements InitByContent {
     @Override
     public void setImagesSrc(List<String> imagesSrc) {
         this.imagesSrc = imagesSrc;
+    }
+
+    @Override
+    public void setTags(List<CmsTagsRespVO> tags){
+        this.tags = tags;
     }
     //
     //public static CmsContentVO newInstance(CmsContentDO cmsContent) {

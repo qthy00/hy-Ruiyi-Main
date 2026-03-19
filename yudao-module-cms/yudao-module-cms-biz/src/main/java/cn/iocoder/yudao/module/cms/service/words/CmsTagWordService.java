@@ -8,6 +8,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import jakarta.validation.constraints.Min;
 
 /**
  * 标签词 Service 接口
@@ -24,7 +25,7 @@ public interface CmsTagWordService {
      */
     Long createTagWord(@Valid CmsTagWordSaveReqVO createReqVO);
     void createTagWord(CmsTagWordDO createReqVO);
-    void batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO);
+    List<String> batchAddTagWord(CmsTagWordBatchSaveReqVO reqVO);
 
     /**
      * 更新标签词
@@ -47,7 +48,7 @@ public interface CmsTagWordService {
      * @return 标签词
      */
     CmsTagWordDO getTagWord(Long id);
-
+    List<CmsTagWordDO> getTagWords(List<Long> tagIds);
     /**
      * 获得标签词分页
      *
@@ -61,4 +62,10 @@ public interface CmsTagWordService {
     long selectCountByOwner(Long siteId);
 
     void deleteByQuery(LambdaQueryWrapper<CmsTagWordDO> wrapper);
+
+    List<CmsTagWordDO> getTagWordList(Long groupId, String query);
+
+    Map<String, List<CmsTagWordRespVO>> getContentTypeTagMap(Long siteId);
+
+    Set<Long> getTagIds(List<String> tagCodes);
 }

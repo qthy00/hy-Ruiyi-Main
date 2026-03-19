@@ -2,18 +2,22 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
+import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
+import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Content;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import org.springframework.beans.BeanUtils;
 
 import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
+import cn.idev.excel.annotation.*;
 
 @Schema(description = "管理后台 - 内容信息 Response VO")
 @Data
 @ExcelIgnoreUnannotated
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CmsContentRespVO {
 
     @Schema(description = "主键ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "19657")
@@ -232,14 +236,42 @@ public class CmsContentRespVO {
     @ExcelProperty("内容链接")
     private String link;
 
+    /**
+     * 全栈答题次数
+     */
+    @Schema(description = "全栈答题次数")
+    @ExcelProperty("全栈答题次数")
+    private Long num;
+    /**
+     * 正确次数
+     */
+    @Schema(description = "正确次数")
+    @ExcelProperty("正确次数")
+    private Long correctNum;
+
+    @Schema(description = "题型")
+    @ExcelProperty("题型")
+    private Integer type;
+
+
     public static CmsContentRespVO newInstance(CmsContentDO content, String publishPipeCode, boolean preview) {
         CmsContentRespVO vo = new CmsContentRespVO();
         BeanUtils.copyProperties(content, vo);
         vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
         if (StrUtils.isNotEmpty(content.getImages())) {
-            // 兼容历史版本
             vo.setLogo(content.getImages().get(0));
         }
+        return vo;
+    }
+
+    public static CmsContentRespVO newInstance(CmsContentDO content) {
+        CmsContentRespVO vo = new CmsContentRespVO();
+        BeanUtils.copyProperties(content, vo);
+        vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
+        if (StrUtils.isNotEmpty(content.getImages())) {
+            vo.setLogo(content.getImages().get(0));
+        }
+        vo.setLink(InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, content.getId()));
         return vo;
     }
 

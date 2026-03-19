@@ -8,7 +8,7 @@
         FROM member_exam_mistakes m
         JOIN cms_info_exam_assign a
         ON m.question_id = a.info_id
-        WHERE m.uid = #{reqVO.uid}
+        WHERE m.user_id = #{reqVO.uid}
         <if test="reqVO.categoryId != 0">
             AND a.category_id = #{reqVO.categoryId}
         </if>
@@ -29,4 +29,54 @@
         AND tenant_id = 1
         ORDER BY my_order, id
         </select>
+
+
+    <select id="selectListWithTotalByChapterIds"
+            resultType="cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO">
+        SELECT
+            s.id,
+            s.name,
+            s.chapter_id,
+            s.my_order,
+            s.create_time,
+            COALESCE(q_count.total, 0) AS total
+        FROM
+            cms_column_section s
+        LEFT JOIN (
+            SELECT
+                iea.section_id,
+                COUNT(*) AS total
+            FROM
+                cms_info_exam_assign iea
+            WHERE
+                iea.section_id IS NOT NULL
+            GROUP BY
+                iea.section_id
+        ) AS q_count ON s.id = q_count.section_id
+        WHERE
+            s.chapter_id IN
+            <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+                #{chapterId}
+            </foreach>
+            AND s.deleted = 0
+            AND s.tenant_id = 1
+        ORDER BY
+            s.my_order ASC, s.id ASC;
+    </select>
+
+
+    <select id="selectSectionCountByChapterIds" resultType="java.util.Map">
+        SELECT
+        chapter_id AS chapterId,
+        COUNT(*) AS sectionCount
+        FROM
+        cms_column_section
+        WHERE
+        chapter_id IN
+        <foreach collection="chapterIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY
+        chapter_id
+    </select>
 </mapper>

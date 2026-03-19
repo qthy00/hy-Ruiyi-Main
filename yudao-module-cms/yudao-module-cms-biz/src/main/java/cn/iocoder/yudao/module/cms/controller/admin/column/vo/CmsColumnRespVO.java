@@ -3,13 +3,11 @@ package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectSimpleRespVO;
 import cn.iocoder.yudao.module.cms.enums.DictTypeConstants;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
 import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
+import cn.idev.excel.annotation.*;
 import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
 import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
 /**
@@ -59,10 +57,6 @@ public class CmsColumnRespVO {
     @ExcelProperty("栏目引导图显示地址")
     private String logoSrc;
 
-    @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("所属数据表")
-    private String tableName;
-
     @Schema(description = "父栏目id合集【逗号分割】")
     @ExcelProperty("父栏目id合集【逗号分割】")
     private String parentList;
@@ -79,14 +73,6 @@ public class CmsColumnRespVO {
     @ExcelProperty("科目")
     private List<CmsSubjectSimpleRespVO> subjects;
 
-    @Schema(description = "栏目简介")
-    @ExcelProperty("栏目简介")
-    private String introduction;
-
-    @Schema(description = "栏目页关键字")
-    @ExcelProperty("栏目页关键字")
-    private String classPageKey;
-
     @Schema(description = "栏目点击数", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目点击数")
     private Long onclick;
@@ -102,7 +88,6 @@ public class CmsColumnRespVO {
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("排序")
     private Long myOrder;
-
 
     @Schema(description = "是否为终极栏目", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty(value = "是否为终极栏目", converter = DictConvert.class)
@@ -123,11 +108,6 @@ public class CmsColumnRespVO {
     @ExcelProperty(value = "是否开放投稿", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.BOOLEAN_STRING)
     private Boolean isOpenContribute;
-
-    @Schema(description = "状态")
-    @ExcelProperty(value = "状态", converter = DictConvert.class)
-    @DictFormat("common_status") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
-    private Integer status;
 
     @Schema(description = "创建时间")
     @ExcelProperty("创建时间")

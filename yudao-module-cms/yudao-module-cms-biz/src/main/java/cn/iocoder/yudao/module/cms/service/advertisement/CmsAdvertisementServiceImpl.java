@@ -68,9 +68,14 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
         advertisement.setStatus(CommonStatusEnum.ENABLE.getStatus());
         advertisementMapper.insert(advertisement);
 
-        adMonitoredDAO.delete();
+        updateCache(advertisement);
         // 返回
         return advertisement.getId();
+    }
+
+    private void updateCache(CmsAdvertisementDO advertisement) {
+        this.adMonitoredDAO.setName(advertisement.getId(), advertisement.getName());
+        this.adMonitoredDAO.setUrl(advertisement.getSiteId(), advertisement.getId(), advertisement.getRedirectUrl());
     }
 
     @Override
@@ -85,15 +90,17 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
         // 更新
         CmsAdvertisementDO updateObj = BeanUtils.toBean(updateReqVO, CmsAdvertisementDO.class);
         advertisementMapper.updateById(updateObj);
+        updateCache(updateObj);
     }
 
     @Override
     public void deleteAdvertisement(Long id) {
         // 校验存在
-        validateAdvertisementExists(id);
+        CmsAdvertisementDO advertisement = getAdvertisement(id);
         // 删除
         advertisementMapper.deleteById(id);
-        adMonitoredDAO.delete();
+        adMonitoredDAO.deleteName();
+        adMonitoredDAO.deleteUrl(advertisement.getSiteId(), id);
     }
 
 
@@ -162,8 +169,7 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
     public String getAdvertisementStatLink(CmsAdvertisementDO ad, String publishPipeCode) {
         CmsSiteDO site = siteService.getSite(ad.getSiteId());
         String apiUrl = SiteApiUrlProperty.getValue(site, publishPipeCode);
-        return apiUrl + "api/adv/redirect?sid=" + ad.getSiteId() + "&aid=" + ad.getId()
-                + "&url=" + URLEncoder.encode(ad.getRedirectUrl(), StandardCharsets.UTF_8);
+        return apiUrl + "api/adv/redirect?sid=" + ad.getSiteId() + "&aid=" + ad.getId();
     }
 
     @Override
@@ -192,7 +198,14 @@ public class CmsAdvertisementServiceImpl implements CmsAdvertisementService {
 
     @Override
     public Map<String, String> getAdvertisementMap() {
-        return adMonitoredDAO.get();
+        return adMonitoredDAO.getName();
     }
+
+    @Override
+    public String getRedirectUrlByAdId(Long siteId, Long advertisementId) {
+        return adMonitoredDAO.getUrl(siteId, advertisementId);
+    }
+
+
 
 }

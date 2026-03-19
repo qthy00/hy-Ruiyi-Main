@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -128,8 +129,8 @@ public class CmsHotWordServiceImpl implements CmsHotWordService {
     }
 
     @Override
-    public String replaceHotWords(String text, String owner, String[] groupCodes, String target, String replacementTemplate) {
-        if (Objects.isNull(groupCodes) || groupCodes.length == 0) {
+    public String replaceHotWords(String text, String owner, Set<String> groupCodes, String target, String replacementTemplate) {
+        if (CollUtil.isEmpty(groupCodes)) {
             return text;
         }
         if (StringUtils.isEmpty(replacementTemplate)) {

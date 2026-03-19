@@ -1,10 +1,10 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 
-import lombok.*;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
@@ -39,8 +39,11 @@ public class CmsColumnListReqVO {
     @Schema(description = "是否开放投稿")
     private Boolean isOpenContribute;
 
-    @Schema(description = "状态")
-    private Integer status;
+    @Schema(description = "是否可见")
+    private Boolean visibleFlag;
+
+    @Schema(description = "是否忽略标签")
+    private Boolean tagIgnore;
 
     @Schema(description = "创建时间")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)

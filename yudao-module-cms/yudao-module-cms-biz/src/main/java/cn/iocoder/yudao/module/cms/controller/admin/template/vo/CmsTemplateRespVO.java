@@ -2,13 +2,8 @@ package cn.iocoder.yudao.module.cms.controller.admin.template.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-import java.util.*;
 
-import org.apache.poi.ss.formula.functions.T;
-import org.checkerframework.checker.units.qual.N;
-import org.springframework.format.annotation.DateTimeFormat;
-import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
+import cn.idev.excel.annotation.*;
 
 @Schema(description = "管理后台 - 模板管理 Response VO")
 @Data
@@ -26,6 +21,10 @@ public class CmsTemplateRespVO {
     @Schema(description = "发布通道编码", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("发布通道编码")
     private String publishPipeCode;
+
+    @Schema(description = "发布通道", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("发布通道")
+    private String publishPipeName;
 
     @Schema(description = "模板路径", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("模板路径")

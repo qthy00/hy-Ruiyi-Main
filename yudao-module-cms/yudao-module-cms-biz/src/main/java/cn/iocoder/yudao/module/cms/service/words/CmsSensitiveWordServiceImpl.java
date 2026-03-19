@@ -1,30 +1,30 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsSensitiveWordPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsSensitiveWordSaveReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsSensitiveWordDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsSensitiveWordMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.SensitiveWordMonitoredDAO;
 import cn.iocoder.yudao.module.cms.enums.WordConstants;
 import cn.iocoder.yudao.module.cms.sensitive.SensitiveWordProcessor;
 import cn.iocoder.yudao.module.cms.sensitive.SensitiveWordType;
+import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
-import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsSensitiveWordDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
-import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsSensitiveWordMapper;
-
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.SENSITIVE_WORD_NOT_EXISTS;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.SENSITIVE_WORD_WORD_EXISTS;
 
 /**
  * 敏感词 Service 实现类
@@ -124,6 +124,12 @@ public class CmsSensitiveWordServiceImpl implements CmsSensitiveWordService {
             replacement = WordConstants.SENSITIVE_WORD_REPLACEMENT;
         }
         return this.processor.replace(text, SensitiveWordProcessor.MatchType.MAX, SensitiveWordProcessor.ReplaceType.WORD, replacement);
+    }
+
+    @Override
+    @TenantIgnore
+    public List<CmsSensitiveWordDO> getAllSensitiveWords() {
+        return sensitiveWordMapper.selectList();
     }
 
 }

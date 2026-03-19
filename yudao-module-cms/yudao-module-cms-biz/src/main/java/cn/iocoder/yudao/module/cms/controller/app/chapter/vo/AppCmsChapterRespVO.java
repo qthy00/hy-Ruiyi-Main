@@ -2,7 +2,6 @@ package cn.iocoder.yudao.module.cms.controller.app.chapter.vo;
 
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.util.List;
@@ -26,5 +25,11 @@ public class AppCmsChapterRespVO {
 
     @Schema(description = "小节列表")
     private List<AppCmsSectionRespVO> sectionList;
+
+    @Schema(description = "已完成数量")
+    private Integer completedCount;
+
+    @Schema(description = "正确率")
+    private Double accuracyRate;
 
 }

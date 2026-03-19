@@ -4,6 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.controller.admin.site.vo.CmsSiteRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -80,7 +81,7 @@ public class CmsSiteTag extends AbstractListTag {
             q.eq(CmsSiteDO::getParentId, site.getId());
         }
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
-        q.apply(StrUtils.isNotEmpty(condition), condition);
+        q.apply(SafeConditionParser.isSafe(condition), condition);
         q.orderByAsc(CmsSiteDO::getMyOrder);
 
         TemplateContext context = FreeMarkerUtils.getTemplateContext(env);

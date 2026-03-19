@@ -2,12 +2,13 @@ package cn.iocoder.yudao.module.cms.template.impl.tag;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.TagImageVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.service.media.CmsImageService;
+import cn.iocoder.yudao.module.cms.service.content.media.CmsImageService;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
@@ -69,7 +70,7 @@ public class CmsImageTag extends AbstractListTag {
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
 
         LambdaQueryWrapper<CmsImageDO> q = new LambdaQueryWrapper<CmsImageDO>().eq(CmsImageDO::getContentId, contentId);
-        q.apply(StrUtils.isNotEmpty(condition), condition);
+        q.apply(SafeConditionParser.isSafe(condition), condition);
         q.orderByAsc(CmsImageDO::getSortFlag);
         Page<CmsImageDO> pageResult = this.imageService.dao().page(new Page<>(pageIndex, size, page), q);
         TemplateContext context = FreeMarkerUtils.getTemplateContext(env);

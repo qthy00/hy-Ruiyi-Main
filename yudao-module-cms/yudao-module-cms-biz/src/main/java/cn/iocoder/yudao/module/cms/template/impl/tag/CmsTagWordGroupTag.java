@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.template.impl.tag;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsTagWordGroupDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsTagWordGroupMapper;
@@ -72,7 +73,7 @@ public class CmsTagWordGroupTag extends AbstractListTag {
         }
 
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
-        q.apply(StrUtils.isNotEmpty(condition), condition);
+        q.apply(SafeConditionParser.isSafe(condition), condition);
         q.orderByAsc(CmsTagWordGroupDO::getSortFlag);
 
         Page<CmsTagWordGroupDO> pageResult = this.tagWordGroupMapper.selectPage(new Page<>(pageIndex, size, page), q);

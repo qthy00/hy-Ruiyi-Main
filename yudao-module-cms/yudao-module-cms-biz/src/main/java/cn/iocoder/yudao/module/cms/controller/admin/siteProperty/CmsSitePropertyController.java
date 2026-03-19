@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.siteProperty;
 
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -42,6 +43,8 @@ public class CmsSitePropertyController {
     @Operation(summary = "创建站点自定义属性")
     @PreAuthorize("@ss.hasPermission('cms:site-property:create')")
     public CommonResult<Long> createSiteProperty(@Valid @RequestBody CmsSitePropertySaveReqVO createReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        createReqVO.setSiteId(siteId);
         return success(sitePropertyService.createSiteProperty(createReqVO));
     }
 
@@ -49,16 +52,18 @@ public class CmsSitePropertyController {
     @Operation(summary = "更新站点自定义属性")
     @PreAuthorize("@ss.hasPermission('cms:site-property:update')")
     public CommonResult<Boolean> updateSiteProperty(@Valid @RequestBody CmsSitePropertySaveReqVO updateReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        updateReqVO.setSiteId(siteId);
         sitePropertyService.updateSiteProperty(updateReqVO);
         return success(true);
     }
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除站点自定义属性")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Parameter(name = "ids", description = "编号", required = true)
     @PreAuthorize("@ss.hasPermission('cms:site-property:delete')")
-    public CommonResult<Boolean> deleteSiteProperty(@RequestParam("id") Long id) {
-        sitePropertyService.deleteSiteProperty(id);
+    public CommonResult<Boolean> deleteSiteProperty(@RequestParam("ids") List<Long> ids) {
+        sitePropertyService.deleteSiteProperty(ids);
         return success(true);
     }
 
@@ -75,21 +80,10 @@ public class CmsSitePropertyController {
     @Operation(summary = "获得站点自定义属性分页")
     @PreAuthorize("@ss.hasPermission('cms:site-property:query')")
     public CommonResult<PageResult<CmsSitePropertyRespVO>> getSitePropertyPage(@Valid CmsSitePropertyPageReqVO pageReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        pageReqVO.setSiteId(siteId);
         PageResult<CmsSitePropertyDO> pageResult = sitePropertyService.getSitePropertyPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CmsSitePropertyRespVO.class));
-    }
-
-    @GetMapping("/export-excel")
-    @Operation(summary = "导出站点自定义属性 Excel")
-    @PreAuthorize("@ss.hasPermission('cms:site-property:export')")
-    @ApiAccessLog(operateType = EXPORT)
-    public void exportSitePropertyExcel(@Valid CmsSitePropertyPageReqVO pageReqVO,
-              HttpServletResponse response) throws IOException {
-        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
-        List<CmsSitePropertyDO> list = sitePropertyService.getSitePropertyPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "站点自定义属性.xls", "数据", CmsSitePropertyRespVO.class,
-                        BeanUtils.toBean(list, CmsSitePropertyRespVO.class));
     }
 
 }

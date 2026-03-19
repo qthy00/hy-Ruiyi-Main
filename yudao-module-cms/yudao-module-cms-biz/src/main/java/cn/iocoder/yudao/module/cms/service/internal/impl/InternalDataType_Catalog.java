@@ -9,6 +9,7 @@ import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import freemarker.template.TemplateException;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -36,10 +37,9 @@ public class InternalDataType_Catalog implements IInternalDataType {
     }
 
     @Override
-    public String getPageData(RequestData requestData) throws IOException, TemplateException {
+    public String getPageData(RequestData requestData) throws IOException, TemplateException{
         CmsColumnDO catalog = catalogService.getCatalog(requestData.getDataId());
-        boolean listFlag = YesOrNo.isYes(Boolean.valueOf(requestData.getParams().get("list")));
-        return publishService.getCatalogPageData(catalog, requestData, listFlag);
+        return publishService.getCatalogPageData(catalog, requestData);
     }
 
     @Override

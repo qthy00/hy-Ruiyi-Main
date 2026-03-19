@@ -25,7 +25,7 @@ public interface ITemplateType {
      * @param dataId
      * @param context
      */
-    default void initTemplateData(Object dataId, TemplateContext context) {
+    default void initTemplateData(Object dataId, TemplateContext context, Long catalogId) {
 
     }
 }

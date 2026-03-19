@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.sensitive;
 
 import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsSensitiveWordDO;
+import lombok.Getter;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
  * @Description 敏感词处理器
  * @date 2025/3/1 18:12
  **/
+@Getter
 @Component
 public class SensitiveWordProcessor {
 
@@ -26,12 +28,20 @@ public class SensitiveWordProcessor {
     /**
      * 初始化敏感词模型数据
      *
-     * @param blackList
-     * @param whiteList
+     * @param allSensitiveWords
      */
-    public void init(List<CmsSensitiveWordDO> blackList, List<CmsSensitiveWordDO> whiteList) {
-        this.init(blackList.stream().map(CmsSensitiveWordDO::getWord).collect(Collectors.toSet()),
-                whiteList.stream().map(CmsSensitiveWordDO::getWord).collect(Collectors.toSet()));
+    public synchronized void init(List<CmsSensitiveWordDO> allSensitiveWords) {
+        Map<String, List<CmsSensitiveWordDO>> wordsByType = allSensitiveWords
+                .stream()
+                .collect(Collectors.groupingBy(CmsSensitiveWordDO::getType));
+        // 处理黑名单
+        Set<String> blackList = wordsByType.getOrDefault("BLACK", List.of())
+                .stream().map(CmsSensitiveWordDO::getWord)
+                .collect(Collectors.toSet());
+        Set<String> whiteList = wordsByType.getOrDefault("WHITE", List.of())
+                .stream().map(CmsSensitiveWordDO::getWord)
+                .collect(Collectors.toSet());
+        this.init(blackList, whiteList);
     }
 
     public void init(Set<String> blackList, Set<String> whiteList) {
@@ -339,8 +349,5 @@ public class SensitiveWordProcessor {
         this.wordDFAModel = wordDFAModel;
     }
 
-    public DFAModel<SensitiveWordType> getWordDFAModel() {
-        return this.wordDFAModel;
-    }
 }
 

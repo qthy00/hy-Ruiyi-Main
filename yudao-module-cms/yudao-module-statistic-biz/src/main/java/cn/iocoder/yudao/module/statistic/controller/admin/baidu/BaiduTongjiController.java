@@ -22,6 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,6 +51,7 @@ public class BaiduTongjiController {
 
     @PutMapping("/refreshToken")
     @Operation(summary = "刷新TOKEN")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     public CommonResult<Boolean> refreshAccessToken() {
         Long siteId = ServletUtils.getCurrentSite();
         this.cmsStatService.refreshBaiduAccessToken(siteId);
@@ -58,6 +60,7 @@ public class BaiduTongjiController {
 
     @GetMapping("/sites")
     @Operation(summary = "站点列表")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     public CommonResult<List<SiteListResponse.BaiduSite>> getSiteList() {
         Long siteId = ServletUtils.getCurrentSite();
         CmsSiteDO site = siteService.getSite(siteId);
@@ -81,6 +84,7 @@ public class BaiduTongjiController {
 
     @GetMapping("/trendOverview")
     @Operation(summary = "趋势概览数据")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     @Parameters({
             @Parameter(name = "bdSiteId", description = "百度站点ID", required = true),
             @Parameter(name = "startDate", description = "开始时间", required = true),
@@ -116,6 +120,7 @@ public class BaiduTongjiController {
 
     @GetMapping("/districtOverview")
     @Operation(summary = "区域分布概览数据")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     @Parameters({
             @Parameter(name = "bdSiteId", description = "百度站点ID", required = true),
             @Parameter(name = "startDate", description = "开始时间", required = true),
@@ -145,6 +150,7 @@ public class BaiduTongjiController {
 
     @GetMapping("/otherOverview")
     @Operation(summary = "其他概览数据")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     @Parameters({
             @Parameter(name = "bdSiteId", description = "百度站点ID", required = true),
             @Parameter(name = "startDate", description = "开始时间", required = true),
@@ -183,6 +189,7 @@ public class BaiduTongjiController {
 
     @GetMapping("/timeTrend")
     @Operation(summary = "时间趋势")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     public CommonResult<?> getSiteTimeTrend(@Validated BaiduTimeTrendDTO dto) {
         Long siteId = ServletUtils.getCurrentSite();
         CmsSiteDO site = siteService.getSite(siteId);
@@ -221,6 +228,7 @@ public class BaiduTongjiController {
 
     @GetMapping("/sourceAll")
     @Operation(summary = "来源统计")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     public CommonResult<?> getSiteSourceAll(@Validated BaiduSourceAllDTO dto) {
         Long siteId = ServletUtils.getCurrentSite();
         CmsSiteDO site = siteService.getSite(siteId);
@@ -258,6 +266,7 @@ public class BaiduTongjiController {
 
     @GetMapping("/sourceEngine")
     @Operation(summary = "搜索引擎来源统计")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     public CommonResult<?> getSiteSourceEngine(@Validated BaiduSourceEngineDTO dto) {
         Long siteId = ServletUtils.getCurrentSite();
         CmsSiteDO site = siteService.getSite(siteId);
@@ -295,6 +304,7 @@ public class BaiduTongjiController {
 
     @GetMapping("/sourceSearchWord")
     @Operation(summary = "搜索词来源统计")
+    @PreAuthorize("@ss.hasPermission('statistic:baidu:query')")
     public CommonResult<?> getSiteSourceSearchWord(@Validated BaiduSourceSearchWordDTO dto) {
         Long siteId = ServletUtils.getCurrentSite();
         CmsSiteDO site = siteService.getSite(siteId);

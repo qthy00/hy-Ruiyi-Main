@@ -1,10 +1,13 @@
 package cn.iocoder.yudao.framework.common.util.number;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.common.util.validation.ValidationUtils;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 数字的工具类，补全 {@link cn.hutool.core.util.NumberUtil} 的功能
@@ -14,11 +17,30 @@ import java.util.ArrayList;
 public class NumberUtils {
 
     public static Long parseLong(String str) {
-        return StrUtil.isNotEmpty(str) ? Long.valueOf(str) : null;
+        if (StrUtil.isBlank(str)) {
+            return null;
+        }
+        try {
+            return Long.valueOf(str);
+        } catch (NumberFormatException | NullPointerException e) {
+            return null;
+        }
     }
 
     public static Integer parseInt(String str) {
         return StrUtil.isNotEmpty(str) ? Integer.valueOf(str) : null;
+    }
+
+    public static boolean isAllNumber(List<String> values) {
+        if (CollUtil.isEmpty(values)) {
+            return false;
+        }
+        for (String value : values) {
+            if (!NumberUtil.isNumber(value)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -80,5 +102,58 @@ public class NumberUtils {
         }
         return list;
     }
+
+    public static String maskMobile(String mobile) {
+        if (!ValidationUtils.isMobile(mobile)) {
+            return mobile;
+        }
+
+        // 去除国家码前缀，仅处理纯手机号部分
+        String prefix = "";
+        String pureMobile = mobile;
+
+        if (mobile.startsWith("+86")) {
+            prefix = "+86";
+            pureMobile = mobile.substring(3);
+        } else if (mobile.startsWith("0086")) {
+            prefix = "0086";
+            pureMobile = mobile.substring(4);
+        }
+
+        // 确保纯手机号部分是11位
+        if (pureMobile.length() != 11) {
+            return mobile; // 返回原始字符串，避免格式错误
+        }
+
+        // 构造脱敏手机号
+        return prefix +
+                pureMobile.substring(0, 3) +
+                "****" +
+                pureMobile.substring(7, 11);
+    }
+
+
+    public static String maskEmail(String email) {
+        if (!ValidationUtils.isEmail(email)) {
+            return email;
+        }
+
+        // 获取@符号的位置
+        int atIndex = email.indexOf("@");
+
+        // 获取邮箱前缀
+        String prefix = email.substring(0, atIndex);
+
+        // 获取邮箱后缀
+        String suffix = email.substring(atIndex);
+
+        // 获取邮箱前缀中的第一个字符
+        char firstChar = prefix.charAt(0);
+
+        // 获取邮箱前缀中的最后一个字符
+        char lastChar = prefix.charAt(prefix.length() - 1);
+        return firstChar + "***" + lastChar + suffix;
+    }
+
 
 }

@@ -4,11 +4,10 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import freemarker.core.Environment;
 import freemarker.template.*;
-import io.micrometer.common.util.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.time.DateUtils;
 
-import java.text.ParseException;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -206,7 +205,7 @@ public class FreeMarkerUtils {
     }
 
     public static String evalStringVariable(Environment env, String name) throws TemplateModelException {
-        String[] arr = org.springframework.util.StringUtils.split(name, StrUtils.DOT);
+        String[] arr = StringUtils.split(name, StrUtils.DOT);
         if (arr != null && arr.length == 1) {
             return getStringVariable(env, name);
         }
@@ -219,7 +218,7 @@ public class FreeMarkerUtils {
     }
 
     public static Long evalLongVariable(Environment env, String name) throws TemplateModelException {
-        String[] arr = org.springframework.util.StringUtils.split(name, StrUtils.DOT);
+        String[] arr = StringUtils.split(name, StrUtils.DOT);
         if (arr != null && arr.length == 1) {
             return getLongVariable(env, name);
         }
@@ -232,7 +231,7 @@ public class FreeMarkerUtils {
     }
 
     public static Integer evalIntegerVariable(Environment env, String name) throws TemplateModelException {
-        String[] arr = org.springframework.util.StringUtils.split(name, StrUtils.DOT);
+        String[] arr = StringUtils.split(name, StrUtils.DOT);
         if (arr != null && arr.length == 1) {
             return getIntegerVariable(env, name);
         }
@@ -245,7 +244,7 @@ public class FreeMarkerUtils {
     }
 
     public static Double evalDoubleVariable(Environment env, String name) throws TemplateModelException {
-        String[] arr = org.springframework.util.StringUtils.split(name, StrUtils.DOT);
+        String[] arr = StringUtils.split(name, StrUtils.DOT);
         if (arr != null && arr.length == 1) {
             return getDoubleVariable(env, name);
         }
@@ -258,7 +257,7 @@ public class FreeMarkerUtils {
     }
 
     public static Date evalDateVariable(Environment env, String name) throws Exception {
-        String[] arr = org.springframework.util.StringUtils.split(name, StrUtils.DOT);
+        String[] arr = StringUtils.split(name, StrUtils.DOT);
         if (arr != null && arr.length == 1) {
             return getDateVariable(env, name);
         }
@@ -271,7 +270,7 @@ public class FreeMarkerUtils {
     }
 
     public static Boolean evalBoolVariable(Environment env, String name) throws TemplateModelException {
-        String[] arr = org.springframework.util.StringUtils.split(name, StrUtils.DOT);
+        String[] arr = StringUtils.split(name, StrUtils.DOT);
         if (arr != null && arr.length == 1) {
             return getBoolVariable(env, name);
         }

@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO;
-import com.alibaba.excel.annotation.ExcelProperty;
+import cn.idev.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -26,11 +26,6 @@ public class CmsColumnTagRespVO {
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("栏目名称")
     private String name;
-
-    @Schema(description = "所属数据表", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("所属数据表")
-    private String tableName;
-
 
     @Schema(description = "标签", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("标签")

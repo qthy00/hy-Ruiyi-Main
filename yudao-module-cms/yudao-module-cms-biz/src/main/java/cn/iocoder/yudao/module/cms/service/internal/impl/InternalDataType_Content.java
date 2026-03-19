@@ -1,16 +1,18 @@
 package cn.iocoder.yudao.module.cms.service.internal.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
 import freemarker.template.TemplateException;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -27,11 +29,11 @@ public class InternalDataType_Content implements IInternalDataType {
 
     public final static String ID = "content";
 
-    @Resource
-    private CmsContentService contentService;
+    private final CmsContentService contentService;
 
-    @Resource
-    private CmsPublishService publishService;
+    private final CmsPublishService publishService;
+
+    private final CmsContentAssignMapper cmsContentAssignMapper;
 
     @Override
     public String getId() {
@@ -53,7 +55,12 @@ public class InternalDataType_Content implements IInternalDataType {
         if(content == null){
             throw exception(DATA_NOT_FOUND_BY_ID, "contentId", internalUrl.getId());
         }
-        return this.contentService.getContentLink(content, 1, publishPipeCode, isPreview);
+        List<Long> catalogIds = cmsContentAssignMapper.getCategoryIdsByContentId(content.getId());
+        if(CollUtil.isEmpty(catalogIds)){
+            return "该信息尚未分配栏目";
+        }
+        Long catalogId = catalogIds.getFirst();
+        return this.contentService.getContentLink(content, 1, publishPipeCode, isPreview, catalogId);
     }
 
     @Override

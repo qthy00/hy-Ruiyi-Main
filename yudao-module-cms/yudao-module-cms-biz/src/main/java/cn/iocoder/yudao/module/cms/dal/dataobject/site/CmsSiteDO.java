@@ -1,21 +1,21 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.site;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
-import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_SiteUrl;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_StaticSuffix;
-import com.baomidou.mybatisplus.extension.handlers.AbstractJsonTypeHandler;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
-import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.*;
-
-import java.lang.reflect.Field;
-import java.util.*;
-import java.time.LocalDateTime;
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import org.apache.commons.lang3.StringUtils;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * 网站管理 DO
@@ -23,7 +23,6 @@ import org.apache.commons.lang3.StringUtils;
  * @author 叶福东
  */
 @TableName(value = CmsSiteDO.TABLE_NAME, autoResultMap = true)
-@KeySequence("cms_website_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -32,7 +31,7 @@ import org.apache.commons.lang3.StringUtils;
 @AllArgsConstructor
 public class CmsSiteDO extends BaseDO {
 
-    public static final String TABLE_NAME = "cms_website";
+    public static final String TABLE_NAME = "cms_site";
 
     /**
      * 站点ID
@@ -44,6 +43,12 @@ public class CmsSiteDO extends BaseDO {
      * 父站点ID
      */
     private Long parentId;
+
+    /**
+     * 所属部门
+     */
+    private Long deptId;
+
     /**
      * 网站名称
      */
@@ -56,10 +61,7 @@ public class CmsSiteDO extends BaseDO {
      * 站点LOGO
      */
     private String logo;
-    /**
-     * 网站链接
-     */
-    private String url;
+
     /**
      * 网站路径
      */
@@ -107,6 +109,12 @@ public class CmsSiteDO extends BaseDO {
      * SEO标题
      */
     private String seoTitle;
+    
+    /**
+     * 站点访问地址
+     */
+    @TableField(exist = false)
+    private String link;
 
 
     /**
@@ -144,8 +152,9 @@ public class CmsSiteDO extends BaseDO {
 
     public String getUrl(String publishPipeCode) {
         String ppUrl = PublishPipeProp_SiteUrl.getValue(publishPipeCode, this.publishPipeProps);
-        ppUrl = StringUtils.appendIfMissing(ppUrl, "/");
+        if (StringUtils.isNotBlank(ppUrl)) {
+            ppUrl = StringUtils.appendIfMissing(ppUrl, "/");
+        }
         return Objects.requireNonNullElse(ppUrl, StringUtils.EMPTY);
     }
-
 }

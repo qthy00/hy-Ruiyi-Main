@@ -4,9 +4,9 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.service.media.CmsAudioService;
+import cn.iocoder.yudao.module.cms.service.content.media.CmsAudioService;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
@@ -41,7 +41,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
                 audio.setId(IdUtils.getSnowflakeId());
                 audio.setContentId(this.getContentEntity().getId());
                 audio.setSiteId(this.getContentEntity().getSiteId());
-                audio.setType(FileExUtils.getExtension(audio.getPath()).toUpperCase());
+                audio.setType(FileExUtils.getExtension(audio.getDownloadUrl()).toUpperCase());
                 audio.setSortFlag(i);
                 this.getAudioService().progressAudioInfo(audio);
             }
@@ -75,14 +75,13 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
             CmsAudioDO audio = audioList.get(i);
             if (IdUtils.validate(audio.getId())) {
                 CmsAudioDO dbAudio = oldAudioMap.get(audio.getId());
-                dbAudio.setTitle(audio.getTitle());
-                dbAudio.setRemark(audio.getRemark());
+                dbAudio.setAudioName(audio.getAudioName());
                 dbAudio.setAuthor(audio.getAuthor());
                 dbAudio.setDescription(audio.getDescription());
                 dbAudio.setSortFlag(i);
-                if (dbAudio.getPath().equals(audio.getPath())) {
-                    dbAudio.setPath(audio.getPath());
-                    dbAudio.setType(FileExUtils.getExtension(audio.getPath()).toUpperCase());
+                if (dbAudio.getDownloadUrl().equals(audio.getDownloadUrl())) {
+                    dbAudio.setDownloadUrl(audio.getDownloadUrl());
+                    dbAudio.setType(FileExUtils.getExtension(audio.getDownloadUrl()).toUpperCase());
                     this.getAudioService().progressAudioInfo(dbAudio);
                 }
                 this.getAudioService().dao().updateById(dbAudio);
@@ -91,7 +90,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
                 audio.setContentId(this.getContentEntity().getId());
                 audio.setSiteId(this.getContentEntity().getSiteId());
                 audio.setSiteId(this.getSiteId());
-                audio.setType(FileExUtils.getExtension(audio.getPath()).toUpperCase());
+                audio.setType(FileExUtils.getExtension(audio.getDownloadUrl()).toUpperCase());
                 audio.setSortFlag(i);
                 this.getAudioService().progressAudioInfo(audio);
                 this.getAudioService().dao().save(audio);
@@ -102,16 +101,19 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
     @Override
     protected void delete0() {
         if (this.hasExtendEntity()) {
-            this.getAudioService().dao().deleteByContentIdAndBackup(this.getContentEntity().getId());
+            this.getAudioService().dao()
+                    .deleteByContentIdAndBackup(this.getContentEntity().getId(), this.getOperatorUName());
         }
     }
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsAudioDO> audioList = this.getAudioService().getAlbumAudioList(this.getContentEntity().getId());
             for (CmsAudioDO audio : audioList) {
+                audio.setId(IdUtils.getSnowflakeId());
                 audio.setContentId(newContent.getId());
+                audio.setSiteId(newContent.getSiteId());
                 this.getAudioService().dao().save(audio);
             }
         }
@@ -123,4 +125,7 @@ public class AudioContent extends AbstractContent<List<CmsAudioDO>> {
         }
         return this.audioService;
     }
+
+    @Override
+    public void moveTo0() {}
 }

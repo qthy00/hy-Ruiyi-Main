@@ -21,7 +21,7 @@ public interface SearchLogService {
      * 创建搜索日志
      *
      */
-    void addSearchLog(String source, String query, HttpServletRequest request);
+    void addSearchLog(String source, String query);
 
 
     /**

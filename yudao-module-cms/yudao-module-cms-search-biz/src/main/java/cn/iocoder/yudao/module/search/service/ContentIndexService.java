@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
@@ -30,8 +31,8 @@ import co.elastic.clients.elasticsearch._types.mapping.TypeMapping;
 import co.elastic.clients.elasticsearch.core.GetResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import co.elastic.clients.elasticsearch.indices.CreateIndexResponse;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -89,8 +90,6 @@ public class ContentIndexService implements CommandLineRunner {
     }
 
     public void createIndex(Long siteId) {
-        log.info("创建索引");
-
         String indexName = CmsSearchConstant.indexName(siteId.toString());
         try {
             boolean exists = esClient.indices().exists(i -> i.index(indexName)).value();
@@ -147,14 +146,14 @@ public class ContentIndexService implements CommandLineRunner {
         Boolean enableIndex = EnableIndexProperty.getValue(catalog.getConfigProps(), site.getConfigProps());
         if (YesOrNo.isYes(enableIndex)) {
 
-            LambdaQueryWrapper<CmsContentDO> queryWrapper = new LambdaQueryWrapper<CmsContentDO>()
+            MPJLambdaWrapper<CmsContentDO> queryWrapper = new MPJLambdaWrapper<CmsContentDO>()
+                    .leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId)
+                    .eq(CmsContentAssignDO::getCategoryId, catalog.getId())
                     .ne(CmsContentDO::getCopyType, ContentCopyType.Mapping)
                     .eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED)
-                    .ne(CmsContentDO::getLinkFlag, YesOrNo.YES)
-                    .eq(!includeChild, CmsContentDO::getCatalogId, catalog.getId())
-                    .likeRight(includeChild, CmsContentDO::getCatalogAncestors, catalog.getParentList());
+                    .ne(CmsContentDO::getLinkFlag, YesOrNo.YES);
 
-            Long total = contentService.selectCount(queryWrapper);
+            Long total = contentService.getContentCountByQuery(queryWrapper);
             long pageSize = 200;
             int count = 1;
             for (int i = 0; i * pageSize < total; i++) {
@@ -163,7 +162,7 @@ public class ContentIndexService implements CommandLineRunner {
                             "正在重建栏目【" + catalog.getName() + "】内容索引");
                     AsyncTaskManager.checkInterrupt(); // 允许中断
                     PageParam pageParam = new PageParam().setPageNo(i+1).setPageSize((int) pageSize);
-                    PageResult<CmsContentDO> pageResult = contentService.selectPage(pageParam, queryWrapper);
+                    PageResult<CmsContentDO> pageResult = contentService.getContentPageByQuery(pageParam, queryWrapper);
                     batchContentDoc(site, catalog, pageResult.getList());
                 } catch (IOException e) {
                     log.error("Create es documents fail.", e);
@@ -186,9 +185,12 @@ public class ContentIndexService implements CommandLineRunner {
                     IContentType contentType = ContentCoreUtils.getContentType(xContent.getContentType());
                     IContent<?> icontent = contentType.loadContent(xContent);
                     BulkOperation bulkOperation = BulkOperation.of(b ->
-                            b.update(up -> up.index(CmsSearchConstant.indexName(xContent.getSiteId().toString()))
+                            b.update(up -> up
+                                    .index(CmsSearchConstant.indexName(xContent.getSiteId().toString()))
                                     .id(xContent.getId().toString())
-                                    .action(action -> action.docAsUpsert(true).doc(newESContentDoc(icontent))))
+                                    .action(action -> action
+                                            .docAsUpsert(true)
+                                            .doc(newESContentDoc(icontent))))
                     );
                     bulkOperationList.add(bulkOperation);
                 } catch (Exception e) {
@@ -203,13 +205,12 @@ public class ContentIndexService implements CommandLineRunner {
     }
 
     private Map<String, Object> newESContentDoc(IContent<?> content) {
+
         Map<String, Object> data = new HashMap<>();
         data.put("contentId", content.getContentEntity().getId());
         data.put("contentType", content.getContentEntity().getContentType());
         data.put("siteId", content.getSiteId());
-        data.put("catalogId", content.getCatalogId());
-        data.put("catalogAncestors", content.getContentEntity().getCatalogAncestors());
-        data.put("topCatalog", Long.valueOf(content.getCatalog().getParentList().split(":")[0]));
+        data.put("catalogIds", content.getCatalogIds());
         data.put("author", content.getContentEntity().getAuthor());
         data.put("editor", content.getContentEntity().getEditor());
         data.put("keywords", content.getContentEntity().getKeywords());
@@ -223,7 +224,7 @@ public class ContentIndexService implements CommandLineRunner {
         data.put("summary", content.getContentEntity().getSummary());
         data.put("fullText", content.getFullText());
         // 扩展模型数据
-        this.extendModelService.getModelData(content.getContentEntity()).forEach(fd -> {
+        this.extendModelService.getModelData(content.getContentEntity(), content.getCatalogs()).forEach(fd -> {
             switch (fd.getValue()) {
                 case LocalDateTime date -> data.put(fd.getFieldName(), date.toInstant(ZoneOffset.UTC).toEpochMilli());
                 case LocalDate date ->
@@ -239,14 +240,16 @@ public class ContentIndexService implements CommandLineRunner {
      * 创建/更新内容索引Document
      */
     public void createContentDoc(IContent<?> content) {
-        CmsSiteDO site = siteService.getSite(content.getSiteId());
         createIndex(content.getSiteId());
         // 判断栏目/站点配置是否生成索引
-        Boolean enableIndex = EnableIndexProperty.getValue(content.getCatalog().getConfigProps(),
-                content.getSite().getConfigProps());
-        if (YesOrNo.isNo(enableIndex)) {
-            return;
+        List<CmsColumnDO> catalogs = content.getCatalogs();
+        for (CmsColumnDO catalog : catalogs){
+            Boolean enableIndex = EnableIndexProperty.getValue(catalog.getConfigProps(), content.getSite().getConfigProps());
+            if (YesOrNo.isNo(enableIndex)) {
+                return;
+            }
         }
+
         try {
             esClient.update(fn -> fn
                     .index(CmsSearchConstant.indexName(content.getSiteId().toString()))
@@ -272,17 +275,28 @@ public class ContentIndexService implements CommandLineRunner {
         this.esClient.bulk(bulk -> bulk.operations(bulkOperationList));
     }
 
-
-    public void deleteIndex(Long siteId) {
+    /**
+     * 删除站点索引库
+     */
+    public void deleteIndex(Long siteId) throws IOException {
         String indexName = CmsSearchConstant.indexName(siteId.toString());
-        try {
-            boolean exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+        deleteIndex(indexName);
+    }
+    public void deleteIndex(String indexName) throws IOException {
+        boolean exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
+        if (!exists) {
+            return;
+        }
+        esClient.indices().delete(fn -> fn.index(indexName));
+        while(exists) {
+            exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
             if (exists) {
-                return;
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    log.warn(e.getMessage(), e);
+                }
             }
-            esClient.indices().delete(fn -> fn.index(indexName));
-        } catch (IOException e) {
-            log.error("Delete elasticsearch index failed: {}", indexName, e);
         }
     }
 
@@ -314,14 +328,7 @@ public class ContentIndexService implements CommandLineRunner {
                     if (exists) {
                         // 先删除内容索引文档
                         deleteContentIndices(siteId);
-
-                        esClient.indices().delete(fn ->fn.index(indexName));
-                        while(exists) {
-                            exists = esClient.indices().exists(fn -> fn.index(indexName)).value();
-                            if (exists) {
-                                Thread.sleep(2000);
-                            }
-                        }
+                        deleteIndex(indexName);
                     }
                     createIndex(siteId);
 

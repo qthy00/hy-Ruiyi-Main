@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.service.pageWidget.impl;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.AdSpaceVO;
-import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsPageWidgetRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.pageWidget.vo.CmsPageWidgetRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dto.AdSpaceProps;
 import cn.iocoder.yudao.module.cms.service.pageWidget.AdSpacePageWidget;
@@ -39,7 +39,7 @@ public class AdSpacePageWidgetType implements IPageWidgetType {
 
     @Override
     public String getRoute() {
-        return "/cms/adspace/editor";
+        return "/cms/adSpace/editor";
     }
 
     @Override

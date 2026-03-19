@@ -1,15 +1,13 @@
 package cn.iocoder.yudao.module.cms.member.service.dynamicPage;
 
-import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_MemberSettingTemplate;
+import cn.iocoder.yudao.module.cms.member.utils.CmsMemberUtils;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
-import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 
-import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
-import cn.iocoder.yudao.module.member.utils.MemberUtils;
+import cn.iocoder.yudao.module.pay.api.wallet.PayWalletApi;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
@@ -41,6 +39,8 @@ public class AccountSettingDynamicPageType implements CmsDynamicPageTypeService 
     private final MemberStatDataService memberStatDataService;
 
     private final MemberUserService memberService;
+
+    private final PayWalletApi payWalletApi;
 
     @Override
     public String getType() {
@@ -79,11 +79,6 @@ public class AccountSettingDynamicPageType implements CmsDynamicPageTypeService 
 
     @Override
     public void initTemplateData(Map<String, String> parameters, TemplateContext templateContext) {
-        Long memberId = MapUtils.getLong(parameters, "memberId");
-        MemberUserDO member = this.memberService.getUser(memberId);
-        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER, member);
-        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX,
-                MemberUtils.getMemberResourcePrefix(templateContext.isPreview()));
-        templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, parameters);
+        CmsMemberUtils.initMemberTemplateData(parameters, templateContext, this.memberService, payWalletApi);
     }
 }

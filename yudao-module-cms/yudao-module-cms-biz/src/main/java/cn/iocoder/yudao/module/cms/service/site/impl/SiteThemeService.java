@@ -1,30 +1,36 @@
 package cn.iocoder.yudao.module.cms.service.site.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.contentRela.CmsContentRelaDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.siteProperty.CmsSitePropertyDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.contentRela.CmsContentRelaService;
 import cn.iocoder.yudao.module.cms.service.core.ICoreDataHandler;
 import cn.iocoder.yudao.module.cms.service.internal.InternalURL;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.service.siteProperty.CmsSitePropertyService;
 import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
@@ -43,10 +49,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * @author Lilia
@@ -68,6 +71,8 @@ public class SiteThemeService {
 
     private final CmsColumnService catalogService;
 
+    private final CmsContentAssignMapper cmsContentAssignMapper;
+
     private final CmsPageWidgetService pageWidgetService;
 
     private final CmsResourceService resourceService;
@@ -77,6 +82,8 @@ public class SiteThemeService {
     private final CmsContentRelaService contentRelaService;
 
     private final List<ICoreDataHandler> contentCoreHandlers;
+
+    private final Map<String, IContentType> contentTypes;
 
     public AsyncTask importSiteTheme(CmsSiteDO site, final File zipFile, Long operator) {
         // TODO 校验数据，必须无栏目、内容、页面部件等数据的站点才能导入
@@ -239,17 +246,17 @@ public class SiteThemeService {
                         list.forEach(content -> {
                             Long sourceContentId = content.getId();
                             try {
-                                CmsColumnDO catalog = catalogService.getCatalog(context.getCatalogIdMap().get(content.getCatalogId()));
-                                if (Objects.isNull(catalog)) {
+                                if (!contentTypes.containsKey(IContentType.BEAN_NAME_PREFIX + content.getContentType())) {
+                                    throw new RuntimeException("Unsupported content type: " + content.getContentType());
+                                }
+
+                                List<CmsClassificationsReqVO> classifications = content.getClassifications();
+                                if (CollUtil.isEmpty(classifications)) {
                                     throw new RuntimeException("Catalog is missing.");
                                 }
 
                                 content.setId(IdUtils.getSnowflakeId());
                                 content.setSiteId(site.getId());
-                                content.setCatalogId(catalog.getId());
-                                content.setCatalogAncestors(catalog.getParentList());
-                                String topCatalogIdStr = catalog.getParentList().split(CatalogUtils.ANCESTORS_SPLITTER)[0];
-                                content.setTopCatalog(Long.valueOf(topCatalogIdStr));
                                 content.setDeptId(0L);
                                 content.setDeptCode(StringUtils.EMPTY);
                                 content.setCreator(operator.toString());
@@ -265,6 +272,8 @@ public class SiteThemeService {
                                 if (content.isLinkContent()) {
                                     linkContents.add(content);
                                 }
+                                // 添加栏目关系
+                                cmsContentAssignMapper.insertBatch(BeanUtils.toBean(classifications, CmsContentAssignDO.class));
                             } catch (Exception e) {
                                 this.addErrorMessage("导入内容数据`" + sourceContentId + "`失败：" + e.getMessage());
                                 log.error("Import content `{}` failed: {}", sourceContentId, e.getMessage(), e);
@@ -488,8 +497,8 @@ public class SiteThemeService {
                     }
                 });
                 // 素材资源目录复制到导出临时目录
-                context.saveFile(new File(siteResourceRoot + CmsResourceType.UploadResourceDirectory),
-                        SiteUtils.getSiteResourcePath(site.getPath()) + CmsResourceType.UploadResourceDirectory);
+                context.saveFile(new File(siteResourceRoot + IResourceType.UploadResourceDirectory),
+                        SiteUtils.getSiteResourcePath(site.getPath()) + IResourceType.UploadResourceDirectory);
                 // 其他模块数据处理
                 contentCoreHandlers.forEach(h -> h.onSiteExport(context));
                 // ############ 导出压缩文件 #################

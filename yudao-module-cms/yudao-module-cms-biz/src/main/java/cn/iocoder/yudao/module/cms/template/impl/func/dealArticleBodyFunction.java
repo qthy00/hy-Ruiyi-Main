@@ -1,6 +1,7 @@
 package cn.iocoder.yudao.module.cms.template.impl.func;
 
-import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.IArticleBodyFormat;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleBodyFormat_RichText;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
@@ -31,7 +32,11 @@ public class dealArticleBodyFunction extends AbstractFunc {
 
     private static final String ARG1_NAME = "文章正文内容";
 
-    private static final String ARG2_NAME = "文章正文格式";
+    private static final String ARG2_NAME = "当前栏目ID";
+
+    private static final String ARG3_NAME = "文章正文格式";
+
+
 
     private final CmsArticleService articleService;
 
@@ -47,12 +52,21 @@ public class dealArticleBodyFunction extends AbstractFunc {
 
     @Override
     public Object exec0(Object... args) throws TemplateModelException {
-        if (args.length < 1) {
+        if (args.length < 2) {
             return StringUtils.EMPTY;
         }
+        long catalogId;
+        try{
+            catalogId = Long.parseLong(((SimpleScalar) args[1]).getAsString());
+        }catch (NumberFormatException  e){
+            return "参数[当前栏目ID]不是合法的数字";
+        }
+        if(!IdUtils.validate(catalogId)){
+            return "参数[当前栏目ID]不是合法的数字";
+        }
         String format;
-        if (args.length > 1) {
-            String _format = ((SimpleScalar) args[1]).getAsString();
+        if (args.length > 2) {
+            String _format = ((SimpleScalar) args[2]).getAsString();
             if (StringUtils.isEmpty(_format)) {
                 _format = ArticleBodyFormat_RichText.ID;
             }
@@ -68,7 +82,7 @@ public class dealArticleBodyFunction extends AbstractFunc {
         if (Objects.isNull(articleBodyFormat)) {
             articleBodyFormat = articleService.getArticleBodyFormat(ArticleBodyFormat_RichText.ID);
         }
-        contentHtml = articleBodyFormat.deal(contentHtml, context.getPublishPipeCode(), context.isPreview());
+        contentHtml = articleBodyFormat.deal(contentHtml, catalogId, context.getPublishPipeCode(), context.isPreview());
         return contentHtml;
     }
 
@@ -76,7 +90,8 @@ public class dealArticleBodyFunction extends AbstractFunc {
     public List<FuncArg> getFuncArgs() {
         return List.of(
                 new FuncArg(ARG1_NAME, FuncArgType.String, true, null),
-                new FuncArg(ARG2_NAME, FuncArgType.String, false, null, ArticleBodyFormat_RichText.ID)
+                new FuncArg(ARG2_NAME, FuncArgType.String, true, null),
+                new FuncArg(ARG3_NAME, FuncArgType.String, false, null, ArticleBodyFormat_RichText.ID)
         );
     }
 }

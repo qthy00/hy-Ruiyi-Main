@@ -13,7 +13,6 @@ public class CmsSitePropertySaveReqVO {
     private Long id;
 
     @Schema(description = "站点ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "32146")
-    @NotNull(message = "站点ID不能为空")
     private Long siteId;
 
     @Schema(description = "属性名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "赵六")
@@ -26,6 +25,9 @@ public class CmsSitePropertySaveReqVO {
 
     @Schema(description = "属性值")
     private String propValue;
+
+    @Schema(description = "属性值")
+    private Long categoryId;
 
     @Schema(description = "备注", example = "随便")
     private String remark;

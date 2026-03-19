@@ -6,7 +6,7 @@ import cn.iocoder.yudao.module.cms.dal.dataobject.customform.CmsCustomFormDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.mysql.customForm.CmsCustomFormMapper;
 import cn.iocoder.yudao.module.cms.enums.CustomFormConsts;
-import cn.iocoder.yudao.module.cms.fixed.CustomFormStatus;
+import cn.iocoder.yudao.module.cms.fixed.dict.CustomFormStatus;
 import cn.iocoder.yudao.module.cms.service.property.impl.EnableSSIProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_CustomFormTemplate;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -23,7 +23,6 @@ import freemarker.core.Environment;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateModel;
-import freemarker.template.TemplateNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.io.FileUtils;
@@ -38,6 +37,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.INCLUDE_TEMPLATE_NOT_FOUND;
 
 /**
  * @author Lilia
@@ -93,7 +95,9 @@ public class CmsCustomFormTag extends AbstractTag {
         String template = form.getTemplates().getOrDefault(context.getPublishPipeCode(),
                 PublishPipeProp_CustomFormTemplate.getValue(context.getPublishPipeCode(), site.getPublishPipeProps()));
         File templateFile = this.templateService.findTemplateFile(site, template, context.getPublishPipeCode());
-        Assert.notNull(templateFile, () -> new TemplateNotFoundException(template, null, null));
+        if(!templateFile.exists()){
+            throw exception(INCLUDE_TEMPLATE_NOT_FOUND, template);
+        }
 
         boolean ssi = MapUtils.getBoolean(attrs, ATTR_SSI, EnableSSIProperty.getValue(site.getConfigProps()));
         String templateKey = SiteUtils.getTemplateKey(site.getPath(), context.getPublishPipeCode(), template);

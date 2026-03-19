@@ -1,13 +1,16 @@
 package cn.iocoder.yudao.module.cms.sensitive;
 
-import java.util.*;
+import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.*;
 
 /**
  * @author Lilia
  * @Description 敏感词DFA算法模型
  * @date 2025/3/1 18:11
  **/
+@Getter
 public class DFAModel<T> {
 
     private final Map<String, DFANode<T>> root = new HashMap<>();
@@ -16,10 +19,6 @@ public class DFAModel<T> {
 //		this.addWords(blackList, SensitiveWordType.BLACK);
 //		this.addWords(whiteList, SensitiveWordType.WHITE);
 //	}
-
-    public Map<String, DFANode<T>> getRoot() {
-        return this.root;
-    }
 
     protected void addWord(String word, T data) {
         this.addWords(Set.of(word), data);

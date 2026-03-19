@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsAdvertisementRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsPageWidgetPageReqVO;
@@ -81,7 +82,7 @@ public class CmsAdvertisementTag extends AbstractListTag {
         LambdaQueryWrapperX<CmsAdvertisementDO> q = new LambdaQueryWrapperX<CmsAdvertisementDO>()
                 .eq(CmsAdvertisementDO::getAdSpaceId, adSpace.getId())
                 .eq(CmsAdvertisementDO::getStatus, CommonStatusEnum.ENABLE);
-        q.apply(StrUtils.isNotEmpty(condition), condition);
+        q.apply(SafeConditionParser.isSafe(condition), condition);
 
         PageParam pageParam = new PageParam().setPageNo(pageIndex).setPageSize(size);
         PageResult<CmsAdvertisementDO> pageResult = advertisementService.getPageByQuery(pageParam, q);

@@ -1,19 +1,20 @@
 package cn.iocoder.yudao.framework.mybatis.core.service;
 
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupEntity;
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
-import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import jakarta.annotation.Resource;
 import lombok.Getter;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -54,6 +55,10 @@ public class BackupServiceImpl<M extends BaseMapper<T>,
         return backupMapper.selectByIds(backupIds);
     }
 
+    public List<B> getBackupByQuery(LambdaQueryWrapper<B> wrapper) {
+        return backupMapper.selectList(wrapper);
+    }
+
     @Override
     public B getOneBackup(LambdaQueryWrapper<B> wrapper) {
         return this.backupMapper.selectOne(wrapper);
@@ -67,11 +72,31 @@ public class BackupServiceImpl<M extends BaseMapper<T>,
     }
 
     @Override
+    public void backupBatch(List<T> entities, String backupRemark) {
+        List<B> backupEntities = entities.stream().map(t -> {
+            B backupEntity = t.toBackupEntity();
+            backupEntity.setBackupId(IdUtils.getSnowflakeId());
+            backupEntity.setBackupRemark(backupRemark);
+            return backupEntity;
+        }).toList();
+        backupMapper.insert(backupEntities);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIdAndBackup(T entity, String backupRemark) {
         this.removeById(entity);
         this.backup(entity, backupRemark);
     }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByIdsAndBackup(List<T> entities) {
+        this.removeByIds(entities);
+        this.backupBatch(entities, DataSourceEnum.BACKUP_REMARK_DELETE);
+    }
+
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -118,5 +143,11 @@ public class BackupServiceImpl<M extends BaseMapper<T>,
     @Override
     public void deleteBackups(Wrapper<B> wrapper) {
         this.backupMapper.delete(wrapper);
+    }
+
+
+    @Override
+    public List<B> getBackupByQueryWithCatalog(MPJLambdaWrapper<B> wrapper) {
+        return this.backupMapper.selectList(wrapper);
     }
 }

@@ -72,7 +72,12 @@ public interface CmsPublishPipeService {
      * @param props 数据集合
      * @return 结果列表
      */
-    List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId, PublishPipePropUseType useType, Map<String, Map<String, Object>> props);
+    List<CmsPublishPipePropVO> getPublishPipeProps(Long siteId,
+                                                   PublishPipePropUseType useType,
+                                                   Map<String, Map<String, Object>> props);
+
+    List<CmsPublishPipePropVO> getPublishPipePropsInfo(Long siteId,
+                                                       PublishPipePropUseType useType);
 
     /**
      * 获取指定站点所有发布通道
@@ -92,6 +97,7 @@ public interface CmsPublishPipeService {
      */
     String getPublishPipePropValue(String propKey, String publishPipeCode, Map<String, Map<String, Object>> props);
 
+
     List<CmsPublishPipeDO> selectListBySiteId(Long siteId);
     /**
      * 删除指定站点发布通道
@@ -99,4 +105,6 @@ public interface CmsPublishPipeService {
      * @param site 站点信息
      */
     void deletePublishPipeBySite(CmsSiteDO site);
+
+    String getPublishPipeName(String publishPipeCode, Long siteId);
 }

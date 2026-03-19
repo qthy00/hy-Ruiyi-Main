@@ -1,15 +1,15 @@
 package cn.iocoder.yudao.module.cms.dal.mysql.column;
 
-import java.util.*;
-import java.util.stream.Collectors;
-
-import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
+import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.CmsColumnListReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import org.apache.ibatis.annotations.Mapper;
-import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * @author 好游-叶福东
@@ -19,10 +19,6 @@ import org.apache.ibatis.annotations.Select;
  *      1.操作对应数据表的方法
  *      2.
  */
-
-
-
-
 @Mapper
 public interface CmsColumnMapper extends BaseMapperX<CmsColumnDO> {
 
@@ -34,34 +30,24 @@ public interface CmsColumnMapper extends BaseMapperX<CmsColumnDO> {
                 .eqIfPresent(CmsColumnDO::getIsChecked, reqVO.getIsChecked())
                 .eqIfPresent(CmsColumnDO::getIsOpenComment, reqVO.getIsOpenComment())
                 .eqIfPresent(CmsColumnDO::getIsOpenContribute, reqVO.getIsOpenContribute())
-                .eqIfPresent(CmsColumnDO::getStatus, reqVO.getStatus())
+                .eqIfPresent(CmsColumnDO::getVisibleFlag , reqVO.getVisibleFlag())
+                .eqIfPresent(CmsColumnDO::getTagIgnore , reqVO.getTagIgnore())
                 .betweenIfPresent(CmsColumnDO::getCreateTime, reqVO.getCreateTime())
                 .orderByAsc(CmsColumnDO::getMyOrder));
 
     }
 
-    default Long selectCountByParentId(Long parentId) {
-        return selectCount(CmsColumnDO::getParentId, parentId);
-    }
-
-    default Collection<Long> selectSonList(Long parentId){
-        return selectList(CmsColumnDO::getParentId, parentId)
-                .stream()
-                .map(CmsColumnDO::getId)
-                .collect(Collectors.toList());
-    }
-
-    default CmsColumnDO selectByColumnName(String name, Long parentId){
-        List<CmsColumnDO> selectList = selectList(new LambdaQueryWrapperX<CmsColumnDO>()
-                .eq(CmsColumnDO::getName, name)
-                .eq(CmsColumnDO::getParentId, parentId));
-        return !selectList.isEmpty() ? selectList.get(0) : null;
-    }
-
-    default List<CmsColumnDO> selectListByStatus(Integer status){
-        return selectList(CmsColumnDO::getStatus, status);
-    };
-
     @Select("SELECT MAX(id) FROM cms_column_category where site_id = #{siteId} ")
     Long selectLastId(@Param("siteId") Long siteId);
+
+    void updateContentCount(@Param("catalogIds") Set<Long> catalogIds, @Param("delta") int delta);
+
+
+    void updateBatchSetting(@Param("catalogIds") List<Long> catalogIds,
+                            @Param("visible") Boolean visible,
+                            @Param("tagIgnore") Boolean tagIgnore,
+                            @Param("staticFlag") Boolean staticFlag,
+                            @Param("isLast") Boolean isLast,
+                            @Param("catalogType") String catalogType
+                            );
 }

@@ -35,7 +35,7 @@ public class CmsSitePropertyTag extends AbstractListTag {
     public final static String ATTR_USAGE_SITE_ID = "站点ID，默认从模板变量中获取`${Site.siteId}`";
     public final static String ATTR_USAGE_CODE = "属性编码";
 
-    public final static String ATTR_SITE_ID = "siteid";
+    public final static String ATTR_SITE_ID = "sid";
 
     public final static String ATTR_CODE = "code";
 

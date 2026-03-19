@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.stat.core;
 import cn.hutool.http.useragent.UserAgent;
 import cn.iocoder.yudao.framework.common.util.IP2RegionUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.ip.core.utils.IPUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
@@ -79,8 +80,8 @@ public class RequestEventData {
     public void fill(HttpServletRequest request) {
         this.setHost(request.getRemoteHost());
         this.setUri(request.getRequestURI());
-        this.setIp(ServletUtils.getClientIP(request));
-        this.setAddress(IP2RegionUtils.ip2Region(this.getIp()));
+        this.setIp(ServletUtils.getClientIP());
+        this.setAddress(IPUtils.getArea(this.getIp()).getName());
         this.setReferer(ServletUtils.getReferer(request));
         this.setLocale(StringUtils.substringBefore(ServletUtils.getAcceptLanguage(request), ","));
 

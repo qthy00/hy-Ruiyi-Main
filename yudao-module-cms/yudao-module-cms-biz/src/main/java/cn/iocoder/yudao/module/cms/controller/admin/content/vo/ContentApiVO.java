@@ -1,10 +1,12 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsTagsRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.service.content.InitByContent;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Lilia
@@ -131,7 +133,7 @@ public class ContentApiVO implements InitByContent {
     /**
      * TAG
      */
-    private String[] tags;
+    private List<CmsTagsRespVO> tags;
 
     /**
      * 发布时间
@@ -176,6 +178,11 @@ public class ContentApiVO implements InitByContent {
     @Override
     public void setImagesSrc(List<String> imagesSrc){
         this.imagesSrc = imagesSrc;
+    }
+
+    @Override
+    public void setTags(List<CmsTagsRespVO> tags){
+        this.tags = tags;
     }
 
     public static ContentApiVO newInstance(CmsContentDO content) {

@@ -1,17 +1,16 @@
 package cn.iocoder.yudao.module.cms.service.content.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.iocoder.yudao.framework.common.util.html.HtmlUtil;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
-import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
+import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.property.impl.AutoArticleLogo;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
 import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
-import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 
@@ -74,18 +73,19 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
      * 处理文章内容，包括内部链接、远程图片下载和封面图片设置
      */
     private void processArticleContent(CmsArticleDO articleDetail) {
+
         // 处理内部链接
-        String contentHtml = ResourceUtils.dealHtmlInternalUrl(articleDetail.getContentHtml());
+        //String contentHtml = ResourceUtils.dealHtmlInternalUrl(articleDetail.getContentHtml());
+        String contentHtml = articleDetail.getContentHtml();
 
         // 处理文章正文远程图片
-        if (YesOrNo.isYes(articleDetail.getDownloadRemoteImage())) {
-            AsyncTaskManager.setTaskPercent(90);
-            contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
-        }
+        AsyncTaskManager.setTaskPercent(90);
+        contentHtml = this.getResourceService().downloadRemoteImages(contentHtml, this.getSite());
+
         articleDetail.setContentHtml(contentHtml);
 
         // 正文首图作为logo
-        if (StrUtils.isEmpty(this.getContentEntity().getImages())
+        if (CollUtil.isEmpty(this.getContentEntity().getImages())
                 && AutoArticleLogo.getValue(this.getSite().getConfigProps())) {
             String firstImage = this.getFirstImage(articleDetail.getContentHtml());
             if (Objects.nonNull(firstImage)) {
@@ -99,7 +99,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
      */
     private String getFirstImage(String contentHtml) {
         if (StringUtils.isEmpty(contentHtml)) {
-            return contentHtml;
+            return null;
         }
         Matcher matcher = ResourceUtils.ImgHtmlTagPattern.matcher(contentHtml);
         if (matcher.find()) {
@@ -122,10 +122,11 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             CmsArticleDO newArticleDetail = new CmsArticleDO();
-            BeanUtils.copyProperties(this.getExtendEntity(), newArticleDetail, "contentId");
+            BeanUtils.copyProperties(this.getExtendEntity(), newArticleDetail, "contentId", "siteId");
             newArticleDetail.setContentId(newContent.getId());
+            newArticleDetail.setSiteId(newContent.getSiteId());
             this.getArticleService().dao().save(newArticleDetail);
         }
     }
@@ -142,4 +143,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDO>{
         }
         return super.getFullText() + StringUtils.SPACE + HtmlUtil.clean(this.getExtendEntity().getContentHtml());
     }
+
+    @Override
+    public void moveTo0() {}
 }

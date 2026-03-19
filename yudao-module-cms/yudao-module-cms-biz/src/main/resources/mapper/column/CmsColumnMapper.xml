@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.column.CmsColumnMapper">
+
+
+    <update id="updateContentCount" parameterType="map">
+        UPDATE cms_column_category
+        SET content_count = content_count + #{delta}
+        WHERE id IN
+        <foreach collection="catalogIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+
+    <update id="updateBatchSetting">
+        UPDATE cms_column_category
+        <set>
+            <if test="visible != null">
+                visible_flag = #{visible},
+            </if>
+            <if test="tagIgnore != null">
+                tag_ignore = #{tagIgnore},
+            </if>
+            <if test="staticFlag != null">
+                static_flag = #{staticFlag},
+            </if>
+            <if test="isLast != null">
+                is_last = #{isLast},
+            </if>
+            <if test="catalogType != null">
+                catalog_type = #{catalogType},
+            </if>
+        </set>
+        WHERE id IN
+        <foreach collection="catalogIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+
+</mapper>

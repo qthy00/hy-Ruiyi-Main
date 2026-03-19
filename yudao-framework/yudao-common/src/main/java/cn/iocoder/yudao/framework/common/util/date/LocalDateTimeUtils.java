@@ -3,16 +3,21 @@ package cn.iocoder.yudao.framework.common.util.date;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.LocalDateTimeUtil;
+import cn.hutool.core.date.TemporalAccessorUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.enums.DateIntervalEnum;
 
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
+
+import static cn.hutool.core.date.DatePattern.UTC_MS_WITH_XXX_OFFSET_PATTERN;
+import static cn.hutool.core.date.DatePattern.createFormatter;
 
 /**
  * 时间工具类，用于 {@link java.time.LocalDateTime}
@@ -21,10 +26,13 @@ import java.util.List;
  */
 public class LocalDateTimeUtils {
 
+    public static final ZoneOffset ZONE_OFFSET = ZoneId.systemDefault().getRules().getOffset(Instant.now());
+
     /**
      * 空的 LocalDateTime 对象，主要用于 DB 唯一索引的默认值
      */
     public static LocalDateTime EMPTY = buildTime(1970, 1, 1);
+    public static DateTimeFormatter UTC_MS_WITH_XXX_OFFSET_FORMATTER = createFormatter(UTC_MS_WITH_XXX_OFFSET_PATTERN);
 
     /**
      * 解析时间
@@ -41,6 +49,12 @@ public class LocalDateTimeUtils {
             return LocalDateTimeUtil.parse(time);
         }
     }
+
+    /** 工具方法：安全解析字符串为 LocalDateTime */
+    public static LocalDateTime parseDateTime(String time) {
+        return (time == null || time.isEmpty()) ? null : LocalDateTime.parse(time, DatePattern.NORM_DATETIME_FORMATTER);
+    }
+
 
     public static LocalDateTime addTime(Duration duration) {
         return LocalDateTime.now().plus(duration);
@@ -306,4 +320,65 @@ public class LocalDateTimeUtils {
         }
     }
 
+
+    /**
+     * Instant to LocalDateTime
+     */
+    public static LocalDateTime toLocalDateTime(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZONE_OFFSET);
+    }
+
+    public static LocalDateTime epochSecondToLocalDateTime(long epochSecond) {
+        return toLocalDateTime(Instant.ofEpochSecond(epochSecond));
+    }
+
+    public static long epochSecond(LocalDateTime localDateTime) {
+        return localDateTime.toEpochSecond(ZONE_OFFSET);
+    }
+
+    public static String epochSecondFormat(long epochSecond, DateTimeFormatter formatter) {
+        return formatter.format(toLocalDateTime(Instant.ofEpochSecond(epochSecond)));
+    }
+
+    public static String localDateTimeFormat(long epochMilli, DateTimeFormatter formatter) {
+        return formatter.format(toLocalDateTime(Instant.ofEpochMilli(epochMilli)));
+    }
+
+    /**
+     * 将给定的 {@link LocalDateTime} 转换为自 Unix 纪元时间（1970-01-01T00:00:00Z）以来的秒数。
+     *
+     * @param sourceDateTime 需要转换的本地日期时间，不能为空
+     * @return 自 1970-01-01T00:00:00Z 起的秒数（epoch second）
+     * @throws NullPointerException 如果 {@code sourceDateTime} 为 {@code null}
+     * @throws DateTimeException 如果转换过程中发生时间超出范围或其他时间处理异常
+     */
+    public static Long toEpochSecond(LocalDateTime sourceDateTime) {
+        return TemporalAccessorUtil.toInstant(sourceDateTime).getEpochSecond();
+    }
+
+    // 计算耗时毫秒数
+    public static long getDurationInMilliseconds(LocalDateTime startTime, LocalDateTime endTime) {
+        // 确保两个时间都不为null
+        if (startTime == null || endTime == null) {
+            throw new IllegalArgumentException(" startTime 和 endTime 不能为null");
+        }
+        // 计算两个时间点之间的持续时间，并转换为毫秒
+        Duration duration = Duration.between(startTime, endTime);
+        return duration.toMillis();
+    }
+
+
+    /** 工具方法：取最小时间（忽略 null） */
+    public static LocalDateTime min(LocalDateTime a, LocalDateTime b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return a.isBefore(b) ? a : b;
+    }
+
+    /** 工具方法：取最大时间（忽略 null） */
+    public static LocalDateTime max(LocalDateTime a, LocalDateTime b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return a.isAfter(b) ? a : b;
+    }
 }

@@ -1,10 +1,14 @@
 package cn.iocoder.yudao.module.cms.controller.admin.content.vo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.cms.dal.dto.content.ContentDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.springframework.beans.BeanUtils;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Lilia
@@ -13,9 +17,7 @@ import java.util.List;
  **/
 @Schema(description = "管理后台 - 题库审核表审核 Request VO")
 @Data
-public class CmsQuestionSaveReqVO {
-    @Schema(description = "所属表名")
-    private String tableName;
+public class CmsQuestionSaveReqVO extends ContentDTO {
 
     @Schema(description = "索引id")
     private Long id;
@@ -27,16 +29,16 @@ public class CmsQuestionSaveReqVO {
     private Long siteId;
 
     @Schema(description = "类型[0单项,1多选,2判断,4填空,5案例]")
-    private Integer pattern;
+    private Integer type;
 
     @Schema(description = "题目类型[0采集题,1历年真题,2AI出题,3用户上传]")
-    private Integer questionType;
+    private Integer sourceType;
 
     @Schema(description = "题面内容")
     private String content;
 
     @Schema(description = "题目选项")
-    private String optionBox;
+    private Map<String, String> options;
 
     @Schema(description = "答案")
     private String answer;
@@ -66,7 +68,7 @@ public class CmsQuestionSaveReqVO {
     private Long parentId;
 
     @Schema(description = "子题目类型[0单项,1多选,2判断,4填空,5案例]")
-    private Integer parentSonPattern;
+    private Integer parentSonType;
 
     @Schema(description = "父级题目下的子题目排序")
     private Integer parentSonOrder;
@@ -84,7 +86,7 @@ public class CmsQuestionSaveReqVO {
         private String answer;
 
         @Schema(description = "子题目选项")
-        private String optionBox;
+        private List<Map<String, String>> options;
 
         @Schema(description = "子题目考点")
         private String point;
@@ -93,11 +95,18 @@ public class CmsQuestionSaveReqVO {
         private String analysis;
 
         @Schema(description = "子题目类型[0单项,1多选,2判断,4填空,5案例]")
-        private Integer parentSonPattern;
+        private Integer parentSonType;
 
         @Schema(description = "父级题目下的子题目排序")
         private Integer parentSonOrder;
 
+    }
+
+    public static CmsQuestionSaveReqVO newInstance(CmsContentDO content, CmsQuestionDO question, boolean preview) {
+        CmsQuestionSaveReqVO dto = new CmsQuestionSaveReqVO();
+        dto.initByContent(content, preview);
+        BeanUtils.copyProperties(question, dto);
+        return dto;
     }
 
 }

@@ -4,37 +4,31 @@
 
 
 
-
-    <select id="getSubjectsByCateId" resultType="cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectRespVO">
-        SELECT t1.id, t1.name, t1.alias_name, t1.is_default, t1.my_order
-        FROM `cms_column_subject` t1
-                 INNER JOIN `cms_column_cate_subject` t2 ON t1.`id` = t2.`subject_id`
-        WHERE t2.`category_id` = #{categoryId}
-        ORDER BY t1.`my_order`, t1.`id`
+    <select id="statsBySubjectId" resultType="cn.iocoder.yudao.module.cms.dal.dto.CmsSubjectStatDTO">
+        SELECT
+        qa.subject_id AS subjectId,
+        qa.subject_name AS subjectName,
+        COUNT(DISTINCT ur.question_id) AS doneCount,
+        COUNT(DISTINCT CASE WHEN ur.correct = 1 THEN ur.question_id END) AS correctCount,
+        CASE
+            WHEN COUNT(DISTINCT ur.question_id) = 0 THEN 0.0
+            ELSE ROUND(
+                    COUNT(DISTINCT CASE WHEN ur.correct = 1 THEN ur.question_id END)
+                        / COUNT(DISTINCT ur.question_id) * 100, 2
+        )
+        END AS correctRate
+        FROM cms_info_exam_assign qa
+        JOIN cms_models_question q ON qa.info_id = q.content_id
+        LEFT JOIN (
+            SELECT DISTINCT question_id, correct
+            FROM member_exam_records
+            WHERE user_id = #{userId}
+        ) ur ON q.id = ur.question_id
+        WHERE qa.subject_id = #{subjectId}
+        GROUP BY qa.subject_id;
     </select>
 
 
 
-    <select id="selectListWithCateInfo"
-            resultType="cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectListVO">
-        SELECT t1.id, t2.category_id, t3.`name` as category_name, t1.name
-        FROM `cms_column_subject` t1
-        LEFT JOIN `cms_column_cate_subject` t2 ON t1.`id` = t2.`subject_id`
-        LEFT JOIN `cms_column_category` t3 ON t2.`category_id` = t3.id
-        WHERE t1.`site_id` = #{siteId} AND t1.deleted = 0
-        ORDER BY t1.`id` DESC
-    </select>
 
-    <select id="selectAssociatedCate"
-            resultType="cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectTreeVO">
-        SELECT t3.id, t3.`name`
-        FROM `cms_column_subject` t1
-        JOIN `cms_column_cate_subject` t2 ON t1.`id` = t2.`subject_id`
-        JOIN `cms_column_category` t3 ON t2.`category_id` = t3.id
-        WHERE t1.`id` = #{id}
-          AND t1.`site_id` = 4
-          AND t1.deleted = 0
-        ORDER BY t3.`id`
-
-    </select>
 </mapper>

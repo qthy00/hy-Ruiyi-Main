@@ -1,8 +1,9 @@
 package cn.iocoder.yudao.module.cms.template.impl.func;
 
+import cn.iocoder.yudao.framework.common.biz.system.dict.dto.DictDataRespDTO;
 import cn.iocoder.yudao.module.staticize.func.AbstractFunc;
 import cn.iocoder.yudao.module.system.api.dict.DictDataApi;
-import cn.iocoder.yudao.module.system.api.dict.dto.DictDataRespDTO;
+import cn.iocoder.yudao.module.system.enums.DictModuleEnum;
 import freemarker.template.TemplateModelException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
+import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCurrentSite;
 
 /**
  * @author Lilia
@@ -54,7 +57,7 @@ public class DictFunction extends AbstractFunc {
             return List.of();
         }
         String dictValue = (args.length > 1 && Objects.nonNull(args[1])) ? args[1].toString() : StringUtils.EMPTY;
-        List<DictDataRespDTO> datas = dictDataApi.getDictDataList(dictType);
+        List<DictDataRespDTO> datas = dictDataApi.getDictDataList(dictType, DictModuleEnum.CMS, getCurrentSite());
 
         if (StringUtils.isNotBlank(dictValue)) {
             Optional<DictDataRespDTO> first = datas.stream().filter(data -> StringUtils.equals(data.getValue(), dictValue)).findFirst();

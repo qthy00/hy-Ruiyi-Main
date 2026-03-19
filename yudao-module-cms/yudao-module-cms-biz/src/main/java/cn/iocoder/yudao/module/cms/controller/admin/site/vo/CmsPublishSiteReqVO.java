@@ -14,7 +14,6 @@ import jakarta.validation.constraints.*;
 public class CmsPublishSiteReqVO {
 
     @Schema(description = "站点ID")
-    @NotNull(message = "站点ID不能为空")
     private Long id;
 
     @Schema(description = "是否只发布首页")

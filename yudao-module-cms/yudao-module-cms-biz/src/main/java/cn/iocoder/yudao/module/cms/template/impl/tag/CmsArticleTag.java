@@ -1,8 +1,8 @@
 package cn.iocoder.yudao.module.cms.template.impl.tag;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsArticleMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.article.CmsArticleMapper;
 import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentMapper;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
@@ -102,10 +102,7 @@ public class CmsArticleTag extends AbstractTag {
             contentHtml = pageContents[context.getPageIndex() - 1];
         }
         ArticleTagData data = new ArticleTagData(articleDetail.getFormat(), contentHtml);
-        return Map.of(
-                TemplateVariable_ArticleContent, this.wrap(env, contentHtml), // 兼容历史版本保留ArticleContent
-                StaticizeConstants.TemplateVariable_Data, this.wrap(env, data)
-        );
+        return Map.of(StaticizeConstants.TemplateVariable_Data, this.wrap(env, data));
     }
 
     @Override
@@ -134,14 +131,14 @@ public class CmsArticleTag extends AbstractTag {
     public static class ArticleTagData {
 
         @Schema(description = "文章正文格式")
-        private String Format;
+        private String format;
 
         @Schema(description = "文章正文")
-        private String ArticleContent;
+        private String articleContent;
 
         public ArticleTagData(String format, String articleContent) {
-            this.Format = format;
-            this.ArticleContent = articleContent;
+            this.format = format;
+            this.articleContent = articleContent;
         }
     }
 }

@@ -1,0 +1,84 @@
+package cn.iocoder.yudao.module.cms.member.service.dynamicPage;
+
+import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_AccountCenterTemplate;
+import cn.iocoder.yudao.module.cms.member.utils.CmsMemberUtils;
+import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
+
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
+import cn.iocoder.yudao.module.member.service.user.MemberUserService;
+import cn.iocoder.yudao.module.pay.api.wallet.PayWalletApi;
+import cn.iocoder.yudao.module.staticize.core.TemplateContext;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.MapUtils;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * @author Lilia
+ * @Description 会员中心页
+ * @date 2025/3/8
+ **/
+@RequiredArgsConstructor
+@Component(CmsDynamicPageTypeService.BEAN_PREFIX + AccountCenterDynamicPageType.TYPE)
+public class AccountCenterDynamicPageType implements CmsDynamicPageTypeService {
+
+    public static final String TYPE = "AccountCenter";
+
+    public static final String REQUEST_PATH = "account/center";
+
+    public static final List<RequestArg> REQUEST_ARGS = List.of(
+            REQUEST_ARG_SITE_ID,
+            REQUEST_ARG_PUBLISH_PIPE_CODE,
+            REQUEST_ARG_PREVIEW
+    );
+
+    private final MemberStatDataService memberStatDataService;
+
+    private final MemberUserService memberService;
+
+    private final PayWalletApi payWalletApi;
+
+    @Override
+    public String getType() {
+        return TYPE;
+    }
+
+    @Override
+    public String getName() {
+        return "会员中心页";
+    }
+
+    @Override
+    public String getRequestPath() {
+        return REQUEST_PATH;
+    }
+
+    @Override
+    public List<RequestArg> getRequestArgs() {
+        return REQUEST_ARGS;
+    }
+
+    @Override
+    public String getPublishPipeKey() {
+        return PublishPipeProp_AccountCenterTemplate.KEY;
+    }
+
+    @Override
+    public void validate(Map<String, String> parameters) {
+        Long memberId = MapUtils.getLong(parameters, "memberId");
+
+        MemberCacheVO member = this.memberStatDataService.getMemberCache(memberId);
+        if (Objects.isNull(member)) {
+            throw new RuntimeException("找不到用户，用户ID： " + memberId);
+        }
+    }
+
+    @Override
+    public void initTemplateData(Map<String, String> parameters, TemplateContext templateContext) {
+        CmsMemberUtils.initMemberTemplateData(parameters, templateContext, this.memberService, payWalletApi);
+    }
+}

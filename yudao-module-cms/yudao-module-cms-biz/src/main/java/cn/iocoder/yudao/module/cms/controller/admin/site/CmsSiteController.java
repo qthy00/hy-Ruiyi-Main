@@ -2,11 +2,12 @@ package cn.iocoder.yudao.module.cms.controller.admin.site;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.publishPipe.CmsPublishPipeDO;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteThemeService;
-import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
-import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
@@ -15,10 +16,14 @@ import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import freemarker.template.TemplateException;
+import io.swagger.v3.oas.annotations.Parameters;
 import jakarta.validation.constraints.NotNull;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
@@ -32,6 +37,8 @@ import jakarta.servlet.http.*;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
@@ -54,6 +61,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.site.vo.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 
 /**
@@ -115,6 +123,11 @@ public class CmsSiteController {
     @PreAuthorize("@ss.hasPermission('cms:site:query')")
     public CommonResult<PageResult<CmsSiteRespVO>> getSitePage(@Valid CmsSitePageReqVO pageReqVO) {
         PageResult<CmsSiteDO> pageResult = siteService.getSitePage(pageReqVO);
+        pageResult.getList().forEach(site -> {
+            List<CmsPublishPipeDO> pipeList = publishPipeService.getPublishPipeList(site.getId());
+            String link = SiteUtils.getSiteLinks(site, pipeList);
+            site.setLink(link);
+        });
         return success(BeanUtils.toBean(pageResult, CmsSiteRespVO.class));
     }
 
@@ -205,6 +218,11 @@ public class CmsSiteController {
     @Operation(summary = "发布站点")
     @PreAuthorize("@ss.hasPermission('cms:site:publish')")
     public CommonResult<String> publishSite(@Valid @RequestBody CmsPublishSiteReqVO reqVO) throws TemplateException, IOException {
+        if(IdUtils.validate(reqVO.getId())){
+            Long siteId = ServletUtils.getCurrentSite();
+            reqVO.setId(siteId);
+        }
+
         CmsSiteDO site = siteService.getSite(reqVO.getId());
         if(!reqVO.getPublishIndex()){
             AsyncTask task = publishService.publishAll(site, reqVO.getContentStatus());
@@ -213,6 +231,7 @@ public class CmsSiteController {
         publishService.publishSiteIndex(site);
         return success("");
     }
+
 
     @GetMapping("/default_template")
     @Operation(summary = "获取站点默认模板配置")
@@ -252,10 +271,14 @@ public class CmsSiteController {
     }
 
 
-    @PostMapping("/importTheme")
+    @PostMapping("/import-theme")
     @Operation(summary = "导入主题模板")
     @PreAuthorize("@ss.hasPermission('cms:site:update')")
-    public CommonResult<String> importSiteTheme(@RequestParam("siteId") Long siteId,
+    @Parameters({
+            @Parameter(name = "siteId", description = "站点ID", required = true),
+            @Parameter(name = "file", description = "文件", required = true)
+    })
+    public CommonResult<String> importSiteTheme(@RequestParam("siteId") @NotNull Long siteId,
                                                  @RequestParam("file") @NotNull MultipartFile multipartFile) {
         Long userId = getLoginUserId();
         try {
@@ -273,7 +296,7 @@ public class CmsSiteController {
     }
 
 
-    @PostMapping("/exportTheme")
+    @PostMapping("/export-theme")
     @Operation(summary = "导出主题模板")
     @PreAuthorize("@ss.hasPermission('cms:site:update')")
     public CommonResult<String> exportSiteTheme(@Valid @RequestBody SiteExportDTO reqVO) {
@@ -285,33 +308,38 @@ public class CmsSiteController {
     }
 
 
-    @PostMapping("/theme_download")
+    @GetMapping("/theme_download/{siteId}")
     @Operation(summary = "下载主题模板")
     @PreAuthorize("@ss.hasPermission('cms:site:update')")
-    public void export(@RequestParam Long siteId, HttpServletResponse response) throws IOException {
+    @Parameter(name = "siteId", description = "站点ID", required = true)
+    public ResponseEntity<StreamingResponseBody>  downloadTheme(@PathVariable Long siteId) {
         CmsSiteDO site = this.siteService.getSite(siteId);
         File file = new File(SiteUtils.getSiteResourceRoot(site) + SiteThemeService.ThemeZipPath);
         if (!file.exists()) {
-            response.getWriter().write("站点主题文件不存在");
-            return;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
-        response.setContentType("application/octet-stream");
-        response.setCharacterEncoding(StandardCharsets.UTF_8.displayName());
-        response.setHeader("Content-disposition", "attachment;filename="
-                + StringUtils.substringAfterLast(SiteThemeService.ThemeZipPath, "/"));
-        response.addHeader("Content-Length", "" + file.length());
-        try (BufferedInputStream bis = new BufferedInputStream(new FileInputStream(file))) {
-            byte[] buff = new byte[1024];
-            OutputStream os = response.getOutputStream();
-            int i;
-            while ((i = bis.read(buff)) != -1) {
-                os.write(buff, 0, i);
-                os.flush();
-            }
-        } catch (IOException e) {
-            response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
-            response.getWriter().write("Export site theme file failed: " + e.getMessage());
-        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getName() + "\"")
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(outputStream -> {
+                    long timeout = 600_000;
+                    Instant startTime = Instant.now();
+                    try (InputStream is = new FileInputStream(file)) {
+                        byte[] data = new byte[8192];
+                        int bytesRead;
+                        while ((bytesRead = is.read(data)) != -1) {
+                            outputStream.write(data, 0, bytesRead);
+                            outputStream.flush();
+                            if (Duration.between(startTime, Instant.now()).toMillis() > timeout) {
+                                throw new RuntimeException("Timed out");
+                            }
+                        }
+                    }
+                });
+
     }
+
+
 
 }

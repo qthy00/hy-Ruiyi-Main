@@ -1,10 +1,11 @@
 package cn.iocoder.yudao.module.cms.utils;
 
-import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.security.config.SecurityProperties;
-import cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
-import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
+import cn.iocoder.yudao.module.cms.fixed.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
@@ -12,12 +13,16 @@ import cn.iocoder.yudao.module.cms.service.property.impl.SiteApiUrlProperty;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
 import freemarker.core.Environment;
+import freemarker.template.TemplateHashModel;
+import freemarker.template.TemplateModel;
 import freemarker.template.TemplateModelException;
+import freemarker.template.TemplateNumberModel;
 import io.micrometer.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author Lilia
@@ -89,6 +94,15 @@ public class TemplateUtils {
     public static final String TemplateVariable_Content = "Content";
 
     /**
+     * 模板变量：内容类型
+     */
+    public static final String TemplateVariable_ContentType = "ContentType";
+    /**
+     * 模板变量：当前标签名
+     */
+    public static final String TemplateVariable_Tag = "Tag";
+
+    /**
      * 模板变量：页面组件信息
      */
     public static final String TemplateVariable_PageWidget = "PageWidget";
@@ -103,7 +117,30 @@ public class TemplateUtils {
      */
     public static final String TemplateVariable_OBJ_Link = "link";
 
+    /**
+     * 模板变量：站点域名
+     */
+    public static final String TemplateVariable_Domain = "domain";
 
+    /**
+     * 模板变量：客户端类型，适用动态模板访问
+     */
+    public final static String TemplateVariable_ClientType = "ClientType";
+
+
+    private static final SecurityProperties securityProperties = SpringUtils.getBean(SecurityProperties.class);
+
+
+
+
+
+    public static String evalPrefix(Environment env) throws TemplateModelException {
+        return FreeMarkerUtils.evalStringVariable(env, TemplateVariable_Prefix);
+    }
+
+    public static String evalApiPrefix(Environment env) throws TemplateModelException {
+        return FreeMarkerUtils.evalStringVariable(env, TemplateVariable_ApiPrefix);
+    }
 
     public static Long evalSiteId(Environment env) throws TemplateModelException {
         return FreeMarkerUtils.evalLongVariable(env, "Site.id");
@@ -116,6 +153,39 @@ public class TemplateUtils {
     public static Long evalContentId(Environment env) throws TemplateModelException {
         return FreeMarkerUtils.evalLongVariable(env, "Content.id");
     }
+
+    public static Long findCatalogId(Environment env) {
+        try {
+            TemplateModel model = env.getVariable("Catalog");
+            if (!(model instanceof TemplateHashModel)) {
+                return null;
+            }
+            model = ((TemplateHashModel) model).get("catalogId");
+            if (model instanceof TemplateNumberModel m) {
+                return m.getAsNumber().longValue();
+            }
+        } catch (TemplateModelException e) {
+            // ignore
+        }
+        return null;
+    }
+
+    public static Long findContentId(Environment env) {
+        try {
+            TemplateModel model = env.getVariable("Content");
+            if (!(model instanceof TemplateHashModel)) {
+                return null;
+            }
+            model = ((TemplateHashModel) model).get("contentId");
+            if (model instanceof TemplateNumberModel m) {
+                return m.getAsNumber().longValue();
+            }
+        } catch (TemplateModelException e) {
+            // ignore
+        }
+        return null;
+    }
+
 
     /**
      * 添加站点数据到模板上线文变量中
@@ -158,9 +228,9 @@ public class TemplateUtils {
             mapCatalog.put(TemplateVariable_OBJ_LogoSrc, catalogLogo);
         }
         // 栏目链接
-        String catalogLink = CatalogUtils.getCatalogLink(site, catalog, 1, context.getPublishPipeCode(), context.isPreview());
+        String catalogLink = CatalogUtils.getCatalogListLink(site, catalog, 1, context.getPublishPipeCode(), "index", null, context.isPreview());
         mapCatalog.put(TemplateVariable_OBJ_Link, catalogLink);
-        String catalogListLink = CatalogUtils.getCatalogListLink(site, catalog, 1, context.getPublishPipeCode(), context.isPreview());
+        String catalogListLink = CatalogUtils.getCatalogListLink(site, catalog, 1, context.getPublishPipeCode(), null, null, context.isPreview());
         mapCatalog.put("listLink", catalogListLink);
         context.getVariables().put(TemplateVariable_Catalog, mapCatalog);
     }
@@ -182,6 +252,8 @@ public class TemplateUtils {
         context.getVariables().put(TemplateVariable_ResourcePrefix, resourcePrefix);
         // 站点API访问前缀
         context.getVariables().put(TemplateVariable_ApiPrefix, SiteApiUrlProperty.getValue(site, context.getPublishPipeCode()));
+        // 站点域名
+        context.getVariables().put(TemplateVariable_Domain, site.getUrl(context.getPublishPipeCode()));
         // 添加站点数据
         addSiteVariables(site, context);
     }
@@ -205,16 +277,22 @@ public class TemplateUtils {
         if (StringUtils.isEmpty(url)) {
             return url;
         }
-        //SaTokenConfig config = StpAdminUtil.getStpLogic().getConfigOrGlobal();
-        //String token = StpAdminUtil.getTokenValue();
-        //if (StringUtils.isNotEmpty(config.getTokenPrefix())) {
-        //    token = config.getTokenPrefix() + " " + token;
-        //}
-        //if (url.contains("?")) {
-        //    return url + "&" + config.getTokenName() + "=" + token;
-        //}
-        //return url + "?" + config.getTokenName() + "=" + token;
-        return url;
+        String tokenName = securityProperties.getTokenHeader();
+        String tokenParameter = securityProperties.getTokenParameter();
+
+        String token = ServletUtils.getHeader(Objects.requireNonNull(ServletUtils.getRequest()), tokenName);
+        if (StrUtil.isEmpty(token)) {
+           token = ServletUtils.getParameters().get(tokenParameter);
+        }
+        if (StrUtil.isEmpty(token)) {
+            Map<String, String> paramMap = ServletUtils.getParamMap(ServletUtils.getRequest());
+            token = paramMap.get(tokenName);
+        }
+
+        if (url.contains("?")) {
+            return url + "&" + tokenName + "=" + token;
+        }
+        return url + "?" + tokenName + "=" + token;
     }
 
 
@@ -231,4 +309,10 @@ public class TemplateUtils {
                 includeTemplateName.length() - TemplateSuffix.getValue().length())
                 + "." + site.getStaticSuffix(publishPipeCode);
     }
+
+
+
+
+
+
 }

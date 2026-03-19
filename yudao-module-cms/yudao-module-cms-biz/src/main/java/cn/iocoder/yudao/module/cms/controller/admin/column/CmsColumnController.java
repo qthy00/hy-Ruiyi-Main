@@ -1,60 +1,57 @@
 package cn.iocoder.yudao.module.cms.controller.admin.column;
 
+import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.ChineseSpelling;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
+import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
+import cn.iocoder.yudao.module.cms.service.column.ICatalogType;
+import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
+import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Catalog;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
+import cn.iocoder.yudao.module.cms.service.property.impl.ContentTypesProperty;
+import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
+import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
+import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
+import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.service.column.ICatalogType;
-import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
-import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Catalog;
-import cn.iocoder.yudao.module.cms.service.publish.CmsPublishService;
-import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeService;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
-import cn.iocoder.yudao.module.product.api.spu.dto.ProductSpuPageRespVO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
-
-import java.util.*;
 import java.io.IOException;
+import java.util.*;
 
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
+import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
-
-
-import cn.iocoder.yudao.module.cms.controller.admin.column.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
 
 /**
  * @author Lilia
@@ -83,8 +80,6 @@ public class CmsColumnController {
     private final AsyncTaskManager asyncTaskManager;
 
     private final AdminUserApi adminUserApi;
-
-
 
 
     @GetMapping("/types")
@@ -117,7 +112,7 @@ public class CmsColumnController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建栏目管理")
+    @Operation(summary = "创建栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:create')")
     public CommonResult<Long> createColumnManager(@Valid @RequestBody CmsColumnSaveReqVO createReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
@@ -126,7 +121,7 @@ public class CmsColumnController {
     }
 
     @PostMapping("/create-batch")
-    @Operation(summary = "创建栏目管理")
+    @Operation(summary = "创建栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:create')")
     public CommonResult<Boolean> createColumnManagerBatch(@Valid @RequestBody CmsColumnBatchSaveReqVO createReqVO) {
         Long siteId = ServletUtils.getCurrentSite();
@@ -136,28 +131,13 @@ public class CmsColumnController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新栏目管理")
+    @Operation(summary = "更新栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
     public CommonResult<Boolean> updateColumnManager(@Valid @RequestBody CmsColumnUpdateReqVO updateReqVO) {
         cmsColumnService.updateColumnManager(updateReqVO);
         return success(true);
     }
 
-    @PostMapping("/update-status")
-    @Operation(summary = "修改栏目状态")
-    @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
-    public CommonResult<Boolean> updateColumnStatus(@Valid @RequestBody CmsColumnUpdateStatusReqVO reqVO) {
-        cmsColumnService.updateColumnStatus(reqVO.getId(), reqVO.getStatus());
-        CmsColumnRespVO columnManager = cmsColumnService.getColumnManager(reqVO.getId(), reqVO.getSiteId());
-        String sonList = columnManager.getSonList();
-        if (sonList != null) {
-            List<Long> sonIdList = cmsColumnService.extractIdsFromString(sonList);
-            for (Long sonId : sonIdList) {
-                cmsColumnService.updateColumnStatus(sonId, reqVO.getStatus());
-            }
-        }
-        return success(true);
-    }
 
     @DeleteMapping("/delete")
     @Operation(summary = "删除栏目管理")
@@ -165,7 +145,7 @@ public class CmsColumnController {
     @PreAuthorize("@ss.hasPermission('cms:column-manager:delete')")
     public CommonResult<String> deleteColumnManager(@RequestParam("id") Long id) {
         Long userId = getLoginUserId();
-        AsyncTask task = new AsyncTask("Catalog-" + id) {
+        AsyncTask task = new AsyncTask("DeleteCatalog-" + id) {
 
             @Override
             public void run0() {
@@ -192,8 +172,20 @@ public class CmsColumnController {
         return success(respVO);
     }
 
+    @GetMapping("/publishPipeProps")
+    @Operation(summary = "查询栏目发布通道属性")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
+    public CommonResult<List<CmsPublishPipePropVO>> getPublishPipeProps() {
+        Long siteId = ServletUtils.getCurrentSite();
+
+        List<CmsPublishPipePropVO> publishPipeProps = publishPipeService.getPublishPipePropsInfo(siteId,
+                CmsPublishPipeProp.PublishPipePropUseType.Catalog);
+
+        return success(publishPipeProps);
+    }
+
     @GetMapping("/subjectInfo")
-    @Operation(summary = "获得栏目信息及标签列表")
+    @Operation(summary = "获得栏目信息及科目列表")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
     public CommonResult<CmsColumnSubjectTreeVO> getSubjectInfo(@RequestParam("id") Long id) {
@@ -202,11 +194,11 @@ public class CmsColumnController {
     }
 
     @GetMapping("/getTagList")
-    @Operation(summary = "获得栏目信息及标签列表")
+    @Operation(summary = "获得栏目信息及科目列表")
     @Parameter(name = "id", description = "编号", required = true, example = "1024")
-    @Parameter(name = "siteId", description = "所属站点ID", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
-    public CommonResult<CmsColumnTagRespVO> getColumnTagList(@RequestParam("id") Long id, @RequestParam("siteId") Long siteId) {
+    public CommonResult<CmsColumnTagRespVO> getColumnTagList(@RequestParam("id") Long id) {
+        Long siteId = ServletUtils.getCurrentSite();
         CmsColumnTagRespVO respVO = cmsColumnService.getColumnTagList(id, siteId);
         return success(respVO);
     }
@@ -215,6 +207,8 @@ public class CmsColumnController {
     @Operation(summary = "获得栏目列表")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:query')")
     public CommonResult<List<CmsColumnRespVO>> getColumnManagerList(@Valid CmsColumnListReqVO listReqVO) {
+        Long siteId = ServletUtils.getCurrentSite();
+        listReqVO.setSiteId(siteId);
         List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(listReqVO);
         return success(BeanUtils.toBean(list, CmsColumnRespVO.class));
     }
@@ -222,29 +216,40 @@ public class CmsColumnController {
     @GetMapping(value = "/simple-list")
     @Operation(summary = "获取栏目精简信息列表", description = "只包含精简信息，主要用于前端的下拉选项")
     @Parameters({
-            @Parameter(name = "siteId", description = "站点编号", required = true),
             @Parameter(name = "type", description = "栏目类型", required = true),
+            @Parameter(name = "siteId", description = "站点ID", required = false),
             @Parameter(name = "disableLink", description = "是否禁用", required = false)
     })
-    public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(@RequestParam("siteId") Long siteId,
-                                                                           @RequestParam("type") String type,
+    public CommonResult<List<CmsColumnSimpleRespVO>> getCustomerSimpleList(@RequestParam("type") String type,
+                                                                           @RequestParam(value = "siteId", required = false) Long siteId,
                                                                            @RequestParam(value = "disableLink", required = false) Boolean disableLink) {
+        if(!IdUtils.validate(siteId)){
+            siteId = ServletUtils.getCurrentSite();
+        }
+
+        CmsSiteDO site = siteService.getSite(siteId);
         CmsColumnListReqVO reqVO = new CmsColumnListReqVO();
         reqVO.setSiteId(siteId);
         if ("used".equals(type)) {
             reqVO.setIsLast(false);
+        } else if ("show".equals(type)) {
+            reqVO.setVisibleFlag(true);
         }
-        reqVO.setStatus(0);
+
         List<CmsColumnDO> list = cmsColumnService.getColumnManagerList(reqVO);
-        List<CmsColumnSimpleRespVO> respVO = BeanUtils.toBean(list, CmsColumnSimpleRespVO.class);
-        respVO.forEach(item -> {
+        list.forEach(item -> {
             String internalUrl = InternalUrlUtils.getInternalUrl(InternalDataType_Catalog.ID, item.getId());
             item.setInternalUrl(internalUrl);
             if (disableLink != null && disableLink) {
                 item.setDisabled(CatalogType_Link.ID.equals(item.getCatalogType()));
             }
+            String[] value = ContentTypesProperty.getValue(item.getConfigProps());
+            if (value == null || value.length == 0) {
+                value = ContentTypesProperty.getValue(site.getConfigProps());
+            }
+            item.setContentType(value);
         });
-
+        List<CmsColumnSimpleRespVO> respVO = BeanUtils.toBean(list, CmsColumnSimpleRespVO.class);
         // 只返回 id、name 等精简字段
         return success(respVO);
     }
@@ -266,17 +271,17 @@ public class CmsColumnController {
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手动创建导出 demo
         List<CmsColumnImportExcelVO> list = Arrays.asList(
-                CmsColumnImportExcelVO.builder().index(1).name("资讯").parentName("").aliasName("资讯").classPageKey("最新资讯")
-                        .introduction("你想要的最新资讯都在这里").classUrl("/news").myOrder(0L).isLast(false).isChecked(false)
+                CmsColumnImportExcelVO.builder().index(1).name("资讯").parentName("").aliasName("资讯").seoKeywords("最新资讯")
+                        .seoDescription("你想要的最新资讯都在这里").classUrl("/news").myOrder(0L).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().index(2).name("游戏列表").parentName("").aliasName("游戏").classPageKey("游戏列表")
-                        .introduction("XXXXXXXXXXXXX").classUrl("/games").myOrder(0L).isLast(false).isChecked(false)
+                CmsColumnImportExcelVO.builder().index(2).name("游戏列表").parentName("").aliasName("游戏").seoKeywords("游戏列表")
+                        .seoDescription("XXXXXXXXXXXXX").classUrl("/games").myOrder(0L).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().index(3).name("手游").parentName("游戏列表").aliasName("手游").classPageKey("手机游戏")
-                        .introduction("XXXXXXXXXXXXX").classUrl("/phone-game").myOrder(0L).isLast(false).isChecked(false)
+                CmsColumnImportExcelVO.builder().index(3).name("手游").parentName("游戏列表").aliasName("手游").seoKeywords("手机游戏")
+                        .seoDescription("XXXXXXXXXXXXX").classUrl("/phone-game").myOrder(0L).isLast(false).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build(),
-                CmsColumnImportExcelVO.builder().index(4).name("安卓").parentName("游戏列表#手游").aliasName("安卓").classPageKey("安卓游戏")
-                        .introduction("XXXXXXXXXXXXX").classUrl("/android").myOrder(0L).isLast(true).isChecked(false)
+                CmsColumnImportExcelVO.builder().index(4).name("安卓").parentName("游戏列表#手游").aliasName("安卓").seoKeywords("安卓游戏")
+                        .seoDescription("XXXXXXXXXXXXX").classUrl("/android").myOrder(0L).isLast(true).isChecked(false)
                         .isOpenComment(true).isOpenContribute(true).build()
         );
         // 输出
@@ -345,12 +350,18 @@ public class CmsColumnController {
     @Operation(summary = "发布栏目")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:publish')")
     public CommonResult<String> publish(@Valid @RequestBody CmsPublishCatalogReqVO reqVO) {
-        CmsColumnDO catalog = cmsColumnService.getCatalog(reqVO.getId());
-        if (!reqVO.getPublishChild() && !reqVO.getPublishDetail() && (!catalog.isStaticize() || !catalog.isVisible()
-                || catalog.getCatalogType().equals(CatalogType_Link.ID))) {
-            throw exception(CATALOG_CANNOT_PUBLISH);
+        List<Long> ids = reqVO.getIds();
+        if (ids.size() == 1) {
+            CmsColumnDO catalog = cmsColumnService.getCatalog(ids.getFirst());
+            if (!reqVO.getPublishChild() && !reqVO.getPublishDetail() &&
+                    (!catalog.isStaticize() || !catalog.isVisible()
+                            || catalog.getCatalogType().equals(CatalogType_Link.ID))) {
+                throw exception(CATALOG_CANNOT_PUBLISH);
+            }
         }
-        AsyncTask task = this.publishService.publishCatalog(catalog, reqVO.getPublishChild(), reqVO.getPublishDetail(),
+
+
+        AsyncTask task = this.publishService.publishCatalog(new HashSet<>(ids), reqVO.getPublishChild(), reqVO.getPublishDetail(),
                 reqVO.getPublishStatus());
         return success(task.getTaskId());
     }
@@ -387,7 +398,7 @@ public class CmsColumnController {
         // 目标栏目不能是源栏目的子栏目或自身，且目标栏目不是当前栏目的父级栏目
         boolean isSelfOfChild = toCatalog.getParentList().startsWith(fromCatalog.getParentList())
                 || toCatalog.getId().equals(fromCatalog.getParentId());
-        if(isSelfOfChild){
+        if (isSelfOfChild) {
             throw exception(CATALOG_MOVE_TO_SELF_OR_CHILD);
         }
 
@@ -436,7 +447,7 @@ public class CmsColumnController {
     @Operation(summary = "保存栏目扩展配置")
     @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
     public CommonResult<Boolean> saveCatalogExtends(@PathVariable("catalogId") Long catalogId,
-                                                   @RequestBody @NotNull Map<String, String> configs) {
+                                                    @RequestBody @NotNull Map<String, String> configs) {
         cmsColumnService.saveCatalogExtends(catalogId, configs);
         return success(true);
     }
@@ -458,4 +469,21 @@ public class CmsColumnController {
         return success(true);
     }
 
+
+    @PostMapping("/batch_setting")
+    @Operation(summary = "批量设置栏目属性")
+    @PreAuthorize("@ss.hasPermission('cms:column-manager:update')")
+    public CommonResult<Boolean> batchSetting(@RequestBody @Validated CatalogBatchSettingReqVO reqVO) {
+        cmsColumnService.batchSetting(reqVO);
+        return success(true);
+    }
+
+    @GetMapping("/test")
+    @Operation(summary = "测试")
+    public CommonResult<Boolean> test() {
+//        cmsColumnService.test();
+
+        //return error(401, "用户未登录");
+        return success(true);
+    }
 }

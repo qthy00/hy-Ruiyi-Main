@@ -20,6 +20,7 @@ import javax.net.ssl.X509TrustManager;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -45,6 +46,16 @@ public class HttpUtils {
             "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/535.1 (KHTML, like Gecko) Chrome/14.0.835.163 Safari/535.1",
             "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/534.50 (KHTML, like Gecko) Version/5.1 Safari/534.50" };
 
+
+    /**
+     * 编码 URL 参数
+     *
+     * @param value 参数
+     * @return 编码后的参数
+     */
+    public static String encodeUtf8(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
 
     @SuppressWarnings("unchecked")
     public static String replaceUrlQuery(String url, String key, String value) {
@@ -188,7 +199,7 @@ public class HttpUtils {
         return USER_AGENTS[index];
     }
 
-    private static SSLContext trustAllSSLContext() throws NoSuchAlgorithmException, KeyManagementException {
+    public static SSLContext trustAllSSLContext() throws NoSuchAlgorithmException, KeyManagementException {
         TrustManager[] trustAllCerts = new TrustManager[] {
                 new X509TrustManager() {
                     public void checkClientTrusted(X509Certificate[] certs, String authType) {}
@@ -343,4 +354,6 @@ public class HttpUtils {
         Optional<String> headerValue = httpClient.send(httpRequest, java.net.http.HttpResponse.BodyHandlers.discarding()).headers().firstValue(headerName);
         return headerValue.orElse(null);
     }
+
+
 }

@@ -1,6 +1,5 @@
 package cn.iocoder.yudao.module.cms.config.properties;
 
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -20,6 +19,16 @@ public class CmsProperties {
     private String resourceRoot;
 
     /**
+     *	资源文件预览根目录
+     */
+    private String resourcePreview;
+
+    /**
+     *	资源文件预览根目录
+     */
+    private String resourcePreviewHost;
+
+    /**
      * 缓存名统一前缀
      */
     private String cacheName = "cms:";
@@ -27,7 +36,12 @@ public class CmsProperties {
     /**
      * 系统启动时是否清空cacheName前缀的所有缓存
      */
-    private Boolean resetCache = true;
+    private Boolean resetCache = false;
 
-    private String backendUrl;
+
+    /**
+     * 资源分片文件过期时间，默认：24小时，单位：秒
+     */
+    private long resourceChunkExpireSeconds = 24 * 60 * 60;
+
 }

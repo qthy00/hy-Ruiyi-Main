@@ -60,6 +60,15 @@ public class ContentStatus extends FixedDictType {
         return OFFLINE.equals(v);
     }
 
+    public static boolean isEditing(String v) {
+        return EDITING.equals(v);
+    }
+
+    public static boolean canDelete(String v) {
+        return !PUBLISHED.equals(v);
+    }
+
+
     public static <T> void decode(List<T> list, Function<T, String> getter, BiConsumer<T, String> setter) {
         dictTypeService.decode(TYPE, list, getter, setter);
     }

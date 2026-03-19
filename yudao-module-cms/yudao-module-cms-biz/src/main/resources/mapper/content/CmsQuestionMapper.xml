@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.content.question.CmsQuestionMapper">
+
+    <update id="updateDuplicationStatus">
+        UPDATE cms_models_question
+        SET duplicated = #{duplicated}
+        WHERE id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+
+    <select id="getClassifications"
+            resultType="cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO">
+
+        SELECT qa.category_id, qa.category_name,
+               qa.subject_id, qa.subject_name,
+               qa.chapter_id, qa.chapter_name,
+               qa.section_id, qa.section_name
+        FROM cms_content i
+        JOIN cms_info_exam_assign qa ON i.content_id = qa.info_id
+        WHERE i.content_id = #{contentId}
+
+    </select>
+
+
+    <!-- 查询多个章节的信息记录数 -->
+    <select id="selectTotalCountByChapterIds" resultType="cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsChapterTotal">
+        SELECT (iea.chapter_id + 0) AS chapterId, COUNT(*) AS total
+        FROM cms_models_question q
+        JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+        <if test="chapterIds != null and chapterIds.size() > 0">
+            WHERE iea.chapter_id IN
+            <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+                #{chapterId}
+            </foreach>
+        </if>
+        GROUP BY iea.chapter_id
+    </select>
+
+    <!-- 查询多个小节的信息记录数 -->
+    <select id="selectTotalCountBySectionIds" resultType="cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppCmsSectionTotal">
+        SELECT (iea.section_id + 0) AS sectionId, COUNT(*) AS total
+        FROM cms_models_question q
+        JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+        <if test="sectionIds != null and sectionIds.size() > 0">
+            WHERE iea.section_id IN
+            <foreach collection="sectionIds" item="sectionId" open="(" separator="," close=")">
+                #{sectionId}
+            </foreach>
+        </if>
+        GROUP BY iea.section_id
+    </select>
+
+    <select id="selectPagedContentIds" resultType="java.lang.Long">
+        SELECT id
+        FROM cms_models_question
+        <where>
+            <if test="reqVO.contentIds != null and !reqVO.contentIds.isEmpty()">
+                AND content_id IN
+                <foreach collection="reqVO.contentIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="reqVO.type != null">
+                AND type = #{reqVO.type}
+            </if>
+            <if test="reqVO.sourceType != null">
+                AND source_type = #{reqVO.sourceType}
+            </if>
+        </where>
+        GROUP BY content_id
+        ORDER BY content_id DESC
+    </select>
+
+    <select id="selectSectionsWithTotalByChapterIds"
+            resultType="cn.iocoder.yudao.module.cms.dal.dto.SectionWithTotalDTO">
+        SELECT
+        iea.chapter_id AS chapterId,
+        iea.section_id AS sectionId,
+        COUNT(*) AS sectionTotal
+        FROM cms_models_question q
+        JOIN cms_info_exam_assign iea
+        ON q.content_id = iea.info_id
+        <if test="chapterIds != null and chapterIds.size() > 0">
+            WHERE iea.chapter_id IN
+            <foreach collection="chapterIds" item="chapterId" open="(" separator="," close=")">
+                #{chapterId}
+            </foreach>
+        </if>
+        GROUP BY iea.chapter_id, iea.section_id
+    </select>
+
+
+</mapper>

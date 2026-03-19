@@ -48,4 +48,6 @@ public interface CmsContentRelaService {
     Long selectCountBySiteId(Long siteId);
 
     void deleteByQuery(LambdaQueryWrapper<CmsContentRelaDO> wrapper);
+
+    void onContentDelete(Long id);
 }

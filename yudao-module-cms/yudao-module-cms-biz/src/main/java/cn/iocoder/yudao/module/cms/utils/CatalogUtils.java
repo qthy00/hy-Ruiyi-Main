@@ -2,21 +2,27 @@ package cn.iocoder.yudao.module.cms.utils;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
-import cn.iocoder.yudao.module.system.fixed.SiteApiUrl;
+import cn.iocoder.yudao.module.system.fixed.BackendContext;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.column.impl.CatalogType_Link;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Catalog;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * @author Lilia
  * @Description
  * @date 2025/2/17 23:51
  **/
+@Slf4j
 public class CatalogUtils {
     /**
      * 栏目父级ID分隔符
@@ -46,6 +52,23 @@ public class CatalogUtils {
         return getCatalogAncestors(Objects.isNull(parent) ? null : parent.getParentList(), catalogId);
     }
 
+    public static Set<Long> parseAncestorIds(Collection<String> parentListStrs) {
+        return parentListStrs.stream()
+                .filter(StringUtils::isNotBlank)
+                .flatMap(str -> Arrays.stream(str.split(CatalogUtils.ANCESTORS_SPLITTER)))
+                .filter(StringUtils::isNotBlank)
+                .map(idStr -> {
+                    try {
+                        return Long.valueOf(idStr);
+                    } catch (NumberFormatException e) {
+                        log.error("[parseAncestorIds] catalogId({}) 格式错误", idStr, e);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+    }
+
     /**
      * 获取指定栏目所属顶级栏目ID
      *
@@ -66,46 +89,66 @@ public class CatalogUtils {
      * @param catalog
      * @param pageIndex
      * @param publishPipeCode
+     * @param contentType
+     * @param tag
      * @param isPreview
      * @return
      */
-    public static String getCatalogLink(CmsSiteDO site, CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
+    public static String getCatalogListLink(CmsSiteDO site,
+                                            CmsColumnDO catalog,
+                                            int pageIndex,
+                                            String publishPipeCode,
+                                            String contentType,
+                                            String tag,
+                                            boolean isPreview) {
+        // 如果是链接类型栏目，直接返回跳转 URL
         if (catalog.getCatalogType().equals(CatalogType_Link.ID)) {
             return InternalUrlUtils.getActualUrl(catalog.getRedirectUrl(), publishPipeCode, isPreview);
         }
+        // 如果是预览模式
         if (isPreview) {
             String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getId(),
                     publishPipeCode, pageIndex);
-            return SiteApiUrl.getValue() + catalogPath;
+            return BackendContext.getValue() + appendQueryParams(catalogPath, contentType, tag);
         }
+        // 如果是静态化栏目
         if (catalog.isStaticize()) {
-            return site.getUrl(publishPipeCode) + catalog.getClassUrl();
-        } else {
-            String catalogPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getId(),
-                    publishPipeCode, pageIndex);
-            return site.getUrl(publishPipeCode) + catalogPath;
+            String basePath = StrUtils.ensureTrailingSlash(catalog.getClassUrl());
+            String link = site.getUrl(publishPipeCode) + basePath;
+            String staticSuffix = StrUtils.DOT + site.getStaticSuffix(publishPipeCode);
+
+            if ("index".equals(contentType)) {
+                return link;
+            } else {
+                link += "list";
+                if (StringUtils.isNotEmpty(contentType) && !"list".equals(contentType)) {
+                    link += "_" + contentType.toLowerCase();
+                }
+                if(StringUtils.isNotEmpty(tag)){
+                    link += "_" + tag.toLowerCase();
+                }
+            }
+            if (pageIndex > 1) {
+                link += "_" + pageIndex;
+            }
+            return link + staticSuffix;
         }
+        // 动态路径情况
+        String dynamicPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getId(),
+                publishPipeCode, pageIndex);
+        return site.getUrl(publishPipeCode) + appendQueryParams(dynamicPath, contentType, tag);
+
     }
 
-    public static String getCatalogListLink(CmsSiteDO site, CmsColumnDO catalog, int pageIndex, String publishPipeCode, boolean isPreview) {
-        if (catalog.getCatalogType().equals(CatalogType_Link.ID)) {
-            return InternalUrlUtils.getActualUrl(catalog.getRedirectUrl(), publishPipeCode, isPreview);
+    private static String appendQueryParams(String basePath, String contentType, String tag) {
+        StringBuilder sb = new StringBuilder(basePath);
+        if (StringUtils.isNotEmpty(tag)) {
+            sb.append(basePath.contains("?") ? "&" : "?").append("Tag=").append(tag);
         }
-        if (isPreview) {
-            String catalogPath = IInternalDataType.getPreviewPath(InternalDataType_Catalog.ID, catalog.getId(),
-                    publishPipeCode, pageIndex);
-            return SiteApiUrl.getValue() + catalogPath + "&list=Y";
+        if (StringUtils.isNotEmpty(contentType)) {
+            sb.append(sb.toString().contains("?") ? "&" : "?").append("ContentType=").append(contentType);
         }
-        if (catalog.isStaticize()) {
-            String link = site.getUrl(publishPipeCode) + catalog.getClassUrl();
-            if (StringUtils.isNotEmpty(catalog.getIndexTemplate(publishPipeCode))) {
-                link = link + (pageIndex > 1 ? "list_" + pageIndex : "list") + StrUtils.DOT + site.getStaticSuffix(publishPipeCode);
-            }
-            return link;
-        } else {
-            String catalogPath = IInternalDataType.getViewPath(InternalDataType_Catalog.ID, catalog.getId(),
-                    publishPipeCode, pageIndex);
-            return site.getUrl(publishPipeCode) + catalogPath + "&list=Y";
-        }
+        return sb.toString();
     }
+
 }

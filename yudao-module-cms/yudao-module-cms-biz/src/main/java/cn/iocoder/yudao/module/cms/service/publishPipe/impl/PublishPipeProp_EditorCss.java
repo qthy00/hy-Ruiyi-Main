@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.service.publishPipe.impl;
 
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
-import com.alibaba.excel.util.StringUtils;
+import cn.idev.excel.util.StringUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.stereotype.Component;
 

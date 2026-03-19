@@ -35,6 +35,7 @@ public class CmsSearchWordStatController {
 	
 	@GetMapping
 	@Operation(summary = "搜索词列表")
+	@PreAuthorize("@ss.hasPermission('cms:search-word:query')")
 	public CommonResult<PageResult<SearchWordRespVO>> getPageList(@Valid SearchWordPageReqVO reqVO) {
 
 		Long siteId = ServletUtils.getCurrentSite();
@@ -52,7 +53,7 @@ public class CmsSearchWordStatController {
 
 	@PostMapping
 	@Operation(summary = "新增搜索词")
-	@PreAuthorize("@ss.hasPermission('search:word:create')")
+	@PreAuthorize("@ss.hasPermission('cms:search-word:create')")
 	public CommonResult<Long> createWord(@Valid @RequestBody SearchWordSaveReqVO createReqVO) {
 		Long siteId = ServletUtils.getCurrentSite();
 		createReqVO.setSource(CmsSearchConstant.generateSearchSource(siteId));

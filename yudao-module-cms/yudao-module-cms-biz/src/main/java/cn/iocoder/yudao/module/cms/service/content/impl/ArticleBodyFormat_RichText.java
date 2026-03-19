@@ -31,9 +31,9 @@ public class ArticleBodyFormat_RichText implements IArticleBodyFormat {
     }
 
     @Override
-    public String deal(String contentHtml, String publishPipeCode, boolean isPreview) {
+    public String deal(String contentHtml, long catalogId, String publishPipeCode, boolean isPreview) {
         // 处理内容扩展模板占位符
-        contentHtml = ArticleUtils.dealContentEx(contentHtml, publishPipeCode, isPreview);
+        contentHtml = ArticleUtils.dealContentEx(contentHtml, catalogId, publishPipeCode, isPreview);
         // 处理正文内部链接
         contentHtml = InternalUrlUtils.dealInternalUrl(contentHtml, publishPipeCode, isPreview);
         return contentHtml;

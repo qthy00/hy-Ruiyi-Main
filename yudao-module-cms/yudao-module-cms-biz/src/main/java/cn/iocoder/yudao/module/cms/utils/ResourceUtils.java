@@ -1,13 +1,26 @@
 package cn.iocoder.yudao.module.cms.utils;
 
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageArgsProperty;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
-import cn.iocoder.yudao.module.cms.service.resource.impl.CmsResourceType_File;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
+import cn.iocoder.yudao.module.cms.service.resource.impl.ResourceType_File;
+import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileConfigDO;
+import cn.iocoder.yudao.module.infra.framework.file.core.client.db.DBFileClientConfig;
+import cn.iocoder.yudao.module.infra.framework.file.core.client.ftp.FtpFileClientConfig;
+import cn.iocoder.yudao.module.infra.framework.file.core.client.local.LocalFileClientConfig;
+import cn.iocoder.yudao.module.infra.framework.file.core.client.s3.S3FileClientConfig;
+import cn.iocoder.yudao.module.infra.framework.file.core.client.sftp.SftpFileClientConfig;
+import cn.iocoder.yudao.module.infra.framework.file.core.enums.FileStorageEnum;
+import cn.iocoder.yudao.module.infra.service.file.FileConfigService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.File;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -37,14 +50,26 @@ public class ResourceUtils {
     private static final Pattern TagAttrIUrlPattern = Pattern.compile("iurl\\s*=\\s*['\"]([^'\"]+)['\"]",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL | Pattern.MULTILINE);
 
+    private static final String TEMP_DIRECTORY_RELATIVE_PATH = ".temp/";
+
+
+    private static final FileConfigService fileConfigService = SpringUtils.getBean(FileConfigService.class);
+
+    public static String getResourceTempDirectory(CmsSiteDO site) {
+        return SiteUtils.getSiteResourceRoot(site) + TEMP_DIRECTORY_RELATIVE_PATH;
+    }
+
     /**
      * 通过文件后缀名获取对应资源类型，由于文件资源包含所有文件类型，再获取到超过1个资源类型时将文件资源类型移除再获取。
      */
-    public static CmsResourceType getResourceTypeBySuffix(String suffix) {
-        List<CmsResourceType> list = ContentCoreUtils.getResourceTypes().stream().filter(rt -> rt.check(suffix)).toList();
+    public static IResourceType getResourceTypeBySuffix(String suffix) {
+        List<IResourceType> list = ContentCoreUtils.getResourceTypes()
+                .stream()
+                .filter(rt -> rt.check(suffix))
+                .toList();
         if (list.size() > 1) {
-            for (CmsResourceType rt : list) {
-                if (!CmsResourceType_File.ID.equals(rt.getId())) {
+            for (IResourceType rt : list) {
+                if (!ResourceType_File.ID.equals(rt.getId())) {
                     return rt;
                 }
             }
@@ -118,5 +143,48 @@ public class ResourceUtils {
             }
         }
         return tagStr;
+    }
+
+    public static Map<String, String> getDomainPath(Long configId) {
+        FileConfigDO fileConfig = fileConfigService.getFileConfig(configId);
+        FileStorageEnum storage = FileStorageEnum.getByStorage(fileConfig.getStorage());
+
+        if (storage.getConfigClass() == LocalFileClientConfig.class) {
+            LocalFileClientConfig config = (LocalFileClientConfig) fileConfig.getConfig();
+            return Map.of("domain", config.getDomain(), "basePath", config.getBasePath());
+        } else if (storage.getConfigClass() == DBFileClientConfig.class){
+            DBFileClientConfig config = (DBFileClientConfig) fileConfig.getConfig();
+            return Map.of("domain", config.getDomain());
+        } else if (storage.getConfigClass() == FtpFileClientConfig.class){
+            FtpFileClientConfig config = (FtpFileClientConfig) fileConfig.getConfig();
+            return Map.of("domain", config.getDomain(), "basePath", config.getBasePath());
+        } else if (storage.getConfigClass() == S3FileClientConfig.class){
+            S3FileClientConfig config = (S3FileClientConfig) fileConfig.getConfig();
+            return Map.of("domain", config.getDomain());
+        } else if (storage.getConfigClass() == SftpFileClientConfig.class){
+            SftpFileClientConfig config = (SftpFileClientConfig) fileConfig.getConfig();
+            return Map.of("domain", config.getDomain(), "basePath", config.getBasePath());
+        }
+        return new HashMap<>();
+    }
+
+    public static String resolveStoragePath(String resourcePath, Long configId) {
+        Map<String, String> map = getDomainPath(configId);
+        if (map.isEmpty()) {
+            return resourcePath;
+        }
+        if (map.containsKey("domain") && map.containsKey("basePath")) {
+            return resourcePath.replace(map.get("domain"), map.get("basePath"));
+        }
+        return resourcePath;
+    }
+
+
+    public static File createTempFile(CmsSiteDO site, String resourcePath) {
+        String tempDirectory = ResourceUtils.getResourceTempDirectory(site);
+        File tempFile = new File(tempDirectory + resourcePath);
+        FileExUtils.mkdirs(tempFile.getParent());
+        tempFile.deleteOnExit(); // 万一异常也自动清除
+        return tempFile;
     }
 }

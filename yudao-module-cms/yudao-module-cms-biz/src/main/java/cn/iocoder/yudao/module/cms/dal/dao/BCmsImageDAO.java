@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.dal.dao;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.BCmsImage;
-import cn.iocoder.yudao.module.cms.dal.mysql.media.BCmsImageMapper;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsImage;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsImageMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

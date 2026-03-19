@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.controller.admin.core.vo;
 
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -16,11 +16,12 @@ public class CmsCustomFormSaveReqVO {
     private Long siteId;
 
     @Schema(description = "表单名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
-    @NotEmpty(message = "表单名称不能为空")
+    @NotBlank(message = "表单名称不能为空")
     private String name;
 
     @Schema(description = "同站点唯一编码", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotEmpty(message = "同站点唯一编码不能为空")
+    @NotBlank(message = "同站点唯一编码不能为空")
+    @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "唯一编码只能包含字母和数字和下划线")
     private String code;
 
     @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")

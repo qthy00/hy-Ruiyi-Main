@@ -36,7 +36,9 @@ public class CmsContentRelaTag extends AbstractListTag {
     public final static String DESC = "相关内容标签，内嵌`<#list DataList as content>${content.name}</#list>`遍历数据";
     public final static String ATTR_USAGE_CONTENT_ID = "内容ID";
 
-    public final static String ATTR_CONTENT_ID = "contentid";
+    public final static String ATTR_CONTENT_ID = "contentId";
+
+    public final static String ATTR_CATALOG_ID = "catalogId";
 
     private final CmsContentRelaMapper contentRelaMapper;
 
@@ -53,6 +55,7 @@ public class CmsContentRelaTag extends AbstractListTag {
     public TagPageData prepareData(Environment env, Map<String, String> attrs, boolean page, int size, int pageIndex)
             throws TemplateException {
         long contentId = MapUtils.getLongValue(attrs, ATTR_CONTENT_ID);
+        Long catalogId = MapUtils.getLongValue(attrs, ATTR_CATALOG_ID);
         if (!IdUtils.validate(contentId)) {
             throw new TemplateException("Invalid content id: " + contentId, env);
         }
@@ -65,7 +68,7 @@ public class CmsContentRelaTag extends AbstractListTag {
             List<CmsContentRespVO> result = contents.stream().map(c -> {
                 CmsContentRespVO dto = CmsContentRespVO.newInstance(c, context.getPublishPipeCode(), context.isPreview());
                 dto.setLink(this.contentService.getContentLink(c, 1,
-                        context.getPublishPipeCode(), context.isPreview()));
+                        context.getPublishPipeCode(), context.isPreview(), catalogId));
                 return dto;
             }).toList();
             return TagPageData.of(result, page ? pageResult.getTotal() : result.size());

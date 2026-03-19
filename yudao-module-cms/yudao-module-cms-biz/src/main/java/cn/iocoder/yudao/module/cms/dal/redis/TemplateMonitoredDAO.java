@@ -1,12 +1,6 @@
 package cn.iocoder.yudao.module.cms.dal.redis;
 
-import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
-import cn.iocoder.yudao.module.cms.dal.mysql.template.CmsTemplateMapper;
-import cn.iocoder.yudao.module.cms.service.template.CmsTemplateService;
-import com.fasterxml.jackson.core.type.TypeReference;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
-import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 

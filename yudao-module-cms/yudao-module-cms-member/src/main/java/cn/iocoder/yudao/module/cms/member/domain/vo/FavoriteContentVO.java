@@ -1,18 +1,3 @@
-/*
- * Copyright 2022-2024 兮玥(190785909@qq.com)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package cn.iocoder.yudao.module.cms.member.domain.vo;
 
 import cn.iocoder.yudao.framework.common.util.collection.ArrayUtils;
@@ -37,8 +22,6 @@ public class FavoriteContentVO {
 
     private Long siteId;
 
-    private Long catalogId;
-
     private String contentType;
 
     private String title;
@@ -61,7 +44,7 @@ public class FavoriteContentVO {
 
     private Long topFlag;
 
-    private String[] tags;
+    private List<Long> tags;
 
     private String[] keywords;
 
@@ -77,7 +60,6 @@ public class FavoriteContentVO {
         FavoriteContentVO vo = new FavoriteContentVO();
         vo.setContentId(content.getId());
         vo.setSiteId(content.getSiteId());
-        vo.setCatalogId(content.getCatalogId());
         vo.setContentType(content.getContentType());
         vo.setTitle(content.getTitle());
         vo.setShortTitle(content.getShortTitle());

@@ -3,12 +3,12 @@ package cn.iocoder.yudao.module.cms.member.service.dynamicPage;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.member.CmsMemberConstants;
 import cn.iocoder.yudao.module.cms.member.domain.vo.ContributeArticleVO;
 import cn.iocoder.yudao.module.cms.member.service.publishPipe.PublishPipeProp_MemberContributeTemplate;
-import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
+import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.dynamicPage.CmsDynamicPageTypeService;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
@@ -16,7 +16,7 @@ import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
 
 import cn.iocoder.yudao.module.member.dal.dataobject.user.MemberUserDO;
 
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import cn.iocoder.yudao.module.member.service.user.MemberUserService;
 import cn.iocoder.yudao.module.member.utils.MemberUtils;
@@ -95,7 +95,7 @@ public class AccountContributeDynamicPageType implements CmsDynamicPageTypeServi
     public void initTemplateData(Map<String, String> parameters, TemplateContext templateContext) {
         Long memberId = MapUtils.getLong(parameters, "memberId");
         MemberUserDO member = this.memberService.getUser(memberId);
-        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER, member);
+        templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_USER, member);
         templateContext.getVariables().put(CmsMemberConstants.TEMPLATE_VARIABLE_MEMBER_RESOURCE_PREFIX,
                 MemberUtils.getMemberResourcePrefix(templateContext.isPreview()));
         templateContext.getVariables().put(TemplateUtils.TemplateVariable_Request, parameters);

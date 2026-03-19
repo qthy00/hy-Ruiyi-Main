@@ -2,7 +2,9 @@ package cn.iocoder.yudao.module.cms.dal.dataobject.content;
 
 
 import cn.iocoder.yudao.framework.datasource.domain.IBackupable;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseNoDelDO;
+import cn.iocoder.yudao.framework.mybatis.core.type.LongListTypeHandler;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -12,6 +14,7 @@ import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
 import org.springframework.beans.BeanUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +32,7 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
+public class CmsContentDO extends BaseNoDelDO implements IBackupable<BCmsContent> {
 
     public static final String TABLE_NAME = "cms_content";
 
@@ -55,15 +58,21 @@ public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
     /**
      * 所属栏目ID
      */
-    private Long catalogId;
+    @TableField(exist = false)
+    private Long categoryId;
+
+    @TableField(exist = false)
+    private String categoryName;
+
+
     /**
      * 所属栏目祖级IDs
      */
-    private String catalogAncestors;
+    //private String catalogAncestors;
     /**
      * 所属顶级栏目ID
      */
-    private Long topCatalog;
+    //private Long topCatalog;
     /**
      * 部门ID
      */
@@ -160,8 +169,8 @@ public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
     /**
      * TAGs
      */
-    @TableField(typeHandler = JacksonTypeHandler.class)
-    private String[] tags;
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> tags;
     /**
      * 复制类型
      */
@@ -214,9 +223,21 @@ public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
      */
     private String remark;
     /**
+     * 评分
+     */
+    private BigDecimal rating;
+    /**
+     * 评分人数
+     */
+    private Integer ratingCount;
+    /**
      * 喜欢数
      */
     private Long likeCount;
+    /**
+     * 不喜欢数
+     */
+    private Long dislikeCount;
     /**
      * 评论数
      */
@@ -262,6 +283,8 @@ public class CmsContentDO extends BaseDO implements IBackupable<BCmsContent> {
      */
     private String prop4;
 
+    @TableField(exist = false)
+    private List<CmsClassificationsReqVO> classifications;
 
     public boolean isLock() {
         return YesOrNo.isYes(getIsLock());

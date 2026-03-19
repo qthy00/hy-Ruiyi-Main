@@ -1,8 +1,6 @@
 package cn.iocoder.yudao.module.spider.controller.admin.task.vo;
 
-import io.swagger.v3.oas.models.security.SecurityScheme;
 import lombok.Data;
-import org.checkerframework.checker.units.qual.min;
 
 import java.util.List;
 

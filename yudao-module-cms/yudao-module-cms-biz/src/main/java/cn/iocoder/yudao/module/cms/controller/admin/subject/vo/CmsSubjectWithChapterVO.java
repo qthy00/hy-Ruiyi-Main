@@ -1,13 +1,10 @@
 package cn.iocoder.yudao.module.cms.controller.admin.subject.vo;
 
 import cn.iocoder.yudao.module.cms.controller.admin.chapter.vo.CmsChapterSaveReqVO;
+import cn.iocoder.yudao.module.cms.dal.dto.PaperTypeDistributionDTO;
 import lombok.Data;
-import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
 import java.util.List;
-
-import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
 /**
  * @author Lilia
@@ -20,7 +17,7 @@ public class CmsSubjectWithChapterVO {
     private List<Long> subjectIds;
     private Long categoryId;
 
-    private List<Long> associatedCateIds;
+    private List<Long> categoryIds;
 
     private Long id;
     private String name;
@@ -32,29 +29,46 @@ public class CmsSubjectWithChapterVO {
 
     private List<CmsChapterSaveReqVO> chapters;
 
-    private SubjectInfo info;
-    private String properties;
+    private SubjectInfo properties;
 
     @Data
     public static class SubjectInfo {
 
+        /**
+         * 考试时间
+         */
         private String examTime;
-        private String registerTime;
-        private List<Property> questionInfo;
+        /**
+         * 查分时间
+         */
+        private String scoreTime;
+        /**
+         * 报名时间
+         */
+        private String[] registerTime;
+        /**
+         * 题目类型
+         */
+        private List<PaperTypeDistributionDTO> questionInfo;
+        /**
+         * 考试分值
+         */
         private Condition condition;
     }
 
     @Data
-    public static class Property {
-        private Integer type;
-        private Integer count;
-        private Integer score;
-    }
-
-    @Data
     public static class Condition {
+        /**
+         * 总分
+         */
         private Integer total;
+        /**
+         * 及格分
+         */
         private Integer pass;
+        /**
+         * 考试时长
+         */
         private Integer time;
     }
 }

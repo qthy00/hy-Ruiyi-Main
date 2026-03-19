@@ -1,9 +1,14 @@
 package cn.iocoder.yudao.module.cms.service;
 
+import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDataVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.tools.CmsToolsDO;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
+import cn.iocoder.yudao.module.cms.service.content.tools.CmsToolsService;
+import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,14 +35,13 @@ public class ContentDynamicDataService {
      * 内容浏览次数缓存KEY
      */
     private static final String CONTENT_DYNAMIC_DATA_CACHE = "cms:content:dynamic";
+    //private static final ConcurrentHashMap<Long, ContentDynamicDataVO> dynamicUpdates = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Long, ConcurrentHashMap<Long, ContentDynamicDataVO>> tenantDynamicUpdates = new ConcurrentHashMap<>();
 
     private final CmsContentService contentService;
-
     private final StringRedisTemplate stringRedisTemplate;
-
     private final RedissonClient redissonClient;
-
-    private static final ConcurrentHashMap<Long, ContentDynamicDataVO> dynamicUpdates = new ConcurrentHashMap<>();
+    private final CmsToolsService toolsService;
 
     public void increaseFavoriteCount(Long contentId) {
         this.updateContentDynamicData(contentId, ContentDynamicDataVO.DynamicDataType.Favorite, true);
@@ -67,20 +71,24 @@ public class ContentDynamicDataService {
         this.updateContentDynamicData(contentId, ContentDynamicDataVO.DynamicDataType.View, true);
     }
 
-    public List<Object> getMultiCacheMapValue(final String key, final Collection<String> hKeys){
+    public void increaseToolUsage(Long contentId) {
+        this.updateContentDynamicData(contentId, ContentDynamicDataVO.DynamicDataType.ToolUsage, true);
+    }
+
+    public List<Object> getMultiCacheMapValue(final String key, final Collection<String> hKeys) {
         HashOperations<String, Object, Object> opsForHash = stringRedisTemplate.opsForHash();
         return opsForHash.multiGet(key, Collections.singleton(hKeys));
     }
 
-    public <T> T getCacheMapValue(final String key, final String hKey) {
-        HashOperations<String, String, T> opsForHash = stringRedisTemplate.opsForHash();
+    public String getCacheMapValue(final String key, final String hKey) {
+        HashOperations<String, String, String> opsForHash = stringRedisTemplate.opsForHash();
         return opsForHash.get(key, hKey);
     }
 
-    public void setCacheMapValue(final String key, final String hKey, final ContentDynamicDataVO value){
-        stringRedisTemplate.opsForHash().put(key, hKey, value);
+    public void setCacheMapValue(final String key, final String hKey, final ContentDynamicDataVO value) {
+        String jsonValue = JsonUtils.toJsonString(value);
+        stringRedisTemplate.opsForHash().put(key, hKey, jsonValue);
     }
-
 
 
     public List<ContentDynamicDataVO> getContentDynamicDataList(List<String> contentIds) {
@@ -123,13 +131,23 @@ public class ContentDynamicDataService {
         RLock lock = redissonClient.getLock("ContentView-" + contentId);
         lock.lock();
         try {
-            ContentDynamicDataVO data = this.getCacheMapValue(CONTENT_DYNAMIC_DATA_CACHE, contentId.toString());
-            if (Objects.isNull(data)) {
+            ContentDynamicDataVO data;
+            String json = this.getCacheMapValue(CONTENT_DYNAMIC_DATA_CACHE, contentId.toString());
+            if (Objects.isNull(json)) {
                 CmsContentDO content = this.contentService.dao().getById(contentId);
                 if (Objects.isNull(content)) {
                     return;
                 }
-                data = new ContentDynamicDataVO(content);
+
+                if(type.equals(ContentDynamicDataVO.DynamicDataType.ToolUsage)){
+                    CmsToolsDO toolsDO = this.toolsService.dao().getById(contentId);
+                    data = new ContentDynamicDataVO(content, toolsDO.getUsageCount());
+                }else{
+                    data = new ContentDynamicDataVO(content);
+                }
+
+            }else{
+                data = JsonUtils.parseObject(json, new TypeReference<ContentDynamicDataVO>() {});
             }
             if (increase) {
                 data.increase(type);
@@ -138,7 +156,11 @@ public class ContentDynamicDataService {
             }
 
             this.setCacheMapValue(CONTENT_DYNAMIC_DATA_CACHE, contentId.toString(), data);
-            dynamicUpdates.put(contentId, data);
+
+            Long tenantId = TenantContextHolder.getTenantId();
+            tenantDynamicUpdates
+                    .computeIfAbsent(tenantId, id -> new ConcurrentHashMap<>())
+                    .put(contentId, data);
         } finally {
             lock.unlock();
         }
@@ -148,15 +170,27 @@ public class ContentDynamicDataService {
      * 每5分钟更新记录的动态数据缓存到数据库
      */
     public void saveDynamicDataToDB() {
-        dynamicUpdates.keys().asIterator().forEachRemaining(contentId -> {
-            ContentDynamicDataVO data = dynamicUpdates.remove(contentId);
+        Long tenantId = TenantContextHolder.getTenantId();
+        ConcurrentHashMap<Long, ContentDynamicDataVO> updates = tenantDynamicUpdates.remove(tenantId);
+        if (updates == null || updates.isEmpty()) {
+            return;
+        }
+        updates.forEach((contentId, data) -> {
             if (data != null) {
-                this.contentService.dao().lambdaUpdate().set(CmsContentDO::getFavoriteCount, data.getFavorites())
+                this.contentService.dao().lambdaUpdate()
+                        .set(CmsContentDO::getFavoriteCount, data.getFavorites())
                         .set(CmsContentDO::getLikeCount, data.getLikes())
                         .set(CmsContentDO::getCommentCount, data.getComments())
                         .set(CmsContentDO::getViewCount, data.getViews())
                         .eq(CmsContentDO::getId, data.getContentId())
                         .update();
+
+                if(IdUtils.validate(data.getUsage())) {
+                    toolsService.dao().lambdaUpdate()
+                            .set(CmsToolsDO::getUsageCount, data.getUsage())
+                            .eq(CmsToolsDO::getContentId, data.getContentId())
+                            .update();
+                }
             }
         });
     }

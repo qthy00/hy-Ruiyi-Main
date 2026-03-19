@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper">
+
+
+    <delete id="deleteByContentIds">
+        DELETE FROM cms_info_exam_assign
+        WHERE info_id IN
+        <foreach collection="contentIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+
+    <select id="selectQuestionContentIds" resultType="java.lang.Long">
+
+        SELECT DISTINCT q.content_id
+        FROM cms_models_question q
+        LEFT JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+
+        <!-- 根据 status 动态决定关联表 -->
+        <choose>
+            <!-- 已答题 -->
+            <when test="reqVO.status == 11 or reqVO.status == 12">
+                LEFT JOIN member_exam_records m
+                ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
+            </when>
+            <!-- 错题 -->
+            <when test="reqVO.status == 13">
+                LEFT JOIN member_exam_mistakes m
+                ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
+            </when>
+        </choose>
+
+        <where>
+            <if test="reqVO.categoryId > 0">
+                AND iea.category_id = #{reqVO.categoryId}
+            </if>
+            <if test="reqVO.subjectId > 0">
+                AND iea.subject_id = #{reqVO.subjectId}
+            </if>
+            <if test="reqVO.chapterId > 0">
+                AND iea.chapter_id = #{reqVO.chapterId}
+            </if>
+            <if test="reqVO.sectionId > 0">
+                AND iea.section_id = #{reqVO.sectionId}
+            </if>
+            <if test="reqVO.type != null and reqVO.type != -1">
+                AND q.type = #{reqVO.type}
+            </if>
+            <choose>
+                <!-- 已答题 -->
+                <when test="reqVO.status == 11">
+                    AND m.question_id IS NOT NULL
+                </when>
+                <!-- 未答题 -->
+                <when test="reqVO.status == 12">
+                    AND m.question_id IS NULL
+                </when>
+                <!-- 错题 -->
+                <when test="reqVO.status == 13">
+                    AND m.is_mastered = 0
+                    AND m.deleted = 0
+                </when>
+            </choose>
+        </where>
+        ORDER BY q.type ASC, q.id DESC
+        LIMIT #{offset}, #{reqVO.pageSize}
+    </select>
+
+    <select id="selectRandomQuestionContentIds" resultType="java.lang.Long">
+
+        SELECT DISTINCT q.content_id
+        FROM cms_models_question q
+        LEFT JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+
+        <!-- 根据 status 动态决定关联表 -->
+        <choose>
+            <!-- 已答题 -->
+            <when test="reqVO.status == 11 or reqVO.status == 12">
+                LEFT JOIN member_exam_records m
+                ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
+            </when>
+            <!-- 错题 -->
+            <when test="reqVO.status == 13">
+                LEFT JOIN member_exam_mistakes m
+                ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
+            </when>
+        </choose>
+
+        <where>
+            <if test="reqVO.categoryId > 0">
+                AND iea.category_id = #{reqVO.categoryId}
+            </if>
+            <if test="reqVO.subjectId > 0">
+                AND iea.subject_id = #{reqVO.subjectId}
+            </if>
+            <if test="reqVO.chapterId > 0">
+                AND iea.chapter_id = #{reqVO.chapterId}
+            </if>
+            <if test="reqVO.sectionId > 0">
+                AND iea.section_id = #{reqVO.sectionId}
+            </if>
+            <if test="reqVO.type != null and reqVO.type != -1">
+                AND q.type = #{reqVO.type}
+            </if>
+            <choose>
+                <!-- 已答题 -->
+                <when test="reqVO.status == 11">
+                    AND m.question_id IS NOT NULL
+                </when>
+                <!-- 未答题 -->
+                <when test="reqVO.status == 12">
+                    AND m.question_id IS NULL
+                </when>
+                <!-- 错题 -->
+                <when test="reqVO.status == 13">
+                    <if test="reqVO.mastery != null">
+                        AND m.is_mastered = #{reqVO.mastery}
+                    </if>
+                    AND m.deleted = 0
+                </when>
+            </choose>
+        </where>
+        ORDER BY RAND()
+        LIMIT #{reqVO.pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="selectTotalQuestionContentIds" resultType="java.lang.Long">
+        SELECT COUNT(DISTINCT q.content_id)
+        FROM cms_models_question q
+        LEFT JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+
+        <!-- 根据 status 动态决定关联表 -->
+        <choose>
+            <!-- 已答题 -->
+            <when test="reqVO.status == 11 or reqVO.status == 12">
+                LEFT JOIN member_exam_records m
+                ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
+            </when>
+            <!-- 错题 -->
+            <when test="reqVO.status == 13">
+                LEFT JOIN member_exam_mistakes m
+                ON q.id = m.question_id AND m.user_id = #{reqVO.uid}
+            </when>
+        </choose>
+
+        <where>
+            <if test="reqVO.categoryId > 0">
+                AND iea.category_id = #{reqVO.categoryId}
+            </if>
+            <if test="reqVO.subjectId > 0">
+                AND iea.subject_id = #{reqVO.subjectId}
+            </if>
+            <if test="reqVO.chapterId > 0">
+                AND iea.chapter_id = #{reqVO.chapterId}
+            </if>
+            <if test="reqVO.sectionId > 0">
+                AND iea.section_id = #{reqVO.sectionId}
+            </if>
+            <if test="reqVO.type != null and reqVO.type != -1">
+                AND q.type = #{reqVO.type}
+            </if>
+            <choose>
+                <!-- 已答题 -->
+                <when test="reqVO.status == 11">
+                    AND m.question_id IS NOT NULL
+                    <if test="reqVO.times != null ">
+                        AND m.create_time BETWEEN #{reqVO.times[0]} AND #{reqVO.times[1]}
+                    </if>
+                </when>
+                <!-- 未答题 -->
+                <when test="reqVO.status == 12">
+                    AND m.question_id IS NULL
+                </when>
+                <!-- 错题 -->
+                <when test="reqVO.status == 13">
+                       <if test="reqVO.times != null ">
+                           AND m.last_review_time BETWEEN #{reqVO.times[0]} AND #{reqVO.times[1]}
+                       </if>
+                        <if test="reqVO.mastery != null ">
+                            AND m.is_mastered = #{reqVO.mastery}
+                        </if>
+                    AND m.deleted = 0
+                </when>
+            </choose>
+        </where>
+    </select>
+
+    <select id="getQuestionType" resultType="java.lang.Integer">
+        SELECT q.type
+        FROM cms_models_question q
+        JOIN cms_info_exam_assign qa ON qa.info_id = q.content_id
+        WHERE qa.subject_id = #{subjectId}
+        GROUP BY q.type
+    </select>
+    <select id="selectSimpleQuestuons"
+            resultType="cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppSimpleQuestionRespVO">
+        SELECT q.id, c.title, q.type,q.content_id, iea.category_id, iea.category_name
+        FROM cms_models_question q
+        INNER JOIN cms_content c on c.id = q.content_id
+        INNER JOIN cms_info_exam_assign iea ON q.content_id = iea.info_id
+        <choose>
+            <when test="type == 1">
+                ORDER BY q.type ASC
+            </when>
+            <otherwise>
+                ORDER BY q.id ASC
+            </otherwise>
+        </choose>
+        LIMIT #{limit}
+    </select>
+
+</mapper>

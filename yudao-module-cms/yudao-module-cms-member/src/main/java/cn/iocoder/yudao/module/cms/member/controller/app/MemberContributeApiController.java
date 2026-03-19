@@ -1,31 +1,34 @@
 package cn.iocoder.yudao.module.cms.member.controller.app;
 
+import cn.hutool.extra.spring.SpringUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
+import cn.iocoder.yudao.module.cms.listener.event.AfterContentDeleteEvent;
 import cn.iocoder.yudao.module.cms.member.domain.dto.ArticleContributeDTO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.MemberContentVO;
 import cn.iocoder.yudao.module.cms.member.properties.EnableContributeProperty;
-import cn.iocoder.yudao.module.cms.mq.producer.ContentProducer;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
-import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
+import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
 import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.content.IContentType;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContent;
 import cn.iocoder.yudao.module.cms.service.content.impl.ArticleContentType;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
-import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.system.api.user.AdminUserApi;
 import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
@@ -37,8 +40,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationContextAware;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -49,6 +50,8 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.error;
@@ -68,15 +71,15 @@ public class MemberContributeApiController {
 
 	private final CmsContentService contentService;
 
-	private final CmsSiteService siteService;
-
 	private final CmsColumnService catalogService;
 
 	private final CmsResourceService resourceService;
 
 	private final CmsArticleService articleService;
 
-	private final ContentProducer producer;
+	private final CmsContentAssignMapper cmsContentAssignMapper;
+
+	private final CmsElasticProducer elasticProducer;
 
 	@Operation(summary = "删除投稿")
 	@DeleteMapping
@@ -98,7 +101,8 @@ public class MemberContributeApiController {
 		AdminUserRespDTO user = adminUserApi.getUser(userId);
 		content.setOperator(user);
 		content.delete();
-		this.producer.sendContentDelete(content);
+		SpringUtil.publishEvent(new AfterContentDeleteEvent(this, content, TenantContextHolder.getTenantId()));
+		elasticProducer.sendAfterContentDeleteMessage(content.getSiteId(), contentId);
 		return success("");
 	}
 
@@ -109,12 +113,10 @@ public class MemberContributeApiController {
 	@PostMapping
 	public CommonResult<String> articleContribute(@RequestBody @Validated ArticleContributeDTO dto) {
 		CmsColumnDO catalog = this.catalogService.getCatalog(dto.getCatalogId());
-		if (catalog == null) {
+		if (catalog == null || !EnableContributeProperty.getValue(catalog.getConfigProps())) {
 			return error(1_030_404_003,"参数`catalogId`错误：" + dto.getCatalogId());
 		}
-		if (!EnableContributeProperty.getValue(catalog.getConfigProps())) {
-			return error(1_030_404_004,"参数`catalogId`异常：" + dto.getCatalogId());
-		}
+
 		Long userId = WebFrameworkUtils.getLoginUserId();
 		AdminUserRespDTO user = adminUserApi.getUser(userId);
 		if (IdUtils.validate(dto.getContentId())) {
@@ -132,21 +134,19 @@ public class MemberContributeApiController {
 			} else {
 				cmsContent.setImages(List.of());
 			}
-			cmsContent.setTags(dto.getTags().toArray(String[]::new));
+			cmsContent.setTags(dto.getTags());
 			// 重置发布状态
 			cmsContent.setStatus(ContentStatus.DRAFT);
-			if (!dto.getCatalogId().equals(cmsContent.getCatalogId())) {
-				CmsColumnDO fromCatalog = this.catalogService.getCatalog(cmsContent.getCatalogId());
-				CmsColumnDO toCatalog = this.catalogService.getCatalog(dto.getCatalogId());
-				cmsContent.setCatalogId(toCatalog.getId());
-				cmsContent.setCatalogAncestors(toCatalog.getParentList());
-				cmsContent.setTopCatalog(CatalogUtils.getTopCatalog(toCatalog));
+			List<CmsContentAssignDO> list = cmsContentAssignMapper.selectList(CmsContentAssignDO::getInfoId, cmsContent.getId());
+			Set<Long> catalogIds = list.stream().map(CmsContentAssignDO::getCategoryId).collect(Collectors.toSet());
+
+			if (!catalogIds.contains(dto.getCatalogId())) {
 				cmsContent.setSortFlag(getDefaultSortValue());
-				// 目标栏目内容数量+1
-				this.catalogService.changeContentCount(toCatalog.getId(), 1);
-				// 源栏目内容数量-1
-				this.catalogService.changeContentCount(fromCatalog.getId(), -1);
 			}
+			CmsClassificationsReqVO classification = new CmsClassificationsReqVO()
+					.setCategoryId(dto.getCatalogId())
+					.setCategoryName(catalog.getName());
+			cmsContent.setClassifications(List.of(classification));
 			CmsArticleDO articleDetail = this.articleService.dao().getById(cmsContent.getId());
 			articleDetail.setContentHtml(dto.getContentHtml());
 
@@ -154,14 +154,11 @@ public class MemberContributeApiController {
 			content.setContentEntity(cmsContent);
 			content.setExtendEntity(articleDetail);
 			content.setOperator(user);
-			this.producer.sendContentSave(content, false, "before");
 			content.save();
-			this.producer.sendContentSave(content, false, "after");
 		} else {
 			CmsContentDO contentEntity = new CmsContentDO();
 			contentEntity.setContentType(ArticleContentType.ID);
 			contentEntity.setId(IdUtils.getSnowflakeId());
-			contentEntity.setCatalogId(dto.getCatalogId());
 			contentEntity.setTitle(dto.getTitle());
 			contentEntity.setSummary(dto.getSummary());
 			contentEntity.setSiteId(catalog.getSiteId());
@@ -173,15 +170,18 @@ public class MemberContributeApiController {
 				contentEntity.setImages(List.of());
 			}
 			if (StrUtils.isNotEmpty(dto.getTags())) {
-				contentEntity.setTags(dto.getTags().toArray(String[]::new));
+				contentEntity.setTags(dto.getTags());
 			}
 			contentEntity.setContributorId(userId);
+			CmsClassificationsReqVO classification = new CmsClassificationsReqVO()
+					.setCategoryId(dto.getCatalogId())
+					.setCategoryName(catalog.getName());
+			contentEntity.setClassifications(List.of(classification));
 
 			CmsArticleDO extendEntity = new CmsArticleDO();
 			extendEntity.setContentId(contentEntity.getId());
 			extendEntity.setSiteId(contentEntity.getSiteId());
 			extendEntity.setContentHtml(dto.getContentHtml());
-			extendEntity.setDownloadRemoteImage(YesOrNo.NO);
 
 			ArticleContent content = new ArticleContent();
 			content.setContentEntity(contentEntity);
@@ -190,9 +190,7 @@ public class MemberContributeApiController {
 				throw exception(PARAMS_NOT_EXISTS, "contentHtml");
 			}
 			content.setOperator(user);
-			this.producer.sendContentSave(content, true, "before");
 			content.add();
-			this.producer.sendContentSave(content, true, "after");
 		}
 		return success("");
 	}
@@ -204,15 +202,10 @@ public class MemberContributeApiController {
 		if(multipartFile == null){
 			throw exception(PARAMS_NOT_EXISTS, "file");
 		}
-		Long userId = WebFrameworkUtils.getLoginUserId();
-		AdminUserRespDTO user = adminUserApi.getUser(userId);
-		CmsSiteDO site = this.siteService.getSite(siteId);
-		if (site == null) {
-			return error(1_030_404_006,"Invalid parameter sid: "+ siteId);
-		}
-		CmsResourceSaveReqVO dto = CmsResourceSaveReqVO.builder().site(site).file(multipartFile).build();
-		CmsResourceDO resource = this.resourceService.createResource(dto);
-		return success(Map.of("url", resource.getPath(), "iurl", resource.getInternalUrl()));
+		ResourceUploadReqVO dto = new ResourceUploadReqVO();
+		dto.setSiteId(siteId).setFile(multipartFile);
+		CmsResourceDO resource = this.resourceService.addResource(dto);
+		return success(Map.of("url", resource.getPath(), "iurl", resource.getPath()));
 	}
 
 	/**

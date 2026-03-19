@@ -4,7 +4,7 @@ import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.cms.api.question.CmsQuestionApi;
 import cn.iocoder.yudao.module.cms.api.question.dto.QuestionDto;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
-import cn.iocoder.yudao.module.cms.service.content.CmsExamService;
+import cn.iocoder.yudao.module.cms.service.content.exam.CmsExamService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

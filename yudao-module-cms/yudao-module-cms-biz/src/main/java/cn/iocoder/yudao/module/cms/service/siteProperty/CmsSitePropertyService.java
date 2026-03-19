@@ -36,9 +36,9 @@ public interface CmsSitePropertyService {
     /**
      * 删除站点自定义属性
      *
-     * @param id 编号
+     * @param ids 编号
      */
-    void deleteSiteProperty(Long id);
+    void deleteSiteProperty(List<Long> ids);
 
     /**
      * 获得站点自定义属性

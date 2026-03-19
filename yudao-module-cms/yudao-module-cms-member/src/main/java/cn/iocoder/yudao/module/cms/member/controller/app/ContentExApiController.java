@@ -8,7 +8,7 @@ import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentDynamicDat
 import cn.iocoder.yudao.module.cms.member.domain.vo.ContentDynamicDataWithContributorVO;
 import cn.iocoder.yudao.module.cms.member.domain.vo.ContributorVO;
 import cn.iocoder.yudao.module.cms.service.ContentDynamicDataService;
-import cn.iocoder.yudao.module.member.dto.MemberCacheVO;
+import cn.iocoder.yudao.module.member.dal.dto.MemberCacheVO;
 import cn.iocoder.yudao.module.member.fixed.MemberResourcePrefix;
 import cn.iocoder.yudao.module.member.service.stat.MemberStatDataService;
 import io.swagger.v3.oas.annotations.Operation;

@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsPageWidgetPageReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.cms.fixed.PageWidgetStatus;
+import cn.iocoder.yudao.module.cms.fixed.dict.PageWidgetStatus;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsPageWidgetService;
 import cn.iocoder.yudao.module.cms.service.property.impl.EnableSSIProperty;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
@@ -23,7 +23,6 @@ import freemarker.core.Environment;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateModel;
-import freemarker.template.TemplateNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.io.FileUtils;
@@ -38,6 +37,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.INCLUDE_TEMPLATE_NOT_FOUND;
 
 /**
  * @author Lilia
@@ -103,8 +105,9 @@ public class CmsPageWidgetTag extends AbstractTag {
         }
         CmsSiteDO site = this.siteService.getSite(siteId);
         File templateFile = this.templateService.findTemplateFile(site, pw.getTemplate(), context.getPublishPipeCode());
-        Assert.notNull(templateFile, () -> new TemplateNotFoundException(pw.getTemplate(), null, null));
-
+        if(!templateFile.exists()){
+            throw exception(INCLUDE_TEMPLATE_NOT_FOUND, pw.getTemplate());
+        }
         boolean ssi = MapUtils.getBoolean(attrs, ATTR_SSI, EnableSSIProperty.getValue(site.getConfigProps()));
         String templateKey = SiteUtils.getTemplateKey(site.getPath(), pw.getPublishPipeCode(), pw.getTemplate());
         if (context.isPreview()) {

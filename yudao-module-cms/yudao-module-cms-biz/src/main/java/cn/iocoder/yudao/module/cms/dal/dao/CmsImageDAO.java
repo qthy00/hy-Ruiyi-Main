@@ -4,11 +4,10 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.datasource.core.enums.DataSourceEnum;
 import cn.iocoder.yudao.framework.mybatis.core.service.BackupServiceImpl;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.BCmsImage;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.media.BCmsImageMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.media.CmsImageMapper;
-import lombok.RequiredArgsConstructor;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.BCmsImage;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.media.BCmsImageMapper;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.media.CmsImageMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -39,6 +38,20 @@ public class CmsImageDAO extends BackupServiceImpl<CmsImageMapper, CmsImageDO, B
         List<CmsImageDO> entities = this.lambdaQuery()
                 .eq(CmsImageDO::getContentId, contentId)
                 .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByContentIdAndBackup(List<Long> contentIds, String operator) {
+        List<CmsImageDO> entities = this.lambdaQuery()
+                .in(CmsImageDO::getContentId, contentIds)
+                .list();
+        deleteBatchAndBackup(operator, entities);
+    }
+
+
+    private void deleteBatchAndBackup(String operator, List<CmsImageDO> entities) {
         List<BCmsImage> backupEntities = entities.stream()
                 .map(entity -> {
                     BCmsImage backupEntity = BeanUtils.toBean(entity, BCmsImage.class);

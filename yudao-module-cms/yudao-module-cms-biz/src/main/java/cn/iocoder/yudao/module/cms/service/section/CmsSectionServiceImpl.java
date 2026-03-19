@@ -1,11 +1,10 @@
 package cn.iocoder.yudao.module.cms.service.section;
 
-import cn.hutool.core.collection.CollUtil;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.controller.app.chapter.vo.AppMistakeChapterReqVO;
 import cn.iocoder.yudao.module.cms.controller.app.section.vo.AppCmsSectionRespVO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsQuestionAssignDO;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsExamMapper;
-import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsQuestionAssignMapper;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.content.CmsContentAssignMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
@@ -37,10 +36,7 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     private CmsSectionMapper cmsSectionMapper;
 
     @Resource
-    private CmsExamMapper cmsExamMapper;
-
-    @Resource
-    private CmsQuestionAssignMapper cmsQuestionAssignMapper;
+    private CmsContentAssignMapper cmsContentAssignMapper;
 
 
     @Override
@@ -65,7 +61,11 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     @Transactional(rollbackFor = Exception.class)
     public Boolean createSectionBatch(List<CmsSectionSaveReqVO> createReqVO) {
         try {
-            cmsSectionMapper.insertBatch(BeanUtils.toBean(createReqVO, CmsSectionDO.class));
+            List<CmsSectionDO> inserts = BeanUtils.toBean(createReqVO, CmsSectionDO.class);
+            for (CmsSectionDO item : inserts) {
+                item.setId(IdUtils.getSnowflakeId());
+            }
+            cmsSectionMapper.insertBatch(inserts);
         }catch (Exception e){
             log.error("批量插入失败: {}", e.getMessage());
             throw exception(CMS_SECTION_EXISTS);
@@ -87,8 +87,9 @@ public class CmsSectionServiceImpl implements CmsSectionService {
         CmsSectionDO updateObj = BeanUtils.toBean(updateReqVO, CmsSectionDO.class);
         cmsSectionMapper.updateById(updateObj);
         // 同步更新信息分配表中的小节名
-        cmsExamMapper.updateSectionName(updateReqVO.getId(), updateReqVO.getName());
-
+        if (!updateReqVO.getName().equals(updateObj.getName())) {
+            cmsContentAssignMapper.updateSectionName(updateReqVO.getId(), updateReqVO.getName());
+        }
     }
 
     @Override
@@ -109,8 +110,8 @@ public class CmsSectionServiceImpl implements CmsSectionService {
     }
 
     private void validateContentExists(Long id){
-        List<CmsQuestionAssignDO> objects = cmsQuestionAssignMapper.selectLists(null, null, null, id);
-        if (CollUtil.isNotEmpty(objects)) {
+        Long count = cmsContentAssignMapper.selectCount(CmsContentAssignDO::getSectionId, id);
+        if (count > 0) {
             throw exception(CMS_SECTION_HAS_CONTENT);
         }
     }

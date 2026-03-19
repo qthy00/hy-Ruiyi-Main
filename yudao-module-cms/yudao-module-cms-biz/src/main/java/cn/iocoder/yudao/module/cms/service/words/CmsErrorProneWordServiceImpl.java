@@ -1,30 +1,28 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
-import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsSensitiveWordDO;
+import cn.iocoder.yudao.framework.tenant.core.aop.TenantIgnore;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsErrorProneWordPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsErrorProneWordSaveReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsErrorProneWordDO;
+import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsErrorProneWordMapper;
 import cn.iocoder.yudao.module.cms.dal.redis.ErrorProneWordMonitoredDAO;
 import cn.iocoder.yudao.module.cms.sensitive.ErrorProneWordProcessor;
-import cn.iocoder.yudao.module.cms.sensitive.SensitiveWordType;
-import jakarta.validation.constraints.NotEmpty;
-import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
-import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsErrorProneWordDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
-import cn.iocoder.yudao.module.cms.dal.mysql.words.CmsErrorProneWordMapper;
-
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.ERROR_PRONE_WORD_NOT_EXISTS;
+import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.ERROR_PRONE_WORD_WORD_EXISTS;
 
 /**
  * 易错词 Service 实现类
@@ -115,6 +113,12 @@ public class CmsErrorProneWordServiceImpl implements CmsErrorProneWordService {
     @Override
     public String replaceErrorProneWords(String text) {
         return this.processor.replace(text, ErrorProneWordProcessor.MatchType.MAX);
+    }
+
+    @Override
+    @TenantIgnore
+    public List<CmsErrorProneWordDO> getAllErrorProneWords() {
+        return errorProneWordMapper.selectList();
     }
 
 }

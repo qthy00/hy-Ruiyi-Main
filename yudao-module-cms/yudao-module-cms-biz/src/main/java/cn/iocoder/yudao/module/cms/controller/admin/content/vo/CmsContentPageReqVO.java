@@ -15,6 +15,11 @@ import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_
 @ToString(callSuper = true)
 public class CmsContentPageReqVO extends PageParam {
 
+    @Schema(description = "用户ID", example = "31999")
+    private Long userId;
+
+    @Schema(description = "所属站点", example = "31999")
+    private Long siteId;
 
     @Schema(description = "所属栏目ID", example = "31999")
     private Long catalogId;
@@ -27,8 +32,6 @@ public class CmsContentPageReqVO extends PageParam {
 
     @Schema(description = "副标题")
     private String subTitle;
-
-    private String sourceUrl;
 
     @Schema(description = "是否原创")
     private Boolean original;
@@ -43,5 +46,31 @@ public class CmsContentPageReqVO extends PageParam {
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 
+    @Schema(description = "题目选项")
+    private String options;
+
+    @Schema(description = "答案")
+    private String answer;
+
+    @Schema(description = "解析")
+    private String analysis;
+
+    @Schema(description = "考点")
+    private String point;
+
+    @Schema(description = "类型")
+    private String type;
+
+    @Schema(description = "是否已分配科目")
+    private Integer subjected;
+
+    @Schema(description = "科目id")
+    private Long subjectId;
+
+    @Schema(description = "所属章节")
+    private Long chapterId;
+
+    @Schema(description = "所属小节")
+    private Long sectionId;
 
 }

@@ -14,6 +14,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Setter
 @ConfigurationProperties(prefix = CmsPublishProperties.PREFIX)
 public class CmsPublishProperties {
+
     public static final String PREFIX = "qthy.cms.publish";
 
     /**

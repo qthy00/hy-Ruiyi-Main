@@ -27,33 +27,32 @@ public class CmsColumnSaveReqVO {
     @Schema(description = "所属站点ID")
     private Long siteId;
 
-    @Schema(description = "绑定数据表", requiredMode = Schema.RequiredMode.REQUIRED)
-    private String tableName;
-
     @Schema(description = "栏目名称", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty(message = "栏目名称不能为空")
     private String name;
 
     @Schema(description = "栏目别名", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "栏目别名只能包含字母、数字和下划线")
     @NotEmpty(message = "栏目别名不能为空")
     private String alias;
 
     @Schema(description = "栏目简称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String aliasName;
 
-    @Schema(description = "栏目简介")
-    private String introduction;
-
-    @Schema(description = "栏目页关键字")
-    private String classPageKey;
-
     @Schema(description = "栏目目录")
+    @Pattern(regexp = "^[A-Za-z0-9_/]+$", message = "栏目目录只能包含字母、数字和斜杠")
     @NotEmpty(message = "栏目目录不能为空")
     private String classUrl;
 
     @Schema(description = "栏目类型")
     @NotEmpty
     private String catalogType;
+
+    @Schema(description = "栏目简介")
+    private String seoDescription;
+
+    @Schema(description = "栏目关键字")
+    private String seoKeywords;
 
     @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long myOrder;

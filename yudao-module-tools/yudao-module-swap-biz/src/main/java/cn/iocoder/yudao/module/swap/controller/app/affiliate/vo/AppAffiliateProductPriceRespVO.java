@@ -1,0 +1,16 @@
+package cn.iocoder.yudao.module.swap.controller.app.affiliate.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+@Schema(description = "用户 App - 商品的分销金额 Response VO")
+@Data
+public class AppAffiliateProductPriceRespVO {
+
+    @Schema(description = "是否开启", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    private Boolean enabled;
+
+    @Schema(description = "分销金额，单位：分", example = "100")
+    private Integer brokeragePrice;
+
+}

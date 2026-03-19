@@ -1,0 +1,58 @@
+[
+  {
+    "dimensions": "精力来源",
+    "letter": "E",
+    "label": "外向",
+    "labelEn": "Extraverted",
+    "description": "如果你偏向外向型，你可能通常从外部世界汲取能量。你喜欢与人互动，愿意参与各种社交活动。你思维活跃，说话坦率，行动积极，常常是团队中的发起者或带动者。"
+  },
+  {
+    "dimensions": "精力来源",
+    "letter": "I",
+    "label": "内向",
+    "labelEn": "Introverted",
+    "description": "如果你偏向内向型，你可能更喜欢独处或与亲密的朋友小圈子相处。你从内在世界、思考和反思中获取能量。你倾向于先思考再行动，并在独立工作时表现得更自在。"
+  },
+  {
+    "dimensions": "信息处理",
+    "letter": "S",
+    "label": "感觉",
+    "labelEn": "Sensation",
+    "description": "如果你偏向感觉型，你可能更关注现实、具体和可感知的信息。你喜欢处理可观察的事实和细节，信任亲身体验，更倾向于一步一步、实际而务实地处理问题。"
+  },
+  {
+    "dimensions": "信息处理",
+    "letter": "N",
+    "label": "直觉",
+    "labelEn": "Intuition",
+    "description": "如果你偏向直觉型，你可能倾向于关注可能性、整体概念和未来的发展。你喜欢抽象思维、探索象征意义和理论，注重洞察力和创造性。"
+  },
+  {
+    "dimensions": "决策依据",
+    "letter": "T",
+    "label": "思维",
+    "labelEn": "Thinking",
+    "description": "如果你偏向思维型，你可能倾向于用逻辑和客观的分析来做决策。你看重事实、原则和公正，可能在表达上更直接，不太容易被情绪所影响。"
+  },
+  {
+    "dimensions": "决策依据",
+    "letter": "F",
+    "label": "情感",
+    "labelEn": "Feeling",
+    "description": "如果你偏向情感型，你可能更倾向于基于个人价值观、他人情绪和人际关系来做决策。你看重和谐、关怀与共情，通常更善于理解和照顾他人的感受。"
+  },
+  {
+    "dimensions": "生活态度",
+    "letter": "J",
+    "label": "判断",
+    "labelEn": "Judging",
+    "description": "如果你偏向判断型，你可能喜欢有条理和结构的生活方式。你倾向于制定计划、设定目标并按时完成任务，更倾向于提前做出决定而不是临时应对。"
+  },
+  {
+    "dimensions": "生活态度",
+    "letter": "P",
+    "label": "知觉",
+    "labelEn": "Perceiving",
+    "description": "如果你偏向知觉型，你可能更喜欢灵活、开放和自发的生活方式。你善于适应变化，喜欢保留选择的空间，往往更愿意顺其自然、边走边看。"
+  }
+]

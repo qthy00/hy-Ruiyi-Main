@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsSensitiveWordDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsSensitiveWordPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsSensitiveWordSaveReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsSensitiveWordDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * 敏感词 Service 接口
@@ -62,8 +64,10 @@ public interface CmsSensitiveWordService {
      * 替换敏感词
      *
      * @param text
-     * @param replaceStr
+     * @param replacement
      * @return
      */
     String replaceSensitiveWords(String text, String replacement);
+
+    List<CmsSensitiveWordDO> getAllSensitiveWords();
 }

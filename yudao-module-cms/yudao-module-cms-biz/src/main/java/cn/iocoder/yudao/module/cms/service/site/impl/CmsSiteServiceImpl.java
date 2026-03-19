@@ -5,10 +5,15 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
 import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
 import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
+import cn.iocoder.yudao.module.cms.listener.event.*;
+import cn.iocoder.yudao.module.cms.mq.producer.CmsElasticProducer;
+import cn.iocoder.yudao.module.cms.service.BtApiService;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_AppId;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_AppName;
+import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_SiteUrl;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.module.system.async.AsyncTask;
 import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.mq.producer.SiteProducer;
 import cn.iocoder.yudao.module.cms.service.property.CmsPropertyService;
 import cn.iocoder.yudao.module.cms.service.property.impl.EnableSiteDeleteBackupProperty;
 import cn.iocoder.yudao.module.cms.service.publishPipe.CmsPublishPipeProp;
@@ -16,11 +21,12 @@ import cn.iocoder.yudao.module.cms.utils.ConfigPropertyUtils;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
@@ -35,9 +41,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -51,22 +55,22 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @Service
 @Validated
 @Slf4j
+@RequiredArgsConstructor
 public class CmsSiteServiceImpl implements CmsSiteService {
 
-    @Resource
-    private CmsSiteMapper siteMapper;
+    private final CmsSiteMapper siteMapper;
 
-    @Resource
-    private CmsSiteDAO siteDAO;
+    private final CmsSiteDAO siteDAO;
 
-    @Resource
-    private SiteProducer siteProducer;
+    private final Map<String, CmsPublishPipeProp> publishPipeProps;
 
-    @Resource
-    private Map<String, CmsPublishPipeProp> publishPipeProps;
+    private final AsyncTaskManager asyncTaskManager;
 
-    @Resource
-    private AsyncTaskManager asyncTaskManager;
+    private final ApplicationContext applicationContext;
+
+    private final BtApiService btApiService;
+
+    private final CmsElasticProducer elasticProducer;
 
     @Override
     public Long createSite(CmsSiteSaveReqVO reqVO) {
@@ -80,10 +84,13 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         FileExUtils.mkdirs(siteRoot);
         // 插入
         CmsSiteDO site = BeanUtils.toBean(reqVO, CmsSiteDO.class);
-        site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
+        site.setId(IdUtils.getSnowflakeId());
+        if (StringUtils.isNotBlank(site.getResourceUrl())) {
+            site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
+        }
         siteMapper.insert(site);
-        siteDAO.delete(site.getId());
-        siteProducer.sendSiteCreated(site);
+        elasticProducer.sendAfterSiteAddMessage(site.getId());
+        clearCache(site.getId());
         // 返回
         return site.getId();
     }
@@ -106,20 +113,93 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     public void updateSite(CmsSiteSaveReqVO reqVO) {
         // 校验存在
         checkSiteUnique(reqVO.getName(), reqVO.getPath(), reqVO.getId());
-        CmsSiteDO site = BeanUtils.toBean(reqVO, CmsSiteDO.class);
-        site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
-        // 发布通道数据处理
+        CmsSiteDO site = this.getSite(reqVO.getId());
+        BeanUtils.copyProperties(reqVO, site);
+        // 补全 resourceUrl 的 '/'
+        if (StringUtils.isNotBlank(site.getResourceUrl())) {
+            site.setResourceUrl(StringUtils.appendIfMissing(site.getResourceUrl(), "/"));
+        }
+        // 清理发布通道数据非法字段
         reqVO.getPublishPipeData().forEach(prop -> {
             prop.getProps().entrySet().removeIf(e -> !publishPipeProps.containsKey(CmsPublishPipeProp.BEAN_PREFIX + e.getKey()));
         });
-        Map<String, Map<String, Object>> publishPipeProps = reqVO.getPublishPipeData().stream()
+        // 整理发布通道属性
+        Map<String, Map<String, Object>> publishPipePropsMap = reqVO.getPublishPipeData()
+                .stream()
                 .collect(Collectors.toMap(CmsPublishPipePropVO::getCode, CmsPublishPipePropVO::getProps));
-        site.setPublishPipeProps(publishPipeProps);
+
+
+        for (Map.Entry<String, Map<String, Object>> entry : publishPipePropsMap.entrySet()) {
+            String key = entry.getKey();
+            Map<String, Object> props = entry.getValue();
+
+            String url = PublishPipeProp_SiteUrl.getValue(key, publishPipePropsMap);
+            if (StringUtils.isBlank(url)) {
+                continue;
+            }
+
+            String appName = SiteUtils.getDomain(url);
+            Long appId = PublishPipeProp_AppId.getValue(key, publishPipePropsMap);
+            String oldAppName = PublishPipeProp_AppName.getValue(key, publishPipePropsMap);
+
+            appId = handleBtSiteSync(appName, oldAppName, appId, site, key);
+
+            // 更新回 props
+            props.put("appName", appName);
+            props.put("appId", appId);
+        }
+        site.setPublishPipeProps(publishPipePropsMap);
+        // 发布保存事件
+        this.applicationContext.publishEvent(new AfterSiteSaveEvent(this, site, reqVO));
         // 更新
         siteMapper.updateById(site);
-        siteDAO.delete(site.getId());
-        siteProducer.sendSiteSaved(site, reqVO.getParams());
+        clearCache(site.getId());
     }
+
+    /**
+     * 同步宝塔站点信息
+     */
+    private Long handleBtSiteSync(String appName, String oldAppName, Long appId, CmsSiteDO site, String pipeCode) {
+        if (StringUtils.isBlank(appName)) {
+            return appId;
+        }
+        try {
+            if (IdUtils.validate(appId)) {
+                // 添加新域名
+                if (!appName.equals(oldAppName)) {
+                    List<BaoTaDTO.Domain> domains = btApiService.listDomain(appId);
+                    if(domains.size() == 1){
+                        String name = domains.get(0).getName();
+                        btApiService.addDomain(oldAppName, appId, appName);
+                        btApiService.deleteDomain(oldAppName, appId, name);
+                    }
+                    if(domains.size() > 1){
+                        for (BaoTaDTO.Domain domain : domains) {
+                            if(domain.getName().equals(oldAppName)){
+                                btApiService.deleteDomain(oldAppName, appId, oldAppName);
+                            }
+                        }
+                        btApiService.addDomain(oldAppName, appId, appName);
+                    }
+                }
+            } else {
+                String siteRoot = SiteUtils.getSiteRoot(site, pipeCode);
+                // 无appId，直接创建
+                appId = btApiService.addSite(appName, siteRoot, site.getName());
+                if(appId != null){
+                    this.applicationContext.publishEvent(new AfterWebAddEvent(this, appId, appName, siteRoot, site.getId(), pipeCode));
+                }
+            }
+        } catch (Exception e) {
+            throw exception(SITE_ADD_ERROR, "同步服务器站点失败: " + e.getMessage());
+        }
+        return appId;
+    }
+
+
+
+
+
 
     @Override
     public void deleteSite(Long id) {
@@ -139,12 +219,12 @@ public class CmsSiteServiceImpl implements CmsSiteService {
     public void removeSite(Long siteId) {
         CmsSiteDO site = getSite(siteId);
 
-        siteProducer.sendSiteDeletedBefore(site);
+        applicationContext.publishEvent(new BeforeSiteDeleteEvent(this, site));
 
         AsyncTaskManager.setTaskMessage("正在删除站点数据");
 
         siteMapper.deleteById(siteId);
-        siteDAO.delete(siteId);
+        clearCache(siteId);
 
         if (EnableSiteDeleteBackupProperty.getValue(site.getConfigProps())) {
             // 备份站点资源目录
@@ -161,7 +241,8 @@ public class CmsSiteServiceImpl implements CmsSiteService {
             }
         }
 
-        siteProducer.sendSiteDeletedAfter(site);
+        applicationContext.publishEvent(new AfterSiteDeleteEvent(this, site));
+        elasticProducer.sendAfterSiteDeleteMessage(site.getId());
     }
 
 
@@ -173,7 +254,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
 
     @Override
     public CmsSiteDO getSite(Long id) {
-        CmsSiteDO siteDO = siteMapper.selectById(id);
+        CmsSiteDO siteDO =  siteDAO.get(id);
         if(Objects.isNull(siteDO)){
             throw exception(SITE_NOT_EXISTS);
         }
@@ -212,7 +293,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         ConfigPropertyUtils.filterConfigProps(configs, site.getConfigProps(), CmsPropertyService.UseType.Site);
         site.setConfigProps(configs);
         siteMapper.updateById(site);
-        siteDAO.delete(siteId);
+        clearCache(siteId);
     }
 
     @Override
@@ -230,7 +311,7 @@ public class CmsSiteServiceImpl implements CmsSiteService {
         }
         this.updateById(site);
 
-        siteDAO.delete(site.getId());
+        clearCache(site.getId());
     }
 
     @Override

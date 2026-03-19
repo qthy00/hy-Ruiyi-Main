@@ -14,12 +14,14 @@ public class ContentCopyType {
     /**
      * 独立复制，完整拷贝内容所有信息，拷贝的内容变更与源内容无关，仅仅记录来源
      */
-    public static final int Independency = 1;
+    public static final int Independence = 1;
 
     /**
      * 映射，仅拷贝基础内容信息，可独立修改基础信息，也就是CmsContent表的数据可独立修改，内容详情也就是扩展表共享自来源不可修改
      */
     public static final int Mapping = 2;
+
+    public static final int Link = 3;
 
     /**
      * 是否独立复制内容
@@ -27,8 +29,8 @@ public class ContentCopyType {
      * @param v
      * @return
      */
-    public static boolean isIndependency(Integer v) {
-        return Objects.nonNull(v) && v.intValue() == Independency;
+    public static boolean isIndependence(Integer v) {
+        return Objects.nonNull(v) && v == Independence;
     }
 
     /**
@@ -38,7 +40,11 @@ public class ContentCopyType {
      * @return
      */
     public static boolean isMapping(Integer v) {
-        return Objects.nonNull(v) && v.intValue() == Mapping;
+        return Objects.nonNull(v) && v == Mapping;
+    }
+
+    public static boolean isLink(Integer v) {
+        return Objects.nonNull(v) && v == Link;
     }
 }
 

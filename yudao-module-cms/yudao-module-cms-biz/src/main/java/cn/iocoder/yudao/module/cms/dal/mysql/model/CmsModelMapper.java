@@ -23,7 +23,9 @@ public interface CmsModelMapper extends BaseMapperX<CmsModelDO> {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsModelDO>()
                 .eqIfPresent(CmsModelDO::getOwnerId, reqVO.getOwnerId())
                 .eqIfPresent(CmsModelDO::getOwnerType, reqVO.getOwnerType())
+                .inIfPresent(CmsModelDO::getContentType, reqVO.getContentType())
                 .likeIfPresent(CmsModelDO::getName, reqVO.getName())
+                .likeIfPresent(CmsModelDO::getCode, reqVO.getCode())
                 .orderByDesc(CmsModelDO::getId));
     }
 

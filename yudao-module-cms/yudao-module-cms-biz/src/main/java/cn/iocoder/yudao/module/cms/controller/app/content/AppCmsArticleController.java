@@ -1,23 +1,22 @@
 package cn.iocoder.yudao.module.cms.controller.app.content;
 
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.article.ArticleApiVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentAssignDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.fixed.ContentAttribute;
+import cn.iocoder.yudao.module.cms.fixed.dict.ContentAttribute;
 import cn.iocoder.yudao.module.cms.fixed.ContentStatus;
 import cn.iocoder.yudao.module.cms.service.column.CmsColumnService;
-import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
+import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.template.impl.tag.CmsCatalogTag;
 import cn.iocoder.yudao.module.cms.template.impl.tag.CmsContentTag;
-import cn.iocoder.yudao.module.cms.utils.CatalogUtils;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -54,34 +53,24 @@ public class AppCmsArticleController {
     public CommonResult<List<ArticleApiVO>> getContentList(
             @RequestParam("sid") Long siteId,
             @RequestParam(value = "cid", required = false, defaultValue = "0") Long catalogId,
-            @RequestParam(value = "lv", required = false, defaultValue = "Root") String level,
             @RequestParam(value = "attrs", required = false) String hasAttributes,
             @RequestParam(value = "no_attrs", required = false) String noAttributes,
             @RequestParam(value = "st", required = false, defaultValue = "Recent") String sortType,
             @RequestParam(value = "ps", required = false, defaultValue = "16") Integer pageSize,
-            @RequestParam(value = "pn", required = false, defaultValue = "1") Long pageNumber,
+            @RequestParam(value = "pn", required = false, defaultValue = "1") Integer pageNumber,
             @RequestParam(value = "pp") String publishPipeCode,
             @RequestParam(value = "preview", required = false, defaultValue = "false") Boolean preview,
             @RequestParam(value = "text", required = false, defaultValue = "false") Boolean text
     ) {
-        if (!CmsCatalogTag.CatalogTagLevel.isRoot(level) && !IdUtils.validate(catalogId)) {
-            return error(1_030_404_010,"The parameter cid is required where lv is `Root`.");
+        CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
+        if (Objects.isNull(catalog)) {
+            return error(1_030_404_011,"Catalog not found: " + catalogId);
         }
-        LambdaQueryWrapper<CmsContentDO> q = new LambdaQueryWrapper<>();
+        MPJLambdaWrapper<CmsContentDO> q = new MPJLambdaWrapper<>();
+        q.leftJoin(CmsContentAssignDO.class, CmsContentAssignDO::getInfoId, CmsContentDO::getId);
         q.eq(CmsContentDO::getSiteId, siteId).eq(CmsContentDO::getStatus, ContentStatus.PUBLISHED);
-        if (!CmsCatalogTag.CatalogTagLevel.isRoot(level)) {
-            CmsColumnDO catalog = this.catalogService.getCatalog(catalogId);
-            if (Objects.isNull(catalog)) {
-                return error(1_030_404_011,"Catalog not found: " + catalogId);
-            }
-            if (CmsCatalogTag.CatalogTagLevel.isCurrent(level)) {
-                q.eq(CmsContentDO::getCatalogId, catalog.getId());
-            } else if (CmsCatalogTag.CatalogTagLevel.isChild(level)) {
-                q.likeRight(CmsContentDO::getCatalogAncestors, catalog.getParentList() + CatalogUtils.ANCESTORS_SPLITTER);
-            } else if (CmsCatalogTag.CatalogTagLevel.isCurrentAndChild(level)) {
-                q.likeRight(CmsContentDO::getCatalogAncestors, catalog.getParentList());
-            }
-        }
+        q.eq(CmsContentAssignDO::getCategoryId, catalogId);
+
         if (StrUtils.isNotEmpty(hasAttributes)) {
             int attrTotal = ContentAttribute.convertInt(hasAttributes.split(","));
             q.apply(attrTotal > 0, "attributes&{0}={1}", attrTotal, attrTotal);
@@ -97,14 +86,16 @@ public class AppCmsArticleController {
         if (CmsContentTag.SortTagAttr.isRecent(sortType)) {
             q.orderByDesc(CmsContentDO::getPublishDate);
         } else {
-            q.orderByDesc(Arrays.asList(CmsContentDO::getTopFlag, CmsContentDO::getSortFlag));
+            q.orderByDesc(CmsContentDO::getTopFlag, CmsContentDO::getSortFlag);
         }
 
-        Page<CmsContentDO> pageResult = this.contentService.dao().page(new Page<>(pageNumber, pageSize, false), q);
-        if (pageResult.getRecords().isEmpty()) {
+        PageParam pageParam = new PageParam().setPageNo(pageNumber).setPageSize(pageSize);
+        PageResult<CmsContentDO> pageResult = this.contentService.getContentPageByQuery(pageParam, q);
+
+        if (pageResult.getList().isEmpty()) {
             return success(List.of());
         }
-        List<Long> contentIds = pageResult.getRecords().stream().map(CmsContentDO::getId).toList();
+        List<Long> contentIds = pageResult.getList().stream().map(CmsContentDO::getId).toList();
         Map<Long, CmsArticleDO> articleDetails = new HashMap<>();
         if (text) {
             articleDetails.putAll(this.articleService.dao().listByIds(contentIds)
@@ -112,12 +103,11 @@ public class AppCmsArticleController {
         }
 
         List<ArticleApiVO> list = new ArrayList<>();
-        pageResult.getRecords().forEach(c -> {
+        pageResult.getList().forEach(c -> {
             ArticleApiVO vo = ArticleApiVO.newInstance(c, null);
-            CmsColumnDO catalog = this.catalogService.getCatalog(c.getCatalogId());
             vo.setCatalogName(catalog.getName());
             vo.setCatalogLink(catalogService.getCatalogLink(catalog, 1, publishPipeCode, preview));
-            vo.setLink(this.contentService.getContentLink(c, 1, publishPipeCode, preview));
+            vo.setLink(this.contentService.getContentLink(c, 1, publishPipeCode, preview, catalogId));
             vo.setLogoSrc(InternalUrlUtils.getActualUrl(c.getLogo(), publishPipeCode, preview));
             if (text && articleDetails.containsKey(c.getId())) {
                 vo.setContentHtml(articleDetails.get(c.getId()).getContentHtml());

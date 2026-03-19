@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.utils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.StopWatch;
+import org.springframework.beans.factory.annotation.Value;
 import ws.schild.jave.*;
 import ws.schild.jave.encode.AudioAttributes;
 import ws.schild.jave.encode.EncodingAttributes;
@@ -24,6 +25,9 @@ import java.util.function.Supplier;
  **/
 @Slf4j
 public class MediaUtils {
+
+    @Value("${ffmpeg.path}")
+    private static String ffmpegPath;
 
     /**
      * 获取音视频文件信息
@@ -150,6 +154,8 @@ public class MediaUtils {
             timestamp = 1;
         }
         MultimediaObject multimediaObject = new MultimediaObject(source);
+
+//        System.setProperty("it.sauronsoftware.jave.ffmpeg.path", ffmpegPath);
         ScreenExtractor screenExtractor = new ScreenExtractor();
         int width = -1;
         int height = -1;
@@ -165,6 +171,8 @@ public class MediaUtils {
             timestamp = 1;
         }
         MultimediaObject multimediaObject = new MultimediaObject(url, true);
+
+//        System.setProperty("it.sauronsoftware.jave.ffmpeg.path", ffmpegPath);
         ScreenExtractor screenExtractor = new ScreenExtractor();
         int width = -1;
         int height = -1;
@@ -174,62 +182,4 @@ public class MediaUtils {
         log.info("原视频 = {},生成截图 = {}", url.getPath(), output.getAbsolutePath());
     }
 
-    public static void main(String[] args) {
-        long s = System.currentTimeMillis();
-        try {
-            generateVideoScreenshot(new File("C:/Users/liwy/Videos/911Mothers_2010W-480p.mp4"),
-                    new File("C:/Users/liwy/Videos/screenshot.gif"), 78);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        System.out.println((System.currentTimeMillis() - s) + " ms");
-//		MultimediaInfo multimediaInfo = getMultimediaInfo("C:/Users/liwy/Videos/911Mothers_2010W-480p.mp4");
-//		MultimediaInfo multimediaInfo = getMultimediaInfo("http://vfx.mtime.cn/Video/2019/03/21/mp4/190321153853126488.mp4");
-//		// 封装格式
-//		System.out.println(multimediaInfo.getFormat());
-//		// 时长
-//		System.out.println(multimediaInfo.getDuration());
-//		// 元数据
-//		System.out.println(multimediaInfo.getMetadata());
-//		VideoInfo video = multimediaInfo.getVideo();
-//		// 比特率：bps
-//		System.out.println("BitRate: " + video.getBitRate());
-//		// 视频编码方式
-//		System.out.println("Decoder: " + video.getDecoder());
-//		// 帧率：Hz
-//		System.out.println("FrameRate: " + video.getFrameRate());
-//		// 视频尺寸
-//		System.out.println("width: " + video.getSize().getWidth());
-//		System.out.println("height: " + video.getSize().getHeight());
-//		System.out.println("EncoderArgument: " + video.getSize().asEncoderArgument());
-//		System.out.println("aspectRatioExpression: " + video.getSize().aspectRatioExpression());
-//		// VideoInfo元数据
-//		System.out.println(video.getMetadata());
-//		System.out.println("cost: " + (System.currentTimeMillis() - s));
-//
-//		s = System.currentTimeMillis();
-//		MultimediaInfo multimediaInfo2 = getMultimediaInfo("C:/Users/liwy/Music/11582.mp3");
-//		// 格式
-//		System.out.println(multimediaInfo2.getFormat());
-//		// 时长
-//		System.out.println(multimediaInfo2.getDuration());
-//		// 元数据
-//		System.out.println(multimediaInfo2.getMetadata());
-//		AudioInfo audio = multimediaInfo2.getAudio();
-//		// 比特率：bps
-//		System.out.println("BitRate: " + audio.getBitRate());
-//		// 视频编码方式
-//		System.out.println("Decoder: " + audio.getDecoder());
-//		// 声道数
-//		System.out.println("Channels: " + audio.getChannels());
-//		// 取样率 Hz
-//		System.out.println("SamplingRate: " + audio.getSamplingRate());
-//		// AudioInfo元数据
-//		System.out.println(audio.getMetadata());
-//		System.out.println("cost: " + (System.currentTimeMillis() - s));
-//
-//		s = System.currentTimeMillis();
-//
-//		System.out.println("cost: " + (System.currentTimeMillis() - s));
-    }
 }

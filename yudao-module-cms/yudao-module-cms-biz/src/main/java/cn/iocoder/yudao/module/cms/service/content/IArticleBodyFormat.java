@@ -28,5 +28,5 @@ public interface IArticleBodyFormat {
     /**
      * 文章正文内容发布预览处理
      */
-    String deal(String contentHtml, String publishPipeCode, boolean isPreview);
+    String deal(String contentHtml, long catalogId, String publishPipeCode, boolean isPreview);
 }

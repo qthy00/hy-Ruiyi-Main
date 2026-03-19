@@ -1,15 +1,22 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.subject;
 
-import lombok.*;
-import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
+import cn.iocoder.yudao.framework.mybatis.core.type.LongListTypeHandler;
+import cn.iocoder.yudao.module.cms.controller.admin.subject.vo.CmsSubjectWithChapterVO;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import lombok.*;
+
+import java.util.List;
 
 /**
  * 科目 DO
  *
  * @author Lilia
  */
-@TableName("cms_column_subject")
+@TableName(value = CmsSubjectDO.TABLE_NAME, autoResultMap = true)
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -17,6 +24,8 @@ import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CmsSubjectDO extends BaseDO {
+
+    public static final String TABLE_NAME = "cms_column_subject";
 
     /**
      * 编号
@@ -36,6 +45,11 @@ public class CmsSubjectDO extends BaseDO {
       */
     private Long siteId;
     /*
+      关联栏目
+     */
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> categoryIds;
+    /*
        是否为默认科目
       */
     private Integer isDefault;
@@ -50,6 +64,8 @@ public class CmsSubjectDO extends BaseDO {
     /*
        其他属性
       */
-    private String properties;
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private CmsSubjectWithChapterVO.SubjectInfo properties;
+
 
 }

@@ -2,7 +2,7 @@ package cn.iocoder.yudao.module.cms.controller.admin.content.vo.media;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.ContentVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import lombok.Getter;
 import lombok.Setter;
 

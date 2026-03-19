@@ -33,6 +33,10 @@ public class CatalogUrlFunction extends AbstractFunc {
 
     private static final String ARG2_NAME = "发布通道编码";
 
+    private static final String ARG3_NAME = "内容类型";
+
+    private static final String ARG4_NAME = "标签";
+
     private final CmsColumnService catalogService;
 
     @Override
@@ -47,9 +51,10 @@ public class CatalogUrlFunction extends AbstractFunc {
 
     @Override
     public Object exec0(Object... args) throws TemplateModelException {
-        if (args.length != 2) {
+        if (args.length < 2) {
             return StringUtils.EMPTY;
         }
+
         long catalogId = ((SimpleNumber) args[0]).getAsNumber().longValue();
         CmsColumnDO catalog = catalogService.getCatalog(catalogId);
         if (Objects.isNull(catalog)) {
@@ -57,13 +62,28 @@ public class CatalogUrlFunction extends AbstractFunc {
         }
         String publishPipeCode = ((SimpleScalar) args[1]).getAsString();
         TemplateContext context = FreeMarkerUtils.getTemplateContext(Environment.getCurrentEnvironment());
-        return catalogService.getCatalogLink(catalog, 1, publishPipeCode, context.isPreview());
+
+        String contentType = null;
+        if(args.length > 2) {
+            contentType = ((SimpleScalar) args[2]).getAsString();
+        }
+        String tag = null;
+        if(args.length == 4) {
+            contentType = ((SimpleScalar) args[2]).getAsString();
+            tag =  ((SimpleScalar) args[3]).getAsString();
+        }
+
+        return catalogService.getCatalogListLink(catalog, 1, publishPipeCode, contentType, tag, context.isPreview());
     }
 
     @Override
     public List<FuncArg> getFuncArgs() {
-        return List.of(new FuncArg(ARG1_NAME, FuncArgType.Long, true),
-                new FuncArg(ARG2_NAME, FuncArgType.String, true));
+        return List.of(
+                new FuncArg(ARG1_NAME, FuncArgType.Long, true),
+                new FuncArg(ARG2_NAME, FuncArgType.String, true),
+                new FuncArg(ARG3_NAME, FuncArgType.String, false),
+                new FuncArg(ARG4_NAME, FuncArgType.String, false)
+        );
     }
 }
 

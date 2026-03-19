@@ -2,8 +2,10 @@ package cn.iocoder.yudao.module.cms.service.core.impl;
 
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsArticleDO;
-import cn.iocoder.yudao.module.cms.service.content.CmsArticleService;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.article.CmsArticleDO;
+import cn.iocoder.yudao.module.cms.service.content.IArticleBodyFormat;
+import cn.iocoder.yudao.module.cms.service.content.article.CmsArticleService;
+import cn.iocoder.yudao.module.cms.service.content.impl.ArticleBodyFormat_RichText;
 import cn.iocoder.yudao.module.cms.service.core.ICoreDataHandler;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteExportContext;
 import cn.iocoder.yudao.module.cms.service.site.impl.SiteImportContext;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 
 /**
@@ -30,6 +33,8 @@ import java.util.regex.Matcher;
 public class ArticleCoreDataHandler implements ICoreDataHandler {
 
     private final CmsArticleService articleService;
+
+    private final Map<String, IArticleBodyFormat> articleBodyFormatMap;
 
     @Override
     public void onSiteExport(SiteExportContext context) {
@@ -85,6 +90,9 @@ public class ArticleCoreDataHandler implements ICoreDataHandler {
                     }
                     html.append(contentHtml.substring(index));
                     data.setContentHtml(html.toString());
+                    if (!articleBodyFormatMap.containsKey(IArticleBodyFormat.BEAN_PREFIX + data.getFormat())) {
+                        data.setFormat(ArticleBodyFormat_RichText.ID); // 不支持的文章格式一律设置为富文本格式
+                    }
                     articleService.dao().save(data);
                 } catch (Exception e) {
                     AsyncTaskManager.addErrMessage("导入文章数据`" + oldContentId + "`失败：" + e.getMessage());

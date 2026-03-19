@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.cms.service.publishPipe;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.config.CmsConfig;
-import cn.iocoder.yudao.module.cms.config.TemplateSuffix;
+import cn.iocoder.yudao.module.cms.fixed.config.TemplateSuffix;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
 import cn.iocoder.yudao.module.cms.dal.redis.CmsSiteDAO;
 import cn.iocoder.yudao.module.cms.enums.CmsCoreConstants;
@@ -12,7 +12,6 @@ import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_Inde
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import cn.iocoder.yudao.module.cms.utils.SiteUtils;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.io.FileUtils;
@@ -192,10 +191,28 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
         return getPublishPipeList(siteId).stream().map(pp -> {
             CmsPublishPipePropVO prop = CmsPublishPipePropVO.newInstance(pp.getCode(), pp.getName(),
                     Objects.isNull(props) ? null : props.get(pp.getCode()));
+
             list.forEach(p -> {
                 if (!prop.getProps().containsKey(p.getKey())) {
                     prop.getProps().put(p.getKey(), p.getDefaultValue());
                 }
+            });
+            return prop;
+        }).toList();
+    }
+
+    @Override
+    public List<CmsPublishPipePropVO> getPublishPipePropsInfo(Long siteId,
+                                                              CmsPublishPipeProp.PublishPipePropUseType useType) {
+        List<CmsPublishPipeProp> list = publishPipeProps.stream()
+                .filter(p -> p.getUseTypes().contains(useType))
+                .toList();
+
+        return getPublishPipeList(siteId).stream().map(pp -> {
+            CmsPublishPipePropVO prop = CmsPublishPipePropVO.newInstance(pp.getCode(), pp.getName(), null);
+
+            list.forEach(p -> {
+                prop.getProps().put(p.getKey(), p.getDefaultValue());
             });
             return prop;
         }).toList();
@@ -237,6 +254,12 @@ public class CmsPublishPipeServiceImpl implements CmsPublishPipeService {
             publishPipeMapper.deleteById(pipe.getId());
             this.onPublishPipeDelete(pipe, site);
         }
+    }
+
+    @Override
+    public String getPublishPipeName(String publishPipeCode, Long siteId) {
+        CmsPublishPipeDO pipeDO = publishPipeMapper.selectOne(CmsPublishPipeDO::getCode, publishPipeCode, CmsPublishPipeDO::getSiteId, siteId);
+        return pipeDO.getName();
     }
 
     private void onPublishPipeDelete(CmsPublishPipeDO pipe, CmsSiteDO site) {

@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.cms.service.model;
 
 import cn.iocoder.yudao.framework.datasource.utils.SqlBuilder;
 import cn.iocoder.yudao.module.cms.controller.admin.model.vo.CmsModelDataRespVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -61,7 +62,7 @@ public interface IModelDataService {
 
     List<CmsModelDataRespVO> getModelData(Long modelId, String dataType, Long dataId);
 
-    List<CmsModelDataRespVO> getModelData(CmsContentDO content);
+    List<CmsModelDataRespVO> getModelData(CmsContentDO content, List<CmsColumnDO> catalogs);
 
     IPage<Map<String, Object>> selectModelDataPage(Long modelId, IPage<Map<String, Object>> page,
                                                    Consumer<SqlBuilder> consumer);

@@ -4,8 +4,10 @@ import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchPageReqVO;
 import cn.iocoder.yudao.module.search.controller.admin.vo.CmsSearchQuestionReqVO;
 import cn.iocoder.yudao.module.search.dal.doc.CmsQuestionDoc;
-import cn.iocoder.yudao.module.search.dal.doc.ESContent;
+import cn.iocoder.yudao.module.search.dal.doc.DeleteWithLocks;
 import cn.iocoder.yudao.module.search.vo.ESContentVO;
+import cn.iocoder.yudao.module.search.vo.ESQuestionVO;
+import cn.iocoder.yudao.module.system.async.AsyncTask;
 import jakarta.validation.Valid;
 
 import java.io.IOException;
@@ -28,10 +30,16 @@ public interface CmsSearchService {
      */
     void updateFingerprint(int pageSize);
 
-    List<List<CmsQuestionDoc>> groupDocuments(Integer threshold) throws IOException;
-
-    PageResult<List<CmsQuestionDoc>> groupDuplicateDocuments(CmsSearchQuestionReqVO reqVO) throws IOException;
+    List<List<ESQuestionVO>> groupDocumentsImprovedBucketing(Integer threshold, Long categoryId, Long siteId) throws IOException;
 
     PageResult<ESContentVO> selectDocumentList(CmsSearchPageReqVO reqVO, Long siteId) throws IOException;
 
+    AsyncTask startSearchTask(@Valid CmsSearchQuestionReqVO reqVO);
+
+    PageResult<List<ESQuestionVO>> getGroupPage(String taskId, int pageNo, int pageSize);
+
+    PageResult<List<ESQuestionVO>> getGroupPage(int pageNo, int pageSize);
+
+
+    DeleteWithLocks getContentIdsForRemoval(List<ESQuestionVO> group, String taskId);
 }

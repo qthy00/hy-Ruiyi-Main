@@ -55,11 +55,9 @@ public class CmsSitePropertyServiceImpl implements CmsSitePropertyService {
     }
 
     @Override
-    public void deleteSiteProperty(Long id) {
-        // 校验存在
-        validateSitePropertyExists(id);
+    public void deleteSiteProperty(List<Long> ids) {
         // 删除
-        sitePropertyMapper.deleteById(id);
+        sitePropertyMapper.deleteByIds(ids);
     }
 
     private void validateSitePropertyExists(Long id) {

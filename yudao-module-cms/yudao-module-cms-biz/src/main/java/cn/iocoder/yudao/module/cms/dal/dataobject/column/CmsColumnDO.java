@@ -1,16 +1,19 @@
 package cn.iocoder.yudao.module.cms.dal.dataobject.column;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_IndexTemplate;
 import cn.iocoder.yudao.module.cms.service.publishPipe.impl.PublishPipeProp_ListTemplate;
 import cn.iocoder.yudao.module.system.fixed.dict.YesOrNo;
-import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.*;
-import com.baomidou.mybatisplus.annotation.*;
-import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -48,10 +51,6 @@ public class CmsColumnDO extends BaseDO {
      */
     private Long siteId;
     /**
-     * 信息归属的数据表
-     */
-    private String tableName;
-    /**
      * 栏目名称
      */
     private String name;
@@ -67,22 +66,7 @@ public class CmsColumnDO extends BaseDO {
      * 父栏目id合集【逗号分割】
      */
     private String parentList;
-    /**
-     * 子栏目id合集【逗号分割】
-     */
-    private String sonList;
-    /**
-     * 栏目简介
-     */
-    private String introduction;
-    /**
-     * 栏目页关键字
-     */
-    private String classPageKey;
-    /**
-     * 所属系统模型ID
-     */
-    private Integer modelId;
+
     /**
      * 列表模板ID
      */
@@ -150,6 +134,7 @@ public class CmsColumnDO extends BaseDO {
      * logo
      */
     private String logo;
+
 
     /**
      * 栏目类型
@@ -240,6 +225,30 @@ public class CmsColumnDO extends BaseDO {
     @TableField(typeHandler = JacksonTypeHandler.class)
     private Map<String, String> configProps;
 
+    /**
+     * 链接（内部链接）
+     */
+    @TableField(exist = false)
+    private String internalUrl;
+
+    /**
+     * 内容类型
+     */
+    @TableField(exist = false)
+    private String[] contentType;
+
+    /**
+     * 是否禁用
+     */
+    @TableField(exist = false)
+    private Boolean disabled;
+
+    /** 子栏目 */
+    @TableField(exist = false)
+    private List<CmsColumnDO> children = new ArrayList<CmsColumnDO>();
+
+
+
     public Map<String, String> getConfigProps() {
         if (this.configProps == null) {
             this.configProps = new HashMap<>();
@@ -263,11 +272,11 @@ public class CmsColumnDO extends BaseDO {
     }
 
     public boolean isStaticize() {
-        return YesOrNo.isYes(Boolean.valueOf(this.staticFlag));
+        return YesOrNo.isYes(this.staticFlag);
     }
 
     public boolean isVisible() {
-        return YesOrNo.isYes(Boolean.valueOf(this.visibleFlag));
+        return YesOrNo.isYes(this.visibleFlag);
     }
 
     public boolean isEnable() {

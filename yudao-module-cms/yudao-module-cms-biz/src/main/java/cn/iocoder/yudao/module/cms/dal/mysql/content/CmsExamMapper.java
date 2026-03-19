@@ -5,8 +5,8 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsClassificationsReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsExamContentRespVO;
-import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionReqVO;
-import cn.iocoder.yudao.module.cms.controller.app.question.vo.AppCmsQuestionRespVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionReqVO;
+import cn.iocoder.yudao.module.cms.controller.app.qBank.vo.AppCmsQuestionRespVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsExamDO;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.google.common.base.CaseFormat;
@@ -67,6 +67,7 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
         return selectById(tName, queryWrapper);
     }
 
+
     default List<CmsExamDO> getContentDetailByIds(List<Long> ids, String tableName) {
         String tName = "cms_info_" + tableName;
         LambdaQueryWrapperX<CmsExamDO> queryWrapper = new LambdaQueryWrapperX<>();
@@ -79,6 +80,15 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
 
     @Select("SELECT * FROM ${tableName} ${ew.customSqlSegment}")
     List<CmsExamDO> selectByIds(@Param("tableName") String tableName, @Param(Constants.WRAPPER) LambdaQueryWrapperX<CmsExamDO> queryWrapper);
+
+
+    @Select("SELECT * FROM ${tableName} ORDER BY id ASC LIMIT 1;")
+    CmsExamDO selectLastOneContent(@Param("tableName") String tableName);
+
+    @Select("SELECT * FROM ${tableName}")
+    List<CmsExamDO> selectAll(@Param("tableName") String tableName);
+
+
 
 
 
@@ -254,10 +264,6 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
     @Update("UPDATE cms_info_exam_assign SET chapter_name = #{name} WHERE cms_info_exam_assign.chapter_id = #{id}")
     void updateChapterName(@Param("id") Long id, @Param("name") String name);
 
-    @Update("UPDATE cms_info_exam_assign SET subject_name = #{name} WHERE cms_info_exam_assign.subject_id = #{id}")
-    void updateSubjectName(@Param("id") Long id, @Param("name") String name);
-
-
     void updateSubjectedStatus(@Param("ids") List<Long> ids, @Param("subjected") int subjected);
 
     void updateDuplicationStatus(@Param("ids") List<Long> ids, @Param("duplicated") int duplicated);
@@ -291,4 +297,7 @@ public interface CmsExamMapper extends BaseMapperX<CmsExamDO> {
     void updateParentId(@Param("id")Long id, @Param("parentId")Long parentId);
 
     CmsExamDO queryContentById();
+
+    @Select("SELECT * FROM cms_info_exam c LEFT JOIN cms_info_exam_assign_copy1 j ON c.id = j.info_id WHERE c.content LIKE '%${content}%' AND c.pattern = #{type}")
+    List<CmsExamDO> selectCustom(@Param("content") String content, @Param("type") int type);
 }

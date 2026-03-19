@@ -1,6 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.pageWidget;
 
-import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsPageWidgetRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.pageWidget.vo.CmsPageWidgetRespVO;
 import cn.iocoder.yudao.module.cms.controller.admin.advertisement.vo.CmsPageWidgetSaveReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 

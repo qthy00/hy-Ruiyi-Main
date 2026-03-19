@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serializable;
@@ -32,8 +33,15 @@ public interface IBackupService<T, B> extends IService<T> {
         deleteByIdAndBackup(entity, DataSourceEnum.BACKUP_REMARK_DELETE);
     }
 
+    void backupBatch(List<T> entities, String backupRemark);
+
     @Transactional(rollbackFor = Exception.class)
     void deleteByIdAndBackup(T entity, String backupRemark);
+
+
+    @Transactional(rollbackFor = Exception.class)
+    void deleteByIdsAndBackup(List<T> entities);
+
 
     default void deleteAndBackup(Wrapper<T> wrapper) {
         deleteAndBackup(wrapper,  DataSourceEnum.BACKUP_REMARK_DELETE);
@@ -53,4 +61,6 @@ public interface IBackupService<T, B> extends IService<T> {
     void deleteBackupByIds(Collection<Serializable> backupIds);
 
     void deleteBackups(Wrapper<B> wrapper);
+
+    List<B> getBackupByQueryWithCatalog(MPJLambdaWrapper<B> wrapper);
 }

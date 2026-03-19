@@ -24,6 +24,7 @@ public interface CmsModelService {
      */
     Long createModel(@Valid CmsModelSaveReqVO createReqVO, Long siteId);
     void createModel(CmsModelDO createReqVO);
+    Long copyModel(CmsModelSaveReqVO createReqVO, Long siteId);
     /**
      * 更新内容模型
      *
@@ -79,4 +80,6 @@ public interface CmsModelService {
     MetaModel getMetaModel(Long modelId);
 
     void clearCache(Long id);
+
+
 }

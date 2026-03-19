@@ -1,11 +1,13 @@
 package cn.iocoder.yudao.module.cms.service.words;
 
-import java.util.*;
-import jakarta.validation.*;
-import cn.iocoder.yudao.module.cms.controller.admin.words.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsErrorProneWordDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsErrorProneWordPageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.words.vo.CmsErrorProneWordSaveReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.words.CmsErrorProneWordDO;
+import jakarta.validation.Valid;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 易错词 Service 接口
@@ -62,4 +64,6 @@ public interface CmsErrorProneWordService {
      * @param text 处理文本
      */
     String replaceErrorProneWords(String text);
+
+    List<CmsErrorProneWordDO> getAllErrorProneWords();
 }

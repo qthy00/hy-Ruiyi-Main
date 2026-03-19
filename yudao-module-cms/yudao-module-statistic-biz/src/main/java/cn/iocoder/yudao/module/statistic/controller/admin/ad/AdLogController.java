@@ -1,49 +1,37 @@
 package cn.iocoder.yudao.module.statistic.controller.admin.ad;
 
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.date.DateUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.cms.service.advertisement.CmsAdvertisementService;
+import cn.iocoder.yudao.module.statistic.dal.dataobject.ad.AdClickLogDO;
 import cn.iocoder.yudao.module.statistic.dal.dataobject.ad.AdHourStatDO;
 import cn.iocoder.yudao.module.statistic.dal.dataobject.ad.AdViewLogDO;
 import cn.iocoder.yudao.module.statistic.dal.mysql.ad.AdClickLogMapper;
 import cn.iocoder.yudao.module.statistic.dal.mysql.ad.AdHourStatMapper;
 import cn.iocoder.yudao.module.statistic.dal.mysql.ad.AdViewLogMapper;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.security.access.prepost.PreAuthorize;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Operation;
-
-import jakarta.validation.*;
-import jakarta.servlet.http.*;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.io.IOException;
 import java.util.stream.Collectors;
 
-import cn.iocoder.yudao.framework.common.pojo.PageParam;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.pojo.CommonResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
-
-import cn.iocoder.yudao.framework.excel.core.util.ExcelUtils;
-
-import cn.iocoder.yudao.framework.apilog.core.annotation.ApiAccessLog;
-import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.*;
-
-import cn.iocoder.yudao.module.statistic.controller.admin.ad.vo.*;
-import cn.iocoder.yudao.module.statistic.dal.dataobject.ad.AdClickLogDO;
-import cn.iocoder.yudao.module.statistic.service.ad.AdvertisementStatService;
 
 @Tag(name = "管理后台 - 广告统计数据收集")
 @RestController
@@ -64,6 +52,7 @@ public class AdLogController {
 
     @GetMapping("/sum")
     @Operation(summary = "获得广告统计数据")
+    @PreAuthorize("@ss.hasPermission('statistic:ad-log:query')")
     @Parameters({
             @Parameter(name = "beginTime", description = "开始时间", example = "2022-07-01 00:00:00"),
             @Parameter(name = "endTime", description = "结束时间", example = "2022-07-01 00:00:00")
@@ -83,6 +72,7 @@ public class AdLogController {
 
     @GetMapping("/chart")
     @Operation(summary = "获得广告统计图")
+    @PreAuthorize("@ss.hasPermission('statistic:ad-log:query')")
     @Parameters({
             @Parameter(name = "advertisementId", description = "广告编号", example = "1024"),
             @Parameter(name = "beginTime", description = "开始时间", example = "2022-07-01 00:00:00"),
@@ -129,6 +119,7 @@ public class AdLogController {
 
     @GetMapping("/click")
     @Operation(summary = "获得广告点击数据")
+    @PreAuthorize("@ss.hasPermission('statistic:ad-log:query')")
     public CommonResult<PageResult<AdClickLogDO>> listAdClickLogs(PageParam param) {
         Long siteId = ServletUtils.getCurrentSite();
         LambdaQueryWrapperX<AdClickLogDO> wrapper = new LambdaQueryWrapperX<AdClickLogDO>()
@@ -146,7 +137,7 @@ public class AdLogController {
 
     @GetMapping("/view")
     @Operation(summary = "获得广告浏览日志")
-    @PreAuthorize("@ss.hasPermission('statistic:ad-click-log:query')")
+    @PreAuthorize("@ss.hasPermission('statistic:ad-log:query')")
     public CommonResult<PageResult<AdViewLogDO>> listAdViewLogs(PageParam param) {
         Long siteId = ServletUtils.getCurrentSite();
         LambdaQueryWrapperX<AdViewLogDO> wrapper = new LambdaQueryWrapperX<AdViewLogDO>()

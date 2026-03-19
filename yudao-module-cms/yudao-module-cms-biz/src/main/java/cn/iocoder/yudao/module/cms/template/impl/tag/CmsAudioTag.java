@@ -1,13 +1,13 @@
 package cn.iocoder.yudao.module.cms.template.impl.tag;
 
 import cn.iocoder.yudao.framework.common.util.number.IdUtils;
-import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.controller.admin.content.vo.media.TagAudioVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsAudioDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsAudioDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
 import cn.iocoder.yudao.module.cms.service.content.CmsContentService;
-import cn.iocoder.yudao.module.cms.service.media.CmsAudioService;
+import cn.iocoder.yudao.module.cms.service.content.media.CmsAudioService;
 import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
 import cn.iocoder.yudao.module.staticize.FreeMarkerUtils;
 import cn.iocoder.yudao.module.staticize.core.TemplateContext;
@@ -68,13 +68,13 @@ public class CmsAudioTag extends AbstractListTag {
         }
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
         LambdaQueryWrapper<CmsAudioDO> q = new LambdaQueryWrapper<CmsAudioDO>().eq(CmsAudioDO::getContentId, contentId);
-        q.apply(StrUtils.isNotEmpty(condition), condition);
+        q.apply(SafeConditionParser.isSafe(condition), condition);
         q.orderByAsc(CmsAudioDO::getSortFlag);
         Page<CmsAudioDO> pageResult = this.audioService.dao().page(new Page<>(pageIndex, size, page), q);
         TemplateContext context = FreeMarkerUtils.getTemplateContext(env);
         List<TagAudioVO> dataList = pageResult.getRecords().stream().map(audio -> {
             TagAudioVO vo = TagAudioVO.newInstance(audio);
-            vo.setSrc(InternalUrlUtils.getActualUrl(audio.getPath(), context.getPublishPipeCode(), context.isPreview()));
+            vo.setSrc(InternalUrlUtils.getActualUrl(audio.getDownloadUrl(), context.getPublishPipeCode(), context.isPreview()));
             return vo;
         }).toList();
         return TagPageData.of(dataList, pageResult.getTotal());

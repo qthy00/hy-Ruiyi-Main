@@ -66,8 +66,8 @@ public class TagAttr {
      * 布尔值可选项
      */
     public static List<TagAttrOption> BOOL_OPTIONS = List.of(
-            new TagAttrOption("true", "Yes"),
-            new TagAttrOption("false", "No")
+            new TagAttrOption("true", "是"),
+            new TagAttrOption("false", "否")
     );
 
     public TagAttr(String name, boolean mandatory, TagAttrDataType dataType, String usage) {

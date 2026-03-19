@@ -24,18 +24,9 @@ public interface CmsResourceMapper extends BaseMapperX<CmsResourceDO> {
         return selectPage(reqVO, new LambdaQueryWrapperX<CmsResourceDO>()
                 .eqIfPresent(CmsResourceDO::getSiteId, reqVO.getSiteId())
                 .eqIfPresent(CmsResourceDO::getResourceType, reqVO.getResourceType())
-                .eqIfPresent(CmsResourceDO::getStorageType, reqVO.getStorageType())
                 .likeIfPresent(CmsResourceDO::getName, reqVO.getName())
-                .eqIfPresent(CmsResourceDO::getPath, reqVO.getPath())
-                .eqIfPresent(CmsResourceDO::getSuffix, reqVO.getSuffix())
-                .eqIfPresent(CmsResourceDO::getWidth, reqVO.getWidth())
-                .eqIfPresent(CmsResourceDO::getHeight, reqVO.getHeight())
-                .eqIfPresent(CmsResourceDO::getFileSize, reqVO.getFileSize())
-                .eqIfPresent(CmsResourceDO::getSourceUrl, reqVO.getSourceUrl())
-                .eqIfPresent(CmsResourceDO::getStatus, reqVO.getStatus())
-                .eqIfPresent(CmsResourceDO::getUsageInfo, reqVO.getUsageInfo())
+                .eqIfPresent(CmsResourceDO::getCreator, reqVO.getCreator())
                 .betweenIfPresent(CmsResourceDO::getCreateTime, reqVO.getCreateTime())
-                .eqIfPresent(CmsResourceDO::getRemark, reqVO.getRemark())
                 .orderByDesc(CmsResourceDO::getId));
     }
 
@@ -53,4 +44,7 @@ public interface CmsResourceMapper extends BaseMapperX<CmsResourceDO> {
 			</script>
 			""")
     List<SiteStatServiceImpl.SiteStatData> countResourceGroupByType(@Param("siteId") Long siteId);
+
+    @Select("SELECT * FROM cms_resource WHERE identifier = #{md5} LIMIT 1")
+    CmsResourceDO getResourceByMd5(@Param("md5") String md5);
 }

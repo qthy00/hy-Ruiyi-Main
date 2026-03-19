@@ -31,4 +31,12 @@ public interface IPageWidget {
     void delete();
 
     void publish();
+    /**
+     * 操作人
+     *
+     * @param loginUserId 操作人ID
+     */
+    void setOperator(String loginUserId);
+
+    String getOperator();
 }

@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.controller.admin.model.vo;
 
+import cn.idev.excel.annotation.ExcelProperty;
 import lombok.*;
 import java.util.*;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -19,10 +20,16 @@ public class CmsModelPageReqVO extends PageParam {
     @Schema(description = "模型名称", example = "赵六")
     private String name;
 
+    @Schema(description = "模型编码", example = "code")
+    private String code;
+
     @Schema(description = "所属站点ID")
     private Long ownerId;
 
     @Schema(description = "所属站点ID")
     private String ownerType;
+
+    @Schema(description = "内容类型", example = "image")
+    private List<String> contentType;
 
 }

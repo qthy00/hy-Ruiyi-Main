@@ -11,12 +11,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.units.qual.K;
 
 import java.io.File;
 import java.io.IOException;
@@ -25,7 +23,6 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * JSON 工具类
@@ -74,6 +71,11 @@ public class JsonUtils {
     @SneakyThrows
     public static String toJsonPrettyString(Object object) {
         return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(object);
+    }
+
+    @SneakyThrows
+    public static void toJsonPrettyFile(File output,  Object object) {
+        objectMapper.writerWithDefaultPrettyPrinter().writeValue(output, object);
     }
 
     public static <T> T parseObject(String text, Class<T> clazz) {
@@ -154,6 +156,19 @@ public class JsonUtils {
         }
     }
 
+    public static <T> T parseObject(InputStream inputStream, Class<T> clazz) {
+        if (inputStream == null) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(inputStream, clazz);
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", inputStream, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+
     public static <T> T parseObject(String text, TypeReference<T> typeReference) {
         try {
             return objectMapper.readValue(text, typeReference);
@@ -180,6 +195,18 @@ public class JsonUtils {
 
     public static <T> List<T> parseArray(String text, Class<T> clazz) {
         if (StrUtil.isEmpty(text)) {
+            return new ArrayList<>();
+        }
+        try {
+            return objectMapper.readValue(text, objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
+        } catch (IOException e) {
+            log.error("json parse err,json:{}", text, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static <T> List<T> parseArray(InputStream text, Class<T> clazz) {
+        if (text == null) {
             return new ArrayList<>();
         }
         try {

@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.io.Writer;
 import java.util.List;
 
@@ -48,7 +47,7 @@ public class StaticizeService {
             log.error("Freemarker directive '<@{}>' register failed.", tag.getTagName());
             throw new IllegalArgumentException(e);
         }
-        log.info("Freemarker directive: <@{}>", tag.getTagName());
+        //log.info("Freemarker directive: <@{}>", tag.getTagName());
     }
 
     public void registerFunction(IFunction func) {
@@ -68,7 +67,7 @@ public class StaticizeService {
             log.error("Freemarker function '{}' register failed.", func.getFuncName());
             throw new IllegalArgumentException(e);
         }
-        log.info("Freemarker function: {}", func.getFuncName());
+        //log.info("Freemarker function: {}", func.getFuncName());
     }
 
     public void clearTemplateCache() {
@@ -121,7 +120,7 @@ public class StaticizeService {
      * 处理模板，静态化结果写入StringWriter
      *
      * <p>
-     * 此方法只返回TemplateContext中制定页码的静态化结果
+     * 此方法只返回TemplateContext中指定页码的静态化结果
      * </p>
      *
      * @param context

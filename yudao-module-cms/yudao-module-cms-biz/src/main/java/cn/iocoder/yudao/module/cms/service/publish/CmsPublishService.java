@@ -1,5 +1,6 @@
 package cn.iocoder.yudao.module.cms.service.publish;
 
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.PublishContentReqVO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.advertisement.CmsPageWidgetDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.column.CmsColumnDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
@@ -10,10 +11,12 @@ import cn.iocoder.yudao.module.cms.service.content.IContent;
 import cn.iocoder.yudao.module.cms.service.internal.IInternalDataType;
 import cn.iocoder.yudao.module.cms.service.pageWidget.IPageWidget;
 import freemarker.template.TemplateException;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Lilia
@@ -62,25 +65,23 @@ public interface CmsPublishService {
      *
      * @param catalog
      * @param requestData
-     * @param listFlag
      * @return
      * @throws IOException
      * @throws TemplateException
      */
-    String getCatalogPageData(CmsColumnDO catalog, IInternalDataType.RequestData requestData, boolean listFlag)
-            throws IOException, TemplateException;
+    String getCatalogPageData(CmsColumnDO catalog, IInternalDataType.RequestData requestData) throws IOException, TemplateException;
 
 
     /**
      * 发布栏目，异步任务
      *
-     * @param catalog
+     * @param CatalogIds 栏目ID
      * @param publishChild  是否发布子栏目
      * @param publishDetail 是否发布详情页
      * @param publishStatus 指定发布内容状态
      * @return
      */
-    AsyncTask publishCatalog(CmsColumnDO catalog, boolean publishChild, boolean publishDetail,
+    AsyncTask publishCatalog(Set<Long> CatalogIds, boolean publishChild, boolean publishDetail,
                              String publishStatus);
 
     /**
@@ -106,11 +107,13 @@ public interface CmsPublishService {
      * 发布内容
      *
      * @param contentIds
+     * @param types
+     * @param status
      * @return
      * @throws IOException
      * @throws TemplateException
      */
-    void publishContent(List<Long> contentIds, AdminUserRespDTO operator) ;
+    AsyncTask publishContent(Long siteId, List<Long> contentIds, List<String> types, String status) ;
 
     /**
      * 获取内容扩展模板解析内容

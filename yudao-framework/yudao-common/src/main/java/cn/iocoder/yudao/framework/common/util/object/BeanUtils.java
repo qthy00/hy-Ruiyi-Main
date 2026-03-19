@@ -68,6 +68,13 @@ public class BeanUtils {
         BeanUtil.copyProperties(source, target, false);
     }
 
+    public static void copyProperties(Object source, Object target, String... ignoreProperties) {
+        if (source == null || target == null) {
+            return;
+        }
+        BeanUtil.copyProperties(source, target, ignoreProperties);
+    }
+
     public static <K, S, T> Map<K, List<T>> toBean(Map<K, List<S>> source, Class<T> targetType) {
         if (source == null) {
             return null;
@@ -87,6 +94,17 @@ public class BeanUtils {
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
                         entry -> toBean(entry.getValue(), targetType, peek)
+                ));
+    }
+
+    public static <K, S, T> Map<K, T> toBeanMap(Map<K, S> source, Class<T> targetType) {
+        if (source == null) {
+            return null;
+        }
+        return source.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> toBean(entry.getValue(), targetType)
                 ));
     }
 

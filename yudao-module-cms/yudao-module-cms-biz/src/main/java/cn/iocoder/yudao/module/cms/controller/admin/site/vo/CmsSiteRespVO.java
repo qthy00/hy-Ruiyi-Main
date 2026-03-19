@@ -1,19 +1,16 @@
 package cn.iocoder.yudao.module.cms.controller.admin.site.vo;
 
-import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
-import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-
-import java.util.*;
-import java.util.*;
-
-import org.springframework.format.annotation.DateTimeFormat;
-
-import java.time.LocalDateTime;
-
-import com.alibaba.excel.annotation.*;
+import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
+import cn.idev.excel.annotation.ExcelProperty;
 import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
 import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
+import cn.iocoder.yudao.module.cms.controller.admin.publishPipe.vo.CmsPublishPipePropVO;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author Lilia
@@ -33,6 +30,10 @@ public class CmsSiteRespVO {
     @ExcelProperty("父站点ID")
     private Long parentId;
 
+    @Schema(description = "所属部门")
+    @ExcelProperty("所属部门")
+    private Long deptId;
+
     @Schema(description = "网站名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "好游科技")
     @ExcelProperty("网站名称")
     private String name;
@@ -44,10 +45,6 @@ public class CmsSiteRespVO {
     @Schema(description = "站点LOGO")
     @ExcelProperty("站点LOGO")
     private String logo;
-
-    @Schema(description = "网站链接", example = "https://www.qthy.cc")
-    @ExcelProperty("网站链接")
-    private String url;
 
     @Schema(description = "网站路径")
     @ExcelProperty("网站路径")

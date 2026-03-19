@@ -2,8 +2,9 @@ package cn.iocoder.yudao.module.cms.service.content.examQuestionUnchecked;
 
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedPageReqVO;
 import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedRespVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.examQuestionUnchecked.vo.CmsExamQuestionUncheckedSaveReqVO;
-import cn.iocoder.yudao.module.cms.controller.admin.content.vo.CmsQuestionSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.content.vo.question.CmsQuestionCheckDTO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.question.CmsQuestionDO;
+import cn.iocoder.yudao.module.system.api.user.dto.AdminUserRespDTO;
 import jakarta.validation.*;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.examQuestionUnchecked.CmsExamQuestionUncheckedDO;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
@@ -18,26 +19,19 @@ import java.util.List;
 public interface CmsExamQuestionUncheckedService {
 
     /**
-     * 创建试题-待确认答案表（采集数据）
+     * 批量审核信息
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param reqVO 审核信息
+     * @param siteId 站点ID
+     * @param user 用户信息
      */
-    Long createExamQuestionUnchecked(@Valid CmsExamQuestionUncheckedSaveReqVO createReqVO);
-
-    /**
-     * 更新试题-待确认答案表（采集数据）
-     *
-     * @param updateReqVO 更新信息
-     */
-    void updateExamQuestionUnchecked(@Valid CmsExamQuestionUncheckedSaveReqVO updateReqVO) throws IllegalAccessException;
-
+    void handleUncheckedBatch(@Valid CmsQuestionCheckDTO reqVO, Long siteId, AdminUserRespDTO user);
     /**
      * 删除试题-待确认答案表（采集数据）
      *
-     * @param id 编号
+     * @param ids 编号
      */
-    void deleteContent(Long id);
+    void deleteContent(List<Long> ids);
 
     /**
      * 获得试题-待确认答案表（采集数据）
@@ -55,9 +49,11 @@ public interface CmsExamQuestionUncheckedService {
      */
     PageResult<CmsExamQuestionUncheckedDO> getExamQuestionUncheckedPage(CmsExamQuestionUncheckedPageReqVO pageReqVO);
 
-    void archiveQuestion(@Valid CmsQuestionSaveReqVO createReqVO, Boolean isChecked);
-
     CmsExamQuestionUncheckedRespVO getExamQuestionUncheckedOneMore(Long id, String type);
+
+    void archive(List<CmsQuestionDO> questionList);
+
+
 
 
 }

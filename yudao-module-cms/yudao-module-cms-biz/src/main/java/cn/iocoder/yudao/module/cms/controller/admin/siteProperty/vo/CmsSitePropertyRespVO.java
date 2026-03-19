@@ -5,7 +5,7 @@ import lombok.*;
 import java.util.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
+import cn.idev.excel.annotation.*;
 
 @Schema(description = "管理后台 - 站点自定义属性 Response VO")
 @Data
@@ -19,6 +19,9 @@ public class CmsSitePropertyRespVO {
     @Schema(description = "站点ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "32146")
     @ExcelProperty("站点ID")
     private Long siteId;
+
+    @Schema(description = "属性值")
+    private Long categoryId;
 
     @Schema(description = "属性名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "赵六")
     @ExcelProperty("属性名称")

@@ -105,5 +105,12 @@ public class CmsContentRelaServiceImpl implements CmsContentRelaService {
         contentRelaMapper.delete(wrapper);
     }
 
+    @Override
+    public void onContentDelete(Long id) {
+        contentRelaMapper.delete(new LambdaQueryWrapperX<CmsContentRelaDO>()
+                .eq(CmsContentRelaDO::getContentId, id).or().eq(CmsContentRelaDO::getRelaContentId, id)
+        );
+    }
+
 
 }

@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author Lilia
  * @Description
@@ -13,9 +15,9 @@ import lombok.Data;
 @Data
 public class CmsPublishCatalogReqVO {
 
-    @Schema(description = "排序栏目ID")
+    @Schema(description = "发布栏目ID")
     @NotNull
-    private Long id;
+    private List<Long> ids;
 
     @Schema(description = "是否发布子栏目")
     private Boolean publishChild;
@@ -24,6 +26,5 @@ public class CmsPublishCatalogReqVO {
     private Boolean publishDetail;
 
     @Schema(description = "发布内容状态")
-    @NotNull
     private String publishStatus;
 }

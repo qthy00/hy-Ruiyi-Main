@@ -22,6 +22,6 @@ public class CmsCustomFormPageReqVO extends PageParam {
     private String name;
 
     @Schema(description = "同站点唯一编码")
-    private String status;
+    private Integer status;
 
 }

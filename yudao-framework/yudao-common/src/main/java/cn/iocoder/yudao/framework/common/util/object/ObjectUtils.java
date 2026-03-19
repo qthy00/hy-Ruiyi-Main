@@ -10,6 +10,7 @@ import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -108,6 +109,9 @@ public class ObjectUtils {
         return nonNullSupplier.get();
     }
 
+    public static <T> String nonNullOrElseAsString(T obj, Function<T, String> nonNullFunc) {
+        return Objects.isNull(obj) ? StringUtils.EMPTY : nonNullFunc.apply(obj);
+    }
 
     /**
      * 转长整数类型，默认返回null

@@ -4,9 +4,9 @@ import cn.iocoder.yudao.framework.common.util.number.IdUtils;
 import cn.iocoder.yudao.framework.common.util.spring.SpringUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
 import cn.iocoder.yudao.module.cms.dal.dataobject.content.CmsContentDO;
-import cn.iocoder.yudao.module.cms.dal.dataobject.media.CmsImageDO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.content.media.CmsImageDO;
 import cn.iocoder.yudao.module.cms.enums.ContentCopyType;
-import cn.iocoder.yudao.module.cms.service.media.CmsImageService;
+import cn.iocoder.yudao.module.cms.service.content.media.CmsImageService;
 import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
@@ -38,7 +38,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
                 image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(this.getContentEntity().getId());
                 image.setSiteId(this.getContentEntity().getSiteId());
-                image.setImageType(FileExUtils.getExtension(image.getPath()));
+                image.setFormat(FileExUtils.getExtension(image.getPath()));
                 image.setSortFlag(i);
             }
             this.getImageService().dao().saveBatch(images);
@@ -70,7 +70,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
                 image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(this.getContentEntity().getId());
                 image.setSiteId(this.getContentEntity().getSiteId());
-                image.setImageType(FileExUtils.getExtension(image.getPath()));
+                image.setFormat(FileExUtils.getExtension(image.getPath()));
                 image.setSortFlag(i);
                 this.getImageService().dao().save(image);
             }
@@ -89,10 +89,12 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
 
     @Override
     public void copyTo0(CmsContentDO newContent, Integer copyType) {
-        if (this.hasExtendEntity() && ContentCopyType.isIndependency(copyType)) {
+        if (this.hasExtendEntity() && ContentCopyType.isIndependence(copyType)) {
             List<CmsImageDO> albumImages = this.getImageService().getAlbumImages(this.getContentEntity().getId());
             for (CmsImageDO image : albumImages) {
+                image.setId(IdUtils.getSnowflakeId());
                 image.setContentId(newContent.getId());
+                image.setSiteId(newContent.getSiteId());
                 this.getImageService().dao().save(image);
             }
         }
@@ -104,4 +106,7 @@ public class ImageContent extends AbstractContent<List<CmsImageDO>> {
         }
         return this.imageService;
     }
+
+    @Override
+    public void moveTo0() {}
 }

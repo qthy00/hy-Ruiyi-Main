@@ -2,43 +2,48 @@ package cn.iocoder.yudao.module.cms.service.resource.impl;
 
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.file.HyMd5_;
 import cn.iocoder.yudao.framework.common.util.http.HttpUtils;
+import cn.iocoder.yudao.framework.common.util.image.ImageUtils;
+import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
+import cn.iocoder.yudao.framework.common.util.number.IdUtils;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.framework.common.util.servlet.ServletUtils;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.framework.common.util.io.FileExUtils;
-import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
-import cn.iocoder.yudao.module.cms.utils.InternalUrlUtils;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePageReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourcePreviewRespVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.CmsResourceSaveReqVO;
+import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.ResourceUploadReqVO;
+import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
 import cn.iocoder.yudao.module.cms.dal.dataobject.site.CmsSiteDO;
-import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
-import cn.iocoder.yudao.module.cms.service.internal.impl.InternalDataType_Resource;
+import cn.iocoder.yudao.module.cms.dal.dto.resource.FileAttribute;
+import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
 import cn.iocoder.yudao.module.cms.service.property.impl.FileStorageTypeProperty;
 import cn.iocoder.yudao.module.cms.service.resource.CmsResourceService;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
+import cn.iocoder.yudao.module.cms.service.resource.CmsResourceStat;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.service.site.CmsSiteService;
-import cn.iocoder.yudao.module.cms.utils.*;
-import cn.iocoder.yudao.module.infra.api.file.FileApi;
-import cn.iocoder.yudao.module.infra.api.tools.ryption.HyMd5Api;
+import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
+import cn.iocoder.yudao.module.cms.utils.ResourceUtils;
+import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileMgrDO;
+import cn.iocoder.yudao.module.infra.service.file.FileService;
+import cn.iocoder.yudao.module.system.async.AsyncTaskManager;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.tomcat.util.http.fileupload.IOUtils;
 import org.springframework.stereotype.Service;
-import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-
-import cn.iocoder.yudao.module.cms.controller.admin.resource.vo.*;
-import cn.iocoder.yudao.module.cms.dal.dataobject.resource.CmsResourceDO;
-import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-
-import cn.iocoder.yudao.module.cms.dal.mysql.resource.CmsResourceMapper;
 
 import java.io.File;
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Base64;
-import java.util.Objects;
+import java.io.InputStream;
+import java.security.NoSuchAlgorithmException;
+import java.util.*;
 import java.util.regex.Matcher;
 
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -52,33 +57,82 @@ import static cn.iocoder.yudao.module.cms.enums.ErrorCodeConstants.*;
 @Slf4j
 @Service
 @Validated
+@RequiredArgsConstructor
 public class CmsResourceServiceImpl implements CmsResourceService {
 
-    @Resource
-    private CmsResourceMapper resourceMapper;
 
-    @Resource
-    private CmsSiteService siteService;
+    private final CmsResourceMapper resourceMapper;
 
-    @Resource
-    private FileApi fileApi;
+    private final CmsSiteService siteService;
 
-    @Resource
-    private HyMd5Api hyMd5Api;
+    private final FileService fileService;
 
+    private final List<CmsResourceStat> resourceStats;
+
+    /**
+     * 上传资源
+     */
     @Override
-    public CmsResourceDO createResource(CmsResourceSaveReqVO createReqVO) {
-        // 插入
-        CmsResourceDO resource = BeanUtils.toBean(createReqVO, CmsResourceDO.class);
+    public CmsResourceDO addResource(ResourceUploadReqVO reqVO) throws IOException, NoSuchAlgorithmException {
+
+        String suffix = FileExUtils.getExtension(Objects.requireNonNull(reqVO.getFile().getOriginalFilename()));
+        IResourceType resourceType = ResourceUtils.getResourceTypeBySuffix(suffix);
+        if(resourceType == null){
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
+        }
+        // 再次校验文件类型是否允许
+        if (!resourceType.checkMineType(reqVO.getFile())) {
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
+        }
+        byte[] bytes = reqVO.getFile().getBytes();
+        String md5 = HyMd5_.getMd5(bytes);
+
+        CmsResourceDO resource = getResourceByMd5(md5);
+        if(resource != null) {
+            if(resource.getProperties() == null ){
+                resource = resourceType.syncProcess(resource);
+            }
+            return resource;
+        }
+
+        resource = new CmsResourceDO();
+        resource.setId(IdUtils.getSnowflakeId());
+        resource.setSiteId(reqVO.getSiteId());
+        resource.setResourceType(resourceType.getId());
+        resource.setName(StringUtils.isEmpty(reqVO.getName()) ? reqVO.getFile().getOriginalFilename() : reqVO.getName());
+        resource.setSuffix(suffix);
+        resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
+        resource.setRemark(reqVO.getRemark());
+
+        CmsSiteDO site = siteService.getSite(reqVO.getSiteId());
+        // 处理资源
+        this.processResource(resource, site, bytes);
         resourceMapper.insert(resource);
-        // 返回
+        // 默认缩略图处理
+        if(Boolean.FALSE.equals(reqVO.getIsAsync())){
+            resource = resourceType.syncProcess(resource);
+        }else{
+            resourceType.asyncProcess(resource);
+        }
         return resource;
     }
+
+    private CmsResourceDO getResourceByMd5(String md5) {
+        CmsResourceDO resource = resourceMapper.getResourceByMd5(md5);
+        if(resource != null && resource.getDeleted()) {
+            resource.setDeleted(false);
+            resourceMapper.updateById(resource);
+        }
+        return resource;
+    }
+
 
     @Override
     public void createResource(CmsResourceDO createReqVO) {
         resourceMapper.insert(createReqVO);
     }
+
+
 
     @Override
     public void updateResource(CmsResourceSaveReqVO updateReqVO) {
@@ -90,11 +144,8 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     }
 
     @Override
-    public void deleteResource(Long id) {
-        // 校验存在
-        validateResourceExists(id);
-        // 删除
-        resourceMapper.deleteById(id);
+    public void deleteResource(List<Long> ids, Long siteId) {
+        this.resourceMapper.deleteByIds(ids);
     }
 
     private void validateResourceExists(Long id) {
@@ -114,17 +165,31 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     }
 
     @Override
-    public CmsResourceDO downloadImageFromUrl(String url, long siteId) throws Exception {
+    public CmsResourceDO downloadImageFromUrl(String url, CmsSiteDO site) throws Exception {
         if (!ServletUtils.isHttpUrl(url)) {
             throw exception(CMS_RESOURCE_INVALID_REQUEST_ARG,"url");
         }
 
+        Long configId = FileStorageTypeProperty.getValue(site.getConfigProps());
+        if(!IdUtils.validate(configId)){
+            throw exception(CMS_RESOURCE_FILE_STORAGE_TYPE_NOT_EXISTS);
+        }
+        Map<String, String> map = ResourceUtils.getDomainPath(configId);
+        if (!map.isEmpty() && map.containsKey("domain")) {
+            String domain = map.get("domain");
+            if(url.contains(domain)){
+                CmsResourceDO resourceDO = resourceMapper.selectOne(CmsResourceDO::getPath, url);
+                if(resourceDO != null){
+                    return resourceDO;
+                }
+            }
+        }
+
         String suffix = FileExUtils.getImageSuffix(url);
-        CmsResourceType resourceType = ContentCoreUtils.getResourceType(CmsResourceType_Image.ID);
+        IResourceType resourceType = ContentCoreUtils.getResourceType(ResourceType_Image.ID);
         if (!resourceType.check(suffix)) {
             throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);  // 不支持的图片格式
         }
-        CmsSiteDO site = siteService.getSite(siteId);
 
         // 下载图片
         byte[] imageBytes = HttpUtils.syncDownload(url, true);
@@ -132,23 +197,22 @@ public class CmsResourceServiceImpl implements CmsResourceService {
             throw exception(CMS_RESOURCE_REQUEST_FAILED,url);
         }
 
-        String md5 = hyMd5Api.getMd5(imageBytes);
+        String md5 = HyMd5_.getMd5(imageBytes);
         String fileName = md5 + StrUtils.DOT + suffix;
-        String dir = resourceType.getUploadPath()
-                + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")) + StrUtils.SLASH;
-
 
         CmsResourceDO resource = new CmsResourceDO();
+        resource.setId(IdUtils.getSnowflakeId());
         resource.setSiteId(site.getId());
         resource.setResourceType(resourceType.getId());
         resource.setName(fileName);
         resource.setSourceUrl(url);
-        resource.setPath(dir + fileName);
         resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
         resource.setSuffix(suffix);
         // 处理资源
-        this.processResource(resource, resourceType, site, imageBytes);
+        this.processResource(resource, site, imageBytes);
         this.resourceMapper.insert(resource);
+        // 默认缩略图处理
+        resourceType.asyncProcess(resource);
         return resource;
     }
 
@@ -174,21 +238,21 @@ public class CmsResourceServiceImpl implements CmsResourceService {
             String imgTag = matcher.group();
             String src = matcher.group(1);
             try {
-                if (StringUtils.startsWithIgnoreCase(src, "data:image/")) {
+                if (ImageUtils.isBase64Image(src)) {
                     // base64图片保存到资源库
                     CmsResourceDO resource = addBase64Image(site, src);
                     if (Objects.nonNull(resource)) {
                         imgTag = imgTag.replaceFirst("data:image/([^'\"]+)", src);
                     }
-                } else if (!InternalUrlUtils.isInternalUrl(src) && ServletUtils.isHttpUrl(src)) {
+                } else if (ServletUtils.isHttpUrl(src)) {
                     // 非iurl的http链接则下载图片
-                    CmsResourceDO resource = downloadImageFromUrl(src, site.getId());
+                    CmsResourceDO resource = downloadImageFromUrl(src, site);
                     if (Objects.nonNull(resource)) {
-                        imgTag = StrUtils.replaceEx(imgTag, src, resource.getInternalUrl());
+                        imgTag = StrUtils.replaceEx(imgTag, src, resource.getPath());
                     }
                 }
             } catch (Exception e1) {
-                String imgSrc = (src.startsWith("data:image/") ? src.substring(0, 20) : src);
+                String imgSrc = (src.startsWith("data:image/") ? "base64Img" : src);
                 log.warn("Save image failed: {}", imgSrc);
                 AsyncTaskManager.addErrMessage("Download remote image failed: " + imgSrc);
             }
@@ -200,81 +264,156 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     }
 
     @Override
-    public CmsResourceDO addBase64Image(CmsSiteDO site, String base64Data) throws IOException {
-        if (!base64Data.startsWith("data:image/")) {
+    public String getArticleFirstImage(String html, CmsSiteDO site) {
+        if (StringUtils.isBlank(html)) {
             return null;
         }
-        String suffix = base64Data.substring(11, base64Data.indexOf(";"));
-
-        CmsResourceType resourceType = ResourceUtils.getResourceTypeBySuffix(suffix);
-        if(resourceType == null){
-            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
+        Matcher matcher = ResourceUtils.ImgHtmlTagPattern.matcher(html);
+        if (!matcher.find()) {
+            // 没有匹配到任何图片
+            return null;
         }
 
-        CmsResourceDO resource = new CmsResourceDO();
-        resource.setSiteId(site.getId());
-        resource.setResourceType(resourceType.getId());
-        resource.setName("base64_" + resource.getId());
-        resource.setSuffix(suffix);
+        String src = matcher.group(1);
 
-        String siteResourceRoot = SiteUtils.getSiteResourceRoot(site);
-        String fileName = resource.getId() + StrUtils.DOT + suffix;
-        String dir = resourceType.getUploadPath()
-                + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")) + StrUtils.SLASH;
-        FileExUtils.mkdirs(siteResourceRoot + dir);
+        try {
+            if (ImageUtils.isBase64Image(src)) {
+                // base64 图片保存
+                CmsResourceDO resource = addBase64Image(site, src);
+                if (resource != null) {
+                    return resource.getPath();
+                }
+            } else if (ServletUtils.isHttpUrl(src)) {
+                // 下载外链图片
+                CmsResourceDO resource = downloadImageFromUrl(src, site);
+                return resource.getPath();
+            }
+        } catch (Exception e) {
+            String imgSrc = src.startsWith("data:image/") ? "base64Img" : src;
+            log.warn("Save image failed: {}", imgSrc);
+        }
 
-        resource.setPath(dir + fileName);
-        resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
-
-        String base64Str = StringUtils.substringAfter(base64Data, ",");
-        byte[] imageBytes = Base64.getDecoder().decode(base64Str);
-        this.processResource(resource, resourceType, site, imageBytes);
-        this.resourceMapper.insert(resource);
-        return resource;
-    }
-
-    private void processResource(CmsResourceDO resource, CmsResourceType resourceType, CmsSiteDO site, byte[] bytes) throws IOException {
-        // 处理资源，图片属性读取、水印等
-        bytes = resourceType.process(resource, bytes);
-        // 读取存储配置
-        String fileStorageType = FileStorageTypeProperty.getValue(site.getConfigProps());
-
-        fileApi.createFile(resource.getName(),null, bytes, "cms");
-        // 设置资源参数
-        resource.setStorageType(fileStorageType);
-        resource.setInternalUrl(InternalDataType_Resource.getInternalUrl(resource));
-        // 默认缩略图处理
-        resourceType.afterProcess(resource);
+       return null;
     }
 
     @Override
-    public CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException {
+    public CmsResourceDO addBase64Image(CmsSiteDO site, String base64Data) throws IOException {
+        if (StringUtils.isBlank(base64Data) || !ImageUtils.isBase64Image(base64Data)) {
+            return null;
+        }
+        int slashIndex = base64Data.indexOf('/');
+        int semicolonIndex = base64Data.indexOf(';');
+        if (slashIndex < 0 || semicolonIndex < 0 || semicolonIndex <= slashIndex) {
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, "Invalid base64 header");
+        }
+        String suffix = base64Data.substring(slashIndex + 1, semicolonIndex);
+
+        IResourceType resourceType = ResourceUtils.getResourceTypeBySuffix(suffix);
+        if(resourceType == null || !"image".equals(resourceType.getId())){
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
+        }
+
+        // 获取 base64 部分并解码
+        String base64Str = StringUtils.substringAfter(base64Data, ",");
+        if (StringUtils.isBlank(base64Str)) {
+            throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, "Missing base64 data");
+        }
+
+        byte[] imageBytes = Base64.getDecoder().decode(base64Str);
+        // 优先查 MD5，避免重复保存
+        try{
+            String md5 = HyMd5_.getMd5(imageBytes);
+            CmsResourceDO existing = getResourceByMd5(md5);
+            if (existing != null) {
+                return existing;
+            }
+        }catch (Exception e){
+            log.warn("[Base64Image] 获取 MD5 异常，继续处理为新资源", e);
+        }
+
+        CmsResourceDO resource = new CmsResourceDO()
+                .setId(IdUtils.getSnowflakeId())
+                .setSiteId(site.getId())
+                .setResourceType(resourceType.getId())
+                .setSuffix(suffix)
+                .setStatus(CommonStatusEnum.ENABLE.getStatus())
+                .setName("base64_" + System.currentTimeMillis() + StrUtils.DOT + suffix);
+
+        this.processResource(resource, site, imageBytes);
+        this.resourceMapper.insert(resource);
+        // 默认缩略图处理
+        resourceType.asyncProcess(resource);
+        return resource;
+    }
+
+    @Override
+    public void processResource(CmsResourceDO resource,  CmsSiteDO site, byte[] bytes) {
+        resource.setWidth(0);
+        resource.setHeight(0);
+        // 读取存储配置
+        Long configId = FileStorageTypeProperty.getValue(site.getConfigProps());
+        if(!IdUtils.validate(configId)){
+            throw exception(CMS_RESOURCE_FILE_STORAGE_TYPE_NOT_EXISTS);
+        }
+        FileMgrDO file = fileService.addFile(resource.getName(), bytes, "cms", configId);
+        // 设置资源参数
+        resource.setPath(file.getUrl());
+        resource.setConfigId(configId);
+        resource.setIdentifier(file.getMd5());
+        resource.setFileSize(Long.valueOf(file.getSize()));
+        resource.setFileId(file.getId());
+    }
+
+    @Override
+    public void downloadResource(CmsResourceDO resource, HttpServletResponse response) throws Exception {
+        CmsSiteDO site = this.siteService.getSite(resource.getSiteId());
+        Long configId = FileStorageTypeProperty.getValue(site.getConfigProps());
+        if(!IdUtils.validate(configId)){
+            throw exception(CMS_RESOURCE_FILE_STORAGE_TYPE_NOT_EXISTS);
+        }
+        InputStream is = fileService.getFileStream(configId, resource.getPath());
+        try {
+            IOUtils.copy(is, response.getOutputStream());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+
+    @Override
+    public CmsResourceDO addImageFromFile(CmsSiteDO site, File imageFile) throws IOException, NoSuchAlgorithmException {
         if (Objects.isNull(imageFile) || !imageFile.exists()) {
             return null;
         }
         String suffix = FileExUtils.getExtension(imageFile.getName());
-        CmsResourceType resourceType = ResourceUtils.getResourceTypeBySuffix(suffix);
+        IResourceType resourceType = ResourceUtils.getResourceTypeBySuffix(suffix);
         if(resourceType == null){
             throw exception(CMS_RESOURCE_UNSUPPORTED_TYPE, suffix);
         }
-        CmsResourceDO resource = new CmsResourceDO();
+
+        byte[] bytes = FileUtils.readFileToByteArray(imageFile);
+        String md5 = HyMd5_.getMd5(bytes);
+
+        CmsResourceDO resource = getResourceByMd5(md5);
+        if(resource != null) {
+            if(resource.getProperties() == null ){
+                resource = resourceType.syncProcess(resource);
+            }
+            return resource;
+        }
+        resource = new CmsResourceDO();
+        resource.setId(IdUtils.getSnowflakeId());
         resource.setSiteId(site.getId());
         resource.setResourceType(resourceType.getId());
         resource.setName(resource.getId().toString() + "." + suffix);
         resource.setSuffix(suffix);
-
-        String siteResourceRoot = SiteUtils.getSiteResourceRoot(site);
-        String fileName = resource.getId() + StrUtils.DOT + suffix;
-        String dir = resourceType.getUploadPath()
-                + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")) + StrUtils.SLASH;
-        FileExUtils.mkdirs(siteResourceRoot + dir);
-
-        resource.setPath(dir + fileName);
         resource.setStatus(CommonStatusEnum.ENABLE.getStatus());
 
-        byte[] bytes = FileUtils.readFileToByteArray(imageFile);
-        this.processResource(resource, resourceType, site, bytes);
+        this.processResource(resource, site, bytes);
         this.resourceMapper.insert(resource);
+        // 默认缩略图处理
+        resourceType.asyncProcess(resource);
         return resource;
     }
 
@@ -298,6 +437,35 @@ public class CmsResourceServiceImpl implements CmsResourceService {
     @Override
     public void deleteByQuery(LambdaQueryWrapper<CmsResourceDO> wrapper) {
         resourceMapper.delete(wrapper);
+    }
+
+
+
+    @Override
+    public CmsResourcePreviewRespVO previewResourceByImg(FileAttribute attribute, String page) {
+        IResourceType resourceType = attribute.getType();
+
+        Map<String, Object> result = resourceType.filePreviewHandle(attribute, page);
+        Object object = result.get("images");
+        List<String> retrievedList = null;
+        if (object instanceof List<?>) {
+            retrievedList = (List<String>) object;
+        }
+        return new CmsResourcePreviewRespVO()
+                .setImages(retrievedList)
+                .setTotalPages((Integer) result.getOrDefault("totalPages", 0));
+    }
+
+
+
+    /**
+     * 统计资源引用
+     */
+    public void statResourceUsage(Long siteId) throws InterruptedException {
+        Map<Long, Long> quotedResources = new HashMap<>();
+        for (CmsResourceStat resourceStat : this.resourceStats) {
+            resourceStat.statQuotedResource(siteId, quotedResources);
+        }
     }
 
 }

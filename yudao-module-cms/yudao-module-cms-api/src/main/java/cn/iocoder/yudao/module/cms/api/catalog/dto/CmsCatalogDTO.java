@@ -20,10 +20,7 @@ public class CmsCatalogDTO {
      * 归属网站id
      */
     private Long siteId;
-    /**
-     * 信息归属的数据表
-     */
-    private String tableName;
+
     /**
      * 栏目名称
      */
@@ -44,18 +41,6 @@ public class CmsCatalogDTO {
      * 子栏目id合集【逗号分割】
      */
     private String sonList;
-    /**
-     * 栏目简介
-     */
-    private String introduction;
-    /**
-     * 栏目页关键字
-     */
-    private String classPageKey;
-    /**
-     * 所属系统模型ID
-     */
-    private Integer modelId;
     /**
      * 列表模板ID
      */

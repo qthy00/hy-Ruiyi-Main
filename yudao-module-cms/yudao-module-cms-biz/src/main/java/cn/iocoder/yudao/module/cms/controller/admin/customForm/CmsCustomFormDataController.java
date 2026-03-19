@@ -65,8 +65,9 @@ public class CmsCustomFormDataController {
             data.forEach((k, v)  -> {
                 if (Objects.nonNull(v) && InternalUrlUtils.isInternalUrl(v.toString())) {
                     map.put(k + "_src", InternalUrlUtils.getActualPreviewUrl(v.toString()));
+                }else if(Objects.nonNull(v)){
+                    map.put(k, v);
                 }
-                map.put(k, v);
             });
             return map;
         }).toList();
@@ -126,11 +127,11 @@ public class CmsCustomFormDataController {
     @Parameter(name = "dataIds", description = "数据编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('cms:custom-form:delete')")
     public CommonResult<Boolean> deleteCustomFormData(@PathVariable("formId") Long formId,
-                                                      @RequestBody @NotEmpty List<Long> dataIds) {
+                                                      @RequestParam("dataIds") List<Long> dataIds) {
         List<Map<String, String>> pkValues = dataIds.stream()
                 .map(id -> Map.of(CmsCustomFormMetaModelType.FIELD_DATA_ID.getCode(), id.toString())).toList();
         this.modelDataService.deleteModelDataByPkValue(formId, pkValues);
         return success(true);
-                                                      }
+    }
 
 }

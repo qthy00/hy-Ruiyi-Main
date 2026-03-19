@@ -3,10 +3,8 @@ package cn.iocoder.yudao.module.cms.controller.admin.column.vo;
 import cn.iocoder.yudao.framework.excel.core.annotations.DictFormat;
 import cn.iocoder.yudao.framework.excel.core.annotations.ExcelColumnSelect;
 import cn.iocoder.yudao.framework.excel.core.convert.DictConvert;
-import cn.iocoder.yudao.module.cms.convert.model.ModelConvert;
 import cn.iocoder.yudao.module.cms.enums.DictTypeConstants;
-import cn.iocoder.yudao.module.cms.framework.excel.ModelExcelColumnSelectFunction;
-import com.alibaba.excel.annotation.ExcelProperty;
+import cn.idev.excel.annotation.ExcelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,15 +38,11 @@ public class CmsColumnImportExcelVO {
     @ExcelProperty("栏目绑定域名")
     private String classUrl;
 
-    @ExcelProperty(value = "所属模型", converter = ModelConvert.class)
-    @ExcelColumnSelect(functionName = ModelExcelColumnSelectFunction.NAME)
-    private String tableName;
-
-    @ExcelProperty("栏目页关键字")
-    private String classPageKey;
-
     @ExcelProperty("栏目简介")
-    private String introduction;
+    private String seoDescription;
+
+    @ExcelProperty("栏目关键字")
+    private String seoKeywords;
 
     @ExcelProperty("排序")
     private Long myOrder;

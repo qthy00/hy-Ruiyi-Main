@@ -3,6 +3,7 @@ package cn.iocoder.yudao.module.cms.template.impl.tag;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
+import cn.iocoder.yudao.framework.datasource.utils.SafeConditionParser;
 import cn.iocoder.yudao.module.cms.dal.dataobject.link.CmsLinkGroupDO;
 import cn.iocoder.yudao.module.cms.service.link.CmsLinkGroupService;
 import cn.iocoder.yudao.module.cms.utils.TemplateUtils;
@@ -53,7 +54,7 @@ public class CmsLinkGroupTag extends AbstractListTag {
                 .eq(StrUtils.isNotEmpty(code), CmsLinkGroupDO::getCode, code);
 
         String condition = MapUtils.getString(attrs, TagAttr.AttrName_Condition);
-        q.apply(StrUtils.isNotEmpty(condition), condition);
+        q.apply(SafeConditionParser.isSafe(condition), condition);
         q.orderByAsc(CmsLinkGroupDO::getSortFlag);
 
         PageParam pageParam = new PageParam().setPageNo(pageIndex).setPageSize(size);

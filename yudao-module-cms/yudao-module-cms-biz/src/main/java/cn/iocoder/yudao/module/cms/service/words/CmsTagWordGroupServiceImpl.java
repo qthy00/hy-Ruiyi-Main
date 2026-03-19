@@ -82,10 +82,12 @@ public class CmsTagWordGroupServiceImpl implements CmsTagWordGroupService {
         }
     }
 
-    private void validateTagWordGroupExists(Long id) {
-        if (tagWordGroupMapper.selectById(id) == null) {
+    private CmsTagWordGroupDO validateTagWordGroupExists(Long id) {
+        CmsTagWordGroupDO groupDO = tagWordGroupMapper.selectById(id);
+        if (groupDO == null) {
             throw exception(TAG_WORD_GROUP_NOT_EXISTS);
         }
+        return groupDO;
     }
 
     @Override

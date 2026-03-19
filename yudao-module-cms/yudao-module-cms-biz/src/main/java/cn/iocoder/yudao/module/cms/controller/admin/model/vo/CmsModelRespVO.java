@@ -5,7 +5,7 @@ import lombok.*;
 import java.util.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
-import com.alibaba.excel.annotation.*;
+import cn.idev.excel.annotation.*;
 
 @Schema(description = "管理后台 - 内容模型 Response VO")
 @Data
@@ -35,6 +35,10 @@ public class CmsModelRespVO {
     @Schema(description = "模型数据保存表名", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
     @ExcelProperty("模型数据保存表名")
     private String tableName;
+
+    @Schema(description = "内容类型", example = "image")
+    @ExcelProperty("内容类型")
+    private String contentType;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("创建时间")

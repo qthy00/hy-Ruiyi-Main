@@ -1,7 +1,7 @@
 package cn.iocoder.yudao.module.cms.template.impl.func;
 
 import cn.iocoder.yudao.framework.common.util.string.StrUtils;
-import cn.iocoder.yudao.module.cms.service.resource.CmsResourceType;
+import cn.iocoder.yudao.module.cms.service.resource.IResourceType;
 import cn.iocoder.yudao.module.cms.utils.ContentCoreUtils;
 import cn.iocoder.yudao.module.staticize.func.AbstractFunc;
 import freemarker.template.TemplateModelException;
@@ -62,7 +62,7 @@ public class FileExtractorFunction extends AbstractFunc {
                 String[] arr = StringUtils.split(arg2, StrUtils.COMMA);
                 suffixArray = Stream.of(arr).map(s -> s.substring(1)).toList();
             } else {
-                CmsResourceType resourceType = ContentCoreUtils.getResourceType(arg2.toLowerCase());
+                IResourceType resourceType = ContentCoreUtils.getResourceType(arg2.toLowerCase());
                 suffixArray = Arrays.asList(resourceType.getUsableSuffix());
             }
         }
